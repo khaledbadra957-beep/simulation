@@ -388,6 +388,8 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const fx=(x,d=2)=>Number(x).toFixed(d);
+const dpE=(...v)=>v.some(e=>Math.abs(Math.round(e*1000)%10)>0)?3:2;// book values like −0.447 keep 3 decimals
+const fE=e=>fx(e,dpE(e)),fD=(k,a)=>fx(k-a,dpE(k,a));
 const sup=s=>String(s).split('').map(c=>({'0':'⁰','1':'¹','2':'²','3':'³','+':'⁺','-':'⁻'})[c]||c).join('');
 const subN=n=>String(n).split('').map(d=>'₀₁₂₃₄₅₆₇₈₉'[+d]).join('');
 const gcd=(a,b)=>b?gcd(b,a%b):a;
@@ -422,8 +424,8 @@ const M=[
  {s:'Mg',name:'magnesium',z:2,E:-2.37,mm:24.3,metal:'#C9CCC4',ion:'#E8E4F0',ionA:.08,salt:'MgSO₄',an:'SO₄²⁻'},
  {s:'Al',name:'aluminium',z:3,E:-1.66,mm:27.0,metal:'#C4CCD4',ion:'#E6EEF2',ionA:.08,salt:'Al₂(SO₄)₃',an:'SO₄²⁻'},
  {s:'Zn',name:'zinc',z:2,E:-0.76,mm:65.4,metal:'#8E9AA6',ion:'#DDE6EE',ionA:.08,salt:'ZnSO₄',an:'SO₄²⁻'},
- {s:'Fe',name:'iron',z:2,E:-0.44,mm:55.8,metal:'#6B6E73',ion:'#9CCB8E',ionA:.22,salt:'FeSO₄',an:'SO₄²⁻'},
- {s:'Ni',name:'nickel',z:2,E:-0.25,mm:58.7,metal:'#A29F8C',ion:'#4FB36A',ionA:.38,salt:'NiSO₄',an:'SO₄²⁻'},
+ {s:'Fe',name:'iron',z:2,E:-0.447,mm:55.8,metal:'#6B6E73',ion:'#9CCB8E',ionA:.22,salt:'FeSO₄',an:'SO₄²⁻'},
+ {s:'Ni',name:'nickel',z:2,E:-0.257,mm:58.7,metal:'#A29F8C',ion:'#4FB36A',ionA:.38,salt:'NiSO₄',an:'SO₄²⁻'},
  {s:'Pb',name:'lead',z:2,E:-0.13,mm:207.2,metal:'#5C6670',ion:'#E2E2E8',ionA:.08,salt:'Pb(NO₃)₂',an:'NO₃⁻'},
  {s:'Cu',name:'copper',z:2,E:0.34,mm:63.5,metal:'#C27740',ion:'#2F86D6',ionA:.5,salt:'CuSO₄',an:'SO₄²⁻'},
  {s:'Ag',name:'silver',z:1,E:0.80,mm:107.9,metal:'#C9CED4',ion:'#EEF0F4',ionA:.08,salt:'AgNO₃',an:'NO₃⁻'}];
@@ -481,10 +483,10 @@ function texts(){const {A,K}=cell;
  $('#notation').textContent=show?`⊖ ${A.s} | ${ionOf(A)} ‖ salt bridge ‖ ${ionOf(K)} | ${K.s} ⊕`:'⊖ ? | ? ‖ salt bridge ‖ ? | ? ⊕';
  const e=n=>n===1?'e⁻':`${n}e⁻`,cf=n=>n===1?'':n;
  $('#halfEq').textContent=show?`Anode (−), oxidation:   ${A.s} → ${ionOf(A)} + ${e(A.z)}\nCathode (+), reduction: ${ionOf(K)} + ${e(K.z)} → ${K.s}\nOverall: ${cf(cell.ca)}${A.s} + ${cf(cell.ck)}${ionOf(K)} → ${cf(cell.ca)}${ionOf(A)} + ${cf(cell.ck)}${K.s}   (${cell.n} e⁻ transferred)`:'Make your prediction to see the half-equations.';
- $('#rE0').textContent=`${fx(K.E,2)} − (${fx(A.E,2)}) = ${fx(K.E-A.E,2)} V`.replace(/-/g,'−')}
+ $('#rE0').textContent=`${fE(K.E)} − (${fE(A.E)}) = ${fD(K.E,A.E)} V`.replace(/-/g,'−')}
 function readouts(){const c=conc();$('#oCL').textContent=fx(c.L,c.L<.01?4:3)+' M';$('#oCR').textContent=fx(c.R,c.R<.01?4:3)+' M';
  $('#rE').textContent=fx(cell.E,3)+' V';$('#rV').textContent=fx(cell.V,3)+' V';$('#rI').textContent=cell.dev==='volt'?'≈ 0 (voltmeter only)':fx(cell.I*1000,0)+' mA';
- if(!cell.noCell){const c=conc(),E0=cell.same?0:cell.K.E-cell.A.E,cf=(v,k)=>k===1?fx(v,3):`(${fx(v,3)})${k===2?'²':'³'}`;$('#nernst').textContent=`E = E° − (0.0592/${cell.n})·log(${cf(c.A,cell.ca)} / ${cf(c.K,cell.ck)}) = ${fx(E0,2)} − ${fx(0.0592/cell.n,4)}·log(${fx(Math.pow(c.A,cell.ca)/Math.pow(c.K,cell.ck),3)}) = ${fx(cell.E,3)} V`}else $('#nernst').textContent='E = 0 V';
+ if(!cell.noCell){const c=conc(),E0=cell.same?0:cell.K.E-cell.A.E,cf=(v,k)=>k===1?fx(v,3):`(${fx(v,3)})${k===2?'²':'³'}`;$('#nernst').textContent=`E = E° − (0.0592/${cell.n})·log(${cf(c.A,cell.ca)} / ${cf(c.K,cell.ck)}) = ${fx(E0,cell.same?2:dpE(cell.K.E,cell.A.E))} − ${fx(0.0592/cell.n,4)}·log(${fx(Math.pow(c.A,cell.ca)/Math.pow(c.K,cell.ck),3)}) = ${fx(cell.E,3)} V`}else $('#nernst').textContent='E = 0 V';
  if(cell.deadK)$('#nernst').textContent=`No ${ionOf(cell.K)} left to be reduced: the Nernst equation no longer applies and the cell voltage collapses to 0 V.`;
  const t=cell.t;$('#rT').textContent=t<3600?Math.round(t/60)+' min':fx(t/3600,1)+' h';
  $('#lmA').textContent=cell.answered&&!cell.noCell?`${cell.A.s} anode mass`:'Anode mass';$('#lmC').textContent=cell.answered&&!cell.noCell?`${cell.K.s} cathode mass`:'Cathode mass';
@@ -503,7 +505,7 @@ function readouts(){const c=conc();$('#oCL').textContent=fx(c.L,c.L<.01?4:3)+' M
 function renderPred(){const card=$('#predCard');if(cell.answered||cell.same||cell.noCell){card.hidden=true;return}card.hidden=false;$('#predMsg').hidden=true;
  $('#predBtns').innerHTML=[cell.L,cell.R].map((m,i)=>`<button type="button" data-p="${i?'R':'L'}">${i?'Right':'Left'}: ${m.s}</button>`).join('');
  $$('#predBtns button').forEach(b=>b.onclick=()=>{const ok=b.dataset.p===cell.an;const m=$('#predMsg');m.hidden=false;m.className='status '+(ok?'ok':'bad');
-  m.textContent=(ok?'Correct. ':'Not this time. ')+`E°(${ionOf(cell.A)}/${cell.A.s}) = ${fx(cell.A.E,2)} V is lower than E°(${ionOf(cell.K)}/${cell.K.s}) = ${fx(cell.K.E,2)} V, so ${cell.A.name} has the bigger tendency to lose electrons: it is the anode.`;
+  m.textContent=(ok?'Correct. ':'Not this time. ')+`E°(${ionOf(cell.A)}/${cell.A.s}) = ${fE(cell.A.E)} V is lower than E°(${ionOf(cell.K)}/${cell.K.s}) = ${fE(cell.K.E)} V, so ${cell.A.name} has the bigger tendency to lose electrons: it is the anode.`;
   cell.answered=true;texts();setTimeout(()=>{$('#predCard').hidden=true},3500);drawAll()})}
 
 /* =========================================================
@@ -948,20 +950,20 @@ $('#c3Lab').onchange=e=>{T3.labels=e.target.checked;if(T3.ready)T3.world.travers
    TAB 3 — axis of tendency
    ========================================================= */
 let pair=[];
-$('#eTb').innerHTML=[...M].sort((a,b)=>a.E-b.E).map(m=>`<tr><td>${ionOf(m)}/${m.s}</td><td>${ionOf(m)} + ${m.z===1?'':m.z}e⁻ → ${m.s}</td><td>${m.E>0?'+':''}${fx(m.E,2)}</td></tr>`).join('');
+$('#eTb').innerHTML=[...M].sort((a,b)=>a.E-b.E).map(m=>`<tr><td>${ionOf(m)}/${m.s}</td><td>${ionOf(m)} + ${m.z===1?'':m.z}e⁻ → ${m.s}</td><td>${m.E>0?'+':''}${fE(m.E)}</td></tr>`).join('');
 const RANK=[...M].sort((a,b)=>b.E-a.E);function axisGeom(w){const L=36,R=w-40;const X=E=>{const i=RANK.findIndex(m=>m.E===E);return L+i*(R-L)/(RANK.length-1)};return {L,R,X}}
 function drawAxis(){const c=$('#axis');const {x,w,h}=fit(c);x.clearRect(0,0,w,h);const {L,R,X}=axisGeom(w);const y=h*.55;
  x.strokeStyle=C.ink;x.lineWidth=2.5;x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.fillStyle=C.ink;x.beginPath();x.moveTo(R+12,y);x.lineTo(R,y-7);x.lineTo(R,y+7);x.closePath();x.fill();
  x.font='600 12px "IBM Plex Mono",monospace';x.textAlign='right';x.fillStyle=C.bad;x.fillText('tendency to lose e⁻ increases →',R,y+52);x.textAlign='left';x.fillStyle=C.a;x.fillText('← E° increases',L-20,y+70);
  const sorted=[...M].sort((a,b)=>a.E-b.E);sorted.forEach((m,i)=>{const px=X(m.E);const up=i%2===0;const sel=pair.includes(m);
   x.fillStyle=m.metal;x.strokeStyle=sel?C.accent:C.ink;x.lineWidth=sel?4:1.5;x.beginPath();x.arc(px,y,15,0,7);x.fill();x.stroke();x.fillStyle='#10202A';x.font='700 11px "IBM Plex Mono",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(m.s,px,y+.5);x.textBaseline='alphabetic';
-  x.fillStyle=C.muted;x.font='500 11px "IBM Plex Mono",monospace';x.fillText(`${m.E>0?'+':''}${fx(m.E,2)}`,px,y+32)});
+  x.fillStyle=C.muted;x.font='500 11px "IBM Plex Mono",monospace';x.fillText(`${m.E>0?'+':''}${fE(m.E)}`,px,y+32)});
  if(pair.length===2){const [a,b]=pair[0].E<pair[1].E?pair:[pair[1],pair[0]];x.strokeStyle=C.elec;x.lineWidth=3;const y2=y-52;x.beginPath();x.moveTo(X(a.E),y2);x.lineTo(X(b.E),y2);x.stroke();x.fillStyle=C.elec;x.beginPath();x.moveTo(X(b.E),y2);x.lineTo(X(b.E)+10,y2-6);x.lineTo(X(b.E)+10,y2+6);x.closePath();x.fill();
   x.font='700 12px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText(`e⁻ from ${a.s} to ${b.s}²`.replace('²',''),(X(a.E)+X(b.E))/2,y2-8)}}
 $('#axis').addEventListener('click',e=>{const r=$('#axis').getBoundingClientRect();const {X}=axisGeom(r.width);const px=e.clientX-r.left;let best=null,bd=40;for(const m of M){const d=Math.abs(X(m.E)-px);if(d<bd){bd=d;best=m}}if(!best)return;
  if(pair.includes(best))pair=pair.filter(m=>m!==best);else{pair.push(best);if(pair.length>2)pair.shift()}
  if(pair.length===2){const [a,b]=pair[0].E<pair[1].E?pair:[pair[1],pair[0]];const n=a.z*b.z/gcd(a.z,b.z),ca=n/a.z,ck=n/b.z,cf=k=>k===1?'':k;
-  $('#pairOut').textContent=`Anode (−): ${a.s}  (lower E°, bigger tendency to lose e⁻)\n  ${a.s} → ${ionOf(a)} + ${a.z===1?'':a.z}e⁻\nCathode (+): ${b.s}\n  ${ionOf(b)} + ${b.z===1?'':b.z}e⁻ → ${b.s}\nOverall: ${cf(ca)}${a.s} + ${cf(ck)}${ionOf(b)} → ${cf(ca)}${ionOf(a)} + ${cf(ck)}${b.s}\nE°cell = ${fx(b.E,2)} − (${fx(a.E,2)}) = ${fx(b.E-a.E,2)} V\nNotation: ⊖ ${a.s} | ${ionOf(a)} ‖ ${ionOf(b)} | ${b.s} ⊕`}
+  $('#pairOut').textContent=`Anode (−): ${a.s}  (lower E°, bigger tendency to lose e⁻)\n  ${a.s} → ${ionOf(a)} + ${a.z===1?'':a.z}e⁻\nCathode (+): ${b.s}\n  ${ionOf(b)} + ${b.z===1?'':b.z}e⁻ → ${b.s}\nOverall: ${cf(ca)}${a.s} + ${cf(ck)}${ionOf(b)} → ${cf(ca)}${ionOf(a)} + ${cf(ck)}${b.s}\nE°cell = ${fE(b.E)} − (${fE(a.E)}) = ${fD(b.E,a.E)} V\nNotation: ⊖ ${a.s} | ${ionOf(a)} ‖ ${ionOf(b)} | ${b.s} ⊕`}
  else $('#pairOut').textContent=pair.length?`${pair[0].s} chosen. Tap a second metal.`:'Tap two metals on the axis.';drawAxis()});
 
 /* =========================================================
@@ -1009,7 +1011,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
    EXERCISE: the student's cell, solved step by step in the lab (tour.js)
    ========================================================= */
 M.forEach((m,i)=>{['#exM1','#exM2'].forEach(id=>$(id).insertAdjacentHTML('beforeend',`<option value="${i}">${m.s} in ${m.salt} (E° ${sg(m.E)} V)</option>`))});
-function sg(v){return (v>0?'+':v<0?'−':'')+fx(Math.abs(v),2)}
+function sg(v){return (v>0?'+':v<0?'−':'')+fx(Math.abs(v),dpE(v))}
 $('#exM1').value=1;$('#exM2').value=7;
 const EXG={i1:1,i2:7,c1:1,c2:1};
 function exRead(){const num=(id)=>{const el=$(id),x=parseFloat(String(el.value).replace(',','.')),ok=isFinite(x)&&x>=0.001&&x<=2;el.setAttribute('aria-invalid',ok?'false':'true');return ok?x:null};
@@ -1039,7 +1041,7 @@ function exSolve(){const X=exRead();if(!X||!window.Tour)return;
  const setC=(k,c)=>{const el=$(k==='L'?'#sCL':'#sCR');el.value=Math.log10(c).toFixed(2);el.dispatchEvent(new Event('input',{bubbles:true}));snap(k,c)};
  const halfs=`Anode (−), oxidation:   ${A.s} → ${ionOf(A)} + ${e(A.z)}\nCathode (+), reduction: ${ionOf(K)} + ${e(K.z)} → ${K.s}`+(same?'':`\nOverall (${n} e⁻): ${cf(ca)}${A.s} + ${cf(ck)}${ionOf(K)} → ${cf(ca)}${ionOf(A)} + ${cf(ck)}${K.s}`);
  const qOf=(c,k)=>k===1?mc(c):'('+mc(c)+')'+(k===2?'²':'³');
- const nernst=`E = E° − (0.0592 / n) · log Q\nQ = [${ionOf(A)}]${ca>1?(ca===2?'²':'³'):''}${same?' anode':''} / [${ionOf(K)}]${ck>1?(ck===2?'²':'³'):''}${same?' cathode':''} = ${qOf(cA,ca)} / ${qOf(cK,ck)} = ${mc(Qv)}\nE = ${fx(E0,2)} − (0.0592 / ${n}) · log ${mc(Qv)}\nE = ${fx(E,3)} V`;
+ const nernst=`E = E° − (0.0592 / n) · log Q\nQ = [${ionOf(A)}]${ca>1?(ca===2?'²':'³'):''}${same?' anode':''} / [${ionOf(K)}]${ck>1?(ck===2?'²':'³'):''}${same?' cathode':''} = ${qOf(cA,ca)} / ${qOf(cK,ck)} = ${mc(Qv)}\nE = ${fx(E0,same?2:dpE(K.E,A.E))} − (0.0592 / ${n}) · log ${mc(Qv)}\nE = ${fx(E,3)} V`;
  const notation=std?`⊖ ${A.s} | ${ionOf(A)} ‖ ${ionOf(K)} | ${K.s} ⊕`:`⊖ ${A.s} | ${ionOf(A)} (${mc(cA)} M) ‖ ${ionOf(K)} (${mc(cK)} M) | ${K.s} ⊕`;
  const steps=[{title:'Solve it in the lab',html:'<p>'+$('#exText').textContent+'</p><p>We build the same cell, find the anode, calculate, then check with the voltmeter.</p>',
    onShow:()=>{go('lab')();if(cell.closed){cell.closed=false;syncSwitch()}$('#cPred').checked=true;$('#sCL').value=0;$('#sCR').value=0;zoomReset();setup()}},
@@ -1049,7 +1051,7 @@ function exSolve(){const X=exRead();if(!X||!window.Tour)return;
  else steps.push({el:'#predCard',title:'Which is the anode?',html:`<p>Compare E°: ${L.s} ${sg(L.E)} V, ${R.s} ${sg(R.E)} V.</p><p>The metal with the <b>lower E°</b> loses electrons more easily, so it is oxidised: it is the <b>anode (−)</b>. Tap your answer.</p>`,
    wait:()=>cell.answered,doIt:()=>{const b=document.querySelector('#predBtns [data-p="'+cell.an+'"]');if(b)b.click()},done:`Anode: ${A.name} (${aSide}). Cathode: ${K.name} (${kSideN}).`});
  steps.push({title:'Half-equations',html:calc(halfs)+(same?'':`<p>${ca>1||ck>1?`The electrons must cancel, so we multiply: ${cf(ca)?ca+' × '+A.s:''}${cf(ca)&&cf(ck)?' and ':''}${cf(ck)?ck+' × '+ionOf(K):''}, ${n} electrons each way.`:`${n} electrons are lost and ${n} are gained, so they cancel.`}</p>`)});
- if(!same)steps.push({title:'E°cell',html:calc(`E°cell = E°cathode − E°anode\nE°cell = ${fx(K.E,2).replace('-','−')} − (${fx(A.E,2).replace('-','−')})\nE°cell = ${fx(E0,2)} V`)+'<p>Positive, so the cell works by itself (spontaneous).</p>'});
+ if(!same)steps.push({title:'E°cell',html:calc(`E°cell = E°cathode − E°anode\nE°cell = ${fE(K.E).replace('-','−')} − (${fE(A.E).replace('-','−')})\nE°cell = ${fx(E0,same?2:dpE(K.E,A.E))} V`)+'<p>Positive, so the cell works by itself (spontaneous).</p>'});
  if(!std){if(Math.abs(cL-1)>1e-9)steps.push({el:()=>$('#sCL').closest('.field'),title:'Left concentration: '+mc(cL)+' M',html:`<p>Drag the slider until [${ionOf(L)}] shows about <b>${mc(cL)} M</b>.</p>`,wait:()=>{if(near('L',cL)){if(cell.c.L!==cL)snap('L',cL);return true}return false},doIt:()=>setC('L',cL),done:`[${ionOf(L)}] = ${mc(cL)} M.`});
   if(Math.abs(cR-1)>1e-9)steps.push({el:()=>$('#sCR').closest('.field'),title:'Right concentration: '+mc(cR)+' M',html:`<p>Drag the slider until [${ionOf(R)}] shows about <b>${mc(cR)} M</b>.</p>`,wait:()=>{if(near('R',cR)){if(cell.c.R!==cR)snap('R',cR);return true}return false},doIt:()=>setC('R',cR),done:`[${ionOf(R)}] = ${mc(cR)} M.`})}
  steps.push({el:()=>document.querySelector('[data-dev="volt"]').parentElement,title:'Connect the voltmeter',html:'<p>Choose <b>Voltmeter</b>. It lets almost no current through, so it reads the emf without using the cell up.</p>',wait:()=>cell.dev==='volt',doIt:()=>document.querySelector('[data-dev="volt"]').click(),done:'Voltmeter connected.'});
@@ -1058,7 +1060,7 @@ function exSolve(){const X=exRead();if(!X||!window.Tour)return;
  steps.push({el:()=>$('#rV').closest('.group'),title:'Check with the voltmeter',onShow:go('zoom'),html:`<p>We expect <b>${fx(std&&!same?E0:E,2)} V</b>. Read the voltmeter and E°cell here.</p>`,
    done:()=>'Voltmeter: '+$('#rV').textContent+(same?'':' · E°cell: '+$('#rE0').textContent.split('=').pop().trim())+'.',wait:()=>/V/.test($('#rV').textContent)&&cell.closed});
  steps.push({el:()=>$('#notation').closest('.group'),title:'Cell notation',html:calc(notation)+'<p>Anode on the left, cathode on the right. | is a phase boundary (metal | solution) and ‖ is the salt bridge.</p>'});
- steps.push({title:'Your answers',html:calc(`Anode (−): ${A.name}${same?' ('+mc(cA)+' M side)':''}  ·  Cathode (+): ${K.name}${same?' ('+mc(cK)+' M side)':''}\n${halfs}`+(same?'':`\nE°cell = ${fx(E0,2)} V`)+(!std||same?`\nemf E = ${fx(E,3)} V`:'')+`\n${notation}\n${A.s} anode loses mass · ${K.s} cathode gains mass`)+'<p>Compare them with your own working.</p>'});
+ steps.push({title:'Your answers',html:calc(`Anode (−): ${A.name}${same?' ('+mc(cA)+' M side)':''}  ·  Cathode (+): ${K.name}${same?' ('+mc(cK)+' M side)':''}\n${halfs}`+(same?'':`\nE°cell = ${fx(E0,same?2:dpE(K.E,A.E))} V`)+(!std||same?`\nemf E = ${fx(E,3)} V`:'')+`\n${notation}\n${A.s} anode loses mass · ${K.s} cathode gains mass`)+'<p>Compare them with your own working.</p>'});
  setTimeout(()=>Tour.start(steps,{label:'Exercise',skipText:'Stop',doneText:'Finish',lazy:true}),80)}
 $('#exSolve').onclick=exSolve;
 
