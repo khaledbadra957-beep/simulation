@@ -24,7 +24,7 @@
 .seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:9px;overflow:hidden}
 .seg button{border:0;border-right:1.5px solid var(--line);background:var(--stage);padding:5px 10px;font-weight:700;color:var(--muted)}
 .seg button:last-child{border-right:0}.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.seg.g2{display:grid;grid-template-columns:1fr 1fr}.seg.g2 button{border-right:0;border-bottom:1.5px solid var(--line)}.seg.g2 button:nth-child(odd){border-right:1.5px solid var(--line)}.seg.g2 button:nth-last-child(-n+2){border-bottom:0}
+.seg.g2{display:grid;grid-template-columns:1fr 1fr}.seg.g2 button{border-right:0;border-bottom:1.5px solid var(--line)}.seg.g2 button:nth-child(odd){border-right:1.5px solid var(--line)}.seg.g2 button:last-child{grid-column:1/-1;border:0}
 .ctl{display:flex;flex-direction:column;gap:10px}
 .sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;font-size:.92rem}
 .sl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent)}.sl output{font-family:var(--data)}
@@ -75,14 +75,14 @@ table.data th{font-weight:600;color:var(--muted)}table.data th:first-child,table
    <div class="card"><h3>Energy of one photon (eV)</h3><canvas id="eb" style="width:100%;height:190px;display:block" aria-label="Energy bars: photon energy hf, work function plus maximum kinetic energy, and the energy the voltage takes away"></canvas>
     <p class="small" id="ebNote" style="margin-top:6px"></p></div>
    <div class="card ctl">
-    <div><h3>Metal plate</h3><div class="seg g2" id="metal"><button type="button" data-m="na" aria-pressed="true">Sodium</button><button type="button" data-m="ca" aria-pressed="false">Calcium</button><button type="button" data-m="zn" aria-pressed="false">Zinc</button><button type="button" data-m="x" aria-pressed="false">Mystery</button></div></div>
+    <div><h3>Metal plate</h3><div class="seg g2" id="metal"><button type="button" data-m="na" aria-pressed="true">Sodium</button><button type="button" data-m="cs" aria-pressed="false">Caesium</button><button type="button" data-m="mg" aria-pressed="false">Magnesium</button><button type="button" data-m="ag" aria-pressed="false">Silver</button><button type="button" data-m="x" aria-pressed="false">Mystery</button></div></div>
     <label class="sl"><span>Brightness</span><output id="oB">60 %</output><input type="range" id="sB" min="0" max="100" step="1" value="60"></label>
     <label class="sl"><span>Voltage on the collector</span><output id="oV">0.00 V</output><input type="range" id="sV" min="-3.5" max="2" step="0.01" value="0"></label>
     <div class="row"><button class="btn" id="vDn" type="button" aria-label="Voltage down by 0.01 volt">−0.01 V</button><button class="btn" id="vUp" type="button" aria-label="Voltage up by 0.01 volt">+0.01 V</button><button class="btn primary" id="rec" type="button">Record stopping voltage</button></div>
    </div>
    <div class="card"><h3>Stopping voltage against frequency</h3><canvas id="graph" aria-label="Graph of stopping voltage against the frequency of the light"></canvas>
     <table class="data" id="tbl"></table><p class="small" id="fit" style="margin-top:8px">Record a stopping voltage to plot your first point.</p></div>
-   <div class="card" id="myst" hidden><h3>Which metal is the mystery plate?</h3><p class="small" style="margin-bottom:8px">Measure a stopping voltage, work out W = hf − eV<sub>stop</sub>, then choose. Work functions in eV: caesium 2.14, sodium 2.28, calcium 2.87, magnesium 3.66, zinc 4.31, copper 4.70.</p><div class="metals" id="guess"></div></div>
+   <div class="card" id="myst" hidden><h3>Which metal is the mystery plate?</h3><p class="small" style="margin-bottom:8px">Measure a stopping voltage, work out W = hf − eV<sub>stop</sub>, then choose. Work functions in eV: <span id="mystValues"></span>.</p><div class="metals" id="guess"></div></div>
    <div class="card">
     <label class="ck"><input type="checkbox" id="showCam" checked> Show my camera behind the bench</label>
     <div class="row" style="margin-top:10px"><button class="btn" id="reset" type="button">Start again</button></div>
@@ -109,14 +109,23 @@ const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z||0),fx=(v,d)=>v.toFixed(d),clamp=(v
 const HC=1239.84,E_CH=1.602e-19;                                     // hc in eV nm; the charge of an electron in C
 const FILT=[{id:'red',nm:650,name:'red',hex:0xE23B2E},{id:'green',nm:530,name:'green',hex:0x2FBF4A},{id:'blue',nm:450,name:'blue',hex:0x2F6FE0},{id:'violet',nm:400,name:'violet',hex:0x8A3FE0},{id:'uvb',nm:310,name:'ultraviolet',hex:0xC3A8FF},{id:'uvc',nm:250,name:'ultraviolet',hex:0xE4D8FF}];
 FILT.forEach(f=>{f.E=HC/f.nm;f.f=2997.92/f.nm;f.css='#'+('00000'+f.hex.toString(16)).slice(-6)});     // photon energy in eV; frequency in 10^14 Hz
-const TABLE=[['Caesium',2.14],['Sodium',2.28],['Calcium',2.87],['Magnesium',3.66],['Zinc',4.31],['Copper',4.70]];
-const METALS={na:{name:'Sodium',W:2.28,col:0xC9CCD0},ca:{name:'Calcium',W:2.87,col:0xB5B0A4},zn:{name:'Zinc',W:4.31,col:0x93A1AE},x:{name:'Mystery metal',W:0,col:0x6E7480,truth:''}};
-function newMystery(){const m=[TABLE[0],TABLE[3],TABLE[5]][Math.floor(Math.random()*3)];METALS.x.truth=m[0];METALS.x.W=m[1]}newMystery();
+const METALS={
+ cs:{name:'Caesium',W:1.95,col:0xB5B0A4},
+ na:{name:'Sodium',W:2.36,col:0xC9CCD0},
+ mg:{name:'Magnesium',W:3.66,col:0xA8ADB3},
+ ag:{name:'Silver',W:4.6,col:0x93A1AE},
+ x:{name:'Mystery metal',W:0,col:0x6E7480,truth:''}
+};
+const TABLE=[METALS.cs,METALS.na,METALS.mg,METALS.ag].map(({name,W})=>[name,W]);
+const MYSTERY_METALS=[METALS.cs,METALS.mg,METALS.ag];
+function newMystery(){const {name,W}=MYSTERY_METALS[Math.floor(Math.random()*MYSTERY_METALS.length)];METALS.x.truth=name;METALS.x.W=W}
+function emptyMeasurements(){return Object.fromEntries(Object.keys(METALS).map(id=>[id,[]]))}
+newMystery();
 const ISAT=2.0;                                                       // nA of photocurrent for each 1 % of brightness, when every electron is collected
 /* photocurrent in nA: nothing below the threshold frequency; a retarding voltage turns back the slower electrons */
 function current(f,W,bright,v){const ke=f?f.E-W:0;if(!f||ke<=0||bright<=0)return 0;return ISAT*bright*clamp((v+ke)/(ke+.4),0,1)}
 
-const TX=-.9,TY=1.75,NOSE=V(1.05,4.75),S={metal:'na',filt:null,bright:60,V:0,I:0,done:{},data:{na:[],ca:[],zn:[],x:[]},time:0,acc:0,t:{},bmin:null,bmax:null,solved:false};
+const TX=-.9,TY=1.75,NOSE=V(1.05,4.75),S={metal:'na',filt:null,bright:60,V:0,I:0,done:{},data:emptyMeasurements(),time:0,acc:0,t:{},bmin:null,bmax:null,solved:false};
 const G_EB={t:0};
 const K=HandKit.create({stage:$('stage'),canvas:$('gl'),hud:$('hud'),video:$('video'),intro:$('intro'),startCam:$('startCam'),startMouse:$('startMouse'),showCam:$('showCam'),status:setStatus,
  layout(k){const lx=-k.halfW+.85,mx=Math.min(k.halfW-1.45,4.7);rack.position.x=lx+.95;
@@ -164,13 +173,14 @@ function setMetal(id){S.metal=id;tube.cat.color.setHex(METALS[id].col);tube.cat.
  results();if(cur()==='mystery'&&id==='x')say('The mystery plate is in. Find a colour that frees electrons, measure its stopping voltage and record it. Then W = hf − eV(stop) tells you which metal it is.');
  else if(K.safe())say(METALS[id].name+' plate in the tube'+(id==='x'?'.':': its work function is '+fx(METALS[id].W,2)+' eV.'))}
 document.querySelectorAll('#metal button').forEach(b=>b.onclick=()=>setMetal(b.dataset.m));
+$('mystValues').textContent=TABLE.map(([name,W])=>name.toLowerCase()+' '+W).join(', ');
 $('guess').innerHTML=TABLE.map(m=>`<button class="btn" type="button" data-n="${m[0]}">${m[0]}</button>`).join('');
 document.querySelectorAll('#guess button').forEach(b=>b.onclick=()=>{const rows=S.data.x.filter(r=>r.Vs!=null);if(!rows.length){say('Measure first: record at least one stopping voltage for the mystery plate.');return}
  const W=rows.reduce((a,r)=>a+(r.f.E-r.Vs),0)/rows.length;
  if(b.dataset.n===METALS.x.truth){S.solved=true;S.done.mystery=true;steps();say('Correct: it is '+METALS.x.truth.toLowerCase()+'. Your measurements give W = hf − eV(stop) = '+fx(W,2)+' eV, and the table value is '+fx(METALS.x.W,2)+' eV.');setStatus('All steps done. Start again for a new mystery metal.','ok')}
  else say('Not '+b.dataset.n.toLowerCase()+'. Your own measurements give W = hf − eV(stop) = '+fx(W,2)+' eV. Compare that with the table.')});
 
-const STEPS=[['safe','Put on the safety goggles'],['violet','Slide the violet filter (400 nm) into the lamp'],['red','Change to the red filter and turn the brightness right up'],['bright','Change to the blue filter and turn the brightness down and up'],['stop','Make the voltage negative until the current just stops, then record it'],['same','Change the brightness and record the stopping voltage again'],['three','Record the stopping voltage for three different colours'],['mystery','Fit the mystery plate and find out which metal it is']];
+const STEPS=[['safe','Put on the safety goggles'],['violet','With sodium, slide the violet filter (400 nm) into the lamp'],['red','Change to the red filter and turn the brightness right up'],['bright','Change to the blue filter and turn the brightness down and up'],['stop','Make the voltage negative until the current just stops, then record it'],['same','Change the brightness and record the stopping voltage again'],['three','Record the stopping voltage for three different colours with sodium'],['mystery','Fit the mystery plate and find out which metal it is']];
 const cur=()=>{for(const [k] of STEPS)if(!S.done[k])return k;return null};
 function steps(){S.done.safe=K.safe();const c=cur();$('steps').innerHTML=STEPS.map(([k,t])=>`<li class="${S.done[k]?'done':''}${k===c?' now':''}"><i></i><span>${t}</span></li>`).join('')}
 function tick(k,text){S.done[k]=true;say(text);steps()}
@@ -198,7 +208,7 @@ function record(){if(!K.safe()){say('Goggles first.');return}const f=filt(),m=me
   if(cur()==='stop')tick('stop','Stopping voltage for '+f.name+' light: '+fx(Vs,2)+' V. The fastest electrons left the plate with a kinetic energy of '+fx(Vs,2)+' eV: KE(max) = eV(stop). Now change the brightness and measure it again.');
   else say('Recorded: '+f.name+' light, '+fx(f.f,2)+' × 10¹⁴ Hz, stopping voltage '+fx(Vs,2)+' V.')}
  results();const n=rows.filter(r=>r.Vs!=null).length;
- if(cur()==='three'&&n>=3){const q=fit(rows);tick('three','Three colours on one straight line. Its slope is h ÷ e, which gives h = '+fx(q.h*1e34,2)+' × 10⁻³⁴ J·s (the accepted value is 6.63). It crosses zero at the threshold frequency '+fx(q.f0,2)+' × 10¹⁴ Hz, so W = hf₀ = '+fx(q.W,2)+' eV. Einstein: KE(max) = hf − W. Now try the mystery plate.')}}
+ if(cur()==='three'&&S.metal==='na'&&n>=3){const q=fit(rows);tick('three','Three colours on one straight line. Its slope is h ÷ e, which gives h = '+fx(q.h*1e34,2)+' × 10⁻³⁴ J·s (the accepted value is 6.63). It crosses zero at the threshold frequency '+fx(q.f0,2)+' × 10¹⁴ Hz, so W = hf₀ = '+fx(q.W,2)+' eV. Einstein: KE(max) = hf − W. Now try the mystery plate.')}}
 $('rec').onclick=record;
 function fit(rows){const p=rows.filter(r=>r.Vs!=null);if(p.length<2)return null;const n=p.length,sx=p.reduce((a,r)=>a+r.f.f,0),sy=p.reduce((a,r)=>a+r.Vs,0),sxx=p.reduce((a,r)=>a+r.f.f*r.f.f,0),sxy=p.reduce((a,r)=>a+r.f.f*r.Vs,0),a=(n*sxy-sx*sy)/(n*sxx-sx*sx),b=(sy-a*sx)/n;
  return {a,b,h:a*1e-14*E_CH,W:-b,f0:-b/a}}
@@ -216,7 +226,7 @@ function graph(){const c=$('graph'),dpr=Math.min(2,window.devicePixelRatio||1),w
    if(me&&q.f0>0&&q.f0<13){g.fillStyle=g.strokeStyle;g.textAlign='center';g.textBaseline='bottom';g.fillText('f₀',X(q.f0),Y(0)-4);g.beginPath();g.arc(X(q.f0),Y(0),3,0,6.3);g.fill()}}
   for(const r of rows){const px=X(r.f.f),py=Y(r.Vs==null?0:r.Vs);g.beginPath();g.arc(px,py,5,0,6.3);if(r.Vs==null){g.strokeStyle=r.f.css;g.lineWidth=2;g.stroke();g.beginPath();g.moveTo(px-3,py-3);g.lineTo(px+3,py+3);g.moveTo(px+3,py-3);g.lineTo(px-3,py+3);g.stroke()}else{g.fillStyle=r.f.css;g.fill();g.strokeStyle=ink;g.lineWidth=1.2;g.stroke()}}
   g.globalAlpha=1}}
-$('reset').onclick=()=>{Object.assign(S,{metal:'na',filt:null,done:{},data:{na:[],ca:[],zn:[],x:[]},t:{},bmin:null,bmax:null,solved:false});newMystery();K.takeOff();for(const id in slides){slides[id].userData.placed=false;K.home(slides[id])}setV(0);setB(60);setMetal('na');steps();say('Safety first: the lamp gives out ultraviolet light. Put on the goggles.')};
+$('reset').onclick=()=>{Object.assign(S,{metal:'na',filt:null,done:{},data:emptyMeasurements(),t:{},bmin:null,bmax:null,solved:false});newMystery();K.takeOff();for(const id in slides){slides[id].userData.placed=false;K.home(slides[id])}setV(0);setB(60);setMetal('na');steps();say('Safety first: the lamp gives out ultraviolet light. Put on the goggles.')};
 
 /* ---------- every frame ---------- */
 /* energy bars: hf = W + KE(max); a retarding voltage takes e|V| from each electron, so the current stops when e|V| ≥ KE(max) */
@@ -260,9 +270,9 @@ function frame(dt0,now){if(now-(G_EB.t||0)>200){G_EB.t=now;drawEB()}const dt=Mat
  for(const e of els){if(!e.on)continue;const en=e.ke+S.V*(e.x/GAP);if(e.dir>0&&en<=.003)e.dir=-1;e.x+=e.dir*1.5*Math.sqrt(Math.max(.03,en))*dt;if(e.x<0||e.x>GAP||!S.filt){e.on=false;e.s.visible=false;continue}e.s.position.set(CAT.x+.1+e.x+(e.y*.3)*(1-e.x/GAP),CAT.y+e.y,e.z)}
  // steps
  const c=cur(),hold=(k,ok,sec)=>{S.t[k]=ok?(S.t[k]||0)+dt:0;return S.t[k]>=sec};
- if(c==='violet'){if(hold('v',on&&f.id==='violet'&&S.I>1,.9))tick('violet','Electrons! Violet light knocks them out of the sodium, they cross the vacuum to the collector, and the ammeter reads '+fx(S.I,0)+' nA. Each violet photon carries hf = '+fx(f.E,2)+' eV, more than the '+fx(m.W,2)+' eV needed to free an electron (the work function). Now swap in the red filter.')}
- else if(c==='red'){if(hold('r',on&&f.id==='red'&&S.bright>=95,1))tick('red','Nothing, even at full brightness. A red photon has only '+fx(f.E,2)+' eV, less than the work function, and an electron takes its energy from one photon only. More light means more photons, not bigger ones. A wave model cannot explain this. Now try the blue filter and change the brightness.')
-  else if(on&&f.id==='red'&&S.bright<95&&!S.t.redHint&&(S.t.rh=(S.t.rh||0)+dt)>1.5){S.t.redHint=1;say('Red light, and the ammeter reads zero. Maybe the light is just too dim? Turn the brightness right up to 100 % and see.')}}
+ if(c==='violet'){if(hold('v',on&&S.metal==='na'&&f.id==='violet'&&S.I>1,.9))tick('violet','Electrons! Violet light knocks them out of the sodium, they cross the vacuum to the collector, and the ammeter reads '+fx(S.I,0)+' nA. Each violet photon carries hf = '+fx(f.E,2)+' eV, more than the '+fx(m.W,2)+' eV needed to free an electron (the work function). Now swap in the red filter.')}
+ else if(c==='red'){if(hold('r',on&&S.metal==='na'&&f.id==='red'&&S.bright>=95,1))tick('red','Nothing, even at full brightness. A red photon has only '+fx(f.E,2)+' eV, less than the work function, and an electron takes its energy from one photon only. More light means more photons, not bigger ones. A wave model cannot explain this. Now try the blue filter and change the brightness.')
+  else if(on&&S.metal==='na'&&f.id==='red'&&S.bright<95&&!S.t.redHint&&(S.t.rh=(S.t.rh||0)+dt)>1.5){S.t.redHint=1;say('Red light, and the ammeter reads zero. Maybe the light is just too dim? Turn the brightness right up to 100 % and see.')}}
  else if(c==='bright'&&on&&ke>0&&S.V>=0){if(S.bmin==null){S.bmin={b:S.bright,I:S.I};S.bmax={b:S.bright,I:S.I}}if(S.bright<S.bmin.b)S.bmin={b:S.bright,I:I};if(S.bright>S.bmax.b)S.bmax={b:S.bright,I:I};
   if(S.bmax.b-S.bmin.b>=40&&S.bmin.b>0)tick('bright','The current follows the brightness: '+fx(S.bmin.I,0)+' nA at '+S.bmin.b+' % and '+fx(S.bmax.I,0)+' nA at '+S.bmax.b+' %. More photons each second free more electrons each second. Next: how much energy does each electron have? Make the voltage negative until the current just reaches zero, then press Record.')}
  else if(c==='safe'&&K.safe())steps()}
