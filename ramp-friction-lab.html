@@ -187,6 +187,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hot:#FF7B73}}
 :root[data-theme="dark"]{--hot:#FF7B73}
 #ramp-surface-picker{width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+#p-vectors .transport>button:not([lang]){display:none}
 </style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
 
 <header class="topbar">
@@ -511,7 +512,7 @@ function modelScene(ramp){
     let support;
     if(ramp){
      const profile=new TH.Shape();
-     profile.moveTo(0,0);profile.lineTo(10,0);profile.lineTo(10,1);profile.closePath();
+     profile.moveTo(0,0);profile.lineTo(10,0);profile.lineTo(10,10);profile.closePath();
      support=new TH.Mesh(new TH.ExtrudeGeometry(profile,{depth:2.65,bevelEnabled:false}),new TH.MeshStandardMaterial({color:0x71898a,roughness:.9}));
      support.position.z=-1.325;root.add(support);
     }
