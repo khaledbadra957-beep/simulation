@@ -315,6 +315,15 @@
       mis: [["Static friction is always μs FN.", "That is its maximum. A smaller push needs less static friction."], ["The normal force always equals weight.", "On a ramp without other perpendicular forces, FN = Fg cos θ."], ["A box at constant speed has no friction.", "The push balances kinetic friction. The net force is zero."], ["Vector lengths always add.", "Add the components. Direction matters."]],
       qs: ["Why does the box stay still under a gentle push?", "Why does doubling the push in Example 4 make the box speed up?", "How can you find μs with a tilting board?", "Which way does the equilibrant point?"]
     },
+    'projectile-circular-lab.html': {
+      big: "Horizontal and vertical projectile motion can be studied separately. On a circle, velocity points along the path while acceleration points towards the centre. Add velocities to change from one moving frame to another.",
+      tryThis: ["Drop a ball and launch another horizontally. Which lands first?", "Pause an angled launch at the highest point. Compare vx and vy.", "Halve the stopper’s period. Compare tension.", "Cut the string. Compare the new path with the last velocity arrow.", "Draw the ferry and marble velocities tip to tail."],
+      words: [["Projectile", "an object moving under gravity after release"], ["Strobe", "a series of positions recorded at equal time steps"], ["Tangent", "the straight line that touches the circle at one point"], ["Centripetal acceleration", "acceleration toward the centre of a circle"], ["Period T", "the time for one turn"], ["Relative velocity", "velocity measured from a chosen frame"]],
+      goals: ["Separate horizontal motion from vertical motion.", "Find the speed, acceleration and force in circular motion.", "Add relative velocities with directions."],
+      flow: [["2 min", "Predict", "Which ball lands first, the one you drop or the one you launch horizontally?"], ["8 min", "Explore", "Compare the strobe positions. Then halve the stopper’s period and cut its string."], ["6 min", "Explain", "Use tip-to-tail arrows to find the marble’s velocity relative to the water."], ["4 min", "Apply", "Try the Challenge questions."]],
+      mis: [["Horizontal speed changes fall time.", "With equal initial height and equal vertical speed, both balls land together."], ["Both velocity components are zero at the top.", "Only vy is zero there. vx stays constant."], ["The released stopper moves outward along the radius.", "It continues along the tangent at its release point."], ["The marble’s speed is 4.75 m/s.", "East and north are perpendicular. Add the vectors before finding the speed."]],
+      qs: ["Why do the two balls land together?", "Why does the stopper accelerate at constant speed?", "Which way does the marble move relative to the water?"]
+    },
     'electrons-lab.html': {
       big: 'Electrons fill orbitals from the lowest energy up (aufbau), two per orbital with opposite spins (Pauli), one per orbital before pairing (Hund). The outer electrons explain where an element sits in the table and its trends.',
       tryThis: [
@@ -497,6 +506,7 @@
     'motion-graphs-lab.html': ["The gaps between the dots get bigger each second.", "The acceleration is constant (−9.8 m/s²), so the slope never changes; v passes through zero at the top and becomes negative on the way down.", "During the reaction time the car still moves at full speed: 25 m/s × 0.45 s = 11 m before the brakes even start."],
     'forces-lab.html': ["The pushes are equal and opposite: 100 N − 100 N = 0 N.", "The slope is acceleration. With the same Fnet, a = Fnet/m is smaller for a larger mass.", "The scale reads 0 N. The real weight is still Fg = mg.", "Upward drag equals downward weight. Fnet = 0, so a = 0.", "Earth pulls the ball down and the ball pulls Earth up. The table pushes the ball up and the ball pushes the table down."],
     'ramp-friction-lab.html': ["Static friction matches the push in the opposite direction.", "Friction stays 49 N. The net force is 98 − 49 = 49 N, so the box accelerates.", "Measure the angle φ at the start of sliding. Then μs = tan φ.", "It points opposite the resultant and has the same size."],
+    'projectile-circular-lab.html': ["They start with the same height and vertical velocity, and gravity gives them the same vertical acceleration.", "Its velocity changes direction. The acceleration points to the centre.", "It moves at about 4.1 m/s at 11° north of east."],
     'electrons-lab.html': ['4s is lower in energy than 3d, so the aufbau principle fills it first.', 'Oxygen’s fourth 2p electron has to pair up in an orbital that already has one electron. The two repel, so it is easier to remove.', '410 nm: a shorter wavelength means a higher frequency, and E = hν, so more energy (about 4.85 × 10⁻¹⁹ J against 3.03 × 10⁻¹⁹ J).'],
     'kinetics-lab.html': ['The reagents are used up, so collisions become rarer and the rate (the slope) falls to zero when the limiting reagent is gone.', 'If H₂O₂ is the limiting reagent, n(I₂)max doubles. If iodide is limiting, it stays the same.', 'Cold water slows the reaction almost to a stop, so the amount you measure is the amount at that moment.'],
     'organic-naming-lab.html': ['Same formula, C₄H₁₀, but a different shape. The straight chain has more surface contact and stronger London forces, so butane boils higher (about −1 °C, against about −12 °C).', 'Tollens’ reagent (silver mirror) or Fehling’s solution (red precipitate): positive with an aldehyde, negative with a ketone.'],
@@ -684,6 +694,7 @@
     'motion-graphs-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'forces-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'ramp-friction-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
+    'projectile-circular-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'electrons-lab.html': { hide: ['#undoE', '#specClr'], start: '#nextE' },
     'kinetics-lab.html': { hide: ['.seg:has([data-spd])', '.field:has([data-every])', '.seg:has([data-view])', 'label:has(#cMax)'], start: '#runBtn' },
     'galvanic-cell-lab.html': { hide: ['#p-cell > .checks', '.seg:has([data-rep])', 'label:has(#c3Lab)', '#t3Reset'], start: '#swBtn' },
@@ -886,6 +897,7 @@
     'motion-graphs-lab.html': {"intro": "[data-tab=\"road\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"road\"]"},
     'forces-lab.html': {"intro": "[data-tab=\"push\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"push\"]"},
     'ramp-friction-lab.html': {"intro": "[data-tab=\"floor\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ramp\"]"},
+    'projectile-circular-lab.html': {"intro": "[data-tab=\"launch\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"circle\"]"},
     'electrons-lab.html': { intro: '[data-tab="cfg"]', game: '[data-tab="chal"]', ex: '[data-tab="ex"]' },
     'kinetics-lab.html': { intro: '[data-tab="lab"]', game: '[data-tab="chal"]' },
     'organic-naming-lab.html': { intro: '#t-build', game: '#t-quiz', gameName: 'Name challenge' },
