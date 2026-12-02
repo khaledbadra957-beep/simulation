@@ -60,9 +60,9 @@ function launchPicture(S,P){
  return D;
 }
 const LAUNCH={
- init:()=>({t:0}),onParam(id,v,S){S.t=0},
+ init:()=>({t:0,inspect:false}),onParam(id,v,S){S.t=0;S.inspect=false},
  act(id,S,P){if(id==='apex')S.t=flight(P).peak},
- step(dt,P,S){S.t=Math.min(flight(P).T,S.t+dt)},
+ step(dt,P,S){if(!S.inspect)S.t=Math.min(flight(P).T,S.t+dt)},
  readout(S,P,L){
   const Q=flight(P), a=position(P,Q,S.t);
   return [[l(L,'Time','الزمن'),fmt(S.t)+' s'],[l(L,'Height','الارتفاع'),fmt(a[1])+' m'],['vx',fmt(Q.vx)+' m/s'],['vy',fmt(Q.vy0-G*S.t)+' m/s'],
@@ -104,6 +104,11 @@ function circlePicture(S,P){
  const R=P.radius, Q=orbit(P,S.t), D=picture([-1.5*R,-1.55*R,1.55*R,1.55*R]);
  const path=Array.from({length:81},(_,i)=>vec(R,tau*i/80));
  D.path(path,'guide');
+ if(P.mode!==0){
+  // OWN NUMBERS: lane width and painted track markings are illustrative.
+  for(const edge of [.89,1.11])D.path(path.map(p=>mul(p,edge)),'guide');
+  for(let i=0;i<24;i++)D.line(vec(R,tau*i/24),vec(R,tau*(i+.4)/24),'ink');
+ }
  D.dot(ZERO,'ink',4);
  if(S.cut){
   const A=S.cut.p,B=add(A,mul(S.cut.v,S.after)), C=add(A,mul(S.cut.v,.85*R/S.cut.speed));
@@ -112,13 +117,18 @@ function circlePicture(S,P){
   D.dot(B,'main',7);
   D.arrow(B,add(B,mul(S.cut.v,.27*R/S.cut.speed)),'vx');
  }else{
-  D.line(ZERO,Q.p,'ink');
+  if(P.mode===0)D.line(ZERO,Q.p,'ink');
+  if(P.mode===2){
+   const forward=mul(Q.v,.15*R/Q.speed),side=mul(Q.p,.075);
+   const nose=add(Q.p,forward),rear=add(Q.p,mul(forward,-1));
+   D.path([add(nose,side),add(nose,mul(side,-1)),add(rear,mul(side,-1)),add(rear,side),add(nose,side)],'main');
+  }
   D.dot(Q.p,'main',8);
   D.arrow(Q.p,add(Q.p,mul(Q.v,.45*R/Q.speed)),'vx');
   D.arrow(Q.p,mul(Q.p,.50),'vy');
   if(P.mode===2){
    // OWN NUMBERS: show the unrestrained marker for an illustrative part of one turn.
-   const s=Math.min(S.t/P.period,.15), straight=[R,tau*R*s];
+   const straight=[R,Q.speed*S.t];
    D.line([R,0],[R,.95*R],'other');D.dot(straight,'other',6);
   }
  }
@@ -128,6 +138,7 @@ const CIRCLE={
  init:()=>({t:0,cut:null,after:0}),onParam(id,v,S){Object.assign(S,CIRCLE.init())},
  step(dt,P,S){
   if(S.cut)S.after=Math.min(S.after+dt,.85*P.radius/S.cut.speed);
+  else if(P.mode===2)S.t=(S.t+dt)%(P.period*.15);
   else S.t=(S.t+dt)%P.period;
  },
  picture:circlePicture,
@@ -170,8 +181,17 @@ function relativePicture(S,P){
  for(let x=Math.ceil(left/delta)*delta;x<right;x+=delta)D.line([x,bottom],[x,top],'grid');
  for(let y=Math.ceil(bottom/delta)*delta;y<top;y+=delta)D.line([left,y],[right,y],'grid');
  const lane=scale*.11;
- if(P.mode===0||P.mode===1){
-  D.path([[left+pad*.5,-lane],[frame[0],-lane],[frame[0]+pad*.4,0],[frame[0],lane],[left+pad*.5,lane],[left+pad*.5,-lane]],'grid');
+ if(P.mode===0){
+  const rear=left+pad*.4,front=frame[0]+pad*.4;
+  D.path([[rear,-lane],[front,-lane],[front,lane],[rear,lane],[rear,-lane]],'guide');
+  for(const fraction of [.18,.42,.66,.88]){
+   const x=rear+(front-rear)*fraction;
+   D.line([x,-lane],[x,-lane*.65],'guide');D.line([x,lane],[x,lane*.65],'guide');
+  }
+ }else if(P.mode===1){
+  const stern=left+pad*.5;
+  D.path([[stern,-lane],[frame[0],-lane],[frame[0]+pad*.4,0],[frame[0],lane],[stern,lane],[stern,-lane]],'guide');
+  D.path([[stern+lane*.2,-lane*.65],[stern+lane,-lane*.65],[stern+lane,lane*.65],[stern+lane*.2,lane*.65],[stern+lane*.2,-lane*.65]],'guide');
  }else if(P.mode===2){
   D.line([left,-lane],[right,-lane],'ink');D.line([left,top-pad*.5],[right,top-pad*.5],'ink');
   D.path([[-lane*.4,-lane*.55],[0,lane*.60],[lane*.4,-lane*.55],[-lane*.4,-lane*.55]],'ink');
@@ -331,6 +351,7 @@ function plotLaunch(canvas,S,P,L,C){
   x.font='600 11px "IBM Plex Mono", monospace';x.textAlign='right';
   x.fillText(fmt(max)+' m',left-3,top+5);x.fillText('0',left-3,bottom+4);
   x.fillText(fmt(f.T)+' s',right,h-5);
+  if(i===0){x.textAlign='left';x.fillText(l(L,'Drag time ↔','اسحب الزمن ↔'),left,h-5)}
   x.strokeStyle=cs[role];x.lineWidth=2;x.beginPath();
   for(let k=0;k<=36;k++){
    const t=f.T*k/36, v=position(P,f,t)[i];
@@ -344,6 +365,32 @@ const legends={
  circle:[['main',bi('Moving object','الجسم المتحرك')],['vx',bi('Tangent velocity','السرعة المماسية')],['vy',bi('Inward acceleration','التسارع نحو المركز')],['other',bi('Unrestrained passenger','راكب دون قوة جانبية')]],
  relative:[['vx',bi('Moving frame','الإطار المتحرك')],['vy',bi('In the frame','داخل الإطار')],['result',bi('Resultant','المحصلة')]]
 };
+// Inspect either position graph at a real flight time, like the Pulse lab's scrubber.
+function bindTimeGraph(canvas,sim){
+ const inspect=t=>{
+  sim.state.inspect=true;
+  sim.state.t=Math.max(0,Math.min(t,flight(sim.P).T));
+ };
+ let start=null;
+ function scrub(event){
+  const distance=event.clientX-start.left;
+  inspect(flight(sim.P).T*distance/start.width);
+ }
+ canvas.onpointerdown=event=>{
+  if(start||event.button!==0)return;
+  const box=canvas.getBoundingClientRect(),pane=box.width/2;
+  start={left:box.left+(event.clientX-box.left>=pane?pane:0)+49,width:Math.max(1,pane-61)};
+  canvas.setPointerCapture(event.pointerId);scrub(event);
+ };
+ canvas.onpointermove=event=>{if(start&&canvas.hasPointerCapture(event.pointerId))scrub(event)};
+ const release=()=>{start=null;sim.state.inspect=false};
+ canvas.onlostpointercapture=release;canvas.onblur=release;
+ canvas.onkeydown=event=>{
+  const total=flight(sim.P).T;
+  const times={ArrowLeft:sim.state.t-total/50,ArrowRight:sim.state.t+total/50,Home:0,End:total};
+  if(Object.hasOwn(times,event.key)){event.preventDefault();inspect(times[event.key])}
+ };
+}
 function mountLab(host,spec){
  const M=spec.module;
  let legend,graph,cut,prevLang,sim;
@@ -359,6 +406,12 @@ function mountLab(host,spec){
    }
    if(spec.id==='launch'){
     if(legend)legend.querySelector('[data-role=other]').hidden=!(P.drop||P.compare);
+    if(graph){
+     graph.setAttribute('aria-valuemax',String(flight(P).T));
+     graph.setAttribute('aria-valuenow',String(S.t));
+     graph.setAttribute('aria-valuetext',fmt(S.t)+' s');
+     graph.setAttribute('aria-label',l(L,'Inspect flight time','استكشف زمن التحليق'));
+    }
     plotLaunch(graph,S,P,L,C);
    }
    if(spec.id==='circle'&&legend){
@@ -376,8 +429,9 @@ function mountLab(host,spec){
  const scene=host.querySelector('.scene');
  legend=document.createElement('div');legend.className='proj-legend';scene.after(legend);
  if(spec.id==='launch'){
-  graph=document.createElement('canvas');graph.className='proj-graphs';graph.setAttribute('role','img');
-  graph.setAttribute('aria-label','Horizontal and vertical position against time');legend.after(graph);
+  graph=document.createElement('canvas');graph.className='proj-graphs';graph.tabIndex=0;
+  graph.setAttribute('role','slider');graph.setAttribute('aria-valuemin','0');
+  legend.after(graph);bindTimeGraph(graph,sim);
  }
  if(spec.id==='circle'){
   cut=document.createElement('button');cut.type='button';cut.className='btn proj-action';cut.textContent='Cut string';
