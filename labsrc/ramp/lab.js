@@ -240,7 +240,7 @@ function modelScene(ramp){
     let support;
     if(ramp){
      const profile=new TH.Shape();
-     profile.moveTo(0,0);profile.lineTo(10,0);profile.lineTo(10,1);profile.closePath();
+     profile.moveTo(0,0);profile.lineTo(10,0);profile.lineTo(10,10);profile.closePath();
      support=new TH.Mesh(new TH.ExtrudeGeometry(profile,{depth:2.65,bevelEnabled:false}),new TH.MeshStandardMaterial({color:0x71898a,roughness:.9}));
      support.position.z=-1.325;root.add(support);
     }
