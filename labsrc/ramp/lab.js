@@ -68,7 +68,11 @@ const surfaceRows=[
  [bi('Book example box','صندوق المثال'),.30,.20,0xa39575]
 ];
 const forcesColor=C=>({push:C.a||'#2F6FD0',friction:C.brass||'#B8913A',normal:C.ok||'#1E8A55',weight:C.hot||'#D9534F'});
-const movingState=()=>({t:0,x:0,v:0,sweep:false,done:false});
+const movingState=()=>({t:0,x:0,v:0,sweep:false,done:false,wasSliding:false});
+function slipCue(S,sliding,sound){
+ if(sliding&&!S.wasSliding&&sound)sound.blip(480,.08,.04);
+ S.wasSliding=sliding;
+}
 function advance(S,dt,a){
  let d=dt;
  if(a<0&&S.v+a*dt<0)d=S.v/-a;
@@ -95,13 +99,22 @@ function floorGraph(x,B,C,S,P,L,hi){
 }
 const FLOOR={
  init(P){return {...movingState(),v:P.speed}},
- onParam(id,v,S){S.done=false;S.sweep=false;if(id==='speed'){S.v=v;S.x=0;S.t=0}},
+ onParam(id,v,S,P){
+  if(id==='data')return;
+  if(S.done||id==='speed')Object.assign(S,FLOOR.init(P));
+  S.sweep=false;
+ },
  act(id,S){S.sweep=id==='sweep'},
- sync(S,P,set){if(S.sweep)set('push',Math.min(45,Math.round(20+S.t*12)))},
- step(dt,P,S){
+ sync(S,P,set){
+  const push=Math.min(45,Math.round(20+S.t*12));
+  if(S.sweep&&P.push!==push)set('push',push);
+ },
+ step(dt,P,S,sound){
   if(S.done)return;
   const d=Math.min(dt,4-S.t);
-  advance(S,d,floorForces(S,P).a);
+  const q=floorForces(S,P);
+  slipCue(S,q.sliding,sound);
+  advance(S,d,q.a);
   S.t+=d;S.done=S.t>=4;
  },
  badge(S,P,L){
@@ -180,11 +193,16 @@ const RAMP={
  init:movingState,
  onParam(id,v,S){Object.assign(S,movingState())},
  act(id,S){S.sweep=id==='tilt'},
- sync(S,P,set){if(S.sweep)set('angle',Math.min(21,Math.round((17+S.t)*10)/10))},
- step(dt,P,S){
+ sync(S,P,set){
+  const angle=Math.min(21,Math.round((17+S.t)*10)/10);
+  if(S.sweep&&P.angle!==angle)set('angle',angle);
+ },
+ step(dt,P,S,sound){
   if(S.done)return;
   const d=Math.min(dt,(S.sweep?4:1)-S.t);
-  advance(S,d,rampForces(S,P).a);
+  const q=rampForces(S,P);
+  slipCue(S,q.sliding,sound);
+  advance(S,d,q.a);
   S.t+=d;S.done=S.t>=(S.sweep?4:1);
  },
  badge(S,P,L){
@@ -245,8 +263,10 @@ function modelScene(ramp){
      support.position.z=-1.325;root.add(support);
     }
     const bed=solid(TH,ramp?10:25,.18,3,0x839a9e);bed.position.set(ramp?5:3,-.09,0);track.add(bed);
+    const marks=[];
     for(let i=ramp?0:-9;i<=(ramp?10:15);i++){
      const mark=solid(TH,.025,.014,2.95,0xd1d9d8);mark.position.set(i,.01,0);track.add(mark);
+     marks.push(mark);
     }
     const unit=new TH.Group();track.add(unit);
     const crate=solid(TH,1.05,.78,.91,0x0a6a88);crate.position.y=.39;unit.add(crate);
@@ -258,16 +278,19 @@ function modelScene(ramp){
     const arrows=[0xd9534f,0x2f6fd0,0xb8913a,0x1e8a55].map(color=>{
      const arrow=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),1,color);root.add(arrow);return arrow;
     });
-    model={root,base,track,bed,unit,label,figure,arrows,support};
+    model={root,base,track,bed,unit,label,figure,arrows,support,marks};
    }
    sc.add(model.root);
   },
   update(TH,S,P,C,hi){
    const M=model,q=ramp?rampForces(S,P):floorForces(S,P),theta=ramp?q.theta:0;
-   const u=ramp?8-Math.min(7,S.x):Math.min(120,S.x),s=Math.sin(theta),co=Math.cos(theta);
+   const u=ramp?8-Math.min(7,S.x):S.x,s=Math.sin(theta),co=Math.cos(theta);
    M.track.rotation.z=theta;M.unit.position.x=u;
    M.base.position.x=ramp?0:u;
-   if(!ramp){M.bed.scale.x=14;M.bed.position.x=u}
+   if(!ramp){
+    M.bed.position.x=u+3;
+    M.marks.forEach((mark,i)=>{mark.position.x=Math.floor(u)+i-9});
+   }
    else{
     M.support.scale.set(co,s,1);M.support.visible=s>0;
     M.support.material.color.set(C.dark?'#3d5559':'#93aeb1');
@@ -290,15 +313,15 @@ function modelScene(ramp){
   },
   observer(S,P){
    if(ramp)return {pos:[4.5,5.4,16],look:[4.4,1.9,0]};
-   const x=Math.min(120,S.x);return {pos:[x+2,4.3,9],look:[x+.5,.7,0]};
+   const x=S.x;return {pos:[x+2,4.3,9],look:[x+.5,.7,0]};
   },
   zoom(S,P){
    if(ramp){const q=rampForces(S,P),u=8-Math.min(7,S.x),x=u*Math.cos(q.theta),y=u*Math.sin(q.theta);return {pos:[x-2,y+2.1,7],look:[x,y+.65,0]}}
-   const x=Math.min(120,S.x);return {pos:[x-1.3,2.3,5.6],look:[x-.55,.65,0]};
+   const x=S.x;return {pos:[x-1.3,2.3,5.6],look:[x-.55,.65,0]};
   },
   ride(S,P){
    if(ramp){const q=rampForces(S,P),u=8-Math.min(7,S.x),x=u*Math.cos(q.theta),y=u*Math.sin(q.theta);return {pos:[x+2,y+1.9,3.2],look:[x-1,y+.15,0]}}
-   const x=Math.min(120,S.x);return {pos:[x-2,1.7,3.1],look:[x+.3,.62,0]};
+   const x=S.x;return {pos:[x-2,1.7,3.1],look:[x+.3,.62,0]};
   }
  };
 }
@@ -416,13 +439,39 @@ const GEN=[
  // OWN NUMBERS: perpendicular rope tensions for the equilibrium example.
  ()=>['Two ropes pull a ring with 15 N east and 20 N north. What must the third rope do to keep the ring at rest?',['Pull with 25 N southwest','Pull with 25 N northeast','Pull with 35 N southwest','Pull with 5 N southwest'],0,'The resultant is √(15² + 20²) = 25 N toward the northeast. The equilibrant is equal and opposite.']];
 
+function mountMotion(host,spec){
+ const run=spec.module;
+ let play,restart;
+ const sim=SimKit.mount(host,{...spec,module:{...run,step(dt,P,S,sound){
+  const finished=S.done;
+  run.step(dt,P,S,sound);
+  // SimKit calls step only while playing. Pause on the transition to done.
+  if(!finished&&S.done)play.onclick();
+ }}});
+ [play,restart]=host.querySelectorAll('.transport > button');
+ function replaySweep(){
+  if(!sim.state.sweep)return false;
+  const dots=Array.from(host.querySelectorAll('.sk-dots button'));
+  const active=dots.findIndex(dot=>dot.getAttribute('aria-current')==='true');
+  if(active<0)return false;
+  sim.goBeat(active);
+  return true;
+ }
+ restart.addEventListener('click',event=>{if(replaySweep())event.stopImmediatePropagation()},true);
+ play.addEventListener('click',event=>{
+  if(!sim.state.done)return;
+  if(replaySweep())event.stopImmediatePropagation();
+  else restart.onclick();
+ },true);
+ return sim;
+}
 function drawAll(){
  if(!C.ink)readColors();
  [['floor','__rfFloor',FLOOR_SPEC],['ramp','__rfRamp',RAMP_SPEC],['vectors','__rfVectors',VEC_SPEC]].forEach(([id,key,spec])=>{
   if(tab===id){
    if(!window[key]){
     const host=$('#p-'+id);
-    window[key]=SimKit.mount(host,spec);
+    window[key]=id==='vectors'?SimKit.mount(host,spec):mountMotion(host,spec);
     if(id==='floor')addSurfacePicker(host);
    }
    window[key].setActive(true);
@@ -451,4 +500,14 @@ function addSurfacePicker(host){
  render();
 }
 addEventListener('resize',drawAll);
+LAB.reset=()=>{
+ if(tab==='chal'){
+  score=0;tries=0;
+  $('#score').textContent='Score 0 / 0';
+  nextQ();
+ }else{
+  const key={floor:'__rfFloor',ramp:'__rfRamp',vectors:'__rfVectors'}[tab];
+  window[key]?.goBeat(0);
+ }
+};
 readColors();nextQ();themeLabel();drawAll();
