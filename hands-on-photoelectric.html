@@ -117,7 +117,8 @@ const METALS={
  x:{name:'Mystery metal',W:0,col:0x6E7480,truth:''}
 };
 const TABLE=[METALS.cs,METALS.na,METALS.mg,METALS.ag].map(({name,W})=>[name,W]);
-function newMystery(){const [name,W]=TABLE[Math.floor(Math.random()*TABLE.length)];METALS.x.truth=name;METALS.x.W=W}
+const MYSTERY_METALS=[METALS.cs,METALS.mg,METALS.ag];
+function newMystery(){const {name,W}=MYSTERY_METALS[Math.floor(Math.random()*MYSTERY_METALS.length)];METALS.x.truth=name;METALS.x.W=W}
 function emptyMeasurements(){return Object.fromEntries(Object.keys(METALS).map(id=>[id,[]]))}
 newMystery();
 const ISAT=2.0;                                                       // nA of photocurrent for each 1 % of brightness, when every electron is collected
