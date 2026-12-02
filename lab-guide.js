@@ -306,6 +306,15 @@
       mis: [["An object needs a net force to keep moving.", "When Fnet = 0, velocity stays the same. The object can be moving or at rest."], ["Mass and weight are the same.", "Mass is measured in kg. Weight is a force in N: Fg = mg."], ["The scale always reads more when the elevator moves up.", "The reading depends on acceleration. Upward acceleration raises the reading. Downward acceleration lowers it."], ["Gravity stops in free fall.", "The scale reads zero because it falls with you. Gravity still acts."], ["An object at terminal velocity has stopped.", "The object falls at a steady velocity because drag balances weight."], ["A bigger object in a pair pushes harder.", "Both forces have the same size. Different masses can give different accelerations."], ["The normal force always equals weight.", "In an elevator, the normal force changes when the acceleration changes."]],
       qs: ["Why can the table have two pushes and zero net horizontal force?", "Why does the same net force give a smaller slope on the v–t graph for a heavier cart?", "What does a scale read in free fall? What is the real weight?", "Why is acceleration zero at terminal velocity?", "What are the two interaction pairs for a ball at rest on a table?"]
     },
+    'ramp-friction-lab.html': {
+      big: "Static friction balances the push until its limit. Sliding friction is μk × FN. On a ramp, split weight into a part along the ramp and a part across it. To add vectors, put each tail at the previous tip.",
+      tryThis: ["On the floor, raise the push until the box slips. Watch friction drop.", "Compare the 49 N and 98 N pushes on the sliding box.", "On the ramp, tilt the board slowly until the box slips. Use μs = tan φ.", "Compare Ichiko’s speed after 1.0 s on two slopes.", "On the vector grid, compare the 90° and 135° examples. Then find the way to camp."],
+      words: [["Static friction", "friction between surfaces that have not started sliding"], ["Kinetic friction", "friction between surfaces sliding past each other"], ["Normal force FN", "the push from a surface, at right angles to it"], ["Component", "the part of a vector along one axis"], ["Resultant", "the sum of vectors"], ["Equilibrant", "a vector equal and opposite to the resultant"]],
+      goals: ["Compare static and kinetic friction.", "Use Ff,k = μk FN to find friction and acceleration.", "Find the components of weight on a ramp.", "Add vectors and find the equilibrant."],
+      flow: [["2 min", "Predict", "Will the box move as soon as you push it?"], ["8 min", "Explore", "Find when the box slips on the floor and on the ramp."], ["6 min", "Explain", "Use the force arrows and the vector grid to show how components add."], ["4 min", "Apply", "Try the Challenge questions."]],
+      mis: [["Static friction is always μs FN.", "That is its maximum. A smaller push needs less static friction."], ["The normal force always equals weight.", "On a ramp without other perpendicular forces, FN = Fg cos θ."], ["A box at constant speed has no friction.", "The push balances kinetic friction. The net force is zero."], ["Vector lengths always add.", "Add the components. Direction matters."]],
+      qs: ["Why does the box stay still under a gentle push?", "Why does doubling the push in Example 4 make the box speed up?", "How can you find μs with a tilting board?", "Which way does the equilibrant point?"]
+    },
     'electrons-lab.html': {
       big: 'Electrons fill orbitals from the lowest energy up (aufbau), two per orbital with opposite spins (Pauli), one per orbital before pairing (Hund). The outer electrons explain where an element sits in the table and its trends.',
       tryThis: [
@@ -487,6 +496,7 @@
     'roller-coaster-lab.html': ["At the lowest point of the track, where GPE is smallest and so KE is largest.", "No: v = √(2gh), the mass cancels. The KE doubles because KE = ½mv².", "Friction turns part of the mechanical energy into thermal energy, so KE + GPE goes down while the total energy stays the same."],
     'motion-graphs-lab.html': ["The gaps between the dots get bigger each second.", "The acceleration is constant (−9.8 m/s²), so the slope never changes; v passes through zero at the top and becomes negative on the way down.", "During the reaction time the car still moves at full speed: 25 m/s × 0.45 s = 11 m before the brakes even start."],
     'forces-lab.html': ["The pushes are equal and opposite: 100 N − 100 N = 0 N.", "The slope is acceleration. With the same Fnet, a = Fnet/m is smaller for a larger mass.", "The scale reads 0 N. The real weight is still Fg = mg.", "Upward drag equals downward weight. Fnet = 0, so a = 0.", "Earth pulls the ball down and the ball pulls Earth up. The table pushes the ball up and the ball pushes the table down."],
+    'ramp-friction-lab.html': ["Static friction matches the push in the opposite direction.", "Friction stays 49 N. The net force is 98 − 49 = 49 N, so the box accelerates.", "Measure the angle φ at the start of sliding. Then μs = tan φ.", "It points opposite the resultant and has the same size."],
     'electrons-lab.html': ['4s is lower in energy than 3d, so the aufbau principle fills it first.', 'Oxygen’s fourth 2p electron has to pair up in an orbital that already has one electron. The two repel, so it is easier to remove.', '410 nm: a shorter wavelength means a higher frequency, and E = hν, so more energy (about 4.85 × 10⁻¹⁹ J against 3.03 × 10⁻¹⁹ J).'],
     'kinetics-lab.html': ['The reagents are used up, so collisions become rarer and the rate (the slope) falls to zero when the limiting reagent is gone.', 'If H₂O₂ is the limiting reagent, n(I₂)max doubles. If iodide is limiting, it stays the same.', 'Cold water slows the reaction almost to a stop, so the amount you measure is the amount at that moment.'],
     'organic-naming-lab.html': ['Same formula, C₄H₁₀, but a different shape. The straight chain has more surface contact and stronger London forces, so butane boils higher (about −1 °C, against about −12 °C).', 'Tollens’ reagent (silver mirror) or Fehling’s solution (red precipitate): positive with an aldehyde, negative with a ketone.'],
@@ -673,6 +683,7 @@
     'roller-coaster-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'motion-graphs-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'forces-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
+    'ramp-friction-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'electrons-lab.html': { hide: ['#undoE', '#specClr'], start: '#nextE' },
     'kinetics-lab.html': { hide: ['.seg:has([data-spd])', '.field:has([data-every])', '.seg:has([data-view])', 'label:has(#cMax)'], start: '#runBtn' },
     'galvanic-cell-lab.html': { hide: ['#p-cell > .checks', '.seg:has([data-rep])', 'label:has(#c3Lab)', '#t3Reset'], start: '#swBtn' },
@@ -874,6 +885,7 @@
     'roller-coaster-lab.html': {"intro": "[data-tab=\"ride\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ride\"]"},
     'motion-graphs-lab.html': {"intro": "[data-tab=\"road\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"road\"]"},
     'forces-lab.html': {"intro": "[data-tab=\"push\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"push\"]"},
+    'ramp-friction-lab.html': {"intro": "[data-tab=\"floor\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ramp\"]"},
     'electrons-lab.html': { intro: '[data-tab="cfg"]', game: '[data-tab="chal"]', ex: '[data-tab="ex"]' },
     'kinetics-lab.html': { intro: '[data-tab="lab"]', game: '[data-tab="chal"]' },
     'organic-naming-lab.html': { intro: '#t-build', game: '#t-quiz', gameName: 'Name challenge' },

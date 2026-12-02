@@ -1,0 +1,730 @@
+<!doctype html><html lang="en" class="stage-ui"><head><script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ramp and Friction</title>
+<meta name="description" content="Push a box across different surfaces, tilt a ramp and add vectors tip to tail. See live force diagrams and work through Inspire Physics Module 5 examples in English or Arabic.">
+<!-- og -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mr Khaled · Science Simulations">
+<meta property="og:title" content="Ramp and Friction · Mr Khaled">
+<meta property="og:description" content="Push a box across different surfaces, tilt a ramp and add vectors tip to tail. See live force diagrams and work through Inspire Physics Module 5 examples in English or Arabic.">
+<meta property="og:url" content="https://khaledbadra957-beep.github.io/simulation/ramp-friction-lab.html">
+<meta property="og:image" content="https://khaledbadra957-beep.github.io/simulation/og/ramp-friction-lab.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ramp and Friction: a picture of the lab">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- /og -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Same lab-bench layout as the other labs. */
+:root{
+  --bg:#EDF1F0; --surface:#F8FAF9; --stage:#FFFFFF;
+  --ink:#13232B; --muted:#52646C; --line:#C6D2D1; --grid:#E2E9E8;
+  --accent:#0A6A88; --accent-ink:#FFFFFF;
+  --a:#2F6FD0; --b:#D88A1C; --prod:#1E8A55; --rose:#C2185B;
+  --brass:#B8913A; --brass-soft:rgba(233,196,106,.45);
+  --ok:#1E8A55; --bad:#C0392B;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --data:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D161A; --surface:#142127; --stage:#0F1B20;
+  --ink:#E7EFF1; --muted:#94A7AE; --line:#2B3D44; --grid:#1C2B31;
+  --accent:#56C3DF; --accent-ink:#06222B;
+  --a:#7FB0FF; --b:#F2B45A; --prod:#4ACB8A; --rose:#FF6FA8;
+  --brass:#E0BC5E; --brass-soft:rgba(201,162,74,.32);
+  --ok:#4ACB8A; --bad:#FF8A7A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D161A; --surface:#142127; --stage:#0F1B20;
+  --ink:#E7EFF1; --muted:#94A7AE; --line:#2B3D44; --grid:#1C2B31;
+  --accent:#56C3DF; --accent-ink:#06222B;
+  --a:#7FB0FF; --b:#F2B45A; --prod:#4ACB8A; --rose:#FF6FA8;
+  --brass:#E0BC5E; --brass-soft:rgba(201,162,74,.32);
+  --ok:#4ACB8A; --bad:#FF8A7A; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1140px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:clamp(18px,3.5vw,40px);display:flex;flex-direction:column;gap:22px}
+@media (min-width:700px){.wrap{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}}
+header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.eyebrow{margin:0;font-family:var(--data);font-size:.8125rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+h1{margin:.15em 0 .2em;font-family:var(--display);font-weight:800;font-size:clamp(2rem,5vw,3.2rem);line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
+h2{margin:0;font-family:var(--display);font-weight:600;font-size:1.25rem;text-wrap:balance}
+h3{margin:0;font-size:1rem}
+.lede{margin:0;max-width:64ch;color:var(--muted);font-size:1.04rem}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+.btn{border:1.5px solid var(--line);background:var(--stage);border-radius:9px;padding:7px 13px;font-weight:700;line-height:1.25}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.small{font-size:.85rem;padding:5px 10px}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible,.tab:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1.5px solid var(--line)}
+.tab{border:0;background:none;color:var(--muted);padding:10px 14px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.bench{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:clamp(12px,2vw,20px);display:flex;flex-direction:column;gap:14px;min-width:0}
+.bench.fs{position:fixed;inset:0;z-index:50;border-radius:0;overflow:auto;padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 14px max(14px,env(safe-area-inset-left,0px))}
+.benchhead{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.note{color:var(--muted);font-size:.9rem;margin:0}
+.mono{font-family:var(--data)}
+canvas.stage{display:block;width:100%;background:var(--stage);border:1px solid var(--line);border-radius:10px;touch-action:manipulation}
+#beaker{height:clamp(300px,34vw,340px)}
+.mkey{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;font-size:.85rem;color:var(--muted)}.mkey i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#kg{height:260px}
+#eg{height:250px;cursor:crosshair}
+.pred{display:flex;gap:6px;flex-wrap:wrap}
+.pred button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:700}
+.pred button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.pred button:hover{border-color:var(--accent)}
+.ans select{max-width:100%}
+
+.transport{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.transport .sep{flex:1 1 auto}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:var(--stage);max-width:100%;align-self:flex-start}
+.seg button{border:0;border-right:1.5px solid var(--line);background:none;padding:6px 12px;font-weight:700;color:var(--muted)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px 26px}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.field{display:flex;flex-direction:column;gap:2px}
+.field-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.field-head label,.flabel{font-weight:700;font-size:.95rem}
+.field-head output{font-family:var(--data);font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{width:100%;height:26px;margin:0;accent-color:var(--accent)}
+.checks{display:flex;flex-wrap:wrap;gap:6px 16px}
+.checks label{display:flex;align-items:center;gap:7px;font-size:.95rem;cursor:pointer;font-weight:700}
+.checks input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.card{background:var(--stage);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.readouts{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.readouts dt{font-size:.82rem;color:var(--muted)}
+.readouts dd{margin:0;font-family:var(--data);font-weight:600;font-size:1.15rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.9rem;color:var(--muted);align-items:center}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ans input,.ans select,select.sel{max-width:100%;font:inherit;font-family:var(--data);padding:6px 9px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.ans input{width:8em}
+.status{font-weight:700;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--stage);margin:0}
+.status.ok{border-color:var(--ok);color:var(--ok)} .status.bad{border-color:var(--bad);color:var(--bad)}
+.tablewrap{overflow-x:auto;border:1.5px solid var(--line);border-radius:10px;background:var(--stage)}
+table{border-collapse:collapse;width:100%;font-family:var(--data);font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-family:var(--body);font-size:.8125rem;color:var(--muted);background:var(--surface)}
+th:first-child,td:first-child{text-align:left}
+tr.pick td{background:var(--brass-soft)}
+tbody tr{cursor:pointer}
+.empty td{text-align:left;color:var(--muted);font-family:var(--body);cursor:default}
+.q{font-size:1.12rem;font-weight:700;margin:0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:600px){.opts{grid-template-columns:1fr}}
+.opts button{text-align:left;border:1.5px solid var(--line);background:var(--stage);border-radius:10px;padding:10px 12px;font-weight:700}
+.opts button.right{border-color:var(--ok);color:var(--ok)} .opts button.wrong{border-color:var(--bad);color:var(--bad)}
+.sol{font-family:var(--data);white-space:pre-wrap;background:var(--stage);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:0;font-size:.92rem}
+.formula{border-left:4px solid var(--accent);padding:.3em 0 .3em 1em;display:flex;flex-direction:column;gap:3px}
+.formula .eq{font-family:var(--data);font-weight:600;font-size:1.15rem}
+.formula .live{font-family:var(--data);font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
+ol.steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+ol.steps li::marker{font-family:var(--data);font-weight:600;color:var(--accent)}
+.runs{display:flex;flex-wrap:wrap;gap:6px}
+.runs span{font-family:var(--data);font-size:.8125rem;border:1.5px solid currentColor;border-radius:999px;padding:2px 9px}
+footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+/* ---------- stage layout (DESIGN.md) ---------- */
+.stage-ui canvas.stage{border:0;border-radius:0}
+.stage-ui .sc-read{position:absolute;top:12px;right:12px;z-index:2;width:250px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stage-ui .chk.two{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+@media (max-width:1100px){.stage-ui .sc-read{width:200px}}
+@media (max-width:860px),(max-height:560px){.stage-ui .sc-read{top:auto;bottom:8px;right:8px;width:170px;padding:6px 8px}.stage-ui .sc-read .readouts{gap:2px 8px}.stage-ui .sc-read dt{font-size:11.5px}.stage-ui .sc-read dd{font-size:12.5px}.stage-ui .sc-read div[style]{display:none}}
+.stage-ui .panel input[type=range]{height:22px}
+.stage-ui .panel .field{gap:0}
+.stage-ui .sc-read dd{white-space:nowrap;font-size:.92rem}
+.stage-ui .sc-read{width:290px}
+.stage-ui .sc-read div[style] dd{white-space:normal;font-size:.85rem}
+.stage-ui #runs:empty{display:none}
+@media (max-width:860px),(max-height:560px){.stage-ui .sc-read{display:none}}
+.stage-ui .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.stage-ui #beaker,.stage-ui #kg{height:auto}
+.stage-ui .play > .extra.tall{height:clamp(170px,32vh,290px)}
+.stage-ui .sc-eq{position:absolute;top:12px;left:14px;z-index:2;font-weight:600;font-size:15px;background:var(--surface);border:1px solid var(--line);padding:6px 10px;border-radius:999px}
+.stage-ui .scene .mkey{position:absolute;left:14px;bottom:10px;z-index:2;font-size:12.5px;background:color-mix(in srgb,var(--surface) 85%,transparent);padding:4px 10px;border-radius:8px}
+.stage-ui .seg{width:100%;align-self:stretch}
+.stage-ui .transport .seg{width:auto}
+.stage-ui .gh .seg{width:auto}
+.stage-ui .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stage-ui .small{font-size:13px}
+.stage-ui .btn.small{min-height:34px;font-size:13.5px;padding:0 10px}
+.stage-ui .pred{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stage-ui .status{font-size:13.5px;padding:7px 10px}
+.stage-ui .readouts{gap:6px 14px}
+.stage-ui .readouts dd{font-size:1rem}
+.stage-ui .sol{font-size:12.5px;padding:8px 10px}
+.stage-ui .morein{display:flex;flex-direction:column;gap:10px;padding-top:8px}
+.stage-ui .flabel{font-size:14px}
+.stage-ui .solo-in > .benchhead{margin-top:4px}
+.stage-ui #eg{height:260px;border:1px solid var(--line);border-radius:10px}
+.stage-ui .solo-in{padding:8px 4px 20px}
+.stage-ui .solo-in .card{background:var(--surface)}
+.stage-ui #exSolve svg{flex:none}
+.stage-ui details.own summary{cursor:pointer;font-weight:700;list-style:none}.stage-ui details.own summary::-webkit-details-marker{display:none}.stage-ui details.own summary::before{content:"+ ";font-family:var(--data)}.stage-ui details.own[open] summary::before{content:"− "}
+.stage-ui .ownf{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 18px;margin:10px 0}
+.stage-ui .ownf label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}.stage-ui .ownf label.ck{flex-direction:row;align-items:center;gap:8px;align-self:end;min-height:38px}
+.stage-ui .ownf span{display:flex;align-items:center;gap:6px;font:600 14px var(--data);color:var(--muted)}
+.stage-ui .ownf input[type=number],.stage-ui .ownf select{width:7.5em;font:600 15px var(--data);padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--stage);color:var(--ink)}
+.stage-ui .ownf input[aria-invalid="true"]{border-color:var(--bad)}
+@media (max-width:860px),(max-height:560px){.stage-ui .play > .extra.tall{height:220px}.stage-ui .scene .mkey{display:none}.stage-ui .sc-eq{font-size:12.5px;top:8px;left:8px}}
+
+
+/* ---------- this lab ---------- */
+:root{--hot:#D9534F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hot:#FF7B73}}
+:root[data-theme="dark"]{--hot:#FF7B73}
+#ramp-surface-picker{width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+</style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
+
+<header class="topbar">
+ <a class="tb-back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+ <h1>Ramp and Friction</h1>
+ <span class="tb-tag">Physics · G10</span>
+ <span class="tb-space"></span>
+ <button class="tb-btn" type="button" data-tool="fs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Full screen</span></button>
+ <button class="tb-btn" type="button" data-tool="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span>Dark</span></button>
+</header>
+<button id="fsBtn" type="button" hidden></button><button id="themeBtn" type="button" hidden></button>
+<div class="tabs" role="tablist" hidden>
+ <button class="tab" role="tab" aria-selected="true" data-tab="floor" aria-controls="p-floor">Friction on a floor</button>
+ <button class="tab" role="tab" aria-selected="false" data-tab="ramp" aria-controls="p-ramp">Forces on a ramp</button>
+ <button class="tab" role="tab" aria-selected="false" data-tab="vectors" aria-controls="p-vectors">Vectors</button>
+ <button class="tab" role="tab" aria-selected="false" data-tab="chal" aria-controls="p-chal">Challenge</button>
+</div>
+<main class="screens">
+ <section class="screen" id="p-floor" data-screens="intro floor" role="tabpanel" aria-label="Friction on a floor"></section>
+ <section class="screen" id="p-ramp" data-screens="ramp" role="tabpanel" hidden aria-label="Forces on a ramp"></section>
+ <section class="screen" id="p-vectors" data-screens="vectors" role="tabpanel" hidden aria-label="Vectors"></section>
+ <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden><div class="solo-in">
+  <div class="benchhead"><h2>Challenge</h2><span class="mono" id="score">Score 0 / 0</span></div>
+  <p class="q" id="qText"></p><div class="opts" id="qOpts"></div><p class="status" id="qStatus" aria-live="polite" hidden></p>
+  <div class="transport"><button class="btn primary" id="qNext" type="button">Next question</button></div>
+ </div></section>
+</main>
+<p class="vh">Static and kinetic friction, inclined planes and vector addition. Inspire Physics Grade 10, Module 5.</p>
+<script src="sim-kit.js"></script>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'floor', simple: true }, { id: 'floor', name: 'Friction on a floor', tab: 'floor' }, { id: 'ramp', name: 'Forces on a ramp', tab: 'ramp' }, { id: 'vectors', name: 'Vectors', tab: 'vectors' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the lab scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or follow the motion where available.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fx=(x,d=2)=>Number(x).toFixed(d);
+const sup=e=>String(e).split('').map(ch=>ch==='-'?'⁻':ch==='+'?'⁺':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+ch]).join('');
+const sci=(v,d=2)=>{if(!isFinite(v))return '–';if(v===0)return '0';let e=Math.floor(Math.log10(Math.abs(v)));let m=v/Math.pow(10,e);if(Math.abs(+m.toFixed(d))>=10){m/=10;e++}return `${m.toFixed(d)} × 10${sup(e)}`};
+/* number input: 4.86e-7, 4.86×10^-7, 4.86x10-7, commas */
+function num(s){if(s==null)return NaN;s=String(s).trim().replace(/,/g,'.').replace(/−/g,'-').replace(/[()]/g,'').replace(/\s/g,'');s=s.replace(/[x×*·]10\^?(-?\d+)/i,'e$1');return s===''?NaN:Number(s)}
+
+/* ---------- theme, tabs, full screen ---------- */
+const root=document.documentElement;
+const isDark=()=>{const t=root.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+let C={};
+function readColors(){const s=getComputedStyle(root);['stage','surface','ink','muted','line','grid','accent','brass','rose','ok','bad','a','b','prod','hot'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim())}
+const themeLabel=()=>{$('#themeBtn').textContent=isDark()?'Light mode':'Dark mode';readColors();drawAll()};
+try{const t=localStorage.getItem('site-theme');if(t)root.setAttribute('data-theme',t)}catch(e){}
+new MutationObserver(()=>themeLabel()).observe(root,{attributes:true,attributeFilter:['data-theme']});
+$('#themeBtn').onclick=()=>{const n=isDark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('site-theme',n)}catch(e){}themeLabel()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeLabel);
+let tab='floor';
+const TABS=["floor", "ramp", "vectors", "chal"];
+$$('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));TABS.forEach(t=>$('#p-'+t).hidden=t!==tab);drawAll()});
+$('#fsBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen?.()}catch(e){}$('#fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen';setTimeout(drawAll,60)};
+document.addEventListener('fullscreenchange',()=>{$('#fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen';setTimeout(drawAll,60)});
+function segPick(btn){btn.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===btn))}
+function fit(c){const r=c.getBoundingClientRect();const d=window.devicePixelRatio||1;const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w,h}}
+function txt(x,s,a,b,col,size=12,align='left',base='alphabetic',wt=500,fam='"IBM Plex Mono",monospace'){x.fillStyle=col;x.font=`${wt} ${size}px ${fam}`;x.textAlign=align;x.textBaseline=base;x.fillText(s,a,b)}
+const go=id=>{const b=document.querySelector('.lg-nav [data-ph="'+id+'"]');if(b&&root.getAttribute('data-screen')!==id)b.click();else{const t=LAB.screens.find(s=>s.id===id);if(t){const tb=document.querySelector('.tab[data-tab="'+t.tab+'"]');if(tb&&tab!==t.tab)tb.click()}}};
+
+
+/* ---------- shared: challenge ---------- */
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const sf=(v,n=3)=>{if(!isFinite(v))return '–';const a=Math.abs(v);if(a>=1e5||(a<1e-3&&a>0))return sci(v,n-1);if(a>=1000)return Math.round(v).toLocaleString('en-US');return v.toPrecision(n)};
+const uniq=(right,wr,unit,f=sf)=>{const s=[right,...wr].map(x=>f(x)+unit),o=[];s.forEach(x=>{if(!o.includes(x))o.push(x)});let k=1;while(o.length<4){const x=f(right*(1+.37*k++))+unit;if(!o.includes(x))o.push(x)}return o.slice(0,4)};
+const calc=t=>'<div class="t-calc">'+t+'</div>';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function rrect(X,x,y,w,h,r){r=Math.min(r,w/2,h/2);X.beginPath();X.moveTo(x+r,y);X.arcTo(x+w,y,x+w,y+h,r);X.arcTo(x+w,y+h,x,y+h,r);X.arcTo(x,y+h,x,y,r);X.arcTo(x,y,x+w,y,r);X.closePath()}
+const hex=s=>{s=(s||'#888').trim().replace('#','');if(s.length===3)s=s.split('').map(c=>c+c).join('');const n=parseInt(s,16);return [n>>16&255,n>>8&255,n&255]};
+const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*clamp(t,0,1))).join(',')})`};
+const alpha=(c,a)=>{const A=hex(c);return `rgba(${A[0]},${A[1]},${A[2]},${a})`};
+const mns=v=>String(v).replace(/-/g,'−');
+let score=0,tries=0,answered=false,lastG=-1;
+function nextQ(){let g_;do{g_=rint(0,GEN.length-1)}while(g_===lastG&&GEN.length>1);lastG=g_;const q=GEN[g_]();answered=false;
+ $('#qText').textContent=q[0];$('#qStatus').hidden=true;const opts=shuffle(q[1].map((t,k)=>({t,k})));
+ $('#qOpts').innerHTML='';opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.t;b.onclick=()=>{if(answered)return;answered=true;tries++;
+  const ok=o.k===q[2];if(ok)score++;b.classList.add(ok?'right':'wrong');if(!ok)[...$('#qOpts').children].forEach((bb,i)=>{if(opts[i].k===q[2])bb.classList.add('right')});
+  const st=$('#qStatus');st.hidden=false;st.className='status '+(ok?'ok':'bad');st.textContent=(ok?'Correct. ':'Not quite. ')+q[3];$('#score').textContent=`Score ${score} / ${tries}`};$('#qOpts').appendChild(b)})}
+$('#qNext').onclick=nextQ;
+function tourGo(steps){if(!window.Tour)return;setTimeout(()=>Tour.start(steps,{label:'Exercise',skipText:'Stop',doneText:'Finish',lazy:true}),80)}
+
+/* =========================================================
+   RAMP AND FRICTION (Inspire Physics G10, Module 5)
+   Floor: friction opposes slip. Ramp x is positive uphill.
+   Vector angles are measured counterclockwise from +x.
+   OWN NUMBERS: control ranges, demo settings marked below, and drawing geometry.
+   ========================================================= */
+const ar=L=>L==='ar';
+function alpha2(c,a){const s=(c||'#888').trim().replace('#','');if(!/^[0-9a-f]{6}$/i.test(s))return c;const n=parseInt(s,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+function fN(v){const a=Math.abs(v);return a<1e-9?'0 N':(a<.1?v.toPrecision(2):a<10?v.toFixed(2):a<100?v.toFixed(1):v.toFixed(0)).replace(/^-/,'−')+' N'}
+
+/* ---------- shared drawing ---------- */
+function boxes(V,n){const top=30;if(V.w>=640){const W=Math.min(330,V.w*.36),h=Math.min(140,(V.h-top-12-(n-1)*8)/n);return Array.from({length:n},(_,i)=>({x:V.w-W-12,y:top+i*(h+8),w:W,h}))}
+ const w=(V.w-24-(n-1)*6)/n;return Array.from({length:n},(_,i)=>({x:12+i*(w+6),y:top,w,h:Math.min(110,V.h*.3)}))}
+/* a tall box for the free-body diagram, then a graph */
+function col2(V){if(V.w<640)return boxes(V,2);const W=Math.min(330,V.w*.36),av=V.h-30-12-8,h1=Math.min(230,av*.6),h2=Math.min(150,av-h1);return [{x:V.w-W-12,y:30,w:W,h:h1},{x:V.w-W-12,y:30+h1+8,w:W,h:h2}]}
+function panel(x,B,C,hi,title,arf){x.globalAlpha=.93;x.fillStyle=C.surface||'#fff';x.strokeStyle=hi?C.accent:C.line;x.lineWidth=hi?2.5:1;x.beginPath();x.roundRect?x.roundRect(B.x,B.y,B.w,B.h,8):x.rect(B.x,B.y,B.w,B.h);x.fill();x.stroke();x.globalAlpha=1;
+ x.fillStyle=C.ink;x.font='700 '+(B.w<150?10:12)+'px '+(arf?'system-ui':'"IBM Plex Mono",monospace');x.textAlign='left';x.fillText(title,B.x+8,B.y+13)}
+function graph(x,B,C,o){const pad={l:B.w<150?26:34,r:8,t:18,b:16},gx=B.x+pad.l,gy=B.y+pad.t,gw=B.w-pad.l-pad.r,gh=B.h-pad.t-pad.b,sm=B.w<150;
+ x.save();panel(x,B,C,o.hi,sm&&o.short?o.short:o.title,o.arf);
+ let [y0,y1]=o.yr;if(y1-y0<1e-6){y0-=1;y1+=1}const X=t=>gx+t/o.tr*gw,Y=v=>gy+gh-(v-y0)/(y1-y0)*gh;
+ x.strokeStyle=alpha2(C.muted,.25);x.lineWidth=1;for(let t=0;t<=o.tr+1e-9;t+=o.tstep){x.beginPath();x.moveTo(X(t),gy);x.lineTo(X(t),gy+gh);x.stroke()}
+ if(y0<0&&y1>0){x.strokeStyle=alpha2(C.ink,.55);x.beginPath();x.moveTo(gx,Y(0));x.lineTo(gx+gw,Y(0));x.stroke()}
+ x.strokeStyle=alpha2(C.ink,.7);x.beginPath();x.moveTo(gx,gy);x.lineTo(gx,gy+gh);x.lineTo(gx+gw,gy+gh);x.stroke();
+ o.lines.forEach(L=>{x.strokeStyle=L.c;x.lineWidth=2.5;x.setLineDash(L.dash||[]);x.beginPath();L.pts.forEach(([t,v],i)=>i?x.lineTo(X(t),Y(v)):x.moveTo(X(t),Y(v)));x.stroke();x.setLineDash([]);
+  const p=L.pts[L.pts.length-1];if(p&&!L.nodot){x.fillStyle=L.c;x.beginPath();x.arc(X(p[0]),Y(p[1]),3.5,0,6.3);x.fill()}});
+ const mono='"IBM Plex Mono",monospace';x.font='600 '+(sm?9:10)+'px '+mono;x.fillStyle=C.muted;x.textAlign='right';x.fillText(sf2(y1),gx-3,gy+8);x.fillText(sf2(y0),gx-3,gy+gh);
+ if(!sm||o.xlabel){x.textAlign='center';for(let t=0;t<=o.tr+1e-9;t+=o.tstep*(sm?4:2))x.fillText(+t.toFixed(2)+'',X(t),gy+gh+12);x.textAlign='right';x.fillText(o.xlabel||'t (s)',gx+gw,gy-4)}
+ if(o.note){x.textAlign='right';x.font='700 '+(sm?9:11)+'px '+mono;x.fillStyle=C.brass||C.ink;x.fillText(sm&&o.noteS?o.noteS:o.note,gx+gw,sm?gy+10:gy+gh-5)}x.restore()}
+function sf2(v){const a=Math.abs(v);return a>=10?v.toFixed(0):v.toFixed(1)}
+function range(vals,inc0){let a=Math.min(...vals),b=Math.max(...vals);if(inc0){a=Math.min(a,0);b=Math.max(b,0)}const p=(b-a)*.08||1;return [a-(a<0||!inc0?p:0),b+p]}
+function arrow(x,x0,y0,x1,y1,c,w){const a=Math.atan2(y1-y0,x1-x0);x.strokeStyle=c;x.fillStyle=c;x.lineWidth=w||2.5;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-8*Math.cos(a-.45),y1-8*Math.sin(a-.45));x.lineTo(x1-8*Math.cos(a+.45),y1-8*Math.sin(a+.45));x.fill()}
+/* free-body diagram: every arrow uses ONE scale, so lengths compare honestly */
+function fbd(x,B,C,o){x.save();const sm=B.w<150;panel(x,B,C,o.hi,sm&&o.short?o.short:o.title,o.arf);
+ const top=B.y+20,bot=B.y+B.h-(sm?14:22),cx=B.x+B.w/2,cy=(top+bot)/2,half=sm?7:11,Rh=B.w/2-half-(sm?30:52),Rv=(bot-top)/2-half-(sm?8:14);
+ const mh=Math.max(0,...o.arrows.filter(a=>a.d==='r'||a.d==='l').map(a=>a.F)),mv=Math.max(0,...o.arrows.filter(a=>a.d==='u'||a.d==='d').map(a=>a.F));
+ const s=Math.min(mh>0?Rh/mh:1e9,mv>0?Rv/mv:1e9);
+ x.fillStyle=alpha2(C.accent||'#0A6A88',.25);x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.rect(cx-half,cy-half,half*2,half*2);x.fill();x.stroke();
+ const by={};o.arrows.forEach(a=>{(by[a.d]=by[a.d]||[]).push(a)});
+ x.font='700 '+(sm?9:11)+'px "IBM Plex Mono",monospace';x.textBaseline='middle';
+ for(const d in by){const L=by[d];L.forEach((a,i)=>{if(a.F<=0)return;const off=(i-(L.length-1)/2)*(sm?9:14),len=Math.max(sm?6:9,a.F*s);let x0,y0,x1,y1;
+  if(d==='r'){x0=cx+half;y0=cy+off;x1=x0+len;y1=y0}else if(d==='l'){x0=cx-half;y0=cy+off;x1=x0-len;y1=y0}else if(d==='u'){x0=cx+off;y0=cy-half;x1=x0;y1=y0-len}else{x0=cx+off;y0=cy+half;x1=x0;y1=y0+len}
+  arrow(x,x0,y0,x1,y1,a.c,sm?2:2.5);if(sm)return;x.fillStyle=a.c;
+  if(d==='r'){x.textAlign='left';x.fillText(a.lab,x1+4,y1)}else if(d==='l'){x.textAlign='right';x.fillText(a.lab,x1-4,y1)}else if(d==='u'){x.textAlign='left';x.fillText(a.lab,x1+6,y1+6)}else{x.textAlign='left';x.fillText(a.lab,x1+6,y1-6)}})}
+ x.textBaseline='alphabetic';x.textAlign='center';x.font='700 '+(sm?9:12)+'px "IBM Plex Mono",monospace';x.fillStyle=C.hot||'#D9534F';x.fillText(o.net,cx,B.y+B.h-(sm?4:7));x.restore()}
+function label3(TH,text,col,h){const c=document.createElement('canvas');c.width=256;c.height=96;const m=new TH.Sprite(new TH.SpriteMaterial({map:new TH.CanvasTexture(c),transparent:true,depthWrite:false}));m.userData.cv=c;m.scale.set(h*2.67,h,1);relabel(m,text,col);return m}
+function relabel(m,text,col,bg){if(m.userData.txt===text+col+bg)return;m.userData.txt=text+col+bg;const c=m.userData.cv,x=c.getContext('2d');x.clearRect(0,0,256,96);
+ if(bg){x.fillStyle=bg;x.beginPath();x.roundRect?x.roundRect(4,8,248,80,14):x.rect(4,8,248,80);x.fill()}x.font='700 '+(text.length>7?44:56)+'px "IBM Plex Mono",monospace';x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(text,128,50);m.material.map.needsUpdate=true}
+function person(TH,col,down){const g=new TH.Group(),sk=new TH.MeshStandardMaterial({color:0xc69c6d}),cl=new TH.MeshStandardMaterial({color:col,roughness:.6}),dk=new TH.MeshStandardMaterial({color:0x2b3238});
+ [-.1,.1].forEach(z=>{const l=new TH.Mesh(new TH.BoxGeometry(.14,.8,.14),dk);l.position.set(0,.4,z);g.add(l)});
+ const b=new TH.Mesh(new TH.BoxGeometry(.3,.66,.42),cl);b.position.y=1.13;g.add(b);const h=new TH.Mesh(new TH.SphereGeometry(.15,16,12),sk);h.position.y=1.63;g.add(h);
+ [-.17,.17].forEach(z=>{const a=new TH.Mesh(down?new TH.BoxGeometry(.1,.56,.1):new TH.BoxGeometry(.56,.1,.1),cl);if(down)a.position.set(0,1.05,z*1.55);else a.position.set(.28,1.0,z);g.add(a)});g.userData.cl=cl;return g}
+function lights(TH,sc){sc.add(new TH.HemisphereLight(0xffffff,0x667766,.8));const dl=new TH.DirectionalLight(0xffffff,.6);dl.position.set(20,50,30);sc.add(dl)}
+function setArrow(TH,A,x,y,z,dx,dy,L){if(L<=.02){A.visible=false;return}A.visible=true;A.position.set(x,y,z);A.setDirection(new TH.Vector3(dx,dy,0));A.setLength(L,Math.min(.35,L*.4),Math.min(.25,L*.3))}
+
+const G=9.8, rad=v=>v*Math.PI/180, deg=v=>v*180/Math.PI;
+const bi=(en,ar)=>({en,ar}), tr=(L,en,arabic)=>ar(L)?arabic:en;
+const qn=(n,d=2)=>(Math.abs(n)<.5*10**-d?0:n).toFixed(d).replace('-', '−');
+const read=(L,en,arabic,value)=>[tr(L,en,arabic),value];
+const scene=(label,cam,set,play,focus,caption,act)=>({label,cam,reset:true,set,play,focus,caption,act});
+const element=(id,label,note)=>({id,label,note});
+const slider=(id,label,min,max,step,value,unit,hero=false)=>({id,label,min,max,step,value,unit,hero});
+const surfaceRows=[
+ [bi('Cast iron / cast iron','حديد زهر على حديد زهر'),1.1,.15,0x667780],
+ [bi('Glass / glass','زجاج على زجاج'),.94,.4,0x83aebb],
+ [bi('Leather / oak','جلد على بلوط'),.61,.52,0x99754d],
+ [bi('Nonstick / steel','طلاء مانع للالتصاق على فولاذ'),.04,.04,0x9ca9b2],
+ // OWN NUMBERS: μs for Examples 3–4 is illustrative. The box starts in motion.
+ [bi('Book example box','صندوق المثال'),.30,.20,0xa39575]
+];
+const forcesColor=C=>({push:C.a||'#2F6FD0',friction:C.brass||'#B8913A',normal:C.ok||'#1E8A55',weight:C.hot||'#D9534F'});
+const movingState=()=>({t:0,x:0,v:0,sweep:false,done:false});
+function advance(S,dt,a){
+ let d=dt;
+ if(a<0&&S.v+a*dt<0)d=S.v/-a;
+ S.x+=S.v*d+.5*a*d*d;
+ S.v=Math.max(0,S.v+a*d);
+}
+function floorForces(S,P){
+ const [,ms,mk]=surfaceRows[P.surface],N=P.mass*G,limit=ms*N,K=mk*N;
+ const sliding=S.v>0||P.push>limit;
+ const f=sliding?K:P.push;
+ return {N,limit,K,sliding,f,a:Math.abs(P.push-f)<1e-9?0:(P.push-f)/P.mass};
+}
+function floorGraph(x,B,C,S,P,L,hi){
+ const {limit,K,f}=floorForces(S,P), colors=forcesColor(C);
+ if(P.data){
+  // Table 1 gives two measured endpoints. The dashed origin line uses the full stack ratio.
+  graph(x,B,C,{title:tr(L,'Sandpaper: friction (N)','ورق الصنفرة: الاحتكاك (N)'),short:tr(L,'Sandpaper (N)','الصنفرة (N)'),arf:ar(L),tr:8,tstep:1,yr:[0,4.5],hi:hi==='graph',xlabel:'FN (N)',
+   lines:[{c:colors.friction,pts:[[0,0],[7.84,4.0]],dash:[4,3],nodot:true},{c:colors.push,pts:[[.98,.53]]},{c:colors.push,pts:[[7.84,4.0]]}]});
+  return;
+ }
+ const max=Math.ceil(Math.max(P.push,limit)*1.2/20)*20||20, top=Math.max(1,limit,K,f)*1.12;
+ graph(x,B,C,{title:tr(L,'Friction vs push (N)','الاحتكاك مقابل الدفع (N)'),short:tr(L,'Friction (N)','الاحتكاك (N)'),arf:ar(L),tr:max,tstep:max/4,yr:[0,top],hi:hi==='graph',xlabel:tr(L,'Push (N)','الدفع (N)'),
+  lines:[{c:colors.friction,pts:[[0,0],[limit,limit]]},{c:colors.push,pts:[[0,K],[limit,K]],dash:[4,3],nodot:true},{c:colors.push,pts:[[limit,K],[max,K]],nodot:true},{c:C.ink,pts:[[P.push,f]]}]});
+}
+const FLOOR={
+ init(P){return {...movingState(),v:P.speed}},
+ onParam(id,v,S){S.done=false;S.sweep=false;if(id==='speed'){S.v=v;S.x=0;S.t=0}},
+ act(id,S){S.sweep=id==='sweep'},
+ sync(S,P,set){if(S.sweep)set('push',Math.min(45,Math.round(20+S.t*12)))},
+ step(dt,P,S){
+  if(S.done)return;
+  const d=Math.min(dt,4-S.t);
+  advance(S,d,floorForces(S,P).a);
+  S.t+=d;S.done=S.t>=4;
+ },
+ badge(S,P,L){
+  if(P.data)return tr(L,'Table 1: two measured points','الجدول 1: نقطتان من القياسات');
+  return floorForces(S,P).sliding?tr(L,'Sliding · kinetic friction','انزلاق · احتكاك حركي'):tr(L,'At rest · static friction','سكون · احتكاك سكوني');
+ },
+ readout(S,P,L){
+  const q=floorForces(S,P),[,ms,mk]=surfaceRows[P.surface];
+  if(P.data)return [read(L,'1 block','قطعة واحدة','0.98 N → 0.53 N'),read(L,'8 blocks','ثماني قطع','7.84 N → 4.0 N'),read(L,'Approx. slope','الميل التقريبي','0.51')];
+  return [read(L,'Static / kinetic','السكوني / الحركي',ms+' / '+mk),read(L,'Normal force FN','القوة العمودية FN',fN(q.N)),read(L,'Friction','الاحتكاك',fN(q.f)),read(L,'Static limit','حد الاحتكاك السكوني',fN(q.limit)),read(L,'Net force','القوة المحصلة',fN(P.push-q.f)),read(L,'Acceleration','التسارع',qn(q.a)+' m/s²'),read(L,'Speed','السرعة',qn(S.v)+' m/s')];
+ },
+ hud(x,V,C,S,P,L,hi){
+  const B=col2(V),q=floorForces(S,P),c=forcesColor(C);
+  fbd(x,B[0],C,{title:tr(L,'Forces on the box','القوى على الصندوق'),short:tr(L,'Forces','القوى'),arf:ar(L),hi:hi==='forces',net:'Fnet = '+fN(P.push-q.f),
+   arrows:[{d:'r',F:P.push,c:c.push,lab:'Fpush'},{d:'l',F:q.f,c:c.friction,lab:'Ff'},{d:'u',F:q.N,c:c.normal,lab:'FN'},{d:'d',F:q.N,c:c.weight,lab:'Fg'}]});
+  floorGraph(x,B[1],C,S,P,L,hi);
+ },
+ draw2d(x,V,C,S,P){
+  const w=V.w>=640?V.w*.62:V.w, y=V.h*(V.w>=640?.70:.81), u=w*(.46+.27*Math.tanh(S.x/8));
+  x.fillStyle=alpha2(C.muted,.25);x.fillRect(12,y,w-24,14);
+  x.fillStyle=C.accent;x.fillRect(u,y-36,47,36);
+  x.strokeStyle=C.ink;x.lineWidth=5;x.beginPath();x.moveTo(u-34,y);x.lineTo(u-31,y-31);x.lineTo(u-17,y-22);x.lineTo(u,y-23);x.stroke();
+  x.fillStyle=C.ink;x.beginPath();x.arc(u-31,y-43,7,0,2*Math.PI);x.fill();
+  if(P.push)arrow(x,u-16,y-55,u+22,y-55,forcesColor(C).push);
+ }
+};
+const floorSet=(push,mass,surface,speed=0,data=0)=>({push,mass,surface,speed,data});
+const FLOOR_SPEC={id:'floor',lang:'en',cam:'observer',title:bi('Friction on a floor','الاحتكاك على سطح أفقي'),
+ ui:{en:{ride:'Follow the box'},ar:{ride:'تتبّع الصندوق'}},
+ alt:bi('A person pushes a box. The diagram shows four forces. The graph compares friction and push.','يدفع شخص صندوقًا. يبيّن مخطط القوى أربع قوى، ويقارن الرسم بين الاحتكاك والدفع.'),
+ params:[slider('push',bi('Push','الدفع'),0,400,1,20,'N',true),slider('mass',bi('Box mass','كتلة الصندوق'),1,35,.5,5,'kg'),
+  {...slider('surface',bi('Surfaces','السطحان'),0,4,1,2,''),fmt:(v,L)=>surfaceRows[v][0][L]},
+  slider('speed',bi('Start speed','السرعة الابتدائية'),0,3,.1,0,'m/s'),
+  {...slider('data',bi('Graph','الرسم البياني'),0,1,1,0,''),fmt:(v,L)=>v?tr(L,'Sandpaper data','بيانات ورق الصنفرة'):tr(L,'Friction vs push','الاحتكاك مقابل الدفع')}],
+ elements:[element('forces',bi('Force diagram','مخطط القوى'),bi('Normal force balances weight. Friction points left.','توازن القوة العمودية الوزن. ويتجه الاحتكاك يسارًا.')),
+  element('graph',bi('Friction graph','منحنى الاحتكاك'),bi('Static friction rises to μs FN. The sliding value is μk FN. The dashed part applies only while sliding.','يزداد الاحتكاك السكوني حتى μs FN. وعند الانزلاق يكون الاحتكاك μk FN. الجزء المتقطع ينطبق أثناء الانزلاق فقط.'))],
+ beats:[
+  // OWN NUMBERS: gentle push and automatic sweep on leather / oak.
+  scene(bi('Push gently','ادفع برفق'),'zoom',floorSet(20,5,2),false,'forces',bi('The box stays still. Static friction matches the 20 N push.','يبقى الصندوق ساكنًا. يساوي الاحتكاك السكوني قوة الدفع 20 N.')),
+  scene(bi('Push until it slips','ادفع حتى ينزلق'),'observer',floorSet(20,5,2),true,'graph',bi('Watch the push grow. Near 30 N the box slips, and friction drops to about 25 N.','راقب زيادة قوة الدفع. قرب 30 N ينزلق الصندوق ويقل الاحتكاك إلى نحو 25 N.'),'sweep'),
+  scene(bi('Example 3 · Steady speed','المثال 3 · سرعة ثابتة'),'ride',floorSet(49,25,4,1),true,'forces',bi('The 25.0 kg box is already sliding at 1.0 m/s. FN = 245 N. The 49 N push balances friction.','ينزلق صندوق كتلته 25.0 kg بسرعة 1.0 m/s. القوة العمودية 245 N. يوازن الدفع 49 N قوة الاحتكاك.')),
+  scene(bi('Example 4 · Double the push','المثال 4 · ضاعف الدفع'),'observer',floorSet(98,25,4,1),true,'forces',bi('Friction stays at 49 N. Net force = 98 − 49 = 49 N. Acceleration is 49 ÷ 25.0 ≈ 2.0 m/s².','يبقى الاحتكاك 49 N. القوة المحصلة 49 N، والتسارع 49 ÷ 25.0 ≈ 2.0 m/s².')),
+  // OWN NUMBERS: nonstick demonstration box mass and push.
+  scene(bi('Nonstick surface','سطح مانع للالتصاق'),'zoom',floorSet(20,5,3),true,'graph',bi('Here μs = μk = 0.04. The box slips easily, and there is no drop in friction at the limit.','هنا μs = μk = 0.04. ينزلق الصندوق بسهولة، ولا ينخفض الاحتكاك عند حد السكون.')),
+  scene(bi('Table 1 · Sandpaper','الجدول 1 · ورق الصنفرة'),'observer',floorSet(20,5,2,0,1),false,'graph',bi('The dots are the two given measurements. The dashed line through zero gives μk ≈ 0.51.','تمثل النقطتان القياسين المعطيين. يعطي الخط المتقطع المار بالأصل μk ≈ 0.51.'))],
+ module:FLOOR};
+
+const rampRows=[
+ // OWN NUMBERS: surfaces for the crate and the tilt trial, and μs for the slide.
+ [bi('562 N crate','صندوق وزنه 562 N'),562/G,.61,.52],
+ [bi('Tilt trial','تجربة إمالة اللوح'),5,Math.tan(rad(19)),.23],
+ [bi('Ichiko · 45 kg','إيتشيكو · 45 kg'),45,.30,.23]
+];
+function rampForces(S,P){
+ const [,m,ms,mk]=rampRows[P.object],theta=rad(P.angle),W=P.object===0?562:m*G;
+ const parallel=-W*Math.sin(theta),N=W*Math.cos(theta),limit=ms*N,K=mk*N,sliding=S.v>0||-parallel>limit+1e-9;
+ const f=sliding?K:-parallel;
+ return {theta,W,parallel,N,limit,f,sliding,a:(-parallel-f)/m,phi:deg(Math.atan(ms))};
+}
+function inclineDiagram(x,B,C,q,L,hi){
+ const c=forcesColor(C),r=Math.min(B.w*.18,B.h*.24),cx=B.x+B.w*.48,cy=B.y+B.h*.43,s=Math.sin(q.theta),co=Math.cos(q.theta);
+ const axis=(dx,dy)=>arrow(x,cx,cy,cx+dx*r*1.18,cy+dy*r*1.18,C.muted,1);
+ x.save();panel(x,B,C,hi,tr(L,'Weight components','مركبتا الوزن'),ar(L));
+ axis(co,-s);axis(-s,-co);
+ const px=cx-r*s*co,py=cy+r*s*s;
+ if(q.theta>0)arrow(x,cx,cy,px,py,c.push);
+ arrow(x,px,py,cx,cy+r,c.friction);
+ arrow(x,cx,cy,cx,cy+r,c.weight);
+ x.font='700 12px "IBM Plex Mono",monospace';x.textAlign='left';x.fillStyle=C.muted;
+ x.fillText('+x',cx+co*r+4,cy-s*r-4);x.fillText('+y',cx-s*r-20,cy-co*r-4);
+ x.fillStyle=c.weight;x.fillText('Fg',cx+6,cy+r+2);
+ x.fillStyle=c.push;x.textAlign='left';x.fillText('Fx '+fN(q.parallel),B.x+6,B.y+B.h-8);
+ x.fillStyle=c.friction;x.textAlign='right';x.fillText('Fy '+fN(-q.N),B.x+B.w-6,B.y+B.h-8);x.restore();
+}
+const RAMP={
+ init:movingState,
+ onParam(id,v,S){Object.assign(S,movingState())},
+ act(id,S){S.sweep=id==='tilt'},
+ sync(S,P,set){if(S.sweep)set('angle',Math.min(21,Math.round((17+S.t)*10)/10))},
+ step(dt,P,S){
+  if(S.done)return;
+  const d=Math.min(dt,(S.sweep?4:1)-S.t);
+  advance(S,d,rampForces(S,P).a);
+  S.t+=d;S.done=S.t>=(S.sweep?4:1);
+ },
+ badge(S,P,L){
+  const q=rampForces(S,P);
+  return q.sliding?tr(L,'Sliding downhill','انزلاق إلى أسفل المنحدر'):tr(L,'Held by static friction','الاحتكاك السكوني يمنع الانزلاق');
+ },
+ readout(S,P,L){
+  const q=rampForces(S,P);
+  return [read(L,'Along ramp Fx','على امتداد المنحدر Fx',fN(q.parallel)),read(L,'Across ramp Fy','عموديًا على المنحدر Fy',fN(-q.N)),read(L,'Normal force FN','القوة العمودية FN',fN(q.N)),read(L,'Friction uphill','الاحتكاك نحو الأعلى',fN(q.f)),read(L,'Slip angle φ','زاوية بدء الانزلاق φ',qn(q.phi,1)+'°'),read(L,'Time','الزمن',qn(S.t,1)+' s'),read(L,'Downhill speed','السرعة نحو الأسفل',qn(S.v,1)+' m/s')];
+ },
+ hud(x,V,C,S,P,L,hi){const q=rampForces(S,P),B=col2(V),c=forcesColor(C);
+  inclineDiagram(x,B[0],C,q,L,hi==='components');
+  fbd(x,B[1],C,{title:tr(L,'Forces in tilted axes','القوى على المحاور المائلة'),short:tr(L,'Tilted forces','القوى المائلة'),arf:ar(L),hi:hi==='forces',net:'ΣFx = '+fN(q.parallel+q.f),
+   arrows:[{d:'r',F:q.f,c:c.friction,lab:'Ff'},{d:'l',F:-q.parallel,c:c.push,lab:'Fx'},{d:'u',F:q.N,c:c.normal,lab:'FN'},{d:'d',F:q.N,c:c.weight,lab:'Fy'}]});
+ },
+ draw2d(x,V,C,S,P){
+  const q=rampForces(S,P),w=V.w>=640?V.w*.58:V.w, y=V.h*(V.w>=640?.86:.92),len=Math.min(w*.76,V.h*.46/Math.max(.1,Math.sin(q.theta))), ox=w*.12;
+  x.save();x.translate(ox,y);x.rotate(-q.theta);x.fillStyle=alpha2(C.muted,.45);x.fillRect(0,0,len,10);
+  const dx=len*(.80-Math.min(.62,S.x/7));
+  x.fillStyle=C.accent;x.fillRect(dx-14,-28,28,28);
+  if(P.object===2){x.fillStyle=C.ink;x.beginPath();x.arc(dx,-33,7,0,Math.PI*2);x.fill();}
+  x.restore();
+ }
+};
+const RAMP_SPEC={id:'ramp',lang:'en',cam:'observer',title:bi('Forces on a ramp','القوى على سطح مائل'),ui:{en:{ride:'Follow the slide'},ar:{ride:'تتبّع الانزلاق'}},
+ alt:bi('A ramp with weight arrows and a diagram with tilted axes. Positive x is uphill.','منحدر مع أسهم الوزن ومخطط بمحاور مائلة. الاتجاه الموجب للمحور x نحو أعلى المنحدر.'),
+ params:[slider('angle',bi('Ramp angle','زاوية المنحدر'),0,50,.1,30,'°',true),
+  {...slider('object',bi('Object','الجسم'),0,2,1,0,''),fmt:(v,L)=>rampRows[v][0][L]}],
+ elements:[element('components',bi('Weight components','مركبتا الوزن'),bi('+x points uphill. Fx = −Fg sin θ and Fy = −Fg cos θ.','المحور x الموجب نحو أعلى المنحدر. Fx = −Fg sin θ و Fy = −Fg cos θ.')),
+  element('forces',bi('Tilted force diagram','مخطط القوى بالمحاور المائلة'),bi('The normal force balances the across-ramp part of weight. Friction acts uphill.','توازن القوة العمودية مركبة الوزن العمودية على المنحدر. ويتجه الاحتكاك إلى أعلى المنحدر.'))],
+ beats:[
+  scene(bi('Example 5 · Crate','المثال 5 · الصندوق'),'observer',{angle:30,object:0},false,'components',bi('For the 562 N crate at 30.0°, Fx = −281 N and Fy ≈ −487 N.','لصندوق وزنه 562 N عند زاوية 30.0°، تكون Fx = −281 N و Fy ≈ −487 N.')),
+  // OWN NUMBERS: the illustrative trial slips just above 19°, within the given range.
+  scene(bi('Find the slip angle','أوجد زاوية بدء الانزلاق'),'zoom',{angle:17,object:1},true,'forces',bi('Raise the board slowly. In this trial the box slips just above 19°. So μs = tan 19° ≈ 0.34.','ارفع اللوح ببطء. في هذه التجربة ينزلق الصندوق بعد تجاوز 19° بقليل. إذن μs = tan 19° ≈ 0.34.'),'tilt'),
+  scene(bi('Example 6 · Ichiko slides','المثال 6 · انزلاق إيتشيكو'),'ride',{angle:27,object:2},true,'forces',bi('Ichiko starts from rest on a 27° slide. With μk = 0.23, her speed after 1.0 s is 2.4 m/s.','تبدأ إيتشيكو من السكون على منحدر زاويته 27°. عند μk = 0.23 تبلغ سرعتها 2.4 m/s بعد 1.0 s.')),
+  // OWN NUMBERS: steeper comparison angle.
+  scene(bi('Steeper is faster','منحدر أشد وسرعة أكبر'),'observer',{angle:35,object:2},true,'components',bi('At 35°, she reaches about 3.8 m/s after 1.0 s. The downhill part of her weight is larger.','عند 35° تبلغ سرعتها نحو 3.8 m/s بعد 1.0 s. مركبة الوزن في اتجاه أسفل المنحدر أكبر.'))],
+ module:RAMP};
+
+/* ---------- Side, close and follow cameras ---------- */
+function solid(TH,w,h,d,color){
+ return new TH.Mesh(new TH.BoxGeometry(w,h,d),new TH.MeshStandardMaterial({color,roughness:.75}));
+}
+function modelScene(ramp){
+ let model;
+ return {
+  fov:mode=>mode==='ride'?58:45,
+  build(TH,sc){
+   if(!model){
+    const root=new TH.Group();lights(TH,root);
+    const base=solid(TH,32,.22,14,0xb6c5c6);base.position.y=-.18;root.add(base);
+    const track=new TH.Group();root.add(track);
+    let support;
+    if(ramp){
+     const profile=new TH.Shape();
+     profile.moveTo(0,0);profile.lineTo(10,0);profile.lineTo(10,1);profile.closePath();
+     support=new TH.Mesh(new TH.ExtrudeGeometry(profile,{depth:2.65,bevelEnabled:false}),new TH.MeshStandardMaterial({color:0x71898a,roughness:.9}));
+     support.position.z=-1.325;root.add(support);
+    }
+    const bed=solid(TH,ramp?10:25,.18,3,0x839a9e);bed.position.set(ramp?5:3,-.09,0);track.add(bed);
+    for(let i=ramp?0:-9;i<=(ramp?10:15);i++){
+     const mark=solid(TH,.025,.014,2.95,0xd1d9d8);mark.position.set(i,.01,0);track.add(mark);
+    }
+    const unit=new TH.Group();track.add(unit);
+    const crate=solid(TH,1.05,.78,.91,0x0a6a88);crate.position.y=.39;unit.add(crate);
+    for(const side of [-1,1]){
+     const stripe=solid(TH,.12,.8,.93,0x4a8998);stripe.position.set(side*.32,.4,0);unit.add(stripe);
+    }
+    const figure=person(TH,ramp?0xd17459:0x2f6fd0,ramp);track.add(figure);
+    const label=label3(TH,'','#13232b',.49);label.position.y=1.8;unit.add(label);
+    const arrows=[0xd9534f,0x2f6fd0,0xb8913a,0x1e8a55].map(color=>{
+     const arrow=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),1,color);root.add(arrow);return arrow;
+    });
+    model={root,base,track,bed,unit,label,figure,arrows,support};
+   }
+   sc.add(model.root);
+  },
+  update(TH,S,P,C,hi){
+   const M=model,q=ramp?rampForces(S,P):floorForces(S,P),theta=ramp?q.theta:0;
+   const u=ramp?8-Math.min(7,S.x):Math.min(120,S.x),s=Math.sin(theta),co=Math.cos(theta);
+   M.track.rotation.z=theta;M.unit.position.x=u;
+   M.base.position.x=ramp?0:u;
+   if(!ramp){M.bed.scale.x=14;M.bed.position.x=u}
+   else{
+    M.support.scale.set(co,s,1);M.support.visible=s>0;
+    M.support.material.color.set(C.dark?'#3d5559':'#93aeb1');
+   }
+   M.base.material.color.set(C.dark?'#273a40':'#c6d1cd');
+   M.bed.material.color.set(ramp?(C.dark?'#596970':'#9aaca9'):surfaceRows[P.surface][3]);
+   M.unit.visible=!ramp||P.object!==2;
+   M.figure.visible=!ramp?P.push>0:P.object===2;
+   M.figure.position.set(ramp?u:u-1.11,0,0);
+   if(ramp){M.figure.rotation.y=Math.PI;M.figure.rotation.z=.40;M.figure.scale.setScalar(.82)}
+   relabel(M.label,ramp?(P.object===0?'562 N':''):(+P.mass.toFixed(1))+' kg',C.dark?'#ffffff':'#13232b');
+   const px=u*co-.5*s,py=u*s+.5*co,z=ramp?1.65:1.0;
+   const ref=ramp?q.W:Math.max(q.N,P.push),scale=1.8/ref;
+   // In the 3D view, show the real weight, the normal force and the contact forces.
+   const [weight,push,friction,normal]=M.arrows;
+   setArrow(TH,weight,px,py,z,0,-1,(ramp?q.W:q.N)*scale);
+   setArrow(TH,push,px,py,z,1,0,ramp?0:P.push*scale);
+   setArrow(TH,friction,px,py,z,ramp?co:-1,ramp?s:0,q.f*scale);
+   setArrow(TH,normal,px,py,z,-s,co,q.N*scale);
+  },
+  observer(S,P){
+   if(ramp)return {pos:[4.5,5.4,16],look:[4.4,1.9,0]};
+   const x=Math.min(120,S.x);return {pos:[x+2,4.3,9],look:[x+.5,.7,0]};
+  },
+  zoom(S,P){
+   if(ramp){const q=rampForces(S,P),u=8-Math.min(7,S.x),x=u*Math.cos(q.theta),y=u*Math.sin(q.theta);return {pos:[x-2,y+2.1,7],look:[x,y+.65,0]}}
+   const x=Math.min(120,S.x);return {pos:[x-1.3,2.3,5.6],look:[x-.55,.65,0]};
+  },
+  ride(S,P){
+   if(ramp){const q=rampForces(S,P),u=8-Math.min(7,S.x),x=u*Math.cos(q.theta),y=u*Math.sin(q.theta);return {pos:[x+2,y+1.9,3.2],look:[x-1,y+.15,0]}}
+   const x=Math.min(120,S.x);return {pos:[x-2,1.7,3.1],look:[x+.3,.62,0]};
+  }
+ };
+}
+FLOOR.three=modelScene(false);
+RAMP.three=modelScene(true);
+
+/* ======================= VECTORS ======================= */
+const plus=(a,b)=>[a[0]+b[0],a[1]+b[1]], minus=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+const norm=v=>Math.hypot(...v);
+const vector=(n,angle)=>[n*Math.cos(rad(angle)),n*Math.sin(rad(angle))];
+const heading=v=>norm(v)<1e-9?null:(deg(Math.atan2(v[1],v[0]))+360)%360;
+const compass=v=>deg(Math.atan2(v[1],-v[0]));
+const vectorModes=[bi('Tip to tail','رأس إلى ذيل'),bi('Hike to camp','السير إلى المخيم'),bi('Three ropes','ثلاثة حبال')];
+function vectorData(P){
+ if(P.mode===1){
+  const first=vector(P.a,P.angle),walk=[0,P.b];
+  return {a:walk,b:minus(first,walk),r:first,unit:'km'};
+ }
+ const a=[P.a,0],b=vector(P.b,P.angle),r=plus(a,b);
+ return {a,b,r,unit:P.mode===2?'N':'km'};
+}
+function vectorPlot(x,V,C,P,L){
+ const {a,b,r,unit}=vectorData(P), margin=30, W=V.w-2*margin,H=V.h-2*margin;
+ if(W<10||H<10)return;
+ const origin=[0,0], points=[origin,a,r,[r[0],0],[0,r[1]]];
+ if(P.mode===2)points.push(b,[-r[0],-r[1]]);
+ const loX=Math.min(...points.map(v=>v[0]),-2),hiX=Math.max(...points.map(v=>v[0]),2),
+       loY=Math.min(...points.map(v=>v[1]),-2),hiY=Math.max(...points.map(v=>v[1]),2);
+ const step=Math.max(1,Math.ceil(Math.max(hiX-loX,hiY-loY)/30)*5);
+ const scale=Math.min(W/(hiX-loX+step),H/(hiY-loY+step));
+ const X=v=>V.w/2+(v-(loX+hiX)/2)*scale,Y=v=>V.h/2-(v-(loY+hiY)/2)*scale;
+ x.fillStyle=C.stage;x.fillRect(0,0,V.w,V.h);
+ x.strokeStyle=alpha2(C.muted,.25);x.lineWidth=1;x.beginPath();
+ for(let k=0;k<=V.w/2/scale+Math.max(Math.abs(loX),Math.abs(hiX));k+=step){
+  for(const g of k===0?[0]:[-k,k]){x.moveTo(X(g),0);x.lineTo(X(g),V.h)}
+ }
+ for(let k=0;k<=V.h/2/scale+Math.max(Math.abs(loY),Math.abs(hiY));k+=step){
+  for(const g of k===0?[0]:[-k,k]){x.moveTo(0,Y(g));x.lineTo(V.w,Y(g))}
+ }
+ x.stroke();arrow(x,8,Y(0),V.w-14,Y(0),C.muted,1);arrow(x,X(0),V.h-8,X(0),12,C.muted,1);
+ x.font='700 13px "IBM Plex Mono",monospace';x.fillStyle=C.ink;x.textAlign='left';
+ x.fillText('+x',V.w-30,Y(0)+17);x.fillText('+y',X(0)+7,18);
+ const c=forcesColor(C);
+ function line(p,q,color,label,offset=-9,dash=false){
+  if(norm(minus(q,p))*scale<2)return;
+  if(dash)x.setLineDash([5,4]);
+  arrow(x,X(p[0]),Y(p[1]),X(q[0]),Y(q[1]),color);
+  x.setLineDash([]);x.fillStyle=color;x.textAlign='center';
+  x.fillText(label,(X(p[0])+X(q[0]))/2,(Y(p[1])+Y(q[1]))/2+offset);
+ }
+ if(P.components&&P.mode!==2){
+  const v=P.mode===1?b:r,base=P.mode===1?a:origin,elbow=[base[0]+v[0],base[1]],tip=plus(base,v);
+  line(base,elbow,C.muted,'x',16,true);line(elbow,tip,C.muted,'y',0,true);
+ }
+ line(origin,a,c.push,P.mode===1?tr(L,'Walk','المشي'):'A',15);
+ line(a,r,c.friction,P.mode===1?tr(L,'To camp','إلى المخيم'):'B');
+ line(origin,r,c.normal,P.mode===1?tr(L,'Camp','المخيم'):'R');
+ if(P.mode===2){line(origin,b,c.friction,'B',15,true);line(origin,minus(origin,r),c.weight,'E')}
+ x.fillStyle=C.muted;x.textAlign='left';x.fillText(tr(L,'Grid: ','الشبكة: ')+step+' '+unit,12,V.h-12);
+}
+const VECTORS={
+ init:()=>({}),step(){},
+ draw2d(){},
+ hud(x,V,C,S,P,L){vectorPlot(x,V,C,P,L)},
+ readout(S,P,L){
+  const q=vectorData(P),v=P.mode===1?q.b:q.r,unit=q.unit, angle=heading(v);
+  const rows=[read(L,'x component','المركبة x',qn(v[0],1)+' '+unit),read(L,'y component','المركبة y',qn(v[1],1)+' '+unit),
+   read(L,P.mode===1?'Distance to camp':'Resultant size',P.mode===1?'المسافة إلى المخيم':'مقدار المحصلة',qn(norm(v),1)+' '+unit),
+   read(L,'Heading from +x','الاتجاه من +x',angle===null?'—':qn(angle,1)+'°')];
+  if(P.mode===1){
+   if(v[0]<0&&v[1]!==0)rows.push(read(L,v[1]>0?'North of west':'South of west',v[1]>0?'شمال الغرب':'جنوب الغرب',qn(Math.abs(compass(v)),1)+'°'));
+  }else if(P.mode===2){
+   const h=heading(minus([0,0],v));
+   rows.push(read(L,'Equilibrant','القوة الموازنة',qn(norm(v),1)+' N'+(h===null?'':' · '+qn(h,1)+'°')));
+  }
+  return rows;
+ }
+};
+const vectSet=(a,b,angle,mode=0,components=1)=>({a,b,angle,mode,components});
+const VEC_SPEC={id:'vectors',lang:'en',cam:'observer',no3d:true,title:bi('Vectors','المتجهات'),
+ alt:bi('An x–y grid with arrows for two vectors, their sum and their components.','شبكة إحداثيات عليها سهمان لمتجهين ومحصّلتهما ومركباتهما.'),
+ params:[{...slider('mode',bi('Model','النموذج'),0,2,1,0,'',true),fmt:(v,L)=>vectorModes[v][L]},
+  slider('a',bi('Length A / camp','طول A / المسافة إلى المخيم'),0,30,.5,15,''),
+  slider('b',bi('Length B / walk','طول B / مسافة المشي'),0,30,.5,25,''),
+  slider('angle',bi('Angle B / camp','زاوية B / اتجاه المخيم'),0,360,.1,90,'°'),
+  {...slider('components',bi('Components','المركبات'),0,1,1,1,''),fmt:(v,L)=>v?tr(L,'Shown','ظاهرة'):tr(L,'Hidden','مخفية')}],
+ elements:[element('vectors',bi('Tip to tail','رأس إلى ذيل'),bi('Move the tail of B to the tip of A. The resultant joins the start to the final tip.','ضع ذيل B عند رأس A. تصل المحصلة بين نقطة البداية والرأس الأخير.')),
+  element('axes',bi('Components','المركبات'),bi('Measure angles counterclockwise from +x. Add x with x and y with y.','قِس الزوايا عكس اتجاه عقارب الساعة من +x. اجمع مركبات x معًا ومركبات y معًا.'))],
+ beats:[
+  scene(bi('Tip to tail','رأس إلى ذيل'),'observer',vectSet(15,25,90,0,0),false,'vectors',bi('Put the tail of B on the tip of A. The green arrow is A + B.','ضع ذيل B عند رأس A. السهم الأخضر هو المحصلة A + B.')),
+  scene(bi('Example 1 · 90°','المثال 1 · 90°'),'observer',vectSet(15,25,90),false,'axes',bi('The vectors are at right angles. √(15² + 25²) ≈ 29 km.','المتجهان متعامدان. √(15² + 25²) ≈ 29 km.')),
+  scene(bi('Example 1 · 135°','المثال 1 · 135°'),'observer',vectSet(15,25,135),false,'axes',bi('B points partly left. Add the components to find a resultant of about 18 km.','يتجه جزء من B إلى اليسار. اجمع المركبات لتحصل على محصلة مقدارها نحو 18 km.')),
+  scene(bi('Example 2 · Hike','المثال 2 · السير إلى المخيم'),'observer',vectSet(15,5,140,1),false,'axes',bi('Camp lies 15.0 km at 40.0° north of west. After 5.0 km north, go about 12.4 km at 22° north of west.','يقع المخيم على بعد 15.0 km بزاوية 40.0° شمال الغرب. بعد السير 5.0 km شمالًا، سر نحو 12.4 km بزاوية 22° شمال الغرب.')),
+  // OWN NUMBERS: two perpendicular rope tensions.
+  scene(bi('Three ropes in balance','اتزان ثلاثة حبال'),'observer',vectSet(15,20,90,2,0),false,'vectors',bi('The 15 N and 20 N pulls add to 25 N. The third rope pulls with 25 N the opposite way.','محصلة قوتي الشد 15 N و 20 N تساوي 25 N. يشد الحبل الثالث بقوة 25 N في الاتجاه المعاكس.'))],
+ module:VECTORS};
+
+/* ---------- challenge (Inspire Physics M5) ---------- */
+const GEN=[
+ ()=>['You push a box sideways and it stays still. You increase the push, but the box still does not move. What changes?',['Static friction increases to match the push','Static friction stays at μs FN','Kinetic friction increases','The normal force increases'],0,'The box stays still, so ΣFx = 0. Static friction matches the push.'],
+ ()=>{const [name,ms,mk]=pick(surfaceRows.slice(0,4));
+  return ['Which pair gives μs and μk for '+name.en.toLowerCase()+'?',[ms+' / '+mk,...surfaceRows.slice(0,4).filter(row=>row[0]!==name).map(row=>row[1]+' / '+row[2])],0,'The first number gives Ff,s,max/FN. The second gives Ff,k/FN.'];},
+ ()=>['The sandpaper stack has FN = 7.84 N and kinetic friction 4.0 N. Estimate μk from this point.',['0.51','1.96','0.54','4.0'],0,'μk = Ff,k ÷ FN = 4.0 ÷ 7.84 ≈ 0.51.'],
+ ()=>['A 25.0 kg box slides at a constant 1.0 m/s on a level floor. μk = 0.20. What horizontal push keeps it moving?',['49 N','245 N','25 N','0 N'],0,'FN = mg = 25.0 × 9.8 = 245 N. At constant speed, push = μk FN = 49 N.'],
+ ()=>['The same 25.0 kg box is sliding. The push is now 98 N and friction is 49 N. What is its acceleration?',['2.0 m/s² forward','3.9 m/s² forward','2.0 m/s² backward','0 m/s²'],0,'Fnet = 98 − 49 = 49 N forward. a = 49 ÷ 25.0 ≈ 2.0 m/s².'],
+ ()=>['A 562 N crate is on a 30.0° ramp. Positive x is uphill and positive y is away from the surface. What are Fx and Fy for its weight?',['−281 N, −487 N','−487 N, −281 N','+281 N, +487 N','−562 N, 0 N'],0,'Fx = −562 sin 30.0° = −281 N. Fy = −562 cos 30.0° ≈ −487 N.'],
+ // OWN NUMBERS: 19° is a sample trial inside the given 17°–21° range.
+ ()=>{const angle=pick([17,19,21]),mu=Math.tan(rad(angle));
+  return ['A box is just about to slip at '+angle+'°. Estimate μs.',[qn(mu),qn(Math.sin(rad(angle))),qn(Math.cos(rad(angle))),qn(1/mu)],0,'At the slip threshold mg sin φ = μs mg cos φ, so μs = tan '+angle+'° ≈ '+qn(mu)+'.'];},
+ ()=>['Ichiko (45 kg) starts from rest on a 27° slide. μk = 0.23. What is her speed after 1.0 s?',['2.4 m/s','4.4 m/s','6.5 m/s','9.8 m/s'],0,'a = 9.8(sin 27° − 0.23 cos 27°) ≈ 2.4 m/s². v = a × 1.0 s ≈ 2.4 m/s.'],
+ ()=>{const angle=pick([90,135]),size=Math.round(norm(plus([15,0],vector(25,angle))));
+  return ['Add 15 km along +x and 25 km at '+angle+'° counterclockwise from +x. How long is the resultant?',[size+' km','40 km','10 km',(angle===90?'18':'29')+' km'],0,'Add components: Rx = 15 + 25 cos '+angle+'°, Ry = 25 sin '+angle+'°. Then √(Rx² + Ry²) ≈ '+size+' km.'];},
+ ()=>['Camp is 15.0 km at 40.0° north of west. You walk 5.0 km north. How far and in which direction is camp now?',['12.4 km at 22° north of west','12.4 km at 22° south of west','10.0 km at 40.0° north of west','15.0 km at 40.0° north of west'],0,'Camp is 11.5 km west and 15.0 sin 40.0° − 5.0 ≈ 4.6 km north. Use the hypotenuse and tan⁻¹(4.6 ÷ 11.5).'],
+ ()=>['You draw A and B tip to tail. Where does the arrow for A + B go?',['From the tail of A to the tip of B','From the tip of B to the tail of A','From the tip of A to the tip of B','From the tail of A to the tip of A'],0,'The total displacement joins the start of the first move to the end of the last move.'],
+ // OWN NUMBERS: perpendicular rope tensions for the equilibrium example.
+ ()=>['Two ropes pull a ring with 15 N east and 20 N north. What must the third rope do to keep the ring at rest?',['Pull with 25 N southwest','Pull with 25 N northeast','Pull with 35 N southwest','Pull with 5 N southwest'],0,'The resultant is √(15² + 20²) = 25 N toward the northeast. The equilibrant is equal and opposite.']];
+
+function drawAll(){
+ if(!C.ink)readColors();
+ [['floor','__rfFloor',FLOOR_SPEC],['ramp','__rfRamp',RAMP_SPEC],['vectors','__rfVectors',VEC_SPEC]].forEach(([id,key,spec])=>{
+  if(tab===id){
+   if(!window[key]){
+    const host=$('#p-'+id);
+    window[key]=SimKit.mount(host,spec);
+    if(id==='floor')addSurfacePicker(host);
+   }
+   window[key].setActive(true);
+  }else if(window[key])window[key].setActive(false);
+ });
+}
+// Keep the SimKit control as the source of truth for presets, restart and language.
+function addSurfacePicker(host){
+ const panel=host.querySelector('.panel');
+ function render(){
+  const range=panel.querySelector('#sk-floor-surface');
+  if(!range||range.hidden)return;
+  const field=range.closest('.field'),out=field.querySelector('output'),select=document.createElement('select');
+  select.id='ramp-surface-picker';
+  for(const [i,row] of surfaceRows.entries()){
+   const option=document.createElement('option');
+   option.value=i;option.textContent=row[0][panel.lang];select.append(option);
+  }
+  range.hidden=true;out.hidden=true;
+  field.querySelector('label').htmlFor=select.id;field.append(select);
+  select.value=range.value;
+  select.onchange=()=>{range.value=select.value;range.dispatchEvent(new Event('input'))};
+  new MutationObserver(()=>{select.value=range.value}).observe(out,{childList:true});
+ }
+ new MutationObserver(render).observe(panel,{childList:true});
+ render();
+}
+addEventListener('resize',drawAll);
+readColors();nextQ();themeLabel();drawAll();
+
+</script>
+<script src="tour.js" defer></script>
+<script src="lab-guide.js" defer></script>
+</body></html>
