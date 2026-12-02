@@ -12,7 +12,7 @@
      readout(state, P, L) -> [[label, value]] L = 'en' | 'ar'
      draw2d(ctx, view, theme, state, P, hi)   2D picture (also the fallback); view={w,h}; hi = highlighted part id
      three: { build(THREE, scene, state, theme), update(THREE, state, P, theme, hi, camMode),
-              observer: {pos:[x,y,z], look:[x,y,z]}, zoom(state) -> {pos, look}, ride(state) -> {pos, look} }
+              observer: {pos, look} or observer(state, P), zoom(state, P) -> {pos, look}, ride(state, P) -> {pos, look} }
      onParam(id, value, state, P)             optional: a slider moved by the user
      act(name, state, P)                      optional: a beat with act:"name" (e.g. put the cart at the bottom)
      hud(ctx, view, theme, state, P, L, hi)   optional: 2D overlay drawn on top of the scene (bars, labels)
@@ -20,7 +20,7 @@
 */
 (function () {
   'use strict';
-  var UI = {
+  var UI0 = {
     en: { story: 'Guided story', back: 'Back', next: 'Next', explore: 'Explore freely', restartStory: 'Start the story again',
       controls: 'Controls', now: 'Right now', parts: 'Parts', play: 'Play', pause: 'Pause', restart: 'Restart',
       sound: 'Sound', on: 'on', off: 'off', lang: 'عربي', observer: 'Observer', zoom: 'Zoom in', ride: 'Ride along',
@@ -29,7 +29,7 @@
       no3d: '3D is not available on this device, so you see the 2D view.' },
     ar: { story: 'القصة الموجَّهة', back: 'السابق', next: 'التالي', explore: 'استكشف بحرية', restartStory: 'ابدأ القصة من جديد',
       controls: 'التحكم', now: 'الآن', parts: 'الأجزاء', play: 'تشغيل', pause: 'إيقاف مؤقت', restart: 'إعادة',
-      sound: 'الصوت', on: 'يعمل', off: 'متوقف', lang: 'English', observer: 'مراقب', zoom: 'تكبير', ride: 'رافِق الجسيم',
+      sound: 'الصوت', on: 'يعمل', off: 'متوقف', lang: 'English', observer: 'مراقب', zoom: 'تكبير', ride: 'رافِق الجسم',
       camera: 'الكاميرا', step: 'المشهد', of: 'من', free: 'استكشاف حر: حرّك المنزلقات والكاميرا.',
       drag: 'اسحب للنظر حولك. تعمل الأسهم أيضًا.', orbit: 'اسحب لتدوير المنظر. مرّر للتكبير.',
       no3d: 'العرض ثلاثي الأبعاد غير متاح على هذا الجهاز، لذلك ترى العرض ثنائي الأبعاد.' }
@@ -76,6 +76,8 @@
   function mount(host, SPEC) {
     if (!document.getElementById('sk-css')) { var st = el('style', { id: 'sk-css' }); st.textContent = CSS; document.head.appendChild(st); }
     var L = SPEC.lang || 'en', M = SPEC.module, P = {}, beat = SPEC.beats && SPEC.beats.length ? 0 : -1, playing = true, hi = null, active = true;
+    var UI = JSON.parse(JSON.stringify(UI0));
+    if (SPEC.ui) ['en', 'ar'].forEach(function (l) { if (SPEC.ui[l]) for (var k in SPEC.ui[l]) UI[l][k] = SPEC.ui[l][k]; });
     /* In Arabic, wrap Latin and number runs ("15 m", "v = √(2gh)") in LTR isolates so they read correctly. */
     function iso(t) { return L === 'ar' ? String(t).replace(/[A-Za-z0-9½√(][A-Za-z0-9 .,=×−+\-()√²³½·\/%°]*[A-Za-z0-9)²³%°]|[A-Za-z0-9]/g, function (m) { return '\u2066' + m.replace(/ /g, '\u00a0') + '\u2069'; }) : t; }
     (SPEC.params || []).forEach(function (p) { P[p.id] = p.value; });
@@ -161,7 +163,7 @@
       catch (e) { three = false; label(); return; }
       R3.setPixelRatio(Math.max(2, window.devicePixelRatio || 1)); S3 = new TH.Scene(); C3 = new TH.PerspectiveCamera(50, 1, .05, 500);
       use3d = true; camSeg.hidden = false; rebuild(); setCam(camMode, false, true); bindDrag(); label(); }
-    function camTarget(m) { var o = M.three.observer, t = m === 'zoom' ? M.three.zoom(state) : m === 'ride' ? M.three.ride(state) : o;
+    function camTarget(m) { var o = typeof M.three.observer === 'function' ? M.three.observer(state, P) : M.three.observer, t = m === 'zoom' ? M.three.zoom(state, P) : m === 'ride' ? M.three.ride(state, P) : o;
       if (m === 'observer') { var lk = o.look, dx = o.pos[0] - lk[0], dy = o.pos[1] - lk[1], dz = o.pos[2] - lk[2], r = Math.hypot(dx, dy, dz) * cam.dist;
         var az = Math.atan2(dx, dz) + cam.az - .6, elv = Math.asin(dy / Math.hypot(dx, dy, dz)) + cam.el - .35;
         elv = Math.max(-.2, Math.min(1.3, elv)); return { pos: [lk[0] + r * Math.cos(elv) * Math.sin(az), lk[1] + r * Math.sin(elv), lk[2] + r * Math.cos(elv) * Math.cos(az)], look: lk }; }
@@ -193,7 +195,7 @@
       if (M.hud) { var r = scene.getBoundingClientRect(), dd = Math.max(2, window.devicePixelRatio || 1), hw = Math.round(r.width), hh = Math.round(r.height);
         if (hud.width !== hw * dd || hud.height !== hh * dd) { hud.width = hw * dd; hud.height = hh * dd; } hctx = hctx || hud.getContext('2d'); hctx.setTransform(dd, 0, 0, dd, 0, 0); hctx.clearRect(0, 0, hw, hh);
         M.hud(hctx, { w: hw, h: hh }, themeColors(), state, P, L, hi); }
-      badge.textContent = M.badge ? M.badge(state, P, L) : ''; readout(); }
+      badge.textContent = M.badge ? iso(M.badge(state, P, L)) : ''; badge.dir = L === 'ar' ? 'rtl' : 'ltr'; readout(); }
     var last = 0;
     function loop(t) { var dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
       if (active) { if (playing) M.step(dt, P, state, snd); if (M.sync) M.sync(state, P, function (k, v) { P[k] = v; if (sliders[k]) { sliders[k].inp.value = v; sliders[k].out.textContent = fmt(sliders[k].p); } }); draw(dt); }
