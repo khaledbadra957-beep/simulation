@@ -1,0 +1,32 @@
+<main class="screens">
+ <section class="screen" id="p-lewis" data-screens="intro lewis" role="tabpanel">
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="lc" aria-label="The Lewis structure of the molecule, drawn step by step, with an electron count"></canvas></div>
+   <div class="transport" id="lBar"><button class="btn" id="lPrev" type="button">Back</button><button class="btn primary" id="lNext" type="button">Next step</button><button class="btn" id="lAll" type="button">Show all</button><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Molecule or ion</h2><div class="field"><label class="flabel" for="lM">Choose</label><select id="lM"></select></div>
+    <p class="rule" id="lMsg"></p></section>
+   <section class="group"><h2>Electrons</h2><dl class="readouts">
+    <div><dt>Valence electrons</dt><dd id="lV">–</dd></div><div><dt>Used so far</dt><dd id="lU">–</dd></div>
+    <div><dt>Bonding pairs</dt><dd id="lB">–</dd></div><div><dt>Lone pairs</dt><dd id="lL">–</dd></div></dl></section>
+  </aside>
+ </section>
+ <section class="screen" id="p-shape" data-screens="shape" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="sc" aria-label="The molecule in 3D. Drag to turn it."></canvas></div>
+   <div class="transport" id="sBar"><label class="check"><input type="checkbox" id="sPol"> Show bond dipoles</label><label class="check"><input type="checkbox" id="sLP" checked> Show lone pairs</label><label class="check"><input type="checkbox" id="sRot" checked> Turn slowly</label><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Molecule</h2><div class="field"><label class="flabel" for="sM">Choose</label><select id="sM"></select></div></section>
+   <section class="group"><h2>VSEPR</h2><dl class="readouts">
+    <div><dt>Electron domains</dt><dd id="sD">–</dd></div><div><dt>Lone pairs on centre</dt><dd id="sLp">–</dd></div>
+    <div><dt>Molecular shape</dt><dd id="sS">–</dd></div><div><dt>Bond angle</dt><dd id="sA">–</dd></div>
+    <div><dt>Hybrid orbitals</dt><dd id="sH">–</dd></div><div><dt>Polar molecule?</dt><dd id="sP">–</dd></div></dl></section>
+   <section class="group"><h2>Bonds</h2><p class="rule" id="sMsg"></p></section>
+  </aside>
+ </section>
+ <!--EXCHAL-->
+</main>
+<p class="vh">Pauling electronegativities. Shapes and angles follow Inspire Chemistry Module 7 (VSEPR).</p>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'lewis', simple: true }, { id: 'lewis', name: 'Lewis structure', tab: 'lewis' }, { id: 'shape', name: 'Shape & polarity', tab: 'shape' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#lM', title: 'Choose a molecule', text: 'Pick a molecule or polyatomic ion.' }, { el: '#lNext', title: 'Step by step', text: 'Count electrons, add single bonds, complete the octets, then make multiple bonds if you run short.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>

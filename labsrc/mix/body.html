@@ -1,0 +1,24 @@
+<main class="screens">
+ <section class="screen" id="p-sep" data-screens="intro sep" role="tabpanel">
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="sc" aria-label="The mixture and the apparatus for the separation step you choose, with the parts you have recovered"></canvas></div>
+   <div class="transport" id="sBar"><div class="btnrow" id="sTech"><button class="btn" type="button" data-tech="mag">Magnet</button><button class="btn" type="button" data-tech="water">Add water and stir</button><button class="btn" type="button" data-tech="filt">Filter</button><button class="btn" type="button" data-tech="evap">Evaporate</button><button class="btn" type="button" data-tech="dist">Distil</button></div><button class="btn" id="sReset" type="button">New mixture</button><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Sand + salt + iron filings</h2><p class="rule" id="sMsg"></p></section>
+   <section class="group"><h2>Recovered</h2><div class="note" id="sRec"></div></section>
+   <section class="group" data-adv><h2>Your steps</h2><ol class="note" id="sLog" style="margin:0;padding-left:18px"></ol></section>
+  </aside>
+ </section>
+ <section class="screen" id="p-chrom" data-screens="chrom" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="cc" aria-label="Paper chromatography: ink spots on paper in a beaker of solvent; the dyes separate as the solvent rises"></canvas></div>
+   <div class="transport" id="cBar"><button class="btn primary" id="cGo" type="button">Run the solvent</button><button class="btn" id="cReset" type="button">New paper</button><span class="grow"></span></div>
+  </div>
+  <aside class="panel"><section class="group"><h2>Paper chromatography</h2><p class="note">Tap a spot after the run to measure it.</p><p class="rule" id="cMsg"></p></section>
+   <section class="group"><h2>Rf values</h2><div class="note" id="cTbl"></div></section></aside>
+ </section>
+ <!--EXCHAL-->
+</main>
+<p class="vh">Inspire Chemistry Module 2: physical properties and separation of mixtures.</p>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'sep', simple: true }, { id: 'sep', name: 'Separate', tab: 'sep' }, { id: 'chrom', name: 'Chromatography', tab: 'chrom' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#sTech', title: 'Choose a technique', text: 'Each technique uses a different physical property. The order matters.' }, { el: '#sRec', title: 'Recovered', text: 'Every gram should come back: mass is conserved.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>

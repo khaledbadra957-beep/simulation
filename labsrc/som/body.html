@@ -1,0 +1,68 @@
+<main class="screens">
+ <section class="screen" id="p-heat" data-screens="intro heat" role="tabpanel">
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="hc" aria-label="A box of water particles on a heater, with a thermometer. Solid particles sit in a pattern, liquid particles slide past each other, gas particles fly apart."></canvas></div>
+   <div class="extra mid"><canvas class="stage" id="hg" aria-label="Heating curve: temperature against energy added"></canvas></div>
+   <div class="transport" id="hBar">
+    <button class="btn primary" id="hGo" type="button">Start heating</button>
+    <button class="btn" id="hReset" type="button">Reset</button>
+    <span class="grow"></span>
+    <div class="seg" role="group" aria-label="Heater power" id="hPow"><button type="button" data-pow="1" aria-pressed="false">Low</button><button type="button" data-pow="2" aria-pressed="true">Medium</button><button type="button" data-pow="4" aria-pressed="false">High</button></div>
+   </div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Heating water</h2>
+    <p class="note">Ice at −20 °C is heated steadily until it is steam at 130 °C.</p>
+    <div class="field"><div class="field-head"><label for="hM">Mass of water</label><output id="hMo"></output></div><input id="hM" type="range" min="10" max="100" step="1" value="50"></div>
+    <p class="rule" id="hMsg"></p>
+   </section>
+   <section class="group"><h2>Readings</h2>
+    <dl class="readouts">
+     <div><dt>Temperature</dt><dd id="hT">–</dd></div><div><dt>State</dt><dd id="hS">–</dd></div>
+     <div><dt>Energy added</dt><dd id="hQ">–</dd></div><div><dt id="hFl">Melted</dt><dd id="hF">–</dd></div>
+    </dl>
+   </section>
+   <section class="group" data-adv><h2>Each part of the curve</h2><div id="hParts" class="note"></div></section>
+  </aside>
+ </section>
+
+ <section class="screen" id="p-inside" data-screens="inside" role="tabpanel" hidden aria-label="Inside the particles, 3D"></section>
+ <section class="screen" id="p-imf" data-screens="imf" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="ic" aria-label="Boiling points of substances as bars, coloured by their strongest intermolecular force"></canvas></div>
+   <div class="transport"><div class="seg" role="group" aria-label="Set of substances" id="iSet"><button type="button" data-set="0" aria-pressed="true">Same size</button><button type="button" data-set="1" aria-pressed="false">Halogens</button><button type="button" data-set="2" aria-pressed="false">Polar or not</button></div><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Intermolecular forces</h2>
+    <p class="note">Forces between molecules. The stronger they are, the more energy is needed to pull the molecules apart, so the higher the boiling point.</p>
+    <p class="key"><span><i style="background:var(--solid)"></i>Dispersion</span><span><i style="background:var(--brass)"></i>Dipole–dipole</span><span><i style="background:var(--rose)"></i>Hydrogen bond</span></p>
+   </section>
+   <section class="group"><h2 id="iName">–</h2>
+    <dl class="readouts"><div><dt>Molar mass</dt><dd id="iM">–</dd></div><div><dt>Boiling point</dt><dd id="iB">–</dd></div><div><dt>Strongest force</dt><dd id="iF">–</dd></div><div><dt>At 25 °C it is a</dt><dd id="iS">–</dd></div></dl>
+    <p class="rule" id="iWhy">Tap a bar.</p>
+   </section>
+  </aside>
+ </section>
+
+ <section class="screen" id="p-phase" data-screens="phase" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="pc" aria-label="Phase diagram: pressure against temperature, with a point you can drag"></canvas></div>
+   <div class="transport"><div class="seg" role="group" aria-label="Substance" id="pSub"><button type="button" data-sub="w" aria-pressed="true">Water</button><button type="button" data-sub="c" aria-pressed="false">Carbon dioxide</button></div><span class="grow"></span>
+    <button class="btn" id="pPath" type="button">Heat at 1 atm</button></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Move the point</h2>
+    <div class="field"><div class="field-head"><label for="pT">Temperature</label><output id="pTo"></output></div><input id="pT" type="range" min="0" max="1000" step="1" value="500"></div>
+    <div class="field"><div class="field-head"><label for="pP">Pressure</label><output id="pPo"></output></div><input id="pP" type="range" min="0" max="1000" step="1" value="500"></div>
+    <p class="note">You can also drag the point. The pressure scale goes up by ×10 at each line.</p>
+   </section>
+   <section class="group"><h2>Phase: <span id="pPh">–</span></h2><p class="rule" id="pMsg"></p>
+    <dl class="readouts"><div><dt>Triple point</dt><dd id="pTr">–</dd></div><div><dt>Critical point</dt><dd id="pCr">–</dd></div></dl>
+   </section>
+  </aside>
+ </section>
+ <!--EXCHAL-->
+</main>
+<p class="vh">Water: c(ice) 2.03, c(water) 4.184, c(steam) 2.01 J/(g·°C); ΔH(fus) 6.01 kJ/mol, ΔH(vap) 40.7 kJ/mol. Inspire Chemistry Module 11.</p>
+<script src="sim-kit.js"></script><script src="som-inside.js"></script>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'heat', simple: true }, { id: 'heat', name: 'Heating curve', tab: 'heat' }, { id: 'inside', name: 'Inside the particles (3D)', tab: 'inside' }, { id: 'imf', name: 'Forces', tab: 'imf' }, { id: 'phase', name: 'Phase diagram', tab: 'phase' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#hGo', title: 'Heat it', text: 'Start the heater and watch the particles and the curve.' }, { el: '#hg', title: 'The heating curve', text: 'Flat parts are phase changes: the energy breaks forces instead of raising the temperature.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>

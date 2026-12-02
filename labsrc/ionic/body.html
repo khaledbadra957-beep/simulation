@@ -1,0 +1,30 @@
+<main class="screens">
+ <section class="screen" id="p-ion" data-screens="intro ion" role="tabpanel">
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="ic" aria-label="Metal atoms give electrons to nonmetal atoms; below, charge tiles show the charges balancing"></canvas></div>
+   <div class="transport" id="iBar"><button class="btn primary" id="iGo" type="button">Move the electrons</button><button class="btn" id="iBack" type="button">Back to atoms</button><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Choose two ions</h2>
+    <div class="field"><label class="flabel" for="iCat">Metal (cation)</label><select id="iCat"></select></div>
+    <div class="field"><label class="flabel" for="iAn">Nonmetal or polyatomic ion (anion)</label><select id="iAn"></select></div>
+   </section>
+   <section class="group"><h2>The compound</h2>
+    <p class="eqn" id="iF" style="font-size:1.6rem">–</p><p id="iN" style="font-weight:700;margin:0">–</p>
+    <dl class="readouts"><div><dt>Electrons moved</dt><dd id="iE">–</dd></div><div><dt>Total charge</dt><dd id="iQ">–</dd></div></dl>
+    <p class="rule" id="iMsg"></p>
+   </section>
+  </aside>
+ </section>
+ <section class="screen" id="p-prop" data-screens="prop" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="pc" aria-label="Properties of ionic compounds and metals"></canvas></div>
+   <div class="transport" id="pBar"><div class="seg" role="group" aria-label="Property" id="pSeg"><button type="button" data-pm="lat" aria-pressed="true">Lattice energy</button><button type="button" data-pm="hit" aria-pressed="false">Hit it</button><button type="button" data-pm="cond" aria-pressed="false">Conductivity</button></div><span class="grow"></span><button class="btn primary" id="pAct" type="button">Hit both</button></div>
+  </div>
+  <aside class="panel"><section class="group"><h2 id="pH">Lattice energy</h2><p class="rule" id="pMsg"></p></section>
+   <section class="group" id="pCondG" hidden><h2>State of the NaCl</h2><div class="seg" role="group" aria-label="State" id="pState"><button type="button" data-st="s" aria-pressed="true">Solid</button><button type="button" data-st="m" aria-pressed="false">Molten</button><button type="button" data-st="aq" aria-pressed="false">Dissolved</button></div></section></aside>
+ </section>
+ <!--EXCHAL-->
+</main>
+<p class="vh">Lattice energies from Inspire Chemistry Module 6 Table 6 (kJ/mol).</p>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'ion', simple: true }, { id: 'ion', name: 'Formula builder', tab: 'ion' }, { id: 'prop', name: 'Properties', tab: 'prop' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#iCat', title: 'Choose the ions', text: 'Pick a metal and a nonmetal.' }, { el: '#iGo', title: 'Move the electrons', text: 'The metal atoms give electrons to the nonmetal atoms until every ion has a noble-gas configuration.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>

@@ -1,0 +1,29 @@
+<main class="screens">
+ <section class="screen" id="p-cell" data-screens="intro cell" role="tabpanel">
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="cc" aria-label="A zinc and copper cell with a salt bridge and a power supply. Arrows show the electrons and ions."></canvas></div>
+   <div class="transport" id="cBar"><button class="btn primary" id="cRun" type="button">Pause</button><button class="btn" id="cReset" type="button">New electrodes</button><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Zn | Zn²⁺ ‖ Cu²⁺ | Cu</h2>
+    <div class="field"><div class="field-head"><label for="cV">Power supply (pushing against the cell)</label><output id="cVo"></output></div><input id="cV" type="range" min="0" max="2" step="0.01" value="0"></div>
+    <p class="rule" id="cMsg"></p></section>
+   <section class="group"><h2>Readings</h2><dl class="readouts"><div><dt>E° of the cell</dt><dd>+1.10 V</dd></div><div><dt>Net voltage</dt><dd id="cNet">–</dd></div><div><dt>Zn electrode</dt><dd id="cZn">–</dd></div><div><dt>Cu electrode</dt><dd id="cCu">–</dd></div></dl></section>
+  </aside>
+ </section>
+ <section class="screen" id="p-elec" data-screens="elec" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="ec" aria-label="An electrolysis cell with a power supply; products form at each electrode"></canvas></div>
+   <div class="transport" id="eBar"><button class="btn primary" id="eRun" type="button">Switch on</button><button class="btn" id="eReset" type="button">Start again</button><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Electrolysis</h2><div class="field"><label class="flabel" for="eS">Set-up</label><select id="eS"></select></div>
+    <div class="field"><div class="field-head"><label for="eI">Current</label><output id="eIo"></output></div><input id="eI" type="range" min="0.1" max="3" step="0.1" value="1"></div>
+    <p class="rule" id="eMsg"></p></section>
+   <section class="group"><h2>At the electrodes</h2><div class="note" id="eHalf" style="font-family:var(--data)"></div><dl class="readouts"><div><dt>Time (speeded up)</dt><dd id="eT">–</dd></div><div><dt id="eQl">Charge passed</dt><dd id="eQ">–</dd></div><div><dt id="eP1l">Cathode product</dt><dd id="eP1">–</dd></div><div><dt id="eP2l">Anode product</dt><dd id="eP2">–</dd></div></dl></section>
+  </aside>
+ </section>
+ <!--EXCHAL-->
+</main>
+<p class="vh">Standard reduction potentials from Inspire Chemistry Module 19 Table 1. F = 96 485 C/mol.</p>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'cell', simple: true }, { id: 'cell', name: 'Voltaic or electrolytic', tab: 'cell' }, { id: 'elec', name: 'Electrolysis', tab: 'elec' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#cV', title: 'The power supply', text: 'Below 1.10 V the cell wins. Above 1.10 V the supply forces the reaction backwards.' }, { el: '#cMsg', title: 'Anode and cathode', text: 'Oxidation is always at the anode, reduction at the cathode.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>

@@ -1,0 +1,38 @@
+<main class="screens">
+ <section class="screen" id="p-ruth" data-screens="intro ruth" role="tabpanel">
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="rc" aria-label="Alpha particles fired at gold atoms. In the nuclear model most pass straight through and a few bounce back."></canvas></div>
+   <div class="transport" id="rBar"><button class="btn primary" id="rGo" type="button">Fire alpha particles</button><button class="btn" id="rClr" type="button">Clear counts</button><span class="grow"></span><div class="seg" role="group" aria-label="Model" id="rMod"><button type="button" data-rm="n" aria-pressed="true">Nuclear model</button><button type="button" data-rm="t" aria-pressed="false">Plum pudding</button></div></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Rutherford’s experiment</h2><p class="rule" id="rMsg"></p></section>
+   <section class="group"><h2>Detector counts</h2><dl class="readouts"><div><dt>Fired</dt><dd id="rN">0</dd></div><div><dt>Straight through (&lt; 10°)</dt><dd id="rA">0</dd></div><div><dt>Deflected (10°–90°)</dt><dd id="rB">0</dd></div><div><dt>Bounced back (&gt; 90°)</dt><dd id="rC">0</dd></div></dl></section>
+  </aside>
+ </section>
+ <section class="screen" id="p-build" data-screens="build" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="bc" aria-label="An atom with its nucleus of protons and neutrons and electrons in shells"></canvas></div>
+   <div class="transport" id="bBar"><span class="btnrow"><button class="btn" type="button" data-ba="p,-1">− p⁺</button><button class="btn primary" type="button" data-ba="p,1">+ p⁺</button><button class="btn" type="button" data-ba="n,-1">− n⁰</button><button class="btn primary" type="button" data-ba="n,1">+ n⁰</button><button class="btn" type="button" data-ba="e,-1">− e⁻</button><button class="btn primary" type="button" data-ba="e,1">+ e⁻</button></span><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2 id="bName">–</h2><p class="eqn" id="bNot" style="font-size:1.6rem">–</p>
+    <dl class="readouts"><div><dt>Protons (atomic number Z)</dt><dd id="bP">–</dd></div><div><dt>Neutrons</dt><dd id="bN">–</dd></div><div><dt>Electrons</dt><dd id="bE">–</dd></div><div><dt>Mass number A</dt><dd id="bA">–</dd></div><div><dt>Charge</dt><dd id="bQ">–</dd></div><div><dt>Stable nucleus?</dt><dd id="bS">–</dd></div></dl>
+    <p class="rule" id="bMsg"></p></section>
+  </aside>
+ </section>
+ <section class="screen" id="p-avg" data-screens="avg" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="ac" aria-label="Mass spectrum: abundance of each isotope against mass"></canvas></div>
+   <div class="transport"><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Element</h2><div class="field"><label class="flabel" for="aEl">Choose</label><select id="aEl"></select></div>
+    <div class="field" id="aSlF"><div class="field-head"><label for="aSl">Abundance of the lighter isotope</label><output id="aSlo"></output></div><input id="aSl" type="range" min="0" max="100" step="0.1" value="50"></div>
+    <label class="check"><input type="checkbox" id="aReal" checked> Use the real abundances</label></section>
+   <section class="group"><h2>Weighted average</h2><div class="note" id="aCalc"></div></section>
+  </aside>
+ </section>
+ <!--EXCHAL-->
+</main>
+<p class="vh">Inspire Chemistry Module 3. Isotope masses in amu.</p>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'ruth', simple: true }, { id: 'ruth', name: 'Gold foil', tab: 'ruth' }, { id: 'build', name: 'Build an atom', tab: 'build' }, { id: 'avg', name: 'Atomic mass', tab: 'avg' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#rGo', title: 'Fire!', text: 'Alpha particles are fired at very thin gold foil. Watch where they go.' }, { el: '#rMod', title: 'Two models', text: 'Compare the plum-pudding model with the nuclear model.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>

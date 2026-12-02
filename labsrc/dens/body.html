@@ -1,0 +1,24 @@
+<main class="screens">
+ <section class="screen" id="p-meas" data-screens="intro meas" role="tabpanel">
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="dc" aria-label="A balance, a graduated cylinder with water and a close-up of the meniscus"></canvas></div>
+   <div class="transport" id="dBar"><button class="btn primary" id="dNext" type="button">Weigh the metal</button><button class="btn" id="dNew" type="button">New sample</button><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Mystery metal</h2><div class="field"><label class="flabel" for="dObj">Sample</label><select id="dObj"></select></div><p class="rule" id="dMsg"></p></section>
+   <section class="group"><h2>Data</h2><dl class="readouts"><div><dt>Mass</dt><dd id="dM">–</dd></div><div><dt>Water before</dt><dd id="dV1">–</dd></div><div><dt>Water after</dt><dd id="dV2">–</dd></div><div><dt>Volume of metal</dt><dd id="dV">–</dd></div><div><dt>Density</dt><dd id="dD">–</dd></div><div><dt>Percent error</dt><dd id="dE">–</dd></div></dl></section>
+   <section class="group" data-adv><h2>Accepted densities (g/cm³)</h2><div class="note" id="dTbl"></div></section>
+  </aside>
+ </section>
+ <section class="screen" id="p-graph" data-screens="graph" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="gc" aria-label="Mass against volume graph with best-fit lines"></canvas></div>
+   <div class="transport" id="gBar"><button class="btn primary" id="gAdd" type="button">Measure a sample</button><button class="btn" id="gClr" type="button">Clear</button><span class="grow"></span></div>
+  </div>
+  <aside class="panel"><section class="group"><h2>Substance</h2><div class="field"><label class="flabel" for="gS">Choose</label><select id="gS"></select></div><p class="rule" id="gMsg"></p></section>
+   <section class="group"><h2>Slopes</h2><div class="note" id="gTbl"></div></section></aside>
+ </section>
+ <!--EXCHAL-->
+</main>
+<p class="vh">Densities at room temperature. Inspire Chemistry Module 1.</p>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'meas', simple: true }, { id: 'meas', name: 'Measure', tab: 'meas' }, { id: 'graph', name: 'Graph', tab: 'graph' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#dNext', title: 'Step by step', text: 'Weigh, read the water, drop the metal in, read again.' }, { el: '#dD', title: 'Density', text: 'Density = mass ÷ volume. Compare it with the table to name the metal.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
