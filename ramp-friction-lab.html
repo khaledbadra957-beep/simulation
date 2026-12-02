@@ -685,7 +685,7 @@ const VEC_SPEC={id:'vectors',lang:'en',cam:'observer',no3d:true,title:bi('Vector
  beats:[
   scene(bi('Tip to tail','رأس إلى ذيل'),'observer',vectSet(15,25,90,0,0),false,'vectors',bi('Put the tail of B on the tip of A. The green arrow is A + B.','ضع ذيل B عند رأس A. السهم الأخضر هو المحصلة A + B.')),
   scene(bi('Example 1 · 90°','المثال 1 · 90°'),'observer',vectSet(15,25,90),false,'axes',bi('The vectors are at right angles. √(15² + 25²) ≈ 29 km.','المتجهان متعامدان. √(15² + 25²) ≈ 29 km.')),
-  scene(bi('Example 1 · 135°','المثال 1 · 135°'),'observer',vectSet(15,25,135),false,'axes',bi('B points partly left. Add the components to find a resultant of about 18 km.','يتجه جزء من B إلى اليسار. اجمع المركبات لتحصل على محصلة مقدارها نحو 18 km.')),
+  scene(bi('Example 1 · 135°','المثال 1 · 135°'),'observer',vectSet(15,25,45),false,'axes',bi('Tip to tail, the angle between A and B is 135° (B turns 45° from A). R² = 15² + 25² − 2(15)(25) cos 135°, so R ≈ 37 km.','من الرأس إلى الذيل تكون الزاوية بين A و B هي 135°، أي ينحرف B بزاوية 45° عن اتجاه A. R² = 15² + 25² − 2(15)(25) cos 135°، إذن R ≈ 37 km.')),
   scene(bi('Example 2 · Hike','المثال 2 · السير إلى المخيم'),'observer',vectSet(15,5,140,1),false,'axes',bi('Camp lies 15.0 km at 40.0° north of west. After 5.0 km north, go about 12.4 km at 22° north of west.','يقع المخيم على بعد 15.0 km بزاوية 40.0° شمال الغرب. بعد السير 5.0 km شمالًا، سر نحو 12.4 km بزاوية 22° شمال الغرب.')),
   // OWN NUMBERS: two perpendicular rope tensions.
   scene(bi('Three ropes in balance','اتزان ثلاثة حبال'),'observer',vectSet(15,20,90,2,0),false,'vectors',bi('The 15 N and 20 N pulls add to 25 N. The third rope pulls with 25 N the opposite way.','محصلة قوتي الشد 15 N و 20 N تساوي 25 N. يشد الحبل الثالث بقوة 25 N في الاتجاه المعاكس.'))],
@@ -704,8 +704,8 @@ const GEN=[
  ()=>{const angle=pick([17,19,21]),mu=Math.tan(rad(angle));
   return ['A box is just about to slip at '+angle+'°. Estimate μs.',[qn(mu),qn(Math.sin(rad(angle))),qn(Math.cos(rad(angle))),qn(1/mu)],0,'At the slip threshold mg sin φ = μs mg cos φ, so μs = tan '+angle+'° ≈ '+qn(mu)+'.'];},
  ()=>['Ichiko (45 kg) starts from rest on a 27° slide. μk = 0.23. What is her speed after 1.0 s?',['2.4 m/s','4.4 m/s','6.5 m/s','9.8 m/s'],0,'a = 9.8(sin 27° − 0.23 cos 27°) ≈ 2.4 m/s². v = a × 1.0 s ≈ 2.4 m/s.'],
- ()=>{const angle=pick([90,135]),size=Math.round(norm(plus([15,0],vector(25,angle))));
-  return ['Add 15 km along +x and 25 km at '+angle+'° counterclockwise from +x. How long is the resultant?',[size+' km','40 km','10 km',(angle===90?'18':'29')+' km'],0,'Add components: Rx = 15 + 25 cos '+angle+'°, Ry = 25 sin '+angle+'°. Then √(Rx² + Ry²) ≈ '+size+' km.'];},
+ ()=>{const th=pick([90,135]),R=Math.round(Math.sqrt(850-750*Math.cos(rad(th)))),bad=Math.round(Math.sqrt(850+750*Math.cos(rad(th))));
+  return ['A 15 km displacement and a 25 km displacement are drawn tip to tail. The angle between them is '+th+'°. How long is the resultant?',[R+' km','40 km','10 km',(bad===R?(th===90?'20':'18'):bad)+' km'],0,'Law of cosines: R² = 15² + 25² − 2(15)(25) cos '+th+'°, so R ≈ '+R+' km.'];},
  ()=>['Camp is 15.0 km at 40.0° north of west. You walk 5.0 km north. How far and in which direction is camp now?',['12.4 km at 22° north of west','12.4 km at 22° south of west','10.0 km at 40.0° north of west','15.0 km at 40.0° north of west'],0,'Camp is 11.5 km west and 15.0 sin 40.0° − 5.0 ≈ 4.6 km north. Use the hypotenuse and tan⁻¹(4.6 ÷ 11.5).'],
  ()=>['You draw A and B tip to tail. Where does the arrow for A + B go?',['From the tail of A to the tip of B','From the tip of B to the tail of A','From the tip of A to the tip of B','From the tail of A to the tip of A'],0,'The total displacement joins the start of the first move to the end of the last move.'],
  // OWN NUMBERS: perpendicular rope tensions for the equilibrium example.
