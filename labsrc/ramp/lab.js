@@ -274,7 +274,7 @@ function modelScene(ramp){
      const stripe=solid(TH,.12,.8,.93,0x4a8998);stripe.position.set(side*.32,.4,0);unit.add(stripe);
     }
     const figure=person(TH,ramp?0xd17459:0x2f6fd0,ramp);track.add(figure);
-    const label=label3(TH,'','#13232b',.49);label.position.y=1.8;unit.add(label);
+    const label=label3(TH,'','#13232b',.49);label.position.set(1.05,1.55,0);unit.add(label);
     const arrows=[0xd9534f,0x2f6fd0,0xb8913a,0x1e8a55].map(color=>{
      const arrow=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),1,color);root.add(arrow);return arrow;
     });
