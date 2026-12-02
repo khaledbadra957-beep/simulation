@@ -1,12 +1,12 @@
 <!doctype html><html lang="en" class="stage-ui"><head><script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>States of Matter</title>
-<meta name="description" content="Heat ice until it melts and boils and watch the particles and the heating curve, compare intermolecular forces and boiling points, and move a point around the phase diagrams of water and carbon dioxide. Exercise solver and challenge.">
+<meta name="description" content="Heat ice until it melts and boils, ride one water particle in 3D through melting and boiling, watch the particles and the heating curve, compare intermolecular forces and boiling points, and move a point around the phase diagrams of water and carbon dioxide. Exercise solver and challenge.">
 <!-- og -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mr Khaled · Science Simulations">
 <meta property="og:title" content="States of Matter · Mr Khaled">
-<meta property="og:description" content="Heat ice until it melts and boils and watch the particles and the heating curve, compare intermolecular forces and boiling points, and move a point around the phase diagrams of water and carbon dioxide. Exercise solver and challenge.">
+<meta property="og:description" content="Heat ice until it melts and boils, ride one water particle in 3D through melting and boiling, watch the particles and the heating curve, compare intermolecular forces and boiling points, and move a point around the phase diagrams of water and carbon dioxide. Exercise solver and challenge.">
 <meta property="og:url" content="https://khaledbadra957-beep.github.io/simulation/states-of-matter-lab.html">
 <meta property="og:image" content="https://khaledbadra957-beep.github.io/simulation/og/states-of-matter-lab.jpg">
 <meta property="og:image:width" content="1200">
@@ -209,6 +209,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 <button id="fsBtn" type="button" hidden></button><button id="themeBtn" type="button" hidden></button>
 <div class="tabs" role="tablist" hidden>
  <button class="tab" role="tab" aria-selected="true" data-tab="heat" aria-controls="p-heat">Heating curve</button>
+ <button class="tab" role="tab" aria-selected="false" data-tab="inside" aria-controls="p-inside">Inside the particles (3D)</button>
  <button class="tab" role="tab" aria-selected="false" data-tab="imf" aria-controls="p-imf">Forces</button>
  <button class="tab" role="tab" aria-selected="false" data-tab="phase" aria-controls="p-phase">Phase diagram</button>
  <button class="tab" role="tab" aria-selected="false" data-tab="ex" aria-controls="p-ex">Exercise</button>
@@ -242,6 +243,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
   </aside>
  </section>
 
+ <section class="screen" id="p-inside" data-screens="inside" role="tabpanel" hidden aria-label="Inside the particles, 3D"></section>
  <section class="screen" id="p-imf" data-screens="imf" role="tabpanel" hidden>
   <div class="play">
    <div class="scene"><canvas class="stage" id="ic" aria-label="Boiling points of substances as bars, coloured by their strongest intermolecular force"></canvas></div>
@@ -290,7 +292,8 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
  </div></section>
 </main>
 <p class="vh">Water: c(ice) 2.03, c(water) 4.184, c(steam) 2.01 J/(g·°C); ΔH(fus) 6.01 kJ/mol, ΔH(vap) 40.7 kJ/mol. Inspire Chemistry Module 11.</p>
-<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'heat', simple: true }, { id: 'heat', name: 'Heating curve', tab: 'heat' }, { id: 'imf', name: 'Forces', tab: 'imf' }, { id: 'phase', name: 'Phase diagram', tab: 'phase' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#hGo', title: 'Heat it', text: 'Start the heater and watch the particles and the curve.' }, { el: '#hg', title: 'The heating curve', text: 'Flat parts are phase changes: the energy breaks forces instead of raising the temperature.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
+<script src="sim-kit.js"></script><script src="som-inside.js"></script>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'heat', simple: true }, { id: 'heat', name: 'Heating curve', tab: 'heat' }, { id: 'inside', name: 'Inside the particles (3D)', tab: 'inside' }, { id: 'imf', name: 'Forces', tab: 'imf' }, { id: 'phase', name: 'Phase diagram', tab: 'phase' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#hGo', title: 'Heat it', text: 'Start the heater and watch the particles and the curve.' }, { el: '#hg', title: 'The heating curve', text: 'Flat parts are phase changes: the energy breaks forces instead of raising the temperature.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -311,7 +314,7 @@ new MutationObserver(()=>themeLabel()).observe(root,{attributes:true,attributeFi
 $('#themeBtn').onclick=()=>{const n=isDark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('site-theme',n)}catch(e){}themeLabel()};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeLabel);
 let tab='heat';
-const TABS=["heat", "imf", "phase", "ex", "chal"];
+const TABS=["heat", "inside", "imf", "phase", "ex", "chal"];
 $$('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));TABS.forEach(t=>$('#p-'+t).hidden=t!==tab);drawAll()});
 $('#fsBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen?.()}catch(e){}$('#fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen';setTimeout(drawAll,60)};
 document.addEventListener('fullscreenchange',()=>{$('#fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen';setTimeout(drawAll,60)});
@@ -569,7 +572,7 @@ const GEN=[
 /* =========================================================
    DRAW, ANIMATE, START
    ========================================================= */
-function drawAll(){if(!C.ink)readColors();if(tab==='heat'){drawHC();drawHG()}if(tab==='imf')drawIC();if(tab==='phase')drawPC()}
+function drawAll(){if(!C.ink)readColors();if(tab==='inside'&&window.SimKit){if(!window.__som3d)window.__som3d=SimKit.mount($('#p-inside'),SOM3D.SPEC);__som3d.setActive(true)}else if(window.__som3d)__som3d.setActive(false);if(tab==='heat'){drawHC();drawHG()}if(tab==='imf')drawIC();if(tab==='phase')drawPC()}
 addEventListener('resize',drawAll);let lastF=0;
 function loop(t){const dt=Math.min(.05,(t-(lastF||t))/1000);lastF=t;
  if(tab==='heat'){if(H.run){H.q+=qTot()*H.pow/60*dt;if(H.stop!=null&&H.q>=H.stop){H.q=H.stop;H.run=false}if(H.q>=qTot()){H.q=qTot();H.run=false}hUI()}stepP(dt);drawHC()}
