@@ -26,7 +26,7 @@ PREP = {
   'ionic-compounds-lab': "(()=>{if(tab==='ion'&&!IB.done){IB.cat=1;IB.an=4;IB.t=1;IB.done=true;iUI()}})()",
   'molecule-shapes-lab': "(()=>{if(tab==='lewis'&&LW.step<5){LW.m=1;LW.step=5;lUI()}if(tab==='shape'){SH.m=2;SH.pol=true;shUI()}})()",
   'mole-lab': "(()=>{if(tab==='hyd'&&HY.step<5){hyAuto()}if(tab==='sto'&&!ST.done){ST.r=1;ST.n=[3,3];ST.done=true;ST.t=1;stUI()}})()",
-  'density-lab': "(()=>{if(tab==='meas'&&DM.step<4){while(DM.step<4)dmNext()}if(tab==='graph'&&!GR.pts.length){[1,4,6].forEach(i=>{GR.s=i;for(let k=0;k<4;k++)grAdd()});grUI()}})()",
+  'density-lab': "(()=>{if(tab==='rock'){if(!window.__rk)drawAll();if(window.__rk)__rk.goBeat(6)}if(tab==='meas'&&DM.step<4){while(DM.step<4)dmNext()}if(tab==='graph'&&!GR.pts.length){[1,4,6].forEach(i=>{GR.s=i;for(let k=0;k<4;k++)grAdd()});grUI()}})()",
   'mixtures-lab': "(()=>{if(tab==='sep'&&SP.log.length===0){['mag','water','filt'].forEach(t=>spDo(t,true))}if(tab==='chrom'&&CH.t<1){CH.t=1;CH.run=false;chUI()}})()",
   'atom-lab': "(()=>{if(tab==='ruth'&&RU.n<50){for(let i=0;i<400;i++)ruStep(1/30);RU.on=true}if(tab==='build'){BA.p=6;BA.n=8;BA.e=6;baUI()}})()",
   'redox-lab': "(()=>{if(tab==='bal'&&BL.step<7){BL.r=4;BL.step=7;blUI()}})()",
@@ -82,12 +82,12 @@ async def main(only):
                 screens = await pg.evaluate("(window.LAB && LAB.screens || []).map(s => s.id)")
                 for sid in screens:
                     await pg.evaluate(f"document.querySelector('.lg-nav [data-ph=\"{sid}\"]').click()"); await pg.wait_for_timeout(1400)
-                    if lab in PREP: await pg.evaluate(PREP[lab]); await pg.wait_for_timeout(300)
+                    if lab in PREP: await pg.evaluate(PREP[lab]); await pg.wait_for_timeout(2000)
                     png = await shot_screen(pg)
                     cover(png, 320, 200).save(f'{OUT}/{lab}-{sid}.jpg', quality=82, optimize=True)
                 card = CARD.get(lab) or ('lab' if 'lab' in screens else screens[0])
                 await pg.evaluate(f"document.querySelector('.lg-nav [data-ph=\"{card}\"]').click()"); await pg.wait_for_timeout(1400)
-                if lab in PREP: await pg.evaluate(PREP[lab]); await pg.wait_for_timeout(300)
+                if lab in PREP: await pg.evaluate(PREP[lab]); await pg.wait_for_timeout(2000)
                 png = await shot_screen(pg)
             else:
                 if lab in PREP: await pg.evaluate(PREP[lab]); await pg.wait_for_timeout(1500)

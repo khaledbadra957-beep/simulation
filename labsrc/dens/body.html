@@ -1,5 +1,6 @@
 <main class="screens">
- <section class="screen" id="p-meas" data-screens="intro meas" role="tabpanel">
+ <section class="screen" id="p-rock" data-screens="intro rock" role="tabpanel" aria-label="The mystery rock"></section>
+ <section class="screen" id="p-meas" data-screens="meas" role="tabpanel" hidden>
   <div class="play">
    <div class="scene"><canvas class="stage" id="dc" aria-label="A balance, a graduated cylinder with water and a close-up of the meniscus"></canvas></div>
    <div class="transport" id="dBar"><button class="btn primary" id="dNext" type="button">Weigh the metal</button><button class="btn" id="dNew" type="button">New sample</button><span class="grow"></span></div>
@@ -21,4 +22,5 @@
  <!--EXCHAL-->
 </main>
 <p class="vh">Densities at room temperature. Inspire Chemistry Module 1.</p>
-<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'meas', simple: true }, { id: 'meas', name: 'Measure', tab: 'meas' }, { id: 'graph', name: 'Graph', tab: 'graph' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#dNext', title: 'Step by step', text: 'Weigh, read the water, drop the metal in, read again.' }, { el: '#dD', title: 'Density', text: 'Density = mass ÷ volume. Compare it with the table to name the metal.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
+<script src="sim-kit.js"></script>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'rock', simple: true }, { id: 'rock', name: 'Mystery rock', tab: 'rock' }, { id: 'meas', name: 'Measure', tab: 'meas' }, { id: 'graph', name: 'Graph', tab: 'graph' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#dNext', title: 'Step by step', text: 'Weigh, read the water, drop the metal in, read again.' }, { el: '#dD', title: 'Density', text: 'Density = mass ÷ volume. Compare it with the table to name the metal.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
