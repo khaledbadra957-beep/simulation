@@ -1,31 +1,17 @@
-/* Inspire Physics, Grade 9, Module 4. Printed page references.
- Q1: Combining Forces, p. 88 — two opposite pushes of 100 N; net force 0 N.
- Q2: Practice 31, p. 103 — qualitative, no given values.
- Q3: Practice 8, p. 91 — 35 N east, 42 N east, 53 N west; 24 N east.
- Q4: Example 1, p. 92 — 0.30 kg, 11.0 N and 10.0 N; 3.3 m/s².
- Q5: Example 2, p. 96 — 300.0 g = 0.3000 kg; g = 9.8 N/kg; 2.9 N.
- Q6: Practice 16, p. 96 — 4.0 kg; g = 9.8 N/kg from Example 2; 39 N.
- Q7: Example 3, p. 98 — 75.0 kg, 2.00 m/s² up, g = 9.8 N/kg.
- CHECK: p. 98 gives 855 N in the worked calculation and 885 N in the prose.
- Q7 asks for the comparison only. The reading rises in either case.
- Q8: Practice 21c, p. 99 — 2.0 m/s² down; 75.0 kg and g = 9.8 N/kg from p. 98; 5.9 × 10² N.
- Q9: Terminal Velocity, p. 100 — about 60 m/s before opening; balanced forces give 0 m/s².
- Q10: Check Your Progress 22, p. 100 — qualitative, no given values.
- Q11: Example 4, p. 103 — 0.18 kg, g = 9.8 N/kg; 1.8 N.
- Q12: Practice 30, p. 103 — qualitative, no given values.
- Wrong answers are calculated from common mistakes or describe common misconceptions.
-*/
+/* ---------- challenge (book examples, M4) ---------- */
 const GEN=[
- ()=>['Two people push the same table with 100 N each in opposite directions. Which horizontal free-body diagram is correct?',['Two equal arrows in opposite directions','Two equal arrows in the same direction','One arrow in the direction of the first push','No arrows because the pushes balance'],0,'Draw both pushes on the table. Fnet = 100 − 100 = 0 N.'],
- ()=>['A ball is moving up just after it leaves your hand. Ignore air resistance. What belongs on its free-body diagram?',['One downward arrow for gravity','One upward arrow because the ball moves up','An upward push from your hand and downward gravity','No arrows until the ball starts falling'],0,'Your hand no longer touches the ball. Earth still pulls it down.'],
- ()=>['Two sled dogs pull east with 35 N and 42 N. Another pulls west with 53 N. What is the net force?',['24 N east','24 N west','130 N east','77 N east'],0,'Take east as positive. Fnet = 35 + 42 − 53 = 24 N east.'],
- ()=>['Two students pull a 0.30 kg pillow in opposite directions with forces of 11.0 N and 10.0 N. What is its acceleration?',['3.3 m/s² toward the stronger pull','3.3 m/s² toward the weaker pull','7.0 × 10¹ m/s² toward the stronger pull','0.30 m/s² toward the stronger pull'],0,'Toward the stronger pull, a = Fnet/m = (11.0 − 10.0) ÷ 0.30 = 3.3 m/s².'],
- ()=>['A hand holds a 300.0 g brass cylinder still. How much upward force does the hand exert? Use g = 9.8 N/kg.',['2.9 N','2.9 × 10³ N','0.31 N','0 N'],0,'The forces balance. The hand pushes up with W = mg = 0.3000 × 9.8 ≈ 2.9 N.'],
- ()=>['A 4.0 kg watermelon rests on a scale. What does the scale read? Use g = 9.8 N/kg.',['39 N','4.0 N','0.41 N','0 N'],0,'The upward scale force balances the weight. W = mg = 4.0 × 9.8 ≈ 39 N.'],
- ()=>['A 75.0 kg person stands on a scale. The elevator starts from rest and accelerates upward at 2.00 m/s². How does the reading compare with the reading at rest?',['It is greater','It is smaller','It stays the same','It falls to zero'],0,'Fscale − W = ma. The acceleration is up, so Fscale > W.'],
- ()=>['A 75.0 kg person stands on a scale in an elevator. The elevator speeds up downward at 2.0 m/s². What does the scale read? Use g = 9.8 N/kg.',['5.9 × 10² N','8.9 × 10² N','7.4 × 10² N','1.5 × 10² N'],0,'Take up as positive. Fscale = m(g − 2.0) = 75.0 × (9.8 − 2.0) ≈ 5.9 × 10² N.'],
- ()=>['A skydiver falls at a steady 60 m/s before opening the parachute. How do the forces compare?',['Upward drag equals downward weight','Downward weight is greater than drag','Upward drag is greater than weight','There is no drag at a steady speed'],0,'The velocity is constant, so a = 0 and Fnet = 0. Drag balances weight.'],
- ()=>['A skydiver falls at terminal velocity. Just after the parachute opens, which way is the acceleration?',['Up, while the skydiver is still moving down','Down, because the skydiver is still falling','There is no acceleration, because the speed cannot change','Up, and the skydiver immediately moves up'],0,'Opening the parachute increases upward drag above weight. Fnet points up, so the fall slows.'],
- ()=>['A softball has a mass of 0.18 kg. Earth pulls it with gravity. How hard does the softball pull on Earth? Use g = 9.8 N/kg.',['1.8 N toward the softball','1.8 N away from the softball','0 N, because the softball is small','0.18 N toward the softball'],0,'Earth pulls the ball with mg = 0.18 × 9.8 ≈ 1.8 N. The ball pulls Earth equally in the opposite direction.'],
- ()=>['A suitcase sits on a luggage cart. What is the third-law partner to the cart pushing up on the suitcase?',['The suitcase pushes down on the cart','Earth pulls down on the suitcase','The floor pushes up on the cart','The cart pushes down on the floor'],0,'Swap the two objects and reverse the direction. The suitcase pushes down on the cart.']
-];
+ ()=>['A hand holds a ball still. Which forces belong on the ball’s free-body diagram?',['Hand on ball up and Earth on ball down','Ball on hand down and Earth on ball down','Earth on ball down only','No forces because the ball is still'],0,'The hand pushes up by contact. Earth pulls down by gravity. The two forces balance.'],
+ ()=>['A ball hangs from a string and stays still. Which arrows belong on the ball’s free-body diagram?',['Equal arrows: string up and gravity down','Gravity down only','String up and gravity down, with a longer up arrow','No arrows because the net force is zero'],0,'Fnet = 0. The upward tension and downward weight have the same size.'],
+ ()=>['Two people push a table with 100 N each. What is the net horizontal force when they push the same way, then opposite ways?',['200 N, then 0 N','0 N, then 200 N','100 N, then 0 N','200 N, then 200 N'],0,'Same way: 100 + 100 = 200 N. Opposite ways: 100 − 100 = 0 N.'],
+ // OWN NUMBERS: Lesson 1, Example 1 (pillow).
+ ()=>['Two students pull a 2.0 kg pillow in opposite directions. One pulls 8.0 N right and the other 4.0 N left. What is the acceleration?',['2.0 m/s² right','2.0 m/s² left','6.0 m/s² right','4.0 m/s² right'],0,'Fnet = 8.0 − 4.0 = 4.0 N right. Then a = Fnet/m = 4.0 ÷ 2.0 = 2.0 m/s² right.'],
+ ()=>['A spring scale pulls a cart. The net force is constant and points forward. What happens to the velocity–time graph if you double the cart’s mass and keep the same net force?',['It is still a straight line, with half the slope','It is still a straight line, with twice the slope','It is still a straight line, with the same slope','It becomes flat'],0,'The slope is a = Fnet/m. Twice the mass gives half the acceleration.'],
+ ()=>['A hand holds 100.0 g and 300.0 g brass cylinders still, one at a time, then drops them. Use g = 9.8 N/kg and ignore drag. What are the holding forces and the fall accelerations?',['0.98 N and 2.9 N; both fall at 9.8 m/s²','0.10 N and 0.30 N; both fall at 9.8 m/s²','0.98 N and 2.9 N; the heavier one accelerates more','0 N for both; both fall at 9.8 m/s²'],0,'Holding force = mg: 0.1000 × 9.8 = 0.98 N and 0.3000 × 9.8 ≈ 2.9 N. In free fall, a = mg/m = 9.8 m/s² down for both.'],
+ // OWN NUMBERS: Lesson 2, Example 3 (elevator).
+ ()=>['A 50.0 kg student stands on a scale in an elevator moving up and speeding up at 2.0 m/s². What does the scale read? Use g = 9.8 N/kg.',['5.9 × 10² N','3.9 × 10² N','4.9 × 10² N','1.0 × 10² N'],0,'The scale pushes up with mg + ma = 50.0 × (9.8 + 2.0) = 5.9 × 10² N.'],
+ // OWN NUMBERS: Lesson 2, Example 3 (elevator).
+ ()=>['A 50.0 kg student stands on a scale in an elevator moving down and speeding up at 2.0 m/s². What does the scale read? Use g = 9.8 N/kg.',['3.9 × 10² N','5.9 × 10² N','4.9 × 10² N','0 N'],0,'The scale pushes up with mg − ma = 50.0 × (9.8 − 2.0) = 3.9 × 10² N.'],
+ ()=>['An elevator and the student on its scale are in free fall. What does the scale read, and what happens to the student’s real weight?',['0 N; real weight stays the same','0 N; real weight becomes zero','The usual reading; real weight stays the same','The usual reading; real weight becomes zero'],0,'Both fall at g, so the scale pushes with mg − mg = 0 N. Gravity still pulls with weight mg.'],
+ ()=>['A falling object reaches terminal velocity. Which statement is true?',['Drag equals weight and the object keeps falling at a steady velocity','Weight is greater than drag because the object is moving down','Drag equals weight and the object stops','Drag is zero because acceleration is zero'],0,'Fnet = weight − drag = 0, so a = 0. The downward velocity stays the same.'],
+ ()=>['A ball rests on a table. What are the third-law partners of Earth pulling down on the ball and the table pushing up on the ball?',['Ball pulls Earth up; ball pushes table down','Table pushes ball up; Earth pulls ball down','Ball pulls Earth down; ball pushes table up','Earth pulls ball up; table pushes ball down'],0,'Swap the two objects in each force and reverse the direction. Each pair acts on two different objects.'],
+ ()=>['A 0.18 kg softball falls toward Earth. What acceleration does it give Earth? Earth’s mass is 6.0 × 10²⁴ kg. Use g = 9.8 N/kg.',['2.9 × 10⁻²⁵ m/s² toward the ball','2.9 × 10⁻²⁵ m/s² away from the ball','9.8 m/s² toward the ball','0 m/s² because only the bigger object pulls'],0,'The softball pulls Earth with the same force, 0.18 × 9.8 N. Divide by 6.0 × 10²⁴ kg to get 2.9 × 10⁻²⁵ m/s² toward the ball.']];
