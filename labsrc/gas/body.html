@@ -1,0 +1,115 @@
+<main class="screens">
+
+ <!-- ================= TAB 1: GAS LAWS ================= -->
+ <section class="screen" id="p-law" data-screens="intro lab" role="tabpanel">
+  <div class="play">
+   <div class="scene">
+    <canvas class="stage" id="cyl" aria-label="A cylinder of gas with a piston, a pressure gauge and a thermometer. The particles move faster when the gas is hotter."></canvas>
+   </div>
+   <div class="extra mid"><canvas class="stage" id="gr" aria-label="Graph of the gas law you chose, with your recorded points"></canvas></div>
+   <div class="transport" id="lawBar">
+    <div class="seg" role="group" aria-label="Gas law" id="lawSeg"><button type="button" data-law="boyle" aria-pressed="true">Boyle</button><button type="button" data-law="charles" aria-pressed="false">Charles</button><button type="button" data-law="gay" aria-pressed="false">Gay-Lussac</button><button type="button" data-law="comb" aria-pressed="false">Combined</button><button type="button" data-law="ideal" aria-pressed="false">Ideal PV = nRT</button></div>
+    <span class="grow"></span>
+    <button class="btn primary" id="recBtn" type="button">Record this point</button>
+    <button class="btn" id="clrBtn" type="button">Clear</button>
+   </div>
+  </div>
+  <aside class="panel">
+   <section class="group">
+    <h2 id="lawH">Boyle's law</h2>
+    <p class="eqn" id="lawEq">P₁V₁ = P₂V₂</p>
+    <p class="note" id="lawTxt">Temperature and amount of gas stay the same. Squeeze the gas into half the volume and the pressure doubles.</p>
+   </section>
+   <section class="group" id="ctlCard">
+    <h2>Change</h2>
+    <div class="field" id="fV"><div class="field-head"><label for="sV">Volume V</label><output id="oV"></output></div><input id="sV" type="range" min="0.5" max="5" step="0.05" value="2.5"></div>
+    <div class="field" id="fT"><div class="field-head"><label for="sT">Temperature T</label><output id="oT"></output></div><input id="sT" type="range" min="100" max="600" step="5" value="300"></div>
+    <div class="field" id="fN"><div class="field-head"><label for="sN">Amount n</label><output id="oN"></output></div><input id="sN" type="range" min="0.05" max="0.5" step="0.01" value="0.10"></div>
+    <p class="note" id="ctlNote">Drag the piston or the volume slider.</p>
+   </section>
+   <section class="group">
+    <h2>Readings</h2>
+    <dl class="readouts">
+     <div><dt>Pressure P</dt><dd id="rP">–</dd></div>
+     <div><dt>Volume V</dt><dd id="rV">–</dd></div>
+     <div><dt>Temperature T</dt><dd id="rT">–</dd></div>
+     <div><dt>Amount n</dt><dd id="rN">–</dd></div>
+     <div><dt id="rKl">P × V</dt><dd id="rK">–</dd></div>
+     <div><dt>Hits on the piston</dt><dd id="rHit">–</dd></div>
+    </dl>
+    <label class="check"><input type="checkbox" id="cReal"> Compare with a real gas (nitrogen)</label>
+    <p class="rule" id="realTxt" hidden></p>
+   </section>
+   <section class="group" data-adv>
+    <h2>Your points</h2>
+    <label class="check" id="invL"><input type="checkbox" id="cInv"> Plot P against 1/V (a straight line)</label>
+    <label class="check" id="kelL" hidden><input type="checkbox" id="cKel"> Use kelvin on the graph</label>
+    <table class="ptbl" id="ptTbl"></table>
+    <p class="note" id="ptNote">Press “Record this point” after each change.</p>
+   </section>
+  </aside>
+ </section>
+
+ <!-- ================= TAB 2: GRAHAM'S LAW ================= -->
+ <section class="screen" id="p-graham" data-screens="graham" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene">
+    <canvas class="stage" id="tube" aria-label="A long glass tube. One gas enters from each end; the lighter gas travels faster."></canvas>
+   </div>
+   <div class="transport">
+    <button class="btn primary" id="gGo" type="button">Open both ends</button>
+    <button class="btn" id="gReset" type="button">Reset</button>
+    <span class="grow"></span>
+   </div>
+  </div>
+  <aside class="panel">
+   <section class="group">
+    <h2>Graham's law of effusion</h2>
+    <p class="eqn" style="font-size:1rem">Rate A ÷ Rate B = √(M<sub>B</sub> ÷ M<sub>A</sub>)</p>
+    <p class="note">Lighter particles move faster at the same temperature, so a light gas spreads (diffuses) and escapes through a small hole (effuses) faster.</p>
+    <div class="field"><label class="flabel" for="gA">Gas A (left end)</label><select id="gA"></select></div>
+    <div class="field"><label class="flabel" for="gB">Gas B (right end)</label><select id="gB"></select></div>
+   </section>
+   <section class="group">
+    <h2>Results</h2>
+    <dl class="readouts">
+     <div><dt>Rate A ÷ Rate B</dt><dd id="gR">–</dd></div>
+     <div><dt>Distance A travelled</dt><dd id="gDA">–</dd></div>
+     <div><dt>Distance B travelled</dt><dd id="gDB">–</dd></div>
+     <div><dt>Distance A ÷ distance B</dt><dd id="gDR">–</dd></div>
+    </dl>
+    <p class="rule" id="gMsg">Choose two gases, then open both ends of the tube.</p>
+   </section>
+  </aside>
+ </section>
+
+ <!-- ================= EXERCISE ================= -->
+ <section class="screen solo" id="p-ex" data-screens="ex" role="tabpanel" hidden><div class="solo-in">
+  <div class="benchhead">
+   <h2>Exercise</h2>
+   <div class="transport">
+    <button class="btn" type="button" id="exEg">Example</button>
+    <button class="btn primary" type="button" id="exSolve"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>Solve it in the lab</button>
+   </div>
+  </div>
+  <div class="card">
+   <div class="field"><span class="flabel">Which law?</span>
+    <div class="seg" role="group" aria-label="Kind of exercise" id="exKSeg" style="width:auto;flex-wrap:wrap"><button type="button" data-exk="boyle" aria-pressed="true">Boyle</button><button type="button" data-exk="charles" aria-pressed="false">Charles</button><button type="button" data-exk="gay" aria-pressed="false">Gay-Lussac</button><button type="button" data-exk="comb" aria-pressed="false">Combined</button><button type="button" data-exk="ideal" aria-pressed="false">Ideal gas</button><button type="button" data-exk="graham" aria-pressed="false">Graham</button></div></div>
+   <div class="exgrid" id="exF"></div>
+   <p class="note" id="exMsg"></p>
+   <p id="exText" class="q" style="font-size:1rem"></p>
+  </div>
+ </div></section>
+
+ <!-- ================= CHALLENGE ================= -->
+ <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden><div class="solo-in">
+  <div class="benchhead"><h2>Challenge</h2><span class="mono" id="score">Score 0 / 0</span></div>
+  <p class="q" id="qText"></p>
+  <div class="opts" id="qOpts"></div>
+  <p class="status" id="qStatus" aria-live="polite" hidden></p>
+  <div class="transport"><button class="btn primary" id="qNext" type="button">Next question</button></div>
+ </div></section>
+
+</main>
+<p class="vh">Model: ideal gas, P = nRT/V with R = 8.314 L·kPa/(mol·K). Real gas: van der Waals for nitrogen, a = 137 kPa·L²/mol², b = 0.0387 L/mol. Inspire Chemistry Module 12 (and Module 11 Lesson 1 for Graham's law).</p>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'law', simple: true }, { id: 'lab', name: 'Gas laws', tab: 'law' }, { id: 'graham', name: 'Graham', tab: 'graham' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#lawSeg', title: 'Choose a law', text: 'Each law keeps two things the same. Locked sliders show what stays constant.' }, { el: '#recBtn', title: 'Record points', text: 'Change one thing, record a point, and the graph builds up the law.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>

@@ -1,0 +1,120 @@
+# Rules for AI helpers working on this repo
+
+Read this whole file before you change anything.
+
+This is **Mr Khaled's science simulations site**: free, interactive labs for chemistry and physics students (Grades 9–12) at a school in Madinah, Saudi Arabia, using the McGraw-Hill **Inspire** books (Saudi edition).
+Live site: https://khaledbadra957-beep.github.io/simulation/ (GitHub Pages, served straight from `main`).
+
+Two AI helpers work on this repo: Claude and ChatGPT. Mr Khaled decides what goes live.
+
+---
+
+## 1. Mr Khaled's rules (always)
+
+1. **Science must be correct first.** Use values, wording and examples from the Inspire books. If you are not sure of a value, say so in the PR. Do not guess silently.
+2. **No music.** It is an Islamic school. Use simple tones or clicks only, and keep them off by default.
+3. **Short, simple English.** Students are not native speakers. Short sentences, common words.
+4. **Arabic help** where it is useful (labels, captions, the guided story). Arabic must be correct Modern Standard Arabic, right-to-left.
+5. **Works everywhere:** laptop 1440×900, classroom smartboard 1920×1080, phone 390×844, in light and dark mode.
+6. **No new outside services:** no trackers, no analytics, no new CDNs or libraries. three.js r128 is already in `vendor/`.
+
+## 2. How to work in Git
+
+- **Never push to `main`, never merge.** Mr Khaled merges.
+- Make a branch named `chatgpt/<short-topic>` (Claude uses `claude/<topic>`), and open a pull request into `main`.
+- One topic per PR. Keep it small.
+- Do not change files you were not asked to change (other labs, `index.html` cards, shared CSS) unless the task says so.
+- In the PR description, fill in the template: what changed, which book pages the values come from, how you tested.
+- Before starting, pull the latest `main`. Do not work on someone else's open branch.
+
+## 3. Where things are
+
+| Path | What it is |
+|---|---|
+| `*.html` (root) | The live pages, one per lab. `index.html` is the homepage. |
+| `labsrc/` | **Sources** for 16 labs, and the scripts that build them. |
+| `sim-kit.js` | The shared 2D/3D story engine (guided scenes, cameras, Arabic). Used by the newest labs. |
+| `site.css`, `tour.js`, `lab-guide.js`, `qr.js`, `parts.js`… | Shared files used by many pages. Change only if asked. |
+| `lab-guide.js` | The teacher guide text for each lab. |
+| `vendor/three.min.js` | three.js r128. Do not upgrade. |
+| `thumbs/`, `og/` | Card pictures and social pictures, made by `tools/thumbs.py` and `tools/og.py`. |
+| `DESIGN.md` | The design rules every lab follows (layout, colours, controls). Read it before UI work. |
+
+### The golden rule about built pages
+
+These 16 pages are **built** from `labsrc/`. **Never edit the `.html` file for these directly.** Your change will be lost at the next build. Edit the files in the folder, then rebuild:
+
+| Folder | Page |
+|---|---|
+| `labsrc/atom` | atom-lab.html |
+| `labsrc/coaster` | roller-coaster-lab.html |
+| `labsrc/dens` | density-lab.html |
+| `labsrc/elec` | electrolysis-lab.html |
+| `labsrc/gas` | gas-laws-lab.html |
+| `labsrc/ionic` | ionic-compounds-lab.html |
+| `labsrc/mix` | mixtures-lab.html |
+| `labsrc/mol` | molecule-shapes-lab.html |
+| `labsrc/mole` | mole-lab.html |
+| `labsrc/motion` | motion-graphs-lab.html |
+| `labsrc/nuc` | nuclear-lab.html |
+| `labsrc/orx` | organic-reactions-lab.html |
+| `labsrc/ph` | acids-bases-ph-lab.html |
+| `labsrc/redox` | redox-lab.html |
+| `labsrc/solu` | solutions-lab.html |
+| `labsrc/som` | states-of-matter-lab.html |
+
+Every other page (for example `galvanic-cell-lab.html`, `torque-lab.html`, the `hands-on-*.html` pages) is hand-written: edit that `.html` directly.
+
+Each folder has 4 files:
+- `meta.json`: title, description, tabs, homepage card, teacher guide, answers.
+- `style.css`: styles for this lab only.
+- `body.html`: the screens.
+- `lab.js`: the code.
+
+Build and register:
+```bash
+python3 labsrc/mklab.py labsrc/<folder>    # writes <page>.html in the repo root
+python3 labsrc/addlab.py labsrc/<folder>   # only for a NEW lab: homepage card, teacher guide, thumbnail setup
+bash labsrc/thumbs.sh <page-stem>          # only for a NEW lab: card and social pictures (needs playwright + chromium)
+```
+Commit the folder **and** the rebuilt `.html` together.
+
+## 4. Challenge questions (the "Challenge" tab)
+
+In `lab.js` there is a `GEN` array. Each item is a function that returns
+`[question, options, indexOfCorrectOption, explanation]`:
+
+```js
+()=>{const v=pick([5,12,15]),t=pick([3.0,4.0,2.5]);
+ return [`A motorcyclist moves at a constant ${v} m/s for ${t.toFixed(1)} s from x = 0. Where is it at the end?`,
+  uniq(v*t,[v/t,v+t,v*t*2],' m'), 0,
+  `x = vt + xᵢ = ${v} × ${t.toFixed(1)} = ${sf(v*t)} m.`]},
+```
+- `pick(array)` chooses a value. `uniq(right, [wrong…], unit)` makes 4 different options with the right one first, so the index is `0`. Options are shuffled on screen.
+- Wrong options should come from real student mistakes (wrong sign, forgot to square, mixed units).
+- Use proper symbols: `−` (minus), `×`, `²`, `ᵢ`, `Δ`. Use the book's numbers and significant figures.
+
+## 5. Story labs built with sim-kit.js
+
+The newest labs (`labsrc/coaster`, `labsrc/motion`, the 3D tab in `labsrc/som`) use `SimKit.mount(host, SPEC)`. Copy the pattern from `labsrc/motion/lab.js`:
+- `params`: the sliders.
+- `elements`: the parts students can point at.
+- `beats`: the guided scenes, each with a caption in English and Arabic and the exact slider values.
+- `module`: physics (`step`), readouts, 2D drawing, the 3D scene (`three.build`, `three.update`) and cameras.
+
+Every lab must still work with WebGL off (2D drawing) and in Arabic.
+
+## 6. Testing before you open a PR
+
+1. Serve the repo: `python3 -m http.server 8765`, then open `http://localhost:8765/<page>.html`.
+2. Check the three sizes (1440×900, 1920×1080, 390×844) in light and dark mode.
+3. Open the browser console: **no errors.**
+4. Press the Arabic button: the text reads right-to-left, and equations are not broken.
+5. Check every number you changed against the book, and write the book page in the PR.
+
+If you cannot run a browser, say so clearly in the PR ("not tested in a browser").
+
+## 7. Open questions (ask Mr Khaled, don't guess)
+
+- Motion Graphs lab, braking example (25 m/s, 0.45 s reaction): the braking value **8.5 m/s²** is from the older Glencoe edition. It still needs checking in the Inspire book.
+- Photoelectric lab: switch the metals to the book's values (Cs 1.95, Mg 3.66, Ag 4.6, Na 2.36 eV).

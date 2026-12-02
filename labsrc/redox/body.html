@@ -1,0 +1,25 @@
+<main class="screens">
+ <section class="screen" id="p-ox" data-screens="intro ox" role="tabpanel">
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="oc" aria-label="A formula with the oxidation number of each element written above it"></canvas></div>
+   <div class="transport" id="oBar"><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Formula</h2><div class="field"><label class="flabel" for="oF">Choose</label><select id="oF"></select></div><div class="field"><label class="flabel" for="oT">…or type one (e.g. Na2Cr2O7, SO4^2-)</label><input id="oT" autocomplete="off" style="font:600 15px var(--data);padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--stage);color:var(--ink);width:100%"></div></section>
+   <section class="group"><h2>The rules used</h2><div class="note" id="oRules"></div></section>
+  </aside>
+ </section>
+ <section class="screen" id="p-bal" data-screens="bal" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="bc" aria-label="The redox equation with oxidation numbers and arrows for electrons lost and gained"></canvas></div>
+   <div class="transport" id="bBar"><button class="btn" id="bPrev" type="button">Back</button><button class="btn primary" id="bNext" type="button">Next step</button><button class="btn" id="bAll" type="button">Show all</button><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Reaction</h2><div class="field"><label class="flabel" for="bR">Choose</label><select id="bR"></select></div><p class="rule" id="bMsg"></p></section>
+   <section class="group"><h2>Working</h2><div class="note" id="bWork" style="font-family:var(--data)"></div></section>
+  </aside>
+ </section>
+ <!--EXCHAL-->
+</main>
+<p class="vh">Oxidation-number rules and examples from Inspire Chemistry Module 18.</p>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'ox', simple: true }, { id: 'ox', name: 'Oxidation numbers', tab: 'ox' }, { id: 'bal', name: 'Balance', tab: 'bal' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#oF', title: 'Choose a formula', text: 'The rules give some oxidation numbers; the last one makes the total equal the charge.' }, { el: '#oRules', title: 'The rules', text: 'Each rule used is listed in order.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>

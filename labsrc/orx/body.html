@@ -1,0 +1,26 @@
+<main class="screens">
+ <section class="screen" id="p-rx" data-screens="intro rx" role="tabpanel">
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="rc" aria-label="Structural formulas of the reactants, the reagent and conditions on the arrow, and the products"></canvas></div>
+   <div class="transport" id="rBar"><button class="btn primary" id="rGo" type="button">React</button><button class="btn" id="rBack" type="button">Before</button><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Reaction</h2><div class="field"><label class="flabel" for="rR">Choose</label><select id="rR"></select></div>
+    <div class="seg" role="group" aria-label="Filter" id="rType" style="flex-wrap:wrap"><button type="button" data-ty="" aria-pressed="true">All</button><button type="button" data-ty="Substitution" aria-pressed="false">Substitution</button><button type="button" data-ty="Elimination" aria-pressed="false">Elimination</button><button type="button" data-ty="Addition" aria-pressed="false">Addition</button><button type="button" data-ty="Condensation" aria-pressed="false">Condensation</button><button type="button" data-ty="Oxidation" aria-pressed="false">Oxidation</button></div>
+    <p class="rule" id="rMsg"></p></section>
+  </aside>
+ </section>
+ <section class="screen" id="p-poly" data-screens="poly" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="pc" aria-label="A polymer chain growing from monomers"></canvas></div>
+   <div class="transport" id="pBar"><button class="btn primary" id="pAdd" type="button">Add a monomer</button><button class="btn" id="pAuto" type="button">Grow it</button><button class="btn" id="pReset" type="button">Start again</button><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Monomer</h2><div class="field"><label class="flabel" for="pM">Choose</label><select id="pM"></select></div><p class="rule" id="pMsg"></p></section>
+   <section class="group"><h2>The chain</h2><dl class="readouts"><div><dt>Monomers joined</dt><dd id="pN">–</dd></div><div><dt>Molar mass</dt><dd id="pMM">–</dd></div><div><dt>Water released</dt><dd id="pW">–</dd></div><div><dt>Recycling code</dt><dd id="pCode">–</dd></div></dl></section>
+  </aside>
+ </section>
+ <!--EXCHAL-->
+</main>
+<p class="vh">Reaction types and polymers from Inspire Chemistry Module 21 (Tables 6, 12, 13 and 14).</p>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'rx', simple: true }, { id: 'rx', name: 'Reaction types', tab: 'rx' }, { id: 'poly', name: 'Polymers', tab: 'poly' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#rR', title: 'Choose a reaction', text: 'Reactants, reagent and conditions.' }, { el: '#rGo', title: 'React', text: 'The atoms that change are coloured.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>

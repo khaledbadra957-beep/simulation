@@ -288,6 +288,15 @@
       mis: [["A heavier cart goes faster down the hill.", "Without friction v = √(2gh): the mass cancels."], ["Friction destroys energy.", "It changes mechanical energy into thermal energy; the total is the same."], ["GPE has one true value.", "GPE depends on the reference level; changes in GPE do not."], ["At the top of a hill the cart has no energy.", "It has GPE, and KE too if it is still moving."]],
       qs: ["Why does the cart reach the same speed at the bottom whatever its mass?", "Why can't a cart with no motor climb a hill taller than its start?", "Where does the energy go when friction slows the cart?"]
     },
+    'motion-graphs-lab.html': {
+      big: "Motion can be shown as a motion diagram, a table, or graphs, and they all tell the same story. The slope of a position–time graph is the velocity; the slope of a velocity–time graph is the acceleration, and the area under it is the displacement. In free fall every object accelerates downward at g = 9.8 m/s², even at the top of its flight.",
+      tryThis: ["Follow the road story. Where are the dots equally spaced? Where do the gaps grow?", "Make the start velocity negative. What happens to the slope of the x–t graph?", "Set a = 3.5 m/s² from rest and pause at 25 m/s. Find the area under the v–t graph.", "Change the reaction time from 0.45 s to 1.0 s. How much longer is the stopping distance?", "Throw the ball up at 20 m/s and pause at the top. What are v and a?", "Drop the hammer and feather on the Moon, then on Earth."],
+      words: [["Position", "where an object is, measured from the origin (here the gold 0 m post)"], ["Displacement Δx", "change in position: xf − xi"], ["Velocity", "rate of change of position, with direction: slope of the x–t graph"], ["Acceleration", "rate of change of velocity: slope of the v–t graph"], ["Motion diagram", "pictures of an object at equal time intervals"], ["Free fall", "motion when only gravity acts; a = g = 9.8 m/s² downward"]],
+      goals: ["Draw and read motion diagrams, x–t, v–t and a–t graphs for the same motion.", "Find velocity as the slope of an x–t graph and acceleration as the slope of a v–t graph.", "Find displacement as the area under a v–t graph and with xf = xi + vit + ½at².", "Explain free fall: a = −9.8 m/s² on the way up, at the top and on the way down."],
+      flow: [["2 min", "Predict", "Sketch the x–t graph of a car that speeds up. Will it be straight?"], ["8 min", "Explore", "Road story scenes 1–6, riding in the car for scenes 4 and 6."], ["6 min", "Explain", "Free-fall story: thrown at 20 m/s, at the top, hammer and feather."], ["4 min", "Apply", "Challenge tab with the book's examples."]],
+      mis: [["A graph shows the path of the object.", "An x–t graph shows position against time; the car moves in a straight line."], ["Negative velocity means slowing down.", "The sign is the direction. Slowing down means v and a have opposite signs."], ["At the top of its flight the ball's acceleration is zero.", "v = 0 there, but a = −9.8 m/s²; gravity never switches off."], ["Heavy objects fall faster.", "Without air all objects fall with the same acceleration (hammer and feather on the Moon)."]],
+      qs: ["How can you tell from a motion diagram that an object is speeding up?", "Why is the velocity–time graph of a thrown ball one straight line, through zero at the top?", "Why does reaction time add so much to the stopping distance at high speed?"]
+    },
     'electrons-lab.html': {
       big: 'Electrons fill orbitals from the lowest energy up (aufbau), two per orbital with opposite spins (Pauli), one per orbital before pairing (Hund). The outer electrons explain where an element sits in the table and its trends.',
       tryThis: [
@@ -467,6 +476,7 @@
     'nuclear-lab.html': ["It has too many neutrons for its protons (above the band); beta decay turns a neutron into a proton, making nitrogen-14.", "8.0 × (½)³ = 1.0 g.", "They absorb neutrons, so fewer neutrons cause new fissions and the chain reaction stays steady (critical) instead of growing."],
     'states-of-matter-lab.html': ["The energy goes into breaking the attractions between the molecules (into potential energy), not into making them move faster, so the temperature stays the same until all the water is vapor.", "Water molecules form hydrogen bonds with each other; methane molecules only have weak dispersion forces, so much less energy is needed to separate them.", "The triple point of CO₂ is at 5.11 atm. Below that pressure liquid CO₂ cannot exist, so the solid turns straight into gas."],
     'roller-coaster-lab.html': ["At the lowest point of the track, where GPE is smallest and so KE is largest.", "No: v = √(2gh), the mass cancels. The KE doubles because KE = ½mv².", "Friction turns part of the mechanical energy into thermal energy, so KE + GPE goes down while the total energy stays the same."],
+    'motion-graphs-lab.html': ["The gaps between the dots get bigger each second.", "The acceleration is constant (−9.8 m/s²), so the slope never changes; v passes through zero at the top and becomes negative on the way down.", "During the reaction time the car still moves at full speed: 25 m/s × 0.45 s = 11 m before the brakes even start."],
     'electrons-lab.html': ['4s is lower in energy than 3d, so the aufbau principle fills it first.', 'Oxygen’s fourth 2p electron has to pair up in an orbital that already has one electron. The two repel, so it is easier to remove.', '410 nm: a shorter wavelength means a higher frequency, and E = hν, so more energy (about 4.85 × 10⁻¹⁹ J against 3.03 × 10⁻¹⁹ J).'],
     'kinetics-lab.html': ['The reagents are used up, so collisions become rarer and the rate (the slope) falls to zero when the limiting reagent is gone.', 'If H₂O₂ is the limiting reagent, n(I₂)max doubles. If iodide is limiting, it stays the same.', 'Cold water slows the reaction almost to a stop, so the amount you measure is the amount at that moment.'],
     'organic-naming-lab.html': ['Same formula, C₄H₁₀, but a different shape. The straight chain has more surface contact and stronger London forces, so butane boils higher (about −1 °C, against about −12 °C).', 'Tollens’ reagent (silver mirror) or Fehling’s solution (red precipitate): positive with an aldehyde, negative with a ketone.'],
@@ -651,6 +661,7 @@
     'nuclear-lab.html': {"hide": [], "start": "#bNuc"},
     'states-of-matter-lab.html': {"hide": ["#hReset"], "start": "#hGo"},
     'roller-coaster-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
+    'motion-graphs-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'electrons-lab.html': { hide: ['#undoE', '#specClr'], start: '#nextE' },
     'kinetics-lab.html': { hide: ['.seg:has([data-spd])', '.field:has([data-every])', '.seg:has([data-view])', 'label:has(#cMax)'], start: '#runBtn' },
     'galvanic-cell-lab.html': { hide: ['#p-cell > .checks', '.seg:has([data-rep])', 'label:has(#c3Lab)', '#t3Reset'], start: '#swBtn' },
@@ -850,6 +861,7 @@
     'nuclear-lab.html': {"intro": "[data-tab=\"band\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
     'states-of-matter-lab.html': {"intro": "[data-tab=\"heat\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
     'roller-coaster-lab.html': {"intro": "[data-tab=\"ride\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ride\"]"},
+    'motion-graphs-lab.html': {"intro": "[data-tab=\"road\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"road\"]"},
     'electrons-lab.html': { intro: '[data-tab="cfg"]', game: '[data-tab="chal"]', ex: '[data-tab="ex"]' },
     'kinetics-lab.html': { intro: '[data-tab="lab"]', game: '[data-tab="chal"]' },
     'organic-naming-lab.html': { intro: '#t-build', game: '#t-quiz', gameName: 'Name challenge' },

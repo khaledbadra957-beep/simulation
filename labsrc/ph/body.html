@@ -1,0 +1,60 @@
+<main class="screens">
+ <section class="screen" id="p-ph" data-screens="intro ph" role="tabpanel">
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="pc" aria-label="A beaker with universal indicator, a pH meter, and the pH scale with everyday examples"></canvas></div>
+   <div class="transport" id="pBar"><div class="seg" role="group" aria-label="Kind" id="pKind"><button type="button" data-k="sa" aria-pressed="true">Strong acid</button><button type="button" data-k="wa" aria-pressed="false">Weak acid</button><button type="button" data-k="sb" aria-pressed="false">Strong base</button><button type="button" data-k="wb" aria-pressed="false">Weak base</button><button type="button" data-k="w" aria-pressed="false">Pure water</button></div><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Make a solution</h2>
+    <div class="field" id="pSubF"><label class="flabel" for="pSub">Substance</label><select id="pSub"></select></div>
+    <div class="field" id="pCF"><div class="field-head"><label for="pC">Concentration</label><output id="pCo"></output></div><input id="pC" type="range" min="-6" max="0" step="0.05" value="-1"></div>
+    <p class="rule" id="pMsg"></p>
+   </section>
+   <section class="group"><h2>Readings (25 °C)</h2><dl class="readouts">
+    <div><dt>pH</dt><dd id="rpH">–</dd></div><div><dt>pOH</dt><dd id="rpOH">–</dd></div>
+    <div><dt>[H⁺]</dt><dd id="rH">–</dd></div><div><dt>[OH⁻]</dt><dd id="rOH">–</dd></div>
+    <div><dt>[H⁺] × [OH⁻]</dt><dd id="rKw">–</dd></div><div><dt>Ionised</dt><dd id="rIon">–</dd></div></dl></section>
+  </aside>
+ </section>
+
+ <section class="screen" id="p-str" data-screens="str" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="sc" aria-label="Two beakers of acid with conductivity bulbs and a close-up of the particles"></canvas></div>
+   <div class="transport"><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Strong against weak</h2>
+    <div class="field"><label class="flabel" for="sB">Weak acid (right beaker)</label><select id="sB"></select></div>
+    <div class="field"><div class="field-head"><label for="sC">Concentration of both</label><output id="sCo"></output></div><input id="sC" type="range" min="-3" max="0" step="0.05" value="-1"></div>
+    <p class="note">Left beaker: hydrochloric acid, HCl (strong).</p>
+   </section>
+   <section class="group"><h2>Results</h2><dl class="readouts">
+    <div><dt>HCl: pH</dt><dd id="sApH">–</dd></div><div><dt id="sBl">Weak: pH</dt><dd id="sBpH">–</dd></div>
+    <div><dt>HCl ionised</dt><dd id="sAi">–</dd></div><div><dt>Weak acid ionised</dt><dd id="sBi">–</dd></div></dl>
+    <p class="rule" id="sMsg"></p></section>
+  </aside>
+ </section>
+
+ <section class="screen" id="p-buf" data-screens="buf" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="bc" aria-label="Water and a buffer side by side with a graph of pH against drops added"></canvas></div>
+   <div class="transport" id="bBar"><div class="seg" role="group" aria-label="Mode" id="bMode"><button type="button" data-bm="buf" aria-pressed="true">Buffer</button><button type="button" data-bm="salt" aria-pressed="false">Salts</button></div>
+    <span id="bBtns" class="btnrow"><button class="btn primary" id="bAcid" type="button">+1 drop HCl</button><button class="btn primary" id="bBase" type="button">+1 drop NaOH</button><button class="btn" id="bReset" type="button">Start again</button></span>
+    <span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group" id="bBufP"><h2>Buffer</h2>
+    <div class="field"><label class="flabel" for="bSys">Buffer (0.10 M of each, 100 mL)</label><select id="bSys"></select></div>
+    <p class="note">Each drop is 1.0 mL of 1.0 M acid or base.</p>
+    <dl class="readouts"><div><dt>Water: pH</dt><dd id="bW">–</dd></div><div><dt>Buffer: pH</dt><dd id="bB">–</dd></div></dl>
+    <p class="rule" id="bMsg"></p></section>
+   <section class="group" id="bSaltP" hidden><h2>Salt solutions (0.10 M)</h2>
+    <div class="field"><label class="flabel" for="bSalt">Salt</label><select id="bSalt"></select></div>
+    <dl class="readouts"><div><dt>pH</dt><dd id="bSpH">–</dd></div><div><dt>Bromothymol blue</dt><dd id="bScol">–</dd></div></dl>
+    <p class="rule" id="bSMsg"></p></section>
+  </aside>
+ </section>
+ <!--EXCHAL-->
+</main>
+<p class="vh">Kw = 1.0 × 10⁻¹⁴ at 25 °C. Ka and Kb values from Inspire Chemistry Module 17 Tables 4 and 6 (ammonia: 1.8 × 10⁻⁵).</p>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'ph', simple: true }, { id: 'ph', name: 'pH scale', tab: 'ph' }, { id: 'str', name: 'Strong or weak', tab: 'str' }, { id: 'buf', name: 'Buffers & salts', tab: 'buf' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#pKind', title: 'Choose', text: 'Pick a strong or weak acid or base.' }, { el: '#pC', title: 'Concentration', text: 'Each step of ×10 in concentration moves a strong acid by one pH unit.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>

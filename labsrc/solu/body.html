@@ -1,0 +1,57 @@
+<main class="screens">
+ <section class="screen" id="p-sol" data-screens="intro sol" role="tabpanel">
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="sc" aria-label="A beaker with 100 g of water on a hot plate. Undissolved crystals sit at the bottom."></canvas></div>
+   <div class="extra mid"><canvas class="stage" id="sg" aria-label="Solubility curves: grams of solute per 100 g of water against temperature"></canvas></div>
+   <div class="transport" id="sBar">
+    <div class="btnrow"><button class="btn primary" id="sAdd1" type="button">+1 g</button><button class="btn primary" id="sAdd5" type="button">+5 g</button><button class="btn primary" id="sAdd20" type="button">+20 g</button></div>
+    <button class="btn" id="sSeed" type="button">Drop a seed crystal</button><button class="btn" id="sPour" type="button">Pour off the crystals</button><button class="btn" id="sReset" type="button">Empty</button>
+    <span class="grow"></span>
+   </div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Dissolve a solid in 100 g of water</h2>
+    <div class="field"><label class="flabel" for="sSalt">Solute</label><select id="sSalt"></select></div>
+    <div class="field"><div class="field-head"><label for="sT">Temperature</label><output id="sTo"></output></div><input id="sT" type="range" min="0" max="100" step="1" value="20"></div>
+    <p class="rule" id="sMsg"></p>
+   </section>
+   <section class="group"><h2>Readings</h2><dl class="readouts">
+    <div><dt>Added</dt><dd id="sA">–</dd></div><div><dt>Dissolved</dt><dd id="sD">–</dd></div>
+    <div><dt>Undissolved</dt><dd id="sU">–</dd></div><div><dt>Solubility at this T</dt><dd id="sS">–</dd></div></dl></section>
+  </aside>
+ </section>
+
+ <section class="screen" id="p-coll" data-screens="coll" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="cc" aria-label="Solvent particles with dissolved solute particles, and two scales showing the freezing point and boiling point moving"></canvas></div>
+   <div class="transport"><div class="seg" role="group" aria-label="Solute" id="cSol"><button type="button" data-cs="0" aria-pressed="true">Sugar (i = 1)</button><button type="button" data-cs="1" aria-pressed="false">NaCl (i = 2)</button><button type="button" data-cs="2" aria-pressed="false">CaCl₂ (i = 3)</button></div><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Colligative properties</h2>
+    <div class="field"><label class="flabel" for="cSv">Solvent</label><select id="cSv"></select></div>
+    <div class="field"><div class="field-head"><label for="cM">Molality of solute</label><output id="cMo"></output></div><input id="cM" type="range" min="0" max="3" step="0.05" value="1"></div>
+    <p class="eqn">ΔT<sub>f</sub> = i·K<sub>f</sub>·m &nbsp; ΔT<sub>b</sub> = i·K<sub>b</sub>·m</p>
+   </section>
+   <section class="group"><h2>Results</h2><dl class="readouts">
+    <div><dt>Particle molality i·m</dt><dd id="cPm">–</dd></div><div><dt>K<sub>f</sub> / K<sub>b</sub></dt><dd id="cK">–</dd></div>
+    <div><dt>Freezing point</dt><dd id="cF">–</dd></div><div><dt>Boiling point</dt><dd id="cB">–</dd></div></dl>
+    <p class="rule" id="cMsg"></p></section>
+  </aside>
+ </section>
+
+ <section class="screen" id="p-mix" data-screens="mix" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="mc" aria-label="Three beakers: a solution, a colloid and a suspension, with a torch beam passing through them"></canvas></div>
+   <div class="transport"><button class="btn primary" id="mTorch" type="button">Torch on</button><button class="btn" id="mWait" type="button">Wait (let them stand)</button><button class="btn" id="mFilt" type="button">Filter them</button><button class="btn" id="mReset" type="button">Shake again</button><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Solution, colloid or suspension?</h2>
+    <p class="note">The difference is the size of the particles that are spread through the water.</p>
+    <p class="rule" id="mMsg"></p></section>
+   <section class="group" data-adv><h2>Particle size</h2><div class="note" id="mTbl"></div></section>
+  </aside>
+ </section>
+ <!--EXCHAL-->
+</main>
+<p class="vh">Solubility data from Inspire Chemistry Module 13 Table 4 (KNO₃ standard values). Kf and Kb from Tables 5 and 6.</p>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'sol', simple: true }, { id: 'sol', name: 'Solubility', tab: 'sol' }, { id: 'coll', name: 'Freezing & boiling', tab: 'coll' }, { id: 'mix', name: 'Mixtures', tab: 'mix' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#sAdd5', title: 'Add the solid', text: 'Add solid until some stays at the bottom: the solution is saturated.' }, { el: '#sg', title: 'The solubility curve', text: 'The point shows how much you added. On the curve: saturated. Below: unsaturated.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>

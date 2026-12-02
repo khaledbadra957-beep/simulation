@@ -1,0 +1,40 @@
+<main class="screens">
+ <section class="screen" id="p-band" data-screens="intro band" role="tabpanel">
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="bc" aria-label="Neutron number against proton number with the band of stability and the chosen nucleus"></canvas></div>
+   <div class="transport" id="bBar"><span class="btnrow"><button class="btn" type="button" data-dec="a">α decay</button><button class="btn" type="button" data-dec="bm">β⁻ decay</button><button class="btn" type="button" data-dec="bp">β⁺ (positron)</button><button class="btn" type="button" data-dec="ec">Electron capture</button></span><button class="btn" id="bSer" type="button">U-238 series</button><span class="grow"></span><label class="check"><input type="checkbox" id="bZoom"> Light nuclei</label></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Nucleus</h2><div class="field"><label class="flabel" for="bNuc">Choose</label><select id="bNuc"></select></div>
+    <dl class="readouts"><div><dt>Protons Z</dt><dd id="bZ">–</dd></div><div><dt>Neutrons N</dt><dd id="bN">–</dd></div><div><dt>N : Z</dt><dd id="bR">–</dd></div><div><dt>Position</dt><dd id="bPos">–</dd></div></dl></section>
+   <section class="group"><h2>Nuclear equation</h2><p class="eqn" id="bEq" style="font-size:1.05rem">–</p><p class="rule" id="bMsg"></p></section>
+  </aside>
+ </section>
+ <section class="screen" id="p-half" data-screens="half" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="hc" aria-label="Many radioactive nuclei decaying, and a graph of the amount left against time"></canvas></div>
+   <div class="transport" id="hBar"><button class="btn primary" id="hGo" type="button">Start</button><button class="btn" id="hReset" type="button">New sample</button><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Radioisotope</h2><div class="field"><label class="flabel" for="hIso">Choose</label><select id="hIso"></select></div>
+    <div class="field"><div class="field-head"><label for="hM">Starting mass</label><output id="hMo"></output></div><input id="hM" type="range" min="1" max="20" step="0.5" value="10"></div></section>
+   <section class="group"><h2>Readings</h2><dl class="readouts"><div><dt>Time</dt><dd id="hT">–</dd></div><div><dt>Half-lives n</dt><dd id="hN">–</dd></div><div><dt>Fraction left (½)ⁿ</dt><dd id="hF">–</dd></div><div><dt>Mass left</dt><dd id="hML">–</dd></div><div><dt>Nuclei left (of 400)</dt><dd id="hC">–</dd></div></dl></section>
+  </aside>
+ </section>
+ <section class="screen" id="p-fis" data-screens="fis" role="tabpanel" hidden>
+  <div class="play">
+   <div class="scene"><canvas class="stage" id="fc" aria-label="U-235 nuclei split when hit by neutrons, releasing more neutrons; control rods absorb neutrons"></canvas></div>
+   <div class="transport" id="fBar"><button class="btn primary" id="fGo" type="button">Fire a neutron</button><button class="btn" id="fReset" type="button">Reload fuel</button><span class="grow"></span></div>
+  </div>
+  <aside class="panel">
+   <section class="group"><h2>Chain reaction</h2>
+    <div class="field"><div class="field-head"><label for="fRod">Control rods pushed in</label><output id="fRodo"></output></div><input id="fRod" type="range" min="0" max="100" step="1" value="0"></div>
+    <div class="field"><div class="field-head"><label for="fFuel">Amount of U-235</label><output id="fFuelo"></output></div><input id="fFuel" type="range" min="20" max="240" step="1" value="150"></div>
+    <p class="eqn" style="font-size:.95rem">¹n + ²³⁵U → ¹⁴¹Ba + ⁹²Kr + 3 ¹n</p><p class="rule" id="fMsg"></p></section>
+   <section class="group"><h2>Counts</h2><dl class="readouts"><div><dt>Fissions</dt><dd id="fF">0</dd></div><div><dt>Neutrons now</dt><dd id="fN">0</dd></div><div><dt>Energy released</dt><dd id="fE">0</dd></div><div><dt>Status</dt><dd id="fS">–</dd></div></dl></section>
+  </aside>
+ </section>
+ <!--EXCHAL-->
+</main>
+<p class="vh">Inspire Chemistry Module 23. Half-lives: Sr-90 29 y, Kr-85 11 y, C-14 5730 y, I-131 8.0 d.</p>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'band', simple: true }, { id: 'band', name: 'Band of stability', tab: 'band' }, { id: 'half', name: 'Half-life', tab: 'half' }, { id: 'fis', name: 'Fission', tab: 'fis' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#bNuc', title: 'Choose a nucleus', text: 'Find it on the chart: above, inside or below the band of stability?' }, { el: '#bBar', title: 'Choose a decay', text: 'Each decay moves the nucleus a different way on the chart.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>

@@ -1,0 +1,12 @@
+<main class="screens">
+ <section class="screen" id="p-road" data-screens="intro road" role="tabpanel" aria-label="Motion on a road"></section>
+ <section class="screen" id="p-fall" data-screens="fall" role="tabpanel" hidden aria-label="Free fall"></section>
+ <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden><div class="solo-in">
+  <div class="benchhead"><h2>Challenge</h2><span class="mono" id="score">Score 0 / 0</span></div>
+  <p class="q" id="qText"></p><div class="opts" id="qOpts"></div><p class="status" id="qStatus" aria-live="polite" hidden></p>
+  <div class="transport"><button class="btn primary" id="qNext" type="button">Next question</button></div>
+ </div></section>
+</main>
+<p class="vh">Representing motion and accelerated motion, Inspire Physics Modules 2 and 3. Position-time, velocity-time and acceleration-time graphs, motion diagrams and free fall with g = 9.8 m/s².</p>
+<script src="sim-kit.js"></script>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'road', simple: true }, { id: 'road', name: 'Motion on a road', tab: 'road' }, { id: 'fall', name: 'Free fall', tab: 'fall' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the motion scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or ride along.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
