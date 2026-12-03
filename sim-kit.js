@@ -79,7 +79,7 @@
     var UI = JSON.parse(JSON.stringify(UI0));
     if (SPEC.ui) ['en', 'ar'].forEach(function (l) { if (SPEC.ui[l]) for (var k in SPEC.ui[l]) UI[l][k] = SPEC.ui[l][k]; });
     /* In Arabic, wrap Latin and number runs ("15 m", "v = √(2gh)") in LTR isolates so they read correctly. */
-    function iso(t) { return L === 'ar' ? String(t).replace(/[A-Za-z0-9½√(μΔθφΣπλ][A-Za-z0-9 .,=×÷–≈−+\-()√²³½·\/%°μΔθφΣπλₖₛ]*[A-Za-z0-9)²³%°μθφπλₖₛ]|[A-Za-z0-9μθφπλ]/g, function (m) { return '\u2066' + m.replace(/ /g, '\u00a0') + '\u2069'; }) : t; }
+    function iso(t) { return L === 'ar' ? String(t).replace(/[A-Za-z0-9½√(μΔθφΣπλ][A-Za-z0-9 .,=×÷–≈−+\-()√²³½·\/%°μΔθφΣπλₖₛ⁻¹]*[A-Za-z0-9)²³¹%°μθφπλₖₛ]|[A-Za-z0-9μθφπλ]/g, function (m) { return '\u2066' + m.replace(/ /g, '\u00a0') + '\u2069'; }) : t; }
     (SPEC.params || []).forEach(function (p) { P[p.id] = p.value; });
     var state = M.init(P), snd = Sound(), has3d = !!M.three, use3d = false, camMode = SPEC.cam || 'observer';
     host.classList.add('sk-wrap');
