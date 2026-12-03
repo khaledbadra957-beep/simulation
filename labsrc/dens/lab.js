@@ -138,7 +138,28 @@ function rkRock(t,P){const R=RKS[P.rock],r=rkReq(R.V),ys=rkY(P.water),pan=3.75+r
  return [RK_CX,ys+(1+r-ys)*rkE(RK_HIT,RK_HIT+.8,t),0]}
 function rkPhase(t){return t<3?'dig':t<6.4?'weigh':t<=8?'read1':t<RK_HIT?'drop':t<10.5?'settle':'end'}
 function rkRead(v,P){return v+.5*P.eye}
-function rkRes(S,P){const R=RKS[P.rock],mK=S.t>=6.2,v1K=S.t>=7,v2K=S.t>=10.5,V1=rkRead(P.water,P),V2=rkRead(P.water+R.V,P),V=+(V2-V1).toFixed(1),d=R.m/V;
+/* ---------- hands-on mode: your hand (camera) or the mouse moves the rock ---------- */
+const RKH={on:false,src:null,view:'third'};
+function rkHmNew(P){return {t:0,rock:[RK_SX,3.2,0],vy:0,held:false,dug:false,digT:null,where:'sand',panT:null,weighed:false,hitT:null,dropT:null,dropY0:0,prev:false,av:-50,hand:[-14,16,14],has:false}}
+function rkGround(x){if(x>RK_SX-12&&x<RK_SX+12)return 6;if(Math.abs(x)<6)return 3.5;if(Math.abs(x)<8)return 3;if(Math.abs(x-RK_CX)<4.5)return .8;return 0}
+const RK_SH=av=>[av+20,55,38];
+function rkHandsStep(dt,P,S,snd){const H=S.hm,I=window.HandInput?HandInput.state:{has:false},R=RKS[P.rock],r=rkReq(R.V);H.t+=dt;const has=!!I.has;H.has=has;
+ let T=has?[-46+80*I.x,30-29*I.y,0]:[H.av+24,10,22];H.av+=(Math.max(-72,Math.min(8,T[0]-28))-H.av)*Math.min(1,dt*2.5);
+ if(RKH.view==='third'){const Sh=RK_SH(H.av),d=[T[0]-Sh[0],T[1]-Sh[1],T[2]-Sh[2]],L=Math.hypot(d[0],d[1],d[2]),mx=66;if(L>mx)T=[Sh[0]+d[0]*mx/L,Sh[1]+d[1]*mx/L,Sh[2]+d[2]*mx/L]}
+ const k=Math.min(1,dt*16);H.hand=H.hand.map((v,i)=>v+(T[i]-v)*k);
+ const fist=has&&!!I.fist,down=fist&&!H.prev,up=!fist&&H.prev;H.prev=fist;const hp=H.hand,rp=H.rock,dist=Math.hypot(hp[0]-rp[0],hp[1]-rp[1],(hp[2]-rp[2])*.5);
+ if(down&&!H.held&&H.where!=='cyl'&&dist<r+6){H.held=true;if(!H.dug){H.dug=true;H.digT=H.t;if(snd)snd.blip(520,.05,.03)}if(H.where==='pan')H.panT=null;H.where='held'}
+ if(H.held){let x=Math.max(-66,Math.min(66,hp[0])),y=hp[1],z=hp[2];if(Math.abs(x-RK_CX)<2.6&&y<20.4+r)y=20.4+r;const gh=rkGround(x);if(y<gh+r)y=gh+r;H.rock=[x,y,z];
+  if(up||!has){H.held=false;if(Math.abs(x-RK_CX)<2.6&&Math.abs(z)<3&&y>=19){H.where='cyl';H.dropT=H.t;H.dropY0=y;H.rock=[RK_CX,y,0]}else{H.where='air';H.vy=0}}}
+ else if(H.where==='air'){H.vy-=700*dt;let y=rp[1]+H.vy*dt;const gh=rkGround(rp[0]);if(y<=gh+r){y=gh+r;H.vy=0;if(Math.abs(rp[0])<6&&Math.abs(rp[2])<6){H.where='pan';H.panT=H.t;if(snd)snd.blip(700,.04,.03)}else{H.where='bench';if(snd)snd.blip(180,.04,.03)}}H.rock=[rp[0],y,rp[2]]}
+ else if(H.where==='cyl'){const u=H.t-H.dropT,ys=rkY(P.water);if(u<.45)H.rock=[RK_CX,H.dropY0-(H.dropY0-ys)*Math.pow(u/.45,2),0];else{if(H.hitT==null){H.hitT=H.dropT+.45;if(snd)snd.blip(240,.12,.05)}H.rock=[RK_CX,ys+(1+r-ys)*rkE(H.hitT,H.hitT+.8,H.t),0]}}
+ if(H.panT!=null&&!H.weighed&&H.t>H.panT+1.8){H.weighed=true;if(snd)snd.blip(980,.05,.03)}}
+/* story and hands-on share the drawing: these pick the right source */
+function rkP(S,P){return S.hm?S.hm.rock:rkRock(S.t,P)}
+function rkHitU(S){return S.hm?(S.hm.hitT==null?-1:S.hm.t-S.hm.hitT):S.t-RK_HIT}
+function rkV(S,P){if(!S.hm)return rkVol(S.t,P);const u=rkHitU(S);return u<0?P.water:P.water+RKS[P.rock].V*rkE(0,.35,u)+.45*Math.sin(13*u)*Math.exp(-2.6*u)}
+function rkDisp(S,P){const R=RKS[P.rock];if(!S.hm){const t=S.t;return t<4.4?0:t<6.2?R.m*rkE(4.4,6.2,t):R.m}const H=S.hm;return H.where==='pan'&&H.panT!=null?R.m*rkE(H.panT,H.panT+1.8,H.t):0}
+function rkRes(S,P){const R=RKS[P.rock],hm=S.hm,mK=hm?hm.weighed:S.t>=6.2,v1K=hm?true:S.t>=7,v2K=hm?(hm.hitT!=null&&hm.t>hm.hitT+1.9):S.t>=10.5,V1=rkRead(P.water,P),V2=rkRead(P.water+R.V,P),V=+(V2-V1).toFixed(1),d=R.m/V;
  const best=RKT.reduce((b,x)=>Math.abs(Math.log(x[2]/d))<Math.abs(Math.log(b[2]/d))?x:b,RKT[0]);const n=Math.min(sigCount(fx(R.m,2)),sigCount(fx(V,1)));
  return {R,mK,v1K,v2K,V1,V2,V,d,best,n,err:Math.abs(d-best[2])/best[2]*100}}
 function rkPanel(x,B,C,hi,title,arf){x.globalAlpha=.94;x.fillStyle=C.surface||'#fff';x.strokeStyle=hi?C.accent:C.line;x.lineWidth=hi?2.5:1;x.beginPath();x.roundRect?x.roundRect(B.x,B.y,B.w,B.h,8):x.rect(B.x,B.y,B.w,B.h);x.fill();x.stroke();x.globalAlpha=1;
@@ -147,7 +168,7 @@ function rkBoxes(V){const top=30;if(V.w>=640){const W=Math.min(300,V.w*.32),h1=M
  const w=(V.w-30)/2,h=Math.min(130,V.h*.34);return [{x:12,y:top,w,h},{x:18+w,y:top,w,h}]}
 /* magnifier: the scale near the water, the meniscus, the eye and the line of sight */
 function rkMag(x,B,C,S,P,L,hi){const A=rkAr(L),sm=B.w<170;rkPanel(x,B,C,hi,A?'عدسة مكبّرة':'Magnifier',A);
- const v=rkVol(S.t,P),gx=B.x+(sm?10:44),gw=B.w-(sm?20:60),gy=B.y+22,gh=B.h-(sm?40:48),span=sm?6:8,Y=q=>gy+gh/2-(q-v)*gh/span,wl=gx+gw*.18,wr=gx+gw*.82;
+ const v=rkV(S,P),gx=B.x+(sm?10:44),gw=B.w-(sm?20:60),gy=B.y+22,gh=B.h-(sm?40:48),span=sm?6:8,Y=q=>gy+gh/2-(q-v)*gh/span,wl=gx+gw*.18,wr=gx+gw*.82;
  x.save();x.beginPath();x.rect(gx,gy,gw,gh);x.clip();
  x.fillStyle=alpha2(C.fill||'#0A6A88',.22);x.beginPath();x.moveTo(wl,Y(v)-gh*.07);x.quadraticCurveTo((wl+wr)/2,Y(v)+gh*.07,wr,Y(v)-gh*.07);x.lineTo(wr,gy+gh);x.lineTo(wl,gy+gh);x.closePath();x.fill();
  x.strokeStyle=C.fill||'#0A6A88';x.lineWidth=2;x.beginPath();x.moveTo(wl,Y(v)-gh*.07);x.quadraticCurveTo((wl+wr)/2,Y(v)+gh*.07,wr,Y(v)-gh*.07);x.stroke();
@@ -172,10 +193,11 @@ function rkSet(m,text,col,bg,font){const k=text+col+bg;if(m.userData.k===k)retur
 function rkHash(i){const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)}
 
 const RKM={
- init(P){return {t:0,stop:RK_END,done:false}},
- onParam(id,v,S,P){if(id==='eye'||id==='slow')return;S.t=0;S.stop=RK_END;S.done=false},
- act(n,S,P){const m={dig:[0,3],weigh:[3,6.4],read1:[6.4,8],drop:[8,RK_END],end:[RK_END,RK_END],weighdrop:[3,RK_END],all:[0,RK_END]}[n]||[0,RK_END];S.t=m[0];S.stop=m[1];S.done=S.t>=S.stop},
- step(dt,P,S,snd){if(S.done)return;const was=S.t;S.t=Math.min(S.stop,S.t+dt*P.slow);
+ init(P){const s={t:0,stop:RK_END,done:false};if(RKH.on)s.hm=rkHmNew(P);return s},
+ onParam(id,v,S,P){if(id==='eye'||id==='slow')return;if(S.hm){S.hm=rkHmNew(P);return}S.t=0;S.stop=RK_END;S.done=false},
+ ownsPointer(S,P){return RKH.on&&RKH.src==='mouse'},
+ act(n,S,P){if(RKH.on)rkHandsOff(true);S.hm=null;const m={dig:[0,3],weigh:[3,6.4],read1:[6.4,8],drop:[8,RK_END],end:[RK_END,RK_END],weighdrop:[3,RK_END],all:[0,RK_END]}[n]||[0,RK_END];S.t=m[0];S.stop=m[1];S.done=S.t>=S.stop},
+ step(dt,P,S,snd){if(S.hm){rkHandsStep(dt,P,S,snd);return}if(S.done)return;const was=S.t;S.t=Math.min(S.stop,S.t+dt*P.slow);
   if(snd){if(was<4.4&&S.t>=4.4)snd.blip(700,.04,.03);if(was<RK_HIT&&S.t>=RK_HIT)snd.blip(240,.12,.05);if(was<6.2&&S.t>=6.2)snd.blip(980,.05,.03)}
   if(S.t>=S.stop)S.done=true},
  readout(S,P,L){const A=rkAr(L),q=rkRes(S,P),bad=P.eye?' ✗':'';
@@ -183,6 +205,13 @@ const RKM={
    [A?'حجم الصخرة V₂ − V₁':'Rock volume V₂ − V₁',q.v1K&&q.v2K?fx(q.V,1)+' cm³':'–'],[A?'الكثافة d = m ÷ V':'Density d = m ÷ V',q.mK&&q.v2K?sf(q.d,q.n)+' g/cm³':'–'],
    [A?'الأقرب':'Closest match',q.mK&&q.v2K?(A?q.best[1]:q.best[0]):'–'],[A?'نسبة الخطأ':'Percent error',q.mK&&q.v2K?fx(q.err,1)+' %':'–']]},
  badge(S,P,L){const q=rkRes(S,P),ph=rkPhase(S.t);
+  if(S.hm){const H=S.hm,mouse=RKH.src==='mouse',m=fx(q.R.m,2)+' g';
+   if(!H.has&&!H.held)return mouse?rkTr(L,'Press on the rock to grab it','اضغط على الصخرة لتمسكها'):rkTr(L,'Show your open hand to the camera','أظهر يدك مفتوحة أمام الكاميرا');
+   if(!H.dug)return mouse?rkTr(L,'Press on the rock and pull it out of the sand','اضغط على الصخرة واسحبها من الرمل'):rkTr(L,'Close your hand on the rock to pull it out','اقبض يدك على الصخرة لتسحبها');
+   if(H.where==='cyl'&&!H.weighed)return rkTr(L,'Weigh it first! Press Restart','زِنها أولًا! اضغط إعادة');
+   if(H.where==='cyl')return H.hitT==null||H.t<H.hitT+1.9?rkTr(L,'Splash! The water rises','رشّة! يرتفع الماء'):'d = '+m.replace(' g','')+' ÷ '+fx(q.V,1)+' = '+sf(q.d,q.n)+' g/cm³ → '+(rkAr(L)?q.best[1]:q.best[0]).replace(/ \(.*\)/,'');
+   if(!H.weighed)return H.where==='pan'?rkTr(L,'Weighing… ','جارٍ الوزن… ')+fx(rkDisp(S,P),2)+' g':(mouse?rkTr(L,'Carry it to the balance and let go','انقلها إلى الميزان واتركها'):rkTr(L,'Carry it to the balance and open your hand','انقلها إلى الميزان وافتح يدك'));
+   return H.held?(mouse?rkTr(L,'Let go above the cylinder','اتركها فوق المخبار'):rkTr(L,'Open your hand above the cylinder','افتح يدك فوق المخبار')):rkTr(L,'Mass = ','الكتلة = ')+m+rkTr(L,'. Now drop it into the cylinder','. الآن أسقطها في المخبار')}
   if(ph==='dig')return rkTr(L,'Digging in desert sand…','الحفر في رمل الصحراء…');
   if(ph==='weigh')return S.t<4.4?rkTr(L,'Carry it to the balance','انقلها إلى الميزان'):rkTr(L,'Balance: ','الميزان: ')+fx(q.R.m,2)+' g';
   if(ph==='read1')return P.eye?rkTr(L,'Parallax error: move your eye to the water level','خطأ اختلاف المنظر: اجعل عينك بمستوى الماء'):rkTr(L,'Read the bottom of the meniscus at eye level','اقرأ أسفل السطح المقعر بمستوى العين');
@@ -192,9 +221,9 @@ const RKM={
  draw2d(x,V,C,S,P,hi){const wide=V.w>=640,R=wide?V.w-Math.min(300,V.w*.32)-24:V.w,top=wide?40:44+Math.min(130,V.h*.34),bot=V.h-26,sc=Math.min((bot-top)/26,R/84),X=v=>R*.5+(v+8)*sc,Y=v=>bot-v*sc;
   x.fillStyle=alpha2(C.ink,.12);x.fillRect(0,bot,V.w,V.h-bot);
   x.fillStyle='#d8c39a';x.fillRect(X(RK_SX-12),Y(6),24*sc,6*sc);x.fillStyle=hi==='balance'?C.brass:C.ink;x.fillRect(X(-8),Y(3),16*sc,3*sc);x.fillRect(X(-6),Y(3.6),12*sc,.6*sc);
-  const lv=rkVol(S.t,P);x.fillStyle=alpha2(C.fill||'#0A6A88',.35);x.fillRect(X(RK_CX-1.5),Y(rkY(lv)),3*sc,(rkY(lv)-1)*sc);x.strokeStyle=hi==='cyl'?C.brass:C.ink;x.lineWidth=2;x.strokeRect(X(RK_CX-1.6),Y(20),3.2*sc,19*sc);
-  const p=rkRock(S.t,P),r=rkReq(RKS[P.rock].V);x.fillStyle='#'+RKS[P.rock].col.toString(16).padStart(6,'0');x.beginPath();x.arc(X(p[0]),Y(p[1]),r*sc,0,6.3);x.fill();
-  x.fillStyle=C.ink;x.font='700 13px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText(S.t>=4.4?fx(RKS[P.rock].m,2)+' g':'0.00 g',X(0),Y(5.2))},
+  const lv=rkV(S,P);x.fillStyle=alpha2(C.fill||'#0A6A88',.35);x.fillRect(X(RK_CX-1.5),Y(rkY(lv)),3*sc,(rkY(lv)-1)*sc);x.strokeStyle=hi==='cyl'?C.brass:C.ink;x.lineWidth=2;x.strokeRect(X(RK_CX-1.6),Y(20),3.2*sc,19*sc);
+  const p=rkP(S,P),r=rkReq(RKS[P.rock].V);x.fillStyle='#'+RKS[P.rock].col.toString(16).padStart(6,'0');x.beginPath();x.arc(X(p[0]),Y(p[1]),r*sc,0,6.3);x.fill();
+  x.fillStyle=C.ink;x.font='700 13px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText(fx(rkDisp(S,P),2)+' g',X(0),Y(5.2))},
  three:null};
 const GK={};
 RKM.three={fov:m=>m==='ride'?32:40,
@@ -222,7 +251,16 @@ RKM.three={fov:m=>m==='ride'?32:40,
   GK.men=new TH.Mesh(new TH.LatheGeometry(pts,40),new TH.MeshStandardMaterial({color:0x8fd0f5,transparent:true,opacity:.75,side:TH.DoubleSide,depthWrite:false}));sc.add(GK.men);
   GK.drops=new TH.InstancedMesh(new TH.SphereGeometry(.17,8,6),new TH.MeshStandardMaterial({color:0x7cc4f2,transparent:true,opacity:.85}),28);sc.add(GK.drops);
   GK.rings=[0,1,2].map(()=>{const r=new TH.Mesh(new TH.TorusGeometry(1,.035,6,40),new TH.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8}));r.rotation.x=Math.PI/2;sc.add(r);return r});
-  GK.rockId=-1;GK.rock=null},
+  GK.rockId=-1;GK.rock=null;
+  const fl=new TH.Mesh(new TH.PlaneGeometry(400,300),new TH.MeshStandardMaterial({color:0xc9ccc8,roughness:1}));fl.rotation.x=-Math.PI/2;fl.position.y=-75;sc.add(fl);GK.fl=fl;
+  [[-66,-26],[66,-26],[-66,26],[66,26]].forEach(([a,b])=>{const l=new TH.Mesh(new TH.BoxGeometry(4,71,4),new TH.MeshStandardMaterial({color:0x7a5a3a}));l.position.set(a,-39.5,b);sc.add(l)});
+  const av=new TH.Group(),robe=new TH.MeshStandardMaterial({color:0xf3f3ee,roughness:.85}),skin=new TH.MeshStandardMaterial({color:0xc69c6d,roughness:.7});
+  const body=new TH.Mesh(new TH.BoxGeometry(36,125,22),robe);body.position.y=-9.5;av.add(body);const head=new TH.Mesh(new TH.SphereGeometry(11,20,16),skin);head.position.y=69;av.add(head);
+  const hair=new TH.Mesh(new TH.SphereGeometry(11.4,20,10,0,Math.PI*2,0,Math.PI*.5),new TH.MeshStandardMaterial({color:0x1f1a17}));hair.position.y=70;av.add(hair);
+  const lu=new TH.Mesh(new TH.CylinderGeometry(4.5,4,44,12),robe);lu.position.set(-21,32,0);lu.rotation.z=-.06;av.add(lu);const lh=new TH.Mesh(new TH.SphereGeometry(4.4,12,10),skin);lh.position.set(-22.5,7,0);av.add(lh);
+  GK.av=av;sc.add(av);GK.ua=new TH.Mesh(new TH.CylinderGeometry(4.6,4.2,1,12),robe);GK.fa=new TH.Mesh(new TH.CylinderGeometry(4.2,3.6,1,12),robe);GK.hand=new TH.Mesh(new TH.SphereGeometry(4.6,14,12),skin);[GK.ua,GK.fa,GK.hand].forEach(m=>sc.add(m));
+  GK.glove=new TH.Mesh(new TH.SphereGeometry(2.6,18,14),new TH.MeshStandardMaterial({color:0xe9b98a,transparent:true,opacity:.9,roughness:.6}));sc.add(GK.glove);
+  GK.shadow=new TH.Mesh(new TH.CircleGeometry(2.8,24),new TH.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22,depthWrite:false}));GK.shadow.rotation.x=-Math.PI/2;sc.add(GK.shadow)},
  update(TH,S,P,C,hi,cm){const sc=GK.bench.parent,t=S.t,R=RKS[P.rock];
   GK.bench.material.color.set(C.dark?'#6b5038':'#b08455');
   if(GK.rockId!==P.rock){if(GK.rock)sc.remove(GK.rock);const g=new TH.IcosahedronGeometry(1,2),pa=g.attributes.position,cols=[];
@@ -230,21 +268,29 @@ RKM.three={fov:m=>m==='ride'?32:40,
     if(R.speck){const s=rkHash(k+7);const c=s<.25?[.18,.18,.2]:s>.8?[.92,.9,.86]:[.62,.6,.6];cols.push(...c)}}
    if(R.speck)g.setAttribute('color',new TH.Float32BufferAttribute(cols,3));g.computeVertexNormals();
    GK.rock=new TH.Mesh(g,new TH.MeshStandardMaterial({color:R.speck?0xffffff:R.col,metalness:R.met,roughness:R.rgh,vertexColors:!!R.speck,flatShading:true,emissive:R.em||0}));const r=rkReq(R.V);GK.rock.scale.set(r,r,r);sc.add(GK.rock);GK.rockId=P.rock}
-  const p=rkRock(t,P);GK.rock.position.set(p[0],p[1],p[2]);const spin=t>3&&t<RK_HIT+.8?(t-3)*1.6:0;GK.rock.rotation.set(spin*.5,spin,0);
-  GK.rock.material.emissive.setHex(hi==='sand'&&t<3?0x443300:(R.em||0));
-  GK.mound.scale.y=2.6-1.2*rkE(.6,2.6,t);GK.mound.material.color.set(hi==='sand'?'#e6cf9f':'#d8c39a');
-  const m4=new TH.Matrix4();for(let i=0;i<60;i++){const t0=.35+(i%12)*.17,u=t-t0;let x=RK_SX,y=-20,z=0;
-   if(u>0&&t<3.6){const vx=(rkHash(i)-.5)*30,vz=(rkHash(i+50)-.5)*24,vy=18+rkHash(i+99)*16,yy=6.4+vy*u-490*u*u/10;x=RK_SX+3+vx*Math.min(u,.9);z=vz*Math.min(u,.9);y=Math.max(6.2,yy)}
+  const H=S.hm,p=rkP(S,P);GK.rock.position.set(p[0],p[1],p[2]);const spin=H?(H.held||H.where==='air'?H.t*2:0):(t>3&&t<RK_HIT+.8?(t-3)*1.6:0);GK.rock.rotation.set(spin*.5,spin,0);
+  GK.rock.material.emissive.setHex(hi==='sand'&&(H?!H.dug:t<3)?0x443300:(R.em||0));
+  const dc=H?(H.digT==null?-1:H.t-H.digT):t;GK.mound.scale.y=H?(H.dug?1.4:2.6):2.6-1.2*rkE(.6,2.6,t);GK.mound.material.color.set(hi==='sand'?'#e6cf9f':'#d8c39a');
+  const m4=new TH.Matrix4();for(let i=0;i<60;i++){const t0=H?(i%12)*.03:.35+(i%12)*.17,u=dc-t0;let x=RK_SX,y=-20,z=0;
+   if(u>0&&dc<3.6){const vx=(rkHash(i)-.5)*30,vz=(rkHash(i+50)-.5)*24,vy=18+rkHash(i+99)*16,yy=6.4+vy*u-490*u*u/10;x=RK_SX+3+vx*Math.min(u,.9);z=vz*Math.min(u,.9);y=Math.max(6.2,yy)}
    m4.makeTranslation(x,y,z);GK.grains.setMatrixAt(i,m4)}GK.grains.instanceMatrix.needsUpdate=true;
-  const dig=t<3?Math.sin(t*7)*.5:0;GK.trowel.position.set(RK_SX+6+(t<3?0:6),t<3?9+Math.abs(Math.sin(t*3.5))*3:7,t<3?0:7);GK.trowel.rotation.set(t<3?-.9+dig:-.3,t<3?-.6:0,0);
-  const disp=t<4.4?0:t<6.2?R.m*rkE(4.4,6.2,t):R.m;rkSet(GK.disp,fx(disp,2)+' g','#c8f7c5',hi==='balance'?'#3a4a20':'#10261a');GK.pan.material.emissive&&GK.pan.material.emissive.setHex(hi==='balance'?0x332200:0);
-  const v=rkVol(t,P),h=Math.max(.05,rkY(v)-1);GK.water.scale.y=h;GK.water.position.set(RK_CX,1+h/2,0);GK.men.position.set(RK_CX,1+h-.06,0);GK.tube.material.opacity=hi==='cyl'?.4:.22;
-  const u=t-RK_HIT;for(let i=0;i<28;i++){let x=RK_CX,y=-20,z=0;if(u>0&&u<1.4){const a=rkHash(i+3)*6.283,sp=4+rkHash(i+9)*7,vy=28+rkHash(i+17)*30,yy=rkY(P.water)+vy*u-300*u*u;
+  GK.trowel.visible=!H;const dig=t<3?Math.sin(t*7)*.5:0;GK.trowel.position.set(RK_SX+6+(t<3?0:6),t<3?9+Math.abs(Math.sin(t*3.5))*3:7,t<3?0:7);GK.trowel.rotation.set(t<3?-.9+dig:-.3,t<3?-.6:0,0);
+  const disp=rkDisp(S,P);rkSet(GK.disp,fx(disp,2)+' g','#c8f7c5',hi==='balance'?'#3a4a20':'#10261a');GK.pan.material.emissive&&GK.pan.material.emissive.setHex(hi==='balance'?0x332200:0);
+  const v=rkV(S,P),h=Math.max(.05,rkY(v)-1);GK.water.scale.y=h;GK.water.position.set(RK_CX,1+h/2,0);GK.men.position.set(RK_CX,1+h-.06,0);GK.tube.material.opacity=hi==='cyl'?.4:.22;
+  const u=rkHitU(S);for(let i=0;i<28;i++){let x=RK_CX,y=-20,z=0;if(u>0&&u<1.4){const a=rkHash(i+3)*6.283,sp=4+rkHash(i+9)*7,vy=28+rkHash(i+17)*30,yy=rkY(P.water)+vy*u-300*u*u;
     x=RK_CX+Math.cos(a)*Math.min(1.4,sp*u*.4);z=Math.sin(a)*Math.min(1.4,sp*u*.4);y=yy>rkY(v)?yy:-20}m4.makeTranslation(x,y,z);GK.drops.setMatrixAt(i,m4)}GK.drops.instanceMatrix.needsUpdate=true;
-  GK.rings.forEach((r,i)=>{const w=u-i*.18;if(w>0&&w<1.1){r.visible=true;const s=.2+1.25*Math.min(1,w/0.9);r.scale.set(s,s,1);r.position.set(RK_CX,rkY(v)+.02,0);r.material.opacity=.8*(1-w/1.1)}else r.visible=false})},
- observer(S,P){const ph=rkPhase(S.t),cx=ph==='dig'?RK_SX:ph==='weigh'?0:RK_CX;return {pos:[cx+10,30,52],look:[cx,7,0]}},
- zoom(S,P){const ph=rkPhase(S.t);if(ph==='dig')return {pos:[RK_SX+8,18,22],look:[RK_SX,6,0]};if(ph==='weigh')return {pos:[6,17,34],look:[0,3,3]};const y=rkY(rkVol(S.t,P));return {pos:[RK_CX+7,y+6,17],look:[RK_CX,y-1,0]}},
- ride(S,P){const ph=rkPhase(S.t);if(ph==='dig'||ph==='weigh')return {pos:[0,6,30],look:[0,2.5,6]};const y=rkY(rkVol(S.t,P));return {pos:[RK_CX,y+P.eye*5.5,24],look:[RK_CX,y,0]}}};
+  GK.rings.forEach((r,i)=>{const w=u-i*.18;if(w>0&&w<1.1){r.visible=true;const s=.2+1.25*Math.min(1,w/0.9);r.scale.set(s,s,1);r.position.set(RK_CX,rkY(v)+.02,0);r.material.opacity=.8*(1-w/1.1)}else r.visible=false});
+  GK.fl.material.color.set(C.dark?'#3a3d40':'#c9ccc8');const third=!!H&&RKH.view==='third',I=window.HandInput?HandInput.state:{};
+  [GK.av,GK.ua,GK.fa,GK.hand].forEach(m=>m.visible=third);GK.glove.visible=!!H&&!third&&!!I.has;GK.shadow.visible=!!H&&(third||!!I.has);
+  if(H){const hp=H.hand;GK.shadow.position.set(hp[0],rkGround(hp[0])+.06,hp[2]);const fz=I.has&&I.fist;GK.glove.position.set(hp[0],hp[1],hp[2]);GK.glove.scale.setScalar(fz?.72:1);
+   if(third){GK.av.position.set(H.av,0,38);const V=TH.Vector3,Sh=new V(...RK_SH(H.av)),Tg=new V(hp[0],hp[1],hp[2]),L1=34,L2=34,dv=new V().subVectors(Tg,Sh),dd=Math.min(dv.length(),L1+L2-.01),dir=dv.normalize();
+    const ca=(L1*L1+dd*dd-L2*L2)/(2*L1*dd),sa=Math.sqrt(Math.max(0,1-ca*ca)),pole=new V(.6,-1,.3);pole.addScaledVector(dir,-pole.dot(dir)).normalize();
+    const E=Sh.clone().addScaledVector(dir,L1*ca).addScaledVector(pole,L1*sa),Hd=Sh.clone().addScaledVector(dir,dd);
+    const seg=(m,a,b)=>{const d=new V().subVectors(b,a),Ln=d.length();m.position.copy(a).addScaledVector(d,.5);m.scale.set(1,Ln,1);m.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize())};
+    seg(GK.ua,Sh,E);seg(GK.fa,E,Hd);GK.hand.position.copy(Hd);GK.hand.scale.setScalar(fz?.8:1);GK.hand.material.color.set(fz?'#a97f55':'#c69c6d')}}},
+ observer(S,P){if(S.hm)return RKH.view==='third'?{pos:[S.hm.av+44,150,132],look:[S.hm.av+26,2,-2]}:{pos:[-6,38,84],look:[-6,7,0]};const ph=rkPhase(S.t),cx=ph==='dig'?RK_SX:ph==='weigh'?0:RK_CX;return {pos:[cx+10,30,52],look:[cx,7,0]}},
+ zoom(S,P){if(S.hm){const p=S.hm.rock;return {pos:[p[0]+8,p[1]+12,26],look:[p[0],p[1],0]}}const ph=rkPhase(S.t);if(ph==='dig')return {pos:[RK_SX+8,18,22],look:[RK_SX,6,0]};if(ph==='weigh')return {pos:[6,17,34],look:[0,3,3]};const y=rkY(rkV(S,P));return {pos:[RK_CX+7,y+6,17],look:[RK_CX,y-1,0]}},
+ ride(S,P){const ph=rkPhase(S.t);if(!S.hm&&(ph==='dig'||ph==='weigh'))return {pos:[0,6,30],look:[0,2.5,6]};const y=rkY(rkV(S,P));return {pos:[RK_CX,y+P.eye*5.5,24],look:[RK_CX,y,0]}}};
 
 const RK_SPEC={id:'rock',lang:'en',cam:'observer',title:{en:'The mystery rock',ar:'الصخرة الغامضة'},
  ui:{en:{ride:'Your eye'},ar:{ride:'عينك'}},
@@ -277,7 +323,34 @@ const RK_SPEC={id:'rock',lang:'en',cam:'observer',title:{en:'The mystery rock',a
    caption:{en:'Rock C is small but heavy: 36.68 g. It raises the water only 1.9 mL. d = 36.68 ÷ 1.9 = 19 g/cm³. This one really is gold!',ar:'الصخرة C صغيرة لكنها ثقيلة: 36.68 g، وترفع الماء 1.9 mL فقط. d = 36.68 ÷ 1.9 = 19 g/cm³. هذه ذهب حقيقي!'}}],
  module:RKM};
 
-function drawAll(){if(!C.ink)readColors();if(tab==='rock'){if(!window.__rk)window.__rk=SimKit.mount($('#p-rock'),RK_SPEC);window.__rk.setActive(true)}else if(window.__rk)window.__rk.setActive(false);if(tab==='meas')drawDC();if(tab==='graph')drawGC()}
+/* ---------- hands-on bar: camera, mouse, view, back to the story ---------- */
+function rkHandsOn(src){const K=window.__rk;if(!K)return;RKH.on=true;RKH.src=src;K.state.hm=rkHmNew(K.P);K.play(true);K.setCam('observer');rkBarSync()}
+function rkHandsOff(keepBeat){RKH.on=false;RKH.src=null;if(window.HandInput&&HandInput.running)HandInput.stop();const K=window.__rk;if(K&&K.state.hm)K.state.hm=null;rkStat('');rkBarSync();if(!keepBeat&&K)K.goBeat(0)}
+function rkStat(t,cls){const e=document.querySelector('.rk-hstat');if(e){e.textContent=t;e.className='rk-hstat'+(cls?' '+cls:'')}}
+function rkBarSync(){const b=document.querySelector('.rk-hands');if(!b)return;b.querySelectorAll('[data-h]').forEach(x=>{const h=x.dataset.h;x.setAttribute('aria-pressed',String(h==='cam'?RKH.on&&RKH.src==='cam':h==='mouse'?RKH.on&&RKH.src==='mouse':h==='view'?RKH.view==='third':false));if(h==='view'||h==='story')x.hidden=!RKH.on});
+ const v=b.querySelector('[data-h="view"]');if(v)v.textContent=RKH.view==='third'?'👤 Third person · منظور ثالث':'🔲 Bench view · منظر الطاولة';const pv=document.querySelector('.rk-cam');if(pv)pv.hidden=!(RKH.on&&RKH.src==='cam')}
+async function rkStartCam(){rkStat('Asking for the camera… · جارٍ طلب الكاميرا…');try{rkHandsOn('cam');rkStat('Loading the hand tracker (the first time takes a few seconds)… · جارٍ تحميل متتبع اليد…');await HandInput.start();
+  rkStat('Camera on. Close your hand to grab, open it to let go. The picture stays on this device. · الكاميرا تعمل: اقبض يدك لتمسك وافتحها لتترك. الصورة لا تغادر جهازك.','ok');rkPreview()}
+ catch(e){const denied=e&&(e.name==='NotAllowedError'||e.name==='SecurityError');RKH.src='mouse';rkBarSync();rkStat((denied?'Camera blocked. ':'Could not start the camera. ')+'Use the mouse instead: press on the rock, drag it, let go. · استخدم الفأرة بدلًا من ذلك.','bad')}}
+function rkPreview(){const c=document.querySelector('.rk-cam');if(!c)return;const g=c.getContext('2d');(function f(){if(!(window.HandInput&&HandInput.running)){g.clearRect(0,0,c.width,c.height);return}requestAnimationFrame(f);const v=HandInput.video,I=HandInput.state;if(!v||!v.videoWidth)return;
+  c.width=192;c.height=Math.round(192*v.videoHeight/v.videoWidth);g.save();g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);g.restore();
+  if(I.lms){g.fillStyle=I.fist?'#FFB000':'#3fe08a';I.lms.forEach(q=>{g.beginPath();g.arc((1-q.x)*c.width,q.y*c.height,2.2,0,6.3);g.fill()})}})()}
+function rkUI(){const K=window.__rk,host=$('#p-rock');if(!K||!host||host.querySelector('.rk-hands'))return;
+ const bar=document.createElement('div');bar.className='rk-hands';bar.setAttribute('role','group');bar.setAttribute('aria-label','Hands-on');
+ bar.innerHTML='<button type="button" class="btn" data-h="cam">✋ Use my hand · بيدي</button><button type="button" class="btn" data-h="mouse">🖱 Use the mouse · بالفأرة</button><button type="button" class="btn" data-h="view" hidden>👤 Third person</button><button type="button" class="btn" data-h="story" hidden>↺ Story · القصة</button><span class="rk-hstat" aria-live="polite"></span>';
+ const tp=host.querySelector('.sk-wrap .transport');(tp||host).insertAdjacentElement(tp?'afterend':'afterbegin',bar);
+ bar.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=b.dataset.h;
+  if(h==='cam'){if(RKH.on&&RKH.src==='cam')return;rkStartCam()}else if(h==='mouse'){if(window.HandInput&&HandInput.running)HandInput.stop();rkHandsOn('mouse');rkStat('Mouse: press on the rock, drag it, and let go. · الفأرة: اضغط على الصخرة واسحبها ثم اتركها.','ok')}
+  else if(h==='view'){RKH.view=RKH.view==='third'?'bench':'third';rkBarSync()}else if(h==='story')rkHandsOff(false)});
+ const scn=K.el,pv=document.createElement('canvas');pv.className='rk-cam';pv.hidden=true;pv.setAttribute('aria-label','Your camera, mirrored');scn.appendChild(pv);
+ let down=false;const toWorld=e=>{const r=scn.getBoundingClientRect(),cam=K.camera,T3=window.THREE;if(cam&&T3){const ndc=new T3.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),rc=new T3.Raycaster();rc.setFromCamera(ndc,cam);const o=rc.ray.origin,d=rc.ray.direction;
+   if(Math.abs(d.z)>1e-6){const k=-o.z/d.z,x=o.x+d.x*k,y=o.y+d.y*k;return [(x+46)/80,(30-y)/29]}}return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+ scn.addEventListener('pointerdown',e=>{if(!(RKH.on&&RKH.src==='mouse'))return;down=true;try{scn.setPointerCapture(e.pointerId)}catch(x){}const w=toWorld(e);HandInput.pointer(w[0],w[1],false);HandInput.pointer(w[0],w[1],true);e.preventDefault()});
+ scn.addEventListener('pointermove',e=>{if(!(RKH.on&&RKH.src==='mouse'))return;const w=toWorld(e);HandInput.pointer(w[0],w[1],down)});
+ ['pointerup','pointercancel'].forEach(k=>scn.addEventListener(k,e=>{if(!(RKH.on&&RKH.src==='mouse'))return;down=false;const w=toWorld(e);HandInput.pointer(w[0],w[1],false)}));
+ rkBarSync()}
+
+function drawAll(){if(!C.ink)readColors();if(tab==='rock'){if(!window.__rk)window.__rk=SimKit.mount($('#p-rock'),RK_SPEC);window.__rk.setActive(true);rkUI()}else if(window.__rk){window.__rk.setActive(false);if(RKH.on)rkHandsOff(true)}if(tab==='meas')drawDC();if(tab==='graph')drawGC()}
 addEventListener('resize',drawAll);
 if(window.LabParts){window.__lp=LabParts.attach({key:'density',wrap:$('#dc').parentElement,stage:$('#dc'),bar:$('#dBar'),max:2,parts:()=>{const G=DG;if(!G)return [];return [
  {id:'bal',name:'Balance',what:'Measures mass to 0.01 g.',hint:'The box with the display.',q:'What measures the mass?',x:G.bx+G.bw/2,y:G.by+30,boxes:[[G.bx,G.by-10,G.bx+G.bw,G.by+72]]},
