@@ -1,12 +1,12 @@
 <!doctype html><html lang="en" class="stage-ui"><head><script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Density and Measurement</title>
-<meta name="description" content="Dig up a mystery rock, weigh it, read the meniscus at eye level and drop it into a graduated cylinder in 3D. Find its density and decide: gold or fool’s gold? Then mystery metals, percent error, significant figures and a mass–volume graph. Inspire Chemistry Module 1.">
+<meta name="description" content="Dig up a mystery rock, weigh it, read the meniscus at eye level and drop it into a graduated cylinder in 3D. Find its density and decide: gold or fool’s gold? Then test the king’s crown like Archimedes. Then mystery metals, percent error, significant figures and a mass–volume graph. Inspire Chemistry Module 1.">
 <!-- og -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mr Khaled · Science Simulations">
 <meta property="og:title" content="Density and Measurement · Mr Khaled">
-<meta property="og:description" content="Dig up a mystery rock, weigh it, read the meniscus at eye level and drop it into a graduated cylinder in 3D. Find its density and decide: gold or fool’s gold? Then mystery metals, percent error, significant figures and a mass–volume graph. Inspire Chemistry Module 1.">
+<meta property="og:description" content="Dig up a mystery rock, weigh it, read the meniscus at eye level and drop it into a graduated cylinder in 3D. Find its density and decide: gold or fool’s gold? Then test the king’s crown like Archimedes. Then mystery metals, percent error, significant figures and a mass–volume graph. Inspire Chemistry Module 1.">
 <meta property="og:url" content="https://khaledbadra957-beep.github.io/simulation/density-lab.html">
 <meta property="og:image" content="https://khaledbadra957-beep.github.io/simulation/og/density-lab.jpg">
 <meta property="og:image:width" content="1200">
@@ -434,9 +434,11 @@ const GEN=[
    drop it in (splash) → read again → density = m ÷ (V2 − V1) → identify it.
    Rock densities are standard reference values (granite 2.70 also appears in Inspire Physics).
    ========================================================= */
-const RKT=[['granite','الجرانيت',2.70],['basalt','البازلت',3.0],['pyrite (fool’s gold)','البيريت (ذهب المغفلين)',5.0],['gold','الذهب',19.3]];
+const RKT=[['granite','الجرانيت',2.70],['basalt','البازلت',3.0],['pyrite (fool’s gold)','البيريت (ذهب المغفلين)',5.0],['silver','الفضة',10.5],['gold','الذهب',19.3]];
 /* OWN NUMBERS: masses and volumes of the four mystery rocks (chosen to match the densities above) */
-const RKS=[{t:2,m:30.12,V:6,col:0xd9b648,met:.35,rgh:.32,em:0x221a00},{t:0,m:24.39,V:9,col:0x9c9c9c,met:0,rgh:.9,speck:1},{t:3,m:38.62,V:2,col:0xffc62e,met:.45,rgh:.22,em:0x3a2600},{t:1,m:23.76,V:8,col:0x3a3e42,met:0,rgh:.85}];
+const RKS=[{t:2,m:30.12,V:6,col:0xd9b648,met:.35,rgh:.32,em:0x221a00},{t:0,m:24.39,V:9,col:0x9c9c9c,met:0,rgh:.9,speck:1},{t:4,m:38.62,V:2,col:0xffc62e,met:.45,rgh:.22,em:0x3a2600},{t:1,m:23.76,V:8,col:0x3a3e42,met:0,rgh:.85},
+ /* OWN NUMBERS: the king's crown (a small model) is silver painted gold: 84.21 g, 8 cm³ → 10.53 g/cm³ */
+ {t:3,m:84.21,V:8,col:0xf0c040,met:.45,rgh:.3,em:0x4a3300,crown:1}];
 const RK_A=Math.PI*1.4*1.4, RK_CX=24, RK_SX=-32, RK_D=5, RK_DIG=8, RK_END=16, RK_HIT=13.6;
 const rkY=v=>1+v/RK_A, rkReq=V=>Math.cbrt(3*V/(4*Math.PI))*.93;
 const rkE=(a,b,t)=>{const u=Math.min(1,Math.max(0,(t-a)/(b-a)));return u*u*(3-2*u)};
@@ -519,24 +521,34 @@ function rkTable(x,B,C,S,P,L,hi){const A=rkAr(L),q=rkRes(S,P),sm=B.w<170;rkPanel
  RKT.forEach((r,i)=>{const y=top+i*rh,me=done&&r===q.best;if(me){x.fillStyle=alpha2(C.ok||'#1E8A55',.18);x.fillRect(B.x+4,y,B.w-8,rh-2)}x.fillStyle=me?(C.ok||'#1E8A55'):C.ink;
   x.textAlign=A?'right':'left';x.fillText((A?r[1]:r[0]).replace(nar?/ \(.*\)/:/$^/,''),A?B.x+B.w-10:B.x+10,y+rh*.66);x.textAlign=A?'left':'right';x.font='700 '+fs+'px "IBM Plex Mono",monospace';x.fillText(r[2].toFixed(r[2]<10?2:1).replace(/^5\.00$/,'5.0').replace(/^3\.00$/,'3.0'),A?B.x+10:B.x+B.w-10,y+rh*.66);x.font='600 '+fs+'px '+(A?'system-ui':'"IBM Plex Mono",monospace')});
  x.textAlign='center';x.font='700 '+(sm?10:13)+'px "IBM Plex Mono",monospace';x.fillStyle=done?(C.brass||C.ink):C.muted;
- x.fillText(done?(A?'صخرتك: ':'Your rock: ')+fx(q.d,2)+' g/cm³':(A?'قِس الكتلة والحجم أولًا':'Measure m and V first'),B.x+B.w/2,B.y+B.h-(sm?5:9));x.textAlign='left'}
+ x.fillText(done?(rkCr(P)?(A?'تاجك: ':'Your crown: '):(A?'صخرتك: ':'Your rock: '))+fx(q.d,2)+' g/cm³':(A?'قِس الكتلة والحجم أولًا':'Measure m and V first'),B.x+B.w/2,B.y+B.h-(sm?5:9));x.textAlign='left'}
 function alpha2(c,a){const s=(c||'#888').trim().replace('#','');if(!/^[0-9a-f]{6}$/i.test(s))return c;const n=parseInt(s,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
 function rkLabel(TH,h){const c=document.createElement('canvas');c.width=256;c.height=96;const m=new TH.Sprite(new TH.SpriteMaterial({map:new TH.CanvasTexture(c),transparent:true,depthWrite:false}));m.userData.cv=c;m.scale.set(h*2.67,h,1);return m}
 function rkSet(m,text,col,bg,font){const k=text+col+bg;if(m.userData.k===k)return;m.userData.k=k;const c=m.userData.cv,x=c.getContext('2d');x.clearRect(0,0,256,96);if(bg){x.fillStyle=bg;x.fillRect(0,0,256,96)}
  x.font=font||'700 54px "IBM Plex Mono",monospace';x.textAlign='center';x.textBaseline='middle';if(!bg){x.lineWidth=10;x.strokeStyle='rgba(255,255,255,.9)';x.lineJoin='round';x.strokeText(text,128,50)}x.fillStyle=col;x.fillText(text,128,50);m.material.map.needsUpdate=true}
 function rkHash(i){const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)}
 
+/* the crown: a band with five points and red gems, about 2.5 cm across so it fits the cylinder */
+function rkCrown(TH,R){const g=new TH.Group(),mat=new TH.MeshStandardMaterial({color:R.col,metalness:R.met,roughness:R.rgh,emissive:R.em,side:TH.DoubleSide}),gem=new TH.MeshStandardMaterial({color:0xc0182a,roughness:.25,metalness:.1,emissive:0x300006});
+ const band=new TH.Mesh(new TH.CylinderGeometry(1.2,1.12,1.0,32,1,true),mat);band.position.y=-.55;g.add(band);
+ const inner=new TH.Mesh(new TH.CylinderGeometry(1.02,.96,1.0,32,1,true),mat);inner.position.y=-.55;g.add(inner);
+ [-1.05,-.05].forEach(y=>{const r=new TH.Mesh(new TH.TorusGeometry(1.14,.1,8,32),mat);r.rotation.x=Math.PI/2;r.position.y=y;g.add(r)});
+ for(let i=0;i<5;i++){const a=i/5*Math.PI*2,c=Math.cos(a),s=Math.sin(a),sp=new TH.Mesh(new TH.ConeGeometry(.32,1.0,4),mat);sp.position.set(1.1*c,.42,1.1*s);sp.rotation.y=-a;g.add(sp);
+  const b=new TH.Mesh(new TH.SphereGeometry(.12,10,8),mat);b.position.set(1.1*c,.95,1.1*s);g.add(b);
+  const j=new TH.Mesh(new TH.SphereGeometry(.15,10,8),gem);j.position.set(1.2*c,-.55,1.2*s);g.add(j)}
+ g.userData.mat=mat;return g}
+const rkCr=P=>!!RKS[P.rock].crown;
 const RKM={
  init(P){const s={t:0,stop:RK_END,done:false};if(RKH.on)s.hm=rkHmNew(P);return s},
  onParam(id,v,S,P){if(id==='eye'||id==='slow')return;if(S.hm){S.hm=rkHmNew(P);return}S.t=0;S.stop=RK_END;S.done=false},
  ownsPointer(S,P){return RKH.on&&RKH.src==='mouse'},
- act(n,S,P){if(RKH.on)rkHandsOff(true);S.hm=null;const D=RK_D,m={dig:[0,RK_DIG],weigh:[RK_DIG,6.4+D],read1:[6.4+D,8+D],drop:[8+D,RK_END],end:[RK_END,RK_END],weighdrop:[RK_DIG,RK_END],all:[0,RK_END]}[n]||[0,RK_END];S.t=m[0];S.stop=m[1];S.done=S.t>=S.stop},
+ act(n,S,P){if(RKH.on)rkHandsOff(true);S.hm=null;const D=RK_D,m={dig:[0,RK_DIG],weigh:[RK_DIG,6.4+D],read1:[6.4+D,8+D],drop:[8+D,RK_END],end:[RK_END,RK_END],weighdrop:[RK_DIG,RK_END],readdrop:[6.4+D,RK_END],all:[0,RK_END]}[n]||[0,RK_END];S.t=m[0];S.stop=m[1];S.done=S.t>=S.stop},
  step(dt,P,S,snd){if(S.hm){rkHandsStep(dt,P,S,snd);return}if(S.done)return;const was=S.t;S.t=Math.min(S.stop,S.t+dt*P.slow);
   if(snd){const D=RK_D;if(was<4.4+D&&S.t>=4.4+D)snd.blip(700,.04,.03);if(was<RK_HIT&&S.t>=RK_HIT)snd.blip(240,.12,.05);if(was<6.2+D&&S.t>=6.2+D)snd.blip(980,.05,.03);rkDigSnd(was,S.t,snd)}
   if(S.t>=S.stop)S.done=true},
  readout(S,P,L){const A=rkAr(L),q=rkRes(S,P),bad=P.eye?' ✗':'';
   return [[A?'الكتلة m':'Mass m',q.mK?fx(q.R.m,2)+' g':'–'],[A?'الماء قبل V₁':'Water before V₁',q.v1K?fx(q.V1,0)+' mL'+bad:'–'],[A?'الماء بعد V₂':'Water after V₂',q.v2K?fx(q.V2,0)+' mL'+bad:'–'],
-   [A?'حجم الصخرة V₂ − V₁':'Rock volume V₂ − V₁',q.v1K&&q.v2K?fx(q.V,0)+' cm³':'–'],[A?'الكثافة d = m ÷ V':'Density d = m ÷ V',q.mK&&q.v2K?fx(q.d,2)+' g/cm³':'–'],
+   [A?(rkCr(P)?'حجم التاج V₂ − V₁':'حجم الصخرة V₂ − V₁'):(rkCr(P)?'Crown volume V₂ − V₁':'Rock volume V₂ − V₁'),q.v1K&&q.v2K?fx(q.V,0)+' cm³':'–'],[A?'الكثافة d = m ÷ V':'Density d = m ÷ V',q.mK&&q.v2K?fx(q.d,2)+' g/cm³':'–'],
    [A?'الأقرب':'Closest match',q.mK&&q.v2K?(A?q.best[1]:q.best[0]):'–'],[A?'نسبة الخطأ':'Percent error',q.mK&&q.v2K?fx(q.err,1)+' %':'–']]},
  badge(S,P,L){const q=rkRes(S,P),ph=rkPhase(S.t);
   if(S.hm){const H=S.hm,mouse=RKH.src==='mouse',m=fx(q.R.m,2)+' g';
@@ -606,13 +618,14 @@ RKM.three={fov:m=>m==='ride'?32:40,
   GK.shadow=new TH.Mesh(new TH.CircleGeometry(2.8,24),new TH.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22,depthWrite:false}));GK.shadow.rotation.x=-Math.PI/2;sc.add(GK.shadow)},
  update(TH,S,P,C,hi,cm){const sc=GK.bench.parent,t=S.t,R=RKS[P.rock];
   GK.bench.material.color.set(C.dark?'#6b5038':'#b08455');
+  if(GK.rockId!==P.rock&&R.crown){if(GK.rock)sc.remove(GK.rock);GK.rock=rkCrown(TH,R);sc.add(GK.rock);GK.rockId=P.rock}
   if(GK.rockId!==P.rock){if(GK.rock)sc.remove(GK.rock);const g=new TH.IcosahedronGeometry(1,2),pa=g.attributes.position,cols=[];
    for(let i=0;i<pa.count;i++){const v=new TH.Vector3().fromBufferAttribute(pa,i),k=Math.round((v.x*7+v.y*13+v.z*29)*100),f=1+(rkHash(k)-.5)*.22;v.multiplyScalar(f);pa.setXYZ(i,v.x,v.y*.82,v.z);
     if(R.speck){const s=rkHash(k+7);const c=s<.25?[.18,.18,.2]:s>.8?[.92,.9,.86]:[.62,.6,.6];cols.push(...c)}}
    if(R.speck)g.setAttribute('color',new TH.Float32BufferAttribute(cols,3));g.computeVertexNormals();
    GK.rock=new TH.Mesh(g,new TH.MeshStandardMaterial({color:R.speck?0xffffff:R.col,metalness:R.met,roughness:R.rgh,vertexColors:!!R.speck,flatShading:true,emissive:R.em||0}));const r=rkReq(R.V);GK.rock.scale.set(r,r,r);sc.add(GK.rock);GK.rockId=P.rock}
-  const H=S.hm,p=rkP(S,P);GK.rock.position.set(p[0],p[1],p[2]);const spin=H?(H.held||H.where==='air'?H.t*2:0):(t>RK_DIG&&t<RK_HIT+.8?(t-RK_DIG)*1.6:0);GK.rock.rotation.set(spin*.5,spin,0);
-  GK.rock.material.emissive.setHex(hi==='sand'&&(H?!H.dug:t<RK_DIG)?0x443300:(R.em||0));
+  const H=S.hm,p=rkP(S,P);GK.rock.position.set(p[0],p[1],p[2]);const spin=H?(H.held||H.where==='air'?H.t*2:0):(t>RK_DIG&&t<RK_HIT+.8?(t-RK_DIG)*1.6:0);GK.rock.rotation.set(R.crown?0:spin*.5,spin*(R.crown?.4:1),0);
+  (GK.rock.material||GK.rock.userData.mat).emissive.setHex(hi==='sand'&&(H?!H.dug:t<RK_DIG)?0x443300:(R.em||0));
   const D=H?rkDigH(H):rkDigS(Math.min(t,RK_DIG));GK.mound.scale.y=2.6-.55*D.scoops;GK.pile.scale.setScalar(Math.max(.01,D.scoops/3));GK.mound.material.color.set(hi==='sand'?'#e6cf9f':'#d8c39a');
   const m4=new TH.Matrix4();for(let i=0;i<60;i++){const u=D.burst-(i%12)*.02;let x=RK_SX,y=-20,z=0;
    if(u>0&&u<.9){const vx=(rkHash(i)-.5)*22,vz=(rkHash(i+50)-.5)*18,vy=14+rkHash(i+99)*14,yy=6.4+vy*u-60*u*u;x=RK_SX+1+vx*Math.min(u,.7);z=vz*Math.min(u,.7);y=Math.max(6.2,yy)}
@@ -643,7 +656,7 @@ RKM.three={fov:m=>m==='ride'?32:40,
 const RK_SPEC={id:'rock',lang:'en',cam:'observer',title:{en:'The mystery rock',ar:'الصخرة الغامضة'},
  ui:{en:{ride:'Your eye'},ar:{ride:'عينك'}},
  alt:{en:'A box of desert sand, a balance and a graduated cylinder with water on a lab bench. A rock is dug up, weighed and dropped into the water.',ar:'صندوق رمل صحراوي وميزان ومخبار مدرّج فيه ماء على طاولة المختبر. تُستخرج صخرة وتوزن ثم تُسقط في الماء.'},
- params:[{id:'rock',hero:true,label:{en:'Mystery rock',ar:'الصخرة الغامضة'},min:0,max:3,step:1,value:0,fmt:(v,L)=>(L==='ar'?'الصخرة ':'Rock ')+'ABCD'[v]},
+ params:[{id:'rock',hero:true,label:{en:'Mystery rock',ar:'الصخرة الغامضة'},min:0,max:4,step:1,value:0,fmt:(v,L)=>v==4?(L==='ar'?'تاج الملك':'King’s crown'):(L==='ar'?'الصخرة ':'Rock ')+'ABCD'[v]},
   {id:'water',label:{en:'Water at the start',ar:'الماء في البداية'},min:40,max:60,step:1,value:48,fmt:v=>(+v).toFixed(0)+' mL'},
   {id:'eye',label:{en:'Your eye',ar:'عينك'},min:-1,max:1,step:1,value:0,fmt:(v,L)=>v>0?(L==='ar'?'أعلى من الماء':'above the water'):v<0?(L==='ar'?'أسفل من الماء':'below the water'):(L==='ar'?'بمستوى الماء':'at water level')},
   {id:'slow',label:{en:'Speed of time',ar:'سرعة الزمن'},min:.25,max:1,step:.25,value:1,fmt:(v,L)=>v===1?(L==='ar'?'حقيقي':'real'):'× '+v}],
@@ -668,7 +681,13 @@ const RK_SPEC={id:'rock',lang:'en',cam:'observer',title:{en:'The mystery rock',a
   {label:{en:'Is it gold?',ar:'هل هي ذهب؟'},cam:'observer',set:{rock:0,water:48,eye:0,slow:1},act:'end',play:true,focus:'table',
    caption:{en:'d = m ÷ V = 30.12 ÷ 6 = 5.02 g/cm³. Gold is 19.3 g/cm³. The closest is pyrite, 5.0 g/cm³: "fool\u2019s gold"! Percent error = |5.02 − 5.0| ÷ 5.0 × 100 = 0.4 %.',ar:'d = m ÷ V = 30.12 ÷ 6 = 5.02 g/cm³. كثافة الذهب 19.3 g/cm³. الأقرب هو البيريت 5.0 g/cm³: "ذهب المغفلين"! نسبة الخطأ = |5.02 − 5.0| ÷ 5.0 × 100 = 0.4 %.'}},
   {label:{en:'A real gold nugget',ar:'قطعة ذهب حقيقية'},cam:'observer',reset:true,set:{rock:2,water:48,eye:0,slow:1},act:'weighdrop',play:true,focus:'table',
-   caption:{en:'Rock C is small but heavy: 38.62 g. It raises the water only 2 mL. d = 38.62 ÷ 2 = 19.31 g/cm³. This one really is gold!',ar:'الصخرة C صغيرة لكنها ثقيلة: 38.62 g، وترفع الماء 2 mL فقط. d = 38.62 ÷ 2 = 19.31 g/cm³. هذه ذهب حقيقي!'}}],
+   caption:{en:'Rock C is small but heavy: 38.62 g. It raises the water only 2 mL. d = 38.62 ÷ 2 = 19.31 g/cm³. This one really is gold!',ar:'الصخرة C صغيرة لكنها ثقيلة: 38.62 g، وترفع الماء 2 mL فقط. d = 38.62 ÷ 2 = 19.31 g/cm³. هذه ذهب حقيقي!'}},
+  {label:{en:'The king’s crown',ar:'تاج الملك'},cam:'zoom',reset:true,set:{rock:4,water:48,eye:0,slow:1},act:'weigh',play:true,focus:'balance',
+   caption:{en:'Long ago, King Hiero gave a goldsmith pure gold to make a crown. The new crown shone, but the king wondered: did the goldsmith keep some gold and mix in cheaper silver? He asked Archimedes to find out without damaging the crown. Here is a small model of it. First, its mass: m = 84.21 g.',ar:'قديمًا أعطى الملك هييرون صائغًا ذهبًا خالصًا ليصنع له تاجًا. لمع التاج الجديد، لكن الملك تساءل: هل احتفظ الصائغ ببعض الذهب وخلط بدلًا منه فضة أرخص؟ فطلب من أرخميدس أن يكشف الحقيقة دون أن يُتلف التاج. هذا نموذج صغير له. أولًا كتلته: m = 84.21 g.'}},
+  {label:{en:'Sink the crown',ar:'أغمر التاج'},cam:'zoom',set:{rock:4,water:48,eye:0,slow:.5},act:'readdrop',play:true,focus:'cyl',
+   caption:{en:'Archimedes noticed that the water rose when he got into his bath (the "Eureka!" story): an object pushes away its own volume of water. Before: V₁ = 48 mL. After: V₂ = 56 mL. Crown volume V = 56 − 48 = 8 cm³.',ar:'لاحظ أرخميدس أن الماء ارتفع عندما نزل في حوض الاستحمام (قصة "وجدتها!"): الجسم يزيح حجمًا من الماء يساوي حجمه. قبل: V₁ = 48 mL. بعد: V₂ = 56 mL. حجم التاج V = 56 − 48 = 8 cm³.'}},
+  {label:{en:'Gold or not?',ar:'ذهب أم لا؟'},cam:'observer',set:{rock:4,water:48,eye:0,slow:1},act:'end',play:true,focus:'table',
+   caption:{en:'d = m ÷ V = 84.21 ÷ 8 = 10.53 g/cm³. Pure gold is 19.3 g/cm³, so this is not gold! It matches silver, 10.5 g/cm³, painted gold. A pure gold crown of 84.21 g would have raised the water only about 4 mL (84.21 ÷ 19.3 ≈ 4.4). The goldsmith cheated!',ar:'d = m ÷ V = 84.21 ÷ 8 = 10.53 g/cm³. كثافة الذهب الخالص 19.3 g/cm³، إذن هذا ليس ذهبًا! إنه يطابق الفضة 10.5 g/cm³ مطليّة بلون ذهبي. لو كان التاج ذهبًا خالصًا كتلته 84.21 g لرفع الماء نحو 4 mL فقط (84.21 ÷ 19.3 ≈ 4.4). لقد غشّ الصائغ!'}}],
  module:RKM};
 
 /* ---------- hands-on bar: camera, mouse, view, back to the story ---------- */
