@@ -174,7 +174,7 @@
       [].forEach.call(camSeg.children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.cam === m)); });
       cam.from = { pos: from.pos.slice(), look: from.look.slice() }; cam.t = now || reduced ? 1 : 0; label(); }
     function bindDrag() { var down = null;
-      scene.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; scene.classList.add('sk-drag'); try { scene.setPointerCapture(e.pointerId); } catch (x) {} });
+      scene.addEventListener('pointerdown', function (e) { if (M.ownsPointer && M.ownsPointer(state, P)) return; down = { x: e.clientX, y: e.clientY }; scene.classList.add('sk-drag'); try { scene.setPointerCapture(e.pointerId); } catch (x) {} });
       scene.addEventListener('pointermove', function (e) { if (!down) return; var dx = (e.clientX - down.x) / 200, dy = (e.clientY - down.y) / 200; down = { x: e.clientX, y: e.clientY };
         if (camMode === 'ride') { cam.yaw -= dx; cam.pitch -= dy; } else { cam.az -= dx; cam.el += dy; if (camMode === 'zoom') setCam('observer', true, true); } });
       ['pointerup', 'pointercancel'].forEach(function (k) { scene.addEventListener(k, function () { down = null; scene.classList.remove('sk-drag'); }); });
@@ -206,7 +206,7 @@
     requestAnimationFrame(loop);
     addEventListener('resize', function () { draw(0); });
     return { setActive: function (v) { active = v; if (v) { cv.__w = 0; draw(0); } }, goBeat: goBeat, get state() { return state; }, get P() { return P; },
-      setCam: function (m) { if (use3d) setCam(m, false); }, get camMode() { return camMode; }, get is3d() { return use3d; }, setLang: function (l) { L = l; renderPanel(); label(); } };
+      setCam: function (m) { if (use3d) setCam(m, false); }, play: function (v) { playing = v !== false; label(); }, get playing() { return playing; }, get el() { return scene; }, get camera() { return use3d ? C3 : null; }, get camMode() { return camMode; }, get is3d() { return use3d; }, setLang: function (l) { L = l; renderPanel(); label(); } };
   }
   window.SimKit = { mount: mount, T: T };
 })();
