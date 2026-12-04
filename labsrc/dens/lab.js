@@ -141,7 +141,7 @@ function rkRock(t,P){const R=RKS[P.rock],r=rkReq(R.V),ys=rkY(P.water),pan=3.75+r
 function rkPhase(t){if(t<=RK_DIG)return 'dig';t-=RK_D;return t<6.4?'weigh':t<=8?'read1':t<RK_HIT-RK_D?'drop':t<10.5?'settle':'end'}
 function rkRead(v,P){return v+P.eye}
 /* ---------- hands-on mode: your hand (camera) or the mouse moves the rock ---------- */
-const RKH={on:false,src:null,view:'third'};
+const RKH={on:false,src:null,view:'bench'};
 function rkHmNew(P){return {t:0,rock:[RK_SX,3.2,0],vy:0,held:false,dug:false,digT:null,scoops:0,brush:0,scoopY:null,lifted:false,scoopT:null,freeT:null,lastX:null,brushing:0,prevF:false,where:'sand',panT:null,weighed:false,hitT:null,dropT:null,dropY0:0,prev:false,av:-50,hand:[-14,16,14],has:false}}
 function rkGround(x){if(x>RK_SX-12&&x<RK_SX+12)return 6;if(Math.abs(x)<6)return 3.5;if(Math.abs(x)<8)return 3;if(Math.abs(x-RK_CX)<4.5)return .8;return 0}
 const RK_SH=av=>[av+20,55,38];
@@ -239,7 +239,7 @@ const RKM={
    [A?'الأقرب':'Closest match',q.mK&&q.v2K?(A?q.best[1]:q.best[0]):'–'],[A?'نسبة الخطأ':'Percent error',q.mK&&q.v2K?fx(q.err,1)+' %':'–']]},
  badge(S,P,L){const q=rkRes(S,P),ph=rkPhase(S.t);
   if(S.hm){const H=S.hm,mouse=RKH.src==='mouse',m=fx(q.R.m,2)+' g';
-   if(!H.has&&!H.held)return mouse?rkTr(L,'Press on the rock to grab it','اضغط على الصخرة لتمسكها'):rkTr(L,'Show your open hand to the camera','أظهر يدك مفتوحة أمام الكاميرا');
+   if(!H.has&&!H.held)return mouse?(H.dug?rkTr(L,'Press on the rock to grab it','اضغط على الصخرة لتمسكها'):rkTr(L,'Move the mouse over the sand box','حرّك الفأرة فوق صندوق الرمل')):rkTr(L,'Show your open hand to the camera','أظهر يدك مفتوحة أمام الكاميرا');
    if(!H.dug&&H.scoops<3)return (mouse?rkTr(L,'Dig: press in the sand and drag up','احفر: اضغط في الرمل واسحب للأعلى'):rkTr(L,'Dig: make a fist in the sand and lift it','احفر: اقبض يدك في الرمل وارفعها'))+' ('+(H.scoops+1)+' / 3)';
    if(!H.dug)return (mouse?rkTr(L,'Brush: move side to side over the rock','الفرشاة: حرّك يمينًا ويسارًا فوق الصخرة'):rkTr(L,'Brush: open hand, side to side over the rock','الفرشاة: يد مفتوحة، يمينًا ويسارًا فوق الصخرة'))+' '+Math.round(H.brush*100)+' %';
    if(H.where==='sand'&&!H.held)return mouse?rkTr(L,'There it is! Press on the rock to pick it up','ها هي! اضغط على الصخرة لترفعها'):rkTr(L,'There it is! Close your hand on the rock','ها هي! اقبض يدك على الصخرة');
@@ -394,9 +394,17 @@ function rkUI(){const K=window.__rk,host=$('#p-rock');if(!K||!host||host.querySe
  bar.innerHTML='<button type="button" class="btn" data-h="cam">✋ Use my hand · بيدي</button><button type="button" class="btn" data-h="mouse">🖱 Use the mouse · بالفأرة</button><button type="button" class="btn" data-h="view" hidden>👤 Third person</button><button type="button" class="btn" data-h="story" hidden>↺ Story · القصة</button><span class="rk-hstat" aria-live="polite"></span>';
  const tp=host.querySelector('.sk-wrap .transport');(tp||host).insertAdjacentElement(tp?'afterend':'afterbegin',bar);
  bar.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=b.dataset.h;
-  if(h==='cam'){if(RKH.on&&RKH.src==='cam')return;rkStartCam()}else if(h==='mouse'){if(window.HandInput&&HandInput.running)HandInput.stop();rkHandsOn('mouse');rkStat('Mouse: press on the rock, drag it, and let go. · الفأرة: اضغط على الصخرة واسحبها ثم اتركها.','ok')}
+  if(h==='cam'){if(RKH.on&&RKH.src==='cam')return;ask.hidden=false;ask.querySelector('[data-a=go]').focus()}else if(h==='mouse'){if(window.HandInput&&HandInput.running)HandInput.stop();rkHandsOn('mouse');rkStat('Mouse: press on the rock, drag it, and let go. · الفأرة: اضغط على الصخرة واسحبها ثم اتركها.','ok')}
   else if(h==='view'){RKH.view=RKH.view==='third'?'bench':'third';rkBarSync()}else if(h==='story')rkHandsOff(false)});
  const scn=K.el,pv=document.createElement('canvas');pv.className='rk-cam';pv.hidden=true;pv.setAttribute('aria-label','Your camera, mirrored');scn.appendChild(pv);
+ const coach=document.createElement('div');coach.className='rk-coach';coach.hidden=true;coach.setAttribute('aria-live','polite');scn.appendChild(coach);
+ const ask=document.createElement('div');ask.className='rk-ask';ask.hidden=true;ask.innerHTML='<div role="dialog" aria-label="Use your hand"><h3>✋ Use your hand · استخدم يدك</h3><p>The camera follows your hand, so you can dig, pick up and drop the rock with your real hand. The picture stays on this device. <span lang="ar" dir="rtl">تتابع الكاميرا يدك لتحفر وتلتقط الصخرة وتُسقطها بيدك. الصورة لا تغادر جهازك.</span></p><ol><li>Sit about one arm away from the camera.</li><li>Hold up one hand. Green dots will appear on it.</li><li>✊ Fist = hold. 🖐 Open hand = let go.</li></ol><div class="row"><button type="button" class="btn primary" data-a="go">Start the camera · شغّل الكاميرا</button><button type="button" class="btn" data-a="no">Cancel · إلغاء</button></div></div>';scn.appendChild(ask);
+ ['pointerdown','pointerup','pointermove'].forEach(k=>ask.addEventListener(k,e=>e.stopPropagation()));
+ ask.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;ask.hidden=true;if(a.dataset.a==='go')rkStartCam()});
+ /* copy the current step into the big card */
+ (function tick(){requestAnimationFrame(tick);const on=RKH.on;coach.hidden=!on;if(!on)return;const b=host.querySelector('.sk-badge'),t=b?b.textContent:'';if(coach.dataset.t!==t){coach.dataset.t=t;
+   const hint=RKH.src==='cam'?(/fist|grab|pick/i.test(t)?'✊ close your hand · اقبض يدك':/brush|side/i.test(t)?'🖐 open hand, wave left and right · افتح يدك وحرّكها يمينًا ويسارًا':/let go|open/i.test(t)?'🖐 open your hand to let go · افتح يدك لتترك':''):'';
+   coach.innerHTML='';coach.append(document.createTextNode(t));if(hint){const sm=document.createElement('small');sm.textContent=hint;coach.append(sm)}}})();
  let down=false;const toWorld=e=>{const r=scn.getBoundingClientRect(),cam=K.camera,T3=window.THREE;if(cam&&T3){const ndc=new T3.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),rc=new T3.Raycaster();rc.setFromCamera(ndc,cam);const o=rc.ray.origin,d=rc.ray.direction;
    if(Math.abs(d.z)>1e-6){const k=-o.z/d.z,x=o.x+d.x*k,y=o.y+d.y*k;return [(x+46)/80,(30-y)/29]}}return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
  scn.addEventListener('pointerdown',e=>{if(!(RKH.on&&RKH.src==='mouse'))return;down=true;try{scn.setPointerCapture(e.pointerId)}catch(x){}const w=toWorld(e);HandInput.pointer(w[0],w[1],false);HandInput.pointer(w[0],w[1],true);e.preventDefault()});
