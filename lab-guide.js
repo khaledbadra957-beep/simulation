@@ -338,6 +338,15 @@
       mis: [["A virtual image glows behind the mirror. / تضيء الصورة الوهمية خلف المرآة.", "Only backward extensions meet there. / تتلاقى امتدادات الأشعة فقط هناك."], ["All light entering glass bends toward the surface. / ينحرف الضوء الداخل إلى الزجاج نحو السطح دائمًا.", "It bends toward the normal when it enters at an angle from air. / عند دخوله من الهواء بزاوية مائلة ينحرف نحو العمود المقام."]],
       qs: ["Can a screen catch a virtual image? / هل يمكن استقبال صورة وهمية على شاشة؟", "Which lens helps a nearsighted eye? / ما نوع العدسة التي تصحّح قصر النظر؟"]
     },
+    'fluids-lab.html': {
+      big: "Pressure depends on area and depth. A fluid pushes up on an immersed object. / يعتمد الضغط على المساحة والعمق. يؤثر المائع بقوة دفع إلى أعلى في الجسم المغمور.",
+      tryThis: ["Rock the stool onto two legs. Compare the floor pressure. / أمِل المقعد على ساقين وقارن الضغط على الأرض.", "Lower the granite into water. Read the spring scale. / أنزل الجرانيت في الماء واقرأ الميزان الزنبركي.", "Follow the dye through the throat. Read all three tubes. / تتبّع الصبغة في المقطع الضيق وقارن أعمدة الماء الثلاثة."],
+      words: [["Gauge pressure / الضغط المقيس", "Pressure above atmospheric pressure. / مقدار زيادة الضغط على الضغط الجوي."], ["Displaced volume / الحجم المزاح", "Volume of fluid pushed aside. / حجم المائع الذي أزاحه الجسم."], ["Flow rate / معدل التدفق الحجمي", "Volume passing a section each second. / حجم المائع الذي يمر بمقطع في كل ثانية."]],
+      goals: ["Use P = F/A and ΔP = ρgh. / احسب الضغط من القوة والمساحة أو من العمق.", "Compare weight and buoyancy. / قارن الوزن بقوة الطفو.", "Connect speed and pressure in a horizontal pipe. / اربط السرعة بالضغط في أنبوب أفقي."],
+      flow: [["Predict / توقّع", "Choose a sample / اختر عينة", "Will it rise, hover or sink? / هل ترتفع أم تبقى معلّقة أم تغوص؟"], ["Measure / قِس", "Restart / أعد التشغيل", "Compare the forces as it rises. / قارن القوتين أثناء الصعود."], ["Explain / فسّر", "Read the scale / اقرأ الميزان", "Use displaced volume in your answer. / استخدم الحجم المزاح في إجابتك."]],
+      mis: [["A floating block displaces its full volume. / يزيح الجسم الطافي حجمه كله.", "Only its submerged part displaces water. / يزيح الجزء المغمور فقط ماءً."], ["Both pistons move the same distance. / يتحرك المكبسان المسافة نفسها.", "Equal volumes move. The larger piston travels less. / يتساوى الحجمان المزاحان ويتحرك المكبس الأكبر مسافة أقصر."]],
+      qs: ["Why does the granite seem lighter in water? / لماذا يبدو الجرانيت أخف في الماء؟", "Why is the middle column lower? / لماذا ينخفض العمود الأوسط؟"]
+    },
     'electrons-lab.html': {
       big: 'Electrons fill orbitals from the lowest energy up (aufbau), two per orbital with opposite spins (Pauli), one per orbital before pairing (Hund). The outer electrons explain where an element sits in the table and its trends.',
       tryThis: [
@@ -523,6 +532,7 @@
     'projectile-circular-lab.html': ["They start at the same height with vy = 0, and gravity gives both the same downward acceleration.", "Its direction changes all the time. The acceleration points to the centre.", "4.1 m/s at 11° north of east."],
     'momentum-lab.html': ["The same change in momentum spread over a longer time needs a smaller force.", "Momentum is conserved in both; kinetic energy only in the elastic one.", "12.3 m/s at 56° north of east."],
     'optics-lab.html': ["No. Real rays must converge at the screen. / لا. يجب أن تتلاقى الأشعة الحقيقية على الشاشة.", "A concave, diverging lens. / عدسة مقعّرة مفرّقة."],
+    'fluids-lab.html': ["Water supplies 9.8 N upward. The scale supplies the rest. / يؤثر الماء بقوة 9.8 N إلى أعلى ويؤثر الميزان بباقي القوة.", "Faster flow at the throat has lower static pressure. / تزداد السرعة في المقطع الضيق فينخفض الضغط السكوني."],
     'electrons-lab.html': ['4s is lower in energy than 3d, so the aufbau principle fills it first.', 'Oxygen’s fourth 2p electron has to pair up in an orbital that already has one electron. The two repel, so it is easier to remove.', '410 nm: a shorter wavelength means a higher frequency, and E = hν, so more energy (about 4.85 × 10⁻¹⁹ J against 3.03 × 10⁻¹⁹ J).'],
     'kinetics-lab.html': ['The reagents are used up, so collisions become rarer and the rate (the slope) falls to zero when the limiting reagent is gone.', 'If H₂O₂ is the limiting reagent, n(I₂)max doubles. If iodide is limiting, it stays the same.', 'Cold water slows the reaction almost to a stop, so the amount you measure is the amount at that moment.'],
     'organic-naming-lab.html': ['Same formula, C₄H₁₀, but a different shape. The straight chain has more surface contact and stronger London forces, so butane boils higher (about −1 °C, against about −12 °C).', 'Tollens’ reagent (silver mirror) or Fehling’s solution (red precipitate): positive with an aldehyde, negative with a ketone.'],
@@ -713,6 +723,7 @@
     'projectile-circular-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'momentum-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'optics-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
+    'fluids-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'electrons-lab.html': { hide: ['#undoE', '#specClr'], start: '#nextE' },
     'kinetics-lab.html': { hide: ['.seg:has([data-spd])', '.field:has([data-every])', '.seg:has([data-view])', 'label:has(#cMax)'], start: '#runBtn' },
     'galvanic-cell-lab.html': { hide: ['#p-cell > .checks', '.seg:has([data-rep])', 'label:has(#c3Lab)', '#t3Reset'], start: '#swBtn' },
@@ -918,6 +929,7 @@
     'projectile-circular-lab.html': {"intro": "[data-tab=\"launch\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"circle\"]"},
     'momentum-lab.html': {"intro": "[data-tab=\"stop\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"track\"]"},
     'optics-lab.html': {"intro": "[data-tab=\"mirrors\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"lenses\"]"},
+    'fluids-lab.html': {"intro": "[data-tab=\"pressure\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"buoyancy\"]"},
     'electrons-lab.html': { intro: '[data-tab="cfg"]', game: '[data-tab="chal"]', ex: '[data-tab="ex"]' },
     'kinetics-lab.html': { intro: '[data-tab="lab"]', game: '[data-tab="chal"]' },
     'organic-naming-lab.html': { intro: '#t-build', game: '#t-quiz', gameName: 'Name challenge' },
