@@ -439,10 +439,23 @@ const TRK={
    const draw=(arr,tot,yy,lab)=>{if(!sm){x.fillStyle=C.muted;x.textAlign='left';x.fillText(lab,Bx.x+8,yy+rh*.9)}[arr[0],arr[1],tot].forEach((v,i)=>{const y=yy+i*rh;x.fillStyle=alpha2(col[i],i===2?.85:.75);const w=v*sc;x.fillRect(w>=0?cx:cx+w,y+2,Math.abs(w),rh-4);x.fillStyle=C.ink;x.textAlign=w>=0?'left':'right';if(!sm)x.fillText(nf(v),w>=0?cx+w+4:cx+w-4,y+rh-4)})};
    draw(b0,tb,y0,A?'قبل':'before');if(a0)draw(a0,ta,y0+rh*3.6,A?'بعد':'after');if(signed){x.strokeStyle=C.muted;x.beginPath();x.moveTo(cx,y0);x.lineTo(cx,y0+rh*6.6);x.stroke()}
    x.textAlign='left';x.direction='inherit';if(!sm){x.fillStyle=C.muted;x.font='600 10px "IBM Plex Mono",monospace';x.fillText(unit,Bx.x+Bx.w-(unit.length*6.2)-8,Bx.y+Bx.h-5)}};
-  bars(B[0],A?'الزخم p = mv':'Momentum p = mv',pF,'kg·m/s','p',true);bars(B[1],A?'الطاقة الحركية KE = p² ÷ 2m':'Kinetic energy KE = p² ÷ 2m',kF,'J','ke',false)},
+  bars(B[0],A?'الزخم p = mv':'Momentum p = mv',pF,'kg·m/s','p',true);bars(B[1],A?'الطاقة الحركية KE = p² ÷ 2m':'Kinetic energy KE = p² ÷ 2m',kF,'J','ke',false);workBox(x,V,C,S,P,L,hi)},
  draw2d(x,V,C,S,P,hi){const q=tAt(S,P),R=V.w>=640?V.w-Math.min(330,V.w*.36)-30:V.w-12,sc=(R-20)/(2*TE),X=v=>10+(v+TE)*sc,y=V.h*.7;x.fillStyle=alpha2(C.ink,.2);x.fillRect(X(-TE),y,2*TE*sc,4);
   x.fillStyle=C.a;x.fillRect(X(q.x1-TL/2),y-26,TL*sc,24);x.fillStyle=C.ok;x.fillRect(X(q.x2-TL/2),y-26,TL*sc,24)},
  three:null};
+/* worked example: the new momentum of each cart after the hit, step by step */
+function workBox(x,V,C,S,P,L,hi){const A=ar(L),K=cK(P),q=tAt(S,P),wide=V.w>=640;if(!(K.push||K.hit))return;
+ const m1=nf(K.m1,1),m2=nf(K.m2,1),f=v=>nf(v,2),pb1=K.m1*K.u1,pb2=K.m2*K.u2,pa1=K.m1*K.v1,pa2=K.m2*K.v2,pb=pb1+pb2,pa=pa1+pa2,u='kg·m/s',ps=v=>v<0?'('+f(v)+')':f(v);
+ const L1=[[1,A?'قبل التصادم':'Before the hit'],[0,'p₁ = m₁v₁ = '+m1+' × '+ps(K.u1)+' = '+f(pb1)+' '+u],[0,'p₂ = m₂v₂ = '+m2+' × '+ps(K.u2)+' = '+f(pb2)+' '+u],[2,'p = p₁ + p₂ = '+f(pb1)+' + '+ps(pb2)+' = '+f(pb)+' '+u]];
+ let L2;if(K.push)L2=[[0,'p₁′ + p₂′ = 0  →  p₁′ = −p₂′'],[0,'p₂′ = m₂v₂′ = '+m2+' × '+ps(K.v2)+' = '+f(pa2)+' '+u],[0,'v₁′ = p₁′ ÷ m₁ = '+ps(pa1)+' ÷ '+m1+' = '+f(K.v1)+' m/s']];
+ else if(P.e<=.001)L2=[[0,(A?'تلتصقان: ':'They stick: ')+'v′ = p ÷ (m₁ + m₂)'],[0,'   = '+f(pb)+' ÷ '+nf(K.m1+K.m2,1)+' = '+f(K.v1)+' m/s'],[0,'p₁′ = m₁v′ = '+m1+' × '+ps(K.v1)+' = '+f(pa1)+' '+u],[0,'p₂′ = m₂v′ = '+m2+' × '+ps(K.v2)+' = '+f(pa2)+' '+u]];
+ else if(P.e>=.999)L2=[[0,'v₁′ = [(m₁ − m₂)v₁ + 2m₂v₂] ÷ (m₁ + m₂) = '+f(K.v1)+' m/s'],[0,'v₂′ = [(m₂ − m₁)v₂ + 2m₁v₁] ÷ (m₁ + m₂) = '+f(K.v2)+' m/s'],[0,'p₁′ = m₁v₁′ = '+m1+' × '+ps(K.v1)+' = '+f(pa1)+' '+u],[0,'p₂′ = m₂v₂′ = '+m2+' × '+ps(K.v2)+' = '+f(pa2)+' '+u]];
+ else L2=[[0,'e = '+nf(P.e,2)+':  v₁′ = '+f(K.v1)+' m/s,  v₂′ = '+f(K.v2)+' m/s'],[0,'p₁′ = m₁v₁′ = '+m1+' × '+ps(K.v1)+' = '+f(pa1)+' '+u],[0,'p₂′ = m₂v₂′ = '+m2+' × '+ps(K.v2)+' = '+f(pa2)+' '+u]];
+ L2.unshift([1,A?'بعد التصادم: الزخم الجديد':'After the hit: the new momentum']);L2.push([2,'p′ = p₁′ + p₂′ = '+f(pa1)+' + '+ps(pa2)+' = '+f(pa)+' '+u+'  ✓']);
+ let lines=L1.concat(q.after?L2:[[3,A?'بعد التصادم: …':'After the hit: …']]);if(!wide)lines=lines.filter(l=>l[0]===2||l[0]===3);const fs=wide?12:10,lh=fs+5,w=wide?Math.min(430,V.w*.42):V.w-16,h=lines.length*lh+30,bx=8,by=V.h-h-30;
+ panel(x,{x:bx,y:by,w,h},C,hi==='p',A?'مثال محلول: الزخم الجديد':'Worked example: the new momentum',A);x.direction='ltr';x.textAlign='left';
+ lines.forEach(([k,t],i)=>{x.font=(k===1?'700 ':'600 ')+fs+'px '+(k===1&&A?'system-ui':'"IBM Plex Mono",monospace');x.fillStyle=k===2?'#E07B00':k===3?C.muted:k===1?(C.a||'#2F6FD0'):C.ink;
+  if(k===1&&A){x.direction='rtl';x.textAlign='right';x.fillText(t,bx+w-10,by+26+lh*(i+.7));x.direction='ltr';x.textAlign='left'}else x.fillText(t,bx+10,by+26+lh*(i+.7))});x.direction='inherit'}
 const GT={};
 function cartMesh(TH,col){const g=new TH.Group(),m=new TH.MeshStandardMaterial({color:col,roughness:.4,metalness:.15});const b=new TH.Mesh(new TH.BoxGeometry(TL,.06,.12),m);b.position.y=.05;g.add(b);
  const blk=new TH.Mesh(new TH.BoxGeometry(.1,.06,.08),new TH.MeshStandardMaterial({color:0x6b7378,metalness:.6,roughness:.3}));blk.position.y=.11;g.add(blk);g.userData.blk=blk;g.userData.mat=m;
