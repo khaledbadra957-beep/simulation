@@ -220,7 +220,9 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 #pr-sheet td{padding:4px}#pr-sheet .pr-row{margin-top:8px}
 #pr-kit .pr-handle{position:absolute;transform:translate(-50%,-50%);background:#164958;color:white;border:2px solid #8ce9d7;box-shadow:0 0 12px #62e0c780;border-radius:12px;padding:5px 9px;font:700 13px system-ui,"Segoe UI",Tahoma,sans-serif;touch-action:none;cursor:grab}
 #pr-kit .pr-target{pointer-events:none;position:absolute;transform:translate(-50%,-50%);border:2px dashed #fff4b5;border-radius:50%;width:58px;height:58px;background:#f0cf681a}
-#pr-status:empty,#pr-kit .sk-badge:empty{display:none}
+#pr-status:empty,#pr-kit .sk-badge:empty,#pr-model-note{display:none}
+#p-practical:not([hidden])~footer #pr-legacy-note{display:none}
+#p-practical:not([hidden])~footer #pr-model-note{display:inline}
 #pr-lens{outline:2px solid var(--accent);outline-offset:1px}
 @media(max-width:520px){
  #p-practical #pr-sheet table{min-width:0;display:block}
@@ -477,7 +479,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
   <div class="card"><h3>Your exercise</h3><p id="exText" style="margin:0"></p><ol id="exQs" class="exqs"></ol></div>
  </section>
 
- <footer>Designed and built by Mr Khaled. Model: pH from the charge balance (H₂SO₄ treated as a strong diprotic acid, Ka(CH₃COOH) = 1.8 × 10⁻⁵), 1 drop = 0.05 mL, burette read to ±0.05 mL. Unknown concentrations are random each time.</footer>
+ <footer><span id="pr-legacy-note">Designed and built by Mr Khaled. Model: pH from the charge balance (H₂SO₄ treated as a strong diprotic acid, Ka(CH₃COOH) = 1.8 × 10⁻⁵), 1 drop = 0.05 mL, burette read to ±0.05 mL. Unknown concentrations are random each time.</span><span id="pr-model-note"></span></footer>
 </div>
 
 <script>
@@ -1214,6 +1216,8 @@ const number=s=>Number(String(s).trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧�
 function render(){
  const ar=lang==='ar';for(const el of [desk,sheet,status]){el.dir=ar?'rtl':'ltr';el.lang=lang}
  document.querySelector('[data-tab="practical"]').textContent=B('Do the practical','نفّذ التجربة');
+ const modelNote=document.getElementById('pr-model-note');modelNote.dir=ar?'rtl':'ltr';modelNote.lang=lang;
+ modelNote.textContent=B('Mr Khaled · Practical model: one drop = 0.04 mL.','الأستاذ خالد · نموذج التجربة: حجم القطرة الواحدة ⁦0.04 mL⁩.');
  const note=stage==='pipette'?B('Use a pipette bulb to transfer ','استخدم كرة الماصة لنقل ' )+'<bdi>'+run.aliquot.toFixed(2)+' mL '+acid()+'</bdi>'+B(' into the flask.',' إلى الدورق.'):t(captions[stage]);
  let content='<span class="pr-kicker">'+(stage==='safety'?B('Lab safety','السلامة في المختبر'):t(modes[mode])+' · '+B('Step ','الخطوة ')+steps[stage])+'</span><h2>'+t(titles[stage])+'</h2><p>'+note+'</p>';
  if(stage==='safety')content+=button('ready',B("I’m ready",'أنا مستعد'),'primary');
