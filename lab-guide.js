@@ -347,6 +347,15 @@
       mis: [["A floating block displaces its full volume. / يزيح الجسم الطافي حجمه كله.", "Only its submerged part displaces water. / يزيح الجزء المغمور فقط ماءً."], ["Both pistons move the same distance. / يتحرك المكبسان المسافة نفسها.", "Equal volumes move. The larger piston travels less. / يتساوى الحجمان المزاحان ويتحرك المكبس الأكبر مسافة أقصر."]],
       qs: ["Why does the granite seem lighter in water? / لماذا يبدو الجرانيت أخف في الماء؟", "Why is the middle column lower? / لماذا ينخفض العمود الأوسط؟"]
     },
+    'waveoptics-lab.html': {
+      big: "Light waves add. The screen records their intensity. / تتراكب موجات الضوء وتسجل الشاشة شدتها.",
+      tryThis: ["Change slit spacing. Follow the first bright fringe. / غيّر المسافة بين الشقين وتتبع الهدب المضيء الأول.", "Double the film thickness. Compare reflected brightness. / ضاعف سمك الغشاء وقارن شدة الضوء المنعكس."],
+      words: [["Coherent / مترابط", "A stable phase difference. / فرق طور ثابت."], ["Central band / الهدب المركزي", "The region between the first dark bands. / المنطقة بين أول هدبين مظلمين."]],
+      goals: ["Measure a wavelength from fringes. / احسب الطول الموجي من الأهداب.", "Use diffraction to measure a slit or track spacing. / استخدم الحيود لقياس عرض الشق أو تباعد المسارات."],
+      flow: [["Predict / توقّع", "Widen the slit / وسّع الشق", "Will the central band widen? / هل يتسع الهدب المركزي؟"], ["Measure / قِس", "Read the screen / اقرأ الشاشة", "Compare both first minima. / قارن موضعي أول هدبين مظلمين."]],
+      mis: [["A dark fringe receives no waves. / لا تصل موجات إلى الهدب المظلم.", "Two arriving waves can cancel. / قد تتلاشى محصلة موجتين عند وصولهما."]],
+      qs: ["Which reflection reverses phase in oil on water? / أي انعكاس يقلب الطور في الزيت فوق الماء؟", "Why use the full central width? / لماذا نستخدم عرض الهدب المركزي كاملًا؟"]
+    },
     'electrons-lab.html': {
       big: 'Electrons fill orbitals from the lowest energy up (aufbau), two per orbital with opposite spins (Pauli), one per orbital before pairing (Hund). The outer electrons explain where an element sits in the table and its trends.',
       tryThis: [
@@ -533,6 +542,7 @@
     'momentum-lab.html': ["The same change in momentum spread over a longer time needs a smaller force.", "Momentum is conserved in both; kinetic energy only in the elastic one.", "12.3 m/s at 56° north of east."],
     'optics-lab.html': ["No. Real rays must converge at the screen. / لا. يجب أن تتلاقى الأشعة الحقيقية على الشاشة.", "A concave, diverging lens. / عدسة مقعّرة مفرّقة."],
     'fluids-lab.html': ["Water supplies 9.8 N upward. The scale supplies the rest. / يؤثر الماء بقوة 9.8 N إلى أعلى ويؤثر الميزان بباقي القوة.", "Faster flow at the throat has lower static pressure. / تزداد السرعة في المقطع الضيق فينخفض الضغط السكوني."],
+    'waveoptics-lab.html': ["Air to oil, at the top. / من الهواء إلى الزيت عند السطح العلوي.", "It measures the distance between the first minima. / لقياس المسافة بين أول هدبين مظلمين."],
     'electrons-lab.html': ['4s is lower in energy than 3d, so the aufbau principle fills it first.', 'Oxygen’s fourth 2p electron has to pair up in an orbital that already has one electron. The two repel, so it is easier to remove.', '410 nm: a shorter wavelength means a higher frequency, and E = hν, so more energy (about 4.85 × 10⁻¹⁹ J against 3.03 × 10⁻¹⁹ J).'],
     'kinetics-lab.html': ['The reagents are used up, so collisions become rarer and the rate (the slope) falls to zero when the limiting reagent is gone.', 'If H₂O₂ is the limiting reagent, n(I₂)max doubles. If iodide is limiting, it stays the same.', 'Cold water slows the reaction almost to a stop, so the amount you measure is the amount at that moment.'],
     'organic-naming-lab.html': ['Same formula, C₄H₁₀, but a different shape. The straight chain has more surface contact and stronger London forces, so butane boils higher (about −1 °C, against about −12 °C).', 'Tollens’ reagent (silver mirror) or Fehling’s solution (red precipitate): positive with an aldehyde, negative with a ketone.'],
@@ -724,6 +734,7 @@
     'momentum-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'optics-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'fluids-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
+    'waveoptics-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'electrons-lab.html': { hide: ['#undoE', '#specClr'], start: '#nextE' },
     'kinetics-lab.html': { hide: ['.seg:has([data-spd])', '.field:has([data-every])', '.seg:has([data-view])', 'label:has(#cMax)'], start: '#runBtn' },
     'galvanic-cell-lab.html': { hide: ['#p-cell > .checks', '.seg:has([data-rep])', 'label:has(#c3Lab)', '#t3Reset'], start: '#swBtn' },
@@ -930,6 +941,7 @@
     'momentum-lab.html': {"intro": "[data-tab=\"stop\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"track\"]"},
     'optics-lab.html': {"intro": "[data-tab=\"mirrors\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"lenses\"]"},
     'fluids-lab.html': {"intro": "[data-tab=\"pressure\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"buoyancy\"]"},
+    'waveoptics-lab.html': {"intro": "[data-tab=\"double\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"single\"]"},
     'electrons-lab.html': { intro: '[data-tab="cfg"]', game: '[data-tab="chal"]', ex: '[data-tab="ex"]' },
     'kinetics-lab.html': { intro: '[data-tab="lab"]', game: '[data-tab="chal"]' },
     'organic-naming-lab.html': { intro: '#t-build', game: '#t-quiz', gameName: 'Name challenge' },
