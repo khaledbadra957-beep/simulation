@@ -18,3 +18,14 @@
 .rk-hstat{flex:1 1 220px;font-size:.88rem;color:var(--muted);min-height:1.2em}
 .rk-hstat.ok{color:var(--ok,#1E8A55)}.rk-hstat.bad{color:var(--hot,#D9534F)}
 .rk-cam{position:absolute;left:10px;bottom:34px;width:160px;border-radius:8px;border:2px solid var(--surface,#fff);box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:3;pointer-events:none}
+
+/* the camera preview must stay a small corner box (site.css stretches every canvas in .scene) */
+.stage-ui .scene > canvas.rk-cam{position:absolute;inset:auto auto 34px 10px;width:160px!important;height:auto!important;aspect-ratio:16/9!important;border:2px solid var(--surface,#fff);border-radius:8px}
+/* big instruction card while hands-on is running */
+.rk-coach{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:4;max-width:min(560px,calc(100% - 24px));background:var(--surface,#fff);color:var(--ink);border:2px solid var(--accent);border-radius:12px;padding:8px 14px;font:700 1rem/1.35 var(--sans,system-ui);text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none}
+.rk-coach small{display:block;font-weight:500;font-size:.82rem;color:var(--muted);margin-top:2px}
+.rk-coach[hidden]{display:none}
+.rk-ask{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+.rk-ask[hidden]{display:none}
+.rk-ask>div{background:var(--surface,#fff);color:var(--ink);border-radius:14px;padding:16px 18px;max-width:420px;margin:10px;line-height:1.5;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.rk-ask h3{margin:0 0 6px;font-size:1.1rem}.rk-ask ol{margin:6px 0 12px;padding-inline-start:20px}.rk-ask .row{display:flex;gap:8px;flex-wrap:wrap}

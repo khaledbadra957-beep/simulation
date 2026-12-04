@@ -21,6 +21,7 @@
 #near.on{display:flex}#near .t{font:700 17px/1.25 inherit;font-family:inherit}#near .s{font-size:13px;color:var(--muted);margin-top:3px}
 #help{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#0006}
 #help[hidden]{display:none}
+.ask{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#0006}.ask[hidden]{display:none}.ask .box{background:#fff;border-radius:16px;padding:20px 22px;max-width:460px;margin:12px;line-height:1.55;box-shadow:0 10px 40px #0005}.ask h2{margin:0 0 8px;font-size:20px}.ask ul{padding-inline-start:20px;margin:8px 0 14px}
 #help .box{background:#fff;border-radius:16px;padding:20px 22px;max-width:440px;margin:12px;line-height:1.55;box-shadow:0 10px 40px #0005}
 #help h2{margin:0 0 8px;font-size:20px}#help ul{padding-inline-start:20px;margin:8px 0 14px}
 #joy{position:fixed;left:18px;bottom:18px;width:120px;height:120px;border-radius:50%;background:rgba(19,35,43,.16);border:2px solid rgba(19,35,43,.35);z-index:6;display:none;touch-action:none}
@@ -47,6 +48,16 @@ body.touch #joy{display:block}
 <div id="near" role="status" aria-live="polite"><div><div class="t" id="nearT"></div><div class="s" id="nearS"></div><div class="prog" id="prog"></div></div><a class="btn primary" id="open" href="#" data-en="Open lab ↵" data-ar="افتح المختبر ↵">Open lab ↵</a></div>
 <div id="joy" aria-hidden="true"><i></i></div>
 <div id="hbox" hidden><canvas id="hcam" width="192" height="108"></canvas><div id="hmsg"></div></div>
+<div id="camAsk" class="ask" hidden><div class="box" role="dialog" aria-labelledby="caT">
+ <h2 id="caT" data-en="✋ Walk with your hand" data-ar="✋ امشِ بيدك">✋ Walk with your hand</h2>
+ <p data-en="The camera follows your hand so you can walk the student with your real hand. The picture stays on this device." data-ar="تتابع الكاميرا يدك لتحرّك الطالب بيدك الحقيقية. الصورة لا تغادر جهازك.">The camera follows your hand so you can walk the student with your real hand. The picture stays on this device.</p>
+ <ul>
+  <li data-en="Sit about one arm away. Hold up one hand: green dots appear on it." data-ar="اجلس على بعد ذراع تقريبًا. ارفع يدًا واحدة: ستظهر عليها نقاط خضراء.">Sit about one arm away. Hold up one hand: green dots appear on it.</li>
+  <li data-en="Hand up: walk forward. Hand down: walk back. Left or right: turn." data-ar="اليد إلى الأعلى: امشِ إلى الأمام. إلى الأسفل: ارجع. يمينًا أو يسارًا: استدر.">Hand up: walk forward. Hand down: walk back. Left or right: turn.</li>
+  <li data-en="Hand in the middle box: stop. ✊ Fist at a bench: open its lab." data-ar="اليد في المربع الأوسط: توقف. ✊ القبضة عند الطاولة: افتح مختبرها.">Hand in the middle box: stop. ✊ Fist at a bench: open its lab.</li>
+ </ul>
+ <button class="btn primary" id="caGo" type="button" data-en="Start the camera" data-ar="شغّل الكاميرا">Start the camera</button> <button class="btn" id="caNo" type="button" data-en="Cancel" data-ar="إلغاء">Cancel</button>
+</div></div>
 <div id="help"><div class="box">
  <h2 data-en="Welcome to the science lab" data-ar="مرحبًا بك في مختبر العلوم">Welcome to the science lab</h2>
  <ul>
@@ -179,7 +190,7 @@ function findPath(sx,sz,tx,tz){if(lineFree(sx,sz,tx,tz))return [[tx,tz]];var a=n
 function goTo(x,z,face){var path=findPath(pos.x,pos.z,x,z);target={path:path,face:face}}
 /* ---------- input ---------- */
 var keys={},camYaw=0,camDist=4.2,camPitch=.34,mode='behind',fpPitch=0;/* behind | eyes | top */
-addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;keys[e.key.toLowerCase()]=true;if(e.key==='Enter'&&nearB){openLab(nearB)}if(e.key==='Escape')help.hidden=true;if(/^arrow/.test(e.key.toLowerCase()))e.preventDefault();target=null});
+addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;keys[e.key.toLowerCase()]=true;if(e.key==='Enter'&&nearB){openLab(nearB)}if(e.key==='Escape'){help.hidden=true;document.getElementById('camAsk').hidden=true}if(/^arrow/.test(e.key.toLowerCase()))e.preventDefault();target=null});
 addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false});
 var ray=new TH.Raycaster(),ndc=new TH.Vector2(),drag=null,pinch=null,ptrs={};
 cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);ptrs[e.pointerId]={x:e.clientX,y:e.clientY};drag={x:e.clientX,y:e.clientY,moved:0,yaw:camYaw,pitch:camPitch,fp:fpPitch};
@@ -213,8 +224,10 @@ function setNear(b){if(b===nearB)return;nearB=b;if(!b){nearEl.classList.remove('
 var hb=document.getElementById('hand'),hbox=document.getElementById('hbox'),hcam=document.getElementById('hcam'),hmsg=document.getElementById('hmsg'),prog=document.getElementById('prog'),handOn=false,fistT=0;
 var HM={on:['Raise your hand to walk. Move it left or right to turn. Fist at a bench = open.','ارفع يدك للمشي. حرّكها يمينًا أو يسارًا للدوران. اقبضها عند الطاولة لفتحها.'],wait:['Starting the camera…','جارٍ تشغيل الكاميرا…'],none:['Show one hand to the camera.','أظهر يدًا واحدة أمام الكاميرا.'],fail:['The camera could not start. Use the keys, a tap or the joystick.','تعذّر تشغيل الكاميرا. استخدم المفاتيح أو النقر أو عصا التحكم.']};
 function hsay(k){hmsg.textContent=HM[k][L==='ar'?1:0];hmsg.dataset.k=k}
-hb.onclick=async function(){if(handOn){HandInput.stop();handOn=false;hbox.hidden=true;hb.setAttribute('aria-pressed','false');return}
- hbox.hidden=false;hsay('wait');try{await HandInput.start();handOn=true;hb.setAttribute('aria-pressed','true');hsay('on');if(mode==='behind')setMode('eyes');preview()}catch(e){hsay('fail');setTimeout(function(){if(!handOn)hbox.hidden=true},5000)}};
+var camAsk=document.getElementById('camAsk');document.getElementById('caNo').onclick=function(){camAsk.hidden=true};document.getElementById('caGo').onclick=function(){camAsk.hidden=true;startHand()};
+hb.onclick=function(){if(handOn){HandInput.stop();handOn=false;hbox.hidden=true;hb.setAttribute('aria-pressed','false');return}camAsk.hidden=false;document.getElementById('caGo').focus()};
+async function startHand(){
+ hbox.hidden=false;hsay('wait');try{await HandInput.start();handOn=true;hb.setAttribute('aria-pressed','true');hsay('on');if(mode==='behind')setMode('eyes');preview()}catch(e){hsay('fail');setTimeout(function(){if(!handOn)hbox.hidden=true},5000)}}
 function preview(){var g=hcam.getContext('2d');(function f(){if(!handOn)return;requestAnimationFrame(f);var v=HandInput.video,I=HandInput.state;if(!v||!v.videoWidth)return;hcam.height=Math.round(192*v.videoHeight/v.videoWidth);
  g.save();g.translate(192,0);g.scale(-1,1);g.drawImage(v,0,0,192,hcam.height);g.restore();
  g.strokeStyle='#ffffffaa';g.setLineDash([4,4]);g.strokeRect(192*.42,hcam.height*.42,192*.16,hcam.height*.16);g.setLineDash([]);
