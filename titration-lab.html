@@ -231,6 +231,19 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
  #pr-sheet td{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:8px;align-items:center;text-align:start;padding:6px 9px}
  #pr-sheet td::before{content:attr(data-label);white-space:normal;font:600 14px system-ui,"Segoe UI",Tahoma,sans-serif}
 }
+#pr-kit .scene > canvas.pr-cam{position:absolute;inset:auto 10px 34px auto;width:150px!important;height:auto!important;aspect-ratio:16/9!important;border:2px solid #8ce9d7!important;border-radius:9px!important;z-index:3;pointer-events:none;transform:none}
+#pr-kit .pr-cam[hidden],#pr-kit .pr-hand[hidden],#pr-kit .pr-coach[hidden],#pr-kit .pr-ask[hidden]{display:none}
+#pr-kit .pr-hand{position:absolute;z-index:4;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid #62f0a0;background:#62f0a033;pointer-events:none;box-shadow:0 0 10px #000a}
+#pr-kit .pr-hand.fist{border-color:#ffb000;background:#ffb00066;transform:scale(.8)}
+#pr-kit .pr-coach{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:4;width:max-content;max-width:min(560px,calc(100% - 20px));background:#0f2a33ee;color:#fff;border:2px solid #8ce9d7;border-radius:12px;padding:7px 12px;font:700 15px/1.35 system-ui,"Segoe UI",Tahoma,sans-serif;text-align:center;pointer-events:none}
+#pr-kit .pr-coach small{display:block;font-weight:500;font-size:13px;color:#cfe9ea;margin-top:2px}
+#pr-kit .pr-coach .pill{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:9px;background:#ffffff22;font-size:12px}
+#pr-kit.pr-hands .sk-badge{display:none}
+#pr-kit .pr-ask{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:#0009}
+#pr-kit .pr-ask>div{background:var(--surface,#fff);color:var(--ink);border-radius:14px;padding:14px 16px;max-width:430px;margin:10px;line-height:1.45;font:15px/1.45 system-ui,"Segoe UI",Tahoma,sans-serif;max-height:calc(100% - 20px);overflow:auto}
+#pr-kit .pr-ask h3{margin:0 0 4px;font-size:1.05rem}#pr-kit .pr-ask ol{margin:6px 0 10px;padding-inline-start:20px}
+#pr-kit .btn.pr-handbtn[aria-pressed="true"]{background:var(--accent);color:#fff}
+@media(max-width:520px){#pr-kit .scene > canvas.pr-cam{width:104px!important}#pr-kit .pr-coach{font-size:13px;padding:5px 8px}#pr-kit .pr-coach small{font-size:11.5px}}
 @media(max-width:820px){#p-practical{grid-template-columns:minmax(0,1fr)}#pr-desk{border:0;padding:0}#pr-kit .scene{height:320px}#pr-sheet table{min-width:640px}}
 </style><script src="lab-viz.js"></script><script src="parts.js"></script>
 <script src="bench-setup.js"></script><link rel="stylesheet" href="site.css">
@@ -1116,6 +1129,7 @@ function exSolve(){const X=exRead();if(!X||!window.Tour)return;
 $('#exSolve').onclick=exSolve;
 </script>
 <script src="sim-kit.js"></script>
+<script src="hand-input.js"></script>
 <script>
 /* Do the practical — interactive bench and student notebook. */
 (()=>{
@@ -1149,6 +1163,7 @@ const key='khaled.titration.practical.stars.v1';
    Explore targets are sampled on the reachable drop grid inside 0.05–0.15 M. */
 const initial=0.46, drop=0.04, capacity=50, baseM=0.1000;
 let run, sound;
+const HD={want:false,on:false,src:null,fistWas:false,hold:0,held:false,req:0,lock:false,coach:''};
 const lastUnknown={};
 function reset(priorSafety=false){
  const ratio=mode==='sulfur'?2:1, aliquot=ratio===2?10:25;
@@ -1167,7 +1182,7 @@ function reset(priorSafety=false){
 const titre=()=>Number((drop*run.drops).toFixed(2)), reading=()=>initial+titre(), atEnd=()=>run.drops>=run.target;
 const acid=()=>run.ratio===2?'H₂SO₄':'HCOOH';
 const steps={clamp:1,rinse:2,fill:2,initial:2,pipette:3,indicator:4,tap:5,final:6,results:7};
-function gotoStage(s){stage=s;hint=null;run.reading='';run.eye=-1;if(s==='initial'||s==='final')kit.setCam('ride');else if(s==='pipette'||s==='results')kit.setCam('observer');render()}
+function gotoStage(s){stage=s;hint=null;HD.lock=false;run.reading='';run.eye=-1;if(s==='initial'||s==='final')kit.setCam('ride');else if(s==='pipette'||s==='results')kit.setCam('observer');render()}
 function award(i){
  run.stars[i]=true;
  try{record=JSON.parse(localStorage.getItem(key)||'{}')||{};record[mode]=Math.max(Number(record[mode])||0,run.stars.filter(Boolean).length);localStorage.setItem(key,JSON.stringify(record))}catch(e){}
@@ -1190,6 +1205,7 @@ function addDrop(){if(reading()+drop>capacity){run.flow=0;return}
 function tick(dt,params,state,snd){
  sound=snd;
  run.time+=dt;run.flash=Math.max(0,run.flash-dt*1.6);
+ handStep();
  if(stage!=='tap'||!run.flow)return;
  /* OWN NUMBERS: flow 4.00 or 0.20 mL/s; guided pauses 0.28 and 0.04 mL before the end. */
  run.remainder+=dt*run.flow/drop;
@@ -1252,7 +1268,7 @@ function render(){
   sheet.innerHTML='<div class="tablewrap"><table><thead><tr>'+labels.map(q=>'<th scope="col">'+q+'</th>').join('')+'</tr></thead><tbody><tr>'+labels.map((q,i)=>'<td><input aria-label="'+q+'" data-result="'+i+'" dir="ltr" inputmode="decimal" autocomplete="off"></td>').join('')+'</tr></tbody></table></div><div class="pr-row">'+button('check',B('Check results','تحقّق من النتائج'),'primary')+'</div>';
   sheet.querySelectorAll('input').forEach((el,i)=>{el.value=run.answers[i];el.parentElement.dataset.label=labels[i]});
  }else sheet.replaceChildren();
- updateHandle();
+ updateHandle();handLabel();
 }
 function drawLens(){
  const cv=desk.querySelector('#pr-lens');if(!cv)return;
@@ -1288,7 +1304,7 @@ function action(k){
  if(k==='restart'){reset(true);return}
  if(k in toolsText){useTool(k);return}
  if(k==='begin'&&run.addedIndicator>=2){award(0);gotoStage('tap');return}
- if(k.startsWith('eye')){run.eye=Number(k.slice(3))-1;hint=run.eye?parallax:null;render();return}
+ if(k.startsWith('eye')){setEye(Number(k.slice(3))-1);return}
  if(k==='record'){
   if(run.eye){advise(parallax);return}
   if(!/^\d+[.,٫]\d{2}$/.test(run.reading.trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)))||Math.abs(number(run.reading)-reading())>.010001){
@@ -1472,6 +1488,115 @@ function installDrag(){
  item.addEventListener('click',e=>{if(e.detail===0&&toolFor[stage])useTool(toolFor[stage])});
 }
 
+/* ---- Hands: control the practical with one hand. hand-input.js runs the tracker in the browser,
+   so the camera picture never leaves this device. ---- */
+const hs=()=>window.HandInput?HandInput.state:{has:false};
+let hEl={};
+function setEye(e){
+ run.eye=e;hint=e?parallax:null;
+ desk.querySelectorAll('[data-pr^="eye"]').forEach(b=>b.classList.toggle('primary',Number(b.dataset.pr.slice(3))-1===e));
+ const h=desk.querySelector('#pr-hint');if(h)h.textContent=hint?t(hint):'';drawLens()
+}
+function handPx(){const el=kit.el,I=hs();return [I.x*el.clientWidth,I.y*el.clientHeight]}
+function toolScreen(id){const p=where(id);p[1]+=markerHeight[id];return screenPoint(p)}
+const ringMiss=bi('Carry the tool to the dashed ring, then open your hand.','احمل الأداة إلى الحلقة المتقطّعة، ثم افتح يدك.');
+function handTool(I){
+ const id=toolFor[stage],[cx,cy]=handPx();
+ const busy=animation&&animation.id===id&&run.time-animation.start<1.35;
+ const grab=()=>{const a=toolScreen(id),p=where(id);p[1]+=markerHeight[id];const b=screenPoint([p[0]+1,p[1],p[2]]),c=screenPoint([p[0],p[1]+1,p[2]]);
+  drag={id,x:a[0],y:a[1],dx:0,dy:0,sx:b[0]-a[0],sy:c[1]-a[1],hand:true};hint=null}; // the tool snaps into your hand
+ if(!I.fist)HD.want=false;
+ else if(!HD.fistWas&&!drag){
+  if(busy)HD.want=true; // the tool is still pouring: take it as soon as it is back
+  else{const a=toolScreen(id);if(Math.hypot(a[0]-cx,a[1]-cy)<120)grab();else advise(bi('Move your hand onto the glowing tool first, then close it.','حرّك يدك فوق الأداة المضيئة أولًا، ثم اقبضها.'))}
+ }else if(HD.want&&!drag&&!busy){HD.want=false;grab()}
+ if(drag&&drag.hand){
+  if(I.fist){drag.dx=(cx-drag.x)/(drag.sx||1);drag.dy=(cy-drag.y)/(drag.sy||-1)}
+  else{const a=toolScreen(id),d=screenPoint(dest()),hit=Math.hypot(a[0]-d[0],a[1]-d[1])<64;drag=null;if(hit)useTool(id);else advise(ringMiss)}
+ }
+}
+function handRead(I){
+ if(I.fist&&!HD.fistWas){HD.lock=!HD.lock;return}
+ if(HD.lock)return;
+ const e=I.y<.36?-1:I.y>.64?1:0;if(e!==run.eye)setEye(e)
+}
+function handTap(I,dt){
+ const a=Math.abs(I.tilt||0),req=a>.85?4:a>.38?.2:0;
+ if(I.fist){
+  if(!HD.fistWas){HD.hold=0;HD.held=false;if(run.flow){run.flow=0;render()}} // closing your hand closes the tap
+  HD.hold+=dt;
+  if(HD.hold>=1&&!HD.held){HD.held=true;closeForReading()}
+  return
+ }
+ if(HD.fistWas){if(!HD.held&&HD.hold<.6){addDrop();hint=null;render()}HD.req=req;HD.hold=0;return}
+ if(req!==HD.req){HD.req=req;run.flow=req;run.remainder=0;hint=null;render()}
+}
+function handStep(){
+ if(!HD.on||!kit)return;const I=hs(),now=performance.now(),dt=Math.min(.25,(now-(HD.last||now))/1000);HD.last=now; // gestures use the real clock, not simulation time
+ if(!I.has){
+  if(drag&&drag.hand)drag=null;
+  if(stage==='tap'&&run.flow){run.flow=0;HD.req=0;render();advise(bi('Hand not seen, so the tap closed.','لم تظهر يدك، فأُغلق الصنبور.'))}
+  HD.fistWas=false;HD.hold=0;
+ }else{
+  if(stage==='safety'){if(I.fist){HD.hold+=dt;if(HD.hold>=1){HD.hold=0;gotoStage('clamp')}}else HD.hold=0}
+  else if(toolFor[stage])handTool(I);
+  else if(stage==='initial'||stage==='final')handRead(I);
+  else if(stage==='tap')handTap(I,dt);
+  HD.fistWas=I.fist;
+ }
+ handDraw(I)
+}
+const G={
+ nohand:[bi('Show one open hand to the camera','أظهر يدًا واحدة مفتوحة أمام الكاميرا'),bi('Stand back a little so your whole hand is in the picture.','ابتعد قليلًا لتظهر يدك كاملة في الصورة.')],
+ safety:[bi('Make a fist and hold it to start','اقبض يدك واثبت لتبدأ'),bi('Or press “I’m ready”.','أو اضغط «أنا مستعد».')],
+ tool:[bi('Close your hand on the glowing tool','اقبض يدك على الأداة المضيئة'),bi('Carry it to the dashed ring, then open your hand.','احملها إلى الحلقة المتقطّعة، ثم افتح يدك.')],
+ carry:[bi('Carry it to the dashed ring','احملها إلى الحلقة المتقطّعة'),bi('Open your hand to put it there.','افتح يدك لتضعها هناك.')],
+ read:[bi('Move your hand up or down to eye level','حرّك يدك لأعلى أو لأسفل حتى مستوى العين'),bi('Make a fist to fix your eye there, then type the reading.','اقبض يدك لتثبيت عينك هناك، ثم اكتب القراءة.')],
+ locked:[bi('Eye fixed · type the reading','العين مثبّتة · اكتب القراءة'),bi('Make a fist again to move your eye.','اقبض يدك مرة أخرى لتحريك عينك.')],
+ tap:[bi('Turn your wrist to open the tap','أدر معصمك لفتح الصنبور'),bi('A little = slow drops · more = fast · straight hand = closed · quick squeeze = one drop · hold a fist = final reading','قليلًا = قطرات بطيئة · أكثر = تيار سريع · يد مستقيمة = مغلق · ضغطة سريعة = قطرة واحدة · قبضة ثابتة = القراءة النهائية')],
+ results:[bi('Type your results in the table','اكتب نتائجك في الجدول'),bi('Your hand is not needed for this step.','لا تحتاج يدك في هذه الخطوة.')]};
+function handDraw(I){
+ const [cx,cy]=I.has?handPx():[0,0];
+ hEl.cur.hidden=!I.has;if(I.has){hEl.cur.style.left=cx+'px';hEl.cur.style.top=cy+'px';hEl.cur.classList.toggle('fist',!!I.fist)}
+ const g=!I.has?G.nohand:stage==='safety'?G.safety:toolFor[stage]?(drag&&drag.hand?G.carry:G.tool):(stage==='initial'||stage==='final')?(HD.lock?G.locked:G.read):stage==='tap'?G.tap:G.results;
+ let pill='';
+ if(stage==='tap'||stage==='final'||stage==='results')pill=B('Flask','الدورق')+': '+t(states[appearance()]);
+ if(stage==='tap'&&I.has)pill+=' · '+B('Tap','الصنبور')+': '+(run.flow===4?B('fast','سريع'):run.flow?B('slow drops','قطرات بطيئة'):B('closed','مغلق'));
+ if((stage==='initial'||stage==='final')&&I.has)pill=t(levelNames[run.eye+1]);
+ const html='<span>'+t(g[0])+'</span><small>'+t(g[1])+'</small>'+(pill?'<span class="pill">'+pill+'</span>':'');
+ if(html!==HD.coach){HD.coach=html;hEl.coach.innerHTML=html;hEl.coach.dir=lang==='ar'?'rtl':'ltr';hEl.coach.lang=lang}
+}
+function handLabel(){if(!hEl.btn)return;hEl.btn.textContent=HD.on?B('✋ Stop hand control','✋ أوقف التحكم باليد'):B('✋ Use your hand','✋ استخدم يدك');hEl.btn.setAttribute('aria-pressed',String(HD.on));hEl.btn.lang=lang;
+ if(hEl.ask&&!hEl.ask.hidden)askText()}
+function askText(){const ar=lang==='ar',d=hEl.ask.firstChild;d.dir=ar?'rtl':'ltr';d.lang=lang;
+ d.innerHTML='<h3>'+B('Do the practical with your hand','نفّذ التجربة بيدك')+'</h3><p style="margin:0">'+B('This turns on your camera to follow one hand. The picture stays on this device. Nothing is sent or saved.','سيُشغَّل الكاميرا لمتابعة يد واحدة. تبقى الصورة على هذا الجهاز، ولا يُرسَل أو يُحفَظ شيء.')+'</p><ol><li>'+B('Close your hand on a glowing tool, carry it to the ring, open your hand.','اقبض يدك على الأداة المضيئة، واحملها إلى الحلقة، ثم افتح يدك.')+'</li><li>'+B('Turn your wrist to open the burette tap. A quick squeeze adds one drop.','أدر معصمك لفتح صنبور السحاحة. والضغطة السريعة تضيف قطرة واحدة.')+'</li><li>'+B('Move your hand up or down to bring your eye level with the meniscus.','حرّك يدك لأعلى أو لأسفل لتكون عينك بمستوى السطح الهلالي.')+'</li></ol><div class="pr-row"><button type="button" class="btn primary" data-h="go">'+B('Start the camera','شغّل الكاميرا')+'</button><button type="button" class="btn" data-h="no">'+B('Cancel','إلغاء')+'</button></div>'}
+function handsOn(src){HD.on=true;HD.src=src;HD.fistWas=false;HD.hold=0;HD.req=0;HD.lock=false;HD.coach='';host.classList.add('pr-hands');hEl.coach.hidden=false;if(src==='cam')hEl.cam.hidden=false;handLabel()}
+function handsOff(){HD.on=false;HD.src=null;if(drag&&drag.hand)drag=null;if(stage==='tap'&&run.flow){run.flow=0;render()}
+ if(window.HandInput&&HandInput.running)HandInput.stop();host.classList.remove('pr-hands');hEl.coach.hidden=hEl.cur.hidden=hEl.cam.hidden=true;handLabel()}
+function preview(){const c=hEl.cam,g=c.getContext('2d');(function f(){if(!(window.HandInput&&HandInput.running)){g.clearRect(0,0,c.width,c.height);return}requestAnimationFrame(f);
+ const v=HandInput.video,I=HandInput.state;if(!v||!v.videoWidth)return;c.width=192;c.height=Math.round(192*v.videoHeight/v.videoWidth);
+ g.save();g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);g.restore();
+ if(I.lms){g.fillStyle=I.fist?'#FFB000':'#3fe08a';I.lms.forEach(q=>{g.beginPath();g.arc((1-q.x)*c.width,q.y*c.height,2.2,0,6.3);g.fill()})}})()}
+async function startCam(){
+ hEl.ask.hidden=true;status.textContent=B('Starting the camera and the hand tracker (the first time takes a few seconds)…','جارٍ تشغيل الكاميرا ومتتبّع اليد (قد يستغرق ذلك بضع ثوانٍ في المرة الأولى)…');
+ try{if(!window.HandInput)throw new Error('no hand-input');await HandInput.start();handsOn('cam');preview();status.textContent=''}
+ catch(e){const denied=e&&(e.name==='NotAllowedError'||e.name==='SecurityError');handsOff();
+  status.textContent=denied?B('The camera was blocked. You can still use the mouse, touch or the step buttons.','تم حظر الكاميرا. يمكنك الاستمرار بالفأرة أو اللمس أو أزرار الخطوات.'):B('The camera could not start. You can still use the mouse, touch or the step buttons.','تعذّر تشغيل الكاميرا. يمكنك الاستمرار بالفأرة أو اللمس أو أزرار الخطوات.')}
+}
+function installHands(){
+ const scene=kit.el,mk=(tag,cls)=>{const e=document.createElement(tag);e.className=cls;e.hidden=true;scene.append(e);return e};
+ hEl.cam=mk('canvas','pr-cam');hEl.cam.setAttribute('aria-label','Your camera, mirrored');
+ hEl.cur=mk('div','pr-hand');hEl.cur.setAttribute('aria-hidden','true');
+ hEl.coach=mk('div','pr-coach');hEl.coach.setAttribute('role','status');
+ hEl.ask=mk('div','pr-ask');hEl.ask.appendChild(document.createElement('div'));
+ for(const ev of ['pointerdown','pointerup','pointermove','click','wheel'])hEl.ask.addEventListener(ev,e=>e.stopPropagation());
+ hEl.ask.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;if(b.dataset.h==='go')startCam();else{hEl.ask.hidden=true;hEl.btn.focus()}});
+ hEl.btn=document.createElement('button');hEl.btn.type='button';hEl.btn.className='btn pr-handbtn';
+ hEl.btn.onclick=()=>{if(HD.on){handsOff();return}askText();hEl.ask.hidden=false;hEl.ask.querySelector('[data-h="go"]').focus()};
+ (host.querySelector('.transport')||desk).append(hEl.btn);handLabel();
+ window.__prHands={HD,handsOn,handsOff,state:()=>({stage,run,drag}),toolScreen,dest:()=>screenPoint(dest())};
+}
+
 function mount(){
  try{record=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){}
  kit=SimKit.mount(host,{id:'practical',title:bi('Titration bench','منضدة المعايرة'),
@@ -1481,13 +1606,13 @@ function mount(){
    three:{build,update:update3d,observer:benchCamera,zoom:()=>clear({pos:[station+.18,2.61,3.12],look:[station,2.14,0]},.08),
     ride:()=>{const y=wet()?liquidY():top;return clear({pos:[station,y+(run.eye*.14*-1),1.12],look:[station,y,0]},0)}}
   }});
- installDrag();render();
+ installDrag();installHands();render();
  const panel=host.querySelector('.panel');
  new MutationObserver(()=>{const l=panel.lang;if(l!==lang){lang=l;render()}}).observe(panel,{attributes:true,attributeFilter:['lang']})
 }
 function activate(){
  if(!rootPanel.hidden&&!kit)mount();
- if(kit){kit.setActive(!rootPanel.hidden);if(rootPanel.hidden){run.flow=0;drag=null}else render()}
+ if(kit){kit.setActive(!rootPanel.hidden);if(rootPanel.hidden){run.flow=0;drag=null;if(HD.on)handsOff()}else render()}
 }
 document.querySelectorAll('.tab').forEach(el=>el.addEventListener('click',activate));
 if(new URLSearchParams(location.search).has('practical')&&location.hash==='#lab'){
