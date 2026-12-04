@@ -40,7 +40,7 @@ function setArrow(TH,A,x,y,z,dx,dy,L,dz){if(!(L>.02)){A.visible=false;return}A.v
 
 /* keep the action clear of the panels: panels sit on the right (wide) or on top (narrow) */
 function sceneEl(){const k={launch:'__prLaunch',circle:'__prCircle',relative:'__prRelative'}[tab];return window[k]&&window[k].el}
-function clear(c,f){const e=sceneEl(),w=e?e.clientWidth:1200,d=Math.hypot(c.pos[0]-c.look[0],c.pos[1]-c.look[1],c.pos[2]-c.look[2]),k=f==null?1:f;
+function clear(c,f){const e=sceneEl();if(e&&e.closest&&e.closest('.sk-nohud'))return c;const w=e?e.clientWidth:1200,d=Math.hypot(c.pos[0]-c.look[0],c.pos[1]-c.look[1],c.pos[2]-c.look[2]),k=f==null?1:f;
  if(w>=640){const s=d*.24*k;c.pos[0]+=s;c.look[0]+=s}else{const s=d*.1*k;c.pos[1]+=s;c.look[1]+=s}return c}
 /* ======================= PROJECTILES ======================= */
 /* Book: Example 1 plate (1.05 m, 0.74 m/s), Example 2 ball (4.5 m/s, 66°). OWN NUMBERS: 1.5 m/s for the drop-and-throw pair. */

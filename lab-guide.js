@@ -324,6 +324,11 @@
       mis: [["Horizontal speed changes the fall time.", "With the same height and the same vertical velocity, both balls land together."], ["Both parts of the velocity are zero at the top.", "Only vy is zero there. vx stays constant and gravity still acts."], ["A released stopper flies outward along the radius.", "It moves along the tangent at the release point. There is no outward force."], ["The marble’s speed is 4.0 + 0.75 = 4.75 m/s.", "East and north are at right angles. Use √(4.0² + 0.75²) = 4.1 m/s."]],
       qs: ["Why do the two balls land together?", "Why does the stopper accelerate at constant speed?", "Which way does the marble move relative to the water?"]
     },
+    'momentum-lab.html': {
+      big: "Momentum p = mv. A force acting for a time changes it: FΔt = Δp. In an isolated system the total momentum stays the same in every collision; kinetic energy (KE = p²/2m) stays the same only when the collision is elastic.",
+      tryThis: ["Stop the car in 21 s, 3.8 s and 0.22 s. What stays the same? What changes?", "Drop the egg on the floor, then on the pillow. Compare the forces.", "Make the carts bounce (e = 1), then stick (e = 0). Watch the total momentum bar and the KE bar.", "Push the carts apart. Which cart gets more kinetic energy, and why?", "Crash the cars at the crossroads. Which way do they slide?"],
+      mis: [["A bigger force always means a bigger change in momentum.", "Δp = FΔt: a small force for a long time can give the same Δp as a big force for a short time."], ["Momentum is lost when objects stick.", "Momentum is conserved; it is kinetic energy that is lost."], ["Objects with the same momentum have the same kinetic energy.", "KE = p²/2m: the lighter one has more KE."]]
+    },
     'electrons-lab.html': {
       big: 'Electrons fill orbitals from the lowest energy up (aufbau), two per orbital with opposite spins (Pauli), one per orbital before pairing (Hund). The outer electrons explain where an element sits in the table and its trends.',
       tryThis: [
@@ -507,6 +512,7 @@
     'forces-lab.html': ["The pushes are equal and opposite: 100 N − 100 N = 0 N.", "The slope is acceleration. With the same Fnet, a = Fnet/m is smaller for a larger mass.", "The scale reads 0 N. The real weight is still Fg = mg.", "Upward drag equals downward weight. Fnet = 0, so a = 0.", "Earth pulls the ball down and the ball pulls Earth up. The table pushes the ball up and the ball pushes the table down."],
     'ramp-friction-lab.html': ["Static friction matches the push in the opposite direction.", "Friction stays 49 N. The net force is 98 − 49 = 49 N, so the box accelerates.", "Measure the angle φ at the start of sliding. Then μs = tan φ.", "It points opposite the resultant and has the same size."],
     'projectile-circular-lab.html': ["They start at the same height with vy = 0, and gravity gives both the same downward acceleration.", "Its direction changes all the time. The acceleration points to the centre.", "4.1 m/s at 11° north of east."],
+    'momentum-lab.html': ["The same change in momentum spread over a longer time needs a smaller force.", "Momentum is conserved in both; kinetic energy only in the elastic one.", "12.3 m/s at 56° north of east."],
     'electrons-lab.html': ['4s is lower in energy than 3d, so the aufbau principle fills it first.', 'Oxygen’s fourth 2p electron has to pair up in an orbital that already has one electron. The two repel, so it is easier to remove.', '410 nm: a shorter wavelength means a higher frequency, and E = hν, so more energy (about 4.85 × 10⁻¹⁹ J against 3.03 × 10⁻¹⁹ J).'],
     'kinetics-lab.html': ['The reagents are used up, so collisions become rarer and the rate (the slope) falls to zero when the limiting reagent is gone.', 'If H₂O₂ is the limiting reagent, n(I₂)max doubles. If iodide is limiting, it stays the same.', 'Cold water slows the reaction almost to a stop, so the amount you measure is the amount at that moment.'],
     'organic-naming-lab.html': ['Same formula, C₄H₁₀, but a different shape. The straight chain has more surface contact and stronger London forces, so butane boils higher (about −1 °C, against about −12 °C).', 'Tollens’ reagent (silver mirror) or Fehling’s solution (red precipitate): positive with an aldehyde, negative with a ketone.'],
@@ -695,6 +701,7 @@
     'forces-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'ramp-friction-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'projectile-circular-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
+    'momentum-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'electrons-lab.html': { hide: ['#undoE', '#specClr'], start: '#nextE' },
     'kinetics-lab.html': { hide: ['.seg:has([data-spd])', '.field:has([data-every])', '.seg:has([data-view])', 'label:has(#cMax)'], start: '#runBtn' },
     'galvanic-cell-lab.html': { hide: ['#p-cell > .checks', '.seg:has([data-rep])', 'label:has(#c3Lab)', '#t3Reset'], start: '#swBtn' },
@@ -898,6 +905,7 @@
     'forces-lab.html': {"intro": "[data-tab=\"push\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"push\"]"},
     'ramp-friction-lab.html': {"intro": "[data-tab=\"floor\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ramp\"]"},
     'projectile-circular-lab.html': {"intro": "[data-tab=\"launch\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"circle\"]"},
+    'momentum-lab.html': {"intro": "[data-tab=\"stop\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"track\"]"},
     'electrons-lab.html': { intro: '[data-tab="cfg"]', game: '[data-tab="chal"]', ex: '[data-tab="ex"]' },
     'kinetics-lab.html': { intro: '[data-tab="lab"]', game: '[data-tab="chal"]' },
     'organic-naming-lab.html': { intro: '#t-build', game: '#t-quiz', gameName: 'Name challenge' },
