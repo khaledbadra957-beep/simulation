@@ -23,13 +23,13 @@
   var UI0 = {
     en: { story: 'Guided story', back: 'Back', next: 'Next', explore: 'Explore freely', restartStory: 'Start the story again',
       controls: 'Controls', now: 'Right now', parts: 'Parts', play: 'Play', pause: 'Pause', restart: 'Restart',
-      sound: 'Sound', on: 'on', off: 'off', lang: 'عربي', observer: 'Observer', zoom: 'Zoom in', ride: 'Ride along',
+      sound: 'Sound', graphs: 'Graphs', on: 'on', off: 'off', lang: 'عربي', observer: 'Observer', zoom: 'Zoom in', ride: 'Ride along',
       camera: 'Camera', step: 'Scene', of: 'of', free: 'Free explore: move the sliders and the camera.',
       drag: 'Drag to look around. Arrow keys also work.', orbit: 'Drag to turn the view. Scroll to zoom.',
       no3d: '3D is not available on this device, so you see the 2D view.' },
     ar: { story: 'القصة الموجَّهة', back: 'السابق', next: 'التالي', explore: 'استكشف بحرية', restartStory: 'ابدأ القصة من جديد',
       controls: 'التحكم', now: 'الآن', parts: 'الأجزاء', play: 'تشغيل', pause: 'إيقاف مؤقت', restart: 'إعادة',
-      sound: 'الصوت', on: 'يعمل', off: 'متوقف', lang: 'English', observer: 'مراقب', zoom: 'تكبير', ride: 'رافِق الجسم',
+      sound: 'الصوت', graphs: 'الرسوم', on: 'يعمل', off: 'متوقف', lang: 'English', observer: 'مراقب', zoom: 'تكبير', ride: 'رافِق الجسم',
       camera: 'الكاميرا', step: 'المشهد', of: 'من', free: 'استكشاف حر: حرّك المنزلقات والكاميرا.',
       drag: 'اسحب للنظر حولك. تعمل الأسهم أيضًا.', orbit: 'اسحب لتدوير المنظر. مرّر للتكبير.',
       no3d: 'العرض ثلاثي الأبعاد غير متاح على هذا الجهاز، لذلك ترى العرض ثنائي الأبعاد.' }
@@ -90,12 +90,13 @@
 
     /* transport */
     var bPlay = el('button', { class: 'btn primary', type: 'button' }), bRe = el('button', { class: 'btn', type: 'button' }), grow = el('span', { class: 'grow' });
-    var camSeg = el('div', { class: 'seg', role: 'group' }), bSnd = el('button', { class: 'btn', type: 'button', 'aria-pressed': 'false' }), bLang = el('button', { class: 'btn', type: 'button', lang: 'ar' });
-    bar.append(bPlay, bRe, grow, camSeg, bSnd, bLang);
+    var camSeg = el('div', { class: 'seg', role: 'group' }), bSnd = el('button', { class: 'btn', type: 'button', 'aria-pressed': 'false' }), bLang = el('button', { class: 'btn', type: 'button', lang: 'ar' }), hudOn = true, bGr = el('button', { class: 'btn', type: 'button', 'aria-pressed': 'true' });
+    bar.append(bPlay, bRe, grow, camSeg); if (M.hud) bar.append(bGr); bar.append(bSnd, bLang);
     ['observer', 'zoom', 'ride'].forEach(function (m) { var b = el('button', { type: 'button', 'data-cam': m, 'aria-pressed': String(m === camMode) }); b.onclick = function () { setCam(m, true); }; camSeg.appendChild(b); });
     camSeg.hidden = true;
     bPlay.onclick = function () { playing = !playing; label(); };
     bRe.onclick = function () { state = M.init(P); if (three) rebuild(); draw(); };
+    bGr.onclick = function () { hudOn = !hudOn; bGr.setAttribute('aria-pressed', String(hudOn)); host.classList.toggle('sk-nohud', !hudOn); label(); draw(); };
     bSnd.onclick = function () { snd.set(!snd.on); bSnd.setAttribute('aria-pressed', String(snd.on)); label(); };
     bLang.onclick = function () { L = L === 'en' ? 'ar' : 'en'; renderPanel(); label(); };
 
@@ -144,7 +145,7 @@
       hi = b.focus || null; partsUI(); if (b.cam && use3d) setCam(b.cam, false); storyUI(); draw(); }
     function readout() { var r = M.readout(state, P, L) || [], h = ''; r.forEach(function (x) { h += '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; });
       if (nowEl.__h !== h) { nowEl.innerHTML = h; nowEl.__h = h; } }
-    function label() { bPlay.textContent = playing ? UI[L].pause : UI[L].play; bRe.textContent = UI[L].restart; bSnd.textContent = UI[L].sound + ': ' + (snd.on ? UI[L].on : UI[L].off);
+    function label() { bPlay.textContent = playing ? UI[L].pause : UI[L].play; bRe.textContent = UI[L].restart; bSnd.textContent = UI[L].sound + ': ' + (snd.on ? UI[L].on : UI[L].off); bGr.textContent = UI[L].graphs + ': ' + (hudOn ? UI[L].on : UI[L].off);
       bLang.textContent = UI[L].lang; bLang.setAttribute('lang', L === 'en' ? 'ar' : 'en'); camSeg.setAttribute('aria-label', UI[L].camera);
       [].forEach.call(camSeg.children, function (b) { b.textContent = UI[L][b.dataset.cam]; });
       hint.textContent = use3d ? (camMode === 'ride' ? UI[L].drag : UI[L].orbit) : (has3d && three === false ? UI[L].no3d : ''); hint.hidden = !hint.textContent; }
@@ -194,7 +195,7 @@
     function draw(dt) { if (!active) return; if (use3d) draw3d(dt || 0); else { var v = fit2d(); ctx2.clearRect(0, 0, v.w, v.h); M.draw2d(ctx2, v, themeColors(), state, P, hi); }
       if (M.hud) { var r = scene.getBoundingClientRect(), dd = Math.max(2, window.devicePixelRatio || 1), hw = Math.round(r.width), hh = Math.round(r.height);
         if (hud.width !== hw * dd || hud.height !== hh * dd) { hud.width = hw * dd; hud.height = hh * dd; } hctx = hctx || hud.getContext('2d'); hctx.setTransform(dd, 0, 0, dd, 0, 0); hctx.clearRect(0, 0, hw, hh);
-        M.hud(hctx, { w: hw, h: hh }, themeColors(), state, P, L, hi); }
+        if (hudOn) M.hud(hctx, { w: hw, h: hh }, themeColors(), state, P, L, hi); }
       badge.textContent = M.badge ? iso(M.badge(state, P, L)) : ''; badge.dir = L === 'ar' ? 'rtl' : 'ltr'; readout(); }
     var last = 0;
     function loop(t) { var dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
