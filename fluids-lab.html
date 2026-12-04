@@ -273,7 +273,7 @@ const word=(en,ar)=>({en,ar});
 function arrow(x,x0,y0,x1,y1,c,w){const a=Math.atan2(y1-y0,x1-x0);x.strokeStyle=c;x.fillStyle=c;x.lineWidth=w||2.5;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-8*Math.cos(a-.45),y1-8*Math.sin(a-.45));x.lineTo(x1-8*Math.cos(a+.45),y1-8*Math.sin(a+.45));x.fill()}
 
 /* OWN NUMBERS */ // Apparatus sizes, teaching presets, solvable motion and presentation rates are listed in the PR.
-const G=9.8, RHO=1000, V400=400e-6, VG=1e-3, FULL=1600/55;
+const G=9.8, RHO=1000, V400=400e-6, VG=1e-3, FULL=1440/72;
 /* OWN NUMBERS */ // Five sample densities for the Wrap-Up, in g/cm³.
 const sampleDensities=[.85,.95,1.00,1.10,1.25];
 const clamp01=v=>Math.max(0,Math.min(1,v));
@@ -302,8 +302,8 @@ const scenes={
  beat('Dive to 10 m','الغوص إلى 10 m','The gauge reads zero at the surface. Watch it rise as the vessel descends.','يقرأ المقياس صفرًا عند السطح. راقب ازدياد القراءة أثناء الغوص.',{mode:2,depth:10}),
  beat('Dive twice as deep','مضاعفة العمق','At 20 m the water adds twice as much pressure. Atmospheric pressure is shown separately.','عند عمق 20 m تتضاعف زيادة الضغط الناتجة عن الماء. يظهر الضغط الجوي في قراءة مستقلة.',{mode:2,depth:20})],
  lift:[
- beat('The dentist’s chair','كرسي طبيب الأسنان','A 55 N pedal supports a 1600 N load. Compare the two piston areas.','تؤثر الدواسة بقوة 55 N لحمل وزن مقداره 1600 N. قارن مساحتي المكبسين.',{stroke:29}),
- beat('Follow the oil','تتبّع الزيت','Press the pedal through 15 cm. The same volume leaves the narrow cylinder and enters the wide one.','اضغط الدواسة مسافة 15 cm. ينتقل الحجم نفسه من الأسطوانة الضيقة إلى الواسعة.',{stroke:15},'zoom')],
+ beat('The dentist’s chair','كرسي طبيب الأسنان','A 1600 N chair sits on a 1440 cm² piston. The pedal pushes a 72 cm² piston, so it needs only F₁ = 1600 × 72 ÷ 1440 = 80 N.','يرتكز كرسي وزنه 1600 N على مكبس مساحته 1440 cm². تدفع الدواسة مكبسًا مساحته 72 cm²، فتكفي قوة F₁ = 1600 × 72 ÷ 1440 = 80 N.',{stroke:29}),
+ beat('Follow the oil','تتبّع الزيت','Press the pedal through 15 cm. The same volume of oil leaves the narrow cylinder and enters the wide one, 20 times wider, so the chair rises only 0.75 cm.','اضغط الدواسة مسافة 15 cm. ينتقل الحجم نفسه من الزيت من الأسطوانة الضيقة إلى الواسعة الأعرض بعشرين مرة، فيرتفع الكرسي 0.75 cm فقط.',{stroke:15},'zoom')],
  buoyancy:[
  beat('Drop the steel','أفلت الفولاذ','Release 400 cm³ of steel under water. Compare its weight with the upward force.','أفلت قطعة فولاذ حجمها 400 cm³ تحت الماء. قارن وزنها بقوة الطفو.',{mode:0,sample:0}),
  beat('Suspend the can','العلبة المعلّقة','Release the can at rest. Its weight balances the upthrust.','أفلت العلبة من السكون. يعادل وزنها قوة الطفو.',{mode:1,sample:0}),
@@ -396,8 +396,8 @@ function reading(s,P){
   status=s.done?word('At target depth','عند العمق المطلوب'):word('Descending','جارٍ الغوص');
   series=[[word('Blood','الدم'),16],[word('Everest','إفرست'),30],[word('Atmosphere','الغلاف الجوي'),101.325],[word('Trench','الخندق المحيطي'),1.1e5]];
  }else if(id==='lift'){
-  law='F₂/F₁ = A₂/A₁';metric=(.015*FULL).toFixed(2)+' m²';
-  rows.push(row('Pedal / load','الدواسة / الحمل','55 N / 1600 N'),row('Area ratio','نسبة المساحتين',FULL.toFixed(0)),row('Input / output area','مساحتا المكبسين','0.015 / '+metric),row('Input travel','مسافة الدواسة',x.toFixed(1)+' cm'),row('Chair rise','ارتفاع الكرسي',(x/FULL).toFixed(2)+' cm'));
+  law='F₂/F₁ = A₂/A₁';metric='1440 cm²';
+  rows.push(row('Pedal / load','الدواسة / الحمل','80 N / 1600 N'),row('Area ratio','نسبة المساحتين',FULL.toFixed(0)),row('Input / output area','مساحتا المكبسين','72 cm² / '+metric),row('Input travel','مسافة الدواسة',x.toFixed(1)+' cm'),row('Chair rise','ارتفاع الكرسي',(x/FULL).toFixed(2)+' cm'));
   status=s.done?word('Pedal at stop','بلغت الدواسة نهاية شوطها'):word('Oil transfers volume','ينقل الزيت الحجم المزاح');
   series=[[word('Input travel','مسافة الدواسة'),x],[word('Chair rise','ارتفاع الكرسي'),x/FULL]];
  }else if(id==='buoyancy'){
@@ -517,7 +517,7 @@ function apparatus(s,P){
   box(right,seatY+.58,0,1.18,.20,.97,c.blue);
   box(right,seatY+.98,-.41,1.16,.83,.17,c.blue,{rx:-.17});
   feet(right,seatY+.19,.05,.95,c.green);
-  tag(left,2.35,0,'55 N','55 N');tag(right,2.98,0,'1600 N','1600 N');pointer([left-.53,pedal+.72,0],[left-.53,pedal+.22,0],c.force);
+  tag(left,2.35,0,'80 N','80 N');tag(right,2.98,0,'1600 N','1600 N');pointer([left-.53,pedal+.72,0],[left-.53,pedal+.22,0],c.force);
  }else if(s.id==='buoyancy'){
   tank();const gran=P.mode===3;
   const bodies=gran?[{y:WATERLINE+.03-s.x,h:.10}]:s.bodies;
@@ -814,8 +814,8 @@ const GEN=[
  quiz('Three feet cover 19.3 cm². What pressure does 405 N produce?','تغطي الأرجل الثلاث مساحة 19.3 cm². ما الضغط الناتج عن قوة 405 N؟',['2.10 × 10⁵ Pa','21.0 Pa','2.10 × 10³ Pa','6.30 × 10⁵ Pa'],'P = 405 / (19.3 × 10⁻⁴) = 2.10 × 10⁵ Pa.','P = 405 / (19.3 × 10⁻⁴) = 2.10 × 10⁵ Pa.'),
  quiz('The stool rocks onto two feet. What pressure acts on 12.9 cm²?','ارتكز المقعد على رجلين. ما الضغط المؤثر في مساحة 12.9 cm²؟',['3.14 × 10⁵ Pa','2.10 × 10⁵ Pa','31.4 Pa','1.57 × 10⁵ Pa'],'P = 405 / (12.9 × 10⁻⁴) = 3.14 × 10⁵ Pa.','P = 405 / (12.9 × 10⁻⁴) = 3.14 × 10⁵ Pa.'),
  quiz('How much pressure does 10 m of fresh water add?','ما الزيادة في الضغط عند عمق 10 m من الماء العذب؟',['98 kPa','9.8 kPa','101.325 kPa','199.325 kPa'],'ΔP = 1000 × 9.8 × 10 = 98 000 Pa.','ΔP = 1000 × 9.8 × 10 = 98 000 Pa.'),
- quiz('A 55 N pedal supports 1600 N. Find the output/input area ratio.','تحمل دواسة تؤثر بقوة 55 N حملًا وزنه 1600 N. ما نسبة مساحة الخرج إلى مساحة الدخل؟',['29','0.034','5.4','1545'],'A₂/A₁ = 1600/55 ≈ 29.','A₂/A₁ = 1600/55 ≈ 29.'),
- quiz('The input area is 0.015 m². Find the chair plunger area.','مساحة مكبس الدخل 0.015 m². ما مساحة مكبس الكرسي؟',['0.44 m²','0.00052 m²','29 m²','0.015 m²'],'A₂ = 0.015 × 1600/55 ≈ 0.44 m².','A₂ = 0.015 × 1600/55 ≈ 0.44 m².'),
+ quiz('A 1600 N dentist’s chair sits on a 1440 cm² piston. The input piston is 72 cm². What force must act on the input piston?','كرسي طبيب أسنان وزنه 1600 N يرتكز على مكبس مساحته 1440 cm²، ومساحة مكبس الدخل 72 cm². ما القوة اللازمة على مكبس الدخل؟',['80 N','3.2 × 10⁴ N','20 N','1600 N'],'F₁ = F₂ × A₁/A₂ = 1600 × 72/1440 = 80 N.','F₁ = F₂ × A₁/A₂ = 1600 × 72/1440 = 80 N.'),
+ quiz('A mechanic pushes with 55 N on a 0.015 m² piston. The car sits on a 2.4 m² piston. What is the car’s weight?','يؤثر ميكانيكي بقوة 55 N في مكبس مساحته 0.015 m²، وترتكز السيارة على مكبس مساحته 2.4 m². ما وزن السيارة؟',['8.8 × 10³ N','0.34 N','3.6 × 10² N','55 N'],'F₂ = F₁ × A₂/A₁ = 55 × 2.4/0.015 = 8800 N.','F₂ = F₁ × A₂/A₁ = 55 × 2.4/0.015 = 8800 N.'),
  quiz('What is the buoyant force on a fully submerged 400 cm³ object?','ما قوة الطفو المؤثرة في جسم حجمه 400 cm³ مغمور كليًا في الماء؟',['3.9 N','35 N','0.4 N','39 N'],'Fᵦ = 1000 × 0.000400 × 9.8 ≈ 3.9 N.','Fᵦ = 1000 × 0.000400 × 9.8 ≈ 3.9 N.'),
  quiz('Find the weight of 1.00 × 10⁻³ m³ of granite with density 2.70 × 10³ kg/m³.','ما وزن قطعة جرانيت حجمها 1.00 × 10⁻³ m³ وكثافتها 2.70 × 10³ kg/m³؟',['26.5 N','2.70 N','9.8 N','16.7 N'],'W = ρVg = 2.70 × 9.8 ≈ 26.5 N.','W = ρVg = 2.70 × 9.8 ≈ 26.5 N.'),
  quiz('The granite is completely under water. What does the scale read?','غُمِرت قطعة الجرانيت كليًا. ما قراءة الميزان؟',['16.7 N','26.5 N','36.3 N','9.8 N'],'T = W − Fᵦ = 26.5 − 9.8 = 16.7 N.','T = W − Fᵦ = 26.5 − 9.8 = 16.7 N.'),
