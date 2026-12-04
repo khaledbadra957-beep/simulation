@@ -26,6 +26,10 @@
 #joy{position:fixed;left:18px;bottom:18px;width:120px;height:120px;border-radius:50%;background:rgba(19,35,43,.16);border:2px solid rgba(19,35,43,.35);z-index:6;display:none;touch-action:none}
 #joy i{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:var(--accent);box-shadow:0 2px 8px #0004}
 body.touch #joy{display:block}
+#hbox{position:fixed;right:12px;bottom:12px;z-index:6;background:var(--card);border-radius:12px;padding:6px;width:204px;box-shadow:0 4px 16px #0003}
+#hbox[hidden]{display:none}#hcam{display:block;width:192px;border-radius:8px;background:#000}#hmsg{font-size:12px;line-height:1.35;margin-top:5px;color:var(--ink)}
+[dir=rtl] #hbox{right:auto;left:12px}
+#near .prog{height:4px;border-radius:2px;background:var(--hot);width:0;margin-top:6px}
 [dir=rtl] #joy{left:auto;right:18px}
 @media (max-width:560px){.title small{display:none}.btn{padding:8px 9px;font-size:13px}#near{bottom:150px}}
 </style>
@@ -35,24 +39,28 @@ body.touch #joy{display:block}
 <div class="bar">
  <a class="btn" href="index.html" id="home">← <span data-en="Home" data-ar="الرئيسية">Home</span></a>
  <div class="title"><span data-en="Virtual Science Lab" data-ar="مختبر العلوم الافتراضي">Virtual Science Lab</span><small data-en="Walk to a bench to open its lab" data-ar="امشِ إلى طاولة لتفتح مختبرها">Walk to a bench to open its lab</small></div>
- <button class="btn" id="view" type="button" data-en="Top view" data-ar="منظر علوي">Top view</button>
+ <button class="btn" id="view" type="button" data-en="View: behind" data-ar="المنظر: من الخلف">View: behind</button>
+ <button class="btn" id="hand" type="button" data-en="✋ Use my hand" data-ar="✋ استخدم يدي">✋ Use my hand</button>
  <button class="btn" id="lang" type="button" lang="ar">عربي</button>
  <button class="btn" id="helpBtn" type="button" aria-label="Help">?</button>
 </div>
-<div id="near" role="status" aria-live="polite"><div><div class="t" id="nearT"></div><div class="s" id="nearS"></div></div><a class="btn primary" id="open" href="#" data-en="Open lab ↵" data-ar="افتح المختبر ↵">Open lab ↵</a></div>
+<div id="near" role="status" aria-live="polite"><div><div class="t" id="nearT"></div><div class="s" id="nearS"></div><div class="prog" id="prog"></div></div><a class="btn primary" id="open" href="#" data-en="Open lab ↵" data-ar="افتح المختبر ↵">Open lab ↵</a></div>
 <div id="joy" aria-hidden="true"><i></i></div>
+<div id="hbox" hidden><canvas id="hcam" width="192" height="108"></canvas><div id="hmsg"></div></div>
 <div id="help"><div class="box">
  <h2 data-en="Welcome to the science lab" data-ar="مرحبًا بك في مختبر العلوم">Welcome to the science lab</h2>
  <ul>
-  <li data-en="Walk with the arrow keys or W A S D." data-ar="امشِ بالأسهم أو بالمفاتيح W A S D.">Walk with the arrow keys or W A S D.</li>
+  <li data-en="↑ or W walks forward, ↓ or S walks back. ← → or A D turn the student." data-ar="↑ أو W للمشي إلى الأمام، و ↓ أو S للرجوع. ← → أو A D لتدوير الطالب.">↑ or W walks forward, ↓ or S walks back. ← → or A D turn the student.</li>
   <li data-en="Or tap the floor or a bench, and the student walks there." data-ar="أو انقر على الأرض أو على طاولة، فيمشي الطالب إليها.">Or tap the floor or a bench, and the student walks there.</li>
-  <li data-en="On a tablet or phone, use the round joystick." data-ar="على الجهاز اللوحي أو الهاتف استخدم عصا التحكم الدائرية.">On a tablet or phone, use the round joystick.</li>
+  <li data-en="On a tablet or phone, push the round joystick up to walk and sideways to turn." data-ar="على الجهاز اللوحي أو الهاتف ادفع عصا التحكم إلى الأعلى للمشي وإلى الجانبين للدوران.">On a tablet or phone, push the round joystick up to walk and sideways to turn.</li>
+  <li data-en="✋ Use my hand: raise your hand to walk, move it left or right to turn, make a fist at a bench to open it." data-ar="✋ استخدم يدي: ارفع يدك للمشي، وحرّكها يمينًا أو يسارًا للدوران، واقبضها عند الطاولة لفتحها.">✋ Use my hand: raise your hand to walk, move it left or right to turn, make a fist at a bench to open it.</li>
   <li data-en="Drag to look around. Scroll or pinch to zoom." data-ar="اسحب لتنظر حولك، ومرّر أو قرّب بإصبعين للتكبير.">Drag to look around. Scroll or pinch to zoom.</li>
   <li data-en="At a bench, press Enter or “Open lab”." data-ar="عند الطاولة اضغط Enter أو «افتح المختبر».">At a bench, press Enter or “Open lab”.</li>
  </ul>
  <button class="btn primary" id="go" type="button" data-en="Start" data-ar="ابدأ">Start</button>
 </div></div>
 <script src="vendor/three.min.js"></script>
+<script src="hand-input.js"></script>
 <script>
 (function(){
 'use strict';
@@ -147,6 +155,8 @@ var arms=[-1,1].map(function(sd){var a=new TH.Group();a.position.set(sd*.24,1.42
 var feet=[-1,1].map(function(sd){return box(.1,.06,.22,M(0x5a4636),sd*.09,.03,.04,me)});
 var shadowDisc=new TH.Mesh(new TH.CircleGeometry(.35,24),new TH.MeshBasicMaterial({color:0,transparent:true,opacity:.18}));shadowDisc.rotation.x=-Math.PI/2;shadowDisc.position.y=.005;me.add(shadowDisc);
 sc.add(me);
+var glove=new TH.Group(),gm=M(0xc69c6d),palm=box(.09,.03,.1,gm,0,0,0,glove),fing=[];for(var fi=0;fi<4;fi++){var fg=box(.018,.018,.075,gm,-.033+fi*.022,.0,-.085,glove);fing.push(fg)}var thumb=box(.02,.02,.06,gm,.06,0,-.02,glove);thumb.rotation.y=-.7;
+var sleeve=cyl(.04,.045,.25,thobe,0,0,.16,glove,10);sleeve.rotation.x=Math.PI/2;glove.visible=false;cam.add(glove);sc.add(cam);
 var pos=new TH.Vector3(0,0,4.4),yaw=Math.PI,vel=0,target=null,walkT=0;
 try{var saved=JSON.parse(sessionStorage.getItem('labroom.pos')||'null');if(saved){pos.set(saved.x,0,saved.z);yaw=saved.yaw}}catch(e){}
 /* ---------- collisions: keep inside walls, out of benches and the desk ---------- */
@@ -168,15 +178,15 @@ function findPath(sx,sz,tx,tz){if(lineFree(sx,sz,tx,tz))return [[tx,tz]];var a=n
  var out=[],px=sx,pz=sz,i=0;while(i<pts.length){var j=pts.length-1;while(j>i&&!lineFree(px,pz,pts[j][0],pts[j][1]))j--;out.push(pts[j]);px=pts[j][0];pz=pts[j][1];i=j+1}return out}
 function goTo(x,z,face){var path=findPath(pos.x,pos.z,x,z);target={path:path,face:face}}
 /* ---------- input ---------- */
-var keys={},camYaw=0,camDist=4.2,camPitch=.34,top=false;
+var keys={},camYaw=0,camDist=4.2,camPitch=.34,mode='behind',fpPitch=0;/* behind | eyes | top */
 addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;keys[e.key.toLowerCase()]=true;if(e.key==='Enter'&&nearB){openLab(nearB)}if(e.key==='Escape')help.hidden=true;if(/^arrow/.test(e.key.toLowerCase()))e.preventDefault();target=null});
 addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false});
 var ray=new TH.Raycaster(),ndc=new TH.Vector2(),drag=null,pinch=null,ptrs={};
-cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);ptrs[e.pointerId]={x:e.clientX,y:e.clientY};drag={x:e.clientX,y:e.clientY,moved:0,yaw:camYaw,pitch:camPitch};
+cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);ptrs[e.pointerId]={x:e.clientX,y:e.clientY};drag={x:e.clientX,y:e.clientY,moved:0,yaw:camYaw,pitch:camPitch,fp:fpPitch};
  var ids=Object.keys(ptrs);if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),dist:camDist};drag=null}});
 cv.addEventListener('pointermove',function(e){if(ptrs[e.pointerId]){ptrs[e.pointerId].x=e.clientX;ptrs[e.pointerId].y=e.clientY}
  if(pinch){var ids=Object.keys(ptrs);if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]];camDist=Math.max(2.5,Math.min(12,pinch.dist*pinch.d/Math.max(20,Math.hypot(a.x-b.x,a.y-b.y))))}return}
- if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.abs(dx)+Math.abs(dy));if(drag.moved>6){camYaw=drag.yaw-dx*.006;camPitch=Math.max(.12,Math.min(1.25,drag.pitch+dy*.004));cv.style.cursor='grabbing'}});
+ if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.abs(dx)+Math.abs(dy));if(drag.moved>6){camYaw=drag.yaw-dx*.006;if(mode==='eyes')fpPitch=Math.max(-.6,Math.min(.6,(drag.fp||0)-dy*.004));else camPitch=Math.max(.12,Math.min(1.25,drag.pitch+dy*.004));cv.style.cursor='grabbing'}});
 function up(e){delete ptrs[e.pointerId];cv.style.cursor='grab';if(pinch){if(Object.keys(ptrs).length<2)pinch=null;drag=null;return}
  if(drag&&drag.moved<=6)tapAt(e.clientX,e.clientY);drag=null}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',function(e){delete ptrs[e.pointerId];drag=null;pinch=null});
@@ -199,30 +209,45 @@ function openLab(b){try{sessionStorage.setItem('labroom.pos',JSON.stringify({x:p
 openA.addEventListener('click',function(e){e.preventDefault();if(nearB)openLab(nearB)});
 function setNear(b){if(b===nearB)return;nearB=b;if(!b){nearEl.classList.remove('on');return}
  nearT.textContent=b.st[L];nearS.textContent=SUBJ[b.st.s][L]+' · '+GR[b.st.g][L];openA.href=BASE+b.st.f;nearEl.classList.add('on')}
+/* ---------- hand control (MediaPipe via hand-input.js; the camera picture stays on this device) ---------- */
+var hb=document.getElementById('hand'),hbox=document.getElementById('hbox'),hcam=document.getElementById('hcam'),hmsg=document.getElementById('hmsg'),prog=document.getElementById('prog'),handOn=false,fistT=0;
+var HM={on:['Raise your hand to walk. Move it left or right to turn. Fist at a bench = open.','ارفع يدك للمشي. حرّكها يمينًا أو يسارًا للدوران. اقبضها عند الطاولة لفتحها.'],wait:['Starting the camera…','جارٍ تشغيل الكاميرا…'],none:['Show one hand to the camera.','أظهر يدًا واحدة أمام الكاميرا.'],fail:['The camera could not start. Use the keys, a tap or the joystick.','تعذّر تشغيل الكاميرا. استخدم المفاتيح أو النقر أو عصا التحكم.']};
+function hsay(k){hmsg.textContent=HM[k][L==='ar'?1:0];hmsg.dataset.k=k}
+hb.onclick=async function(){if(handOn){HandInput.stop();handOn=false;hbox.hidden=true;hb.setAttribute('aria-pressed','false');return}
+ hbox.hidden=false;hsay('wait');try{await HandInput.start();handOn=true;hb.setAttribute('aria-pressed','true');hsay('on');if(mode==='behind')setMode('eyes');preview()}catch(e){hsay('fail');setTimeout(function(){if(!handOn)hbox.hidden=true},5000)}};
+function preview(){var g=hcam.getContext('2d');(function f(){if(!handOn)return;requestAnimationFrame(f);var v=HandInput.video,I=HandInput.state;if(!v||!v.videoWidth)return;hcam.height=Math.round(192*v.videoHeight/v.videoWidth);
+ g.save();g.translate(192,0);g.scale(-1,1);g.drawImage(v,0,0,192,hcam.height);g.restore();
+ g.strokeStyle='#ffffffaa';g.setLineDash([4,4]);g.strokeRect(192*.42,hcam.height*.42,192*.16,hcam.height*.16);g.setLineDash([]);
+ if(I.lms){g.fillStyle=I.fist?'#FFB000':'#3fe08a';I.lms.forEach(function(q){g.beginPath();g.arc((1-q.x)*192,q.y*hcam.height,2.2,0,6.3);g.fill()})}
+ if(!I.has&&hmsg.dataset.k!=='none')hsay('none');else if(I.has&&hmsg.dataset.k==='none')hsay('on')})()}
+function handDrive(){var I=HandInput.state;if(!handOn||!I.has)return {f:0,t:0,fist:false};var dx=I.x-.5,dy=.5-I.y,dz=function(v){var a=Math.abs(v)-.08;return a<=0?0:Math.sign(v)*Math.min(1,a/.22)};return {f:I.fist?0:dz(dy),t:I.fist?0:dz(dx),fist:I.fist,x:I.x,y:I.y}}
 /* ---------- language, view, help ---------- */
 var help=document.getElementById('help');document.getElementById('go').onclick=function(){help.hidden=true};document.getElementById('helpBtn').onclick=function(){help.hidden=false};
 try{if(sessionStorage.getItem('labroom.pos'))help.hidden=true}catch(e){}
 function setLang(l){L=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
  document.querySelectorAll('[data-en]').forEach(function(el){el.textContent=el.getAttribute('data-'+l)});
  var lb=document.getElementById('lang');lb.textContent=l==='ar'?'English':'عربي';lb.lang=l==='ar'?'en':'ar';
- benches.forEach(function(b){setLabel(b.sign,b.st[l]);setLabel(b.gl,GR[b.st.g][l])});var nb=nearB;nearB=null;setNear(nb);document.title=l==='ar'?'مختبر العلوم الافتراضي':'Virtual Science Lab: walk to a bench, open a lab';
+ benches.forEach(function(b){setLabel(b.sign,b.st[l]);setLabel(b.gl,GR[b.st.g][l])});if(typeof VN!=='undefined')vb.textContent=VN[mode][l==='ar'?1:0];if(hmsg.dataset.k)hsay(hmsg.dataset.k);var nb=nearB;nearB=null;setNear(nb);document.title=l==='ar'?'مختبر العلوم الافتراضي':'Virtual Science Lab: walk to a bench, open a lab';
  try{localStorage.setItem('labroom.lang',l)}catch(e){}}
 document.getElementById('lang').onclick=function(){setLang(L==='ar'?'en':'ar')};
-var vb=document.getElementById('view');vb.onclick=function(){top=!top;vb.textContent=vb.getAttribute('data-'+L)===vb.textContent&&top?(L==='ar'?'منظر الطالب':'Student view'):(L==='ar'?'منظر علوي':'Top view');vb.setAttribute('data-en',top?'Student view':'Top view');vb.setAttribute('data-ar',top?'منظر الطالب':'منظر علوي');vb.textContent=vb.getAttribute('data-'+L)};
+var vb=document.getElementById('view'),VN={behind:['View: behind','المنظر: من الخلف'],eyes:['View: my eyes','المنظر: بعينيّ'],top:['View: from above','المنظر: من الأعلى']};
+function setMode(m){mode=m;vb.setAttribute('data-en',VN[m][0]);vb.setAttribute('data-ar',VN[m][1]);vb.textContent=VN[m][L==='ar'?1:0];camYaw=0;fpPitch=0}
+vb.onclick=function(){setMode(mode==='behind'?'eyes':mode==='eyes'?'top':'behind')};
 try{var sl=localStorage.getItem('labroom.lang');if(sl==='ar'||new URLSearchParams(location.search).get('lang')==='ar')setLang('ar')}catch(e){}
 /* ---------- loop ---------- */
 function resize(){var w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
-var tmpV=new TH.Vector3(),camPos=new TH.Vector3(),camLook=new TH.Vector3(),last=performance.now(),first=true,tt=0;
+var driving=false,tmpV=new TH.Vector3(),camPos=new TH.Vector3(),camLook=new TH.Vector3(),last=performance.now(),first=true,tt=0;
 function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;
  /* movement intent */
- var fx=0,fz=0,kx=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0),kz=(keys['s']||keys['arrowdown']?1:0)-(keys['w']||keys['arrowup']?1:0);
- if(L==='ar'&&false)kx=-kx;
- var ix=kx+jv.x,iz=kz+jv.y;
- if(Math.hypot(ix,iz)>.05){var cy=top?0:camYaw,c=Math.cos(cy),s=Math.sin(cy);fx=ix*c+iz*s;fz=-ix*s+iz*c;var m=Math.hypot(fx,fz);if(m>1){fx/=m;fz/=m}target=null}
+ var fx=0,fz=0,H=handDrive(),turnIn=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0)+jv.x+H.t,fwdIn=(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0)-jv.y+H.f;
+ turnIn=Math.max(-1,Math.min(1,turnIn));fwdIn=Math.max(-1,Math.min(1,fwdIn));
+ if(Math.abs(turnIn)>.05||Math.abs(fwdIn)>.05){target=null;yaw-=turnIn*2.2*dt;var step=fwdIn*(fwdIn<0?.55:1);fx=Math.sin(yaw)*step;fz=Math.cos(yaw)*step;driving=true}else driving=false;
+ if(H.fist&&nearB){fistT+=dt;prog.style.width=Math.min(100,fistT/.8*100)+'%';if(fistT>.8){fistT=0;openLab(nearB)}}else{fistT=0;prog.style.width='0'}
+ if(driving){}
  else if(target){var wp=target.path[0],dx=wp[0]-pos.x,dz=wp[1]-pos.z,d=Math.hypot(dx,dz),lastWp=target.path.length===1;if(d<(lastWp?.12:.3)){target.path.shift();if(!target.path.length){if(target.face)yaw=target.face.rot+Math.PI;target=null}}else{fx=dx/d;fz=dz/d;if(lastWp&&d<.6){fx*=d/.6;fz*=d/.6}}}
  var sp=(keys['shift']?3.2:1.9),mv=Math.hypot(fx,fz);
  if(mv>.01){var nx=pos.x+fx*sp*dt,nz=pos.z+fz*sp*dt;if(free(nx,nz)){pos.x=nx;pos.z=nz}else if(free(nx,pos.z))pos.x=nx;else if(free(pos.x,nz))pos.z=nz;else target=null;
-  var want=Math.atan2(fx,fz),dy=((want-yaw+Math.PI*3)%(Math.PI*2))-Math.PI;yaw+=dy*Math.min(1,dt*10);walkT+=dt*sp*3.2}
+  if(!driving){var want=Math.atan2(fx,fz),dy=((want-yaw+Math.PI*3)%(Math.PI*2))-Math.PI;yaw+=dy*Math.min(1,dt*8)}walkT+=dt*sp*3.2}
  else if(target===null&&!(mv>.01)){walkT*=.9}
  me.position.copy(pos);me.rotation.y=yaw;var sw=Math.sin(walkT)*Math.min(1,mv*1.2);arms[0].rotation.x=sw*.6;arms[1].rotation.x=-sw*.6;feet[0].position.z=.04+sw*.14;feet[1].position.z=.04-sw*.14;body.position.y=.66+Math.abs(sw)*.02;
  /* nearest bench */
@@ -231,14 +256,17 @@ function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;
  /* labels near the camera fade out */
  benches.forEach(function(b){[b.sign,b.gl].forEach(function(sp){var w=sp.getWorldPosition(tmpV),d=w.distanceTo(cam.position);sp.material.opacity=Math.max(0,Math.min(1,(d-2.2)/1.6))})});
  /* camera */
- var cp,cl;if(top){cp=new TH.Vector3(pos.x*.4,19,pos.z*.4+7);cl=new TH.Vector3(pos.x*.4,0,pos.z*.4)}
- else{var cyaw=yaw+Math.PI+camYaw;if(!drag&&mv>.01&&!keys['arrowdown']&&!keys['s'])camYaw*=Math.pow(.25,dt);cp=new TH.Vector3(pos.x-Math.sin(yaw+camYaw)*camDist*Math.cos(camPitch),1.5+camDist*Math.sin(camPitch),pos.z-Math.cos(yaw+camYaw)*camDist*Math.cos(camPitch));
+ var cp,cl;me.visible=mode!=='eyes';glove.visible=mode==='eyes';
+ if(mode==='top'){cp=new TH.Vector3(pos.x*.4,19,pos.z*.4+7);cl=new TH.Vector3(pos.x*.4,0,pos.z*.4)}
+ else if(mode==='eyes'){if(!drag&&mv>.01)camYaw*=Math.pow(.2,dt);var ly=yaw+camYaw;cp=new TH.Vector3(pos.x+Math.sin(yaw)*.12,1.62+Math.abs(sw)*.02,pos.z+Math.cos(yaw)*.12);cl=new TH.Vector3(cp.x+Math.sin(ly)*3,1.62+Math.tan(fpPitch-.12)*3,cp.z+Math.cos(ly)*3);
+  var gx=handOn&&H.x!=null?(H.x-.5)*.5:.12,gy=handOn&&H.y!=null?(.5-H.y)*.3:-.02;glove.position.set(.16+gx*.5,-.2+gy,-.42);glove.rotation.set(-.25,0,-gx*.6);fing.forEach(function(f2){f2.scale.z=H.fist?.35:1;f2.position.z=H.fist?-.06:-.085});thumb.scale.z=H.fist?.5:1}
+ else{var cyaw=yaw+Math.PI+camYaw;if(!drag&&mv>.01)camYaw*=Math.pow(.25,dt);cp=new TH.Vector3(pos.x-Math.sin(yaw+camYaw)*camDist*Math.cos(camPitch),1.5+camDist*Math.sin(camPitch),pos.z-Math.cos(yaw+camYaw)*camDist*Math.cos(camPitch));
   /* keep the camera inside the room */
   cp.x=Math.max(-RW/2+.4,Math.min(RW/2-.4,cp.x));cp.z=Math.max(-RD/2+.4,Math.min(RD/2-.4,cp.z));cp.y=Math.min(3.0,cp.y);cl=new TH.Vector3(pos.x,1.25,pos.z)}
- if(first){camPos.copy(cp);camLook.copy(cl);first=false}camPos.lerp(cp,Math.min(1,dt*5));camLook.lerp(cl,Math.min(1,dt*7));cam.position.copy(camPos);cam.lookAt(camLook);
+ if(first){camPos.copy(cp);camLook.copy(cl);first=false}var k1=mode==='eyes'?dt*14:dt*5,k2=mode==='eyes'?dt*14:dt*7;camPos.lerp(cp,Math.min(1,k1));camLook.lerp(cl,Math.min(1,k2));cam.position.copy(camPos);cam.lookAt(camLook);
  R.render(sc,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__room={pos:pos,benches:benches,setTarget:function(i){var b=benches[i];goTo(b.front.x,b.front.z,b)},get near(){return nearB&&nearB.st.f},setLang:setLang};
+window.__room={setMode:function(m){setMode(m)},handOn:function(v){handOn=v},pos:pos,benches:benches,setTarget:function(i){var b=benches[i];goTo(b.front.x,b.front.z,b)},get near(){return nearB&&nearB.st.f},setLang:setLang};
 })();
 </script>
 </body>
