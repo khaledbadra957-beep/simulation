@@ -197,6 +197,41 @@ ol.steps li::marker{font-family:var(--data);font-weight:600;color:var(--accent)}
 .rlres.empty{font-family:var(--body);font-size:1rem;font-weight:400;color:var(--muted)}
 footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+#p-practical{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,32%);align-items:start;gap:16px}
+#pr-kit,#pr-desk,#pr-sheet{min-width:0}
+#pr-kit .panel,#pr-kit .transport>.btn:nth-child(-n+2){display:none}
+#pr-kit .scene{height:clamp(330px,49vh,560px);position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(156deg,#213e48,#10232d 75%);isolation:isolate}
+#pr-kit canvas.stage{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0}
+#pr-kit .transport{margin-top:8px;gap:4px}
+#pr-kit .grow{display:none}
+#pr-kit .sk-badge{color:white;background:#173641db;padding:4px 8px;border-radius:7px;font:600 14px system-ui,"Segoe UI",Tahoma,sans-serif}
+#pr-kit .sk-hint{font-size:13px}
+#pr-desk{border-inline-start:1px solid var(--line);padding-inline-start:16px;display:grid;gap:10px}
+#pr-desk h2{font-size:1.35rem}#pr-desk p{margin:0}
+#p-practical :is(button,select,input){min-height:44px}
+#pr-desk :is(input,select),#pr-sheet input{border:1px solid var(--line);border-radius:8px;background:var(--stage);color:var(--ink);padding:6px 8px;font:inherit;max-width:100%}
+.pr-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pr-kicker{color:var(--accent);font-weight:700;font-size:14px}
+#pr-desk button.next{outline:2px solid var(--accent);outline-offset:1px}
+#pr-lens{width:100%;height:146px;background:#102934;border-radius:10px}
+#pr-hint{border-inline-start:3px solid var(--accent);padding-inline-start:8px}
+#pr-sheet,#pr-status{grid-column:1/-1}
+#pr-sheet table{table-layout:fixed}#pr-sheet th{white-space:normal;text-align:start}#pr-sheet input{width:100%}
+#pr-sheet td{padding:4px}#pr-sheet .pr-row{margin-top:8px}
+#pr-kit .pr-handle{position:absolute;transform:translate(-50%,-50%);background:#164958;color:white;border:2px solid #8ce9d7;box-shadow:0 0 12px #62e0c780;border-radius:12px;padding:5px 9px;font:700 13px system-ui,"Segoe UI",Tahoma,sans-serif;touch-action:none;cursor:grab}
+#pr-kit .pr-target{pointer-events:none;position:absolute;transform:translate(-50%,-50%);border:2px dashed #fff4b5;border-radius:50%;width:58px;height:58px;background:#f0cf681a}
+#pr-status:empty,#pr-kit .sk-badge:empty,#pr-model-note{display:none}
+#p-practical:not([hidden])~footer #pr-legacy-note{display:none}
+#p-practical:not([hidden])~footer #pr-model-note{display:inline}
+#pr-lens{outline:2px solid var(--accent);outline-offset:1px}
+@media(max-width:520px){
+ #p-practical #pr-sheet table{min-width:0;display:block}
+ #pr-sheet thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #pr-sheet tbody,#pr-sheet tr{display:block}
+ #pr-sheet td{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:8px;align-items:center;text-align:start;padding:6px 9px}
+ #pr-sheet td::before{content:attr(data-label);white-space:normal;font:600 14px system-ui,"Segoe UI",Tahoma,sans-serif}
+}
+@media(max-width:820px){#p-practical{grid-template-columns:minmax(0,1fr)}#pr-desk{border:0;padding:0}#pr-kit .scene{height:320px}#pr-sheet table{min-width:640px}}
 </style><script src="lab-viz.js"></script><script src="parts.js"></script>
 <script src="bench-setup.js"></script><link rel="stylesheet" href="site.css">
 </head><body>
@@ -221,6 +256,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
   <button class="tab" role="tab" aria-selected="false" data-tab="prep">2 · Prepare from a solid</button>
   <button class="tab" role="tab" aria-selected="false" data-tab="tit">3 · Titration</button>
   <button class="tab" role="tab" aria-selected="false" data-tab="real">4 · Real lab</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="practical" aria-controls="p-practical">Do the practical</button>
   <button class="tab" role="tab" aria-selected="false" data-tab="chal">5 · Challenge</button>
   <button class="tab" role="tab" aria-selected="false" data-tab="ex" id="tab-ex">Your exercise</button>
  </div>
@@ -394,6 +430,12 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
   </div>
  </section>
  <!-- ================= TAB 5: CHALLENGE ================= -->
+ <section class="bench" id="p-practical" role="tabpanel" aria-label="Do the practical / نفّذ التجربة" hidden>
+  <div id="pr-kit"></div>
+  <aside id="pr-desk"></aside>
+  <div id="pr-sheet" hidden></div>
+  <div id="pr-status" class="note" role="status" aria-live="polite"></div>
+ </section>
  <section class="bench" id="p-chal" role="tabpanel" hidden>
   <div class="grid2">
    <div class="col">
@@ -437,7 +479,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
   <div class="card"><h3>Your exercise</h3><p id="exText" style="margin:0"></p><ol id="exQs" class="exqs"></ol></div>
  </section>
 
- <footer>Designed and built by Mr Khaled. Model: pH from the charge balance (H₂SO₄ treated as a strong diprotic acid, Ka(CH₃COOH) = 1.8 × 10⁻⁵), 1 drop = 0.05 mL, burette read to ±0.05 mL. Unknown concentrations are random each time.</footer>
+ <footer><span id="pr-legacy-note">Designed and built by Mr Khaled. Model: pH from the charge balance (H₂SO₄ treated as a strong diprotic acid, Ka(CH₃COOH) = 1.8 × 10⁻⁵), 1 drop = 0.05 mL, burette read to ±0.05 mL. Unknown concentrations are random each time.</span><span id="pr-model-note"></span></footer>
 </div>
 
 <script>
@@ -459,7 +501,7 @@ $('#themeBtn').onclick=()=>{const n=isDark()?'light':'dark';root.setAttribute('d
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeLabel);
 let tab='dil';
 $$('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));
- ['dil','prep','tit','real','chal','ex'].forEach(t=>$('#p-'+t).hidden=t!==tab);if($('.bench.fs'))exitFs();drawAll()});
+ ['dil','prep','tit','real','practical','chal','ex'].forEach(t=>$('#p-'+t).hidden=t!==tab);if($('.bench.fs'))exitFs();drawAll()});
 $('#fsBtn').onclick=async()=>{const b=$('#p-'+tab);const on=!b.classList.contains('fs');$$('.bench').forEach(x=>x.classList.remove('fs'));
  if(on){b.classList.add('fs');try{await b.requestFullscreen?.()}catch(e){}}else{try{document.fullscreenElement&&await document.exitFullscreen()}catch(e){}}
  $('#fsBtn').textContent=on?'Exit full screen':'Full screen';drawAll()};
@@ -1072,6 +1114,388 @@ function exSolve(){const X=exRead();if(!X||!window.Tour)return;
   steps.push({title:'Your answers',html:calc(`m = C × V × M = ${C} × ${V/1000} × ${so.M} = ${fx(need,2)} g\nGlassware: analytical balance, beaker, stirring rod, funnel, ${V} mL volumetric flask`)+'<p>Compare them with your own working.</p>'})}
  setTimeout(()=>Tour.start(steps,{label:'Exercise',skipText:'Stop',doneText:'Finish',lazy:true}),80)}
 $('#exSolve').onclick=exSolve;
+</script>
+<script src="sim-kit.js"></script>
+<script>
+/* Do the practical — interactive bench and student notebook. */
+(()=>{
+'use strict';
+const host=document.getElementById('pr-kit'), desk=document.getElementById('pr-desk'), sheet=document.getElementById('pr-sheet');
+const rootPanel=document.getElementById('p-practical'), status=document.getElementById('pr-status');
+let kit, lang='en', mode='book', stage, drag=null, hint=null, record={}, handles={}, animation=null;
+const bi=(en,ar)=>({en,ar}), t=pair=>pair[lang], B=(en,ar)=>t(bi(en,ar));
+const titles={
+ safety:bi('Before you start','قبل البدء'), clamp:bi('Clamp the burette','ثبّت السحاحة'), rinse:bi('Rinse the burette','اشطف السحاحة'),
+ fill:bi('Fill the burette','املأ السحاحة'), initial:bi('Read the initial volume','اقرأ الحجم الابتدائي'), pipette:bi('Transfer the acid','انقل الحمض'),
+ indicator:bi('Add the indicator','أضف الكاشف'), tap:bi('Titrate drop by drop','عاير قطرةً قطرة'), final:bi('Read the final volume','اقرأ الحجم النهائي'),
+ results:bi('Results table','جدول النتائج')};
+const captions={
+ safety:bi('Wear goggles and gloves. Acids and bases can burn. Tell your teacher about spills and clean them up as directed.','ارتدِ نظارات الوقاية والقفازات. قد تسبّب الأحماض والقواعد حروقًا. أخبر معلمك بأي انسكاب ونظّفه وفق تعليماته.'),
+ clamp:bi('Drag the burette to the clamp, or use the tool buttons.','اسحب السحاحة إلى المِشبك، أو استخدم أزرار الأدوات.'),
+ rinse:bi('Drag the NaOH bottle to the burette. Rinse the walls and drain through the tip into the waste beaker.','اسحب زجاجة هيدروكسيد الصوديوم إلى السحاحة. اشطف جدرانها وصرّف المحلول عبر الطرف في كأس النفايات.'),
+ fill:bi('Drag the bottle back. Fill the burette and its tip with 0.1000 M NaOH.','اسحب الزجاجة مرة أخرى. املأ السحاحة وطرفها بمحلول هيدروكسيد الصوديوم بتركيز ⁦0.1000 M⁩.'),
+ initial:bi('Align your eyes with the bottom of the meniscus. Estimate to 0.01 mL. The scale increases downwards.','حاذِ عينيك مع أسفل السطح الهلالي. قدّر القراءة إلى ⁦0.01 mL⁩. تزداد الأرقام نحو الأسفل.'),
+ indicator:bi('Add 2–3 drops of phenolphthalein. Choose an indicator whose colour change falls in the steep pH rise near equivalence.','أضف قطرتين أو ثلاثًا من الفينولفثالين. اختر كاشفًا يتغيّر لونه ضمن الارتفاع الحاد للرقم الهيدروجيني قرب نقطة التكافؤ.'),
+ tap:bi('Swirl as you add base. When the pink fades slowly, switch to single drops. Close the tap at the first lasting pale pink.','حرّك الدورق حركة دائرية أثناء إضافة القاعدة. عندما يزول اللون الوردي ببطء، أضف قطرةً قطرة. أغلق الصنبور عند أول لون وردي باهت ثابت.'),
+ final:bi('Read the bottom of the meniscus again. Record two decimal places.','اقرأ أسفل السطح الهلالي مرة أخرى وسجّل القراءة بمنزلتين عشريتين.'),
+ results:bi('Equivalence means the reacting amounts match the equation. The end point is the colour change you observed.','عند نقطة التكافؤ تتوافق كميات المتفاعلات مع المعادلة الموزونة. أمّا نقطة النهاية فتحدّدها بتغيّر اللون الذي تلاحظه.')};
+const toolsText={tube:bi('Burette','السحاحة'),bottle:bi('NaOH bottle','زجاجة NaOH'),pipette:bi('Pipette','الماصة'),indicator:bi('Dropper','القطّارة')};
+const toolFor={clamp:'tube',rinse:'bottle',fill:'bottle',pipette:'pipette',indicator:'indicator'};
+const nextStage={clamp:'rinse',rinse:'fill',fill:'initial',pipette:'indicator'};
+const modes={book:bi('Book example · HCOOH','مثال الكتاب · HCOOH'),unknown:bi('Unknown · HCOOH','مجهول التركيز · HCOOH'),sulfur:bi('Unknown · H₂SO₄','مجهول التركيز · H₂SO₄')};
+const key='khaled.titration.practical.stars.v1';
+/* OWN NUMBERS: 50 mL burette; initial 0.46 mL; simulated drops 0.04 mL.
+   A 10.00 mL pipette fits the full diprotic unknown range in one filling.
+   Explore targets are sampled on the reachable drop grid inside 0.05–0.15 M. */
+const initial=0.46, drop=0.04, capacity=50, baseM=0.1000;
+let run, sound;
+const lastUnknown={};
+function reset(priorSafety=false){
+ const ratio=mode==='sulfur'?2:1, aliquot=ratio===2?10:25;
+ const perDrop=baseM*drop/(ratio*aliquot);
+ const lo=Math.ceil(.05/perDrop-1e-8), hi=Math.floor(.15/perDrop+1e-8);
+ let target=457; // 18.28 mL divided by the simulated drop volume.
+ if(mode!=='book'){
+  target=lo+Math.floor(Math.random()*(hi-lo+1));
+  if(target===lastUnknown[mode])target=target===hi?lo:target+1;
+  lastUnknown[mode]=target;
+ }
+ run={ratio,aliquot,target,drops:0,addedIndicator:0,eye:-1,flow:0,remainder:0,time:0,flash:0,stars:[false,false,false],answers:Array(6).fill(''),reading:''};
+ stage=priorSafety?'clamp':'safety';drag=null;animation=null;hint=null;status.textContent='';
+ if(kit){kit.setCam('observer');render()}
+}
+const titre=()=>Number((drop*run.drops).toFixed(2)), reading=()=>initial+titre(), atEnd=()=>run.drops>=run.target;
+const acid=()=>run.ratio===2?'H₂SO₄':'HCOOH';
+const steps={clamp:1,rinse:2,fill:2,initial:2,pipette:3,indicator:4,tap:5,final:6,results:7};
+function gotoStage(s){stage=s;hint=null;run.reading='';run.eye=-1;if(s==='initial'||s==='final')kit.setCam('ride');else if(s==='pipette'||s==='results')kit.setCam('observer');render()}
+function award(i){
+ run.stars[i]=true;
+ try{record=JSON.parse(localStorage.getItem(key)||'{}')||{};record[mode]=Math.max(Number(record[mode])||0,run.stars.filter(Boolean).length);localStorage.setItem(key,JSON.stringify(record))}catch(e){}
+}
+function advise(pair){hint=pair;const el=desk.querySelector('#pr-hint');if(el)el.textContent=t(pair)}
+const parallax=bi('Looking from above or below shifts the reading. Choose eye level.','تتغيّر القراءة عند النظر من أعلى أو أسفل. اختر مستوى العين.');
+function useTool(id){
+ if(id!==toolFor[stage]){advise(bi('Follow the glowing tool. You can try again.','اتبع الأداة المضيئة. يمكنك المحاولة من جديد.'));return}
+ animation={id,stage,start:run.time};
+ if(stage==='indicator'){run.addedIndicator++;if(run.addedIndicator===3){award(0);gotoStage('tap')}else render();return}
+ gotoStage(nextStage[stage])
+}
+function closeForReading(){
+ if(!atEnd()){run.flow=0;render();advise(bi('The pink still fades. Add more base.','لا يزال اللون الوردي يزول. أضف مزيدًا من القاعدة.'));return}
+ run.flow=0;if(run.drops===run.target)award(1);gotoStage('final')
+}
+function addDrop(){if(reading()+drop>capacity){run.flow=0;return}
+ run.drops++;run.flash=1;
+}
+function tick(dt,params,state,snd){
+ sound=snd;
+ run.time+=dt;run.flash=Math.max(0,run.flash-dt*1.6);
+ if(stage!=='tap'||!run.flow)return;
+ /* OWN NUMBERS: flow 4.00 or 0.20 mL/s; guided pauses 0.28 and 0.04 mL before the end. */
+ run.remainder+=dt*run.flow/drop;
+ while(run.remainder>=1&&run.flow){
+  run.remainder--;addDrop();
+  if(mode==='book'&&((run.flow===4&&run.drops===run.target-7)||(run.flow===.2&&run.drops===run.target-1))){
+   run.flow=0;render();advise(bi('Tap closed for practice. Choose a slower setting to finish.','أُغلق الصنبور للتدرّب. اختر إعدادًا أبطأ لإكمال المعايرة.'));
+  }
+ }
+}
+function appearance(){
+ if(!run.drops)return 'clear';
+ if(run.drops>run.target)return 'over';
+ if(atEnd())return 'pale';
+ return run.target-run.drops<=15&&run.flash>0?'flash':'clear';
+}
+const colours={clear:0xaddde0,flash:0xe7a0bc,pale:0xf0b8cc,over:0xc92879};
+const states={clear:bi('Colourless','عديم اللون'),flash:bi('Pink fades','ورديّ يزول'),pale:bi('Pale pink stays','ورديّ باهت ثابت'),over:bi('Dark pink · overshot','ورديّ داكن · تجاوزت نقطة النهاية')};
+reset();
+const button=(action,label,cls='')=>'<button type="button" class="btn '+cls+'" data-pr="'+action+'">'+label+'</button>';
+const levelNames=[bi('Too high','أعلى من اللازم'),bi('Eye level','مستوى العين'),bi('Too low','أخفض من اللازم')];
+const headers=()=>[B('Initial (mL)','الابتدائية (mL)'),B('Final (mL)','النهائية (mL)'),B('NaOH used (mL)','حجم NaOH المستهلَك (mL)'),B('NaOH (mol)','كمية NaOH (mol)'),acid()+' (mol)',acid()+' (mol/L)'];
+const number=s=>Number(String(s).trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٫,]/g,'.'));
+function render(){
+ const ar=lang==='ar';for(const el of [desk,sheet,status]){el.dir=ar?'rtl':'ltr';el.lang=lang}
+ document.querySelector('[data-tab="practical"]').textContent=B('Do the practical','نفّذ التجربة');
+ const modelNote=document.getElementById('pr-model-note');modelNote.dir=ar?'rtl':'ltr';modelNote.lang=lang;
+ modelNote.textContent=B('Mr Khaled · Practical model: one drop = 0.04 mL.','الأستاذ خالد · نموذج التجربة: حجم القطرة الواحدة ⁦0.04 mL⁩.');
+ const note=stage==='pipette'?B('Use a pipette bulb to transfer ','استخدم كرة الماصة لنقل ' )+'<bdi>'+run.aliquot.toFixed(2)+' mL '+acid()+'</bdi>'+B(' into the flask.',' إلى الدورق.'):t(captions[stage]);
+ let content='<span class="pr-kicker">'+(stage==='safety'?B('Lab safety','السلامة في المختبر'):t(modes[mode])+' · '+B('Step ','الخطوة ')+steps[stage])+'</span><h2>'+t(titles[stage])+'</h2><p>'+note+'</p>';
+ if(stage==='safety')content+=button('ready',B("I’m ready",'أنا مستعد'),'primary');
+ if(stage==='clamp')content+='<label>'+B('Experiment','التجربة')+' <select id="pr-mode">'+Object.keys(modes).map(m=>'<option value="'+m+'" '+(m===mode?'selected':'')+'>'+t(modes[m])+'</option>').join('')+'</select></label>';
+ if(toolFor[stage]){
+  content+='<div class="pr-row">'+Object.keys(toolsText).map(id=>button(id,t(toolsText[id]),id===toolFor[stage]?'next':'')).join('')+'</div>';
+  if(stage==='indicator'){
+   if(run.ratio===1)content+='<p class="note">'+B('For HCOOH and NaOH, equivalence falls between pH 8 and 9. Phenolphthalein changes colour in this rise.','عند معايرة حمض الميثانويك بهيدروكسيد الصوديوم يقع التكافؤ بين الرقمين الهيدروجينيين 8 و9. ويتغيّر لون الفينولفثالين ضمن هذا الارتفاع.')+'</p>';
+   content+='<b>'+B('Drops added','عدد القطرات المضافة')+' · '+run.addedIndicator+'</b>';
+   if(run.addedIndicator===2)content+=button('begin',B('Start titrating','ابدأ المعايرة'),'primary');
+  }
+ }
+ if(stage==='initial'||stage==='final'){
+  content+='<canvas id="pr-lens" width="640" height="292" role="img"></canvas><div class="pr-row">'+levelNames.map((q,i)=>button('eye'+i,t(q),run.eye===i-1?'primary':'')).join('')+'</div><label>'+B('Burette reading','قراءة السحاحة')+' (mL) <input id="pr-reading" type="text" inputmode="decimal" dir="ltr" size="6" autocomplete="off"></label>'+button('record',B('Record reading','سجّل القراءة'),'primary');
+ }
+ if(stage==='tap'){
+  const options=[['fast',bi('Fast stream','تيار سريع'),4],['slow',bi('Slow drops','قطرات بطيئة'),.2],['single',bi('Single drop','قطرة واحدة'),null],['close',bi('Close tap','أغلق الصنبور'),0]];
+  content+='<div class="pr-row">'+options.map(([id,q,v])=>button(id,t(q),run.flow===v?'primary':'')).join('')+'</div>'+button('finish',B('Take final reading','خذ القراءة النهائية'));
+ }
+ if(stage==='results'){
+  content+='<bdi dir="ltr">'+(run.ratio===2?'H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O':'HCOOH + NaOH → HCOONa + H₂O')+'</bdi><div>'+run.stars.map(v=>v?'★':'☆').join(' ')+' · '+B('This run','هذه المحاولة')+'</div>';
+  content+='<p>'+B('Your readings','قراءاتك')+' · <bdi>'+number(run.initialNote).toFixed(2)+' → '+number(run.finalNote).toFixed(2)+' mL</bdi></p>';
+  const best=Number(record[mode])||0;
+  if(best)content+='<small>'+B('Best on this device','أفضل نتيجة على هذا الجهاز')+' · '+best+'/3</small>';
+ }
+ if(stage!=='safety')content+='<p id="pr-hint" class="note" role="status">'+(hint?t(hint):'')+'</p>'+button('restart',B('Restart the titration','أعد المعايرة'));
+ desk.innerHTML=content;
+ if(desk.querySelector('#pr-reading')){desk.querySelector('#pr-reading').value=run.reading;drawLens()}
+ sheet.hidden=stage!=='results';
+ if(stage==='results'){
+  const labels=headers();
+  sheet.innerHTML='<div class="tablewrap"><table><thead><tr>'+labels.map(q=>'<th scope="col">'+q+'</th>').join('')+'</tr></thead><tbody><tr>'+labels.map((q,i)=>'<td><input aria-label="'+q+'" data-result="'+i+'" dir="ltr" inputmode="decimal" autocomplete="off"></td>').join('')+'</tr></tbody></table></div><div class="pr-row">'+button('check',B('Check results','تحقّق من النتائج'),'primary')+'</div>';
+  sheet.querySelectorAll('input').forEach((el,i)=>{el.value=run.answers[i];el.parentElement.dataset.label=labels[i]});
+ }else sheet.replaceChildren();
+ updateHandle();
+}
+function drawLens(){
+ const cv=desk.querySelector('#pr-lens');if(!cv)return;
+ const x=cv.getContext('2d'),actual=reading(), apparent=actual+run.eye*.06;
+ const anchor=Math.floor(actual*10)/10,py=v=>126+(v-anchor)*440;
+ x.clearRect(0,0,640,292);x.direction='ltr';x.textAlign='right';x.font='600 24px system-ui,"Segoe UI",Tahoma,sans-serif';
+ for(let i=-4;i<=4;i++){const value=anchor+i/10,y=py(value);if(value<0||y<15||y>280)continue;
+  x.strokeStyle='#b8d5d8';x.beginPath();x.moveTo(218,y);x.lineTo(290,y);x.stroke();x.fillStyle='#eef9fa';x.fillText(value.toFixed(1),205,y+8)}
+ const y=py(apparent);x.fillStyle='#72cad461';x.beginPath();x.moveTo(290,y-18);x.quadraticCurveTo(355,y+18,420,y-18);x.lineTo(420,292);x.lineTo(290,292);x.fill();
+ x.strokeStyle='#acf4fa';x.lineWidth=4;x.beginPath();x.moveTo(290,y-18);x.quadraticCurveTo(355,y+18,420,y-18);x.stroke();
+ for(const edge of [290,420]){x.beginPath();x.moveTo(edge,0);x.lineTo(edge,292);x.stroke()}
+ x.setLineDash([8,6]);x.lineWidth=2;x.strokeStyle='#ffcf7b';x.beginPath();x.moveTo(355,y);x.lineTo(550,y-run.eye*42);x.stroke();x.setLineDash([]);
+ cv.setAttribute('aria-label',B('Magnified meniscus. Apparent reading ','السطح الهلالي مكبّرًا. القراءة الظاهرية ')+apparent.toFixed(2)+' mL · '+t(levelNames[run.eye+1]));
+}
+function checkResults(){
+ const first=number(run.initialNote),last=number(run.finalNote),v=last-first,mol=v/1000*baseM,ac=mol/run.ratio;
+ const expected=[first,last,v,mol,ac,baseM*drop*run.target/run.ratio/run.aliquot];
+ const near=(a,b,tol)=>Number.isFinite(a)&&Math.abs(a-b)<=tol+1e-12;
+ const cues=[
+  bi('Check the initial meniscus reading.','راجع القراءة الابتدائية للسطح الهلالي.'),bi('Check the final meniscus reading.','راجع القراءة النهائية للسطح الهلالي.'),
+  bi('Subtract initial from final to find the volume used.','اطرح القراءة الابتدائية من النهائية لحساب الحجم المستهلَك.'),
+  bi('Change mL to L, then multiply by 0.1000 mol/L.','حوّل الحجم إلى لتر، ثم اضرب في ⁦0.1000 mol/L⁩.'),
+  run.ratio===2?bi('Two moles of NaOH react with one mole of H₂SO₄. Divide the base moles by two.','يتفاعل مولان من NaOH مع مول واحد من H₂SO₄. اقسم كمية القاعدة على اثنين.'):bi('HCOOH and NaOH react in a 1 : 1 mole ratio.','يتفاعل HCOOH مع NaOH بنسبة مولية ⁦1 : 1⁩.'),
+  bi('Divide acid moles by the pipetted volume in litres. Excess base also raises the measured molarity.','اقسم كمية الحمض بالمول على حجم العيّنة باللتر. تؤدي زيادة القاعدة أيضًا إلى ارتفاع التركيز المقاس.')];
+ const valid=expected.map((n,i)=>run.answers[i].trim()!==''&&near(number(run.answers[i]),n,i<3?.000001:.02*n));
+ if(valid[5])award(2);
+ const bad=valid.indexOf(false);hint=bad<0?bi('Well done! Your readings and calculations agree.','أحسنت! قراءاتك وحساباتك متوافقة.'):cues[bad];
+ render();if(bad>=0){const input=sheet.querySelector('[data-result="'+bad+'"]');input.setAttribute('aria-invalid','true');input.focus()}
+}
+function action(k){
+ if(sound)sound.blip();
+ if(k==='ready'){gotoStage('clamp');return}
+ if(k==='restart'){reset(true);return}
+ if(k in toolsText){useTool(k);return}
+ if(k==='begin'&&run.addedIndicator>=2){award(0);gotoStage('tap');return}
+ if(k.startsWith('eye')){run.eye=Number(k.slice(3))-1;hint=run.eye?parallax:null;render();return}
+ if(k==='record'){
+  if(run.eye){advise(parallax);return}
+  if(!/^\d+[.,٫]\d{2}$/.test(run.reading.trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)))||Math.abs(number(run.reading)-reading())>.010001){
+   advise(bi('Read the lowest point. Estimate one digit between the 0.1 mL marks and enter two decimal places.','اقرأ أدنى نقطة. قدّر رقمًا بين علامات ⁦0.1 mL⁩ واكتب منزلتين عشريتين.'));return}
+  if(stage==='initial'){run.initialNote=run.reading;gotoStage('pipette')}
+  else{run.finalNote=run.reading;gotoStage('results')}return
+ }
+ if(k==='check'){checkResults();return}
+ if(stage!=='tap')return;
+ if(k==='finish'){closeForReading();return}
+ run.flow=k==='fast'?4:k==='slow'?.2:0;run.remainder=0;
+ if(k==='single')addDrop();
+ hint=null;render()
+}
+rootPanel.addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if(b)action(b.dataset.pr)});
+rootPanel.addEventListener('input',e=>{if(e.target.id==='pr-reading')run.reading=e.target.value;if(e.target.hasAttribute('data-result'))run.answers[Number(e.target.dataset.result)]=e.target.value});
+desk.addEventListener('change',e=>{if(e.target.id==='pr-mode'){mode=e.target.value;reset(true)}});
+desk.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pr-reading')action('record')});
+/* OWN NUMBERS: apparatus dimensions, camera framing, colours and animation rates are visual choices.
+   The 50 mL scale spans 2.0 scene units. Flask surface height indicates relative fill only. */
+const locations={tube:[-2.05,0,0],bottle:[.72,0,0],pipette:[1.53,0,0],indicator:[2.14,0,0]};
+const station=-.68, bottom=1.48, top=3.48;
+const wet=()=>['initial','pipette','indicator','tap','final','results'].includes(stage);
+const hasAcid=()=>['indicator','tap','final','results'].includes(stage);
+const liquidY=()=>top-(top-bottom)*reading()/capacity;
+function clear(c,f){
+ const e=host.querySelector('.scene');if(e&&e.closest('.sk-nohud'))return c;
+ const w=e?e.clientWidth:1200,d=Math.hypot(...c.pos.map((v,i)=>v-c.look[i])),k=f==null?1:f;
+ if(w>=640){const s=d*.24*k;c.pos[0]+=s;c.look[0]+=s}else{const s=d*.1*k;c.pos[1]+=s;c.look[1]+=s}return c
+}
+function benchCamera(){const w=host.clientWidth,h=host.querySelector('.scene')?.clientHeight||400;
+ const dist=Math.max(4.85,5.5*h/Math.max(1,w));return clear({pos:[.46,2.64,dist],look:[0,1.77,0]},.06)}
+function where(id){
+ const p=locations[id].slice();if(id==='tube'&&stage!=='safety'&&stage!=='clamp')p[0]=station;
+ if(drag&&drag.id===id){p[0]+=drag.dx;p[1]+=drag.dy}
+ if(animation&&animation.id===id&&id!=='tube'){
+  const elapsed=run.time-animation.start,amp=elapsed<1.3?Math.sin(Math.PI*elapsed/1.3):0;
+  const goal=animation.stage==='fill'||animation.stage==='rinse'?3.62:1.23;
+  p[0]+=(station-p[0])*amp;p[1]+=goal*amp
+ }return p
+}
+const markerHeight={tube:2.55,bottle:.76,pipette:1.48,indicator:.65};
+function dest(){if(stage==='clamp')return [station,2.55,0];if(stage==='rinse'||stage==='fill')return [station,3.42,0];return [station,1,0]}
+let models, flaskFluid, liquidProfile, buretteFluid, waste, rinsate, flask, stream, dropMesh, swirl, tapLever;
+function build(TH,scene){
+ models={};
+ const mat=(c,alpha=1,metal=0)=>new TH.MeshStandardMaterial({color:c,roughness:.38,metalness:metal,transparent:alpha<1,opacity:alpha,depthWrite:alpha===1,side:TH.DoubleSide});
+ const glass=mat(0xc0e8ec,.24),teal=mat(0x177889),steel=mat(0xb7cbca,1,.55),dark=mat(0x203b47),light=mat(0xe6ede8),amber=mat(0xa76226,.91),blue=mat(0x98d7dd,.75);
+ function mesh(g,m,x,y,z,parent=scene){const o=new TH.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o}
+ function cyl(rt,rb,height,m,x,y,z,parent){return mesh(new TH.CylinderGeometry(rt,rb,height,36),m,x,y,z,parent)}
+ function box(w,h,d,m,x,y,z,parent){return mesh(new TH.BoxGeometry(w,h,d),m,x,y,z,parent)}
+ function vessel(points,m,parent){return mesh(new TH.LatheGeometry(points.map(([r,h])=>new TH.Vector2(r,h)),48),m,0,0,0,parent)}
+ function group(parent=scene){const g=new TH.Group();parent.add(g);return g}
+ function band(r,y,m,parent){const tor=mesh(new TH.TorusGeometry(r,.012,8,44),m,0,y,0,parent);tor.rotation.x=Math.PI/2;return tor}
+ function tag(label,x,y,z,w,parent){
+  const c=document.createElement('canvas');c.width=256;c.height=72;const ctx=c.getContext('2d');ctx.direction='ltr';ctx.fillStyle='#e5eeea';ctx.fillRect(0,0,256,72);ctx.fillStyle='#133c48';ctx.font='bold 44px system-ui,"Segoe UI",Tahoma,sans-serif';ctx.textAlign='center';ctx.fillText(label,128,52);
+  const s=new TH.Sprite(new TH.SpriteMaterial({map:new TH.CanvasTexture(c),depthWrite:false}));s.position.set(x,y,z);s.scale.set(w,w*72/256,1);parent.add(s)
+ }
+ scene.add(new TH.HemisphereLight(0xfff7e9,0x87b7c8,.76));const lamp=new TH.DirectionalLight(0xffffff,.73);lamp.position.set(-3,6,4);scene.add(lamp);
+ box(6.9,.16,2.05,mat(0x304850),0,-.12,0);box(6.85,.035,2,mat(0x527071),0,-.026,0);
+ box(1.14,.075,.7,dark,-1.08,.04,-.13);cyl(.043,.043,3.56,steel,-1.35,1.82,-.18);
+ box(.69,.08,.105,steel,-1.03,2.56,-.16);box(.22,.12,.25,teal,station,2.56,-.08);
+ box(.93,.035,.78,mat(0xa6b2aa),station,.015,.04);
+ for(const id of Object.keys(locations))models[id]=group();
+ const tube=models.tube;
+ vessel([[.068,bottom],[.068,top+.13],[.085,top+.15]],glass,tube);
+ band(.076,top+.14,steel,tube);vessel([[.018,1.07],[.023,1.28],[.067,bottom]],glass,tube);
+ cyl(.095,.095,.07,teal,0,1.39,0,tube);tapLever=box(.34,.06,.08,teal.clone(),0,1.38,.04,tube);
+ for(let i=0;i<=100;i++){const y=top-(top-bottom)*i/100;
+  box(i%10===0?.095:.045,.005,.012,light,-.017,y,.068,tube);
+  if(i%20===0)tag(String(i/2),.17,y,.04,.13,tube)
+ }
+ buretteFluid=cyl(.058,.058,1,blue,0,0,0,tube);
+ const bottle=models.bottle;vessel([[0,.03],[.27,.03],[.27,.68],[.13,.82],[.12,.95]],mat(0x8cc6c9,.7),bottle);cyl(.13,.13,.12,teal,0,.97,0,bottle);tag('NaOH',0,.43,.26,.48,bottle);
+ const pip=models.pipette;vessel([[.009,.07],[.026,.26],[.026,.70],[.085,.85],[.085,1.04],[.024,1.17],[.024,1.52]],glass,pip);cyl(.067,.078,.27,teal,0,1.58,0,pip);band(.03,1.28,dark,pip);
+ const ind=models.indicator;vessel([[0,.03],[.16,.03],[.16,.40],[.07,.48],[.07,.58]],amber,ind);cyl(.088,.09,.10,dark,0,.58,0,ind);cyl(.052,.074,.17,teal,0,.70,0,ind);
+ flask=group();flask.position.set(station,.04,.04);vessel([[.08,0],[.32,.035],[.34,.09],[.13,.60],[.096,.67],[.096,.91],[.115,.93]],glass,flask);band(.112,.93,light,flask);
+ flaskFluid=vessel([[0,.04],[.29,.04],[.316,.09],[.243,.28],[0,.28]],mat(colours.clear,.88),flask);
+ liquidProfile=flaskFluid.geometry.attributes.position.array.slice();
+ swirl=band(.19,.285,mat(0xe5f6f6,.65),flask);
+ waste=group();waste.position.set(station,0,0);vessel([[.02,.02],[.25,.02],[.25,.64],[.28,.66]],glass,waste);band(.27,.66,steel,waste);
+ rinsate=cyl(.237,.237,.10,blue,0,.07,0,waste);
+ stream=cyl(.012,.012,.94,blue,station,.68,.03);
+ dropMesh=mesh(new TH.SphereGeometry(.043,16,12),blue,station,1,.035);
+}
+function update3d(TH){
+ for(const id of Object.keys(models)){
+  models[id].position.set(...where(id));
+  const age=animation&&animation.id===id?run.time-animation.start:2;
+  models[id].rotation.z=id!=='tube'&&age<1.3?.58*Math.sin(Math.PI*age/1.3):0
+ }
+ const age=animation?run.time-animation.start:Infinity;
+ const rinse=animation?.stage==='rinse'&&age<1.3;
+ rinsate.visible=stage==='fill';rinsate.scale.y=rinse?Math.max(.01,Math.min(1,age)):1;
+ const filled=wet();buretteFluid.visible=filled||rinse;
+ const height=rinse?.28*Math.sin(Math.PI*age/1.3):(liquidY()-bottom)*(animation?.stage==='fill'?Math.min(1,age/1.1):1);
+ buretteFluid.scale.y=Math.max(.001,height);buretteFluid.position.y=bottom+height/2;
+ flask.visible=!['rinse','fill'].includes(stage);waste.visible=!flask.visible;
+ flaskFluid.visible=swirl.visible=hasAcid();
+ // A rising surface narrows with the flask wall.
+ const h=.28+.13*Math.min(1.2,titre()/run.aliquot),radius=.243-(h-.28)*.39;
+ if(flaskFluid.userData.height!==h){
+  const pos=flaskFluid.geometry.attributes.position;
+  for(let i=0;i<pos.count;i++)if(liquidProfile[3*i+1]>.27){
+   pos.setXYZ(i,liquidProfile[3*i]*radius/.243,h,liquidProfile[3*i+2]*radius/.243)
+  }
+  pos.needsUpdate=true;flaskFluid.userData.height=h;
+ }
+ flaskFluid.material.color.setHex(colours[appearance()]);swirl.position.y=h+.006;
+ const moving=stage==='tap'&&(run.flow>0||run.flash>0);const phase=run.time*8;
+ flask.rotation.z=moving?.038*Math.sin(phase):0;swirl.scale.x=moving?.78+.17*Math.cos(phase):.9;
+ tapLever.material.emissive.setHex(stage==='tap'?0x21897b:0);tapLever.rotation.z=run.flow?Math.PI/2:0;
+ stream.visible=(stage==='tap'&&run.flow===4)||(rinse&&age>.3&&age<1.05);
+ dropMesh.visible=moving&&!stream.visible;dropMesh.position.y=1.05-(run.time*2%1)*.7;
+ updateHandle()
+}
+function flatPoint(p,v){const s=Math.min(v.w/5.4,v.h/4.1);return [v.w*.5+p[0]*s,v.h*.93-p[1]*s]}
+function draw2d(x,v){
+ const u=Math.min(v.w/5.4,v.h/4.1);x.save();x.translate(v.w*.5,v.h*.93);x.scale(u,-u);
+ function line(points,stroke,width=.035,fill){x.beginPath();points.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));if(fill){x.fillStyle=fill;x.fill()}x.strokeStyle=stroke;x.lineWidth=width;x.stroke()}
+ function rect(a,b,w,h,c){x.fillStyle=c;x.fillRect(a,b,w,h)}
+ const glass='#b0d7dd',metal='#b4c5c3',water='#9ad4db';
+ rect(-3,-.12,6,.13,'#91aba7');rect(-1.7,0,1.05,.08,metal);rect(-1.38,0,.06,3.58,metal);rect(-1.37,2.52,.69,.08,metal);
+ for(const id of Object.keys(locations)){
+  const [a,b]=where(id);x.save();x.translate(a,b);
+  if(id==='tube'){
+   line([[-.075,3.62],[-.075,bottom],[-.018,1.07],[.018,1.07],[.075,bottom],[.075,3.62]],glass);
+   if(wet())rect(-.055,bottom,.11,liquidY()-bottom,water);
+   for(let i=0;i<=50;i++)rect(-.065,top-i*.04,i%5?.045:.095,.01,'#e5ede5');
+   rect(-.16,1.38,.32,.06,'#52c6bf');
+  }else if(id==='pipette'){line([[0,.05],[0,1.63]],glass,.045);rect(-.05,.78,.10,.27,water);rect(-.06,1.48,.12,.22,'#52c6bf')}
+  else{const f=id==='bottle'?1:.62;x.scale(f,f);line([[-.25,.03],[-.25,.7],[-.12,.8],[-.12,.91],[.12,.91],[.12,.8],[.25,.7],[.25,.03],[-.25,.03]],glass,.025,id==='bottle'?'#689ea2':'#a56e3b');rect(-.13,.88,.26,.13,'#286371');
+   if(id==='bottle'){x.save();x.scale(1,-1);x.direction='ltr';x.fillStyle='#fff';x.font='bold .15px system-ui,"Segoe UI",Tahoma,sans-serif';x.textAlign='center';x.fillText('NaOH',0,-.39);x.restore()}}
+  x.restore()
+ }
+ x.save();x.translate(station,.035);
+ if(['rinse','fill'].includes(stage))line([[-.26,.63],[-.26,.03],[.26,.03],[.26,.63]],glass);
+ else{
+  if(stage==='tap'&&(run.flash>0||run.flow))x.rotate(.034*Math.sin(run.time*8));
+  line([[-.1,.94],[-.1,.62],[-.34,.07],[-.29,.02],[.29,.02],[.34,.07],[.1,.62],[.1,.94]],glass);
+  if(hasAcid()){const h=.23+.12*Math.min(1.2,titre()/run.aliquot);line([[-.30,.06],[-.30+(h-.06)*.45,h],[.30-(h-.06)*.45,h],[.30,.06]],glass,.015,'#'+colours[appearance()].toString(16))}
+ }
+ x.restore();
+ if(stage==='tap'){
+  rect(station-.17,1.38,.34,.06,'#94ffe3');
+  if(run.flow||run.flash){const y=1.04-(run.time*2%1)*.7;rect(station-.014,run.flow===4?.32:y,.028,run.flow===4?.77:.065,water)}
+ }
+ x.restore();updateHandle()
+}
+function screenPoint(p){
+ const el=host.querySelector('.scene'),v={w:el.clientWidth,h:el.clientHeight};
+ if(kit?.camera){const q=new THREE.Vector3(...p).project(kit.camera);return [(q.x+1)*v.w/2,(1-q.y)*v.h/2]}
+ return flatPoint(p,v)
+}
+function updateHandle(){
+ if(!handles.item)return;const id=toolFor[stage],hasTool=!!id;
+ handles.item.hidden=handles.target.hidden=!hasTool;
+ if(!id)return;
+ const p=where(id);p[1]+=markerHeight[id];
+ for(const [node,pos] of [[handles.item,p],[handles.target,dest()]]){
+  const [x,y]=screenPoint(pos);node.style.left=x+'px';node.style.top=y+'px'
+ }
+ const text=t(toolsText[id]);if(handles.item.textContent!==text)handles.item.textContent=text;
+}
+function installDrag(){
+ const scene=kit.el,item=document.createElement('button'),target=document.createElement('span');
+ item.className='pr-handle';item.type='button';target.className='pr-target';target.setAttribute('aria-hidden','true');scene.append(target,item);handles={item,target};
+ item.addEventListener('pointerdown',e=>{
+  if(!toolFor[stage])return;e.stopPropagation();e.preventDefault();
+  const id=toolFor[stage],p=locations[id].slice();p[1]+=markerHeight[id];
+  if(id==='tube'&&stage!=='clamp')p[0]=station;
+  const a=screenPoint(p),b=screenPoint([p[0]+1,p[1],0]),c=screenPoint([p[0],p[1]+1,0]);
+  drag={id,x:e.clientX,y:e.clientY,dx:0,dy:0,sx:b[0]-a[0],sy:c[1]-a[1]};item.setPointerCapture(e.pointerId)
+ });
+ item.addEventListener('pointermove',e=>{if(!drag)return;drag.dx=(e.clientX-drag.x)/(drag.sx||1);drag.dy=(e.clientY-drag.y)/(drag.sy||-1)});
+ item.addEventListener('pointerup',e=>{if(!drag)return;
+  const box=target.getBoundingClientRect(),id=drag.id,hit=Math.hypot(e.clientX-box.left-box.width/2,e.clientY-box.top-box.height/2)<44;
+  drag=null;if(hit)useTool(id);else advise(bi('Drag the tool to the dashed ring, or press its button in the steps.','اسحب الأداة إلى الحلقة المتقطّعة، أو اضغط زرّها في الخطوات.'))
+ });
+ item.addEventListener('pointercancel',()=>{drag=null});
+ item.addEventListener('click',e=>{if(e.detail===0&&toolFor[stage])useTool(toolFor[stage])});
+}
+
+function mount(){
+ try{record=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){}
+ kit=SimKit.mount(host,{id:'practical',title:bi('Titration bench','منضدة المعايرة'),
+  ui:{en:{observer:'Bench',zoom:'Zoom on the burette',ride:'Your eyes'},ar:{observer:'المنضدة',zoom:'تكبير السحاحة',ride:'مستوى عينيك'}},
+  module:{init:()=>({}),step:tick,readout:()=>[],draw2d,ownsPointer:()=>!!drag,
+   badge:(s,p,l)=>stage==='tap'||stage==='final'||stage==='results'?states[appearance()][l]:'',
+   three:{build,update:update3d,observer:benchCamera,zoom:()=>clear({pos:[station+.18,2.61,3.12],look:[station,2.14,0]},.08),
+    ride:()=>{const y=wet()?liquidY():top;return clear({pos:[station,y+(run.eye*.14*-1),1.12],look:[station,y,0]},0)}}
+  }});
+ installDrag();render();
+ const panel=host.querySelector('.panel');
+ new MutationObserver(()=>{const l=panel.lang;if(l!==lang){lang=l;render()}}).observe(panel,{attributes:true,attributeFilter:['lang']})
+}
+function activate(){
+ if(!rootPanel.hidden&&!kit)mount();
+ if(kit){kit.setActive(!rootPanel.hidden);if(rootPanel.hidden){run.flow=0;drag=null}else render()}
+}
+document.querySelectorAll('.tab').forEach(el=>el.addEventListener('click',activate));
+if(new URLSearchParams(location.search).has('practical')&&location.hash==='#lab'){
+ document.addEventListener('DOMContentLoaded',()=>document.querySelector('[data-tab="practical"]').click(),{once:true})
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run.flow){run.flow=0;render()}});
+
+})();
 </script>
 <script src="tour.js" defer></script>
 <script src="ex-link.js" defer></script>
