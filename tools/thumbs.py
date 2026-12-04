@@ -40,13 +40,14 @@ PREP = {
   'ramp-friction-lab': "(()=>{if(tab==='floor'){if(!window.__rfFloor)drawAll();if(window.__rfFloor)__rfFloor.goBeat(1)}if(tab==='ramp'){if(!window.__rfRamp)drawAll();if(window.__rfRamp)__rfRamp.goBeat(4)}if(tab==='vectors'){if(!window.__rfVectors)drawAll();if(window.__rfVectors)__rfVectors.goBeat(1)}})()",
   'projectile-circular-lab': "(()=>{const go=(k,n)=>{if(!window[k])drawAll();const K=window[k];if(K){K.goBeat(n);K.state.t=K.state.stop!=null?K.state.stop-.001:K.state.T}};if(tab==='launch')go('__prLaunch',3);if(tab==='circle')go('__prCircle',5);if(tab==='relative')go('__prRelative',4)})()",
   'momentum-lab': "(()=>{const go=(k,n)=>{if(!window[k])drawAll();const K=window[k];if(K){K.goBeat(n);K.state.t=K.state.end-.001}};if(tab==='stop')go('__moStop',2);if(tab==='track')go('__moTrack',1);if(tab==='crash')go('__moCrash',1)})()",
+  'optics-lab': "(()=>{const k=window.opticsKits?.[tab];if(k){k.goBeat(tab==='mirrors'?2:0);k.state.travel=k.state.model.end}})()",
   'electrons-lab': "(()=>{if(tab==='cfg'&&cf.z!==26){setZ(26);setMode('show')}if(tab==='trend'){tr.b=17;drawTrend()}if(tab==='light'&&!lt.lines.length){lt.lines=[3,4,5,6].map(n=>({nm:lam(n,2),lab:n+'→2'}));lt.e.n=2;showPhoton(lam(4,2));drawLight();drawSpec()}})()",
   'five-types-of-chemical-reactions': "document.querySelector('[data-tab=pat]').click()",
   'galvanic-cell-lab': "(()=>{const b=document.getElementById('swBtn');if(/Close/.test(b.textContent))b.click()})()",
   'pulse-at-a-boundary': "(()=>{const s=document.getElementById('scrub');document.getElementById('play').click();s.value=330;s.dispatchEvent(new Event('input'))})()",
 }
 # which screen makes the homepage card of a stage-layout lab (default: 'lab', else the first screen)
-CARD = {'momentum-lab': 'stop', 'projectile-circular-lab': 'launch', 'ramp-friction-lab': 'floor', 'forces-lab': 'push', 'motion-graphs-lab': 'road', 'roller-coaster-lab': 'ride', 'mole-lab': 'sto', 'states-of-matter-lab': 'phase', 'organic-naming-lab': 'build', 'chemical-change-lab': 'signs'}
+CARD = {'optics-lab': 'mirrors', 'momentum-lab': 'stop', 'projectile-circular-lab': 'launch', 'ramp-friction-lab': 'floor', 'forces-lab': 'push', 'motion-graphs-lab': 'road', 'roller-coaster-lab': 'ride', 'mole-lab': 'sto', 'states-of-matter-lab': 'phase', 'organic-naming-lab': 'build', 'chemical-change-lab': 'signs'}
 
 async def shot_screen(pg):
     """The visible screen's scene; for a solo (scrolling) screen, the part of it in view."""

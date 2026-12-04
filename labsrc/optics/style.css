@@ -1,0 +1,15 @@
+/* OWN NUMBERS */
+#p-mirrors .scene,#p-lenses .scene,#p-refraction .scene{background:#122632;border:1px solid #365565;color:#e7f4f5}
+.sk-wrap .scene .sk-hint,.sk-wrap .scene .sk-badge{background:#132b36ed;color:#e3eff0;border-radius:6px;padding:3px 7px}
+#quizLang{margin-inline-start:auto;min-height:44px}
+.opt-key{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:6px 10px;color:var(--ink);font-size:13px}
+.opt-key span::before{content:"";display:inline-block;width:18px;border-top:3px solid #bd7200;margin-inline-end:6px;vertical-align:middle}
+.opt-key span+span::before{border-top:2px dashed #8c70aa}
+.opt-key span:last-child::before{display:none}
+@media(max-width:639px){.opt-key{gap:4px 9px}.sk-wrap .scene .sk-hint{display:none}}
+
+#p-mirrors:not([data-mode="1"]) .field:has(#sk-mirrors-turn),
+#p-mirrors[data-mode="1"] .field:has(#sk-mirrors-distance),
+#p-refraction:not([data-mode="0"]) .field:has(:is(#sk-refraction-angle,#sk-refraction-from,#sk-refraction-to)),
+#p-lenses:is([data-mode="2"],[data-mode="3"]) .field:has(#sk-lenses-distance),
+#p-lenses:is([data-mode="0"],[data-mode="1"]) .field:has(#sk-lenses-glasses){display:none}
