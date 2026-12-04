@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Virtual Science Lab: walk to a bench, open a lab</title>
+<meta name="description" content="Walk around a 3D school science lab as a student and open any of the 3D simulations from its bench. English and Arabic.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#13232b;--muted:#5b6b73;--bg:#e9eef0;--card:#ffffffee;--accent:#1f7a8c;--hot:#e07b00;--chem:#9b4fb0;--phys:#2f6fd0;font-family:"IBM Plex Sans",system-ui,"Segoe UI",Tahoma,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#cfd8dc;color:var(--ink)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.bar{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:10px 12px;z-index:5;pointer-events:none}
+.bar>*{pointer-events:auto}
+.btn{font:600 14px/1 inherit;font-family:inherit;border:1px solid #c9d3d8;background:var(--card);color:var(--ink);padding:9px 12px;border-radius:10px;cursor:pointer;text-decoration:none;backdrop-filter:blur(6px)}
+.btn:hover{border-color:var(--accent)}.btn:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.title{font:700 16px/1.2 inherit;font-family:inherit;background:var(--card);padding:9px 12px;border-radius:10px;margin-inline-end:auto}
+.title small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:2px}
+#near{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;background:var(--card);border-radius:14px;padding:12px 14px;display:none;align-items:center;gap:14px;box-shadow:0 6px 24px #0003;max-width:min(560px,calc(100% - 24px))}
+#near.on{display:flex}#near .t{font:700 17px/1.25 inherit;font-family:inherit}#near .s{font-size:13px;color:var(--muted);margin-top:3px}
+#help{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#0006}
+#help[hidden]{display:none}
+#help .box{background:#fff;border-radius:16px;padding:20px 22px;max-width:440px;margin:12px;line-height:1.55;box-shadow:0 10px 40px #0005}
+#help h2{margin:0 0 8px;font-size:20px}#help ul{padding-inline-start:20px;margin:8px 0 14px}
+#joy{position:fixed;left:18px;bottom:18px;width:120px;height:120px;border-radius:50%;background:rgba(19,35,43,.16);border:2px solid rgba(19,35,43,.35);z-index:6;display:none;touch-action:none}
+#joy i{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:var(--accent);box-shadow:0 2px 8px #0004}
+body.touch #joy{display:block}
+[dir=rtl] #joy{left:auto;right:18px}
+@media (max-width:560px){.title small{display:none}.btn{padding:8px 9px;font-size:13px}#near{bottom:150px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D science lab room. Walk the student to a bench to open a simulation."></canvas>
+<div class="bar">
+ <a class="btn" href="index.html" id="home">← <span data-en="Home" data-ar="الرئيسية">Home</span></a>
+ <div class="title"><span data-en="Virtual Science Lab" data-ar="مختبر العلوم الافتراضي">Virtual Science Lab</span><small data-en="Walk to a bench to open its lab" data-ar="امشِ إلى طاولة لتفتح مختبرها">Walk to a bench to open its lab</small></div>
+ <button class="btn" id="view" type="button" data-en="Top view" data-ar="منظر علوي">Top view</button>
+ <button class="btn" id="lang" type="button" lang="ar">عربي</button>
+ <button class="btn" id="helpBtn" type="button" aria-label="Help">?</button>
+</div>
+<div id="near" role="status" aria-live="polite"><div><div class="t" id="nearT"></div><div class="s" id="nearS"></div></div><a class="btn primary" id="open" href="#" data-en="Open lab ↵" data-ar="افتح المختبر ↵">Open lab ↵</a></div>
+<div id="joy" aria-hidden="true"><i></i></div>
+<div id="help"><div class="box">
+ <h2 data-en="Welcome to the science lab" data-ar="مرحبًا بك في مختبر العلوم">Welcome to the science lab</h2>
+ <ul>
+  <li data-en="Walk with the arrow keys or W A S D." data-ar="امشِ بالأسهم أو بالمفاتيح W A S D.">Walk with the arrow keys or W A S D.</li>
+  <li data-en="Or tap the floor or a bench, and the student walks there." data-ar="أو انقر على الأرض أو على طاولة، فيمشي الطالب إليها.">Or tap the floor or a bench, and the student walks there.</li>
+  <li data-en="On a tablet or phone, use the round joystick." data-ar="على الجهاز اللوحي أو الهاتف استخدم عصا التحكم الدائرية.">On a tablet or phone, use the round joystick.</li>
+  <li data-en="Drag to look around. Scroll or pinch to zoom." data-ar="اسحب لتنظر حولك، ومرّر أو قرّب بإصبعين للتكبير.">Drag to look around. Scroll or pinch to zoom.</li>
+  <li data-en="At a bench, press Enter or “Open lab”." data-ar="عند الطاولة اضغط Enter أو «افتح المختبر».">At a bench, press Enter or “Open lab”.</li>
+ </ul>
+ <button class="btn primary" id="go" type="button" data-en="Start" data-ar="ابدأ">Start</button>
+</div></div>
+<script src="vendor/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+var TH=window.THREE, L='en';
+/* on the website the labs sit next to this page; anywhere else (a preview) open them on the live site */
+var BASE=/github\.io$|^localhost$|^127\./.test(location.hostname)?'':'https://khaledbadra957-beep.github.io/simulation/';
+var STATIONS=[
+ {f:'density-lab.html',en:'Mystery rock and density',ar:'الصخرة الغامضة والكثافة',g:'G9',s:'chem',prop:'rock'},
+ {f:'states-of-matter-lab.html',en:'States of matter',ar:'حالات المادة',g:'G11',s:'chem',prop:'beaker'},
+ {f:'motion-graphs-lab.html',en:'Motion graphs and free fall',ar:'منحنيات الحركة والسقوط الحر',g:'G9',s:'phys',prop:'drop'},
+ {f:'forces-lab.html',en:'Forces and Newton’s laws',ar:'القوى وقوانين نيوتن',g:'G9',s:'phys',prop:'cart'},
+ {f:'ramp-friction-lab.html',en:'Ramp and friction',ar:'المستوى المائل والاحتكاك',g:'G10',s:'phys',prop:'ramp'},
+ {f:'projectile-circular-lab.html',en:'Projectiles and circular motion',ar:'المقذوفات والحركة الدائرية',g:'G10',s:'phys',prop:'cannon'},
+ {f:'momentum-lab.html',en:'Momentum and collisions',ar:'الزخم والتصادمات',g:'G10',s:'phys',prop:'carts'},
+ {f:'roller-coaster-lab.html',en:'Roller coaster energy',ar:'طاقة الأفعوانية',g:'G10',s:'phys',prop:'loop'},
+ {f:'fluids-lab.html',en:'Fluids: pressure and buoyancy',ar:'الموائع: الضغط والطفو',g:'G11',s:'phys',prop:'tank'},
+ {f:'optics-lab.html',en:'Mirrors, lenses and refraction',ar:'المرايا والعدسات والانكسار',g:'G11',s:'phys',prop:'lens'},
+ {f:'waveoptics-lab.html',en:'Wave optics',ar:'البصريات الموجية',g:'G11',s:'phys',prop:'laser'}
+];
+var GR={G9:{en:'Grade 9',ar:'الصف التاسع'},G10:{en:'Grade 10',ar:'الصف العاشر'},G11:{en:'Grade 11',ar:'الصف الحادي عشر'}};
+var SUBJ={chem:{en:'Chemistry',ar:'الكيمياء'},phys:{en:'Physics',ar:'الفيزياء'}};
+var RW=22,RD=15; /* room width (x) and depth (z) in metres */
+var cv=document.getElementById('c'),R=new TH.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));
+var big=Math.min(screen.width,screen.height)>700;R.shadowMap.enabled=big;R.shadowMap.type=TH.PCFSoftShadowMap;
+var sc=new TH.Scene();sc.background=new TH.Color(0xdfe7ea);sc.fog=new TH.Fog(0xdfe7ea,26,60);
+var cam=new TH.PerspectiveCamera(55,1,.1,120);
+sc.add(new TH.HemisphereLight(0xffffff,0x9aa7ad,.85));var sun=new TH.DirectionalLight(0xffffff,.75);sun.position.set(8,16,6);sun.castShadow=big;
+sun.shadow.mapSize.set(2048,2048);var sh=sun.shadow.camera;sh.left=-14;sh.right=14;sh.top=10;sh.bottom=-10;sh.far=40;sc.add(sun);
+function M(c,o){return new TH.MeshStandardMaterial(Object.assign({color:c,roughness:.7},o||{}))}
+function box(w,h,d,m,x,y,z,p){var b=new TH.Mesh(new TH.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;(p||sc).add(b);return b}
+function cyl(r1,r2,h,m,x,y,z,p,seg){var b=new TH.Mesh(new TH.CylinderGeometry(r1,r2,h,seg||20),m);b.position.set(x,y,z);b.castShadow=true;(p||sc).add(b);return b}
+/* labels: Arabic needs an Arabic-capable font */
+function label(text,col,w,bg){var c=document.createElement('canvas');c.width=512;c.height=128;var x=c.getContext('2d');
+ var t=new TH.CanvasTexture(c);t.anisotropy=4;var s=new TH.Sprite(new TH.SpriteMaterial({map:t,depthTest:true,transparent:true}));s.scale.set(w,w/4,1);s.userData={c:c,t:t,col:col,bg:bg};setLabel(s,text);return s}
+function setLabel(s,text){var u=s.userData,x=u.c.getContext('2d'),ar=/[؀-ۿ]/.test(text);x.clearRect(0,0,512,128);
+ if(u.bg){x.fillStyle=u.bg;x.beginPath();if(x.roundRect)x.roundRect(6,10,500,108,26);else x.rect(6,10,500,108);x.fill()}
+ var fs=text.length>26?36:text.length>18?42:50;x.font='700 '+fs+'px '+(ar?'system-ui,"Segoe UI",Tahoma,sans-serif':'"IBM Plex Sans",system-ui,sans-serif');x.direction=ar?'rtl':'ltr';x.textAlign='center';x.textBaseline='middle';x.fillStyle=u.col;x.fillText(text,256,66,480);u.t.needsUpdate=true}
+/* ---------- the room ---------- */
+var floorTex=(function(){var c=document.createElement('canvas');c.width=c.height=256;var x=c.getContext('2d');x.fillStyle='#d9d4c8';x.fillRect(0,0,256,256);x.strokeStyle='#bfb8a8';x.lineWidth=3;
+ for(var i=0;i<=4;i++){x.beginPath();x.moveTo(i*64,0);x.lineTo(i*64,256);x.stroke();x.beginPath();x.moveTo(0,i*64);x.lineTo(256,i*64);x.stroke()}var t=new TH.CanvasTexture(c);t.wrapS=t.wrapT=TH.RepeatWrapping;t.repeat.set(RW/2,RD/2);return t})();
+var floor=new TH.Mesh(new TH.PlaneGeometry(RW,RD),M(0xffffff,{map:floorTex,roughness:.85}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;sc.add(floor);
+var wallM=M(0xeef2f3,{roughness:.95}),trimM=M(0x1f7a8c);
+[[0,1.6,-RD/2,RW,3.2,.2],[0,1.6,RD/2,RW,3.2,.2],[-RW/2,1.6,0,.2,3.2,RD],[RW/2,1.6,0,.2,3.2,RD]].forEach(function(w,i){var m=box(w[3],w[4],w[5],wallM,w[0],w[1],w[2]);m.castShadow=false;m.userData.wall=i;
+ box(w[3]+(w[5]>1?0:.02),.18,w[5]+(w[5]>1?.02:0),trimM,w[0],.09,w[2]).castShadow=false});
+/* windows on the far wall, whiteboard on the left wall */
+var glass=M(0xbfe3f2,{roughness:.1,metalness:.1,emissive:0x5d8fa3,emissiveIntensity:.25});
+for(var i=-3;i<=3;i+=2){box(2.4,1.4,.06,glass,i*2.6,1.9,-RD/2+.12).castShadow=false;box(2.6,.08,.12,M(0xffffff),i*2.6,1.16,-RD/2+.14).castShadow=false}
+box(.06,1.3,4.2,M(0xfafafa,{roughness:.3}),-RW/2+.13,1.75,0);box(.08,1.42,4.32,M(0x8a949a),-RW/2+.1,1.75,0).castShadow=false;
+var wb=label('مختبر العلوم · Science Lab','#1f7a8c',3.6);wb.position.set(-RW/2+.2,1.9,0);sc.add(wb);
+/* teacher's desk in the middle, front */
+box(2.4,.08,1.0,M(0x8a6a4a),6.5,.82,5.6);box(2.3,.8,.9,M(0x6f5238),6.5,.4,5.6);
+/* stools */
+var stoolM=M(0x2f4858);
+/* ---------- benches and props ---------- */
+var benchTop=M(0x3a4a52,{roughness:.4}),benchBody=M(0xdfe6e9),gold=M(0xf0c040,{metalness:.4,roughness:.3}),glassM=M(0xcfe8f2,{transparent:true,opacity:.45,roughness:.1}),water=M(0x3d9fd0,{transparent:true,opacity:.7}),
+ red=M(0xd9534f),blue=M(0x2f6fd0),green=M(0x1e8a55),wood=M(0x9a7b55),metal=M(0x9aa5ab,{metalness:.5,roughness:.35});
+function prop(kind,g){var y=.95;
+ if(kind==='rock'){var r=new TH.Mesh(new TH.IcosahedronGeometry(.12,1),gold);r.position.set(-.25,y+.12,0);g.add(r);cyl(.07,.07,.5,glassM,.2,y+.25,0,g);cyl(.06,.06,.25,water,.2,y+.13,0,g)}
+ else if(kind==='beaker'){cyl(.18,.16,.36,glassM,0,y+.18,0,g);for(var i=0;i<8;i++){var b=new TH.Mesh(new TH.SphereGeometry(.035,10,8),blue);b.position.set((i%3-1)*.08,y+.06+Math.floor(i/3)*.07,((i*7)%3-1)*.06);g.add(b)}cyl(.2,.2,.04,M(0x333333),0,y+.02,0,g)}
+ else if(kind==='drop'){box(.06,1.0,.06,metal,-.2,y+.5,0,g);box(.4,.04,.04,metal,0,y+.98,0,g);var s=new TH.Mesh(new TH.SphereGeometry(.07,16,12),red);s.position.set(.15,y+.6,0);s.userData.bob=1;g.add(s)}
+ else if(kind==='cart'){box(.4,.1,.22,blue,0,y+.1,0,g);[-.14,.14].forEach(function(x){[-.12,.12].forEach(function(z){var w=cyl(.05,.05,.03,M(0x222222),x,y+.05,z,g);w.rotation.x=Math.PI/2})});var a=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(.22,y+.12,0),.35,0xd9534f,.1,.07);g.add(a)}
+ else if(kind==='ramp'){var rp=box(.9,.03,.3,wood,0,y+.2,0,g);rp.rotation.z=.4;var bx=box(.14,.1,.14,red,.12,y+.32,0,g);bx.rotation.z=.4}
+ else if(kind==='cannon'){var c=cyl(.06,.07,.4,M(0x4a5560,{metalness:.3}),0,y+.2,0,g);c.rotation.z=-.7;for(var k=1;k<6;k++){var d=new TH.Mesh(new TH.SphereGeometry(.03,8,6),M(0xe89b00));var t=k*.07;d.position.set(.15+k*.09,y+.35+.45*t-2.4*t*t,0);g.add(d)}}
+ else if(kind==='carts'){box(1.1,.03,.12,metal,0,y+.015,0,g);box(.22,.08,.12,blue,-.25,y+.07,0,g);box(.22,.08,.12,green,.25,y+.07,0,g)}
+ else if(kind==='loop'){var tor=new TH.Mesh(new TH.TorusGeometry(.25,.02,8,40),red);tor.position.set(0,y+.28,0);g.add(tor);var cr=box(.1,.06,.06,blue,0,y+.03,0,g)}
+ else if(kind==='tank'){box(.6,.4,.3,glassM,0,y+.2,0,g);box(.58,.3,.28,water,0,y+.15,0,g);var gr=box(.12,.1,.1,M(0x8c8c8c),0,y+.18,0,g)}
+ else if(kind==='lens'){var ln=new TH.Mesh(new TH.SphereGeometry(.14,20,14),glassM);ln.scale.set(.25,1,1);ln.position.set(0,y+.25,0);g.add(ln);cyl(.025,.025,.14,M(0xfff3c4,{emissive:0xffb000,emissiveIntensity:.6}),-.35,y+.07,0,g);box(.02,.3,.25,M(0xffffff),.4,y+.15,0,g)}
+ else if(kind==='laser'){box(.2,.08,.08,M(0x2a2f33),-.35,y+.05,0,g);var sc2=box(.02,.3,.3,M(0x111111),.4,y+.17,0,g);for(var j=-2;j<=2;j++)box(.025,.26,.04,M(0xff3030,{emissive:0xff0000,emissiveIntensity:.8}),.38,y+.17,j*.06,g)}
+}
+var benches=[];
+var ROWS=[{z:-RD/2+1.4,rot:0,xs:[-7.5,-3.75,0,3.75,7.5]},{z:-1.2,rot:Math.PI,xs:[-7.5,-3.75,0,3.75,7.5]},{z:1.4,rot:0,xs:[-7.5]}];
+var spots=[];ROWS.forEach(function(r){r.xs.forEach(function(x){spots.push({x:x,z:r.z,rot:r.rot})})});
+/* 11 stations: 5 along the back wall, 5 in the middle row (facing the front), 1 at the front left */
+STATIONS.forEach(function(st,i){var sp=spots[i];if(!sp)return;var g=new TH.Group();g.position.set(sp.x,0,sp.z);g.rotation.y=sp.rot;sc.add(g);
+ box(2.6,.08,1.0,benchTop,0,.9,0,g);box(2.5,.86,.9,benchBody,0,.43,0,g);
+ var stripe=box(2.52,.12,.02,st.s==='chem'?M(0x9b4fb0):M(0x2f6fd0),0,.75,.46,g);stripe.castShadow=false;
+ prop(st.prop,g);
+ var sign=label(st.en,'#ffffff',2.1,st.s==='chem'?'#9b4fb0':'#2f6fd0');sign.position.set(0,1.95,0);g.add(sign);
+ var gl=label(GR[st.g].en,'#13232b',1.1,'#ffffffdd');gl.position.set(0,1.58,0);g.add(gl);
+ var ring=new TH.Mesh(new TH.RingGeometry(.55,.68,40),new TH.MeshBasicMaterial({color:0xe07b00,transparent:true,opacity:.0,side:TH.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(0,.01,1.15);g.add(ring);
+ cyl(.18,.2,.06,stoolM,.6,.62,.85,g);cyl(.03,.03,.6,metal,.6,.31,.85,g);
+ var front=new TH.Vector3(0,0,1.15).applyAxisAngle(new TH.Vector3(0,1,0),sp.rot).add(g.position);
+ benches.push({st:st,g:g,sign:sign,gl:gl,ring:ring,front:front,rot:sp.rot})});
+/* ---------- the student (third person) ---------- */
+var me=new TH.Group(),thobe=M(0xf6f6f2,{roughness:.8}),skin=M(0xc69c6d),agal=M(0x1b1b1b);
+var body=cyl(.17,.27,1.25,thobe,0,.66,0,me,18);var chest=cyl(.19,.17,.25,thobe,0,1.37,0,me,18);
+var head=new TH.Mesh(new TH.SphereGeometry(.13,18,14),skin);head.position.y=1.66;head.castShadow=true;me.add(head);
+var ghutra=new TH.Mesh(new TH.ConeGeometry(.2,.32,18,1,true),thobe);ghutra.position.set(0,1.66,-.02);ghutra.material.side=TH.DoubleSide;me.add(ghutra);
+var cap=new TH.Mesh(new TH.SphereGeometry(.145,18,10,0,Math.PI*2,0,Math.PI/2),thobe);cap.position.y=1.68;me.add(cap);
+var ring2=new TH.Mesh(new TH.TorusGeometry(.13,.018,8,24),agal);ring2.rotation.x=Math.PI/2;ring2.position.y=1.76;me.add(ring2);
+var arms=[-1,1].map(function(sd){var a=new TH.Group();a.position.set(sd*.24,1.42,0);var m=cyl(.05,.045,.62,thobe,0,-.31,0,a,10);var h=new TH.Mesh(new TH.SphereGeometry(.05,10,8),skin);h.position.y=-.64;a.add(h);me.add(a);return a});
+var feet=[-1,1].map(function(sd){return box(.1,.06,.22,M(0x5a4636),sd*.09,.03,.04,me)});
+var shadowDisc=new TH.Mesh(new TH.CircleGeometry(.35,24),new TH.MeshBasicMaterial({color:0,transparent:true,opacity:.18}));shadowDisc.rotation.x=-Math.PI/2;shadowDisc.position.y=.005;me.add(shadowDisc);
+sc.add(me);
+var pos=new TH.Vector3(0,0,4.4),yaw=Math.PI,vel=0,target=null,walkT=0;
+try{var saved=JSON.parse(sessionStorage.getItem('labroom.pos')||'null');if(saved){pos.set(saved.x,0,saved.z);yaw=saved.yaw}}catch(e){}
+/* ---------- collisions: keep inside walls, out of benches and the desk ---------- */
+var blocks=benches.map(function(b){return {x:b.g.position.x,z:b.g.position.z,hw:1.32,hd:.52}}).concat([{x:6.5,z:5.6,hw:1.25,hd:.55}]);
+function free(x,z){if(Math.abs(x)>RW/2-.45||Math.abs(z)>RD/2-.45)return false;for(var i=0;i<blocks.length;i++){var b=blocks[i];if(Math.abs(x-b.x)<b.hw+.22&&Math.abs(z-b.z)<b.hd+.22)return false}return true}
+/* ---------- path finding on a 0.25 m grid, so the student walks around benches ---------- */
+var CS=.25,GW=Math.round(RW/CS),GD=Math.round(RD/CS),grid=new Uint8Array(GW*GD);
+for(var gz=0;gz<GD;gz++)for(var gx=0;gx<GW;gx++)grid[gz*GW+gx]=free(-RW/2+(gx+.5)*CS,-RD/2+(gz+.5)*CS)?1:0;
+function cellOf(x,z){return [Math.max(0,Math.min(GW-1,Math.floor((x+RW/2)/CS))),Math.max(0,Math.min(GD-1,Math.floor((z+RD/2)/CS)))]}
+function nearestFree(c){if(grid[c[1]*GW+c[0]])return c;for(var r=1;r<12;r++)for(var dz=-r;dz<=r;dz++)for(var dx=-r;dx<=r;dx++){var x=c[0]+dx,z=c[1]+dz;if(x>=0&&z>=0&&x<GW&&z<GD&&grid[z*GW+x])return [x,z]}return c}
+function lineFree(ax,az,bx,bz){var n=Math.ceil(Math.hypot(bx-ax,bz-az)/.1);for(var i=1;i<=n;i++){var t=i/n;if(!free(ax+(bx-ax)*t,az+(bz-az)*t))return false}return true}
+function findPath(sx,sz,tx,tz){if(lineFree(sx,sz,tx,tz))return [[tx,tz]];var a=nearestFree(cellOf(sx,sz)),b=nearestFree(cellOf(tx,tz)),N=GW*GD,g=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),open=[a[1]*GW+a[0]],done=new Uint8Array(N);g[open[0]]=0;
+ var goal=b[1]*GW+b[0],hx=function(i){return Math.hypot(i%GW-b[0],Math.floor(i/GW)-b[1])};
+ while(open.length){var bi=0,bf=1e9;for(var k=0;k<open.length;k++){var f=g[open[k]]+hx(open[k]);if(f<bf){bf=f;bi=k}}var cur=open.splice(bi,1)[0];if(cur===goal)break;done[cur]=1;var cx=cur%GW,cz=Math.floor(cur/GW);
+  for(var dz=-1;dz<=1;dz++)for(var dx=-1;dx<=1;dx++){if(!dx&&!dz)continue;var nx=cx+dx,nz=cz+dz;if(nx<0||nz<0||nx>=GW||nz>=GD)continue;var ni=nz*GW+nx;if(!grid[ni]||done[ni])continue;if(dx&&dz&&(!grid[cz*GW+nx]||!grid[nz*GW+cx]))continue;
+   var ng=g[cur]+(dx&&dz?1.414:1);if(ng<g[ni]){g[ni]=ng;from[ni]=cur;if(open.indexOf(ni)<0)open.push(ni)}}}
+ if(from[goal]<0&&goal!==open[0])return [[tx,tz]];var pts=[],c=goal;while(c>=0){pts.unshift([-RW/2+(c%GW+.5)*CS,-RD/2+(Math.floor(c/GW)+.5)*CS]);c=from[c]}pts.push([tx,tz]);
+ /* keep only the corners we cannot see past */
+ var out=[],px=sx,pz=sz,i=0;while(i<pts.length){var j=pts.length-1;while(j>i&&!lineFree(px,pz,pts[j][0],pts[j][1]))j--;out.push(pts[j]);px=pts[j][0];pz=pts[j][1];i=j+1}return out}
+function goTo(x,z,face){var path=findPath(pos.x,pos.z,x,z);target={path:path,face:face}}
+/* ---------- input ---------- */
+var keys={},camYaw=0,camDist=4.2,camPitch=.34,top=false;
+addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;keys[e.key.toLowerCase()]=true;if(e.key==='Enter'&&nearB){openLab(nearB)}if(e.key==='Escape')help.hidden=true;if(/^arrow/.test(e.key.toLowerCase()))e.preventDefault();target=null});
+addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false});
+var ray=new TH.Raycaster(),ndc=new TH.Vector2(),drag=null,pinch=null,ptrs={};
+cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);ptrs[e.pointerId]={x:e.clientX,y:e.clientY};drag={x:e.clientX,y:e.clientY,moved:0,yaw:camYaw,pitch:camPitch};
+ var ids=Object.keys(ptrs);if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),dist:camDist};drag=null}});
+cv.addEventListener('pointermove',function(e){if(ptrs[e.pointerId]){ptrs[e.pointerId].x=e.clientX;ptrs[e.pointerId].y=e.clientY}
+ if(pinch){var ids=Object.keys(ptrs);if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]];camDist=Math.max(2.5,Math.min(12,pinch.dist*pinch.d/Math.max(20,Math.hypot(a.x-b.x,a.y-b.y))))}return}
+ if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.abs(dx)+Math.abs(dy));if(drag.moved>6){camYaw=drag.yaw-dx*.006;camPitch=Math.max(.12,Math.min(1.25,drag.pitch+dy*.004));cv.style.cursor='grabbing'}});
+function up(e){delete ptrs[e.pointerId];cv.style.cursor='grab';if(pinch){if(Object.keys(ptrs).length<2)pinch=null;drag=null;return}
+ if(drag&&drag.moved<=6)tapAt(e.clientX,e.clientY);drag=null}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',function(e){delete ptrs[e.pointerId];drag=null;pinch=null});
+cv.addEventListener('wheel',function(e){e.preventDefault();camDist=Math.max(2.5,Math.min(12,camDist*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
+function tapAt(cx,cy){var r=cv.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
+ var hitB=null;benches.forEach(function(b){var h=ray.intersectObject(b.g,true);if(h.length&&(!hitB||h[0].distance<hitB.d))hitB={b:b,d:h[0].distance}});
+ if(hitB){if(nearB===hitB.b){openLab(hitB.b);return}goTo(hitB.b.front.x,hitB.b.front.z,hitB.b);return}
+ var h=ray.intersectObject(floor);if(h.length){var p=h[0].point;goTo(Math.max(-RW/2+.6,Math.min(RW/2-.6,p.x)),Math.max(-RD/2+.6,Math.min(RD/2-.6,p.z)))}}
+/* joystick for touch screens */
+var joy=document.getElementById('joy'),knob=joy.firstElementChild,jv={x:0,y:0},jid=null;
+addEventListener('touchstart',function(){document.body.classList.add('touch')},{once:true,passive:true});
+if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
+joy.addEventListener('pointerdown',function(e){jid=e.pointerId;joy.setPointerCapture(jid);jmove(e);target=null});
+joy.addEventListener('pointermove',function(e){if(e.pointerId===jid)jmove(e)});
+function jend(){jid=null;jv.x=jv.y=0;knob.style.transform=''}joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
+function jmove(e){var r=joy.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2),m=Math.hypot(x,y);if(m>1){x/=m;y/=m}jv.x=x;jv.y=y;knob.style.transform='translate('+x*40+'px,'+y*40+'px)'}
+/* ---------- near a bench ---------- */
+var nearEl=document.getElementById('near'),nearT=document.getElementById('nearT'),nearS=document.getElementById('nearS'),openA=document.getElementById('open'),nearB=null;
+function openLab(b){try{sessionStorage.setItem('labroom.pos',JSON.stringify({x:pos.x,z:pos.z,yaw:yaw}))}catch(e){}location.href=BASE+b.st.f}
+openA.addEventListener('click',function(e){e.preventDefault();if(nearB)openLab(nearB)});
+function setNear(b){if(b===nearB)return;nearB=b;if(!b){nearEl.classList.remove('on');return}
+ nearT.textContent=b.st[L];nearS.textContent=SUBJ[b.st.s][L]+' · '+GR[b.st.g][L];openA.href=BASE+b.st.f;nearEl.classList.add('on')}
+/* ---------- language, view, help ---------- */
+var help=document.getElementById('help');document.getElementById('go').onclick=function(){help.hidden=true};document.getElementById('helpBtn').onclick=function(){help.hidden=false};
+try{if(sessionStorage.getItem('labroom.pos'))help.hidden=true}catch(e){}
+function setLang(l){L=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
+ document.querySelectorAll('[data-en]').forEach(function(el){el.textContent=el.getAttribute('data-'+l)});
+ var lb=document.getElementById('lang');lb.textContent=l==='ar'?'English':'عربي';lb.lang=l==='ar'?'en':'ar';
+ benches.forEach(function(b){setLabel(b.sign,b.st[l]);setLabel(b.gl,GR[b.st.g][l])});var nb=nearB;nearB=null;setNear(nb);document.title=l==='ar'?'مختبر العلوم الافتراضي':'Virtual Science Lab: walk to a bench, open a lab';
+ try{localStorage.setItem('labroom.lang',l)}catch(e){}}
+document.getElementById('lang').onclick=function(){setLang(L==='ar'?'en':'ar')};
+var vb=document.getElementById('view');vb.onclick=function(){top=!top;vb.textContent=vb.getAttribute('data-'+L)===vb.textContent&&top?(L==='ar'?'منظر الطالب':'Student view'):(L==='ar'?'منظر علوي':'Top view');vb.setAttribute('data-en',top?'Student view':'Top view');vb.setAttribute('data-ar',top?'منظر الطالب':'منظر علوي');vb.textContent=vb.getAttribute('data-'+L)};
+try{var sl=localStorage.getItem('labroom.lang');if(sl==='ar'||new URLSearchParams(location.search).get('lang')==='ar')setLang('ar')}catch(e){}
+/* ---------- loop ---------- */
+function resize(){var w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+var tmpV=new TH.Vector3(),camPos=new TH.Vector3(),camLook=new TH.Vector3(),last=performance.now(),first=true,tt=0;
+function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;
+ /* movement intent */
+ var fx=0,fz=0,kx=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0),kz=(keys['s']||keys['arrowdown']?1:0)-(keys['w']||keys['arrowup']?1:0);
+ if(L==='ar'&&false)kx=-kx;
+ var ix=kx+jv.x,iz=kz+jv.y;
+ if(Math.hypot(ix,iz)>.05){var cy=top?0:camYaw,c=Math.cos(cy),s=Math.sin(cy);fx=ix*c+iz*s;fz=-ix*s+iz*c;var m=Math.hypot(fx,fz);if(m>1){fx/=m;fz/=m}target=null}
+ else if(target){var wp=target.path[0],dx=wp[0]-pos.x,dz=wp[1]-pos.z,d=Math.hypot(dx,dz),lastWp=target.path.length===1;if(d<(lastWp?.12:.3)){target.path.shift();if(!target.path.length){if(target.face)yaw=target.face.rot+Math.PI;target=null}}else{fx=dx/d;fz=dz/d;if(lastWp&&d<.6){fx*=d/.6;fz*=d/.6}}}
+ var sp=(keys['shift']?3.2:1.9),mv=Math.hypot(fx,fz);
+ if(mv>.01){var nx=pos.x+fx*sp*dt,nz=pos.z+fz*sp*dt;if(free(nx,nz)){pos.x=nx;pos.z=nz}else if(free(nx,pos.z))pos.x=nx;else if(free(pos.x,nz))pos.z=nz;else target=null;
+  var want=Math.atan2(fx,fz),dy=((want-yaw+Math.PI*3)%(Math.PI*2))-Math.PI;yaw+=dy*Math.min(1,dt*10);walkT+=dt*sp*3.2}
+ else if(target===null&&!(mv>.01)){walkT*=.9}
+ me.position.copy(pos);me.rotation.y=yaw;var sw=Math.sin(walkT)*Math.min(1,mv*1.2);arms[0].rotation.x=sw*.6;arms[1].rotation.x=-sw*.6;feet[0].position.z=.04+sw*.14;feet[1].position.z=.04-sw*.14;body.position.y=.66+Math.abs(sw)*.02;
+ /* nearest bench */
+ var best=null,bd=1.6;benches.forEach(function(b){var d=Math.hypot(b.front.x-pos.x,b.front.z-pos.z);b.ring.material.opacity=d<4?Math.max(0,.65-d*.15)+(d<1.6?.25+.15*Math.sin(tt*5):0):0;if(d<bd){bd=d;best=b}});setNear(best);
+ benches.forEach(function(b){b.g.traverse(function(o){if(o.userData.bob)o.position.y=1.55-Math.abs(Math.sin(tt*2.2+b.front.x))*.55})});
+ /* labels near the camera fade out */
+ benches.forEach(function(b){[b.sign,b.gl].forEach(function(sp){var w=sp.getWorldPosition(tmpV),d=w.distanceTo(cam.position);sp.material.opacity=Math.max(0,Math.min(1,(d-2.2)/1.6))})});
+ /* camera */
+ var cp,cl;if(top){cp=new TH.Vector3(pos.x*.4,19,pos.z*.4+7);cl=new TH.Vector3(pos.x*.4,0,pos.z*.4)}
+ else{var cyaw=yaw+Math.PI+camYaw;if(!drag&&mv>.01&&!keys['arrowdown']&&!keys['s'])camYaw*=Math.pow(.25,dt);cp=new TH.Vector3(pos.x-Math.sin(yaw+camYaw)*camDist*Math.cos(camPitch),1.5+camDist*Math.sin(camPitch),pos.z-Math.cos(yaw+camYaw)*camDist*Math.cos(camPitch));
+  /* keep the camera inside the room */
+  cp.x=Math.max(-RW/2+.4,Math.min(RW/2-.4,cp.x));cp.z=Math.max(-RD/2+.4,Math.min(RD/2-.4,cp.z));cp.y=Math.min(3.0,cp.y);cl=new TH.Vector3(pos.x,1.25,pos.z)}
+ if(first){camPos.copy(cp);camLook.copy(cl);first=false}camPos.lerp(cp,Math.min(1,dt*5));camLook.lerp(cl,Math.min(1,dt*7));cam.position.copy(camPos);cam.lookAt(camLook);
+ R.render(sc,cam);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+window.__room={pos:pos,benches:benches,setTarget:function(i){var b=benches[i];goTo(b.front.x,b.front.z,b)},get near(){return nearB&&nearB.st.f},setLang:setLang};
+})();
+</script>
+</body>
+</html>
