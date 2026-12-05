@@ -52,34 +52,53 @@ function person(TH,col,down){const g=new TH.Group(),sk=new TH.MeshStandardMateri
  const b=new TH.Mesh(new TH.BoxGeometry(.3,.66,.42),cl);b.position.y=1.13;g.add(b);const h=new TH.Mesh(new TH.SphereGeometry(.15,16,12),sk);h.position.y=1.63;g.add(h);
  [-.17,.17].forEach(z=>{const a=new TH.Mesh(down?new TH.BoxGeometry(.1,.56,.1):new TH.BoxGeometry(.56,.1,.1),cl);if(down)a.position.set(0,1.05,z*1.55);else a.position.set(.28,1.0,z);g.add(a)});g.userData.cl=cl;return g}
 function lights(TH,sc){sc.add(new TH.HemisphereLight(0xffffff,0x667766,.8));const dl=new TH.DirectionalLight(0xffffff,.6);dl.position.set(20,50,30);sc.add(dl)}
-function setArrow(TH,A,x,y,z,dx,dy,L){if(L<=.02){A.visible=false;return}A.visible=true;A.position.set(x,y,z);A.setDirection(new TH.Vector3(dx,dy,0));A.setLength(L,Math.min(.35,L*.4),Math.min(.25,L*.3))}
+function setArrow(TH,A,x,y,z,dx,dy,L){if(L<=.02){A.visible=false;return}A.visible=true;A.position.set(x,y,z);A.setDirection(new TH.Vector3(dx,dy,0));const head=Math.min(.35,L*.4);A.setLength(L,head,Math.min(.25,L*.3));
+ // A solid shaft stays visible from the back of the classroom.
+ if(!A.userData.shaft){const tube=new TH.Mesh(new TH.CylinderGeometry(1,1,1,8),A.cone.material);A.add(tube);A.userData.shaft=tube}
+ const shaft=A.userData.shaft,radius=Math.min(.031,L*.07);shaft.position.y=(L-head)/2;shaft.scale.set(radius,L-head,radius)
+}
 
 /* ======================= PUSH ======================= */
-function pT(P){return P.toff>=TP?TP:P.toff}
-function pm(t,P){const a=(P.fa+P.fb)/P.m,T=pT(P);let x,v,on=T>=TP||t<T;if(t<=T){x=.5*a*t*t;v=a*t}else{v=a*T;x=.5*a*T*T+v*(t-T)}
- let hit=false;if(Math.abs(x)>XP){x=Math.sign(x)*XP;v=0;hit=true;on=false}return {x,v,a:on?a:0,on,hit}}
-function pushF(t,P){const m=pm(t,P);return m.on?[P.fa,P.fb]:[0,0]}
+// Piecewise constant acceleration. Each edit starts at the current position and velocity.
+function segment(t,x,v,P){return {t,x,v,a:(P.fa+P.fb)/P.m,until:P.toff>=TP?Infinity:t+P.toff}}
+function pm(t,P,S){
+ const parts=S.segments;
+ let i=parts.length-1;while(i>0&&parts[i].t>t)i--;
+ const g=parts[i],dt=Math.max(0,t-g.t),drive=Math.min(dt,Math.max(0,g.until-g.t));
+ const v=g.v+g.a*drive;
+ const x=g.x+g.v*drive+.5*g.a*drive*drive+v*(dt-drive);
+ const hit=Math.abs(x)>=XP,on=!hit&&t<g.until;
+ return {x:Math.max(-XP,Math.min(XP,x)),v:hit?0:v,a:on?g.a:0,on,hit}
+}
+function pushF(t,P,S){return pm(t,P,S).on?[P.fa,P.fb]:[0,0]}
 const PU={
- init(P){return {t:0,done:false}},
- onParam(id,v,S,P){S.t=0;S.done=false},
- step(dt,P,S,snd){if(S.done)return;const was=pm(S.t,P).on;S.t=Math.min(TP,S.t+dt);if(was&&!pm(S.t,P).on&&snd)snd.blip(520,.05,.03);if(S.t>=TP)S.done=true},
- readout(S,P,L){const A=ar(L),m=pm(S.t,P),[fa,fb]=pushF(S.t,P),fn=fa+fb;return [[A?'الدفع A':'Push A',fa?fN(fa)+' →':'0 N'],[A?'الدفع B':'Push B',fb===0?'0 N':fN(Math.abs(fb))+(fb>0?' →':' ←')],[A?'القوة المحصلة Fnet':'Net force Fnet',fN(Math.abs(fn))+(fn>0?' →':fn<0?' ←':'')],
+ init(P){return {t:0,done:false,segments:[segment(0,0,0,P)]}},
+ onParam(id,v,S,P){
+  if(id==='pairs')return;
+  if(id==='m'){Object.assign(S,PU.init(P));return}
+  const m=pm(S.t,P,S),last=S.segments[S.segments.length-1];
+  if(last.t===S.t)S.segments.pop();
+  S.segments.push(segment(S.t,m.x,m.v,P));if(!m.hit)S.done=false
+ },
+ step(dt,P,S,snd){if(S.done)return;const was=pm(S.t,P,S).on;S.t+=dt;const m=pm(S.t,P,S);if(was&&!m.on&&snd)snd.blip(520,.05,.03);if(m.hit||(!m.v&&!m.a))S.done=true},
+ readout(S,P,L){const A=ar(L),m=pm(S.t,P,S),[fa,fb]=pushF(S.t,P,S),fn=fa+fb;return [[A?'الدفع A':'Push A',fa?fN(fa)+' →':'0 N'],[A?'الدفع B':'Push B',fb===0?'0 N':fN(Math.abs(fb))+(fb>0?' →':' ←')],[A?'القوة المحصلة Fnet':'Net force Fnet',fN(Math.abs(fn))+(fn>0?' →':fn<0?' ←':'')],
   [A?'التسارع a = Fnet ÷ m':'Acceleration a = Fnet ÷ m',n1(m.a)+' m/s²'],[A?'السرعة v':'Velocity v',n1(m.v)+' m/s'],[A?'الوزن Fg = mg':'Weight Fg = mg',fN(P.m*G)]]},
- badge(S,P,L){const A=ar(L),m=pm(S.t,P);if(m.hit)return A?'وصلت العربة إلى نهاية المسار':'The cart reached the end of the track';
-  if(P.fa+P.fb===0&&Math.abs(m.v)<.01)return A?'متزنة: Fnet = 0، والعربة ساكنة':'Balanced: Fnet = 0, the cart stays at rest';
-  if(!m.on&&S.t>pT(P)&&Math.abs(m.v)>.01)return (A?'توقف الدفع: Fnet = 0، والسرعة ثابتة ':'Pushes stopped: Fnet = 0, v stays ')+n1(m.v)+' m/s';return S.done?(A?'انتهت 6 s · اضغط إعادة':'6 s · press Restart'):''},
- hud(x,V,C,S,P,L,hi){const A=ar(L),B=col2(V),[fa,fb]=pushF(S.t,P),fn=fa+fb,W=P.m*G,ca=C.a||'#2F6FD0',cb=C.brass||'#B8913A';
+ badge(S,P,L){const A=ar(L),m=pm(S.t,P,S);if(m.hit)return A?'وصلت العربة إلى نهاية المسار':'The cart reached the end of the track';
+  if(m.a===0&&Math.abs(m.v)<.000001)return A?'متزنة: Fnet = 0، والعربة ساكنة':'Balanced: Fnet = 0, the cart stays at rest';
+  if((!m.on||P.fa+P.fb===0)&&Math.abs(m.v)>.01)return (A?'القوى متزنة: Fnet = 0، والسرعة ثابتة ':'Balanced: Fnet = 0, v stays ')+n1(m.v)+' m/s';return S.done?(A?'اكتملت التجربة':'Trial complete'):(A?'محصلة القوى على العربة':'Net force on cart')+' = '+fN(Math.abs(P.fa+P.fb))+(P.fa+P.fb<0?' ←':' →')},
+ hud(x,V,C,S,P,L,hi){const A=ar(L),B=col2(V),[fa,fb]=pushF(S.t,P,S),fn=fa+fb,W=P.m*G,ca=C.a||'#2F6FD0',cb=C.brass||'#B8913A';
   const arr=[{d:'r',F:fa,c:ca,lab:'A '+fN(fa)},{d:fb>=0?'r':'l',F:Math.abs(fb),c:cb,lab:'B '+fN(Math.abs(fb))},{d:'u',F:W,c:C.ok||'#1E8A55',lab:'FN '+fN(W)},{d:'d',F:W,c:C.hot||'#D9534F',lab:'Fg '+fN(W)}];
   fbd(x,B[0],C,{title:A?'القوى على العربة':'Forces on the cart',short:A?'القوى':'Forces',arf:A,hi:hi==='fbd',arrows:arr,net:'Fnet = '+(fn===0?'0':fN(Math.abs(fn))+(fn>0?' →':' ←'))});
-  const N=90,cur=[],full=[];for(let i=0;i<=N;i++){const t=S.t*i/N;cur.push([t,pm(t,P).v]);full.push(pm(TP*i/N,P).v)}
-  graph(x,B[1],C,{title:A?'v (m/s) السرعة':'Velocity v (m/s)',short:'v (m/s)',arf:A,tr:TP,tstep:1,yr:range(full,true),hi:hi==='vt',lines:[{c:C.ok||'#1E8A55',pts:cur}],note:hi==='vt'?(A?'':'slope = ')+'a = '+n1(pm(S.t,P).a)+' m/s²':'',noteS:'a = '+n1(pm(S.t,P).a)});
-  x.save();x.font='700 15px "IBM Plex Mono",monospace';x.fillStyle=C.ink;x.textAlign='left';if(V.w>=640){x.fillText('t = '+S.t.toFixed(2)+' s',12,22);x.font='600 12px "IBM Plex Mono",monospace';x.fillStyle=C.muted;x.fillText('m = '+P.m+' kg · x = '+n1(pm(S.t,P).x)+' m',12,40)}x.restore()},
+  const duration=Math.max(TP,Math.ceil(S.t)),N=90,cur=[],full=[];for(let i=0;i<=N;i++){const t=S.t*i/N;cur.push([t,pm(t,P,S).v]);full.push(pm(duration*i/N,P,S).v)}
+  graph(x,B[1],C,{title:A?'v (m/s) السرعة':'Velocity v (m/s)',short:'v (m/s)',arf:A,tr:duration,tstep:Math.max(1,Math.ceil(duration/6)),yr:range(full,true),hi:hi==='vt',lines:[{c:C.ok||'#1E8A55',pts:cur}],note:hi==='vt'?(A?'':'slope = ')+'a = '+n1(pm(S.t,P,S).a)+' m/s²':'',noteS:'a = '+n1(pm(S.t,P,S).a)});
+  x.save();x.font='700 15px "IBM Plex Mono",monospace';x.fillStyle=C.ink;x.textAlign='left';if(V.w>=640){x.fillText('t = '+S.t.toFixed(2)+' s',12,22);x.font='600 12px "IBM Plex Mono",monospace';x.fillStyle=C.muted;x.fillText('m = '+P.m+' kg · x = '+n1(pm(S.t,P,S).x)+' m',12,40)}x.restore()},
  draw2d(x,V,C,S,P,hi){const wide=V.w>=640,R=wide?V.w-Math.min(330,V.w*.36)-30:V.w-12,L0=12,y=wide?V.h*.55:V.h*.72;
-  const full=Array.from({length:41},(_,i)=>pm(TP*i/40,P).x);let a=Math.min(...full,0),b=Math.max(...full,0);if(b-a<16){const c=(a+b)/2;a=c-8;b=c+8}a-=3;b+=3;
+  const full=Array.from({length:41},(_,i)=>pm(Math.max(TP,S.t)*i/40,P,S).x);let a=Math.min(...full,0),b=Math.max(...full,0);if(b-a<16){const c=(a+b)/2;a=c-8;b=c+8}a-=3;b+=3;
   const X=v=>L0+(v-a)/(b-a)*(R-L0);x.fillStyle=alpha2(C.ink,.12);x.fillRect(L0,y+12,R-L0,10);x.fillStyle=C.muted;x.font='600 10px "IBM Plex Mono",monospace';x.textAlign='center';
   const st=Math.pow(10,Math.floor(Math.log10((b-a)/5))),step=(b-a)/st>25?st*5:(b-a)/st>10?st*2:st;for(let v=Math.ceil(a/step)*step;v<=b;v+=step)x.fillText(v.toFixed(0)+' m',X(v),y+36);
-  const m=pm(S.t,P),[fa,fb]=pushF(S.t,P),cx=X(m.x);x.fillStyle=hi==='cart'?C.brass:C.accent;x.fillRect(cx-18,y-10,36,20);x.fillStyle=C.ink;[-10,10].forEach(w=>{x.beginPath();x.arc(cx+w,y+10,4,0,6.3);x.fill()});
-  const ref=Math.max(Math.abs(P.fa),Math.abs(P.fb),1);if(fa)arrow(x,cx-18-50*fa/ref-4,y-4,cx-20,y-4,C.a||'#2F6FD0');if(fb>0)arrow(x,cx-18-50*fb/ref-4,y+4,cx-20,y+4,C.brass||'#B8913A');if(fb<0)arrow(x,cx+18+50*-fb/ref+4,y,cx+20,y,C.brass||'#B8913A');
+  const m=pm(S.t,P,S),[fa,fb]=pushF(S.t,P,S),cx=X(m.x);x.fillStyle=hi==='cart'?C.brass:C.accent;x.fillRect(cx-18,y-10,36,20);x.fillStyle=C.ink;[-10,10].forEach(w=>{x.beginPath();x.arc(cx+w,y+10,4,0,6.3);x.fill()});
+  const ref=P.m<10?10:200;if(fa)arrow(x,cx-18-50*fa/ref-4,y-4,cx-20,y-4,C.a||'#2F6FD0');if(fb>0)arrow(x,cx-18-50*fb/ref-4,y+4,cx-20,y+4,C.brass||'#B8913A');if(fb<0)arrow(x,cx+18+50*-fb/ref+4,y,cx+20,y,C.brass||'#B8913A');
+  if(P.pairs){if(fa)arrow(x,cx-25,y-32,cx-25-50*fa/ref,y-32,'#c2185b');if(fb)arrow(x,cx+(fb>0?-26:26),y-44,cx+(fb>0?-26:26)-50*fb/ref,y-44,'#c2185b')}
   if(fa+fb)arrow(x,cx,y-22,cx+Math.sign(fa+fb)*Math.min(70,14+56*Math.abs(fa+fb)/ref/2),y-22,C.hot||'#D9534F')},
  three:null};
 const GP={};
@@ -97,21 +116,21 @@ PU.three={fov:m=>m==='ride'?70:45,
   GP.pa=person(TH,0x2f6fd0);GP.pb=person(TH,0xb8913a);sc.add(GP.pa);sc.add(GP.pb);
   const ar3=c=>{const a=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),1,c,.3,.2);sc.add(a);return a};
   GP.fa=ar3(0x2f6fd0);GP.fb=ar3(0xb8913a);GP.net=ar3(0xd9534f);GP.ra=ar3(0xc2185b);GP.rb=ar3(0xc2185b)},
- update(TH,S,P,C,hi,cm){const m=pm(S.t,P),T=pT(P),rel=pm(Math.min(S.t,T),P).x,[fa,fb]=pushF(S.t,P),cx=m.x;
+ update(TH,S,P,C,hi,cm){const m=pm(S.t,P,S),T=S.segments[S.segments.length-1].until,rel=pm(Math.min(S.t,T),P,S).x,[fa,fb]=pushF(S.t,P,S),cx=m.x;
   GP.cart.position.x=cx;GP.cart.visible=cm!=='ride';GP.wheels.forEach(w=>w.rotation.y=-cx/.2);GP.body.material.color.set(hi==='cart'?(C.brass||'#B8913A'):'#0A6A88');relabel(GP.mass,(+P.m.toFixed(1))+' kg',C.dark?'#ffffff':'#13232b');
   GP.floor.material.color.set(C.dark?'#3a4146':'#d8dcd6');
   const px=m.on?cx:rel,both=P.fa>0&&P.fb>0;GP.pa.visible=P.fa>0;GP.pa.position.set(px-.8-.56,0,both?-.3:0);
   GP.pb.visible=P.fb!==0;if(P.fb>0){GP.pb.position.set(px-.8-.56,0,P.fa>0?.3:0);GP.pb.rotation.y=0}else{GP.pb.position.set(px+.8+.56,0,0);GP.pb.rotation.y=Math.PI}
   [GP.pa,GP.pb].forEach(p=>p.userData.cl.emissive&&p.userData.cl.emissive.setHex(hi==='people'?0x333300:0));
-  const ref=Math.max(Math.abs(P.fa),Math.abs(P.fb),Math.abs(P.fa+P.fb),1),len=F=>.35+1.4*Math.abs(F)/ref;
+  const len=F=>Math.min(3.6,1.4*Math.abs(F)/(P.m<10?10:100));
   if(fa>0)setArrow(TH,GP.fa,cx-.8-len(fa),.75,both?-.3:0,1,0,len(fa));else GP.fa.visible=false;
   if(fb>0)setArrow(TH,GP.fb,cx-.8-len(fb),.75,P.fa>0?.3:0,1,0,len(fb));else if(fb<0)setArrow(TH,GP.fb,cx+.8+len(fb),.75,0,-1,0,len(fb));else GP.fb.visible=false;
   const fn=fa+fb;if(fn!==0&&cm!=='ride')setArrow(TH,GP.net,cx,1.35,0,Math.sign(fn),0,len(fn));else GP.net.visible=false;
-  const sh=P.pairs||hi==='pairs';if(sh&&fa>0)setArrow(TH,GP.ra,px-.8-.56+.2,1.45,both?-.3:0,-1,0,len(fa));else GP.ra.visible=false;
+  const sh=P.pairs;if(sh&&fa>0)setArrow(TH,GP.ra,px-.8-.56+.2,1.45,both?-.3:0,-1,0,len(fa));else GP.ra.visible=false;
   if(sh&&fb>0)setArrow(TH,GP.rb,px-.8-.56+.2,1.45,P.fa>0?.3:0,-1,0,len(fb));else if(sh&&fb<0)setArrow(TH,GP.rb,px+.8+.56-.2,1.45,0,1,0,len(fb));else GP.rb.visible=false},
- observer(S,P){const x=pm(S.t,P).x;return {pos:[x+1.5,5.5,11],look:[x+1.5,.6,0]}},
- zoom(S,P){const x=pm(S.t,P).x;return {pos:[x-1.6,2.6,6.4],look:[x-.3,.8,0]}},
- ride(S,P){const m=pm(S.t,P),d=m.v<-.01?-1:1;return {pos:[m.x-.2*d,1.45,0],look:[m.x+12*d,.6,0]}}};
+ observer(S,P){const x=pm(S.t,P,S).x;return {pos:[x+1.5,5.5,11],look:[x+1.5,.6,0]}},
+ zoom(S,P){const x=pm(S.t,P,S).x;return {pos:[x-1.6,2.6,6.4],look:[x-.3,.8,0]}},
+ ride(S,P){const m=pm(S.t,P,S),d=m.v<-.01?-1:1;return {pos:[m.x-.2*d,1.45,0],look:[m.x+12*d,.6,0]}}};
 
 const PU_SPEC={id:'push',lang:'en',cam:'observer',title:{en:'Pushing a cart',ar:'دفع عربة'},
  ui:{en:{ride:'Ride on the cart'},ar:{ride:'اركب العربة'}},
@@ -127,18 +146,18 @@ const PU_SPEC={id:'push',lang:'en',cam:'observer',title:{en:'Pushing a cart',ar:
   {id:'vt',label:{en:'v–t graph',ar:'منحنى السرعة والزمن'},note:{en:'Slope = acceleration. A flat line = constant velocity, even when the cart is moving.',ar:'الميل = التسارع. الخط الأفقي = سرعة ثابتة، حتى لو كانت العربة تتحرك.'}},
   {id:'pairs',label:{en:'Third-law pairs',ar:'أزواج القانون الثالث'},note:{en:'Pink arrows: the cart pushes back on each person with a force of the same size, in the opposite direction.',ar:'الأسهم الوردية: العربة تدفع كل شخص للخلف بقوة مساوية في المقدار ومعاكسة في الاتجاه.'}}],
  beats:[
-  {label:{en:'Two pushes, same way',ar:'دفعتان في الاتجاه نفسه'},cam:'observer',reset:true,set:{fa:100,fb:100,m:50,toff:2,pairs:0},play:true,focus:'fbd',
-   caption:{en:'Two people push the 50 kg cart the same way with 100 N each: Fnet = 100 + 100 = 200 N. a = Fnet ÷ m = 200 ÷ 50 = 4.0 m/s². They push for 2 s, then let go.',ar:'شخصان يدفعان العربة (50 kg) في الاتجاه نفسه بقوة 100 N لكل منهما: Fnet = 100 + 100 = 200 N. التسارع a = Fnet ÷ m = 200 ÷ 50 = 4.0 m/s². يدفعان لمدة 2 s ثم يتركانها.'}},
-  {label:{en:'Opposite ways: balanced',ar:'اتجاهان متعاكسان: اتزان'},cam:'zoom',reset:true,set:{fa:100,fb:-100,m:50,toff:6,pairs:0},play:true,focus:'fbd',
-   caption:{en:'Now they push opposite ways with 100 N each: Fnet = 100 − 100 = 0. The forces are balanced (equilibrium), so a = 0 and the cart stays at rest. Up and down are balanced too: FN = Fg = mg = 490 N.',ar:'الآن يدفعان في اتجاهين متعاكسين بقوة 100 N لكل منهما: Fnet = 100 − 100 = 0. القوى متزنة، فالتسارع a = 0 وتبقى العربة ساكنة. القوى الرأسية متزنة أيضًا: FN = Fg = mg = 490 N.'}},
+  {label:{en:'Two pushes, same way',ar:'دفعتان في الاتجاه نفسه'},cam:'observer',reset:true,set:{fa:100,fb:100,m:50,toff:6,pairs:0},play:false,focus:'fbd',
+   caption:{en:"Both people push right. Press Play, then reverse B. Watch the speed when the net force reaches zero.",ar:"يدفع الشخصان إلى اليمين. اضغط تشغيل، ثم اعكس اتجاه B. راقب السرعة عندما تصبح المحصلة صفرًا."}},
+  {label:{en:'Opposite ways: balanced',ar:'اتجاهان متعاكسان: اتزان'},cam:'observer',reset:true,set:{fa:100,fb:-100,m:50,toff:6,pairs:0},play:false,focus:'fbd',
+   caption:{en:"The cart starts at rest. Reverse B to set it moving. Balance the pushes again: does it stop?",ar:"تبدأ العربة ساكنة. اعكس اتجاه B لتحرّكها. وازن الدفعين من جديد: هل تتوقف؟"}},
   {label:{en:'Fnet = ma: a tug of war',ar:'Fnet = ma: شد الحبل'},cam:'observer',reset:true,set:{fa:8,fb:-4,m:2,toff:6,pairs:0},play:true,focus:'vt',
    caption:{en:'A tug of war on a 2.0 kg pillow: 8.0 N right and 4.0 N left. Fnet = 4.0 N right, so a = 4.0 ÷ 2.0 = 2.0 m/s² right. The v–t graph is a straight line with slope 2.0 m/s².',ar:'شدّ وسادة كتلتها 2.0 kg: 8.0 N إلى اليمين و 4.0 N إلى اليسار. Fnet = 4.0 N إلى اليمين، فالتسارع a = 4.0 ÷ 2.0 = 2.0 m/s² إلى اليمين. منحنى v–t خط مستقيم ميله 2.0 m/s².'}},
   {label:{en:'Twice the mass',ar:'ضعف الكتلة'},cam:'observer',reset:true,set:{fa:8,fb:-4,m:4,toff:6,pairs:0},play:true,focus:'vt',
    caption:{en:'Same net force, twice the mass (4.0 kg): a = 4.0 ÷ 4.0 = 1.0 m/s². The v–t line has half the slope. More mass means less acceleration.',ar:'القوة المحصلة نفسها والكتلة ضعفها (4.0 kg): a = 4.0 ÷ 4.0 = 1.0 m/s². ميل خط v–t نصف ما كان. كتلة أكبر تعني تسارعًا أقل.'}},
-  {label:{en:'First law: let go',ar:'القانون الأول: الإفلات'},cam:'ride',reset:true,set:{fa:100,fb:0,m:50,toff:2,pairs:0},play:true,focus:'vt',
+  {label:{en:'First law: let go',ar:'القانون الأول: الإفلات'},cam:'observer',reset:true,set:{fa:100,fb:0,m:50,toff:2,pairs:0},play:true,focus:'vt',
    caption:{en:'A push of 100 N for 2 s: a = 100 ÷ 50 = 2.0 m/s², so v = 2.0 × 2 = 4.0 m/s. Then the push stops. Fnet = 0, so the cart keeps moving at 4.0 m/s. It does not need a force to keep moving: Newton\'s first law (inertia).',ar:'دفعة 100 N لمدة 2 s: a = 100 ÷ 50 = 2.0 m/s²، إذن v = 2.0 × 2 = 4.0 m/s. ثم تتوقف الدفعة. Fnet = 0، فتستمر العربة بسرعة 4.0 m/s. لا تحتاج إلى قوة لتستمر في الحركة: قانون نيوتن الأول (القصور الذاتي).'}},
-  {label:{en:'Third law: pairs',ar:'القانون الثالث: الأزواج'},cam:'zoom',reset:true,set:{fa:100,fb:100,m:50,toff:6,pairs:1},play:true,focus:'pairs',
-   caption:{en:'Each person pushes the cart with 100 N, and the cart pushes each person back with 100 N (pink arrows). The two forces in a pair act on different objects, so they do not cancel.',ar:'كل شخص يدفع العربة بقوة 100 N، والعربة تدفع كل شخص للخلف بقوة 100 N (الأسهم الوردية). قوتا الزوج تؤثران في جسمين مختلفين، لذلك لا تلغي إحداهما الأخرى.'}}],
+  {label:{en:'Third law: pairs',ar:'القانون الثالث: الأزواج'},cam:'zoom',reset:true,set:{fa:100,fb:100,m:50,toff:6,pairs:1},play:false,focus:'pairs',
+   caption:{en:"Blue: A pushes the cart. Pink: the cart pushes A. Point to the object receiving each force.",ar:"بالأزرق: يدفع A العربة. بالوردي: تدفع العربة A. أشر إلى الجسم الذي تؤثر فيه كل قوة."}}],
  module:PU};
 
 /* ======================= ELEVATOR ======================= */
@@ -207,7 +226,7 @@ const LI_SPEC={id:'lift',lang:'en',cam:'observer',title:{en:'Weight in an elevat
   {label:{en:'Constant velocity',ar:'سرعة ثابتة'},cam:'ride',reset:true,set:{acc:0,v0:3,m:50},play:true,focus:'graph',
    caption:{en:'Now the elevator moves up at a steady 3.0 m/s. a = 0, so FN = mg = 490 N. Moving does not change the reading. Only acceleration does.',ar:'الآن يصعد المصعد بسرعة ثابتة 3.0 m/s. a = 0، إذن FN = mg = 490 N. الحركة وحدها لا تغيّر القراءة، التسارع فقط يغيّرها.'}},
   {label:{en:'Slowing down at the top',ar:'التباطؤ عند القمة'},cam:'observer',reset:true,set:{acc:-2,v0:6,m:50},play:true,focus:'fbd',
-   caption:{en:'Going up at 6.0 m/s, the elevator slows down at 2.0 m/s² and stops after 3.0 s. The acceleration points down: FN = 50.0 × (9.8 − 2.0) = 390 N. You feel lighter.',ar:'يصعد المصعد بسرعة 6.0 m/s ثم يتباطأ بمقدار 2.0 m/s² ويتوقف بعد 3.0 s. التسارع إلى الأسفل: FN = 50.0 × (9.8 − 2.0) = 390 N. تشعر أنك أخف.'}},
+   caption:{en:"Going up, slowing down. Is the scale above or below 490 N? Compare the velocity and acceleration readings.",ar:"يصعد المصعد وتقل سرعته. هل قراءة الميزان أكبر أم أصغر من 490 N؟ قارن إشارتي السرعة والتسارع."}},
   {label:{en:'Going down, speeding up',ar:'نزول مع تسارع'},cam:'zoom',reset:true,set:{acc:-2,v0:0,m:50},play:true,focus:'scale',
    caption:{en:'Starting down and speeding up at 2.0 m/s²: the acceleration points down again, so the scale reads 390 N. The same acceleration gives the same reading, whichever way you move.',ar:'يبدأ المصعد النزول ويتسارع بمقدار 2.0 m/s²: التسارع إلى الأسفل مرة أخرى، فيقرأ الميزان 390 N. التسارع نفسه يعطي القراءة نفسها مهما كان اتجاه الحركة.'}},
   {label:{en:'Free fall: weightless',ar:'السقوط الحر: انعدام الوزن'},cam:'ride',reset:true,set:{acc:-9.8,v0:0,m:50},play:true,focus:'scale',
@@ -279,19 +298,19 @@ FA.three={fov:m=>m==='ride'?70:40,
 const FA_SPEC={id:'fall',lang:'en',cam:'observer',title:{en:'Falling and drag',ar:'السقوط ومقاومة الهواء'},
  ui:{en:{ride:'Fall with it'},ar:{ride:'اسقط معه'}},
  alt:{en:'Two objects are dropped side by side next to a measuring pole, with bars for weight and drag and a speed–time graph.',ar:'جسمان يسقطان جنبًا إلى جنب بجانب عمود قياس، مع أعمدة للوزن ومقاومة الهواء ومنحنى السرعة مع الزمن.'},
- params:[{id:'set',hero:true,label:{en:'Objects',ar:'الأجسام'},min:0,max:1,step:1,value:0,fmt:(v,L)=>v?(L==='ar'?'مرشّحات قهوة: 1 و 4':'coffee filters: 1 and 4'):(L==='ar'?'نحاس: 100.0 g و 300.0 g':'brass: 100.0 g and 300.0 g')},
+ params:[{id:'set',hero:true,label:{en:'Objects',ar:'الأجسام'},min:0,max:1,step:1,value:0,fmt:(v,L)=>v?(L==='ar'?'مرشّحات قهوة: 1 و 4':'coffee filters: 1 and 4'):(L==='ar'?'نحاس أصفر: 100.0 g و 300.0 g':'brass: 100.0 g and 300.0 g')},
   {id:'air',label:{en:'Air',ar:'الهواء'},min:0,max:1,step:1,value:0,fmt:(v,L)=>v?(L==='ar'?'يوجد هواء':'air'):(L==='ar'?'لا يوجد (فراغ)':'none (vacuum)')},
   {id:'h0',label:{en:'Drop height',ar:'ارتفاع الإسقاط'},min:.5,max:10,step:.5,value:2,unit:'m'},
   {id:'slow',label:{en:'Speed of time',ar:'سرعة الزمن'},min:.25,max:1,step:.25,value:1,fmt:(v,L)=>v===1?(L==='ar'?'حقيقي':'real'):'× '+v}],
- elements:[{id:'objA',label:{en:'Object A (left)',ar:'الجسم A (يسار)'},note:{en:'The lighter object: 100.0 g of brass or one coffee filter.',ar:'الجسم الأخف: 100.0 g من النحاس أو مرشّح قهوة واحد.'}},
-  {id:'objB',label:{en:'Object B (right)',ar:'الجسم B (يمين)'},note:{en:'The heavier object: 300.0 g of brass or four coffee filters stacked together.',ar:'الجسم الأثقل: 300.0 g من النحاس أو أربعة مرشّحات قهوة معًا.'}},
+ elements:[{id:'objA',label:{en:'Object A (left)',ar:'الجسم A (يسار)'},note:{en:'The lighter object: 100.0 g of brass or one coffee filter.',ar:'الجسم الأخف: 100.0 g من النحاس الأصفر أو مرشّح قهوة واحد.'}},
+  {id:'objB',label:{en:'Object B (right)',ar:'الجسم B (يمين)'},note:{en:'The heavier object: 300.0 g of brass or four coffee filters stacked together.',ar:'الجسم الأثقل: 300.0 g من النحاس الأصفر أو أربعة مرشّحات قهوة معًا.'}},
   {id:'forces',label:{en:'Force bars',ar:'أعمدة القوى'},note:{en:'Red: weight Fg = mg. Gold: the hand before the drop. Green: air drag while falling.',ar:'الأحمر: الوزن Fg = mg. الذهبي: اليد قبل الإسقاط. الأخضر: مقاومة الهواء أثناء السقوط.'}},
   {id:'vt',label:{en:'v–t graph',ar:'منحنى السرعة والزمن'},note:{en:'No air: a straight line, slope 9.8 m/s². In air: it bends and levels off at the terminal velocity.',ar:'بلا هواء: خط مستقيم ميله 9.8 m/s². في الهواء: ينحني ثم يصبح أفقيًا عند السرعة الحدية.'}}],
  beats:[
   {label:{en:'Weight: Fg = mg',ar:'الوزن: Fg = mg'},cam:'observer',reset:true,set:{set:0,air:0,h0:2,slow:1},play:false,focus:'forces',
    caption:{en:'Two brass cylinders, 100.0 g and 300.0 g, held still. Fg = mg: 0.1000 × 9.8 = 0.98 N and 0.3000 × 9.8 = 2.9 N. To hold each one still, the hand pushes up with the same force: 0.98 N and 2.9 N. Press play to drop them.',ar:'أسطوانتان من النحاس كتلتاهما 100.0 g و 300.0 g ممسوكتان دون حركة. Fg = mg: 0.1000 × 9.8 = 0.98 N و 0.3000 × 9.8 = 2.9 N. لإمساك كل منهما تدفع اليد للأعلى بالقوة نفسها: 0.98 N و 2.9 N. اضغط تشغيل لإسقاطهما.'}},
-  {label:{en:'Dropped: same acceleration',ar:'الإسقاط: التسارع نفسه'},cam:'observer',reset:true,set:{set:0,air:0,h0:2,slow:1},play:true,focus:'vt',
-   caption:{en:'Let go: the only force is weight, so Fnet = mg and a = Fnet ÷ m = mg ÷ m = 9.8 m/s² for both. Three times the weight pulls three times the mass. They land together after 0.64 s.',ar:'عند الإفلات تكون القوة الوحيدة هي الوزن، إذن Fnet = mg و a = Fnet ÷ m = mg ÷ m = 9.8 m/s² لكليهما. ثلاثة أضعاف الوزن تشد ثلاثة أضعاف الكتلة. تصلان معًا بعد 0.64 s.'}},
+  {label:{en:'Dropped: same acceleration',ar:'الإسقاط: التسارع نفسه'},cam:'observer',reset:true,set:{set:0,air:0,h0:2,slow:.5},play:false,focus:'vt',
+   caption:{en:"Which cylinder will land first in a vacuum? Press Play to drop them together.",ar:"أيّ الأسطوانتين تصل أولًا في الفراغ؟ اضغط تشغيل لإسقاطهما معًا."}},
   {label:{en:'Coffee filters in air',ar:'مرشّحات القهوة في الهواء'},cam:'observer',reset:true,set:{set:1,air:1,h0:2,slow:.5},play:true,focus:'forces',
    caption:{en:'Paper coffee filters feel air drag, and drag grows as they speed up. One filter soon falls at about 1.0 m/s. Four filters have four times the weight, so they fall faster, about 2.0 m/s. One lands after 2.1 s, four after 1.1 s.',ar:'تتأثر مرشّحات القهوة الورقية بمقاومة الهواء، وتزداد المقاومة كلما زادت سرعتها. يسقط المرشّح الواحد سريعًا بنحو 1.0 m/s. أما أربعة مرشّحات فوزنها أربعة أضعاف فتسقط أسرع، بنحو 2.0 m/s. يصل الواحد بعد 2.1 s والأربعة بعد 1.1 s.'}},
   {label:{en:'Terminal velocity',ar:'السرعة الحدية'},cam:'zoom',reset:true,set:{set:1,air:1,h0:2,slow:.5},play:true,focus:'vt',
@@ -321,7 +340,12 @@ const GEN=[
  ()=>['A 0.18 kg softball falls toward Earth. What acceleration does it give Earth? Earth’s mass is 6.0 × 10²⁴ kg. Use g = 9.8 N/kg.',['2.9 × 10⁻²⁵ m/s² toward the ball','2.9 × 10⁻²⁵ m/s² away from the ball','9.8 m/s² toward the ball','0 m/s² because only the bigger object pulls'],0,'The softball pulls Earth with the same force, 0.18 × 9.8 N. Divide by 6.0 × 10²⁴ kg to get 2.9 × 10⁻²⁵ m/s² toward the ball.']];
 
 /* ---------- draw, start ---------- */
+const benchControls={
+ push:{fields:['fa','fb'],observe:(s,p,L)=>{const m=pm(s.t,p,s);return (ar(L)?'المحصلة':'Net force')+' '+n1(m.a*p.m)+' N · '+(ar(L)?'السرعة المتجهة':'Velocity')+' '+n1(m.v)+' m/s'},buttons:[{id:'fb',en:'Reverse B',ar:'اعكس اتجاه B',value:P=>P.fb?-P.fb:-P.fa},{id:'fb',en:'Balance A',ar:'وازن دفع A',value:P=>-P.fa}]},
+ lift:{fields:['acc'],observe:(s,p,L)=>(ar(L)?'السرعة المتجهة':'Velocity')+' '+n1(lm(s.t,p).v)+' m/s · '+(ar(L)?'الميزان':'Scale')+' '+fN(FNof(p))},
+ fall:{fields:['air','slow']}
+};
 function drawAll(){if(!C.ink)readColors();
- [['push','__fo1',PU_SPEC,'#p-push'],['lift','__fo2',LI_SPEC,'#p-lift'],['fall','__fo3',FA_SPEC,'#p-fall']].forEach(([t,k,sp,el])=>{if(tab===t){if(!window[k])window[k]=SimKit.mount($(el),sp);window[k].setActive(true)}else if(window[k])window[k].setActive(false)})}
+ [['push','__fo1',PU_SPEC,'#p-push'],['lift','__fo2',LI_SPEC,'#p-lift'],['fall','__fo3',FA_SPEC,'#p-fall']].forEach(([t,k,sp,el])=>{if(tab===t){if(!window[k])window[k]=MechanicsBench.mount($(el),sp,benchControls[t]);window[k].setActive(true)}else if(window[k])window[k].setActive(false)})}
 addEventListener('resize',drawAll);
 readColors();nextQ();themeLabel();drawAll();

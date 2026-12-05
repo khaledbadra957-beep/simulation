@@ -216,7 +216,9 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
  </div></section>
 </main>
 <p class="vh">Static and kinetic friction, inclined planes and vector addition. Inspire Physics Grade 10, Module 5.</p>
+<link rel="stylesheet" href="mechanics-bench.css">
 <script src="sim-kit.js"></script>
+<script src="mechanics-bench.js"></script>
 <script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'floor', simple: true }, { id: 'floor', name: 'Friction on a floor', tab: 'floor' }, { id: 'ramp', name: 'Forces on a ramp', tab: 'ramp' }, { id: 'vectors', name: 'Vectors', tab: 'vectors' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the lab scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or follow the motion where available.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
 
 <script>
@@ -322,7 +324,11 @@ function seated(TH,col){const g=new TH.Group(),sk=new TH.MeshStandardMaterial({c
  const leg=new TH.Mesh(new TH.BoxGeometry(.62,.13,.34),dk);leg.position.set(.22,.08,0);g.add(leg);const b=new TH.Mesh(new TH.BoxGeometry(.26,.56,.38),cl);b.position.set(-.08,.42,0);g.add(b);
  const h=new TH.Mesh(new TH.SphereGeometry(.14,16,12),sk);h.position.set(-.06,.86,0);g.add(h);[-.22,.22].forEach(z=>{const a=new TH.Mesh(new TH.BoxGeometry(.4,.08,.08),cl);a.position.set(.1,.45,z);g.add(a)});g.userData.cl=cl;return g}
 function lights(TH,sc){sc.add(new TH.HemisphereLight(0xffffff,0x667766,.8));const dl=new TH.DirectionalLight(0xffffff,.6);dl.position.set(20,50,30);sc.add(dl)}
-function setArrow(TH,A,x,y,z,dx,dy,L,dz){if(!(L>.02)){A.visible=false;return}A.visible=true;A.position.set(x,y,z);A.setDirection(new TH.Vector3(dx,dy,dz||0).normalize());A.setLength(L,Math.min(.35,L*.4),Math.min(.25,L*.3))}
+function setArrow(TH,A,x,y,z,dx,dy,L,dz){if(!(L>.02)){A.visible=false;return}A.visible=true;A.position.set(x,y,z);A.setDirection(new TH.Vector3(dx,dy,dz||0).normalize());const head=Math.min(.35,L*.4);A.setLength(L,head,Math.min(.25,L*.3));
+ // A solid shaft stays visible from the back of the classroom.
+ if(!A.userData.shaft){const tube=new TH.Mesh(new TH.CylinderGeometry(1,1,1,8),A.cone.material);A.add(tube);A.userData.shaft=tube}
+ const shaft=A.userData.shaft,radius=Math.min(.031,L*.07);shaft.position.y=(L-head)/2;shaft.scale.set(radius,L-head,radius)
+}
 const FC=C=>({push:C.a||'#2F6FD0',fric:C.brass||'#B8913A',norm:C.ok||'#1E8A55',wt:C.hot||'#D9534F'});
 
 /* ======================= FLOOR ======================= */
@@ -336,37 +342,45 @@ const surfaceRows=[
  [{en:'Example 3 floor',ar:'أرضية المثال 3'},.30,.20,0xb08a5a],
  /* OWN NUMBERS: μs for sandpaper; μk ≈ 0.51 is the slope of Table 1 */
  [{en:'Sandpaper (Table 1)',ar:'ورق صنفرة (الجدول 1)'},.51,.51,0x8d7b5b]];
-const XF=30, TF=12;
-function fState(P){return {t:0,x:0,v:P.v0,F:0,f:0,stat:true,hist:[],done:false,ramp:false,slipT:null}}
-function pushNow(S,P){if(S.ramp){if(S.slipT===null)return Math.min(150,8*S.t);return S.t<S.slipT+2?S.Fslip:0}return (P.ptime>=8||S.t<P.ptime)?P.push:0}
+const XF=30;
+function fState(P){return {t:0,x:0,v:P.v0,F:0,f:0,stat:true,hist:[],maxPush:0,done:false,hit:false,pushStart:0,slipT:null}}
+function pushNow(S,P){return P.ptime>=8||S.t-S.pushStart<P.ptime?P.push:0}
 function fSim(S,P,dt){const R=surfaceRows[P.surf],N=P.m*G,F=pushNow(S,P);let f,a;
- if(S.v<=1e-9){S.v=0;if(F<=R[1]*N+1e-9){f=F;a=0;S.stat=true}else{f=R[2]*N;a=(F-f)/P.m;S.stat=false;if(S.ramp&&S.slipT===null){S.slipT=S.t;S.Fslip=F}}}
+ if(S.v<=1e-9){S.v=0;if(F<=R[1]*N+1e-9){f=F;a=0;S.stat=true}else{f=R[2]*N;a=(F-f)/P.m;S.stat=false;if(S.slipT===null){S.slipT=S.t;S.Fslip=F}}}
  else{f=R[2]*N;a=(F-f)/P.m;S.stat=false}
  let d=dt;if(S.v>0&&a<0&&S.v+a*dt<0){d=S.v/-a}S.x+=S.v*d+.5*a*d*d;S.v=Math.max(0,S.v+a*d);if(S.x>XF){S.x=XF;S.v=0;S.hit=true}
- S.F=F;S.f=f;S.a=S.v>0||a>0?a:0;S.t+=dt}
+ S.F=F;S.maxPush=Math.max(S.maxPush,F);S.f=f;S.a=S.v>0||a>0?a:0;S.t+=dt}
 const FLOOR={
- init(P){return fState(P)},
- onParam(id,v,S,P){if(id==='graph')return;Object.assign(S,fState(P))},
- act(n,S,P){Object.assign(S,fState(P));S.ramp=n==='ramp'},
+ init(P){const S=fState(P);fSim(S,P,0);return S},
+ onParam(id,v,S,P){
+  if(id==='graph')return;
+  if(id==='v0'||id==='m'||id==='surf')Object.assign(S,fState(P));
+  if(id==='push')S.pushStart=S.t;
+  if(!S.hit)S.done=false;
+  fSim(S,P,0);
+ },
  step(dt,P,S,snd){if(S.done)return;const n=Math.max(1,Math.ceil(dt/.004)),h=dt/n,wasStat=S.stat;for(let i=0;i<n;i++)fSim(S,P,h);
   if(snd&&wasStat&&!S.stat)snd.blip(420,.05,.03);
   if(S.hist.length===0||S.t-S.hist[S.hist.length-1][0]>.03)S.hist.push([S.t,S.f,S.F]);
-  const pushing=pushNow(S,P)>0,whole=!S.ramp&&P.ptime>=8;
-  if(S.hit||S.t>=TF)S.done=true;
-  else if(S.v===0&&!pushing&&S.t>.4)S.done=true;
-  else if(S.v===0&&whole&&S.stat&&S.t>=4)S.done=true},
+  if(S.hit||(!S.v&&S.stat&&(P.ptime>=8||!pushNow(S,P))))S.done=true},
  readout(S,P,L){const A=ar(L),R=surfaceRows[P.surf],N=P.m*G;return [[A?'الدفع':'Push',fN(S.F)],[A?'الاحتكاك':'Friction',fN(S.f)+(S.f?(S.stat?(A?' سكوني':' static'):(A?' حركي':' kinetic')):'')],[A?'القوة العمودية FN':'Normal force FN',fN(N)],
   [A?'حد السكون μs·FN':'Static limit μs·FN',fN(R[1]*N)],[A?'التسارع a':'Acceleration a',n1(S.a||0)+' m/s²'],[A?'السرعة v':'Speed v',qn(S.v,2)+' m/s'],[A?'المسافة':'Distance',n1(S.x)+' m']]},
  badge(S,P,L){const R=surfaceRows[P.surf],N=P.m*G;if(S.hit)return tr(L,'The box reached the end of the floor','وصل الصندوق إلى نهاية الأرضية');
   if(S.v===0&&S.F>0&&S.stat)return tr(L,'Static friction matches the push: ','الاحتكاك السكوني يساوي الدفع: ')+fN(S.F);
+  if(S.done&&S.v===0&&S.x===0)return tr(L,'At rest · try a push','ساكن · جرّب الدفع');
   if(S.done&&S.v===0)return tr(L,'Friction brought it to rest after ','أوقفه الاحتكاك بعد ')+n1(S.x)+' m';
   if(S.F===0&&S.v>0)return tr(L,'No push: kinetic friction slows it','لا يوجد دفع: الاحتكاك الحركي يبطئه');
   if(S.v>0&&Math.abs(S.F-R[2]*N)<.6)return tr(L,'Push = friction: constant velocity','الدفع = الاحتكاك: سرعة ثابتة');return S.v>0?tr(L,'Sliding: kinetic friction','انزلاق: احتكاك حركي'):''},
  hud(x,V,C,S,P,L,hi){const A=ar(L),B=col2(V),c=FC(C),R=surfaceRows[P.surf],N=P.m*G,fric=S.f,dir=S.v>0||S.F>0?1:0;
   fbd(x,B[0],C,{title:A?'القوى على الصندوق':'Forces on the box',short:A?'القوى':'Forces',arf:A,hi:hi==='fbd',arrows:[{d:'r',F:S.F,c:c.push,lab:'F '+fN(S.F)},{d:'l',F:dir?fric:0,c:c.fric,lab:'Ff '+fN(fric)},{d:'u',F:N,c:c.norm,lab:'FN '+fN(N)},{d:'d',F:N,c:c.wt,lab:'Fg '+fN(N)}],
    net:'Fnet = '+(Math.abs(S.F-fric)<.01||(S.stat&&S.v===0)?'0':fN(Math.abs(S.F-fric))+(S.F>fric?' →':' ←'))});
-  if(P.graph){const pts=[[0,0],[N*1.15,N*1.15*R[2]]];graphXY(x,B[1],C,{title:A?'Ff (N) الاحتكاك مقابل FN':'Friction vs normal force',short:'Ff–FN',arf:A,hi:hi==='graph',xr:[0,Math.max(8.5,N*1.2)],yr:[0,Math.max(4.6,N*1.2*R[2])],xlab:'FN (N)',
+  if(P.graph===1){const pts=[[0,0],[N*1.15,N*1.15*R[2]]];graphXY(x,B[1],C,{title:A?'Ff (N) الاحتكاك مقابل FN':'Friction vs normal force',short:'Ff–FN',arf:A,hi:hi==='graph',xr:[0,Math.max(8.5,N*1.2)],yr:[0,Math.max(4.6,N*1.2*R[2])],xlab:'FN (N)',
    lines:[{c:C.muted,dash:[5,4],nodot:true,pts:[[0,0],[Math.max(8.5,N*1.2),Math.max(8.5,N*1.2)*R[2]]]}],dots:[{x:.98,y:.53,c:C.a||'#2F6FD0'},{x:7.84,y:4.0,c:C.a||'#2F6FD0'},{x:N,y:S.v>0?R[2]*N:fric,c:C.hot||'#D9534F'}],note:'μk = slope ≈ '+R[2].toFixed(2)});return}
+  if(P.graph===2){
+   const xmax=Math.max(40,S.maxPush||0,S.F,R[1]*N)*1.12;
+   graphXY(x,B[1],C,{title:tr(L,'Friction vs push','الاحتكاك مقابل الدفع'),short:'Ff / F',arf:A,xr:[0,xmax],yr:[0,Math.max(R[1]*N,fric,1)*1.18],xlab:tr(L,'Push (N)','الدفع (N)'),
+    lines:[{c:c.fric,pts:S.hist.map(h=>[h[2],h[1]])}],dots:[{x:S.F,y:fric,c:c.push},...(S.slipT===null?[]:[{x:S.Fslip,y:R[2]*N,c:C.hot}])],note:S.slipT===null?'':tr(L,'First slip','بدء الانزلاق')+' '+fN(S.Fslip)});return
+  }
   const tmax=Math.max(4,Math.ceil((S.hist.length?S.hist[S.hist.length-1][0]:0)+.5));
   graphXY(x,B[1],C,{title:A?'Ff (N) الاحتكاك مع الزمن':'Friction vs time',short:'Ff (N)',arf:A,hi:hi==='graph',xr:[0,tmax],yr:[0,Math.max(R[1]*N,S.F,1)*1.2],xlab:'t (s)',
    guides:[{v:R[1]*N,c:C.hot||'#D9534F',lab:'μs·FN'},{v:R[2]*N,c:C.brass||'#B8913A',lab:'μk·FN'}],lines:[{c:C.a||'#2F6FD0',dash:[3,3],nodot:true,pts:S.hist.map(h=>[h[0],h[2]])},{c:C.brass||'#B8913A',pts:S.hist.map(h=>[h[0],h[1]])}]})},
@@ -388,7 +402,7 @@ FLOOR.three={fov:m=>m==='ride'?60:42,
   GP.box.scale.set(s,s,s);GP.box.position.set(x,s/2,0);GP.box.material.color.set(hi==='box'?(C.brass||'#B8913A'):'#0A6A88');relabel(GP.mass,(+P.m.toFixed(1))+' kg','#13232b');GP.mass.position.set(x,s+.35,0);
   const pushing=S.F>0;if(pushing||S.t===0||GP.relX==null)GP.relX=S.x;GP.pp.position.set((pushing?S.x:GP.relX)-.56-.05,0,0);GP.pp.visible=cm!=='ride';
   if(GP.pp.userData.cl.emissive)GP.pp.userData.cl.emissive.setHex(hi==='person'?0x333300:0);
-  const ref=Math.max(S.F,S.f,1),len=F=>.3+1.5*F/ref;if(S.F>0)setArrow(TH,GP.fa,S.x-len(S.F)-.05,s*.55,.0,1,0,len(S.F));else GP.fa.visible=false;
+  const ref=Math.max(30,R[1]*P.m*G),len=F=>Math.min(3,1.5*F/ref);if(S.F>0)setArrow(TH,GP.fa,S.x-len(S.F)-.05,s*.55,.0,1,0,len(S.F));else GP.fa.visible=false;
   if(S.f>0&&(S.v>0||S.F>0))setArrow(TH,GP.ff,x+s/2,.06,s/2+.1,-1,0,len(S.f));else GP.ff.visible=false;
   const fn=S.F-S.f;if(Math.abs(fn)>.05&&!(S.stat&&S.v===0)&&cm!=='ride')setArrow(TH,GP.fn,x,s+.85,0,Math.sign(fn),0,len(Math.abs(fn)));else GP.fn.visible=false},
  observer(S,P){return {pos:[S.x+1.6,3.4,7.6],look:[S.x+.9,.5,0]}},
@@ -402,16 +416,16 @@ const FLOOR_SPEC={id:'floor',lang:'en',cam:'observer',title:{en:'Friction on a f
   {id:'surf',label:{en:'Surfaces (μs / μk)',ar:'السطحان (μs / μk)'},min:0,max:5,step:1,value:0,fmt:(v,L)=>surfaceRows[v][0][L==='ar'?'ar':'en']+' '+surfaceRows[v][1]+' / '+surfaceRows[v][2]},
   {id:'ptime',label:{en:'Push time',ar:'مدة الدفع'},min:.5,max:8,step:.5,value:8,fmt:(v,L)=>v>=8?(L==='ar'?'طوال الوقت':'the whole time'):(+v).toFixed(1)+' s'},
   {id:'v0',label:{en:'Starting speed',ar:'السرعة الابتدائية'},min:0,max:4,step:.5,value:0,unit:'m/s'},
-  {id:'graph',label:{en:'Graph',ar:'المنحنى'},min:0,max:1,step:1,value:0,fmt:(v,L)=>v?(L==='ar'?'الاحتكاك مقابل FN':'friction vs FN'):(L==='ar'?'الاحتكاك مع الزمن':'friction vs time')}],
+  {id:'graph',label:{en:'Graph',ar:'المنحنى'},min:0,max:2,step:1,value:2,fmt:(v,L)=>v===2?tr(L,'friction vs push','الاحتكاك مقابل الدفع'):v?(L==='ar'?'الاحتكاك مقابل FN':'friction vs FN'):(L==='ar'?'الاحتكاك مع الزمن':'friction vs time')}],
  elements:[{id:'box',label:{en:'Box',ar:'الصندوق'},note:{en:'The system. Its weight Fg = mg presses on the floor, so FN = mg on a level floor.',ar:'النظام. وزنه Fg = mg يضغط على الأرضية، لذلك FN = mg على سطح أفقي.'}},
   {id:'person',label:{en:'Push',ar:'الدفع'},note:{en:'The person pushes forward. Friction acts backward on the box.',ar:'الشخص يدفع إلى الأمام، والاحتكاك يؤثر في الصندوق إلى الخلف.'}},
   {id:'fbd',label:{en:'Free-body diagram',ar:'مخطط الجسم الحر'},note:{en:'Push, friction Ff, normal force FN and weight Fg. One scale for all arrows.',ar:'الدفع والاحتكاك Ff والقوة العمودية FN والوزن Fg بمقياس واحد لكل الأسهم.'}},
   {id:'graph',label:{en:'Friction graph',ar:'منحنى الاحتكاك'},note:{en:'Static friction rises with the push up to μs·FN. When the box slips, friction drops to μk·FN.',ar:'يزداد الاحتكاك السكوني مع الدفع حتى μs·FN. وعندما ينزلق الصندوق ينخفض إلى μk·FN.'}}],
  beats:[
-  {label:{en:'Push gently',ar:'ادفع برفق'},cam:'observer',reset:true,set:{push:15,m:5,surf:0,ptime:8,v0:0,graph:0},play:true,focus:'fbd',
-   caption:{en:'A 5.0 kg box on oak (leather on oak: μs = 0.61). You push with 15 N. The box does not move: static friction pushes back with exactly 15 N.',ar:'صندوق كتلته 5.0 kg على البلوط (جلد على بلوط: μs = 0.61). تدفعه بقوة 15 N فلا يتحرك: يدفعه الاحتكاك السكوني للخلف بقوة 15 N تمامًا.'}},
-  {label:{en:'Push harder until it slips',ar:'زِد الدفع حتى ينزلق'},cam:'zoom',reset:true,set:{push:15,m:5,surf:0,ptime:8,v0:0,graph:0},act:'ramp',play:true,focus:'graph',
-   caption:{en:'The push grows. Static friction grows with it, up to μs·FN = 0.61 × 49 N = 30 N. Then the box slips and friction drops to μk·FN = 0.52 × 49 N = 25 N. You push for 2 s more, then let go.',ar:'يزداد الدفع، ويزداد معه الاحتكاك السكوني حتى μs·FN = 0.61 × 49 N = 30 N. ثم ينزلق الصندوق وينخفض الاحتكاك إلى μk·FN = 0.52 × 49 N = 25 N. تدفع ثانيتين أخريين ثم تتركه.'}},
+  {label:{en:'Push gently',ar:'ادفع برفق'},cam:'observer',reset:true,set:{push:0,m:5,surf:0,ptime:8,v0:0,graph:2},play:true,focus:'fbd',
+   caption:{en:"Try 15 N, then 25 N. Which arrow grows to balance your push?",ar:"جرّب 15 N ثم 25 N. أيّ سهم يطول ليوازن دفعك؟"}},
+  {label:{en:'Push harder until it slips',ar:'زِد الدفع حتى ينزلق'},cam:'observer',reset:true,set:{push:27,m:5,surf:0,ptime:8,v0:0,graph:2},play:true,focus:'graph',
+   caption:{en:"Try 27 N at rest. Push past the first slip, then return to 27 N. What changed?",ar:"جرّب 27 N والصندوق ساكن. زِد الدفع حتى ينزلق، ثم عُد إلى 27 N. ما الذي تغيّر؟"}},
   {label:{en:'Example 3: steady speed',ar:'المثال 3: سرعة ثابتة'},cam:'observer',reset:true,set:{push:49,m:25,surf:4,ptime:5,v0:1,graph:0},play:true,focus:'fbd',
    caption:{en:'A 25.0 kg box slides at 1.0 m/s, μk = 0.20. FN = 25.0 × 9.8 = 245 N, friction = 0.20 × 245 = 49 N. A 49 N push balances it: constant velocity. After 5 s you stop pushing and friction stops the box.',ar:'صندوق كتلته 25.0 kg ينزلق بسرعة 1.0 m/s و μk = 0.20. FN = 25.0 × 9.8 = 245 N والاحتكاك = 0.20 × 245 = 49 N. دفع 49 N يوازنه: سرعة ثابتة. بعد 5 s تتوقف عن الدفع فيوقفه الاحتكاك.'}},
   {label:{en:'Example 4: double the push',ar:'المثال 4: ضاعف الدفع'},cam:'ride',reset:true,set:{push:98,m:25,surf:4,ptime:3,v0:1,graph:0},play:true,focus:'fbd',
@@ -427,30 +441,36 @@ const FLOOR_SPEC={id:'floor',lang:'en',cam:'observer',title:{en:'Friction on a f
 /* ======================= RAMP ======================= */
 /* OWN NUMBERS: μs / μk for the crate (leather on oak) and the tilt-trial box; μs = 0.30 for Ichiko (the book gives μk = 0.23). */
 const RL=7, rampRows=[[{en:'562 N crate',ar:'صندوق وزنه 562 N'},562/G,.61,.52,'crate'],[{en:'Tilt-trial box',ar:'صندوق تجربة الإمالة'},5,Math.tan(rad(19)),.23,'box'],[{en:'Ichiko · 45 kg',ar:'إيتشيكو · 45 kg'},45,.30,.23,'kid']];
-function rState(P){return {t:0,s:0,v:0,ang:P.angle,tilt:false,done:false,v1:null,bottom:false,slide:false}}
+function rState(P){return {t:0,s:0,v:0,ang:P.angle,done:false,firstAngle:null,v1:null,bottom:false,slide:false}}
 function rF(S,P){const R=rampRows[P.obj],th=rad(S.ang),W=R[1]*G,par=W*Math.sin(th),N=W*Math.cos(th),sl=S.slide,f=sl?R[3]*N:Math.min(par,R[2]*N);
  return {R,th,W,par,N,f,a:sl?G*(Math.sin(th)-R[3]*Math.cos(th)):0,phi:deg(Math.atan(R[2])),lim:R[2]*N}}
 const RAMP={
  init(P){return rState(P)},
- onParam(id,v,S,P){Object.assign(S,rState(P))},
- act(n,S,P){Object.assign(S,rState(P));if(n==='tilt'){S.tilt=true;S.ang=10}},
+ onParam(id,v,S,P){if(id==='split')return;if(id==='obj')Object.assign(S,rState(P));else{S.ang=P.angle;if(!S.bottom)S.done=false}},
  step(dt,P,S,snd){if(S.done)return;const R=rampRows[P.obj];
-  if(!S.slide){const phi=deg(Math.atan(R[2]));S.ang=S.tilt?Math.min(phi,10+2*S.t):P.angle;if(S.tilt&&S.ang>=phi-1e-9||!S.tilt&&Math.tan(rad(S.ang))>R[2]+1e-9&&S.t>=.6){S.ang=S.tilt?phi:S.ang;S.slide=true;S.t0=S.t;if(snd)snd.blip(440,.05,.03)}}
+  S.ang=P.angle;
+  if(!S.slide&&Math.tan(rad(S.ang))>R[2]+1e-9){
+   S.slide=true;S.t0=S.t;if(S.firstAngle==null)S.firstAngle=S.ang;if(snd)snd.blip(440,.05,.03)
+  }
   let d=dt;
-  if(S.slide){const ts=S.t-S.t0;if(ts<1&&ts+d>1)d=1-ts;const a=rF(S,P).a;S.s+=S.v*d+.5*a*d*d;S.v=Math.max(0,S.v+a*d);if(S.v1==null&&ts+d>=1-1e-9)S.v1=S.v;
+  if(S.slide){const ts=S.t-S.t0;if(ts<1&&ts+d>1)d=1-ts;const a=rF(S,P).a;if(a<0)d=Math.min(d,S.v/-a);S.s+=S.v*d+.5*a*d*d;S.v=Math.max(0,S.v+a*d);if(a<0&&S.v<1e-8){S.v=0;S.slide=false}if(S.v1==null&&ts+d>=1-1e-9)S.v1=S.v;
    if(S.s>=RL){const over=S.s-RL,v=Math.sqrt(Math.max(0,S.v*S.v-2*a*over));S.tb=a>0?S.t+d-(S.v-v)/a:S.t+d;S.v=v;S.s=RL;S.bottom=true;S.done=true;if(snd)snd.blip(200,.08,.04)}}
-  S.t+=d;if(!S.slide&&S.t>=(S.tilt?18:3))S.done=true},
+  S.t+=d;if(!S.slide&&S.t>=3)S.done=true},
  readout(S,P,L){const A=ar(L),q=rF(S,P);return [[A?'زاوية المنحدر':'Ramp angle',n1(S.ang)+'°'],[A?'على امتداد المنحدر Fx':'Along ramp Fx','−'+fN(q.par)],[A?'عموديًا على المنحدر Fy':'Into ramp Fy','−'+fN(q.N)],[A?'القوة العمودية FN':'Normal force FN',fN(q.N)],
-  [A?'الاحتكاك (للأعلى)':'Friction (uphill)',fN(q.f)],[A?'زاوية الانزلاق φ = tan⁻¹ μs':'Slip angle φ = tan⁻¹ μs',n1(q.phi)+'°'],[A?'السرعة':'Speed',qn(S.v,2)+' m/s'],[A?'الزمن':'Time',n1(S.slide?S.t-(S.t0||0):0)+' s']]},
+  [A?'الاحتكاك (للأعلى)':'Friction (uphill)',fN(q.f)],[A?'أول زاوية انزلاق مُلاحظة':'First observed slip',S.firstAngle==null?'—':n1(S.firstAngle)+'°'],[A?'السرعة':'Speed',qn(S.v,2)+' m/s'],[A?'الزمن':'Time',n1(S.slide?S.t-(S.t0||0):0)+' s']]},
  badge(S,P,L){const q=rF(S,P);if(S.bottom)return tr(L,'At the bottom after ','في الأسفل بعد ')+n1((S.tb||S.t)-(S.t0||0))+' s: v = '+n1(S.v)+' m/s';
-  if(S.slide&&S.v1!=null&&!S.tilt)return tr(L,'At 1.0 s: v = ','عند 1.0 s: v = ')+n1(S.v1)+tr(L,' m/s · still speeding up',' m/s · ما زال يتسارع');
-  if(S.slide)return S.tilt?tr(L,'It slips at ','ينزلق عند ')+n1(S.ang)+'°: μs = tan '+n1(S.ang)+'° = '+qn(Math.tan(rad(S.ang))):tr(L,'Sliding downhill','ينزلق إلى أسفل المنحدر');
-  return tr(L,'Static friction holds it: tan ','الاحتكاك السكوني يمسكه: tan ')+n1(S.ang)+'° = '+qn(Math.tan(rad(S.ang)))+' < μs = '+qn(q.R[2])},
+  if(P.obj===2&&S.slide&&S.v1!=null)return tr(L,'At 1.0 s: v = ','عند 1.0 s: v = ')+n1(S.v1)+' m/s';
+  if(S.firstAngle!=null&&P.obj===1)return tr(L,'First slip at ','بدأ الانزلاق عند ')+n1(S.firstAngle)+'°';
+  if(S.slide)return tr(L,'Sliding downhill','ينزلق إلى أسفل المنحدر');
+  if(q.par>q.lim+1e-9)return tr(L,'Ready to slide · press Play','جاهز للانزلاق · اضغط تشغيل');
+  if(P.obj===1)return tr(L,'Raise the board until the box slips','ارفع اللوح حتى ينزلق الصندوق');
+  return tr(L,'Static friction holds it: tan ','الاحتكاك السكوني يمسكه: tan ')+n1(S.ang)+'° = '+qn(Math.tan(rad(S.ang)))+' ≤ μs = '+qn(q.R[2])},
  hud(x,V,C,S,P,L,hi){const A=ar(L),B=col2(V),c=FC(C),q=rF(S,P);
+  if(!P.split){fbd(x,B[0],C,{title:tr(L,'Weight','الوزن'),short:'Fg',arf:A,arrows:[{d:'d',F:q.W,c:c.wt,lab:'Fg'}],net:'Fg = '+fN(q.W)});return}
   const b=B[0];x.save();panel(x,b,C,hi==='comp',A?'مركبتا الوزن':'Weight components',A);const sm=b.w<200,cx=b.x+b.w*.5,cy=b.y+(sm?24:30),Lw=(b.h-(sm?40:62)),th=q.th;
   const ex=cx-Lw*Math.sin(th)*Math.cos(th),ey=cy+Lw*Math.sin(th)*Math.sin(th);
   x.strokeStyle=alpha2(C.ink,.35);x.lineWidth=1;x.setLineDash([4,4]);x.beginPath();x.moveTo(cx-Lw*.75*Math.cos(th),cy+Lw*.75*Math.sin(th));x.lineTo(cx+Lw*.6*Math.cos(th),cy-Lw*.6*Math.sin(th));x.stroke();x.setLineDash([]);
-  arrow(x,cx,cy,cx,cy+Lw,c.wt);arrow(x,cx,cy,ex,ey,C.a||'#2F6FD0');arrow(x,ex,ey,cx,cy+Lw,'#8E5BD0');
+  arrow(x,cx,cy,cx,cy+Lw,c.wt);x.setLineDash([4,3]);arrow(x,cx,cy,ex,ey,C.a||'#2F6FD0');arrow(x,ex,ey,cx,cy+Lw,'#8E5BD0');x.setLineDash([]);
   if(!sm){x.font='700 11px "IBM Plex Mono",monospace';x.fillStyle=c.wt;x.fillText('Fg '+fN(q.W),cx+6,cy+Lw-4);x.fillStyle=C.a||'#2F6FD0';x.textAlign='right';x.fillText('Fx = −Fg sin θ',ex-6,ey);x.fillStyle='#8E5BD0';x.textAlign='left';x.fillText('Fy = −Fg cos θ',(ex+cx)/2+8,(ey+cy+Lw)/2+12);
    x.fillStyle=C.ink;x.textAlign='center';x.fillText('θ = '+n1(S.ang)+'°   Fx = −'+fN(q.par)+'   Fy = −'+fN(q.N),b.x+b.w/2,b.y+b.h-8)}x.restore();
   fbd(x,B[1],C,{title:A?'القوى على محاور مائلة':'Forces in tilted axes',short:A?'محاور مائلة':'Tilted',arf:A,hi:hi==='fbd',arrows:[{d:'l',F:q.par,c:C.a||'#2F6FD0',lab:'Fx'},{d:'r',F:q.f,c:c.fric,lab:'Ff'},{d:'u',F:q.N,c:c.norm,lab:'FN'},{d:'d',F:q.N,c:'#8E5BD0',lab:'Fy'}],
@@ -475,7 +495,7 @@ RAMP.three={fov:m=>m==='ride'?62:42,
   const cx=u*Math.cos(th)-(h/2)*Math.sin(th),cy=u*Math.sin(th)+(h/2)*Math.cos(th)+(k==='kid'?.35:0);relabel(GR.lab,k==='crate'?'562 N':k==='box'?'5.0 kg':'45 kg','#13232b');GR.lab.position.set(cx,cy+(k==='crate'?1.0:.85),0);GR.lab.visible=cm!=='ride';
   const q=rF(S,P),sc=1.7/q.W,dd=[-Math.cos(th),-Math.sin(th)],nn=[-Math.sin(th),Math.cos(th)],sh=hi==='comp'||hi==='fbd'||true;
   setArrow(TH,GR.wt,cx,cy,.75,0,-1,1.7);setArrow(TH,GR.px,cx,cy,.8,dd[0],dd[1],q.par*sc);setArrow(TH,GR.py,cx,cy,.8,-nn[0],-nn[1],q.N*sc);
-  setArrow(TH,GR.fn,cx,cy,.85,nn[0],nn[1],q.N*sc);setArrow(TH,GR.ff,cx,cy,.85,-dd[0],-dd[1],q.f*sc);[GR.px,GR.py].forEach(a=>{if(hi&&hi!=='comp'&&hi!=='obj')a.visible=false});if(cm==='ride')[GR.wt,GR.px,GR.py,GR.fn,GR.ff].forEach(a=>a.visible=false)},
+  setArrow(TH,GR.fn,cx,cy,.85,nn[0],nn[1],q.N*sc);setArrow(TH,GR.ff,cx,cy,.85,-dd[0],-dd[1],q.f*sc);[GR.px,GR.py].forEach(a=>{if(!P.split)a.visible=false});if(cm==='ride')[GR.wt,GR.px,GR.py,GR.fn,GR.ff].forEach(a=>a.visible=false)},
  observer(S,P){const th=rad(S.ang),u=RL+.5-S.s;return {pos:[4.3*Math.cos(th)+1.5,3.6+1.5*Math.sin(th),12.5],look:[u*Math.cos(th)*.5+1.7,u*Math.sin(th)*.5+.5,0]}},
  zoom(S,P){const th=rad(S.ang),u=RL+.5-S.s,x=u*Math.cos(th),y=u*Math.sin(th);return {pos:[x+1.6,y+1.8,4.8],look:[x,y+.4,0]}},
  ride(S,P){const th=rad(S.ang),u=RL+.5-S.s,x=u*Math.cos(th),y=u*Math.sin(th);return {pos:[x+2.2*Math.cos(th),y+2.2*Math.sin(th)+1.3,.6],look:[x-3.5*Math.cos(th),y-3.5*Math.sin(th)+.2,0]}}};
@@ -483,20 +503,21 @@ const RAMP_SPEC={id:'ramp',lang:'en',cam:'observer',title:{en:'Forces on a ramp'
  ui:{en:{ride:'Slide with it'},ar:{ride:'انزلق معه'}},
  alt:{en:'A board tilted as a ramp with a crate, a box or a child sliding, and arrows for weight, its components, the normal force and friction.',ar:'لوح مائل عليه صندوق أو طفلة تنزلق، مع أسهم الوزن ومركبتيه والقوة العمودية والاحتكاك.'},
  params:[{id:'angle',hero:true,label:{en:'Ramp angle',ar:'زاوية المنحدر'},min:0,max:50,step:.5,value:30,fmt:v=>(+v).toFixed(1)+'°'},
+  {id:'split',label:{en:'Split the weight',ar:'تحليل الوزن'},min:0,max:1,step:1,value:0,fmt:(v,L)=>v?tr(L,'on','ظاهر'):tr(L,'off','مخفي')},
   {id:'obj',label:{en:'Object',ar:'الجسم'},min:0,max:2,step:1,value:0,fmt:(v,L)=>rampRows[v][0][L==='ar'?'ar':'en']}],
  elements:[{id:'obj',label:{en:'Object',ar:'الجسم'},note:{en:'Up the ramp is +x, away from the surface is +y.',ar:'أعلى المنحدر هو +x، والاتجاه بعيدًا عن السطح هو +y.'}},
   {id:'comp',label:{en:'Weight components',ar:'مركبتا الوزن'},note:{en:'Blue: Fx = −Fg sin θ along the ramp. Purple: Fy = −Fg cos θ into the ramp.',ar:'الأزرق: Fx = −Fg sin θ على امتداد المنحدر. البنفسجي: Fy = −Fg cos θ نحو المنحدر.'}},
   {id:'fbd',label:{en:'Forces in tilted axes',ar:'القوى على محاور مائلة'},note:{en:'FN balances Fy. Friction acts uphill and fights Fx.',ar:'توازن FN المركبة Fy، ويؤثر الاحتكاك إلى أعلى المنحدر ضد Fx.'}}],
  beats:[
-  {label:{en:'Example 5: the crate',ar:'المثال 5: الصندوق'},cam:'observer',reset:true,set:{angle:30,obj:0},play:true,focus:'comp',
-   caption:{en:'A 562 N crate is put down on a 30.0° ramp. Split its weight along tilted axes: Fx = −562 sin 30.0° = −281 N and Fy = −562 cos 30.0° = −487 N. Static friction holds it.',ar:'يوضع صندوق وزنه 562 N على منحدر زاويته 30.0°. نحلل وزنه على محاور مائلة: Fx = −562 sin 30.0° = −281 N و Fy = −562 cos 30.0° = −487 N. ويمسكه الاحتكاك السكوني.'}},
-  {label:{en:'Raise the board',ar:'ارفع اللوح'},cam:'zoom',reset:true,set:{angle:10,obj:1},act:'tilt',play:true,focus:'fbd',
-   caption:{en:'Raise the board slowly. Static friction holds the box until the angle reaches about 19°. Then it slips and slides down. At the slip angle, μs = tan φ = tan 19° ≈ 0.34.',ar:'ارفع اللوح ببطء. يمسك الاحتكاك السكوني الصندوق حتى تصل الزاوية إلى نحو 19°، ثم ينزلق إلى الأسفل. عند زاوية الانزلاق μs = tan φ = tan 19° ≈ 0.34.'}},
-  {label:{en:'Example 6: Ichiko slides',ar:'المثال 6: انزلاق إيتشيكو'},cam:'ride',reset:true,set:{angle:27,obj:2},play:true,focus:'fbd',
+  {label:{en:'Example 5: the crate',ar:'المثال 5: الصندوق'},cam:'observer',reset:true,set:{angle:30,obj:0,split:0},play:true,focus:'comp',
+   caption:{en:"Tilt the board. Does the 562 N weight change? At 30°, split the weight along and into the board.",ar:"أمِل اللوح. هل يتغيّر وزن الصندوق البالغ 562 N؟ عند 30° حلّل الوزن على امتداد اللوح وعموديًا عليه."}},
+  {label:{en:'Raise the board',ar:'ارفع اللوح'},cam:'observer',reset:true,set:{angle:10,obj:1,split:0},play:true,focus:'fbd',
+   caption:{en:"Lift the handle slowly. Record the first slip angle, then estimate μs = tan φ.",ar:"ارفع المقبض ببطء. سجّل زاوية بدء الانزلاق، ثم قدّر μs = tan φ."}},
+  {label:{en:'Example 6: Ichiko slides',ar:'المثال 6: انزلاق إيتشيكو'},cam:'ride',reset:true,set:{angle:27,obj:2,split:1},play:true,focus:'fbd',
    caption:{en:'Ichiko (45 kg) starts from rest on a 27° slide, μk = 0.23. a = 9.8(sin 27° − 0.23 cos 27°) = 2.4 m/s², so after 1.0 s her speed is 2.4 m/s. She keeps speeding up all the way down.',ar:'تبدأ إيتشيكو (45 kg) من السكون على منحدر زاويته 27° و μk = 0.23. التسارع a = 9.8(sin 27° − 0.23 cos 27°) = 2.4 m/s²، إذن سرعتها بعد 1.0 s هي 2.4 m/s، وتستمر في التسارع حتى الأسفل.'}},
-  {label:{en:'Steeper is faster',ar:'الأشد ميلًا أسرع'},cam:'observer',reset:true,set:{angle:35,obj:2},play:true,focus:'comp',
+  {label:{en:'Steeper is faster',ar:'الأشد ميلًا أسرع'},cam:'observer',reset:true,set:{angle:35,obj:2,split:1},play:true,focus:'comp',
    caption:{en:'At 35° the downhill part of her weight is bigger and the normal force is smaller, so friction is smaller too. a = 3.8 m/s². She reaches the bottom in 1.9 s.',ar:'عند 35° تكبر مركبة وزنها نحو الأسفل وتصغر القوة العمودية، فيصغر الاحتكاك أيضًا. a = 3.8 m/s²، وتصل إلى الأسفل خلال 1.9 s.'}},
-  {label:{en:'Too gentle: she stays',ar:'ميل خفيف: تبقى مكانها'},cam:'zoom',reset:true,set:{angle:15,obj:2},play:true,focus:'fbd',
+  {label:{en:'Too gentle: she stays',ar:'ميل خفيف: تبقى مكانها'},cam:'zoom',reset:true,set:{angle:15,obj:2,split:1},play:true,focus:'fbd',
    caption:{en:'At 15°, tan 15° = 0.27 is less than μs = 0.30, so static friction can hold her. She does not slide at all.',ar:'عند 15° تكون tan 15° = 0.27 أقل من μs = 0.30، فيستطيع الاحتكاك السكوني إمساكها، ولا تنزلق أبدًا.'}}],
  module:RAMP};
 
@@ -593,8 +614,24 @@ const GEN=[
  ()=>['Two ropes pull a ring with 15 N east and 20 N north. What must the third rope do to keep the ring at rest?',['Pull with 25 N southwest','Pull with 25 N northeast','Pull with 35 N southwest','Pull with 5 N southwest'],0,'The resultant is √(15² + 20²) = 25 N toward the northeast. The equilibrant is equal and opposite.']];
 
 /* ---------- draw, start ---------- */
+// Project the raised end of the same board in both camera modes and the canvas fallback.
+function boardEnd(kit,w,h){
+ const th=rad(kit.P.angle);
+ if(kit.camera){
+  const tip=new THREE.Vector3((RL+1)*Math.cos(th),(RL+1)*Math.sin(th),0).project(kit.camera);
+  if(Math.abs(tip.z)>1)return null;
+  return {x:(tip.x+1)*w/2,y:(1-tip.y)*h/2}
+ }
+ const wide=w>=640,right=wide?w-Math.min(330,w*.36)-30:w-12,base=h-30;
+ const length=.92*Math.min((right-30)/Math.cos(th),(base-(wide?60:150))/Math.max(.2,Math.sin(th)));
+ return {x:20+length*Math.cos(th),y:base-length*Math.sin(th)}
+}
+const benchControls={
+ floor:{fields:['push'],observe:(s,p,L)=>tr(L,'Friction','الاحتكاك')+' '+fN(s.f)+' · '+tr(L,'Speed','السرعة')+' '+qn(s.v,2)+' m/s',buttons:[15,27,32,0].map(n=>({id:'push',en:n+' N',ar:n+' N',value:n}))},
+ ramp:{fields:['angle','split'],gauge:true,guide:boardEnd,observe:(s,p,L)=>p.obj===1?(s.firstAngle==null?tr(L,'At rest','ساكن'):tr(L,'First observed slip','أول انزلاق مُلاحَظ')+' '+n1(s.firstAngle)+'°'):tr(L,'Weight','الوزن')+' '+fN(rampRows[p.obj][1]*G)+' · '+tr(L,'Speed','السرعة')+' '+qn(s.v,2)+' m/s'}
+};
 function drawAll(){if(!C.ink)readColors();
- [['floor','__rfFloor',FLOOR_SPEC,'#p-floor'],['ramp','__rfRamp',RAMP_SPEC,'#p-ramp'],['vectors','__rfVectors',VEC_SPEC,'#p-vectors']].forEach(([t,k,sp,el])=>{if(tab===t){if(!window[k])window[k]=SimKit.mount($(el),sp);window[k].setActive(true)}else if(window[k])window[k].setActive(false)})}
+ [['floor','__rfFloor',FLOOR_SPEC,'#p-floor'],['ramp','__rfRamp',RAMP_SPEC,'#p-ramp'],['vectors','__rfVectors',VEC_SPEC,'#p-vectors']].forEach(([t,k,sp,el])=>{if(tab===t){if(!window[k])window[k]=MechanicsBench.mount($(el),sp,benchControls[t]);window[k].setActive(true)}else if(window[k])window[k].setActive(false)})}
 addEventListener('resize',drawAll);
 readColors();nextQ();themeLabel();drawAll();
 
