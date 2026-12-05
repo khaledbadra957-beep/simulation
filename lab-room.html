@@ -53,8 +53,8 @@ body.touch #joy{display:block}
  <p data-en="The camera follows your hand so you can walk the student with your real hand. The picture stays on this device." data-ar="تتابع الكاميرا يدك لتحرّك الطالب بيدك الحقيقية. الصورة لا تغادر جهازك.">The camera follows your hand so you can walk the student with your real hand. The picture stays on this device.</p>
  <ul>
   <li data-en="Sit about one arm away. Hold up one hand: green dots appear on it." data-ar="اجلس على بعد ذراع تقريبًا. ارفع يدًا واحدة: ستظهر عليها نقاط خضراء.">Sit about one arm away. Hold up one hand: green dots appear on it.</li>
-  <li data-en="Hand up: walk forward. Hand down: walk back. Left or right: turn." data-ar="اليد إلى الأعلى: امشِ إلى الأمام. إلى الأسفل: ارجع. يمينًا أو يسارًا: استدر.">Hand up: walk forward. Hand down: walk back. Left or right: turn.</li>
-  <li data-en="Hand in the middle box: stop. ✊ Fist at a bench: open its lab." data-ar="اليد في المربع الأوسط: توقف. ✊ القبضة عند الطاولة: افتح مختبرها.">Hand in the middle box: stop. ✊ Fist at a bench: open its lab.</li>
+  <li data-en="☝ Your finger is an arrow. Point up: walk forward. Point down: walk back. Point left or right: turn." data-ar="☝ إصبعك سهم. وجّهه للأعلى: امشِ إلى الأمام. للأسفل: ارجع. يمينًا أو يسارًا: استدر.">☝ Your finger is an arrow. Point up: walk forward. Point down: walk back. Point left or right: turn.</li>
+  <li data-en="✋ Open hand: stop. ✊ Fist at a bench: open its lab." data-ar="✋ اليد المفتوحة: توقف. ✊ القبضة عند الطاولة: افتح مختبرها.">✋ Open hand: stop. ✊ Fist at a bench: open its lab.</li>
  </ul>
  <button class="btn primary" id="caGo" type="button" data-en="Start the camera" data-ar="شغّل الكاميرا">Start the camera</button> <button class="btn" id="caNo" type="button" data-en="Cancel" data-ar="إلغاء">Cancel</button>
 </div></div>
@@ -222,7 +222,7 @@ function setNear(b){if(b===nearB)return;nearB=b;if(!b){nearEl.classList.remove('
  nearT.textContent=b.st[L];nearS.textContent=SUBJ[b.st.s][L]+' · '+GR[b.st.g][L];openA.href=BASE+b.st.f;nearEl.classList.add('on')}
 /* ---------- hand control (MediaPipe via hand-input.js; the camera picture stays on this device) ---------- */
 var hb=document.getElementById('hand'),hbox=document.getElementById('hbox'),hcam=document.getElementById('hcam'),hmsg=document.getElementById('hmsg'),prog=document.getElementById('prog'),handOn=false,fistT=0;
-var HM={on:['Raise your hand to walk. Move it left or right to turn. Fist at a bench = open.','ارفع يدك للمشي. حرّكها يمينًا أو يسارًا للدوران. اقبضها عند الطاولة لفتحها.'],wait:['Starting the camera…','جارٍ تشغيل الكاميرا…'],none:['Show one hand to the camera.','أظهر يدًا واحدة أمام الكاميرا.'],fail:['The camera could not start. Use the keys, a tap or the joystick.','تعذّر تشغيل الكاميرا. استخدم المفاتيح أو النقر أو عصا التحكم.']};
+var HM={on:['☝ Point one finger where you want to go. ✋ Open hand = stop. ✊ Fist at a bench = open.','☝ وجّه إصبعًا واحدًا إلى حيث تريد. ✋ اليد المفتوحة = توقف. ✊ القبضة عند الطاولة = فتح.'],fwd:['☝ Walking forward','☝ تمشي إلى الأمام'],back:['👇 Walking back','👇 ترجع إلى الخلف'],left:['👈 Turning left','👈 تستدير يسارًا'],right:['👉 Turning right','👉 تستدير يمينًا'],stop:['✋ Stopped. Point one finger to walk.','✋ متوقف. وجّه إصبعًا واحدًا لتمشي.'],wait:['Starting the camera…','جارٍ تشغيل الكاميرا…'],none:['Show one hand to the camera.','أظهر يدًا واحدة أمام الكاميرا.'],fail:['The camera could not start. Use the keys, a tap or the joystick.','تعذّر تشغيل الكاميرا. استخدم المفاتيح أو النقر أو عصا التحكم.']};
 function hsay(k){hmsg.textContent=HM[k][L==='ar'?1:0];hmsg.dataset.k=k}
 var camAsk=document.getElementById('camAsk');document.getElementById('caNo').onclick=function(){camAsk.hidden=true};document.getElementById('caGo').onclick=function(){camAsk.hidden=true;startHand()};
 hb.onclick=function(){if(handOn){HandInput.stop();handOn=false;hbox.hidden=true;hb.setAttribute('aria-pressed','false');return}camAsk.hidden=false;document.getElementById('caGo').focus()};
@@ -230,10 +230,26 @@ async function startHand(){
  hbox.hidden=false;hsay('wait');try{await HandInput.start();handOn=true;hb.setAttribute('aria-pressed','true');hsay('on');if(mode==='behind')setMode('eyes');preview()}catch(e){hsay('fail');setTimeout(function(){if(!handOn)hbox.hidden=true},5000)}}
 function preview(){var g=hcam.getContext('2d');(function f(){if(!handOn)return;requestAnimationFrame(f);var v=HandInput.video,I=HandInput.state;if(!v||!v.videoWidth)return;hcam.height=Math.round(192*v.videoHeight/v.videoWidth);
  g.save();g.translate(192,0);g.scale(-1,1);g.drawImage(v,0,0,192,hcam.height);g.restore();
- g.strokeStyle='#ffffffaa';g.setLineDash([4,4]);g.strokeRect(192*.42,hcam.height*.42,192*.16,hcam.height*.16);g.setLineDash([]);
- if(I.lms){g.fillStyle=I.fist?'#FFB000':'#3fe08a';I.lms.forEach(function(q){g.beginPath();g.arc((1-q.x)*192,q.y*hcam.height,2.2,0,6.3);g.fill()})}
- if(!I.has&&hmsg.dataset.k!=='none')hsay('none');else if(I.has&&hmsg.dataset.k==='none')hsay('on')})()}
-function handDrive(){var I=HandInput.state;if(!handOn||!I.has)return {f:0,t:0,fist:false};var dx=I.x-.5,dy=.5-I.y,dz=function(v){var a=Math.abs(v)-.08;return a<=0?0:Math.sign(v)*Math.min(1,a/.22)};return {f:I.fist?0:dz(dy),t:I.fist?0:dz(dx),fist:I.fist,x:I.x,y:I.y}}
+ if(PT.on&&I.lms){var b=I.lms[5],x0=(1-b.x)*192,y0=b.y*hcam.height,x1=x0+PT.dx*60,y1=y0+PT.dy*60,a=Math.atan2(y1-y0,x1-x0);g.strokeStyle=g.fillStyle='#ffd23f';g.lineWidth=4;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.beginPath();g.moveTo(x1+Math.cos(a)*10,y1+Math.sin(a)*10);g.lineTo(x1+Math.cos(a+2.3)*12,y1+Math.sin(a+2.3)*12);g.lineTo(x1+Math.cos(a-2.3)*12,y1+Math.sin(a-2.3)*12);g.fill();g.lineWidth=1}
+ if(I.lms){g.fillStyle=I.fist&&!PT.on?'#FFB000':'#3fe08a';I.lms.forEach(function(q){g.beginPath();g.arc((1-q.x)*192,q.y*hcam.height,2.2,0,6.3);g.fill()})}
+ var k=!I.has?'none':PT.on?PT.k:I.fist?'on':(PT.seen?'stop':'on');if(hmsg.dataset.k!==k)hsay(k)})()}
+/* The pointing finger is an arrow: index straight, middle and ring fingers bent.
+   Up = forward, down = back, left/right = turn; an open hand or a fist stops. */
+var PT={on:false,since:0,raw:false,dx:0,dy:-1,k:'on',seen:false};
+function straight(l,A,a,b,c,d){var D=function(i,j){return Math.hypot((l[i].x-l[j].x)*A,l[i].y-l[j].y)};return D(a,d)/((D(a,b)+D(b,c)+D(c,d))||1)}
+function pointDir(I){var l=I.lms,v=HandInput.video,A=v&&v.videoWidth?v.videoWidth/v.videoHeight:16/9,now=performance.now();
+ var idx=straight(l,A,5,6,7,8),mid=straight(l,A,9,10,11,12),rng=straight(l,A,13,14,15,16),
+  dx=(l[5].x-l[8].x)*A,dy=l[8].y-l[5].y,len=Math.hypot(dx,dy),palm=Math.hypot((l[0].x-l[9].x)*A,l[0].y-l[9].y)||1,
+  raw=idx>(PT.on?.78:.86)&&mid<(PT.on?.72:.62)&&rng<(PT.on?.72:.62)&&len>palm*.45;
+ if(raw!==PT.raw){PT.raw=raw;PT.since=now}
+ if(raw!==PT.on&&now-PT.since>(raw?120:220))PT.on=raw; // a short wait stops flicker between gestures
+ if(raw){var nx=dx/len,ny=dy/len;if(nx*PT.dx+ny*PT.dy<.3){PT.dx=nx;PT.dy=ny}else{PT.dx=PT.dx*.6+nx*.4;PT.dy=PT.dy*.6+ny*.4}var n=Math.hypot(PT.dx,PT.dy)||1;PT.dx/=n;PT.dy/=n;PT.seen=true}
+ if(!PT.on)return {f:0,t:0};
+ var dz=function(v){var a=Math.abs(v)-.3;return a<=0?0:Math.sign(v)*Math.min(1,a/.45)},f=dz(-PT.dy),t=dz(PT.dx);
+ PT.k=Math.abs(f)>=Math.abs(t)?(f>0?'fwd':f<0?'back':'stop'):(t>0?'right':'left');return {f:f,t:t}}
+function handDrive(){var I=HandInput.state;if(!handOn||!I.has){PT.on=PT.raw=false;return {f:0,t:0,fist:false}}
+ if(I.lms){var P=pointDir(I);return {f:P.f,t:P.t*.6,fist:I.fist&&!PT.raw&&!PT.on}} // three bent fingers can look like a fist: pointing wins
+ var dx=I.x-.5,dy=.5-I.y,dz=function(v){var a=Math.abs(v)-.08;return a<=0?0:Math.sign(v)*Math.min(1,a/.22)};return {f:I.fist?0:dz(dy),t:I.fist?0:dz(dx),fist:I.fist,x:I.x,y:I.y}} // mouse / test stand-in
 /* ---------- language, view, help ---------- */
 var help=document.getElementById('help');document.getElementById('go').onclick=function(){help.hidden=true};document.getElementById('helpBtn').onclick=function(){help.hidden=false};
 try{if(sessionStorage.getItem('labroom.pos'))help.hidden=true}catch(e){}
@@ -279,7 +295,7 @@ function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;
  if(first){camPos.copy(cp);camLook.copy(cl);first=false}var k1=mode==='eyes'?dt*14:dt*5,k2=mode==='eyes'?dt*14:dt*7;camPos.lerp(cp,Math.min(1,k1));camLook.lerp(cl,Math.min(1,k2));cam.position.copy(camPos);cam.lookAt(camLook);
  R.render(sc,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__room={setMode:function(m){setMode(m)},handOn:function(v){handOn=v},pos:pos,benches:benches,setTarget:function(i){var b=benches[i];goTo(b.front.x,b.front.z,b)},get near(){return nearB&&nearB.st.f},setLang:setLang};
+window.__room={get yaw(){return yaw},pt:PT,setMode:function(m){setMode(m)},handOn:function(v){handOn=v},pos:pos,benches:benches,setTarget:function(i){var b=benches[i];goTo(b.front.x,b.front.z,b)},get near(){return nearB&&nearB.st.f},setLang:setLang};
 })();
 </script>
 </body>
