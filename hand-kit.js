@@ -508,22 +508,39 @@
     }
 
     /* ---------- start: camera or mouse ---------- */
-    var say = o.status || function () { }, tracker = null;
-    k.startMouse = function () { st.mode = 'mouse'; if (o.intro) o.intro.hidden = true; say('Mouse or touch: press on something to pick it up, drag it, and let go.', 'ok'); };
+    var say0 = o.status || function () { }, tracker = null;
+    /* Phones: the status card sits under the bench, out of sight. While the camera starts, the same message also shows ON the bench. */
+    var toastEl = null, toastT = 0;
+    function toast(t, c, ms) {
+      if (!toastEl) { if (!document.getElementById('hk-toast-css')) { var cs = document.createElement('style'); cs.id = 'hk-toast-css';
+          cs.textContent = '.hk-toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:30;width:max-content;max-width:calc(100% - 20px);padding:8px 12px;border-radius:12px;background:#0f2a33f0;color:#fff;border:2px solid #8ce9d7;font:600 14px/1.35 system-ui,"Segoe UI",Tahoma,sans-serif;text-align:center;box-shadow:0 6px 18px #0006}.hk-toast.bad{border-color:#ff8a7a}.hk-toast.ok{border-color:#62f0a0}.hk-toast[hidden]{display:none}.hk-toast button{margin:6px 4px 0;font:700 13px system-ui,sans-serif;padding:5px 10px;border-radius:8px;border:1px solid #ffffff66;background:#ffffff1f;color:#fff;cursor:pointer}';
+          document.head.appendChild(cs); }
+        toastEl = document.createElement('div'); toastEl.className = 'hk-toast'; toastEl.setAttribute('role', 'status'); stage.appendChild(toastEl);
+        ['pointerdown', 'pointerup', 'pointermove'].forEach(function (ev) { toastEl.addEventListener(ev, function (e) { e.stopPropagation(); }); }); }
+      clearTimeout(toastT); toastEl.hidden = false; toastEl.className = 'hk-toast' + (c ? ' ' + c : ''); toastEl.textContent = t;
+      if (ms) toastT = setTimeout(function () { toastEl.hidden = true; }, ms);
+      return toastEl;
+    }
+    var starting = false;
+    var say = function (t, c) { say0(t, c); if (starting || (toastEl && !toastEl.hidden)) toast(t, c, c === 'ok' ? 4000 : 0); };
+    k.startMouse = function () { st.mode = 'mouse'; if (o.intro) o.intro.hidden = true; if (toastEl) toastEl.hidden = true; say('Mouse or touch: press on something to pick it up, drag it, and let go.', 'ok'); };
     k.startCamera = async function () {
-      if (o.startCam) o.startCam.disabled = true; var where = 'camera';
+      if (o.startCam) o.startCam.disabled = true; var where = 'camera', stream = null, slow = 0;
+      // the overlay closes straight away; touch works while the camera and the tracker load
+      if (o.intro) o.intro.hidden = true; st.mode = 'mouse'; starting = true;
       try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('this browser will not give this page a camera');
-        say('Asking for the camera…'); var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { var e0 = new Error(/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|TikTok|; wv\)/i.test(navigator.userAgent) ? 'the app you opened this link in has no camera access. Open the page in Chrome or Safari (menu \u2192 Open in browser)' : 'this browser will not give this page a camera'); e0.name = 'NoCamera'; throw e0; }
+        say('Asking for the camera…'); stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
         video.srcObject = stream; video.hidden = o.showCam ? !o.showCam.checked : false; await video.play();
         if (video.videoWidth) stage.style.setProperty('--ar', (video.videoWidth / video.videoHeight).toFixed(4));
-        where = 'hand tracker'; say('Loading the hand tracker (the first time takes a few seconds)…');
+        where = 'hand tracker'; say('Camera on. Loading the hand tracker (the first time can take 30 seconds on mobile data). You can use touch meanwhile.');
+        slow = setTimeout(function () { if (starting) say('Still loading the hand tracker on a slow connection. Touch works meanwhile.'); }, 20000);
         var vision = await import(MP + '/vision_bundle.mjs'), files = await vision.FilesetResolver.forVisionTasks(MP + '/wasm');
         var mk = function (d) { return vision.HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: HAND_MODEL, delegate: d }, runningMode: 'VIDEO', numHands: NH }); };
         try { tracker = await mk('GPU'); } catch (e) { tracker = await mk('CPU'); }
         if (mir && vision.PoseLandmarker) { var mkP = function (d) { return vision.PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: POSE_MODEL, delegate: d }, runningMode: 'VIDEO', numPoses: 1 }); };
           mkP('GPU').catch(function () { return mkP('CPU'); }).then(function (pz) { poser = pz; }).catch(function () { }); }
-        st.mode = 'cam'; if (o.intro) o.intro.hidden = true; resize(); say(NH > 1 ? 'Camera on. Hold up both hands, palms to the camera. Close a hand to grab, open it to let go.' : 'Camera on. Hold up your hand, palm to the camera. Close your hand to grab, open it to let go.', 'ok');
+        clearTimeout(slow); starting = false; st.mode = 'cam'; if (o.intro) o.intro.hidden = true; resize(); say(NH > 1 ? 'Camera on. Hold up both hands, palms to the camera. Close a hand to grab, open it to let go.' : 'Camera on. Hold up your hand, palm to the camera. Close your hand to grab, open it to let go.', 'ok');
         var last = -1, lost = 0;
         (function tick() { requestAnimationFrame(tick); if (video.readyState < 2 || video.currentTime === last) return; last = video.currentTime; var now = performance.now();
           try { var r = tracker.detectForVideo(video, now), L = r.landmarks || [], hd = r.handedness || r.handednesses || [], l = L[0];
@@ -534,8 +551,11 @@
             if (!l) { if (!lost) lost = now; if (now - lost > 1500 && !hands.some(function (q) { return q.ptr; })) say(NH > 1 ? 'I cannot see your hands. Hold them up in front of the camera, with light on them.' : 'I cannot see a hand. Hold it up in front of the camera, with light on it.', 'bad'); } else { if (lost) say(NH > 1 ? 'Hands found. Pinch to grab, open to drop.' : 'Hand found. Pinch to grab, open to drop.', 'ok'); lost = 0; } }
           catch (e) { say('The tracker hit an error: ' + e.message, 'bad'); } })();
       } catch (err) {
+        clearTimeout(slow); starting = false; st.mode = 'mouse';   // fall back to touch: the overlay never comes back
+        if (stream) try { stream.getTracks().forEach(function (t) { t.stop(); }); video.srcObject = null; video.hidden = true; } catch (e3) { }
         if (o.startCam) o.startCam.disabled = false; var denied = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
-        say(denied ? 'Camera blocked. Allow the camera for this page, or use mouse or touch.' : 'Could not start the ' + where + ': ' + (err && err.message || err) + '. You can use mouse or touch.', 'bad');
+        var msg = denied ? 'Camera blocked, so the lab is using touch. To use your hand: allow the camera for this page in the browser settings, then reload.' : where === 'hand tracker' ? 'The hand tracker could not download (check the internet connection, or try Wi-Fi). The lab is using touch.' : 'Could not start the ' + where + ': ' + (err && err.message || err) + '. The lab is using touch.';
+        say0(msg, 'bad'); var tb = toast(msg, 'bad'), x = document.createElement('button'); x.type = 'button'; x.textContent = 'OK'; x.onclick = function () { tb.hidden = true; }; tb.appendChild(x);
       }
     };
     if (o.startCam) o.startCam.onclick = k.startCamera; if (o.startMouse) o.startMouse.onclick = k.startMouse;
