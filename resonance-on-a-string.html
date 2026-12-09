@@ -1051,6 +1051,18 @@ Array.prototype.forEach.call($('exKind').querySelectorAll('button'), function (b
 ['exL', 'exV', 'exF', 'exN'].forEach(function (id) { $(id).addEventListener('input', exRead); $(id).addEventListener('change', exRead); });
 $('exEg').onclick = function () { if (EX.k === 'f') { $('exL').value = 0.8; $('exV').value = 32; $('exN').value = 3; } else { $('exL').value = 1.0; $('exF').value = 30; $('exN').value = 2; } exRead(); };
 exRead();
+/* Ready exercises (Book switch, lab-guide.js). src 'inspire' / 'leb' = numbers from that book; 'own' = written for this lab.
+   k 'f': L (m), v (m/s), n  ->  find the frequencies.  k 'v': L (m), f (Hz), n  ->  find v. */
+var EXBANK = [
+  { src: 'own', title: 'L = 1.0 m, v = 20 m/s, 3rd harmonic', set: { k: 'f', L: 1.0, v: 20, n: 3 } },
+  { src: 'own', title: 'L = 1.5 m, v = 30 m/s, 2nd harmonic', set: { k: 'f', L: 1.5, v: 30, n: 2 } },
+  { src: 'own', title: 'L = 1.2 m resonates at 20 Hz in its 2nd harmonic: find v', set: { k: 'v', L: 1.2, f: 20, n: 2 } },
+  { src: 'own', title: 'L = 0.9 m resonates at 30 Hz in its 3rd harmonic: find v', set: { k: 'v', L: 0.9, f: 30, n: 3 } }];
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.ExBank) ExBank.mount({ items: EXBANK, apply: function (it) {
+    var S = it.set, b = document.querySelector('#exKind [data-k="' + S.k + '"]'); if (b && EX.k !== S.k) b.click();
+    $('exL').value = S.L; $('exN').value = S.n; if (S.k === 'f') $('exV').value = S.v; else $('exF').value = S.f; exRead(); } });
+});
 function exSolve(){
   var E = exRead(); if (!E || !window.Tour) return;
   var L = E.L, v = E.v, n = E.n, f1 = v / (2 * L), fn = n * f1, lam = 2 * L / n, Ls = L.toFixed(2), r1 = function (x) { return Math.round(x * 10) / 10; };

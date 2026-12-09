@@ -1449,8 +1449,8 @@
       p.insertBefore(make(), p.firstChild);
     });
     // older single-page labs have no controls panel: the button floats just above the Guide button
-    var fl = document.querySelector('.lg-help.lg-float');
-    if (panels.length) { if (fl) fl.remove(); }
+    var fl = document.querySelector('.lg-help.lg-float'), oldPage = !document.querySelector('.screen:not(.solo) > .panel');
+    if (!oldPage) { if (fl) fl.remove(); }
     else if (!fl) { fl = make(); fl.classList.add('lg-float'); document.body.appendChild(fl); }
   }
   var css = document.createElement('style');
@@ -1482,4 +1482,60 @@
     window.LABHelp = { open: open, close: close };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+/* Exercise bank: "Book: Inspire | Lebanese" switch + "Ready exercises" list (Dec 9).
+   A lab calls ExBank.mount({ items:[…], apply:function(item){…} }) after its Exercise screen is built.
+   item = { src:'inspire'|'leb'|'own', title:'…', note:'where the numbers come from', set:{…} }
+   - inspire / leb: exercises that really come from that book (say which example/page in note).
+   - own: practice problems written for the lab. They show under both books and are labelled as such.
+   The chosen book is remembered on this device (localStorage lab:book) and shared by every lab. */
+(function () {
+  'use strict';
+  var KEY = 'lab:book';
+  function getBook() { try { return localStorage.getItem(KEY) === 'leb' ? 'leb' : 'inspire'; } catch (e) { return 'inspire'; } }
+  function setBook(b) { try { localStorage.setItem(KEY, b); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var uid = 0;
+  window.ExBank = {
+    getBook: getBook,
+    mount: function (cfg) {
+      var host = document.querySelector(cfg.host || '.exf'); if (!host || host.querySelector('.eb')) return;
+      var id = 'eb' + (++uid), book = getBook(), items = cfg.items || [];
+      var box = document.createElement('div'); box.className = 'eb';
+      box.innerHTML =
+        '<div class="eb-row"><span class="eb-l" id="' + id + 'L">Book <span lang="ar" dir="rtl">الكتاب</span></span>' +
+        '<div class="seg eb-seg" role="group" aria-labelledby="' + id + 'L">' +
+        '<button type="button" data-b="inspire">Inspire (Saudi)</button><button type="button" data-b="leb">Lebanese <span lang="ar" dir="rtl">اللبناني</span></button></div></div>' +
+        '<label class="eb-row eb-pick"><span class="eb-l">Ready exercises <span lang="ar" dir="rtl">تمارين جاهزة</span></span><select id="' + id + 'S"></select></label>' +
+        '<p class="eb-src" id="' + id + 'N" aria-live="polite"></p>';
+      host.insertBefore(box, host.firstChild);
+      var sel = box.querySelector('select'), note = box.querySelector('.eb-src');
+      function fill() {
+        var own = items.filter(function (i) { return i.src === 'own'; }), bk = items.filter(function (i) { return i.src === book; });
+        var h = '<option value="">Choose one… / اختر تمرينًا</option>';
+        if (bk.length) h += '<optgroup label="' + (book === 'leb' ? 'From the Lebanese book' : 'From Inspire') + '">' + bk.map(function (i) { return '<option value="' + items.indexOf(i) + '">' + esc(i.title) + '</option>'; }).join('') + '</optgroup>';
+        if (own.length) h += '<optgroup label="Practice written for this lab">' + own.map(function (i) { return '<option value="' + items.indexOf(i) + '">' + esc(i.title) + '</option>'; }).join('') + '</optgroup>';
+        sel.innerHTML = h;
+        box.querySelectorAll('.eb-seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.b === book)); });
+        note.textContent = bk.length ? 'Pick one: the boxes below fill in with its numbers.' :
+          (book === 'leb' ? 'No exercises from the Lebanese book are saved in this lab yet. The practice problems below are written for the lab; send book pages to add the real ones. لا توجد تمارين من الكتاب اللبناني هنا بعد.' : 'No Inspire exercises are saved in this lab yet. The practice problems below are written for the lab.');
+      }
+      box.querySelectorAll('.eb-seg button').forEach(function (b) { b.onclick = function () { book = b.dataset.b; setBook(book); fill(); }; });
+      sel.onchange = function () {
+        var it = items[+sel.value]; if (!it) { return; }
+        cfg.apply(it);
+        note.textContent = (it.src === 'own' ? 'Practice written for this lab (not copied from a book). ' : '') + (it.note || '');
+      };
+      fill();
+    }
+  };
+  var css = document.createElement('style');
+  css.textContent =
+    '.eb{display:flex;flex-direction:column;gap:8px;padding:0 0 12px;margin:0 0 12px;border-bottom:1px solid var(--line,#D3DAD4)}' +
+    '.eb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.eb-l{font-weight:700;font-size:14px;min-width:9.5em}' +
+    '.eb select{flex:1 1 14em;min-width:0;min-height:40px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line,#D3DAD4);background:var(--surface,#fff);color:var(--ink,#13232B);font:inherit}' +
+    '.eb-src{margin:0;font-size:13px;line-height:1.4;color:var(--muted,#6b7b83)}' +
+    '@media (any-pointer:coarse){.eb select{min-height:44px;font-size:16px}}@media print{.eb{display:none}}';
+  document.head.appendChild(css);
 })();

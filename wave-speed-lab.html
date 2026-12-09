@@ -807,6 +807,19 @@ $$('#exKind button').forEach(b=>b.onclick=()=>{EX.k=b.dataset.k;$$('#exKind butt
 ['exT','exFs','exM','exFa'].forEach(id=>{$('#'+id).addEventListener('input',exRead);$('#'+id).addEventListener('change',exRead)});
 $('#exEg').onclick=()=>{if(EX.k==='str'){$('#exT').value=3;$('#exFs').value=1.25}else{$('#exM').value=340;$('#exFa').value=850}exRead()};
 exRead();
+/* Ready exercises (Book switch, lab-guide.js). src 'inspire' / 'leb' = numbers from that book; 'own' = written for this lab.
+   String: ti = tension step 0..4 (10, 22.5, 40, 62.5, 90 N), f in Hz. Sound: v 340 (air) or 1480 (water), fa in Hz. */
+const EXBANK=[
+ {src:'inspire',title:'String, 40 N, 1 Hz: find v and λ',note:'Inspire Module 13 lesson numbers: 1 Hz gives λ = 4.0 m, v = 4.0 m/s.',set:{k:'str',ti:2,f:1}},
+ {src:'inspire',title:'String, 40 N, 2 Hz: find v and λ',note:'Inspire Module 13 lesson numbers: 2 Hz gives λ = 2.0 m, v = 4.0 m/s.',set:{k:'str',ti:2,f:2}},
+ {src:'inspire',title:'Sound in air, 190 Hz: find λ and T',note:'Inspire Module 13 Lesson 2, Example 3 (192 Hz, 337 m/s). Rounded to the lab: 190 Hz, 340 m/s.',set:{k:'snd',v:340,fa:190}},
+ {src:'inspire',title:'Sound in air, 440 Hz: find λ and T',note:'Inspire Module 13 Lesson 2, Example 3, second part (442 Hz). Rounded to the lab: 440 Hz, 340 m/s.',set:{k:'snd',v:340,fa:440}},
+ {src:'own',title:'String, 22.5 N, 1.5 Hz',set:{k:'str',ti:1,f:1.5}},
+ {src:'own',title:'String, 62.5 N, 2.5 Hz',set:{k:'str',ti:3,f:2.5}},
+ {src:'own',title:'Sound in air, 680 Hz',set:{k:'snd',v:340,fa:680}},
+ {src:'own',title:'Sound in water, 740 Hz',set:{k:'snd',v:1480,fa:740}}];
+document.addEventListener('DOMContentLoaded',()=>window.ExBank&&ExBank.mount({items:EXBANK,apply:it=>{const S=it.set,b=document.querySelector('#exKind [data-k="'+S.k+'"]');if(b&&EX.k!==S.k)b.click();
+ if(S.k==='str'){$('#exT').value=S.ti;$('#exFs').value=S.f}else{$('#exM').value=S.v;$('#exFa').value=S.fa}exRead()}}));
 function exSolve(){const E=exRead();if(!E||!window.Tour)return;
  const go=id=>{const b=document.querySelector('.lg-nav [data-ph="'+id+'"]');if(b&&document.documentElement.getAttribute('data-screen')!==id)b.click()};
  const setR=(id,x)=>{const el=$('#'+id);el.value=x;el.dispatchEvent(new Event('input',{bubbles:true}))};
