@@ -42,7 +42,7 @@
     return e;
   }
   function seen(key) { try { return !!localStorage.getItem('tour:' + key); } catch (e) { return true; } }
-  function mark(key) { try { localStorage.setItem('tour:' + key, '1'); } catch (e) { } }
+  function mark(key) { try { localStorage.setItem('tour:' + key, '1'); localStorage.setItem('tour:any', '1'); } catch (e) { } }   // finishing or closing ANY tour stops the automatic offers on every page; the Tour button still works
   var cur = null;
 
   /* step fields: el (optional: no el = a card in the middle), title, text (or html), onShow(), onLeave(),
@@ -145,7 +145,7 @@
   var offerEl = null, beaconEl = null;
   function dismissOffer() { if (offerEl) { offerEl.remove(); offerEl = null; } if (beaconEl) { beaconEl.remove(); beaconEl = null; } }
   function offer(opts) {
-    if (!opts || seen(opts.key)) return; css(); dismissOffer();
+    if (!opts || seen(opts.key) || seen('any')) return; css(); dismissOffer();
     var near = typeof opts.near === 'string' ? doc.querySelector(opts.near) : opts.near; if (!near) return;
     offerEl = doc.createElement('div'); offerEl.className = 'tour-offer'; offerEl.setAttribute('role', 'dialog'); offerEl.setAttribute('aria-label', 'Take the tour?');
     offerEl.innerHTML = '<b>' + esc(opts.title || 'New here?') + '</b>' + esc(opts.text || 'Take a 30-second tour of the buttons.') + '<div class="t-row"><button type="button" class="go">Show me</button><button type="button" class="no">No thanks</button></div>';
