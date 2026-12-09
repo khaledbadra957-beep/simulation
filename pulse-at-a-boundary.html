@@ -871,6 +871,17 @@ select.key{padding:0 34px 0 12px;font-weight:600;-webkit-appearance:none;appeara
   ["exA", "exV", "exM", "exW"].forEach(function (id) { $(id).addEventListener("input", exRead); $(id).addEventListener("change", exRead); });
   $("exEg").onclick = function () { $("exA").value = 6; $("exV").value = 3; $("exM").value = 9; $("exW").checked = false; exRead(); };
   exRead();
+  /* Ready exercises (Book switch, lab-guide.js). src 'inspire' / 'leb' = numbers from that book; 'own' = written for this lab.
+     A cm, v m/s, m = spring 2 mass per metre / spring 1, wall = true for a rigid wall. */
+  var EXBANK = [
+    { src: "own", title: "Heavier spring 2 (4 times): pulse 6 cm, 2 m/s", set: { A: 6, v: 2, m: 4 } },
+    { src: "own", title: "Much heavier spring 2 (9 times): pulse 6 cm, 3 m/s", set: { A: 6, v: 3, m: 9 } },
+    { src: "own", title: "Lighter spring 2 (a quarter): pulse 8 cm, 2 m/s", set: { A: 8, v: 2, m: 0.25 } },
+    { src: "own", title: "Rigid wall: pulse 5 cm, 2 m/s", set: { A: 5, v: 2, m: 1, wall: true } }];
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.ExBank) ExBank.mount({ items: EXBANK, apply: function (it) {
+      var S = it.set; $("exA").value = S.A; $("exV").value = S.v; $("exM").value = S.m; $("exW").checked = !!S.wall; exRead(); } });
+  });
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".tour-tip [data-pick]"); if (!b) return; exPred = b.getAttribute("data-pick"); b.parentNode.querySelectorAll("[data-pick]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); });
   function exSolve() {
     var E = exRead(); if (!E || !window.Tour) return;
