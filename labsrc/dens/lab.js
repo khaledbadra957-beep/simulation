@@ -303,7 +303,7 @@ RKM.three={fov:m=>m==='ride'?32:40,
   GK.av=av;sc.add(av);GK.ua=new TH.Mesh(new TH.CylinderGeometry(4.6,4.2,1,12),robe);GK.fa=new TH.Mesh(new TH.CylinderGeometry(4.2,3.6,1,12),robe);GK.hand=new TH.Mesh(new TH.SphereGeometry(4.6,14,12),skin);[GK.ua,GK.fa,GK.hand].forEach(m=>sc.add(m));
   GK.glove=new TH.Mesh(new TH.SphereGeometry(2.6,18,14),new TH.MeshStandardMaterial({color:0xe9b98a,transparent:true,opacity:.9,roughness:.6}));sc.add(GK.glove);
   GK.shadow=new TH.Mesh(new TH.CircleGeometry(2.8,24),new TH.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22,depthWrite:false}));GK.shadow.rotation.x=-Math.PI/2;sc.add(GK.shadow)},
- update(TH,S,P,C,hi,cm){const sc=GK.bench.parent,t=S.t,R=RKS[P.rock];
+ update(TH,S,P,C,hi,cm,simple){const sc=GK.bench.parent,t=S.t,R=RKS[P.rock];
   GK.bench.material.color.set(C.dark?'#6b5038':'#b08455');
   if(GK.rockId!==P.rock&&R.crown){if(GK.rock)sc.remove(GK.rock);GK.rock=rkCrown(TH,R);sc.add(GK.rock);GK.rockId=P.rock}
   if(GK.rockId!==P.rock){if(GK.rock)sc.remove(GK.rock);const g=new TH.IcosahedronGeometry(1,2),pa=g.attributes.position,cols=[];
@@ -314,7 +314,8 @@ RKM.three={fov:m=>m==='ride'?32:40,
   const H=S.hm,p=rkP(S,P);GK.rock.position.set(p[0],p[1],p[2]);const spin=H?(H.held||H.where==='air'?H.t*2:0):(t>RK_DIG&&t<RK_HIT+.8?(t-RK_DIG)*1.6:0);GK.rock.rotation.set(R.crown?0:spin*.5,spin*(R.crown?.4:1),0);
   (GK.rock.material||GK.rock.userData.mat).emissive.setHex(hi==='sand'&&(H?!H.dug:t<RK_DIG)?0x443300:(R.em||0));
   const D=H?rkDigH(H):rkDigS(Math.min(t,RK_DIG));GK.mound.scale.y=2.6-.55*D.scoops;GK.pile.scale.setScalar(Math.max(.01,D.scoops/3));GK.mound.material.color.set(hi==='sand'?'#e6cf9f':'#d8c39a');
-  const m4=new TH.Matrix4();for(let i=0;i<60;i++){const u=D.burst-(i%12)*.02;let x=RK_SX,y=-20,z=0;
+  GK.grains.count=simple?24:60;
+  const m4=new TH.Matrix4();for(let i=0;i<GK.grains.count;i++){const u=D.burst-(i%12)*.02;let x=RK_SX,y=-20,z=0;
    if(u>0&&u<.9){const vx=(rkHash(i)-.5)*22,vz=(rkHash(i+50)-.5)*18,vy=14+rkHash(i+99)*14,yy=6.4+vy*u-60*u*u;x=RK_SX+1+vx*Math.min(u,.7);z=vz*Math.min(u,.7);y=Math.max(6.2,yy)}
    else if(D.puff&&i<24){const ph=(i*.37+(H?H.t:t)*1.7)%1;x=RK_SX+(rkHash(i+7)-.5)*5;z=(rkHash(i+31)-.5)*4;y=D.rockY+.8+ph*3.5}
    m4.makeTranslation(x,y,z);GK.grains.setMatrixAt(i,m4)}GK.grains.instanceMatrix.needsUpdate=true;
@@ -325,7 +326,8 @@ RKM.three={fov:m=>m==='ride'?32:40,
   GK.spark.visible=D.spark>0;if(D.spark>0){GK.spark.position.set(dp.x,dp.y+.4,dp.z+.6);const k=3+7*D.spark;GK.spark.scale.set(k,k,1);GK.spark.material.opacity=Math.min(1,D.spark*1.5)}
   const disp=rkDisp(S,P);rkSet(GK.disp,fx(disp,2)+' g','#c8f7c5',hi==='balance'?'#3a4a20':'#10261a');GK.pan.material.emissive&&GK.pan.material.emissive.setHex(hi==='balance'?0x332200:0);
   const v=rkV(S,P),h=Math.max(.05,rkY(v)-1);GK.water.scale.y=h;GK.water.position.set(RK_CX,1+h/2,0);GK.men.position.set(RK_CX,1+h-.06,0);GK.tube.material.opacity=hi==='cyl'?.4:.22;
-  const u=rkHitU(S);for(let i=0;i<28;i++){let x=RK_CX,y=-20,z=0;if(u>0&&u<1.4){const a=rkHash(i+3)*6.283,sp=4+rkHash(i+9)*7,vy=28+rkHash(i+17)*30,yy=rkY(P.water)+vy*u-300*u*u;
+  GK.drops.count=simple?12:28;
+  const u=rkHitU(S);for(let i=0;i<GK.drops.count;i++){let x=RK_CX,y=-20,z=0;if(u>0&&u<1.4){const a=rkHash(i+3)*6.283,sp=4+rkHash(i+9)*7,vy=28+rkHash(i+17)*30,yy=rkY(P.water)+vy*u-300*u*u;
     x=RK_CX+Math.cos(a)*Math.min(1.4,sp*u*.4);z=Math.sin(a)*Math.min(1.4,sp*u*.4);y=yy>rkY(v)?yy:-20}m4.makeTranslation(x,y,z);GK.drops.setMatrixAt(i,m4)}GK.drops.instanceMatrix.needsUpdate=true;
   GK.rings.forEach((r,i)=>{const w=u-i*.18;if(w>0&&w<1.1){r.visible=true;const s=.2+1.25*Math.min(1,w/0.9);r.scale.set(s,s,1);r.position.set(RK_CX,rkY(v)+.02,0);r.material.opacity=.8*(1-w/1.1)}else r.visible=false});
   GK.fl.material.color.set(C.dark?'#3a3d40':'#c9ccc8');const third=!!H&&RKH.view==='third',I=window.HandInput?HandInput.state:{};
@@ -387,7 +389,7 @@ async function rkStartCam(){rkStat('Asking for the camera… · جارٍ طلب 
   rkStat('Camera on. Close your hand to grab, open it to let go. The picture stays on this device. · الكاميرا تعمل: اقبض يدك لتمسك وافتحها لتترك. الصورة لا تغادر جهازك.','ok');rkPreview()}
  catch(e){const denied=e&&(e.name==='NotAllowedError'||e.name==='SecurityError');RKH.src='mouse';rkBarSync();rkStat((denied?'Camera blocked. ':'Could not start the camera. ')+'Use the mouse instead: press on the rock, drag it, let go. · استخدم الفأرة بدلًا من ذلك.','bad')}}
 function rkPreview(){const c=document.querySelector('.rk-cam');if(!c)return;const g=c.getContext('2d');(function f(){if(!(window.HandInput&&HandInput.running)){g.clearRect(0,0,c.width,c.height);return}requestAnimationFrame(f);const v=HandInput.video,I=HandInput.state;if(!v||!v.videoWidth)return;
-  c.width=192;c.height=Math.round(192*v.videoHeight/v.videoWidth);g.save();g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);g.restore();
+  const height=Math.round(192*v.videoHeight/v.videoWidth);if(c.width!==192)c.width=192;if(c.height!==height)c.height=height;g.save();g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);g.restore();
   if(I.lms){g.fillStyle=I.fist?'#FFB000':'#3fe08a';I.lms.forEach(q=>{g.beginPath();g.arc((1-q.x)*c.width,q.y*c.height,2.2,0,6.3);g.fill()})}})()}
 function rkUI(){const K=window.__rk,host=$('#p-rock');if(!K||!host||host.querySelector('.rk-hands'))return;
  const bar=document.createElement('div');bar.className='rk-hands';bar.setAttribute('role','group');bar.setAttribute('aria-label','Hands-on');

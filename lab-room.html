@@ -71,6 +71,7 @@ body.touch #joy{display:block}
  <button class="btn primary" id="go" type="button" data-en="Start" data-ar="ابدأ">Start</button>
 </div></div>
 <script src="vendor/three.min.js"></script>
+<script src="sim-kit.js"></script>
 <script src="hand-input.js"></script>
 <script>
 (function(){
@@ -94,8 +95,12 @@ var STATIONS=[
 var GR={G9:{en:'Grade 9',ar:'الصف التاسع'},G10:{en:'Grade 10',ar:'الصف العاشر'},G11:{en:'Grade 11',ar:'الصف الحادي عشر'}};
 var SUBJ={chem:{en:'Chemistry',ar:'الكيمياء'},phys:{en:'Physics',ar:'الفيزياء'}};
 var RW=22,RD=15; /* room width (x) and depth (z) in metres */
-var cv=document.getElementById('c'),R=new TH.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));
-var big=Math.min(screen.width,screen.height)>700;R.shadowMap.enabled=big;R.shadowMap.type=TH.PCFSoftShadowMap;
+var cv=document.getElementById('c'),R=new TH.WebGLRenderer({canvas:cv,antialias:true});
+var simple=SimKit.graphicsMode==='simple',big=Math.min(screen.width,screen.height)>700;
+R.setPixelRatio(SimKit.pixelRatio(simple));R.shadowMap.enabled=big&&!simple;R.shadowMap.type=TH.PCFSoftShadowMap;
+var roomMeter=SimKit.frameMeter(function(fps){
+ if(fps<40){simple=true;R.setPixelRatio(1);R.shadowMap.enabled=false}
+});
 var sc=new TH.Scene();sc.background=new TH.Color(0xdfe7ea);sc.fog=new TH.Fog(0xdfe7ea,26,60);
 var cam=new TH.PerspectiveCamera(55,1,.1,120);
 sc.add(new TH.HemisphereLight(0xffffff,0x9aa7ad,.85));var sun=new TH.DirectionalLight(0xffffff,.75);sun.position.set(8,16,6);sun.castShadow=big;
@@ -228,7 +233,7 @@ var camAsk=document.getElementById('camAsk');document.getElementById('caNo').onc
 hb.onclick=function(){if(handOn){HandInput.stop();handOn=false;hbox.hidden=true;hb.setAttribute('aria-pressed','false');return}camAsk.hidden=false;document.getElementById('caGo').focus()};
 async function startHand(){
  hbox.hidden=false;hsay('wait');try{await HandInput.start();handOn=true;hb.setAttribute('aria-pressed','true');hsay('on');if(mode==='behind')setMode('eyes');preview()}catch(e){hsay('fail');setTimeout(function(){if(!handOn)hbox.hidden=true},5000)}}
-function preview(){var g=hcam.getContext('2d');(function f(){if(!handOn)return;requestAnimationFrame(f);var v=HandInput.video,I=HandInput.state;if(!v||!v.videoWidth)return;hcam.height=Math.round(192*v.videoHeight/v.videoWidth);
+function preview(){var g=hcam.getContext('2d');(function f(){if(!handOn)return;requestAnimationFrame(f);var v=HandInput.video,I=HandInput.state;if(!v||!v.videoWidth)return;var height=Math.round(192*v.videoHeight/v.videoWidth);if(hcam.height!==height)hcam.height=height;
  g.save();g.translate(192,0);g.scale(-1,1);g.drawImage(v,0,0,192,hcam.height);g.restore();
  if(PT.on&&I.lms){var b=I.lms[5],x0=(1-b.x)*192,y0=b.y*hcam.height,x1=x0+PT.dx*60,y1=y0+PT.dy*60,a=Math.atan2(y1-y0,x1-x0);g.strokeStyle=g.fillStyle='#ffd23f';g.lineWidth=4;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.beginPath();g.moveTo(x1+Math.cos(a)*10,y1+Math.sin(a)*10);g.lineTo(x1+Math.cos(a+2.3)*12,y1+Math.sin(a+2.3)*12);g.lineTo(x1+Math.cos(a-2.3)*12,y1+Math.sin(a-2.3)*12);g.fill();g.lineWidth=1}
  if(I.lms){g.fillStyle=I.fist&&!PT.on?'#FFB000':'#3fe08a';I.lms.forEach(function(q){g.beginPath();g.arc((1-q.x)*192,q.y*hcam.height,2.2,0,6.3);g.fill()})}
@@ -266,7 +271,9 @@ try{var sl=localStorage.getItem('labroom.lang');if(sl==='ar'||new URLSearchParam
 /* ---------- loop ---------- */
 function resize(){var w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 var driving=false,tmpV=new TH.Vector3(),camPos=new TH.Vector3(),camLook=new TH.Vector3(),last=performance.now(),first=true,tt=0;
-function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;
+document.addEventListener('visibilitychange',function(){last=0;roomMeter.reset()});
+function frame(now){var ms=last?now-last:0,dt=Math.min(.05,ms/1000);last=now;tt+=dt;
+ if(!simple&&SimKit.graphicsMode==='auto'&&!document.hidden)roomMeter.add(ms);
  /* movement intent */
  var fx=0,fz=0,H=handDrive(),turnIn=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0)+jv.x+H.t,fwdIn=(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0)-jv.y+H.f;
  turnIn=Math.max(-1,Math.min(1,turnIn));fwdIn=Math.max(-1,Math.min(1,fwdIn));

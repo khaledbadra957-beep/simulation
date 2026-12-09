@@ -481,7 +481,9 @@
       k.items.forEach(function (it) { if (!it.userData.placed && k.held !== it) it.userData.goal.copy(it.userData.home); });
     }
     k.resize = resize;
-    var tPrev = 0, frameN = 0;
+    // Refresh secondary passes separately from the hands, instruments and physics.
+    var tPrev = 0, lastMirror = -Infinity, lastShadow = -Infinity;
+    renderer.shadowMap.autoUpdate = false;
     function frame(now) {
       requestAnimationFrame(frame); var dt = Math.min(.05, (now - tPrev) / 1000 || .016); tPrev = now; if (k.paused) return;
       hands.forEach(function (h) {
@@ -494,11 +496,12 @@
       gearReach(now);
       if (o.onFrame) o.onFrame(dt, now);
       hands.forEach(updateRig);
+      if (now - lastShadow >= 1000 / 30) { renderer.shadowMap.needsUpdate = true; lastShadow = now; }
       renderer.render(scene, cam);
       g.clearRect(0, 0, k.W, k.H);
       if (o.onHUD) o.onHUD(g);
       for (var gn in gearItems) { var gi = gearItems[gn]; if (gi.visible && !k.holder(gi)) k.tag(gi.userData.gname, tv.set(gi.position.x, gi.position.y - gi.userData.tagY, 0), k.ink(), 0, true); }
-      if (mir && (frameN++ & 1)) drawMirror(now);
+      if (mir && now - lastMirror >= 1000 / 30) { drawMirror(now); lastMirror = now; }
       hands.forEach(function (h) {
         if (h.held && o.targets) { g.setLineDash([6, 6]); g.lineWidth = 2; g.strokeStyle = isDark() ? 'rgba(86,195,223,.85)' : 'rgba(10,106,136,.8)'; (o.targets(h.held) || []).forEach(function (v) { var q = k.toScreen(v); g.beginPath(); g.arc(q[0], q[1], Math.max(22, k.W * .035), 0, 6.3); g.stroke(); }); g.setLineDash([]); }
         if (h.cur.has && st.mode) { var rr = h.pinch ? 7 : 15; g.lineWidth = 4.5; g.strokeStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.arc(h.cur.sx, h.cur.sy, rr, 0, 6.3); g.stroke();
