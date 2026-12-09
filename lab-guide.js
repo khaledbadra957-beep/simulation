@@ -1321,3 +1321,165 @@
   function start() { scan(); new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+/* Help button: "How to use this screen" in short English + Arabic (Dec 9 feedback).
+   A "? Help · مساعدة" button sits at the top of the controls panel on every Intro/Lab-type screen.
+   It opens a numbered list: what to change, what to watch.
+   Text is written by hand for the labs in HELP below (add a lab: add an entry, 3–6 steps, English line + Arabic line).
+   Labs without an entry get an automatic list built from what is really on the screen. */
+(function () {
+  'use strict';
+  var file = (location.pathname.split('/').pop() || 'index.html').split('?')[0];
+  if (file === 'index.html' || file === '') return;
+  var WAVE_INTRO = [
+    ['Press Oscillate to shake the string, or Pulse to send one bump along it.', 'اضغط Oscillate لهزّ الحبل، أو Pulse لإرسال نبضة واحدة عليه.'],
+    ['Change Frequency. Watch the wavelength λ: a higher frequency puts the waves closer together.', 'غيّر التردد (Frequency) وراقب الطول الموجي λ: كلما زاد التردد صارت الموجات أقرب إلى بعضها.'],
+    ['Change Tension or Rope. They change the wave speed, v = √(T ÷ μ). More tension is faster. A thicker rope is slower.', 'غيّر الشدّ (Tension) أو الحبل (Rope). هذان يغيّران سرعة الموجة v = √(T ÷ μ). شدّ أكبر يعني سرعة أكبر، وحبل أسمك يعني سرعة أقل.'],
+    ['Frequency alone does not change the speed. Check it: v = f × λ stays the same when only f changes.', 'التردد وحده لا يغيّر السرعة. تحقّق: v = f × λ تبقى نفسها عندما يتغيّر f فقط.']
+  ];
+  var HELP = {
+    'wave-speed-lab.html': {
+      intro: WAVE_INTRO,
+      lab: WAVE_INTRO.concat([['Open Tools. Use the Ruler to measure λ and the Stopwatch to time a pulse. Type your answer in Measure and record.', 'افتح Tools. استخدم المسطرة (Ruler) لقياس λ والساعة (Stopwatch) لقياس زمن النبضة. اكتب إجابتك في Measure and record.']])
+    },
+    'resonance-on-a-string.html': (function () {
+      var a = [
+        ['Move the Driver frequency slider. The driver shakes the string at that frequency.', 'حرّك منزلق التردد (Driver frequency). يهزّ المحرّك الحبل بهذا التردد.'],
+        ['Watch the tag on the string. It says Resonance when the string swings big, with nodes N (no motion) and antinodes A (biggest motion).', 'راقب الملصق على الحبل. يظهر Resonance عندما يتأرجح الحبل بسعة كبيرة، مع عُقد N (بلا حركة) وبطون A (أكبر حركة).'],
+        ['Tap a harmonic (1st, 2nd, 3rd…) to jump to a resonance frequency. The rule is fₙ = n × v ÷ 2L.', 'اضغط على توافقية (1st, 2nd, 3rd…) للانتقال إلى تردد رنين. القاعدة: fₙ = n × v ÷ 2L.']
+      ];
+      var b = [
+        ['Change the String: the length L and the wave speed v. A longer string has lower resonance frequencies.', 'غيّر الحبل: الطول L وسرعة الموجة v. الحبل الأطول له ترددات رنين أقل.'],
+        ['Press Sweep 1 → 60 Hz and watch the red dot climb each peak (f₁, f₂, …) on the graph. Still the string stops it.', 'اضغط Sweep 1 → 60 Hz وراقب النقطة الحمراء وهي تصعد كل قمة (f₁, f₂, …) في الرسم. زر Still the string يوقف الحبل.']
+      ];
+      return { intro: a, lab: a.concat(b) };
+    })(),
+    'pulse-at-a-boundary.html': (function () {
+      var a = [
+        ['A pulse travels along spring 1 toward the join. Press Again to send it once more.', 'تنتقل نبضة على النابض 1 نحو نقطة الوصل. اضغط Again لإرسالها مرة أخرى.'],
+        ['Choose Spring 2: Lighter, Same, Heavier or Wall. Watch the reflected pulse and the transmitted pulse.', 'اختر النابض 2: Lighter أو Same أو Heavier أو Wall. راقب النبضة المنعكسة والنبضة النافذة.'],
+        ['Lighter: the reflected pulse comes back upright. Heavier or Wall: it comes back upside down (inverted).', 'Lighter: تعود النبضة المنعكسة معتدلة. Heavier أو Wall: تعود مقلوبة.']
+      ];
+      var b = [
+        ['Open Results to read the heights of the reflected (R) and transmitted (T) pulses and how the energy splits.', 'افتح Results لقراءة ارتفاع النبضة المنعكسة (R) والنافذة (T) وكيف تنقسم الطاقة.'],
+        ['Tick Hide result, make a prediction, then untick it to check.', 'فعّل Hide result، ثم توقّع النتيجة، ثم أزل التفعيل لتتحقق.']
+      ];
+      return { intro: a, lab: a.concat(b) };
+    })(),
+    'galvanic-cell-lab.html': (function () {
+      var a = [
+        ['Choose the Left and Right half-cells (the two metals). Predict which one is the anode first.', 'اختر نصفَي الخلية Left وRight (الفلزّين). توقّع أولًا أيهما المصعد (الأنود).'],
+        ['Press Close the switch. Electrons flow through the wire from the anode (−) to the cathode (+). The voltmeter shows the cell voltage.', 'اضغط Close the switch. تتدفق الإلكترونات في السلك من المصعد (−) إلى المهبط (+). يعرض الفولتميتر جهد الخلية.'],
+        ['With two different metals, the anode is the one that loses electrons more easily: the lower E° value. Cell voltage = E° cathode − E° anode.', 'عند اختلاف الفلزّين يكون المصعد هو الذي يفقد الإلكترونات بسهولة أكبر: قيمة E° الأقل. جهد الخلية = E° للمهبط − E° للمصعد.']
+      ];
+      var b = [
+        ['Change the Concentrations. A more concentrated cathode side raises the voltage. A more concentrated anode side lowers it (Nernst equation).', 'غيّر التراكيز (Concentrations). تركيز أكبر في جهة المهبط يرفع الجهد، وتركيز أكبر في جهة المصعد يخفضه (معادلة نيرنست).'],
+        ['Press Remove the salt bridge. The current stops after a moment, because charge piles up and the circuit is not complete.', 'اضغط Remove the salt bridge. يتوقف التيار بعد لحظة لأن الشحنات تتراكم والدائرة غير مكتملة.']
+      ];
+      return { intro: a, lab: a.concat(b) };
+    })()
+  };
+  var UI = {
+    btn: 'Help', btnAr: 'مساعدة', title: 'How to use this screen', titleAr: 'كيف تستخدم هذه الشاشة', close: 'Close · إغلاق',
+    foot: 'Still stuck? Press Tour for a spotlight walk-through, or Guide for the big idea and key words.',
+    footAr: 'ما زلت تحتاج مساعدة؟ اضغط Tour لجولة مضيئة، أو Guide للفكرة الكبيرة والكلمات المهمة.'
+  };
+  function visible(e) { var r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && !e.closest('[hidden]'); }
+  function txt(e) { return ((e && e.textContent) || '').replace(/\s+/g, ' ').trim(); }
+  // list built from the screen itself, for labs that have no hand-written text
+  function auto() {
+    var scr = [].filter.call(document.querySelectorAll('.screen:not([hidden])'), visible)[0] || document.body, out = [];
+    out.push(['Look at the picture of the experiment. Click or drag what you see.', 'انظر إلى التجربة. اضغط أو اسحب ما تراه.']);
+    var gs = [].filter.call(scr.querySelectorAll('.panel > .group'), visible).slice(0, 3);
+    gs.forEach(function (g) {
+      var h = g.querySelector('h2'), t = h && txt(h);
+      if (t && t.length < 40 && !/^show$/i.test(t)) out.push(['Change what is in “' + t + '”, one thing at a time, then look at the experiment again.', 'غيّر ما هو في «\u2068' + t + '\u2069» شيئًا واحدًا في كل مرة، ثم انظر إلى التجربة من جديد.']);
+    });
+    if (!gs.length) {   // older single-page labs: one step per slider
+      var seen = {};
+      [].filter.call(scr.querySelectorAll('input[type=range]'), visible).slice(0, 3).forEach(function (r) {
+        var lb = (r.id && document.querySelector('label[for="' + r.id + '"]')) || r.closest('label'), t = '';
+        if (lb) { var c = lb.cloneNode(true); [].forEach.call(c.querySelectorAll('output,.val,input,.nb-wrap'), function (e) { e.remove(); }); t = txt(c); }
+        if (t && t.length < 50 && !seen[t]) { seen[t] = 1; out.push(['Move the “' + t + '” slider, then look at the experiment again.', 'حرّك المنزلق «\u2068' + t + '\u2069» ثم انظر إلى التجربة من جديد.']); }
+      });
+    }
+    var pb = [].filter.call(scr.querySelectorAll('.transport .btn.primary, .panel .btn.primary, button.primary, .btn.primary'), visible)[0];
+    if (pb && txt(pb)) out.push(['The main button on this screen is “' + txt(pb) + '”.', 'الزر الرئيسي في هذه الشاشة هو «\u2068' + txt(pb) + '\u2069».']);
+    if (document.querySelector('.lg-nav .ph')) out.push(['Use the screens at the bottom to go from the simple Intro to the full Lab and the Challenge.', 'استخدم الشاشات في الأسفل للانتقال من المقدمة البسيطة إلى المختبر الكامل ثم التحدي.']);
+    else out.push(['Press Guide for the big idea, things to try and key words.', 'اضغط Guide للفكرة الكبيرة وأشياء لتجربتها والكلمات المهمة.']);
+    return out;
+  }
+  function stepsFor(id) {
+    var h = HELP[file];
+    var s = h && (h[id] || (id === 'intro' ? h.lab : null));
+    return s || auto();
+  }
+  var panel, back, lastFocus;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function open() {
+    if (panel) return;
+    lastFocus = document.activeElement;
+    var id = document.documentElement.getAttribute('data-screen') || 'lab', st = stepsFor(id);
+    back = document.createElement('div'); back.className = 'lh-back'; back.onclick = close;
+    panel = document.createElement('div'); panel.className = 'lh-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', UI.title);
+    panel.innerHTML = '<div class="lh-head"><div><b>' + UI.title + '</b><span lang="ar" dir="rtl">' + UI.titleAr + '</span></div><button type="button" class="lh-x">' + UI.close + '</button></div>' +
+      '<ol class="lh-list">' + st.map(function (s) { return '<li><span class="en">' + esc(s[0]) + '</span><span class="ar" lang="ar" dir="rtl">' + esc(s[1]) + '</span></li>'; }).join('') + '</ol>' +
+      '<p class="lh-foot"><span>' + UI.foot + '</span><span lang="ar" dir="rtl">' + UI.footAr + '</span></p>';
+    document.body.appendChild(back); document.body.appendChild(panel);
+    panel.querySelector('.lh-x').onclick = close; panel.querySelector('.lh-x').focus();
+    document.addEventListener('keydown', onKey, true);
+  }
+  function close() { if (!panel) return; panel.remove(); back.remove(); panel = back = null; document.removeEventListener('keydown', onKey, true); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  function onKey(e) {
+    if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    else if (e.key === 'Tab' && panel) { var x = panel.querySelector('.lh-x'); e.preventDefault(); x.focus(); }
+  }
+  function make() {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'lg-help';
+    b.innerHTML = '<span class="q" aria-hidden="true">?</span><span>' + UI.btn + '</span><span class="ar" lang="ar" dir="rtl">' + UI.btnAr + '</span>';
+    b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-label', 'Help: how to use this screen. ' + UI.btnAr);
+    b.onclick = open; return b;
+  }
+  // one button at the top of the controls panel of each screen that has one (not the single-column screens)
+  function place() {
+    var panels = [].filter.call(document.querySelectorAll('.screen:not(.solo) > .panel'), function (p) { return !p.closest('.screen').hasAttribute('hidden'); });
+    panels.forEach(function (p) {
+      if (p.firstElementChild && p.firstElementChild.classList.contains('lg-help')) return;
+      var old = p.querySelector(':scope > .lg-help'); if (old) old.remove();
+      p.insertBefore(make(), p.firstChild);
+    });
+    // older single-page labs have no controls panel: the button floats just above the Guide button
+    var fl = document.querySelector('.lg-help.lg-float');
+    if (panels.length) { if (fl) fl.remove(); }
+    else if (!fl) { fl = make(); fl.classList.add('lg-float'); document.body.appendChild(fl); }
+  }
+  var css = document.createElement('style');
+  css.textContent =
+    '.lg-help{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;flex:none;min-height:40px;padding:0 14px 0 8px;border-radius:999px;border:1.5px solid var(--line,#D3DAD4);background:var(--surface,#fff);color:var(--ink,#13232B);font:700 14px/1 var(--body,system-ui,sans-serif);cursor:pointer;margin:0 0 2px}' +
+    '.lg-help .q{width:24px;height:24px;border-radius:50%;background:var(--accent,#0A6A88);color:var(--on-accent,#fff);display:inline-flex;align-items:center;justify-content:center;font-size:14px}' +
+    '.lg-help .ar{font-weight:700;color:var(--muted,#6b7b83)}' +
+    '.lg-help.lg-float{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 52px);z-index:59;box-shadow:0 4px 14px rgba(0,0,0,.18);align-self:auto;margin:0}' +
+    '.lg-help:hover{border-color:var(--accent,#0A6A88)}.lg-help:focus-visible,.lh-x:focus-visible{outline:3px solid #F59E5B;outline-offset:2px}' +
+    '@media (any-pointer:coarse){.lg-help{min-height:44px}}' +
+    '@media (max-width:860px),(max-height:560px){.stage-ui .screen>.panel>.lg-help,.stage-ui .screen>.lg-help{order:3}}' +
+    '.lh-back{position:fixed;inset:0;z-index:90;background:rgba(10,20,26,.5)}' +
+    '.lh-panel{position:fixed;z-index:91;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--surface,#fff);color:var(--ink,#13232B);border:1px solid var(--line,#D3DAD4);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.35);padding:16px 18px 18px;font-family:var(--body,system-ui,sans-serif)}' +
+    '.lh-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}.lh-head b{display:block;font:800 20px/1.2 var(--display,inherit)}.lh-head span{display:block;font-weight:700;color:var(--muted,#6b7b83);margin-top:2px}' +
+    '.lh-x{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line,#D3DAD4);background:var(--surface,#fff);color:inherit;font:700 14px/1 inherit;cursor:pointer}' +
+    '.lh-list{margin:0;padding:0;list-style:none;counter-reset:lh;display:flex;flex-direction:column;gap:10px}' +
+    '.lh-list li{counter-increment:lh;position:relative;padding:10px 12px 10px 46px;background:var(--sunk,#eef1f2);border-radius:12px;display:flex;flex-direction:column;gap:4px;line-height:1.45}' +
+    '.lh-list li::before{content:counter(lh);position:absolute;left:10px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--accent,#0A6A88);color:var(--on-accent,#fff);display:flex;align-items:center;justify-content:center;font:800 14px/1 var(--body,system-ui,sans-serif)}' +
+    '.lh-list .ar{color:var(--muted,#6b7b83);font-size:.97em}' +
+    '.lh-foot{margin:12px 2px 0;font-size:13px;color:var(--muted,#6b7b83);display:flex;flex-direction:column;gap:3px}' +
+    '@media print{.lg-help,.lh-back,.lh-panel{display:none!important}}';
+  document.head.appendChild(css);
+  var pend = 0;
+  function later() { if (pend) return; pend = setTimeout(function () { pend = 0; place(); }, 120); }
+  function start() {
+    place();
+    new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(later).observe(document.documentElement, { attributes: true, attributeFilter: ['data-screen'] });
+    window.LABHelp = { open: open, close: close };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
