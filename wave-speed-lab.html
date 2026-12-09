@@ -178,6 +178,20 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 .stage-ui .exgrid input[aria-invalid="true"]{border-color:var(--bad,#C0392B)}
 .stage-ui .exq h3{margin:0;font:700 15px/1.2 var(--body)}.stage-ui .exq p{margin:0}.stage-ui .exq ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
 .stage-ui #exSolve svg{flex:none}
+
+/* Phones: question first, then the animation, then its controls (Dec 6 feedback) */
+@media (max-width:860px),(max-height:560px){
+ .stage-ui .solo-in>*{order:5}
+ .stage-ui .solo-in>.exhead{display:contents}
+ .stage-ui .solo-in>.exhead>h2{order:1}
+ .stage-ui .solo-in>.exq{order:2}
+ .stage-ui .solo-in>.exf{order:3}
+ .stage-ui .solo-in>.exhead>.transport{order:4}
+ #p-race>.play,#p-race>.panel{display:contents}
+ #p-race .scene{order:2}#p-race .transport{order:3}#p-race .panel>.group{order:4}
+ #p-race .panel>.group:first-child{order:1}
+ #p-race .scene{aspect-ratio:1/1;max-height:70vh}
+}
 </style><link rel="stylesheet" href="site.css">
 </head><body>
 <header class="topbar">
@@ -642,7 +656,7 @@ function drawRace(){const {x,w,h}=fit(c2);x.clearRect(0,0,w,h);const ink=css('--
  const left=70,right=40,px=(w-left-right)/LEN,ys=Math.min(1.9,h*0.16/40);
  [[RA,css('--accent'),'A',h*0.28],[RB,css('--amber'),'B',h*0.72]].forEach(([s,col,n,mid])=>{
   x.fillStyle=col;x.font=`800 18px ${css('--display')}`;x.textAlign='left';x.fillText('String '+n,12,mid-h*0.17);
-  x.fillStyle=mut;x.font=`500 12px ${css('--data')}`;x.fillText(`A ${Math.round(s.amp*100)} cm · ${R.mode==='pulse'?'width '+fx(s.pw)+' s':'f '+fx(s.f)+' Hz'} · T ${tLabel(s.ti)} · ${ropeOf(s.mu).name}`,110,mid-h*0.17);
+  x.fillStyle=mut;x.font=`500 ${w<560?10.5:12}px ${css('--data')}`;x.fillText(`A ${Math.round(s.amp*100)} cm · ${R.mode==='pulse'?'width '+fx(s.pw)+' s':'f '+fx(s.f)+' Hz'} · T ${tLabel(s.ti)} · ${ropeOf(s.mu).name}`,w<560?12:110,w<560?mid-h*0.17+18:mid-h*0.17);
   x.setLineDash([4,6]);x.strokeStyle=mut;x.lineWidth=1;x.beginPath();x.moveTo(left,mid);x.lineTo(left+LEN*px,mid);x.stroke();x.setLineDash([]);
   for(let m=0;m<=LEN;m++){const xx=left+m*px;x.strokeStyle=mut;x.beginPath();x.moveTo(xx,mid+h*0.15);x.lineTo(xx,mid+h*0.15+6);x.stroke();x.fillStyle=mut;x.font=`500 11px ${css('--data')}`;x.textAlign='center';x.fillText(m+' m',xx,mid+h*0.15+18)}
   for(let k=0;k<8;k++){x.fillStyle=k%2?ink:grid;x.fillRect(left+LEN*px+2,mid-h*0.13+k*h*0.26/8,10,h*0.26/8)}
