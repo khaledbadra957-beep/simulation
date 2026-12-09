@@ -187,6 +187,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 .stage-ui .exgrid input[aria-invalid="true"]{border-color:var(--bad,#C0392B)}
 .stage-ui .exq p{margin:0}.stage-ui .exq ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
 @media (max-width:860px),(max-height:560px){.stage-ui .scene{aspect-ratio:1000/600}.stage-ui .hint3{display:none}}
+.flip-msg{position:absolute;z-index:3;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));margin:0;display:flex;flex-direction:column;gap:3px;padding:10px 14px;border-radius:12px;background:var(--surface,#fff);color:var(--ink,#13232B);border:2px solid var(--accent,#0A6A88);box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px;line-height:1.4;pointer-events:none}.flip-msg span[lang=ar]{color:var(--muted,#6b7b83)}.flip-msg[hidden]{display:none}@media (max-width:560px){.flip-msg{font-size:12.5px;padding:7px 10px;bottom:6px}}
 </style><script src="lab-viz.js"></script><script src="parts.js"></script><script src="bench-setup.js"></script><link rel="stylesheet" href="site.css">
 </head><body>
 
@@ -211,6 +212,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
  <section class="screen" data-screens="intro lab">
   <div class="play">
    <div class="scene">
+    <p class="flip-msg" id="flipMsg" role="status" aria-live="polite" hidden></p>
     <canvas class="stage" id="cv" aria-label="Galvanic cell: two beakers with metal electrodes, a salt bridge, wires and a meter"></canvas>
    </div>
    <div class="transport">
@@ -448,11 +450,24 @@ function setup(){cell.L=M[+$('#mL').value];cell.R=M[+$('#mR').value];cell.t=0;ce
 function orient(){// which side is the anode? different metals: lower E°; same metal (concentration cell): the more dilute side
  const anL=cell.same?cell.c.L<cell.c.R:cell.L.E<cell.R.E;const was=cell.an;cell.an=anL?'L':'R';cell.A=anL?cell.L:cell.R;cell.K=anL?cell.R:cell.L;
  const n=cell.A.z*cell.K.z/gcd(cell.A.z,cell.K.z);cell.n=n;cell.ca=n/cell.A.z;cell.ck=n/cell.K.z;
- cell.noCell=cell.same&&Math.abs(Math.log10(cell.c.L/cell.c.R))<0.004;if(was&&was!==cell.an&&!cell.noCell)texts()}
+ cell.noCell=cell.same&&Math.abs(Math.log10(cell.c.L/cell.c.R))<0.004;if(was&&was!==cell.an&&!cell.noCell)texts();
+ // note only for a real swap of the poles (ignore passing through "both sides equal", where there is no anode)
+ const fm=$('#flipMsg');if(cell.noCell){if(fm)fm.hidden=true}else{if(cell.lastAn&&cell.lastAn!==cell.an)flipNote();else if(fm&&fm.dataset.an&&fm.dataset.an!==cell.an)fm.hidden=true;cell.lastAn=cell.an}}
+/* Tell the student why the poles swapped (Dec 6 feedback: "why does the anode change?") */
+function flipNote(){setTimeout(flipShow,0)}   // after setup() has decided whether the student must predict first
+function flipShow(){const el=$('#flipMsg');if(!el||cell.noCell)return;if(!cell.answered){el.hidden=true;return}
+ /* never give away the prediction */const side=cell.an==='L'?'left':'right',sideAr=cell.an==='L'?'اليسرى':'اليمنى';let en,ar;
+ if(cell.same){en=`The ${side} side is now more dilute, so it is the anode (−). In a concentration cell the dilute side loses electrons.`;ar=`الجهة ${sideAr} الآن أكثر تخفيفًا، لذلك هي المصعد (−). في خلية التركيز تفقد الجهة المخففة الإلكترونات.`}
+ else{en=`${cap(cell.A.name)} has the lower E° (${fE(cell.A.E)} V), so the ${side} side is now the anode (−).`;ar=`للفلز في الجهة ${sideAr} قيمة E° الأقل (${fE(cell.A.E)} V)، لذلك أصبحت هذه الجهة المصعد (−).`}
+ el.dataset.an=cell.an;el.innerHTML='<span></span><span lang="ar" dir="rtl"></span>';el.firstChild.textContent=en;el.lastChild.textContent=ar;el.hidden=false;
+ clearTimeout(flipShow.t);flipShow.t=setTimeout(()=>{el.hidden=true},9000)}
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const kSide=()=>cell.an==='L'?'R':'L';
 function conc(){return {L:cell.c.L,R:cell.c.R,A:cell.c[cell.an],K:cell.c[kSide()]}}
 function emf(){if(cell.noCell||cell.deadK)return 0;const c=conc();const E0=cell.same?0:cell.K.E-cell.A.E;
  const Q=Math.pow(c.A,cell.ca)/Math.pow(Math.max(1e-12,c.K),cell.ck);return Math.max(0,E0-0.0592/cell.n*Math.log10(Q))}
+// Checked Dec 9: with these metals and 0.001–2 M, two different metals never reach 0 V by Nernst (lowest: Ni|Pb 0.029 V),
+// so the clamp only acts when a running cell has used up its cathode ions: the cell stops (equilibrium), it does not reverse.
 const massA=()=>Math.max(0,cell.mass[cell.an]), massK=()=>cell.mass[kSide()];
 function physics(dt){cell.E=emf();const can=cell.closed&&!cell.dead&&!cell.noCell;
  // without the salt bridge charge piles up in each beaker within a moment and stops the current
@@ -767,6 +782,10 @@ function drawCell(){const c=$('#cv');const {x,w,h}=fit(c);const s=Math.min(w/VW,
   x.font=font(18,700);x.textAlign=side==='L'?'right':'left';tag(x,m.s,cx+(side==='L'?-WW[side]/2-10:WW[side]/2+10),200,C.ink);
   x.textAlign='center';if(!SMALL){x.font=font(14,500);tag(x,`${m.salt}(aq)`,side==='L'?332:656,BOT+24,C.muted)}
   x.font=font(14,700);if(show)tag(x,SMALL?(isA?'anode (−)':'cathode (+)'):(isA?'anode (−) · oxidation':'cathode (+) · reduction'),cx,594,isA?C.bad:C.a);else if(!cell.noCell)tag(x,'?',cx,594,C.muted)}
+ // pole signs on top of each electrode: − anode, + cathode (always, also when Labels is off)
+ if(show)for(const side of ['L','R']){if(!SU('el'+side))continue;const isA=side===cell.an,cx=EX[side],cy=ETOP-22,col=isA?C.bad:C.a;
+  x.beginPath();x.arc(cx,cy,16,0,7);x.fillStyle=col;x.fill();x.lineWidth=2.5;x.strokeStyle=isDark()?'#0F1B20':'#fff';x.stroke();
+  x.fillStyle='#fff';x.font=font(24,800);x.textAlign='center';x.textBaseline='middle';x.fillText(isA?'−':'+',cx,cy+1);x.textBaseline='alphabetic'}
  if(cell.block>0.05&&!cell.noCell){const a=cell.block;x.font=font(26,700);x.textAlign='center';for(let k=0;k<6;k++){const an=cell.an,ka=kSide();
    x.fillStyle=`rgba(214,69,69,${a})`;x.fillText('+',BK[an][0]+40+k*42,LIQ+40+(k%2)*60);x.fillStyle=`rgba(47,111,208,${a})`;x.fillText('−',BK[ka][0]+40+k*42,LIQ+40+(k%2)*60)}
   x.font=font(13,700);tag(x,'charge builds up: current stops',500,BR.top-40,C.bad)}
