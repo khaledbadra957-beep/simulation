@@ -39,7 +39,7 @@ function setArrow(TH,A,x,y,z,dx,dy,L,dz){if(!(L>.02)){A.visible=false;return}A.v
 
 
 /* keep the action clear of the panels: panels sit on the right (wide) or on top (narrow) */
-function sceneEl(){const k={stop:'__moStop',track:'__moTrack',crash:'__moCrash'}[tab];return window[k]&&window[k].el}
+function sceneEl(){const k={stop:'__moStop',track:'__moTrack',crash:'__moCrash',recoil:'__moRecoil'}[tab];return window[k]&&window[k].el}
 function clear(c,f){const e=sceneEl();if(e&&e.closest&&e.closest('.sk-nohud'))return c;const w=e?e.clientWidth:1200,d=Math.hypot(c.pos[0]-c.look[0],c.pos[1]-c.look[1],c.pos[2]-c.look[2]),k=f==null?1:f;
  if(w>=640){const s=d*.24*k;c.pos[0]+=s;c.look[0]+=s}else{const s=d*.1*k;c.pos[1]+=s;c.look[1]+=s}return c}
 function dashLine(TH,col,n){const g=new TH.BufferGeometry();g.setAttribute('position',new TH.BufferAttribute(new Float32Array(n*3),3));const l=new TH.Line(g,new TH.LineBasicMaterial({color:col}));l.frustumCulled=false;return l}
@@ -319,6 +319,524 @@ const CRS_SPEC={id:'crash',lang:'en',cam:'observer',title:{en:'Car crashes',ar:'
    caption:{en:'A 1500 kg car going east at 20 m/s meets a 1000 kg car going west at 25 m/s. Take east as positive: p = 30 000 − 25 000 = 5000 kg·m/s, so v = 5000 ÷ 2500 = 2.0 m/s east. Almost all the KE (99 %) is lost.',ar:'سيارة كتلتها 1500 kg تتجه شرقًا بسرعة 20 m/s تلتقي بسيارة كتلتها 1000 kg تتجه غربًا بسرعة 25 m/s. اعتبر الشرق موجبًا: p = 30 000 − 25 000 = 5000 kg·m/s، إذن v = 5000 ÷ 2500 = 2.0 m/s شرقًا. تُفقد تقريبًا كل الطاقة الحركية (99 %).'}}],
  module:CRS};
 
+/* ======================= RECOIL (Inspire Physics Module 9, Lesson 2) ======================= */
+/* Book Example 4: 84 kg astronaut fires 35 g (0.035 kg) of gas at +875 m/s -> v = −(0.035 × 875) / 84 ≈ −0.36 m/s.
+   OWN NUMBERS: two skaters on ice (default 50 kg and 100 kg, push relative speed 3.0 m/s) and
+   stepping off a boat (default 70 kg person, 140 kg boat, push relative speed 3.0 m/s).
+   Sign convention: positive = right (+), negative = left (−). Total p_before = p_after = 0; KE starts at 0 and increases from the push. */
+const RTC=.6, RVREL=3.0;
+const LRI=s=>'\u2066'+s+'\u2069';
+const sgn=(v,d=2)=>{const z=Math.abs(v)<.5*10**-d?0:v;return (z>0?'+':'')+z.toFixed(d).replace('-','−')};
+const sgnSci=(v,n=3)=>{if(Math.abs(v)<1e-9)return '0';return (v>0?'+':'')+sciN(v,n)};
+function rNames(scn,A){
+ if(scn===0)return A?{a:'المتزلّج '+LRI('A'),b:'المتزلّج '+LRI('B'),sa:'A',sb:'B'}:{a:'Skater A',b:'Skater B',sa:'A',sb:'B'};
+ if(scn===1)return A?{a:'رائد الفضاء',b:'الغاز',sa:'Astro',sb:'Gas'}:{a:'Astronaut',b:'Gas',sa:'Astro',sb:'Gas'};
+ return A?{a:'الشخص',b:'القارب',sa:'Person',sb:'Boat'}:{a:'Person',b:'Boat',sa:'Person',sb:'Boat'};
+}
+function rK(P){
+ if(P.scn===1){
+  const m1=P.m1,m2=P.mg/1000,v2=P.vg,v1=-(m2*v2)/m1;
+  return {scn:1,m1,m2,v1,v2,p1:m1*v1,p2:m2*v2,k1:ke(m1,v1),k2:ke(m2,v2)};
+ }
+ const m1=P.m1,m2=P.m2,M=m1+m2;
+ if(P.scn===0){
+  const v1=-(m2/M)*RVREL,v2=(m1/M)*RVREL;
+  return {scn:0,m1,m2,v1,v2,p1:m1*v1,p2:m2*v2,k1:ke(m1,v1),k2:ke(m2,v2)};
+ }
+ /* Boat: person (1, blue) jumps forward right (+), boat (2, green) recoils left (−) */
+ const v1=(m2/M)*RVREL,v2=-(m1/M)*RVREL;
+ return {scn:2,m1,m2,v1,v2,p1:m1*v1,p2:m2*v2,k1:ke(m1,v1),k2:ke(m2,v2)};
+}
+function rState(P){
+ const K=rK(P);
+ let fly;
+ if(K.scn===0)fly=Math.min(2.8,4.0/Math.max(Math.abs(K.v1),Math.abs(K.v2),.2));
+ else if(K.scn===1)fly=Math.min(4.2,Math.max(2.2,1.8/Math.max(Math.abs(K.v1),.12)));
+ else fly=Math.min(1.8,3.0/Math.max(Math.abs(K.v1),.3),3.4/Math.max(Math.abs(K.v2),.3));
+ return {t:0,tc:RTC,fly,end:RTC+fly,done:false};
+}
+function rAt(S,P){
+ const K=rK(P),t=S.t,after=t>=S.tc,dt=after?t-S.tc:0;
+ if(K.scn===0){
+  return {after,dt,x1:-.35+(after?K.v1*dt:0),x2:.35+(after?K.v2*dt:0),y1:0,v1:after?K.v1:0,v2:after?K.v2:0};
+ }
+ if(K.scn===1){
+  return {after,dt,x1:after?K.v1*dt:0,x2:after?Math.min(6.5,.55+dt*4.8):0.55,y1:0,v1:after?K.v1:0,v2:after?K.v2:0};
+ }
+ const u=after?Math.min(1,dt/Math.max(S.fly,.1)):0,arc=.58*4*u*(1-u);
+ return {after,dt,x1:-.15+(after?K.v1*dt:0),x2:-1.1+(after?K.v2*dt:0),y1:arc,v1:after?K.v1:0,v2:after?K.v2:0};
+}
+/* draw text with inline subscript segments: [['v = −',''], ['m','gas'], ['·v','gas'], [' / m','astronaut']] */
+function drawSubLine(x,segs,px,py,fs,col){
+ x.save();x.direction='ltr';x.textAlign='left';x.fillStyle=col;
+ let cx=px;
+ const subFs=Math.max(8,Math.round(fs*.74));
+ segs.forEach(([main,sub])=>{
+  if(main){x.font='600 '+fs+'px "IBM Plex Mono",monospace';x.fillText(main,cx,py);cx+=x.measureText(main).width}
+  if(sub){x.font='600 '+subFs+'px "IBM Plex Mono",monospace';x.fillText(sub,cx,py+Math.round(fs*.24));cx+=x.measureText(sub).width}
+ });
+ x.restore();
+}
+function recEqBox(x,V,C,S,P,L,hi){
+ const A=ar(L),K=rK(P),q=rAt(S,P),wide=V.w>=640;
+ const fs=wide?12:10,lh=fs+5,W3=wide?Math.min(330,V.w*.36):0;
+ const w=wide?Math.min(440,Math.max(260,V.w-W3-32)):V.w-16;
+ const m1s=String(K.m1),m2s=K.scn===1?(K.m2).toFixed(3):String(K.m2);
+ const p1s=sgnSci(K.p1,3),p2s=sgnSci(K.p2,3),k1s=sciN(K.k1,3),k2s=sciN(K.k2,3),kts=sciN(K.k1+K.k2,3);
+ let rows;
+ if(K.scn===1){
+  const vs=sgn(K.v1,2),numS=sciN(Math.abs(K.p2),3);
+  rows=wide?[
+   {k:1,sub:[['v = −(m','gas'],['·v','gas'],[' ) ÷ m','astronaut']].map(([a,b])=>[a.replace(' )',')'),b])},
+   {k:0,t:'  = −('+m2s+' × '+K.v2+') ÷ '+m1s+' = −'+numS+' ÷ '+m1s},
+   {k:2,t:'  = '+vs+' m/s  '+(A?'':'(opposite to gas)'),arNote:A?'عكس اتجاه الغاز':''},
+   {k:2,sub:[['p','before'],[' = p','after'],[' = '+p1s+' + '+p2s.replace('+','')+' = 0 kg·m/s  ✓','']]},
+   {k:3,t:'KE: 0 J → '+k1s+' + '+k2s+' = '+kts+' J'+(A?'':' (from thrust)')}
+  ]:[
+   {k:1,sub:[['v = −m','gas'],['·v','gas'],['/m','astro'],[' = −('+m2s+'×'+K.v2+')/'+m1s+' = '+vs+' m/s','']]},
+   {k:2,t:'p = '+p1s+' + '+p2s.replace('+','')+' = 0 ✓ · KE = '+kts+' J'}
+  ];
+ }else if(K.scn===0){
+  const v1s=sgn(K.v1,2),v2s=sgn(K.v2,2);
+  rows=wide?[
+   {k:1,sub:[['p','before'],[' = 0  →  p₁ + p₂ = 0  →  p₁ = −p₂','']]},
+   {k:0,t:'p₁ = '+m1s+' × ('+v1s+') = '+p1s+' kg·m/s'},
+   {k:0,t:'p₂ = '+m2s+' × ('+v2s+') = '+p2s+' kg·m/s'},
+   {k:2,sub:[['p','after'],[' = '+p1s+' + '+p2s.replace('+','')+' = 0 kg·m/s  ✓','']]},
+   {k:3,t:'KE: 0 J → '+k1s+' + '+k2s+' = '+kts+' J'+(A?'':' (from push)')}
+  ]:[
+   {k:1,t:'v₁ = '+v1s+' m/s · v₂ = '+v2s+' m/s'},
+   {k:2,t:'p = '+p1s+' + '+p2s.replace('+','')+' = 0 ✓ · KE = '+kts+' J'}
+  ];
+ }else{
+  const v1s=sgn(K.v1,2),v2s=sgn(K.v2,2);
+  rows=wide?[
+   {k:1,sub:[['p','person'],[' + p','boat'],[' = 0  →  v','boat'],[' = −(m','p'],['·v','p'],[' ) ÷ m','boat']].map(([a,b])=>[a.replace(' )',')'),b])},
+   {k:0,sub:[['v','boat'],[' = −('+m1s+' × '+v1s+') ÷ '+m2s+' = '+v2s+' m/s','']]},
+   {k:0,sub:[['p','person'],[' = '+p1s+',  p','boat'],[' = '+p2s+' kg·m/s','']]},
+   {k:2,sub:[['p','after'],[' = '+p1s+' + ('+p2s+') = 0 kg·m/s  ✓','']]},
+   {k:3,t:'KE: 0 J → '+k1s+' + '+k2s+' = '+kts+' J'+(A?'':' (from jump)')}
+  ]:[
+   {k:1,sub:[['v','person'],[' = '+v1s+' · v','boat'],[' = '+v2s+' m/s','']]},
+   {k:2,t:'p = '+p1s+' + ('+p2s+') = 0 ✓ · KE = '+kts+' J'}
+  ];
+ }
+ if(!q.after)rows=[rows[0],{k:3,t:A?'قبل الدفع: ساكنان، p = 0 و KE = 0':'Before push: at rest, p = 0 and KE = 0'}];
+ const h=rows.length*lh+(wide?26:22),bx=8,by=V.h-h-(wide?30:26);
+ panel(x,{x:bx,y:by,w,h},C,hi==='eq',A?'معادلة الارتداد والأرقام':'Recoil equation & live numbers',A);
+ rows.forEach((r,i)=>{
+  const yy=by+(wide?24:20)+lh*(i+.65);
+  const col=r.k===2?(C.brass||'#B8913A'):r.k===1?(C.a||'#2F6FD0'):r.k===3?C.muted:C.ink;
+  if(r.sub){drawSubLine(x,r.sub,bx+10,yy,fs,col);return}
+  x.save();
+  if(!q.after&&A&&i===1){x.direction='rtl';x.textAlign='right';x.font='600 '+fs+'px system-ui';x.fillStyle=col;x.fillText(r.t,bx+w-10,yy)}
+  else{
+   x.direction='ltr';x.textAlign='left';x.font=(r.k===2?'700 ':'600 ')+fs+'px "IBM Plex Mono",monospace';x.fillStyle=col;x.fillText(r.t,bx+10,yy);
+   if(r.arNote){x.direction='rtl';x.textAlign='right';x.font='700 '+fs+'px system-ui';x.fillText(r.arNote,bx+w-10,yy)}
+  }
+  x.restore();
+ });
+}
+const REC={
+ init(P){return rState(P)},
+ onParam(id,v,S,P){if(id==='slow')return;Object.assign(S,rState(P))},
+ step(dt,P,S){if(S.done)return;S.t=Math.min(S.end,S.t+dt*P.slow);if(S.t>=S.end)S.done=true},
+ readout(S,P,L){
+  const A=ar(L),K=rK(P),q=rAt(S,P),nm=rNames(K.scn,A),af=q.after;
+  const v1s=af?sgn(K.v1,2)+' m/s':'0.00 m/s';
+  const v2s=af?(K.scn===1?'+'+K.v2+' m/s':sgn(K.v2,2)+' m/s'):'0.00 m/s';
+  const p1s=af?sgnSci(K.p1,3)+' kg·m/s':'0 kg·m/s';
+  const p2s=af?sgnSci(K.p2,3)+' kg·m/s':'0 kg·m/s';
+  const k1s=af?sciN(K.k1,3)+' J':'0 J';
+  const k2s=af?sciN(K.k2,3)+' J':'0 J';
+  const kts=af?sciN(K.k1+K.k2,3)+' J':'0 J';
+  return [
+   [A?'سرعة '+nm.a:'Velocity of '+nm.a,v1s],
+   [A?'سرعة '+nm.b:'Velocity of '+nm.b,v2s],
+   [A?'زخم '+nm.a:'Momentum of '+nm.a,p1s],
+   [A?'زخم '+nm.b:'Momentum of '+nm.b,p2s],
+   [A?'الزخم الكلي '+LRI('p'):'Total momentum p','0 kg·m/s'],
+   [A?'طاقة '+nm.a+' الحركية':'KE of '+nm.a,k1s],
+   [A?'طاقة '+nm.b+' الحركية':'KE of '+nm.b,k2s],
+   [A?'الطاقة الحركية الكلية '+LRI('KE'):'Total KE (from push)',kts]
+  ];
+ },
+ badge(S,P,L){
+  const K=rK(P),q=rAt(S,P);
+  if(!q.after)return tr(L,'Before: at rest · total p = 0 · KE = 0','قبل: سكون · الزخم الكلي p = 0 · KE = 0');
+  if(K.scn===0)return tr(L,'After: p₁ + p₂ = 0 · lighter skater moves faster','بعد: p₁ + p₂ = 0 · المتزلّج الأخف أسرع');
+  if(K.scn===1)return tr(L,'Recoil v = ','الارتداد v = ')+sgn(K.v1,2)+tr(L,' m/s (opposite to gas) · p = 0',' m/s (عكس الغاز) · p = 0');
+  return tr(L,'Person forward (+), boat recoils (−) · total p = 0','الشخص للأمام (+) والقارب يرتد للخلف (−) · p = 0');
+ },
+ hud(x,V,C,S,P,L,hi){
+  const A=ar(L),B=col2(V),K=rK(P),q=rAt(S,P),af=q.after,nm=rNames(K.scn,false);
+  const col=[C.a||'#2F6FD0',C.ok||'#1E8A55',C.ink||'#13232b'];
+  /* sign axis badge top-left on wide screens (drawn in 3 pieces so arrows never flip in Arabic) */
+  if(V.w>=640){
+   x.save();
+   const mid=A?'موجب يمينًا':'positive right';
+   x.font='700 11px '+(A?'system-ui':'"IBM Plex Mono",monospace');
+   const mw=x.measureText(mid).width,tw=mw+74;
+   x.globalAlpha=.92;x.fillStyle=C.surface||'#fff';x.strokeStyle=C.line;x.lineWidth=1;
+   x.beginPath();x.roundRect?x.roundRect(10,6,tw,20,6):x.rect(10,6,tw,20);x.fill();x.stroke();
+   x.globalAlpha=1;x.fillStyle=C.ink;x.textBaseline='middle';
+   x.direction='ltr';x.font='700 11px "IBM Plex Mono",monospace';
+   x.textAlign='left';x.fillText('← −',17,16);
+   x.textAlign='right';x.fillText('+ →',10+tw-7,16);
+   x.direction=A?'rtl':'ltr';x.textAlign='center';x.font='700 11px '+(A?'system-ui':'"IBM Plex Mono",monospace');
+   x.fillText(mid,10+tw/2,16);
+   x.restore();
+  }
+
+  /* Panel 1: Signed Momentum Bars (before = 0, after = equal & opposite, total = 0) */
+  const P1=B[0],sm1=P1.w<200;
+  panel(x,P1,C,hi==='p',A?'الزخم p = mv':'Momentum p = mv',A);
+  const mxP=Math.max(1,Math.abs(K.p1),Math.abs(K.p2));
+  const lx1=P1.x+(sm1?8:58),wv1=P1.w-(sm1?16:74),cx1=lx1+wv1/2,sc1=(wv1*.40)/mxP;
+  const top1=P1.y+(sm1?22:32),rh1=(P1.h-(sm1?30:44))/6.6;
+  if(!sm1){
+   x.save();x.direction='ltr';x.font='600 10px "IBM Plex Mono",monospace';
+   const leg=[[col[0],nm.sa],[col[1],nm.sb],[col[2],A?'المجموع':'Total']];
+   let gx=P1.x+8;
+   leg.forEach(([cc,lb])=>{x.fillStyle=cc;x.fillRect(gx,P1.y+18,8,8);x.fillStyle=C.muted;x.textAlign='left';x.fillText(lb,gx+11,P1.y+25);gx+=18+x.measureText(lb).width+8});
+   x.restore();
+  }
+  x.save();x.direction='ltr';x.font='600 '+(sm1?9:10)+'px "IBM Plex Mono",monospace';
+  const drawPB=(vals,yy,lab)=>{
+   if(!sm1){x.fillStyle=C.muted;x.textAlign='left';x.fillText(lab,P1.x+8,yy+rh1*1.3)}
+   vals.forEach((v,i)=>{
+    const y=yy+i*rh1,bw=v*sc1;
+    x.fillStyle=alpha2(col[i],i===2?.9:.82);
+    if(Math.abs(bw)>=1)x.fillRect(bw>=0?cx1:cx1+bw,y+2,Math.abs(bw),rh1-4);
+    else{x.fillRect(cx1-1.5,y+2,3,rh1-4)}
+    if(!sm1){
+     x.fillStyle=C.ink;
+     const lbl=Math.abs(v)<1e-9?'0':sgnSci(v,3);
+     if(bw>=0){x.textAlign='left';x.fillText(lbl,cx1+Math.max(bw,2)+4,y+rh1-4)}
+     else{x.textAlign='right';x.fillText(lbl,cx1+bw-4,y+rh1-4)}
+    }
+   });
+  };
+  drawPB([0,0,0],top1,A?'قبل':'before');
+  if(af)drawPB([K.p1,K.p2,0],top1+rh1*3.3,A?'بعد':'after');
+  x.strokeStyle=C.muted;x.lineWidth=1;x.beginPath();x.moveTo(cx1,top1);x.lineTo(cx1,top1+rh1*6.3);x.stroke();
+  if(!sm1){x.fillStyle=C.muted;x.textAlign='right';x.fillText('kg·m/s',P1.x+P1.w-8,P1.y+P1.h-5)}
+  x.restore();
+
+  /* Panel 2: Kinetic Energy Bars (before = 0, after > 0 — NOT conserved) */
+  const P2=B[1],sm2=P2.w<200;
+  panel(x,P2,C,hi==='ke',A?'الطاقة الحركية KE = ½mv²':'Kinetic energy KE = ½mv²',A);
+  const kTot=K.k1+K.k2,mxK=Math.max(.01,kTot);
+  const lx2=P2.x+(sm2?8:58),wv2=P2.w-(sm2?16:152),sc2=wv2/mxK;
+  const top2=P2.y+(sm2?22:26),rh2=(P2.h-(sm2?34:44))/4.3;
+  x.save();x.direction='ltr';x.font='600 '+(sm2?9:10)+'px "IBM Plex Mono",monospace';
+  if(!sm2){x.fillStyle=C.muted;x.textAlign='left';x.fillText(A?'قبل':'before',P2.x+8,top2+rh2*.7)}
+  x.fillStyle=alpha2(col[2],.5);x.fillRect(lx2,top2+2,2,rh2-4);
+  if(!sm2){x.fillStyle=C.ink;x.fillText('0 J',lx2+6,top2+rh2-4)}
+  if(af){
+   if(!sm2){x.fillStyle=C.muted;x.textAlign='left';x.fillText(A?'بعد':'after',P2.x+8,top2+rh2*2.2)}
+   [[K.k1,col[0]],[K.k2,col[1]],[kTot,col[2]]].forEach(([v,cc],i)=>{
+    const y=top2+rh2*(1.15+i),bw=v>0?Math.max(3,v*sc2):0;
+    x.fillStyle=alpha2(cc,i===2?.88:.8);x.fillRect(lx2,y+2,bw,rh2-4);
+    if(!sm2){x.fillStyle=C.ink;x.textAlign='left';x.fillText(sciN(v,3)+' J',lx2+bw+5,y+rh2-4)}
+   });
+  }
+  x.fillStyle=C.brass||'#B8913A';x.font='700 '+(sm2?9:10)+'px '+(A?'system-ui':'"IBM Plex Mono",monospace');
+  x.textAlign=A?'right':'left';x.direction=A?'rtl':'ltr';
+  x.fillText(A?'من الدفع · غير محفوظة':'from push · not conserved',A?P2.x+P2.w-8:P2.x+8,P2.y+P2.h-5);
+  x.restore();
+
+  /* Bottom-left live equation & numbers box */
+  recEqBox(x,V,C,S,P,L,hi);
+ },
+ draw2d(x,V,C,S,P,hi){
+  const K=rK(P),q=rAt(S,P),wide=V.w>=640;
+  const R=wide?V.w-Math.min(330,V.w*.36)-24:V.w-12,cx=R/2,cy=wide?V.h*.48:V.h*.54;
+  const ca=C.a||'#2F6FD0',cb=C.ok||'#1E8A55',ink=C.ink||'#13232b';
+  x.save();x.direction='ltr';
+  if(K.scn===0){
+   /* Ice rink 2D */
+   const sc=Math.min(54,(R-60)/9);
+   x.fillStyle=C.dark?'#1a2d38':'#e2f1f8';x.fillRect(10,cy+22,R-20,16);
+   x.strokeStyle=alpha2(ink,.25);x.beginPath();x.moveTo(10,cy+22);x.lineTo(R-10,cy+22);x.stroke();
+   const drawSk=(px,col,m,v)=>{
+    const s=Math.max(.8,Math.min(1.25,Math.cbrt(m/65)));
+    x.fillStyle=col;x.fillRect(px-11*s,cy-22*s,22*s,28*s);
+    x.beginPath();x.arc(px,cy-30*s,8*s,0,6.3);x.fill();
+    x.fillStyle=ink;x.fillRect(px-12*s,cy+18,24*s,3);
+    x.font='700 11px "IBM Plex Mono",monospace';x.textAlign='center';x.fillStyle=ink;
+    x.fillText(m+' kg',px,cy+52);
+    if(q.after&&Math.abs(v)>.01){
+     const al=Math.min(66,18+Math.abs(v)*16)*Math.sign(v);
+     arrow(x,px,cy-46*s,px+al,cy-46*s,col,2.5);
+     x.fillStyle=col;x.fillText(sgn(v,2)+' m/s',px+al/2,cy-54*s);
+    }
+   };
+   drawSk(cx+q.x1*sc,ca,K.m1,q.v1);drawSk(cx+q.x2*sc,cb,K.m2,q.v2);
+  }else if(K.scn===1){
+   /* Space 2D */
+   const sc=Math.min(72,(R-60)/6);
+   x.fillStyle='#0c1420';x.fillRect(10,32,R-20,Math.max(120,cy-32+58));
+   x.fillStyle='rgba(255,255,255,.55)';
+   for(let i=0;i<28;i++)x.fillRect(18+((i*73)%(R-36)),40+((i*41)%Math.max(80,cy-32+40)),2,2);
+   const ax=cx+q.x1*sc;
+   /* astronaut */
+   x.fillStyle='#dce5ec';x.fillRect(ax-12,cy-18,24,34);
+   x.fillStyle=ca;x.fillRect(ax-12,cy-6,24,7);
+   x.fillStyle='#f0f4f8';x.beginPath();x.arc(ax,cy-28,10,0,6.3);x.fill();
+   x.fillStyle='#d4a038';x.beginPath();x.arc(ax+3,cy-28,6,0,6.3);x.fill();
+   x.fillStyle='#eef4f8';x.font='700 11px "IBM Plex Mono",monospace';x.textAlign='center';
+   x.fillText(K.m1+' kg',ax,cy+34);
+   if(q.after){
+    for(let i=0;i<10;i++){
+     const gx=ax+22+i*14+(q.dt*90)%14,rad=4+i*1.6;
+     x.fillStyle=alpha2(cb,Math.max(.12,.85-i*.07));
+     x.beginPath();x.arc(gx,cy-4+Math.sin(i*1.7)*i*.7,rad,0,6.3);x.fill();
+    }
+    arrow(x,ax-6,cy-48,ax-58,cy-48,ca,2.5);x.fillStyle='#8ec5ff';x.fillText(sgn(K.v1,2)+' m/s',ax-34,cy-56);
+    arrow(x,ax+24,cy-48,ax+104,cy-48,cb,2.5);x.fillStyle='#6ae6a0';x.fillText('+'+K.v2+' m/s ('+P.mg+' g)',ax+66,cy-56);
+   }
+  }else{
+   /* Boat & dock 2D */
+   const sc=Math.min(54,(R-60)/8.5),wy=cy+18;
+   x.fillStyle=C.dark?'#14364a':'#8ecae6';x.fillRect(10,wy,R-20,34);
+   const dx=cx+1.6*sc;
+   x.fillStyle='#8b5e3c';x.fillRect(dx,wy-16,Math.max(50,R-10-dx),18);
+   x.fillStyle='#6b4428';x.fillRect(dx+10,wy,8,34);x.fillRect(dx+46,wy,8,34);
+   const bx=cx+q.x2*sc,px=cx+q.x1*sc,py=wy-10-q.y1*sc;
+   x.fillStyle=cb;x.beginPath();x.moveTo(bx-1.2*sc,wy-10);x.lineTo(bx+1.2*sc,wy-10);x.lineTo(bx+.9*sc,wy+6);x.lineTo(bx-.9*sc,wy+6);x.closePath();x.fill();
+   x.fillStyle=ca;x.fillRect(px-9,py-26,18,22);x.beginPath();x.arc(px,py-33,7,0,6.3);x.fill();
+   x.font='700 11px "IBM Plex Mono",monospace';x.textAlign='center';x.fillStyle=ink;
+   x.fillText(K.m2+' kg',bx,wy+26);x.fillText(K.m1+' kg',px,py-46);
+   if(q.after){
+    arrow(x,px,py-56,px+Math.min(64,18+K.v1*18),py-56,ca,2.5);x.fillStyle=ca;x.fillText(sgn(K.v1,2)+' m/s',px+32,py-64);
+    arrow(x,bx,wy-26,bx-Math.min(64,18+Math.abs(K.v2)*18),wy-26,cb,2.5);x.fillStyle=cb;x.fillText(sgn(K.v2,2)+' m/s',bx-32,wy-34);
+   }
+  }
+  x.restore();
+ },
+ three:null
+};
+const GR={};
+function skaterMesh(TH,col,faceRight){
+ const g=person(TH,col,false);
+ const bl=new TH.MeshStandardMaterial({color:0xd8e0e6,metalness:.85,roughness:.2});
+ [-.1,.1].forEach(z=>{const s=new TH.Mesh(new TH.BoxGeometry(.34,.04,.03),bl);s.position.set(0,.02,z);g.add(s)});
+ g.rotation.y=faceRight?0:Math.PI;
+ return g;
+}
+function astroMesh(TH){
+ const g=new TH.Group();
+ const suit=new TH.MeshStandardMaterial({color:0xedf2f7,roughness:.55});
+ const blue=new TH.MeshStandardMaterial({color:0x2f6fd0,roughness:.45});
+ const pack=new TH.MeshStandardMaterial({color:0xcbd5e1,roughness:.6});
+ const visor=new TH.MeshStandardMaterial({color:0xd4a024,metalness:.75,roughness:.18});
+ const noz=new TH.MeshStandardMaterial({color:0x475569,metalness:.6,roughness:.35});
+ [-.11,.11].forEach(z=>{const l=new TH.Mesh(new TH.BoxGeometry(.16,.76,.16),suit);l.position.set(0,.42,z);g.add(l)});
+ const torso=new TH.Mesh(new TH.BoxGeometry(.36,.68,.46),suit);torso.position.y=1.14;g.add(torso);
+ const stripe=new TH.Mesh(new TH.BoxGeometry(.38,.12,.48),blue);stripe.position.y=1.18;g.add(stripe);
+ const plss=new TH.Mesh(new TH.BoxGeometry(.22,.58,.38),pack);plss.position.set(-.26,1.18,0);g.add(plss);
+ const helm=new TH.Mesh(new TH.SphereGeometry(.2,18,14),suit);helm.position.y=1.66;g.add(helm);
+ const vis=new TH.Mesh(new TH.SphereGeometry(.155,16,12),visor);vis.position.set(.09,1.67,0);g.add(vis);
+ [-.22,.22].forEach(z=>{const a=new TH.Mesh(new TH.BoxGeometry(.48,.13,.13),suit);a.position.set(.24,1.08,z);g.add(a)});
+ const gun=new TH.Mesh(new TH.CylinderGeometry(.045,.075,.28,12),noz);gun.rotation.z=-Math.PI/2;gun.position.set(.56,1.08,0);g.add(gun);
+ g.userData.stripe=stripe;
+ return g;
+}
+function boatMesh(TH){
+ const g=new TH.Group();
+ const hullM=new TH.MeshStandardMaterial({color:0x1e8a55,roughness:.55});
+ const woodM=new TH.MeshStandardMaterial({color:0xa47148,roughness:.8});
+ const base=new TH.Mesh(new TH.BoxGeometry(2.25,.30,1.04),hullM);base.position.y=.13;g.add(base);
+ const prow=new TH.Mesh(new TH.BoxGeometry(.46,.28,.76),hullM);prow.position.set(1.28,.14,0);g.add(prow);
+ const tip=new TH.Mesh(new TH.BoxGeometry(.28,.24,.44),hullM);tip.position.set(1.56,.15,0);g.add(tip);
+ const deck=new TH.Mesh(new TH.BoxGeometry(.55,.06,.78),woodM);deck.position.set(1.30,.30,0);g.add(deck);
+ [-.5,.5].forEach(z=>{const side=new TH.Mesh(new TH.BoxGeometry(2.28,.20,.07),woodM);side.position.set(0,.33,z);g.add(side)});
+ const stern=new TH.Mesh(new TH.BoxGeometry(.08,.22,1.04),woodM);stern.position.set(-1.12,.33,0);g.add(stern);
+ [-.48,.32].forEach(x=>{const seat=new TH.Mesh(new TH.BoxGeometry(.28,.06,.94),woodM);seat.position.set(x,.26,0);g.add(seat)});
+ g.userData.hull=hullM;
+ return g;
+}
+REC.three={fov:()=>44,
+ build(TH,sc,S,C){
+  lights(TH,sc);
+  const g=GR;
+  /* Scene 0: Ice rink + two skaters */
+  g.iceGrp=new TH.Group();
+  g.ice=new TH.Mesh(new TH.PlaneGeometry(24,12),new TH.MeshStandardMaterial({color:0xdfeef5,roughness:.12,metalness:.1}));
+  g.ice.rotation.x=-Math.PI/2;g.iceGrp.add(g.ice);
+  const board=new TH.Mesh(new TH.BoxGeometry(24,1.1,.2),new TH.MeshStandardMaterial({color:0xf1f5f9,roughness:.7}));board.position.set(0,.55,-3.2);g.iceGrp.add(board);
+  const rail=new TH.Mesh(new TH.BoxGeometry(24,.12,.26),new TH.MeshStandardMaterial({color:0xc94a3c,roughness:.5}));rail.position.set(0,1.12,-3.2);g.iceGrp.add(rail);
+  const cLine=new TH.Mesh(new TH.PlaneGeometry(.08,6.4),new TH.MeshBasicMaterial({color:0xc94a3c}));cLine.rotation.x=-Math.PI/2;cLine.position.y=.005;g.iceGrp.add(cLine);
+  for(let v=-4;v<=4;v+=2){const lb=label3(TH,(v>0?'+':'')+v+' m','#13232b',.38);lb.position.set(v,.45,-2.8);g.iceGrp.add(lb)}
+  g.sk1=skaterMesh(TH,0x2f6fd0,true);g.sk2=skaterMesh(TH,0x1e8a55,false);
+  g.iceGrp.add(g.sk1,g.sk2);
+  g.burst=new TH.Mesh(new TH.RingGeometry(.08,.36,24),new TH.MeshBasicMaterial({color:0xf59e0b,side:TH.DoubleSide,transparent:true,opacity:.8}));
+  g.burst.position.set(0,1.02,0);g.burst.visible=false;g.iceGrp.add(g.burst);
+  sc.add(g.iceGrp);
+
+  /* Scene 1: Deep space + astronaut + gas plume */
+  g.spaGrp=new TH.Group();
+  const sky=new TH.Mesh(new TH.SphereGeometry(40,24,16),new TH.MeshBasicMaterial({color:0x0a111d,side:TH.BackSide}));
+  g.spaGrp.add(sky);
+  const stM=new TH.InstancedMesh(new TH.SphereGeometry(.055,6,6),new TH.MeshBasicMaterial({color:0xf8fafc}),140);
+  const m4=new TH.Matrix4();
+  for(let i=0;i<140;i++){
+   const th=(i*2.39996)%6.283,ph=Math.acos(1-2*(i+.5)/140),r=22+(i%7);
+   m4.makeTranslation(r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph),r*Math.sin(ph)*Math.sin(th));
+   stM.setMatrixAt(i,m4);
+  }
+  g.spaGrp.add(stM);
+  const earth=new TH.Mesh(new TH.SphereGeometry(14,32,20),new TH.MeshStandardMaterial({color:0x1b6ca8,roughness:.75}));
+  earth.position.set(0,-16.5,-8);g.spaGrp.add(earth);
+  for(let v=-2;v<=2;v++){
+   const p=new TH.Mesh(new TH.BoxGeometry(.02,.18,.02),new TH.MeshBasicMaterial({color:0x475569}));p.position.set(v,0,-2.2);g.spaGrp.add(p);
+   const lb=label3(TH,(v>0?'+':'')+v+' m','#cbd5e1',.34);relabel(lb,(v>0?'+':'')+v+' m','#cbd5e1','rgba(15,23,42,.75)');lb.position.set(v,-.3,-2.2);g.spaGrp.add(lb);
+  }
+  g.astro=astroMesh(TH);g.spaGrp.add(g.astro);
+  g.cone=new TH.Mesh(new TH.ConeGeometry(.42,2.2,16,1,true),new TH.MeshBasicMaterial({color:0x34d399,transparent:true,opacity:.38,side:TH.DoubleSide}));
+  g.cone.rotation.z=Math.PI/2;g.cone.visible=false;g.spaGrp.add(g.cone);
+  g.puffs=Array.from({length:22},()=>{
+   const sp=new TH.Mesh(new TH.SphereGeometry(.09,10,8),new TH.MeshBasicMaterial({color:0x6ee7b7,transparent:true,opacity:.85}));
+   sp.visible=false;g.spaGrp.add(sp);return sp;
+  });
+  sc.add(g.spaGrp);
+
+  /* Scene 2: Calm water + wooden dock + boat + jumping person */
+  g.boaGrp=new TH.Group();
+  g.water=new TH.Mesh(new TH.PlaneGeometry(32,16),new TH.MeshStandardMaterial({color:0x5bb2d6,roughness:.2,metalness:.1}));
+  g.water.rotation.x=-Math.PI/2;g.boaGrp.add(g.water);
+  const dockM=new TH.MeshStandardMaterial({color:0x8b5e3c,roughness:.85});
+  const pilM=new TH.MeshStandardMaterial({color:0x5c3d24,roughness:.9});
+  const deck=new TH.Mesh(new TH.BoxGeometry(4.4,.18,2.6),dockM);deck.position.set(3.8,.38,0);g.boaGrp.add(deck);
+  for(let px=1.9;px<=5.6;px+=1.2){[-1.05,1.05].forEach(pz=>{const p=new TH.Mesh(new TH.CylinderGeometry(.1,.1,1.1,10),pilM);p.position.set(px,-.1,pz);g.boaGrp.add(p)})}
+  g.boat=boatMesh(TH);g.boaGrp.add(g.boat);
+  g.jumper=person(TH,0x2f6fd0,true);g.boaGrp.add(g.jumper);
+  g.wake=new TH.Mesh(new TH.RingGeometry(.2,.55,20),new TH.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.4,side:TH.DoubleSide}));
+  g.wake.rotation.x=-Math.PI/2;g.wake.position.y=.02;g.wake.visible=false;g.boaGrp.add(g.wake);
+  sc.add(g.boaGrp);
+
+  /* Shared velocity arrows + floating signed labels */
+  const A3=c=>{const a=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),1,c,.28,.2);a.visible=false;sc.add(a);return a};
+  g.a1=A3(0x2f6fd0);g.a2=A3(0x1e8a55);
+  g.l1=label3(TH,'50 kg','#13232b',.38);g.l2=label3(TH,'100 kg','#13232b',.38);
+  g.v1=label3(TH,'0 m/s','#2f6fd0',.36);g.v2=label3(TH,'0 m/s','#1e8a55',.36);
+  sc.add(g.l1,g.l2,g.v1,g.v2);
+ },
+ update(TH,S,P,C,hi){
+  const g=GR,K=rK(P),q=rAt(S,P),dark=C.dark||K.scn===1;
+  const ink=dark?'#edf4f7':'#13232b',bg=dark?'rgba(15,24,34,.82)':'rgba(255,255,255,.88)';
+  const caHex=dark?'#6db3ff':'#1d5bbf',cbHex=dark?'#5eead4':'#157a47';
+  g.iceGrp.visible=K.scn===0;g.spaGrp.visible=K.scn===1;g.boaGrp.visible=K.scn===2;
+  g.ice.material.color.set(C.dark?'#3d4e59':'#dfeef5');
+  g.water.material.color.set(C.dark?'#183a4d':'#5bb2d6');
+
+  if(K.scn===0){
+   const s1=Math.max(.82,Math.min(1.22,Math.cbrt(K.m1/65))),s2=Math.max(.82,Math.min(1.25,Math.cbrt(K.m2/65)));
+   g.sk1.position.set(q.x1,0,0);g.sk1.scale.set(s1,s1,s1);
+   g.sk2.position.set(q.x2,0,0);g.sk2.scale.set(s2,s2,s2);
+   [g.sk1,g.sk2].forEach(p=>p.userData.cl.emissive.setHex(hi==='sys'?0x222200:0));
+   const pushFlash=q.after&&q.dt<.35;g.burst.visible=pushFlash;
+   if(pushFlash){const f=q.dt/.35;g.burst.scale.set(1+f*2,1+f*2,1);g.burst.material.opacity=.8*(1-f)}
+   if(q.after){
+    setArrow(TH,g.a1,q.x1,1.95*s1,0,-1,0,Math.min(1.8,.4+Math.abs(K.v1)*.42));
+    setArrow(TH,g.a2,q.x2,1.95*s2,0,1,0,Math.min(1.8,.4+Math.abs(K.v2)*.42));
+    relabel(g.v1,sgn(K.v1,2)+' m/s',caHex,bg);g.v1.position.set(q.x1-.45,2.28*s1,0);g.v1.visible=true;
+    relabel(g.v2,sgn(K.v2,2)+' m/s',cbHex,bg);g.v2.position.set(q.x2+.45,2.28*s2,0);g.v2.visible=true;
+   }else{g.a1.visible=g.a2.visible=g.v1.visible=g.v2.visible=false}
+   relabel(g.l1,K.m1+' kg',ink,bg);g.l1.position.set(q.x1,.35,.55);g.l1.visible=true;
+   relabel(g.l2,K.m2+' kg',ink,bg);g.l2.position.set(q.x2,.35,.55);g.l2.visible=true;
+  }else if(K.scn===1){
+   g.astro.position.set(q.x1,0,0);
+   g.astro.userData.stripe.material.emissive.setHex(hi==='sys'?0x222200:0);
+   const firing=q.after&&q.dt<1.4;
+   g.cone.visible=firing;
+   if(firing){
+    const pulse=1+.12*Math.sin(q.dt*45);
+    g.cone.position.set(q.x1+1.72,1.08,0);g.cone.scale.set(pulse,1,pulse);
+    g.cone.material.opacity=Math.max(.08,.48*(1-q.dt/1.6));
+   }
+   g.puffs.forEach((sp,i)=>{
+    if(!q.after){sp.visible=false;return}
+    const age=q.dt-i*.035;
+    if(age<0||age>1.8){sp.visible=false;return}
+    sp.visible=true;
+    const spd=2.8+P.vg/320,dist=.68+age*spd,spread=(i%5-2)*.09*(1+age*1.4),spreadZ=((i*7)%5-2)*.07*(1+age*1.2);
+    sp.position.set(q.x1+dist,1.08+spread,spreadZ);
+    const sc=.8+age*1.8;sp.scale.set(sc,sc,sc);
+    sp.material.opacity=Math.max(0,.85*(1-age/1.8));
+   });
+   if(q.after){
+    setArrow(TH,g.a1,q.x1,2.05,0,-1,0,Math.min(1.6,.55+Math.abs(K.v1)*.75));
+    setArrow(TH,g.a2,q.x1+.75,1.08,.25,1,0,Math.min(2.1,.8+P.vg/900));
+    relabel(g.v1,sgn(K.v1,2)+' m/s',caHex,bg);g.v1.position.set(q.x1-.55,2.42,0);g.v1.visible=true;
+    relabel(g.v2,'+'+K.v2+' m/s',cbHex,bg);g.v2.position.set(q.x1+2.05,1.55,.25);g.v2.visible=true;
+   }else{g.a1.visible=g.a2.visible=g.v1.visible=g.v2.visible=false}
+   relabel(g.l1,K.m1+' kg',ink,bg);g.l1.position.set(q.x1,.18,.55);g.l1.visible=true;
+   relabel(g.l2,P.mg+' g gas',cbHex,bg);g.l2.position.set(q.x1+1.5,.62,.45);g.l2.visible=q.after;
+  }else{
+   const bs=Math.max(.85,Math.min(1.22,Math.cbrt(K.m2/140)));
+   g.boat.position.set(q.x2,0,0);g.boat.scale.set(bs,1,bs);
+   g.boat.userData.hull.emissive.setHex(hi==='sys'?0x222200:0);
+   g.jumper.position.set(q.x1,.28+q.y1,0);
+   g.jumper.userData.cl.emissive.setHex(hi==='sys'?0x222200:0);
+   g.wake.visible=q.after;
+   if(q.after){const wf=Math.min(1,q.dt/1.5);g.wake.position.set(q.x2+1.2,.02,0);g.wake.scale.set(1+wf*1.4,1+wf*1.4,1);g.wake.material.opacity=.45*(1-wf*.6)}
+   if(q.after){
+    setArrow(TH,g.a1,q.x1,2.2+q.y1,0,1,0,Math.min(1.6,.4+Math.abs(K.v1)*.45));
+    setArrow(TH,g.a2,q.x2,1.05,0,-1,0,Math.min(1.6,.4+Math.abs(K.v2)*.45));
+    relabel(g.v1,sgn(K.v1,2)+' m/s',caHex,bg);g.v1.position.set(q.x1+.55,2.52+q.y1,0);g.v1.visible=true;
+    relabel(g.v2,sgn(K.v2,2)+' m/s',cbHex,bg);g.v2.position.set(q.x2-.55,1.42,0);g.v2.visible=true;
+   }else{g.a1.visible=g.a2.visible=g.v1.visible=g.v2.visible=false}
+   relabel(g.l1,K.m1+' kg',ink,bg);g.l1.position.set(q.x1,.7+q.y1,.55);g.l1.visible=true;
+   relabel(g.l2,K.m2+' kg',ink,bg);g.l2.position.set(q.x2,.2,.85);g.l2.visible=true;
+  }
+ },
+ observer(S,P){
+  if(P.scn===1)return clear({pos:[.3,1.8,6.6],look:[.2,1.0,0]},.7);
+  if(P.scn===2)return clear({pos:[.8,2.6,8.6],look:[.6,.7,0]},.7);
+  return clear({pos:[-.8,2.7,10.2],look:[-.8,.9,0]},.7);
+ },
+ zoom(S,P){
+  const q=rAt(S,P);
+  if(P.scn===1)return clear({pos:[q.x1+.8,1.5,3.8],look:[q.x1+.4,1.1,0]},.55);
+  if(P.scn===2)return clear({pos:[(q.x1+q.x2)/2+.4,1.6,4.8],look:[(q.x1+q.x2)/2,.7,0]},.55);
+  return clear({pos:[0,1.6,4.8],look:[0,.95,0]},.55);
+ },
+ ride(S,P){
+  const q=rAt(S,P);
+  if(P.scn===1)return {pos:[q.x1+.15,1.65,.12],look:[q.x1+6,1.1,0]};
+  if(P.scn===2)return {pos:[q.x1+.15,1.85+q.y1,0],look:[q.x1+6,.8,0]};
+  return {pos:[q.x1+.2,1.55,0],look:[q.x2+2,1.1,0]};
+ }
+};
+const REC_SPEC={id:'recoil',lang:'en',cam:'observer',title:{en:'Recoil',ar:'الارتداد'},
+ alt:{en:'Three recoil scenes showing conservation of momentum from rest: two skaters on ice, an astronaut firing a gas thruster (Example 4), and a person stepping off a boat onto a dock.',ar:'ثلاثة مشاهد للارتداد توضح حفظ الزخم من السكون: متزلّجان على الجليد، ورائد فضاء يطلق دافع غاز (المثال 4)، وشخص يقفز من قارب إلى الرصيف.'},
+ params:[
+  {id:'scn',hero:true,label:{en:'Scene',ar:'المشهد'},min:0,max:2,step:1,value:0,fmt:(v,L)=>[['Skaters on ice','متزلّجان على الجليد'],['Astronaut (Ex. 4)','رائد الفضاء (مثال 4)'],['Stepping off a boat','النزول من قارب']][v][L==='ar'?1:0]},
+  {id:'m1',label:{en:'Mass A (skater / astro / person)',ar:'الكتلة '+LRI('A')+' (متزلّج / رائد / شخص)'},min:30,max:120,step:1,value:50,fmt:v=>v+' kg'},
+  {id:'m2',label:{en:'Mass B (skater B / boat)',ar:'الكتلة '+LRI('B')+' (متزلّج '+LRI('B')+' / قارب)'},min:30,max:300,step:5,value:100,fmt:v=>v+' kg'},
+  {id:'mg',label:{en:'Gas mass (astronaut)',ar:'كتلة الغاز (رائد الفضاء)'},min:5,max:100,step:1,value:35,fmt:v=>v+' g'},
+  {id:'vg',label:{en:'Gas speed (astronaut)',ar:'سرعة الغاز (رائد الفضاء)'},min:100,max:1500,step:25,value:875,fmt:v=>v+' m/s'},
+  {id:'slow',label:{en:'Speed of time',ar:'سرعة الزمن'},min:.1,max:1,step:.05,value:1,fmt:(v,L)=>v>=1?(L==='ar'?'حقيقي':'real'):'× '+(+v).toFixed(2)}
+ ],
+ elements:[
+  {id:'sys',label:{en:'Isolated system',ar:'النظام المعزول'},note:{en:'Both start at rest (p = 0). The push is internal, so total momentum stays 0.',ar:'يبدآن من السكون ('+LRI('p = 0')+'). الدفع قوة داخلية، فيبقى الزخم الكلي '+LRI('0')+'.'}},
+  {id:'p',label:{en:'Momentum bars',ar:'أعمدة الزخم'},note:{en:'Right is positive (+), left is negative (−). Equal and opposite bars sum to 0.',ar:'اليمين موجب ('+LRI('+')+') واليسار سالب ('+LRI('−')+'). العمودان المتساويان والمتعاكسان مجموعهما '+LRI('0')+'.'}},
+  {id:'ke',label:{en:'Kinetic energy',ar:'الطاقة الحركية'},note:{en:'KE starts at 0 and grows after the push. The push adds energy, so KE is not conserved.',ar:'تبدأ '+LRI('KE')+' من '+LRI('0')+' وتزداد بعد الدفع. الطاقة تأتي من الدفع، فهي غير محفوظة.'}},
+  {id:'eq',label:{en:'Recoil equation',ar:'معادلة الارتداد'},note:{en:'From p₁ + p₂ = 0 we get v₁ = −m₂v₂ ÷ m₁: the lighter object moves faster.',ar:'من '+LRI('p₁ + p₂ = 0')+' نجد '+LRI('v₁ = −m₂v₂ ÷ m₁')+': الجسم الأخف يتحرك أسرع.'}}
+ ],
+ beats:[
+  {label:{en:'Two skaters on ice',ar:'متزلّجان على الجليد'},cam:'observer',reset:true,set:{scn:0,m1:50,m2:100,mg:35,vg:875,slow:1},play:true,focus:'p',
+   caption:{en:'Two skaters stand at rest on ice (total p = 0) and push apart. Their momenta are equal and opposite (−100 and +100 kg·m/s), so total p stays 0. The lighter 50 kg skater glides twice as fast (−2.00 m/s) as the 100 kg skater (+1.00 m/s) and gets more KE (100 J vs 50 J).',ar:'يقف متزلّجان ساكنين على الجليد (الزخم الكلي p = 0) ثم يدفعان بعضهما. زخماهما متساويان ومتعاكسان (−100 kg·m/s) و (+100 kg·m/s)، فيبقى الزخم الكلي 0. المتزلّج الأخف (50 kg) ينزلق بضعف سرعة الأثقل (100 kg): v = −2.00 m/s مقابل v = +1.00 m/s، ويأخذ طاقة حركية أكبر (100 J مقابل 50 J).'}},
+  {label:{en:'Example 4: astronaut thruster',ar:'المثال 4: دافع رائد الفضاء'},cam:'observer',reset:true,set:{scn:1,m1:84,m2:100,mg:35,vg:875,slow:1},play:true,focus:'eq',
+   caption:{en:'Book Example 4: an 84 kg astronaut at rest fires 35 g (0.035 kg) of gas to the right at +875 m/s. Momentum stays 0, so v = −(0.035 × 875) ÷ 84 ≈ −0.36 m/s to the left. KE jumps from 0 J to 1.34 × 10⁴ J — coming from the thruster.',ar:'المثال 4 في الكتاب: رائد فضاء كتلته 84 kg في حالة سكون يطلق 35 g (0.035 kg) من الغاز يمينًا بسرعة v = +875 m/s. يبقى الزخم 0، إذن v = −(0.035 × 875) ÷ 84 ≈ −0.36 m/s يسارًا. وتقفز الطاقة الحركية من 0 J إلى 13 400 J بفضل الدافع.'}},
+  {label:{en:'Stepping off a boat',ar:'النزول من قارب'},cam:'observer',reset:true,set:{scn:2,m1:70,m2:140,mg:35,vg:875,slow:1},play:true,focus:'ke',
+   caption:{en:'A 70 kg person jumps forward (+2.00 m/s) toward the dock from a 140 kg boat at rest. The boat recoils backward (−1.00 m/s) with equal and opposite momentum (−140 vs +140 kg·m/s). Try lowering the boat mass: a lighter boat shoots back much faster!',ar:'شخص كتلته 70 kg يقفز للأمام بسرعة (+2.00 m/s) نحو الرصيف من قارب كتلته 140 kg ساكن. يرتد القارب للخلف بسرعة (−1.00 m/s) بزخم مساوٍ ومعاكس (−140 kg·m/s) مقابل (+140 kg·m/s). جرّب تقليل كتلة القارب: القارب الأخف يرتد للخلف بسرعة أكبر!'}}
+ ],
+ module:REC
+};
+
 /* ---------- challenge ---------- */
 const GEN=[
  ()=>['A 2200 kg car at 26 m/s stops. What is the change in its momentum?',['−5.7 × 10⁴ kg·m/s','−85 kg·m/s','−2.6 × 10³ kg·m/s','5.7 × 10³ kg·m/s'],0,'Δp = m(vf − vi) = 2200 × (0 − 26) = −57 200 kg·m/s.'],
@@ -332,10 +850,27 @@ const GEN=[
  ()=>['Two objects have the same momentum. Which has more kinetic energy?',['The one with less mass','The one with more mass','They have the same KE','It depends on the direction'],0,'KE = p² ÷ 2m: with the same p, a smaller m gives a bigger KE.'],
  ()=>['An object’s momentum doubles while its mass stays the same. Its kinetic energy:',['becomes 4 times bigger','doubles','stays the same','halves'],0,'KE = p² ÷ 2m, so doubling p multiplies KE by 2² = 4.'],
  ()=>['A 2.0 kg cart at 2.0 m/s hits a 1.0 kg cart at rest elastically. What is the speed of the 1.0 kg cart after?',['2.67 m/s','2.0 m/s','4.0 m/s','1.33 m/s'],0,'v₂′ = 2m₁v₁ ÷ (m₁ + m₂) = 2 × 2.0 × 2.0 ÷ 3.0 ≈ 2.67 m/s.'],
- ()=>['A 1325 kg car north at 27.0 m/s and a 2165 kg car east at 11.0 m/s stick together. In which direction do they move?',['56° north of east','34° north of east','56° east of north','north'],0,'tan θ = 35 775 ÷ 23 815, so θ ≈ 56° north of east.']];
+ ()=>['A 1325 kg car north at 27.0 m/s and a 2165 kg car east at 11.0 m/s stick together. In which direction do they move?',['56° north of east','34° north of east','56° east of north','north'],0,'tan θ = 35 775 ÷ 23 815, so θ ≈ 56° north of east.'],
+ /* --- 4 randomized Recoil questions (Module 9 Lesson 2) --- */
+ ()=>{const mA=pick([70,80,84,90]),mg=pick([25,35,40,50]),vg=pick([700,800,875,900]),v=-(mg/1000)*vg/mA,f=x=>sciN(x,2),art=String(mA)[0]==='8'?'An':'A';
+  return [`${art} ${mA} kg astronaut at rest fires ${mg} g of gas to the right at +${vg} m/s. What is the astronaut’s recoil velocity?`,
+   uniq(v,[-v,-(mg*vg)/mA,v*10],' m/s',f),0,
+   `Convert ${mg} g = ${(mg/1000).toFixed(3)} kg. Since pᵢ = 0, v = −(${(mg/1000).toFixed(3)} × ${vg}) ÷ ${mA} = ${f(v)} m/s (opposite direction).`]},
+ ()=>{const m1=pick([45,50,60,75]),m2=pick([60,80,90,100].filter(x=>x!==m1)),v2=pick([1.2,1.5,2.0,2.4]),v1=-(m2*v2)/m1,f=x=>sciN(x,2);
+  return [`Two skaters at rest on ice push apart. The ${m2} kg skater glides right at +${v2.toFixed(1)} m/s. What is the velocity of the ${m1} kg skater?`,
+   uniq(v1,[-v1,-(m1*v2)/m2,-(m2*v2)/(m1+m2)],' m/s',f),0,
+   `p₁ + p₂ = 0, so v₁ = −(${m2} × ${v2.toFixed(1)}) ÷ ${m1} = ${f(v1)} m/s.`]},
+ ()=>{const mp=pick([55,60,70,80]),mb=pick([120,140,160,200]),vp=pick([1.6,2.0,2.4,2.5]),vb=-(mp*vp)/mb,f=x=>sciN(x,2),art=String(mp)[0]==='8'?'An':'A';
+  return [`${art} ${mp} kg person jumps forward at +${vp.toFixed(1)} m/s from a ${mb} kg boat at rest. What is the boat’s recoil velocity?`,
+   uniq(vb,[-vb,-(mb*vp)/mp,-(mp*vp)/(mp+mb)],' m/s',f),0,
+   `Total momentum stays 0: v = −(${mp} × ${vp.toFixed(1)}) ÷ ${mb} = ${f(vb)} m/s (backward).`]},
+ ()=>{const m1=pick([40,50,60]),k=pick([2,3]),m2=m1*k,v2=pick([1.0,1.5,2.0]),v1=-k*v2,k1=.5*m1*v1*v1,k2=.5*m2*v2*v2,kt=k1+k2,f=x=>Math.abs(x)<1e-9?'0':sciN(x,3);
+  return [`Two skaters (${m1} kg and ${m2} kg) start at rest and push apart. The ${m2} kg skater moves at +${v2.toFixed(1)} m/s. What is their total kinetic energy after the push?`,
+   uniq(kt,[0,k2,.5*(m1+m2)*v2*v2],' J',f),0,
+   `First v₁ = −(${m2} × ${v2.toFixed(1)}) ÷ ${m1} = ${sciN(v1,2)} m/s. Then KE = ½m₁v₁² + ½m₂v₂² = ${f(k1)} + ${f(k2)} = ${f(kt)} J (gained from the push).`]}];
 
 /* ---------- draw, start ---------- */
 function drawAll(){if(!C.ink)readColors();
- [['stop','__moStop',IMP_SPEC,'#p-stop'],['track','__moTrack',TRK_SPEC,'#p-track'],['crash','__moCrash',CRS_SPEC,'#p-crash']].forEach(([t,k,sp,el])=>{if(tab===t){if(!window[k])window[k]=SimKit.mount($(el),sp);window[k].setActive(true)}else if(window[k])window[k].setActive(false)})}
+ [['stop','__moStop',IMP_SPEC,'#p-stop'],['track','__moTrack',TRK_SPEC,'#p-track'],['crash','__moCrash',CRS_SPEC,'#p-crash'],['recoil','__moRecoil',REC_SPEC,'#p-recoil']].forEach(([t,k,sp,el])=>{if(tab===t){if(!window[k])window[k]=SimKit.mount($(el),sp);window[k].setActive(true)}else if(window[k])window[k].setActive(false)})}
 addEventListener('resize',drawAll);
 readColors();nextQ();themeLabel();drawAll();
