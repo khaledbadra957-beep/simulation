@@ -298,8 +298,10 @@ function setRheo(r){if(r===S.rheo)return;S.rheo=r;rheoP.set(r/50);$('rheo').valu
 $('rheo').addEventListener('input',()=>setRheo(+$('rheo').value));
 document.querySelectorAll('#mm button').forEach(b=>b.onclick=()=>{S.mm=b.dataset.m;document.querySelectorAll('#mm button').forEach(x=>x.setAttribute('aria-pressed',x===b));
  say(S.mm==='R'?'Multimeter on ohms: touch the probes on two terminals to read the resistance between them. A real ohmmeter is only used with the power off, so this one ignores the battery.':'Multimeter on volts: touch the probes on the two ends of a part.')});
-function capTrack(dt){const on=caps.filter(c=>c.userData.edge);$('capCard').hidden=S.tab<3&&!on.length;
- if(!on.length){$('cU').textContent=$('cQ').textContent=$('cT').textContent='–';$('cLaw').textContent='Put a capacitor on the board.';drawCap();return}
+function showReading(id,value){const el=$(id);if(el.textContent!==value)el.textContent=value}
+function capTrack(dt){const on=caps.filter(c=>c.userData.edge),hide=S.tab<3&&!on.length;
+ if($('capCard').hidden!==hide)$('capCard').hidden=hide;
+ if(!on.length){if(!hide){for(const id of ['cU','cQ','cT'])showReading(id,'–');showReading('cLaw','Put a capacitor on the board.');drawCap()}return}
  const cap=S.hcap&&S.hcap.userData.edge?S.hcap:on[0],e=cap.userData.edge,u=cap.userData;
  const sameNode=(x,y)=>x===y||resBetween(x,y,'open',S.closed)<.01,A0=on[0].userData.edge,B0=on[1]&&on[1].userData.edge;
  const par=on.length===2&&((sameNode(A0.a,B0.a)&&sameNode(A0.b,B0.b))||(sameNode(A0.a,B0.b)&&sameNode(A0.b,B0.a)));
@@ -339,7 +341,8 @@ function frame(dt0,now){const dt=Math.min(.1,Math.max(.004,(now-(frame.last||now
   const along=(S.rheo/50-.5)*rheoP.len,off=.44;wip.userData.goal.set(re.mid.x+along*c-off*sn,re.mid.y+along*sn+off*c,0);if(!hand)wip.position.copy(wip.userData.goal)}
  else{wip.position.set(0,-20,0);wip.userData.goal.set(0,-20,0)}
  caps.forEach(c=>c.userData.v0=c.userData.vc);   // the voltage before this frame: where a new curve starts
- {const ns=Math.max(1,Math.ceil(dt/.005));for(let k=0;k<ns;k++)solve(dt/ns)}
+ // Resistive circuits have no time-dependent state in the solver. Only capacitors need substeps.
+ {const ns=caps.some(c=>c.userData.edge)?Math.max(1,Math.ceil(dt/.005)):1;for(let k=0;k<ns;k++)solve(dt/ns)}
  // a path with almost no resistance across the battery: the breaker opens the switch
  if(S.Ib>10){S.shortT+=dt;if(!S.short&&S.shortT>.2){S.short=true;
    say('Short circuit! There is a path from one end of the battery to the other with almost no resistance'+(amm.userData.edge&&Math.abs(amm.userData.edge.I)>10&&S.tab!==2?' (an ammeter has almost none, so never connect it straight across the battery or across a part)':'')+'. A huge current flows, the wires get hot and the battery is damaged. The breaker is opening the switch.')}
@@ -361,9 +364,9 @@ function frame(dt0,now){const dt=Math.min(.1,Math.max(.004,(now-(frame.last||now
   if(bk&&S.mm!=='R'&&S.meas[bk]==null){S.meas[bk]=Math.abs(vr);const c=TASKS[S.tab].steps.find(([k])=>!S.done[key(k)]);if(c&&c[0]==='volt'){const L=lit(),left=L.filter(q=>S.meas[q.id]==null).length;say(V2(Math.abs(vr))+' across '+(bk==='bat'?'the battery':'this bulb')+'. '+(left?'Now the '+(left>1?'other bulbs':'other bulb')+'.':S.tab===0&&S.meas.bat==null?'Now the battery: put the probes on its two terminals.':''))}}}
  const ohm=S.mm==='R',rp=both&&ohm?resBetween(pr,pb,'open',S.closed):0;
  if(ohm)volt.show(both?(isFinite(rp)?fx(Math.min(999.9,rp),rp<10?2:1):'OL'):'-.--','Ω',!both);
- $('rB').textContent=S.emf+' V';$('rI').textContent=S.short?'short circuit':A2(S.Ib<.0005?0:S.Ib);$('rA').textContent=amm.userData.edge?A2(ammI()):'not in the circuit';
- $('rVk').textContent=ohm?'Multimeter (ohms)':'Multimeter (volts)';$('rV').textContent=both?(ohm?fmtR(rp):V2(vr)):'probes not placed';
- S.req=resBetween(0,4,'open',true);$('rEq').textContent=fmtR(S.req);
+ showReading('rB',S.emf+' V');showReading('rI',S.short?'short circuit':A2(S.Ib<.0005?0:S.Ib));showReading('rA',amm.userData.edge?A2(ammI()):'not in the circuit');
+ showReading('rVk',ohm?'Multimeter (ohms)':'Multimeter (volts)');showReading('rV',both?(ohm?fmtR(rp):V2(vr)):'probes not placed');
+ S.req=resBetween(0,4,'open',true);showReading('rEq',fmtR(S.req));
  caps.forEach(c=>{const u=c.userData;u.part.charge(u.vc/9)});
  capTrack(dt);
  CK.t+=dt;if(CK.t>.25||CK.dirty){CK.t=0;CK.dirty=false;try{runCheck(both,vr,ohm)}catch(err){console.warn(err)}}

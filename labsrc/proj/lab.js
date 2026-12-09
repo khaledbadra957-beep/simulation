@@ -118,7 +118,7 @@ PROJ.three={fov:m=>m==='zoom'?40:45,
   g.ax=[0,1,2].map(()=>A3(0x2f6fd0));g.ay=[0,1,2].map(()=>A3(0xd9534f));g.av=A3(0x13232b);
   g.rings=[0,1,2].map(()=>{const r=new TH.Mesh(new TH.RingGeometry(.035,.055,24),new TH.MeshBasicMaterial({color:0xffffff,side:TH.DoubleSide}));r.rotation.x=-Math.PI/2;r.visible=false;sc.add(r);return r});
   g.lands=[0,1,2].map(()=>{const s=label3(TH,'0 m','#13232b',.1);s.visible=false;sc.add(s);return s});g.top=label3(TH,'0 m','#13232b',.1);g.top.visible=false;sc.add(g.top);g.topLine=dashLine(TH,0x13232b,2);sc.add(g.topLine)},
- update(TH,S,P,C,hi,cm){const g=GPj,B=pBalls(P),mi=pMain(P),h=P.h,ink=C.dark?'#e8eef0':'#13232b',plate=isPlate(P);g.floor.material.color.set(C.dark?'#57524a':'#bdb4a0');
+ update(TH,S,P,C,hi,cm,simple){const g=GPj,B=pBalls(P),mi=pMain(P),h=P.h,ink=C.dark?'#e8eef0':'#13232b',plate=isPlate(P);g.floor.material.color.set(C.dark?'#57524a':'#bdb4a0');
   g.cnt.visible=h>.01;if(h>.01){g.cBody.scale.y=Math.max(.01,h-.04);g.cBody.position.set(-.6,(h-.04)/2,0);g.cTop.position.set(-.6,h-.02,0)}
   g.hLab.visible=g.hLine.visible=h>.01;relabel(g.hLab,qn(h,2)+' m',ink);g.hLab.position.set(-.16,h/2,.42);setLine(g.hLine,[[-.03,0,.38],[-.03,h,.38]]);
   for(let i=0;i<3;i++){const b=B[i],ball=g.balls[i],st=g.st[i],tr=g.tr[i],ring=g.rings[i],lab=g.lands[i],lc=g.lch[i];
@@ -129,7 +129,9 @@ PROJ.three={fov:m=>m==='zoom'?40:45,
    lc.visible=!plate&&P.mode!==0;if(lc.visible){lc.position.set(0,h+PR,b.z);lc.rotation.set(0,0,rad((b.ang||0)-90))}
    const run=cm==='ride'?B[mi].vx:0,tm=Math.max(0,Math.min(S.t,tLand(B[mi]))),sx=tk=>run*(tm-tk);
    const m4=new TH.Matrix4();let n=0;if(S.t>=0)for(let k=0;k*STROBE<=tt+1e-9&&n<80;k++,n++){const p=pAt(b,k*STROBE);m4.makeTranslation(p.x+sx(k*STROBE),p.y+yo,b.z);st.setMatrixAt(n,m4)}st.count=n;st.instanceMatrix.needsUpdate=true;
-   const pts=[];if(S.t>=0)for(let k=0;k<=60;k++){const p=pAt(b,tt*k/60);pts.push([p.x+sx(tt*k/60),p.y+yo,b.z])}setLine(tr,pts.length?pts:[[0,-1,0]]);
+   const pts=[],segments=simple?24:60;
+   if(S.t>=0)for(let k=0;k<=segments;k++){const time=tt*k/segments,p=pAt(b,time);pts.push([p.x+sx(time),p.y+yo,b.z])}
+   setLine(tr,pts.length?pts:[[0,-1,0]]);
    ring.visible=lab.visible=q.land;if(q.land){ring.position.set(b.vx*T,.003,b.z);ring.material.color.set(col);lab.visible=b.vx>0;relabel(lab,qn(b.vx*T,2)+' m',ink);lab.position.set(b.vx*T,.13+(P.mode===2?(i===1?.1:0):0),b.z+(P.mode===2?(i-1)*.12:.1))}
    const k=.12,show=S.t>=0&&(P.mode===0||i===mi);
    if(show&&Math.abs(q.vx)>.01)setArrow(TH,g.ax[i],q.x,q.y+yo,b.z,1,0,Math.abs(q.vx)*k);else g.ax[i].visible=false;

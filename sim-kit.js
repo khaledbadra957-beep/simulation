@@ -2,7 +2,7 @@
    A lab gives a SPEC: {params, elements, beats, module}; the kit builds the scene, the guided
    story (Back / Next / dots, then free explore), sliders, a "Right now" readout with units,
    clickable parts, play/pause/restart, sound on/off (short tones only, no music),
-   English / عربي, light / dark, a 2× canvas, and for 3D three cameras:
+   English / عربي, light / dark, adaptive graphics, and for 3D three cameras:
    Observer (orbit the apparatus), Zoom in (slow flight down to the particles), Ride along (first person).
    If WebGL is missing it falls back to the module's 2D drawing.
 
@@ -35,6 +35,7 @@
       no3d: 'العرض ثلاثي الأبعاد غير متاح على هذا الجهاز، لذلك ترى العرض ثنائي الأبعاد.' }
   };
   var CSS = '' +
+    '.sk-quality-card{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;background:var(--surface,#fff);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 2px 12px #0003}.sk-quality-card p{margin:0 0 8px}.sk-quality-card button+button{margin-inline-start:6px}' +
     '.sk-wrap .scene{touch-action:none;cursor:grab}.sk-wrap .scene.sk-drag{cursor:grabbing}' +
     '.sk-cap{font:700 17px/1.3 var(--body);margin:0;color:var(--ink)}' +
     '.sk-capt{margin:0;font-size:15px;line-height:1.45;color:var(--ink);overflow-wrap:break-word}' +
@@ -73,6 +74,30 @@
     if (!ok) return cb(null);
     var s = document.createElement('script'); s.src = 'vendor/three.min.js'; s.onload = function () { cb(window.THREE || null); }; s.onerror = function () { cb(null); }; document.head.appendChild(s); }
 
+  function preference(key, value) {
+    try {
+      if (value === undefined) return localStorage.getItem(key);
+      localStorage.setItem(key, value);
+    } catch (e) { /* Storage is optional on shared devices. */ }
+  }
+  function pixelRatio(simple) { return simple ? 1 : Math.min(window.devicePixelRatio || 1, 1.5); }
+  // Use presentation time for measurement, independently of the simulation clock.
+  function frameMeter(onWindow) {
+    var intervals = [], elapsed = 0;
+    function reset() { intervals.length = 0; elapsed = 0; }
+    return { reset: reset, add: function (ms) {
+      if (!(ms > 0)) return;
+      intervals.push(ms); elapsed += ms;
+      if (elapsed < 3000) return;
+      intervals.sort(function (a, b) { return a - b; });
+      var mid = Math.floor(intervals.length / 2);
+      var median = intervals.length % 2 ? intervals[mid] : (intervals[mid - 1] + intervals[mid]) / 2;
+      reset(); onWindow(1000 / median);
+    } };
+  }
+  var graphicsKey = 'simkit.graphics', graphicsMode = preference(graphicsKey);
+  if (graphicsMode !== 'simple' && graphicsMode !== 'full') graphicsMode = 'auto';
+
   function mount(host, SPEC) {
     if (!document.getElementById('sk-css')) { var st = el('style', { id: 'sk-css' }); st.textContent = CSS; document.head.appendChild(st); }
     var L = SPEC.lang || 'en', M = SPEC.module, P = {}, beat = SPEC.beats && SPEC.beats.length ? 0 : -1, playing = true, hi = null, active = true;
@@ -86,12 +111,49 @@
     host.innerHTML = '<div class="play"><div class="scene"><canvas class="stage"></canvas><canvas class="sk-hud" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas><span class="sk-hint"></span><span class="sk-badge"></span></div><div class="transport"></div></div><aside class="panel"></aside>';
     var scene = host.querySelector('.scene'), cv = scene.querySelector('canvas.stage'), hud = scene.querySelector('.sk-hud'), hctx = null, hint = scene.querySelector('.sk-hint'), badge = scene.querySelector('.sk-badge');
     var bar = host.querySelector('.transport'), panel = host.querySelector('.panel');
+    var flatCanvas = cv, glCanvas, loading3d = false, normalShadows = false;
+    var viewKey = 'simkit.view.' + location.pathname + '.' + (SPEC.id || '');
+    var viewChoice = preference(viewKey), simple = graphicsMode === 'simple';
+    var inView = !window.IntersectionObserver, frameId = 0, last = 0;
+    var meter = frameMeter(function (fps) {
+      if (!simple && fps < 40) setSimple(true);
+      else if (simple && use3d && fps < 25 && viewChoice !== '3d') card.hidden = false;
+    });
     cv.setAttribute('aria-label', T(SPEC.alt, L) || T(SPEC.title, L));
 
     /* transport */
     var bPlay = el('button', { class: 'btn primary', type: 'button' }), bRe = el('button', { class: 'btn', type: 'button' }), grow = el('span', { class: 'grow' });
     var camSeg = el('div', { class: 'seg', role: 'group' }), bSnd = el('button', { class: 'btn', type: 'button', 'aria-pressed': 'false' }), bLang = el('button', { class: 'btn', type: 'button', lang: 'ar' }), hudOn = true, bGr = el('button', { class: 'btn', type: 'button', 'aria-pressed': 'true' });
-    bar.append(bPlay, bRe, grow, camSeg); if (M.hud) bar.append(bGr); bar.append(bSnd, bLang);
+    var bQuality = el('button', { class: 'btn sk-quality', type: 'button' });
+    var bReturn = el('button', { class: 'btn', type: 'button' });
+    var card = el('div', { class: 'sk-quality-card', role: 'group', hidden: '' });
+    var question = el('p'), bFlat = el('button', { class: 'btn primary', type: 'button' }), bKeep = el('button', { class: 'btn', type: 'button' });
+    card.append(question, bFlat, bKeep); scene.appendChild(card);
+    ['pointerdown', 'pointerup', 'click', 'wheel', 'keydown'].forEach(function (event) {
+      card.addEventListener(event, function (e) { e.stopPropagation(); });
+    });
+    bar.append(bPlay, bRe, grow, camSeg); if (M.hud) bar.append(bGr); bar.append(bQuality, bReturn, bSnd, bLang);
+    bReturn.onclick = function () { viewChoice = ''; preference(viewKey, ''); want3d(); label(); };
+    bQuality.onclick = function () {
+      graphicsMode = { auto: 'simple', simple: 'full', full: 'auto' }[graphicsMode];
+      preference(graphicsKey, graphicsMode);
+      window.dispatchEvent(new Event('simkit-graphics'));
+    };
+    function setSimple(value) {
+      simple = value;
+      if (R3) { R3.setPixelRatio(pixelRatio(simple)); R3.shadowMap.enabled = !simple && normalShadows; }
+    }
+    window.addEventListener('simkit-graphics', function () {
+      meter.reset(); card.hidden = true; setSimple(graphicsMode === 'simple'); label(); draw();
+    });
+    bFlat.onclick = function () {
+      viewChoice = 'flat'; preference(viewKey, viewChoice); card.hidden = true;
+      use3d = false; scene.replaceChild(flatCanvas, glCanvas); cv = flatCanvas;
+      camSeg.hidden = true; label(); draw(); bReturn.focus();
+    };
+    bKeep.onclick = function () {
+      viewChoice = '3d'; preference(viewKey, viewChoice); card.hidden = true; bQuality.focus();
+    };
     ['observer', 'zoom', 'ride'].forEach(function (m) { var b = el('button', { type: 'button', 'data-cam': m, 'aria-pressed': String(m === camMode) }); b.onclick = function () { setCam(m, true); }; camSeg.appendChild(b); });
     camSeg.hidden = true;
     bPlay.onclick = function () { playing = !playing; label(); };
@@ -147,22 +209,38 @@
       if (nowEl.__h !== h) { nowEl.innerHTML = h; nowEl.__h = h; } }
     function label() { bPlay.textContent = playing ? UI[L].pause : UI[L].play; bRe.textContent = UI[L].restart; bSnd.textContent = UI[L].sound + ': ' + (snd.on ? UI[L].on : UI[L].off); bGr.textContent = UI[L].graphs + ': ' + (hudOn ? UI[L].on : UI[L].off);
       bLang.textContent = UI[L].lang; bLang.setAttribute('lang', L === 'en' ? 'ar' : 'en'); camSeg.setAttribute('aria-label', UI[L].camera);
+      var arabic = L === 'ar', names = arabic ? {auto:'تلقائي',simple:'بسيط',full:'كامل'} : {auto:'Auto',simple:'Simple',full:'Full'};
+      bQuality.textContent = (arabic ? 'الرسومات: ' : 'Graphics: ') + names[graphicsMode];
+      card.dir = bQuality.dir = badge.dir = arabic ? 'rtl' : 'ltr';
+      question.textContent = arabic ? 'هذا الجهاز بطيء. هل تريد التبديل إلى العرض المسطّح ثنائي الأبعاد؟' : 'This computer is slow. Switch to the flat 2D view?';
+      bFlat.textContent = arabic ? 'بدّل' : 'Switch'; bKeep.textContent = arabic ? 'أبقِ ثلاثي الأبعاد' : 'Keep 3D';
+      bReturn.textContent = arabic ? 'العودة إلى العرض ثلاثي الأبعاد' : 'Return to 3D'; bReturn.hidden = viewChoice !== 'flat';
+      cv.setAttribute('aria-label', T(SPEC.alt, L) || T(SPEC.title, L) || '');
       [].forEach.call(camSeg.children, function (b) { b.textContent = UI[L][b.dataset.cam]; });
       hint.textContent = use3d ? (camMode === 'ride' ? UI[L].drag : UI[L].orbit) : (has3d && three === false ? UI[L].no3d : ''); hint.hidden = !hint.textContent; }
 
     /* ---------- 2D ---------- */
     var ctx2 = null;
-    function fit2d() { var r = scene.getBoundingClientRect(), d = Math.max(2, window.devicePixelRatio || 1), w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+    function fit2d() { var r = scene.getBoundingClientRect(), d = pixelRatio(simple), w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
       if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
       ctx2 = ctx2 || cv.getContext('2d'); ctx2.setTransform(d, 0, 0, d, 0, 0); return { w: w, h: h }; }
 
     /* ---------- 3D ---------- */
     var three = null, R3, S3, C3, cam = { az: .6, el: .35, dist: 1, yaw: 0, pitch: 0, from: null, to: null, t: 1 };
     function rebuild() { if (!three) return; while (S3.children.length) S3.remove(S3.children[0]); M.three.build(three, S3, state, themeColors()); }
-    function init3d(TH) { three = TH; if (!TH) { three = false; label(); return; }
-      try { var c3 = el('canvas', { class: 'stage' }); scene.replaceChild(c3, cv); cv = c3; R3 = new TH.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); }
+    function want3d() {
+      if (!has3d || SPEC.no3d || viewChoice === 'flat' || three === false || use3d || loading3d) return;
+      if (R3) {
+        scene.replaceChild(glCanvas, cv); cv = glCanvas; cv.__w = 0;
+        use3d = true; camSeg.hidden = false; setCam(camMode, false, true); return;
+      }
+      loading3d = true; loadThree(init3d);
+    }
+    function init3d(TH) { loading3d = false; three = TH; if (!TH) { three = false; label(); return; }
+      try { glCanvas = el('canvas', { class: 'stage' }); R3 = new TH.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true }); }
       catch (e) { three = false; label(); return; }
-      R3.setPixelRatio(Math.max(2, window.devicePixelRatio || 1)); S3 = new TH.Scene(); C3 = new TH.PerspectiveCamera(50, 1, .05, 500);
+      scene.replaceChild(glCanvas, cv); cv = glCanvas; normalShadows = R3.shadowMap.enabled;
+      setSimple(simple); S3 = new TH.Scene(); C3 = new TH.PerspectiveCamera(50, 1, .05, 500);
       use3d = true; camSeg.hidden = false; rebuild(); setCam(camMode, false, true); bindDrag(); label(); }
     function camTarget(m) { var o = typeof M.three.observer === 'function' ? M.three.observer(state, P) : M.three.observer, t = m === 'zoom' ? M.three.zoom(state, P) : m === 'ride' ? M.three.ride(state, P) : o;
       if (m === 'observer') { var lk = o.look, dx = o.pos[0] - lk[0], dy = o.pos[1] - lk[1], dz = o.pos[2] - lk[2], r = Math.hypot(dx, dy, dz) * cam.dist;
@@ -175,39 +253,58 @@
       [].forEach.call(camSeg.children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.cam === m)); });
       cam.from = { pos: from.pos.slice(), look: from.look.slice() }; cam.t = now || reduced ? 1 : 0; label(); }
     function bindDrag() { var down = null;
-      scene.addEventListener('pointerdown', function (e) { if (M.ownsPointer && M.ownsPointer(state, P)) return; down = { x: e.clientX, y: e.clientY }; scene.classList.add('sk-drag'); try { scene.setPointerCapture(e.pointerId); } catch (x) {} });
+      scene.addEventListener('pointerdown', function (e) { if (!use3d || (M.ownsPointer && M.ownsPointer(state, P))) return; down = { x: e.clientX, y: e.clientY }; scene.classList.add('sk-drag'); try { scene.setPointerCapture(e.pointerId); } catch (x) {} });
       scene.addEventListener('pointermove', function (e) { if (!down) return; var dx = (e.clientX - down.x) / 200, dy = (e.clientY - down.y) / 200; down = { x: e.clientX, y: e.clientY };
         if (camMode === 'ride') { cam.yaw -= dx; cam.pitch -= dy; } else { cam.az -= dx; cam.el += dy; if (camMode === 'zoom') setCam('observer', true, true); } });
       ['pointerup', 'pointercancel'].forEach(function (k) { scene.addEventListener(k, function () { down = null; scene.classList.remove('sk-drag'); }); });
-      scene.addEventListener('wheel', function (e) { if (camMode === 'ride') return; e.preventDefault(); cam.dist = Math.max(.35, Math.min(2.2, cam.dist * (e.deltaY > 0 ? 1.08 : .93))); }, { passive: false });
-      scene.tabIndex = 0; scene.addEventListener('keydown', function (e) { var k = e.key, s = .06;
+      scene.addEventListener('wheel', function (e) { if (!use3d || camMode === 'ride') return; e.preventDefault(); cam.dist = Math.max(.35, Math.min(2.2, cam.dist * (e.deltaY > 0 ? 1.08 : .93))); }, { passive: false });
+      scene.tabIndex = 0; scene.addEventListener('keydown', function (e) { if (!use3d) return; var k = e.key, s = .06;
         if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault();
           if (camMode === 'ride') { if (k === 'ArrowLeft') cam.yaw += s; if (k === 'ArrowRight') cam.yaw -= s; if (k === 'ArrowUp') cam.pitch += s; if (k === 'ArrowDown') cam.pitch -= s; }
           else { if (k === 'ArrowLeft') cam.az += s; if (k === 'ArrowRight') cam.az -= s; if (k === 'ArrowUp') cam.el += s; if (k === 'ArrowDown') cam.el -= s; } } }); }
-    function draw3d(dt) { var r = scene.getBoundingClientRect(), w = Math.max(10, r.width), h = Math.max(10, r.height);
+    function draw3d(dt, colors) { var r = scene.getBoundingClientRect(), w = Math.max(10, r.width), h = Math.max(10, r.height);
       if (cv.__w !== w || cv.__h !== h) { R3.setSize(w, h, false); C3.aspect = w / h; C3.updateProjectionMatrix(); cv.__w = w; cv.__h = h; }
       var fv = M.three.fov ? M.three.fov(camMode) : 50; if (Math.abs(C3.fov - fv) > .1) { C3.fov += (fv - C3.fov) * Math.min(1, (dt || 1) * 2.5); C3.updateProjectionMatrix(); }
-      var th = themeColors(); M.three.update(three, state, P, th, hi, camMode);
+      M.three.update(three, state, P, colors, hi, camMode, simple);
       var tg = camTarget(camMode); if (cam.t < 1) { cam.t = Math.min(1, cam.t + dt / 1.8); var k = ease(cam.t), f = cam.from;
         tg = { pos: tg.pos.map(function (v, i) { return f.pos[i] + (v - f.pos[i]) * k; }), look: tg.look.map(function (v, i) { return f.look[i] + (v - f.look[i]) * k; }) }; }
       cam.cur = tg; C3.position.set(tg.pos[0], tg.pos[1], tg.pos[2]); C3.lookAt(tg.look[0], tg.look[1], tg.look[2]); R3.render(S3, C3); }
 
-    function draw(dt) { if (!active) return; if (use3d) draw3d(dt || 0); else { var v = fit2d(); ctx2.clearRect(0, 0, v.w, v.h); M.draw2d(ctx2, v, themeColors(), state, P, hi); }
-      if (M.hud) { var r = scene.getBoundingClientRect(), dd = Math.max(2, window.devicePixelRatio || 1), hw = Math.round(r.width), hh = Math.round(r.height);
-        if (hud.width !== hw * dd || hud.height !== hh * dd) { hud.width = hw * dd; hud.height = hh * dd; } hctx = hctx || hud.getContext('2d'); hctx.setTransform(dd, 0, 0, dd, 0, 0); hctx.clearRect(0, 0, hw, hh);
-        if (hudOn) M.hud(hctx, { w: hw, h: hh }, themeColors(), state, P, L, hi); }
-      badge.textContent = M.badge ? iso(M.badge(state, P, L)) : ''; badge.dir = L === 'ar' ? 'rtl' : 'ltr'; readout(); }
-    var last = 0;
-    function loop(t) { var dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
-      if (active) { if (playing) M.step(dt, P, state, snd); if (M.sync) M.sync(state, P, function (k, v) { P[k] = v; if (sliders[k]) { sliders[k].inp.value = v; sliders[k].out.textContent = fmt(sliders[k].p); } }); draw(dt); }
-      requestAnimationFrame(loop); }
+    function visible() { return active && inView && !document.hidden; }
+    function draw(dt) { if (!visible()) return; var colors = themeColors();
+      if (use3d) draw3d(dt || 0, colors); else { var v = fit2d(); ctx2.clearRect(0, 0, v.w, v.h); M.draw2d(ctx2, v, colors, state, P, hi); }
+      hud.hidden = !hudOn;
+      if (M.hud && hudOn) { var r = scene.getBoundingClientRect(), dd = pixelRatio(simple), hw = Math.round(r.width), hh = Math.round(r.height);
+        var pw = Math.round(hw * dd), ph = Math.round(hh * dd);
+        if (hud.width !== pw || hud.height !== ph) { hud.width = pw; hud.height = ph; } hctx = hctx || hud.getContext('2d'); hctx.setTransform(dd, 0, 0, dd, 0, 0); hctx.clearRect(0, 0, hw, hh);
+        M.hud(hctx, { w: hw, h: hh }, colors, state, P, L, hi); }
+      var text = M.badge ? iso(M.badge(state, P, L)) : '';
+      if (badge.textContent !== text) badge.textContent = text;
+      readout(); }
+    function schedule() {
+      if (visible()) { if (!frameId) frameId = requestAnimationFrame(loop); }
+      else { cancelAnimationFrame(frameId); frameId = last = 0; meter.reset(); }
+    }
+    function loop(t) {
+      frameId = 0; if (!visible()) return;
+      var ms = last ? t - last : 0, dt = Math.min(.05, ms / 1000); last = t;
+      if (playing) {
+        if (graphicsMode !== 'full' && (!simple || (use3d && viewChoice !== '3d' && card.hidden))) meter.add(ms);
+        M.step(dt, P, state, snd);
+      } else meter.reset();
+      if (M.sync) M.sync(state, P, function (k, v) { P[k] = v; if (sliders[k]) { sliders[k].inp.value = v; sliders[k].out.textContent = fmt(sliders[k].p); } });
+      draw(dt); schedule();
+    }
     renderPanel(); label();
-    if (has3d && !SPEC.no3d) loadThree(init3d); else three = false;
+    if (has3d && !SPEC.no3d) want3d(); else three = false;
     if (beat === 0) goBeat(0);
-    requestAnimationFrame(loop);
+    if (window.IntersectionObserver) new IntersectionObserver(function (entries) {
+      inView = entries[entries.length - 1].isIntersecting; schedule();
+    }).observe(scene);
+    document.addEventListener('visibilitychange', schedule); schedule();
     addEventListener('resize', function () { draw(0); });
-    return { setActive: function (v) { active = v; if (v) { cv.__w = 0; draw(0); } }, goBeat: goBeat, get state() { return state; }, get P() { return P; },
+    return { setActive: function (v) { active = v; schedule(); }, goBeat: goBeat, get state() { return state; }, get P() { return P; },
       setCam: function (m) { if (use3d) setCam(m, false); }, play: function (v) { playing = v !== false; label(); }, get playing() { return playing; }, get el() { return scene; }, get camera() { return use3d ? C3 : null; }, get camMode() { return camMode; }, get is3d() { return use3d; }, setLang: function (l) { L = l; renderPanel(); label(); } };
   }
-  window.SimKit = { mount: mount, T: T };
+  window.SimKit = { mount: mount, T: T, frameMeter: frameMeter, pixelRatio: pixelRatio, get graphicsMode() { return graphicsMode; } };
 })();

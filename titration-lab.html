@@ -1574,7 +1574,8 @@ function handsOn(src){HD.on=true;HD.src=src;HD.fistWas=false;HD.hold=0;HD.req=0;
 function handsOff(){HD.on=false;HD.src=null;if(drag&&drag.hand)drag=null;if(stage==='tap'&&run.flow){run.flow=0;render()}
  if(window.HandInput&&HandInput.running)HandInput.stop();host.classList.remove('pr-hands');hEl.coach.hidden=hEl.cur.hidden=hEl.cam.hidden=true;handLabel()}
 function preview(){const c=hEl.cam,g=c.getContext('2d');(function f(){if(!(window.HandInput&&HandInput.running)){g.clearRect(0,0,c.width,c.height);return}requestAnimationFrame(f);
- const v=HandInput.video,I=HandInput.state;if(!v||!v.videoWidth)return;c.width=192;c.height=Math.round(192*v.videoHeight/v.videoWidth);
+ const v=HandInput.video,I=HandInput.state;if(!v||!v.videoWidth)return;const height=Math.round(192*v.videoHeight/v.videoWidth);
+ if(c.width!==192)c.width=192;if(c.height!==height)c.height=height;
  g.save();g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);g.restore();
  if(I.lms){g.fillStyle=I.fist?'#FFB000':'#3fe08a';I.lms.forEach(q=>{g.beginPath();g.arc((1-q.x)*c.width,q.y*c.height,2.2,0,6.3);g.fill()})}})()}
 async function startCam(){
