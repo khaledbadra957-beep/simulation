@@ -21,7 +21,8 @@ Two AI helpers work on this repo: Claude and ChatGPT. Mr Khaled decides what goe
 ## 2. How to work in Git
 
 - **Never push to `main`, never merge.** Mr Khaled merges.
-- Make a branch named `chatgpt/<short-topic>` (Claude uses `claude/<topic>`), and open a pull request into `main`.
+- Make a branch named after yourself: `chatgpt/<short-topic>`, `gemini/<short-topic>` or `claude/<topic>`, and open a pull request into `main`. All helpers push from Mr Khaled's account, so the branch prefix is how we tell the work apart.
+- Before you start, check the open PRs and branches. If another helper already works on the same lab or file, pick another task or ask Mr Khaled.
 - One topic per PR. Keep it small.
 - Do not change files you were not asked to change (other labs, `index.html` cards, shared CSS) unless the task says so.
 - In the PR description, fill in the template: what changed, which book pages the values come from, how you tested.
@@ -123,6 +124,18 @@ ChatGPT is the standing UI/UX designer and front-end owner of the site (Mr Khale
 - Before designing a screen, study 3-5 matching references from `docs/design-references.md`, write what pattern you learned (not a copy), and log it there. Never copy another site's logo, brand, illustrations, copy or exact layout.
 - Targets: 44px touch, contrast 4.5:1 text / 3:1 controls, visible focus, light + dark, English + Arabic (line-height 1.65, LTR isolation for symbols), `prefers-reduced-motion`, no sideways scroll at 375/390.
 - Claude still checks the science against Inspire, compares each PR with main, remakes thumbnails/og and merges only on Mr Khaled's word.
+
+## 6c. Who does what (three AI helpers, Dec 2026)
+
+| Helper | Owns | Does not |
+|---|---|---|
+| ChatGPT (`chatgpt/`) | UI/UX and front-end: layout, site.css tokens/components, homepage, phone layout, motion, accessibility (see 6b) | change science values or sim-kit physics |
+| Gemini (`gemini/`) | Content builder: new scenes in existing kit labs and new labs, from the list in the task, with the book facts given in the task; Challenge questions; Arabic text; self-testing | change `site.css`, `lab-guide.js` or `sim-kit.js` core (ask for a kit feature instead) |
+| Claude (`claude/`) | sim-kit engine (timeline, cameras, live equations, VR/AR), science check against the Inspire books for every PR, main-vs-PR comparison, thumbnails/og, previews, merging only on Mr Khaled's word | redesign pages without ChatGPT's design |
+
+- Each task message names one helper and one topic. If a task needs a file another helper owns, say so in the PR and keep that change small.
+- Book values come only from the task message (the helpers do not have the Inspire pages). If a number is missing, ask; never invent one and present it as the book's.
+- Model to copy for a kit lab: `labsrc/forces/`. Edit `labsrc/`, rebuild with `python3 labsrc/mklab.py`, never edit the generated `.html`.
 
 ## 7. Open questions (ask Mr Khaled, don't guess)
 
