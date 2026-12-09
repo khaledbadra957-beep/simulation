@@ -114,6 +114,16 @@ Every lab must still work with WebGL off (2D drawing) and in Arabic.
 
 If you cannot run a browser, say so clearly in the PR ("not tested in a browser").
 
+## 6b. UI/UX designer role (ChatGPT)
+
+ChatGPT is the standing UI/UX designer and front-end owner of the site (Mr Khaled, Dec 2026).
+- One design system: tokens and components in `site.css`, shown in `kitchen-sink-preview.html`. Add a token or component there before any one-off style; no hard-coded colours in labs.
+- Do not change `lab-guide.js` behaviour. Restyle through `site.css` with `html body` specificity (its CSS loads after `site.css`).
+- Big design changes (new layout, navigation, component): propose first with screenshots or a mockup, wait for Mr Khaled's yes, then build on a `chatgpt/<topic>` branch and open a PR. Never merge.
+- Before designing a screen, study 3-5 matching references from `docs/design-references.md`, write what pattern you learned (not a copy), and log it there. Never copy another site's logo, brand, illustrations, copy or exact layout.
+- Targets: 44px touch, contrast 4.5:1 text / 3:1 controls, visible focus, light + dark, English + Arabic (line-height 1.65, LTR isolation for symbols), `prefers-reduced-motion`, no sideways scroll at 375/390.
+- Claude still checks the science against Inspire, compares each PR with main, remakes thumbnails/og and merges only on Mr Khaled's word.
+
 ## 7. Open questions (ask Mr Khaled, don't guess)
 
 - Motion Graphs lab, braking example (25 m/s, 0.45 s reaction): the braking value **8.5 m/s²** is from the older Glencoe edition. It still needs checking in the Inspire book.

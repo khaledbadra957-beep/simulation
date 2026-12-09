@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Component kit preview · Khaled Badra</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<style>
+/* page furniture only: every component below uses the shared classes from site.css */
+body{margin:0;padding:16px}
+h1{font:800 22px/1.2 var(--display);margin:0 0 4px}
+.lede{margin:0 0 16px;color:var(--text-secondary);max-width:70ch}
+.panes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
+.ks-pane{background:var(--bg-page);color:var(--text-primary);border:1px solid var(--border-subtle);border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:16px;font-family:var(--body)}
+.ks-pane[data-theme="dark"]{--stage:#0F1B20}
+.ks-pane h2{margin:0;font:700 13px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--r-card);box-shadow:var(--sh-card);padding:16px;display:flex;flex-direction:column;gap:12px}
+.slider{display:flex;flex-direction:column;gap:6px}
+.slider .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.slider label{font:700 14px/1.2 var(--body)}
+.slider .bounds{display:flex;justify-content:space-between;font:400 12px/1 var(--data);color:var(--text-secondary)}
+.slider input[type=range]{width:100%;margin:0}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.sw{border:1px solid var(--border-subtle);border-radius:var(--r-ctl);overflow:hidden;font:600 11px/1.3 var(--data)}
+.sw i{display:block;height:28px}.sw span{display:block;padding:4px 6px;background:var(--bg-surface);color:var(--text-primary)}
+.force-focus{outline:3px solid var(--focus);outline-offset:2px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--r-ctl);padding:8px 6px 4px}
+.nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;border:0;background:none;border-radius:8px;color:var(--text-secondary);font:700 12px/1 var(--body);cursor:pointer}
+.nav button[aria-current=true]{background:var(--accent-soft);color:var(--accent-primary)}
+.nav button[aria-current=true]::before{content:"";position:absolute;left:8px;right:8px;top:-8px;height:3px;border-radius:0 0 3px 3px;background:var(--accent-primary)}
+.dlg{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--r-dialog);box-shadow:var(--sh-dialog);padding:16px;display:flex;flex-direction:column;gap:10px}
+.dlg header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.dlg b{font:800 18px/1.2 var(--display)}
+.dlg ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.dlg li{background:var(--bg-subtle);border-radius:var(--r-ctl);padding:10px 12px;line-height:1.5}
+.sample{font:400 14px/1.5 var(--body)}
+.opts button{border:1.5px solid var(--border-subtle);background:var(--stage);border-radius:var(--r-ctl);padding:10px 12px;font:700 14px/1.2 var(--body);color:var(--text-primary)}
+</style>
+</head>
+<body>
+<h1>Component kit preview</h1>
+<p class="lede">Every shared component in light and dark, with the disabled and keyboard-focus states. Colours come from the tokens at the top of site.css. This page is only for checking; students never see it.</p>
+
+<div class="panes">
+<!-- ===== one pane per theme: the markup is the same ===== -->
+<section class="stage-ui ks-pane" data-theme="light" aria-label="Light theme">
+  <h2>Light</h2>
+  <div class="row"><button class="btn primary" type="button">Add 1 drop</button><button class="btn" type="button">Auto drip</button><button class="btn small" type="button">Reset</button><button class="btn" type="button" disabled>Disabled</button><button class="btn primary force-focus" type="button">Focused</button></div>
+  <div class="row"><div class="seg" role="group" aria-label="View"><button type="button" aria-pressed="true">Lab</button><button type="button" aria-pressed="false">Graph</button></div>
+    <span class="chip phys">Physics</span><span class="chip chem">Chemistry</span><span class="chip ok">✓ Balanced</span><span class="chip bad">✕ Off target</span><span class="chip hint">● Near endpoint</span></div>
+  <div class="row"><span class="readout key"><span>pH</span><b>6.84</b></span><span class="readout"><span>NaOH</span><b>24.5</b><i>mL</i></span></div>
+  <div class="card"><div class="slider"><div class="top"><label for="s1l">Base concentration</label><span class="nb-wrap"><input class="nb" id="n1l" value="0.10" inputmode="decimal" aria-label="Base concentration value" style="width:84px"><span class="nb-u">mol/L</span></span></div><input id="s1l" type="range" min="0.05" max="0.5" step="0.01" value="0.10"><div class="bounds"><span>0.05</span><span>0.50</span></div></div></div>
+  <p class="status ok">Correct. The indicator changes colour at the end point.</p>
+  <p class="status bad">Not quite. Check the volume of base you added.</p>
+  <p class="k-msg hint"><b>Hint: </b>Add the base one drop at a time near pH 7.</p>
+  <div class="row"><div class="opts" style="display:grid;gap:8px;width:100%"><button type="button" class="right">0.10 mol/L</button><button type="button" class="wrong">0.25 mol/L</button><button type="button">0.50 mol/L</button></div></div>
+  <div class="nav" role="tablist" aria-label="Screens"><button aria-current="false">Intro</button><button aria-current="true">Lab</button><button aria-current="false">Challenge</button><button aria-current="false">Guide</button></div>
+  <div class="dlg" role="group" aria-label="Help dialog sample"><header><b>How to use this screen</b><button class="btn small" type="button">Close</button></header><ol><li>Move the slider to change the concentration.</li><li class="sample" dir="rtl" lang="ar">حرّك المنزلق لتغيير التركيز <span class="ltr">mol/L</span> وراقب <span class="ltr">pH</span>.</li></ol></div>
+  <div class="swatches" aria-label="Colour tokens"></div>
+</section>
+
+<section class="stage-ui ks-pane" data-theme="dark" aria-label="Dark theme">
+  <h2>Dark</h2>
+  <div class="row"><button class="btn primary" type="button">Add 1 drop</button><button class="btn" type="button">Auto drip</button><button class="btn small" type="button">Reset</button><button class="btn" type="button" disabled>Disabled</button><button class="btn primary force-focus" type="button">Focused</button></div>
+  <div class="row"><div class="seg" role="group" aria-label="View"><button type="button" aria-pressed="true">Lab</button><button type="button" aria-pressed="false">Graph</button></div>
+    <span class="chip phys">Physics</span><span class="chip chem">Chemistry</span><span class="chip ok">✓ Balanced</span><span class="chip bad">✕ Off target</span><span class="chip hint">● Near endpoint</span></div>
+  <div class="row"><span class="readout key"><span>pH</span><b>6.84</b></span><span class="readout"><span>NaOH</span><b>24.5</b><i>mL</i></span></div>
+  <div class="card"><div class="slider"><div class="top"><label for="s1d">Base concentration</label><span class="nb-wrap"><input class="nb" id="n1d" value="0.10" inputmode="decimal" aria-label="Base concentration value" style="width:84px"><span class="nb-u">mol/L</span></span></div><input id="s1d" type="range" min="0.05" max="0.5" step="0.01" value="0.10"><div class="bounds"><span>0.05</span><span>0.50</span></div></div></div>
+  <p class="status ok">Correct. The indicator changes colour at the end point.</p>
+  <p class="status bad">Not quite. Check the volume of base you added.</p>
+  <p class="k-msg hint"><b>Hint: </b>Add the base one drop at a time near pH 7.</p>
+  <div class="row"><div class="opts" style="display:grid;gap:8px;width:100%"><button type="button" class="right">0.10 mol/L</button><button type="button" class="wrong">0.25 mol/L</button><button type="button">0.50 mol/L</button></div></div>
+  <div class="nav" role="tablist" aria-label="Screens"><button aria-current="false">Intro</button><button aria-current="true">Lab</button><button aria-current="false">Challenge</button><button aria-current="false">Guide</button></div>
+  <div class="dlg" role="group" aria-label="Help dialog sample"><header><b>How to use this screen</b><button class="btn small" type="button">Close</button></header><ol><li>Move the slider to change the concentration.</li><li class="sample" dir="rtl" lang="ar">حرّك المنزلق لتغيير التركيز <span class="ltr">mol/L</span> وراقب <span class="ltr">pH</span>.</li></ol></div>
+  <div class="swatches" aria-label="Colour tokens"></div>
+</section>
+</div>
+
+<script>
+// keep the number box and slider in step, and list the live token values with their contrast against the card colour
+(function () {
+  function bind(sl, nb) { sl.addEventListener('input', function () { nb.value = (+sl.value).toFixed(2); }); nb.addEventListener('change', function () { var v = parseFloat(nb.value); if (isNaN(v)) v = +sl.value; v = Math.min(+sl.max, Math.max(+sl.min, v)); sl.value = v; nb.value = v.toFixed(2); }); }
+  bind(document.getElementById('s1l'), document.getElementById('n1l')); bind(document.getElementById('s1d'), document.getElementById('n1d'));
+  function lum(rgb) { var a = rgb.map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; }
+  function parse(c) { var m = c.match(/[\d.]+/g).map(Number); return m.slice(0, 3); }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+  var T = [['text-primary', 'bg-surface', 4.5], ['text-secondary', 'bg-surface', 4.5], ['border-strong', 'bg-surface', 3], ['accent-primary', 'bg-surface', 4.5], ['accent-on-primary', 'accent-primary', 4.5], ['orange-text', 'bg-surface', 4.5], ['subject-chemistry', 'bg-page', 4.5], ['ok-fg', 'ok-bg', 4.5], ['bad-fg', 'bad-bg', 4.5], ['hint-fg', 'hint-bg', 4.5], ['ok-border', 'ok-bg', 3], ['bad-border', 'bad-bg', 3], ['hint-border', 'hint-bg', 3]];
+  var fails = [];
+  document.querySelectorAll('.ks-pane').forEach(function (pane) {
+    var cs = getComputedStyle(pane), box = pane.querySelector('.swatches');
+    T.forEach(function (t) {
+      var f = cs.getPropertyValue('--' + t[0]).trim(), b = cs.getPropertyValue('--' + t[1]).trim();
+      var probe = document.createElement('i'); pane.appendChild(probe);
+      probe.style.color = f; var fc = parse(getComputedStyle(probe).color); probe.style.color = b; var bc = parse(getComputedStyle(probe).color); probe.remove();
+      var r = ratio(fc, bc), ok = r >= t[2]; if (!ok) fails.push(pane.dataset.theme + ' ' + t[0] + ' on ' + t[1] + ' ' + r.toFixed(2));
+      var d = document.createElement('div'); d.className = 'sw'; d.innerHTML = '<i style="background:' + f + '"></i><span>' + t[0] + '<br>' + f + ' on ' + t[1] + '<br>' + r.toFixed(2) + ':1 ' + (ok ? '✓' : '✕ below ' + t[2]) + '</span>'; box.appendChild(d);
+    });
+  });
+  window.__ksFails = fails;
+})();
+</script>
+</body>
+</html>
