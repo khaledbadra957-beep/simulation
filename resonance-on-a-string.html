@@ -1,5 +1,22 @@
 <!doctype html><html lang="en" class="stage-ui"><head><script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* Phones: question first, then the animation, then its controls (Dec 6 feedback) */
+@media (max-width:860px),(max-height:560px){
+ .stage-ui .solo-in>*{order:5}
+ .stage-ui .solo-in>.exhead{display:contents}
+ .stage-ui .solo-in>.exhead>h2{order:1}
+ .stage-ui .solo-in>.exq{order:2}
+ .stage-ui .solo-in>.exf{order:3}
+ .stage-ui .solo-in>.exhead>.transport{order:4}
+ .stage-ui .screen[data-screens="intro lab"]>.play,.stage-ui .screen[data-screens="intro lab"]>.panel{display:contents}
+ .stage-ui .screen[data-screens="intro lab"] .scene{order:1}
+ .stage-ui .screen[data-screens="intro lab"] .play>.transport{order:2}
+ .stage-ui .screen[data-screens="intro lab"] .panel>.group{order:6}
+ .stage-ui .screen[data-screens="intro lab"] .panel>.group:first-child{order:3}
+ .stage-ui .screen[data-screens="intro lab"] .play>.extra{order:4}
+ .stage-ui .screen[data-screens="intro lab"] .panel>.group:nth-child(2){order:5}
+}
+</style>
 </head><body>
 <title>Resonance on a String</title>
 <meta name="description" content="Drive a string at any frequency and watch it swing wildly at its harmonics: count the loops, find the pattern f = n f1, and see why only some notes resonate.">
