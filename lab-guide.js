@@ -1159,3 +1159,165 @@
   document.head.appendChild(css);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
 })();
+
+/* Number boxes for sliders (Dec 9 feedback: "let us type the value, not only drag").
+   The value pill next to a slider becomes a box you can type in. Typing works like dragging:
+   the slider moves, the page's own 'input' and 'change' events fire, the animation updates.
+   - The slider's value is the number shown (most sliders): the typed number is used directly.
+   - Otherwise (log scales, 10/20/40 N steps, % sliders): the box finds the slider position
+     whose shown number is closest to the typed one, the same as a very quick drag.
+   Skipped: sliders with data-no-num (on the slider or a parent), no value pill (time scrubbers, zoom),
+   a pill that is itself a drag control (role="slider"), or a pill showing more than one value ("300 K = 27 °C"). */
+(function () {
+  'use strict';
+  if (window.__numBoxes) return; window.__numBoxes = true;
+  var SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '' };
+  function norm(t) {
+    return String(t || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+      .replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+      .replace(/٫/g, '.').replace(/[−–]/g, '-').replace(/ /g, ' ');
+  }
+  // "1.0 × 10⁻⁶ M" → {v:1e-6, unit:'M'}; "1,000 g" → 1000; "−100 °C" → -100
+  function parse(t) {
+    t = norm(t).trim();
+    var m = t.match(/^(-?\s?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\s?\d*\.?\d+)(?:\s*[×x]\s*10([⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))?\s*(.*)$/);
+    if (!m) return null;
+    var v = parseFloat(m[1].replace(/[,\s]/g, ''));
+    if (m[2]) v *= Math.pow(10, +m[2].replace(/./g, function (c) { return SUP[c]; }));
+    return { v: v, unit: m[3].trim() };
+  }
+  function show(v) {
+    if (!isFinite(v)) return '';
+    var a = Math.abs(v);
+    if (a !== 0 && (a < 0.001 || a >= 1e6)) return v.toExponential(2).replace('e', 'e');
+    return String(+v.toPrecision(6));
+  }
+  var TAGS = '.lock,.tag,.badge,.chip';
+  function textOf(o) {
+    if (o.querySelector(TAGS)) { var c = o.cloneNode(true); [].forEach.call(c.querySelectorAll(TAGS), function (e) { e.remove(); }); return c.textContent || ''; }
+    return (o.innerText != null && o.offsetParent !== null ? o.innerText : o.textContent) || '';
+  }
+  function tagOf(o) { var t = o.querySelector(TAGS); return t ? t.textContent.trim() : ''; }
+  function pillFor(r) {
+    var o = r.id && document.querySelector('output[for~="' + r.id + '"]');
+    if (!o) { var f = r.closest('.field'); if (f) o = f.querySelector('.field-head output, .field-head .val, output'); }
+    if (!o && r.labels && r.labels.length) o = r.labels[0].querySelector('output');
+    if (!o && r.parentElement && !r.parentElement.querySelectorAll('input[type=range]')[1]) o = r.parentElement.querySelector('output');
+    if (!o || o.getAttribute('role') === 'slider' || o.matches('input,button,select')) return null;
+    return o;
+  }
+  function fire(r, ev) { r.dispatchEvent(new Event(ev, { bubbles: true })); }
+  function grid(r) {
+    var mn = +r.min || 0, mx = r.max === '' ? 100 : +r.max, st = r.step === 'any' ? 0 : (+r.step || 1);
+    var n = st ? Math.round((mx - mn) / st) : 1000;
+    return { mn: mn, mx: mx, n: Math.max(1, n), at: function (i) { return st ? mn + i * st : mn + (mx - mn) * i / 1000; } };
+  }
+  function setup(r) {
+    if (r.closest('[data-no-num]')) { r.setAttribute('data-nb', 'off'); return; }
+    var o = pillFor(r); if (!o || o.__nb) { r.setAttribute('data-nb', 'off'); return; }
+    var f = r.closest('.field') || r.parentElement;
+    if (f && f.querySelector('input[type=number], input.nb')) { r.setAttribute('data-nb', 'off'); return; }
+    var p = parse(textOf(o));
+    if (!p) return;                                       // pill still empty: try again when the page fills it
+    r.setAttribute('data-nb', 'off');
+    if (/\d|=|[←→↑↓↖↗↘↙]/.test(norm(p.unit))) return;   // more than one value, or a direction arrow
+    r.setAttribute('data-nb', '1');
+    var guess = Math.abs(p.v - (+r.value)) <= Math.max(1e-9, Math.abs(+r.value) * 0.006, (r.step === 'any' ? 0 : +r.step || 0) / 2);
+    var direct = null;
+    o.__nb = true;
+    var wrap = document.createElement('span'); wrap.className = 'nb-wrap'; wrap.dir = 'ltr';
+    var box = document.createElement('input');
+    box.type = 'text'; box.className = 'nb'; box.setAttribute('inputmode', 'decimal'); box.autocomplete = 'off'; box.spellcheck = false; box.__r = r;
+    var lab = (r.id && document.querySelector('label[for="' + r.id + '"]')) || (f && f.querySelector('label, .flabel, .field-label'));
+    var ar = ((r.closest('[lang]') || document.documentElement).getAttribute('lang') || '').slice(0, 2) === 'ar';
+    box.setAttribute('aria-label', ((lab && lab.textContent.trim()) || r.getAttribute('aria-label') || (ar ? 'القيمة' : 'Value')) + (ar ? ': اكتب رقمًا' : ': type a number'));
+    var u = document.createElement('span'); u.className = 'nb-u';
+    var tg = document.createElement('span'); tg.className = 'nb-tag';
+    wrap.appendChild(box); wrap.appendChild(u); wrap.appendChild(tg);
+    o.parentNode.insertBefore(wrap, o.nextSibling);
+    o.classList.add('nb-hid'); o.setAttribute('aria-hidden', 'true');
+    box.title = ar ? 'اكتب قيمة ثم اضغط Enter' : guess ? 'Type a value from ' + show(+r.min) + ' to ' + show(+r.max) + (p.unit ? ' ' + p.unit : '') + ', then press Enter' : 'Type a value, then press Enter';
+    var shown = p.v;
+    function sync() {
+      var q = parse(textOf(o)); if (!q) return;
+      shown = q.v; u.textContent = q.unit; u.hidden = !q.unit; tg.textContent = tagOf(o); tg.hidden = !tg.textContent;
+      if (document.activeElement !== box) box.value = show(q.v);
+      box.style.width = 'calc(' + Math.max(3, Math.min(9, box.value.length + 0.6)) + 'ch + 18px)';
+    }
+    sync();
+    new MutationObserver(sync).observe(o, { childList: true, characterData: true, subtree: true });
+    r.addEventListener('input', function () { setTimeout(sync, 0); });
+    function flash() { wrap.classList.remove('nb-bad'); void wrap.offsetWidth; wrap.classList.add('nb-bad'); }
+    function commit() {
+      var t = norm(box.value).replace(/,/g, '.').trim();
+      if (t === '') { sync(); return; }
+      var x = parseFloat(t.replace(/[^\d.eE+-]/g, ''));
+      if (!isFinite(x)) { flash(); sync(); return; }
+      var g = grid(r), best = null, clamped = false;
+      if (direct === null) {
+        // first time: does the pill show the slider's own value? check at both ends (like a quick drag), then go back
+        var keep = r.value, t0 = textOf(o), moved = false;
+        var same = function (v) { r.value = v; fire(r, 'input'); var tx = textOf(o); if (tx !== t0) moved = true; var q = parse(tx); return q ? Math.abs(q.v - (+r.value)) <= Math.max(1e-9, Math.abs(+r.value) * 0.006) : null; };
+        var a1 = same(g.mn), a2 = same(g.mx);
+        r.value = keep; fire(r, 'input');
+        direct = !moved ? guess : !(a1 === false || a2 === false);   // pill not updated at once: keep the first guess
+      }
+      if (direct && Math.abs(x - (+r.value)) < 1e-12) { sync(); return; }
+      if (direct) {
+        var v = Math.min(g.mx, Math.max(g.mn, x)); clamped = v !== x;
+        if (r.step !== 'any' && +r.step) v = g.mn + Math.round((v - g.mn) / +r.step) * +r.step;
+        best = v;
+      } else {
+        // search the slider positions (like a quick drag) for the closest shown number
+        var memo = {};
+        var val = function (i) { if (i in memo) return memo[i]; r.value = g.at(i); fire(r, 'input'); var q = parse(textOf(o)); return (memo[i] = q ? q.v : NaN); };
+        var lo = 0, hi = g.n, a = val(lo), b = val(hi);
+        if (!isFinite(a) || !isFinite(b) || a === b) { best = null; }
+        else {
+          var up = b > a, lowV = Math.min(a, b), highV = Math.max(a, b);
+          if (x < lowV || x > highV) clamped = true;
+          while (hi - lo > 1) { var mid = (lo + hi) >> 1, m = val(mid); if ((m < x) === up) lo = mid; else hi = mid; }
+          var bi = Math.abs(val(lo) - x) <= Math.abs(val(hi) - x) ? lo : hi;
+          best = g.at(bi);
+        }
+        if (best === null) { best = +r.value; flash(); }
+      }
+      r.value = best; fire(r, 'input'); fire(r, 'change');
+      if (clamped) flash();
+      setTimeout(sync, 0);
+    }
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); commit(); setTimeout(function () { sync(); box.value = show(shown); box.select(); }, 0); }
+      else if (e.key === 'Escape') { sync(); box.value = show(shown); box.blur(); }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault(); try { e.key === 'ArrowUp' ? r.stepUp() : r.stepDown(); } catch (er) { }
+        fire(r, 'input'); fire(r, 'change'); setTimeout(function () { sync(); box.value = show(shown); box.select(); }, 0);
+      }
+    });
+    box.addEventListener('change', commit);
+    // select the old number on focus, so typing replaces it (the click's mouseup would otherwise drop the selection)
+    var fresh = false;
+    box.addEventListener('focus', function () { fresh = true; box.select(); setTimeout(function () { if (document.activeElement === box) box.select(); }, 0); });
+    box.addEventListener('mouseup', function (e) { if (fresh) { e.preventDefault(); fresh = false; } });
+    box.addEventListener('touchend', function () { if (fresh) setTimeout(function () { box.select(); fresh = false; }, 0); });
+    box.addEventListener('keydown', function () { fresh = false; }, true);
+    box.addEventListener('blur', function () { setTimeout(sync, 0); });
+  }
+  function scan() { [].forEach.call(document.querySelectorAll('input[type=range]:not([data-nb])'), setup); }
+  var css = document.createElement('style');
+  css.textContent =
+    '.nb-hid{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;padding:0!important;border:0!important;margin:-1px!important}' +
+    '.nb-wrap{display:inline-flex;align-items:center;gap:5px;flex:none}' +
+    '.nb{font:600 14px/1 var(--data,ui-monospace,monospace);font-variant-numeric:tabular-nums;color:var(--ink,#13232B);background:var(--surface,#fff);border:1.5px solid var(--line,#D3DAD4);border-radius:8px;padding:5px 7px;text-align:end;box-sizing:border-box;margin:0;transition:border-color .15s}' +
+    '.nb:hover{border-color:var(--muted,#6b7b83)}.nb:focus{outline:none;border-color:var(--accent,#0A6A88);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#0A6A88) 22%,transparent)}' +
+    '.nb-tag{font:700 11px/1 var(--body,system-ui,sans-serif);color:var(--muted,#6b7b83);background:var(--sunk,#eef1f2);padding:3px 6px;border-radius:999px}' +
+    '.nb-u{font:600 13px/1 var(--data,ui-monospace,monospace);color:var(--muted,#6b7b83);white-space:nowrap}' +
+    '.nb-bad .nb{animation:nbShake .35s;border-color:var(--rose,#c0392b)}@keyframes nbShake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}' +
+    '@media (any-pointer:coarse){.nb{font-size:16px;padding:7px 8px;min-height:40px}}' +
+    '@media (prefers-reduced-motion:reduce){.nb-bad .nb{animation:none}}@media print{.nb-wrap{display:none}.nb-hid{position:static!important;width:auto!important;height:auto!important;clip:auto!important;margin:0!important}}';
+  document.head.appendChild(css);
+  var pend = 0;
+  function later() { if (pend) return; pend = setTimeout(function () { pend = 0; scan(); }, 250); }
+  function start() { scan(); new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
