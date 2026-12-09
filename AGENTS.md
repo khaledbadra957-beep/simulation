@@ -5,7 +5,7 @@ Read this whole file before you change anything.
 This is **Mr Khaled's science simulations site**: free, interactive labs for chemistry and physics students (Grades 9–12) at a school in Madinah, Saudi Arabia, using the McGraw-Hill **Inspire** books (Saudi edition).
 Live site: https://khaledbadra957-beep.github.io/simulation/ (GitHub Pages, served straight from `main`).
 
-Two AI helpers work on this repo: Claude and ChatGPT. Mr Khaled decides what goes live.
+Three AI helpers work on this repo: Claude, ChatGPT and Gemini (see section 6c). Mr Khaled decides what goes live.
 
 ---
 
