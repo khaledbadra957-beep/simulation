@@ -306,6 +306,12 @@ a.soc:hover{border-color:var(--accent);color:var(--accent)}
   .topic .tt b{font-size:13.5px}.topic .tt span{font-size:12px}
 }
 @media (max-width:420px){.social.big{grid-template-columns:minmax(0,1fr)}.brand small{display:none}}
+/* scroll reveal: sections below the hero ease in once (JS adds .rv only when motion is allowed) */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .55s cubic-bezier(.2,.7,.2,1),transform .55s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--rv,0) * 60ms)}
+.rv.in{opacity:1;transform:none}
+.vm-card.in .vm-ic{animation:pop .5s .25s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.vm-card.in .vm-ic{animation:none}}
 @media (prefers-reduced-motion:reduce){.topic,.btn-pri{transition:none}.topic:hover,.btn-pri:hover{transform:none}}
 </style>
 </head>
@@ -1212,6 +1218,27 @@ var CONTACT = {
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     f.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   });
+})();
+</script>
+<script>
+(function(){
+  // ease each section's header and items in as they scroll into view; content stays visible without JS or with reduced motion
+  if (!window.IntersectionObserver || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  function items(sec){ var out = []; [].forEach.call(sec.children, function(c){ if (c.tagName === 'UL' || c.classList.contains('vm')) [].push.apply(out, c.children); else out.push(c); }); return out; }
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  function arm(){
+    ['topics','top-labs','about','vision','contact'].forEach(function(id){
+      var sec = document.getElementById(id); if (!sec) return;
+      items(sec).forEach(function(el, i){
+        if (el.classList.contains('vh')) return; // screen-reader-only heading
+        var r = el.getBoundingClientRect(); if (r.top < innerHeight * 0.92 && r.bottom > 0) return; // already on screen: leave it
+        el.style.transition = 'none'; el.classList.add('rv'); el.style.setProperty('--rv', Math.min(i, 8)); el.offsetWidth; el.style.transition = ''; io.observe(el);
+        el.addEventListener('transitionend', function done(ev){ if (ev.target === el && ev.propertyName === 'opacity' && el.classList.contains('in')) { el.classList.remove('rv'); el.style.removeProperty('--rv'); el.removeEventListener('transitionend', done); } });
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm); else arm();
+  window.__reveal = { arm: arm };
 })();
 </script>
 </body>
