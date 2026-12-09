@@ -16,3 +16,4 @@ https://www.saaspo.com/ , https://httpster.net/ , https://www.lapa.ninja/ , http
 ## Log (add a row every design job)
 | Date | Job | References studied | What we took | Where used |
 |---|---|---|---|---|
+| 2026-12-10 | Homepage review | [Saaspo](https://saaspo.com/section-type/saas-hero-section-examples), [Httpster](https://httpster.net/website/makingsoftware/), [Siteinspire](https://www.siteinspire.com/) | Keep the hero's purpose clear, make the next action easy to reach, and use real lab images in compact library rows. | Approved Science Simulations hero and lab library. |
