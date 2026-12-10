@@ -80,6 +80,7 @@ async def main(only):
             src = open(lab + '.html', encoding='utf-8').read()
             stage = 'class="stage-ui"' in src
             ctx = await b.new_context(viewport={'width': 1440, 'height': 900}, color_scheme='light')
+            await ctx.add_init_script("try{localStorage.setItem('simkit.graphics','full')}catch(e){}")  # no slow-computer prompt in pictures
             pg = await ctx.new_page()
             if route: await pg.route('**/*', route)
             await pg.goto(BASE + lab + ('.html#lab' if stage else '.html#intro')); await pg.wait_for_timeout(2600)
