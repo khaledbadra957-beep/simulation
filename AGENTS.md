@@ -124,6 +124,7 @@ ChatGPT is the standing UI/UX designer and front-end owner of the site (Mr Khale
 - Before designing a screen, study 3-5 matching references from `docs/design-references.md`, write what pattern you learned (not a copy), and log it there. Never copy another site's logo, brand, illustrations, copy or exact layout.
 - Targets: 44px touch, contrast 4.5:1 text / 3:1 controls, visible focus, light + dark, English + Arabic (line-height 1.65, LTR isolation for symbols), `prefers-reduced-motion`, no sideways scroll at 375/390.
 - Claude still checks the science against Inspire, compares each PR with main, remakes thumbnails/og and merges only on Mr Khaled's word.
+- Design skills: `.agents/skills/hallmark` (design rules, "study" a reference, build) and `.agents/skills/impeccable` (critique, audit, polish). Use them only when the task names them. Read `.agents/skills/README.md` first: the scripts were removed on purpose, and this repo's rules win over the skills (fonts, Arabic, students, science).
 
 ## 6c. Who does what (three AI helpers, Dec 2026)
 
