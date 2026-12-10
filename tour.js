@@ -71,8 +71,8 @@
         '<div class="t-body">' + (s.html || '<p>' + esc(s.text) + '</p>') + '</div>' + (live ? '<p class="t-done" hidden></p>' : '') +
         '<div class="t-dots" aria-hidden="true">' + list.map(function (_, k) { return '<i' + (k === i ? ' class="on"' : k < i ? ' class="was"' : '') + '></i>'; }).join('') + '</div>' +
         '<div class="t-row"><button type="button" class="t-skip">' + (last ? '' : (opts.skipText || 'Skip tour')) + '</button><span class="sp"></span>' +
-        (i ? '<button type="button" class="t-back">Back</button>' : '') + (live && s.doIt ? '<button type="button" class="t-do">' + esc(s.doLabel || 'Do it for me') + '</button>' : '') +
-        '<button type="button" class="t-next">' + (last ? (opts.doneText || 'Done') : 'Next') + '</button></div>';
+        (i ? '<button type="button" class="t-back">' + (opts.backText || 'Back') + '</button>' : '') + (live && s.doIt ? '<button type="button" class="t-do">' + esc(s.doLabel || 'Do it for me') + '</button>' : '') +
+        '<button type="button" class="t-next">' + (last ? (opts.doneText || 'Done') : (opts.nextText || 'Next')) + '</button></div>';
       var sk = tip.querySelector('.t-skip'); if (!sk.textContent) sk.style.visibility = 'hidden'; sk.onclick = function () { finish(); };
       var bk = tip.querySelector('.t-back'); if (bk) bk.onclick = function () { go(-1); };
       var nx = tip.querySelector('.t-next'); nx.onclick = function () { go(1); };
@@ -148,7 +148,7 @@
     if (!opts || seen(opts.key) || seen('any')) return; css(); dismissOffer();
     var near = typeof opts.near === 'string' ? doc.querySelector(opts.near) : opts.near; if (!near) return;
     offerEl = doc.createElement('div'); offerEl.className = 'tour-offer'; offerEl.setAttribute('role', 'dialog'); offerEl.setAttribute('aria-label', 'Take the tour?');
-    offerEl.innerHTML = '<b>' + esc(opts.title || 'New here?') + '</b>' + esc(opts.text || 'Take a 30-second tour of the buttons.') + '<div class="t-row"><button type="button" class="go">Show me</button><button type="button" class="no">No thanks</button></div>';
+    offerEl.innerHTML = '<b>' + esc(opts.title || 'New here?') + '</b>' + esc(opts.text || 'Take a 30-second tour of the buttons.') + '<div class="t-row"><button type="button" class="go">' + esc(opts.goText || 'Show me') + '</button><button type="button" class="no">' + esc(opts.noText || 'No thanks') + '</button></div>';
     beaconEl = doc.createElement('span'); beaconEl.className = 'tour-beacon'; beaconEl.setAttribute('aria-hidden', 'true');
     doc.body.appendChild(offerEl); doc.body.appendChild(beaconEl);
     function pos() { if (!offerEl) return; var r = near.getBoundingClientRect(), W = innerWidth, w = offerEl.offsetWidth, h = offerEl.offsetHeight;
