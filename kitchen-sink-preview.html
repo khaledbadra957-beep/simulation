@@ -59,7 +59,8 @@ h1{font:800 22px/1.2 var(--display);margin:0 0 4px}
   <div class="row"><div class="opts" style="display:grid;gap:8px;width:100%"><button type="button" class="right">0.10 mol/L</button><button type="button" class="wrong">0.25 mol/L</button><button type="button">0.50 mol/L</button></div></div>
   <div class="nav" role="tablist" aria-label="Screens"><button aria-current="false">Intro</button><button aria-current="true">Lab</button><button aria-current="false">Challenge</button><button aria-current="false">Guide</button></div>
   <div class="dlg" role="group" aria-label="Help dialog sample"><header><b>How to use this screen</b><button class="btn small" type="button">Close</button></header><ol><li>Move the slider to change the concentration.</li><li class="sample" dir="rtl" lang="ar">حرّك المنزلق لتغيير التركيز <span class="ltr">mol/L</span> وراقب <span class="ltr">pH</span>.</li></ol></div>
-  <div class="swatches" aria-label="Colour tokens"></div>
+  <section class="gl-guide"><h2>How does frequency change wavelength?</h2><ol><li aria-current="step">Measure one wavelength</li><li>Double the frequency</li><li>Compare the spacing</li></ol><p><a class="btn primary" href="wave-speed-lab.html#lab">Open the string lab</a></p><h3>Quick compare</h3><div class="gl-presets"><button type="button" aria-pressed="true">1 Hz</button><button type="button" aria-pressed="false">2 Hz</button></div><details><summary>Fine-tune</summary>Frequency and tension</details></section><section class="gl-explain"><h3>What the numbers show</h3><output dir="ltr">v = fλ = 1.00 × 4.00 = 4.00 m/s</output></section>
+<div class="swatches" aria-label="Colour tokens"></div>
 </section>
 
 <section class="stage-ui ks-pane" data-theme="dark" aria-label="Dark theme">
@@ -75,7 +76,8 @@ h1{font:800 22px/1.2 var(--display);margin:0 0 4px}
   <div class="row"><div class="opts" style="display:grid;gap:8px;width:100%"><button type="button" class="right">0.10 mol/L</button><button type="button" class="wrong">0.25 mol/L</button><button type="button">0.50 mol/L</button></div></div>
   <div class="nav" role="tablist" aria-label="Screens"><button aria-current="false">Intro</button><button aria-current="true">Lab</button><button aria-current="false">Challenge</button><button aria-current="false">Guide</button></div>
   <div class="dlg" role="group" aria-label="Help dialog sample"><header><b>How to use this screen</b><button class="btn small" type="button">Close</button></header><ol><li>Move the slider to change the concentration.</li><li class="sample" dir="rtl" lang="ar">حرّك المنزلق لتغيير التركيز <span class="ltr">mol/L</span> وراقب <span class="ltr">pH</span>.</li></ol></div>
-  <div class="swatches" aria-label="Colour tokens"></div>
+  <section class="gl-guide"><h2>How does frequency change wavelength?</h2><ol><li aria-current="step">Measure one wavelength</li><li>Double the frequency</li><li>Compare the spacing</li></ol><p><a class="btn primary" href="wave-speed-lab.html#lab">Open the string lab</a></p><h3>Quick compare</h3><div class="gl-presets"><button type="button" aria-pressed="true">1 Hz</button><button type="button" aria-pressed="false">2 Hz</button></div><details><summary>Fine-tune</summary>Frequency and tension</details></section><section class="gl-explain"><h3>What the numbers show</h3><output dir="ltr">v = fλ = 1.00 × 4.00 = 4.00 m/s</output></section>
+<div class="swatches" aria-label="Colour tokens"></div>
 </section>
 </div>
 
@@ -101,6 +103,17 @@ h1{font:800 22px/1.2 var(--display);margin:0 0 4px}
   });
   window.__ksFails = fails;
 })();
+</script>
+<script>
+document.querySelectorAll('.gl-presets').forEach(group => {
+  group.addEventListener('click', event => {
+    const buttons = Array.from(group.querySelectorAll('button'));
+    if (!buttons.includes(event.target)) return;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button === event.target)));
+    group.closest('.gl-guide').nextElementSibling.querySelector('output').textContent =
+      event.target === buttons[0] ? 'v = fλ = 1.00 × 4.00 = 4.00 m/s' : 'v = fλ = 2.00 × 2.00 = 4.00 m/s';
+  });
+});
 </script>
 </body>
 </html>

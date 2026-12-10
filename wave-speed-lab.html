@@ -220,7 +220,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
     <canvas id="c1" tabindex="0" aria-label="String of beads with a ruler. Drag the ruler, the reference line, or the left end in By hand mode. Click a bead to watch it."></canvas>
     <div class="watch" id="sw1" hidden><span class="t" id="sw1t">0.00 s</span><div class="row"><button type="button" id="sw1go">Start</button><button type="button" id="sw1r">Reset</button></div></div>
    </div>
-   <div class="extra" id="g1wrap" hidden data-adv><canvas id="g1" aria-label="Displacement of the watched bead against time"></canvas></div>
+   <div class="extra" id="g1wrap" data-adv><canvas id="g1" aria-label="Displacement of the watched bead against time"></canvas></div>
    <div class="transport">
     <button class="btn primary" id="play1" type="button">Pause</button>
     <button class="btn" id="step1" type="button" data-adv>Step</button>
@@ -252,7 +252,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
     <div class="chk two">
      <label><input type="checkbox" id="tRuler" checked>Ruler</label>
      <label><input type="checkbox" id="tWatch">Stopwatch</label>
-     <label><input type="checkbox" id="tGraph">Graph</label>
+     <label><input type="checkbox" id="tGraph" checked>Graph</label>
      <label><input type="checkbox" id="tVals">Values</label>
     </div>
     <details class="more"><summary>More tools</summary>
@@ -402,7 +402,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
  </section>
 </main>
 <script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'lab', simple: true }, { id: 'lab', name: 'String lab', tab: 'lab' }, { id: 'race', name: 'Pulse race', tab: 'race' }, { id: 'sound', name: 'Sound', tab: 'sound' }, { id: 'ex', name: 'Exercise' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ] };</script>
-<script src="lab-viz.js"></script><script src="parts.js"></script>
+<script src="guided-layout.js"></script><script src="lab-viz.js"></script><script src="parts.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -468,6 +468,7 @@ class Str{
 }
 
 /* ================= TAB 1 ================= */
+let waveGuide;
 const S=new Str();S.end='none';
 function setRope(mu,mu2){S.mu=mu;S.mu2=mu2;$$('[data-rope]').forEach(b=>b.setAttribute('aria-pressed',String(ROPES[b.dataset.rope].mu===mu)));$$('[data-rope2]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rope2?ROPES[b.dataset.rope2].mu===mu2:!mu2)));
  S.reset();if(typeof L1!=='undefined')L1.hist=[];readLab()}
@@ -490,6 +491,7 @@ function readLab(){
   S.mode==='osc'?'Pause the wave. Drag the ruler so 0 sits under one crest, then read the next crest. That distance is the wavelength λ.':'Drag the left end up and down to make your own waves. Switch to Oscillate or Pulse to measure.';
  $('#mLab').textContent=pm?'My time =':'My λ =';$('#mUnit').textContent=pm?'s':'m';$('#mIn').placeholder=pm?'e.g. 2.1':'e.g. 4.0';
  $('#mCheck').disabled=S.mode==='manual';
+ waveGuide?.refresh();
 }
 ['amp1','f1','pw1','ten1','damp1'].forEach(id=>$('#'+id).addEventListener('input',readLab));
 $$('[data-mode]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;$$('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));
@@ -550,6 +552,7 @@ function drawRuler(x,G,x0,y0,len,unit){ // horizontal ruler in metres
  for(let k=0;k<=len*10;k++){const xx=x0+k/10*G.px;const big=k%10===0,mid=k%5===0;x.lineWidth=big?1.6:1;x.beginPath();x.moveTo(xx,y0);x.lineTo(xx,y0+(big?14:mid?10:6));x.stroke();
   if(big)x.fillText(k/10+(k===0?' m':''),xx,y0+17)}}
 function drawLab(){
+ if (!c1.clientWidth) return;
  const {x,w,h}=fit(c1);const G=geo1=geo(w,h);const ink=css('--ink'),mut=css('--muted'),acc=css('--accent'),rose=css('--rose'),grid=css('--grid'),steel=css('--steel'),stage=css('--stage'),amber=css('--amber');
  x.clearRect(0,0,w,h);LabViz.bench(x,w,h,h-16);
  // equilibrium line
@@ -849,6 +852,56 @@ function exSolve(){const E=exRead();if(!E||!window.Tour)return;
    {title:'Your answers',html:calc('λ = '+fx(lam)+' m\nT = '+fx(per*1000,2)+' ms ('+fx(per,5)+' s)')+'<p>Compare them with your own working.</p>'}]}
  setTimeout(()=>Tour.start(steps,{label:'Exercise',skipText:'Stop',doneText:'Finish',lazy:true}),80)}
 $('#exSolve').onclick=exSolve;
+// Presets change the frequency of the current string via the existing slider.
+function guidedFrequency(hz) {
+ if (S.mode !== 'osc') $('[data-mode="osc"]').click();
+ $('#f1').value = hz;
+ $('#f1').dispatchEvent(new Event('input', {bubbles:true}));
+}
+waveGuide = GuidedLayout.mount($('#p-lab'), {
+ visible: () => root.dataset.screen === 'lab',
+ labels: {
+   'Pause':'إيقاف مؤقت','Play':'تشغيل','Step':'خطوة','Restart':'البدء من جديد','Normal':'عادي','Slow':'بطيء',
+   'Parts':'الأجزاء','Find the part':'حدّد الجزء','Wave':'الموجة','String':'الوتر','Tools':'الأدوات','By hand':'باليد',
+   'Oscillate':'اهتزاز','Pulse':'نبضة','Send pulse':'أرسل نبضة','Fixed end':'طرف ثابت','Loose end':'طرف حرّ','No end':'دون طرف',
+   'Amplitude':'السعة','Frequency':'التردّد','Tension':'الشدّ','Damping':'التخميد','Rope':'الحبل','Thin':'رفيع','Medium':'متوسط',
+   'Thick':'سميك','Join a second rope at 4 m':'صِل حبلًا ثانيًا عند 4 m','None':'لا يوجد','Ruler':'المسطرة','Stopwatch':'ساعة الإيقاف',
+   'Graph':'الرسم البياني','Values':'القيم','More tools':'أدوات إضافية','Height ruler':'مسطرة رأسية','Reference line':'خط مرجعي',
+   'Measure and record':'قِس وسجّل','Check':'تحقّق'
+ },
+ question: ['What changes when the string vibrates faster?', 'ماذا يتغيّر عندما يهتزّ الوتر أسرع؟'],
+ steps: [['Measure one wavelength','قِس طول موجة واحدة'], ['Double the frequency','ضاعِف التردّد'], ['Compare the spacing','قارِن المسافة بين القمم']],
+ presets: ['1.00 Hz','2.00 Hz'],
+ slots: () => ({
+   bench: [c1.parentElement], plot: [$('#g1wrap')], transport: [$('#play1').closest('.transport')],
+   adjust: $$('#p-lab > .panel > .group')
+ }),
+ choose(i) { guidedFrequency(i + 1); return i ? 2 : 0; },
+ advance(step) {
+   guidedFrequency(step === 1 ? 2 : 1);
+   if (!$('#tRuler').checked) $('#tRuler').click();
+   if (!L1.run) $('#play1').click();
+   return (step + 1) % 3;
+ },
+ draw(graph) {
+   if (graph && !$('#tGraph').checked) $('#tGraph').click();
+   sizeAll();
+ },
+ read(step,tr) {
+   const oscillating = S.mode === 'osc', f = S.f, v = S.v;
+   const action = [tr('Observe at 1 Hz','لاحظ عند تردّد 1 Hz'),tr('Double to 2 Hz','ضاعِف التردّد إلى 2 Hz'),tr('Repeat the comparison','أعِد المقارنة')][step];
+   const preset = oscillating && (f === 1 || f === 2) ? f - 1 : -1;
+   let note = tr('Measure from one crest to the next.','قِس المسافة بين قمّتين متتاليتين.');
+   if (step === 1) note = tr('Predict the crest spacing when you double the frequency.','توقّع المسافة بين القمم عند مضاعفة التردّد.');
+   if (step === 2) note = tr('On the same rope at fixed tension, doubling frequency halves the wavelength.','على الوتر نفسه وعند ثبات الشدّ، تؤدّي مضاعفة التردّد إلى خفض الطول الموجي إلى النصف.');
+   if (S.mu2) note = tr('These values describe the incident wave in the first rope.','تصف هذه القيم الموجة الساقطة في الوتر الأول.');
+   if (!oscillating) note = tr('Tension and mass per metre determine the wave speed.','تعتمد سرعة الموجة على الشدّ والكتلة لكل متر.');
+   const equation = oscillating ? `v = fλ = ${fx(f)} × ${fx(v/f)} ≈ ${fx(v)} m/s` : `v = √(F / μ) = √(${TENS[S.ti]} / ${S.mu}) ≈ ${fx(v)} m/s`;
+   return {step,preset,action,note,equation};
+ }
+});
+
+
 })();
 </script>
 <script src="tour.js" defer></script>
