@@ -348,71 +348,90 @@ html body { background-image:none; }
   .filters .seg { flex-wrap:wrap; }
   #list .cards { grid-template-columns:minmax(0,1fr); }
 }
+/* one language at a time: EN | عربي switch */
+html:not([lang="ar"]) .l-ar{display:none!important}
+html[lang="ar"] .l-en{display:none!important}
+html[lang="ar"] body, html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] .topic .tt b, html[lang="ar"] .eyebrow, html[lang="ar"] .btn-pri, html[lang="ar"] .btn-sec { font-family:system-ui,"Segoe UI",Tahoma,sans-serif; }
+html[lang="ar"] .eyebrow{letter-spacing:0;text-transform:none}
+html[lang="ar"] h1, h1 [lang="ar"]{line-height:1.15}
+html[lang="ar"] p.ar{color:inherit}
+html[lang="ar"] .lede.ar{margin-top:0;font-size:inherit}
+html[lang="ar"] .card h3, html[lang="ar"] #nTitle{direction:ltr;unicode-bidi:isolate}
+#langBtn{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-weight:700;min-width:44px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<a class="skip-to-library" href="#q">Skip to lab search</a>
+<script>
+/* ===== Language: one at a time (EN | عربي), remembered on this device as site-lang ===== */
+(function () {
+  var l = 'en'; try { l = localStorage.getItem('site-lang') === 'ar' ? 'ar' : 'en'; } catch (e) { }
+  window.SITE_LANG = l;
+  window.T = function (en, ar) { return window.SITE_LANG === 'ar' ? ar : en; };
+  document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+})();
+</script>
+<a class="skip-to-library" href="#q" data-ar="انتقل إلى البحث عن مختبر">Skip to lab search</a>
 <header class="top" id="top">
-  <a class="brand" href="#top" aria-label="Khaled Badra, home"><svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="var(--logo-bg)"/><path d="M19 11h10M21 11v9.5L13.6 33.4A3 3 0 0 0 16.2 38h15.6a3 3 0 0 0 2.6-4.6L27 20.5V11" fill="none" stroke="var(--logo-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.4 31h15.2l1.9 3.4a1.4 1.4 0 0 1-1.2 2.1H15.7a1.4 1.4 0 0 1-1.2-2.1z" fill="var(--logo-liq)"/><ellipse cx="24" cy="27" rx="17" ry="6.2" fill="none" stroke="var(--hot)" stroke-width="2" transform="rotate(-24 24 27)"/><circle cx="38.6" cy="20.3" r="3" fill="var(--hot)"/></svg><span><b>Khaled Badra</b><small>Physics &amp; Chemistry</small></span></a>
-  <nav class="sitenav" aria-label="Sections"><a href="#labs">Labs</a><a href="lab-room.html">Virtual lab</a><a href="#about">About</a><a href="#vision">Vision</a><a href="#contact">Contact</a></nav>
-  <span class="topbtns"><button type="button" class="theme" id="tourBtn" aria-label="Take a tour of this page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg><span>Tour</span></button>
+  <a class="brand" href="#top" aria-label="Khaled Badra, home"><svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="var(--logo-bg)"/><path d="M19 11h10M21 11v9.5L13.6 33.4A3 3 0 0 0 16.2 38h15.6a3 3 0 0 0 2.6-4.6L27 20.5V11" fill="none" stroke="var(--logo-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.4 31h15.2l1.9 3.4a1.4 1.4 0 0 1-1.2 2.1H15.7a1.4 1.4 0 0 1-1.2-2.1z" fill="var(--logo-liq)"/><ellipse cx="24" cy="27" rx="17" ry="6.2" fill="none" stroke="var(--hot)" stroke-width="2" transform="rotate(-24 24 27)"/><circle cx="38.6" cy="20.3" r="3" fill="var(--hot)"/></svg><span><b>Khaled Badra</b><small data-ar="فيزياء وكيمياء">Physics &amp; Chemistry</small></span></a>
+  <nav class="sitenav" aria-label="Sections" data-ar-aria="الأقسام"><a href="#labs" data-ar="المختبرات">Labs</a><a href="lab-room.html" data-ar="المختبر الافتراضي">Virtual lab</a><a href="#about" data-ar="نبذة">About</a><a href="#vision" data-ar="الرؤية">Vision</a><a href="#contact" data-ar="تواصل">Contact</a></nav>
+  <span class="topbtns"><button type="button" class="theme" id="langBtn" lang="ar" dir="rtl" aria-label="التبديل إلى العربية">عربي</button><button type="button" class="theme" id="tourBtn" aria-label="Take a tour of this page" data-ar-aria="جولة في هذه الصفحة"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg><span data-ar="جولة">Tour</span></button>
   <button type="button" class="theme" id="themeBtn" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span>Dark</span></button></span>
 </header>
 
 <section class="hero" aria-labelledby="heroT">
   <div class="hero-txt">
-    <p class="eyebrow">Grades 7–12 · Physics and Chemistry · <span lang="ar" dir="rtl">فيزياء وكيمياء</span></p>
-    <h1 id="heroT">Science<br>Simulations</h1>
-    <p class="lede">Try the experiment before you read about it. Free interactive labs that follow your school book.</p>
-    <p class="lede ar" lang="ar" dir="rtl">جرّب التجربة قبل أن تقرأ عنها. مختبرات تفاعلية مجانية تتبع كتابك المدرسي.</p>
-    <div class="hero-btns"><a class="btn-pri" href="#labs">Explore the labs <span lang="ar" dir="rtl">تصفّح المختبرات</span></a><a class="btn-sec" href="lab-room.html"><svg class="ic-flask" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9.5 3h5M10.5 3v6L5.8 17.2A2 2 0 0 0 7.5 20h9a2 2 0 0 0 1.7-2.8L13.5 9V3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 15h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg> Virtual Science Lab</a></div>
-    <a class="newest" id="newest" href="#"><span class="kick">New</span><b id="nTitle"></b><span aria-hidden="true">→</span></a>
+    <p class="eyebrow" data-ar="الصفوف 7–12 · فيزياء وكيمياء">Grades 7–12 · Physics and Chemistry</p>
+    <h1 id="heroT"><span class="l-en">Science<br>Simulations</span><span class="l-ar" lang="ar">محاكاة<br>العلوم</span></h1>
+    <p class="lede l-en">Try the experiment before you read about it. Free interactive labs that follow your school book.</p>
+    <p class="lede ar l-ar" lang="ar" dir="rtl">جرّب التجربة قبل أن تقرأ عنها. مختبرات تفاعلية مجانية تتبع كتابك المدرسي.</p>
+    <div class="hero-btns"><a class="btn-pri" href="#labs" data-ar="تصفّح المختبرات">Explore the labs</a><a class="btn-sec" href="lab-room.html"><svg class="ic-flask" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9.5 3h5M10.5 3v6L5.8 17.2A2 2 0 0 0 7.5 20h9a2 2 0 0 0 1.7-2.8L13.5 9V3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 15h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg> <span data-ar="المختبر الافتراضي">Virtual Science Lab</span></a></div>
+    <a class="newest" id="newest" href="#"><span class="kick" data-ar="جديد">New</span><b id="nTitle"></b><span aria-hidden="true">→</span></a>
   </div>
-  <figure class="hero-art"><canvas id="heroCv" role="img" aria-label="A moving picture: electrons orbit an atom while a wave travels past it"></canvas>
-    <button type="button" class="hero-pause" id="heroPause" aria-pressed="false">Pause</button></figure>
+  <figure class="hero-art"><canvas id="heroCv" role="img" aria-label="A moving picture: electrons orbit an atom while a wave travels past it" data-ar-aria="صورة متحركة: إلكترونات تدور حول ذرة بينما تمر موجة بجانبها"></canvas>
+    <button type="button" class="hero-pause" id="heroPause" aria-pressed="false" data-ar="إيقاف">Pause</button></figure>
 </section>
 
 <section class="sect" id="topics" aria-labelledby="topicsT">
-  <div class="sect-h"><h2 id="topicsT">Explore by topic</h2><span class="sect-ar" lang="ar" dir="rtl">تصفّح حسب الموضوع</span></div>
+  <div class="sect-h"><h2 id="topicsT" data-ar="تصفّح حسب الموضوع">Explore by topic</h2></div>
   <ul class="topics" id="topicList"></ul>
 </section>
 
 <section class="sect" id="top-labs" aria-labelledby="topT">
-  <div class="sect-h"><h2 id="topT">Top labs</h2><span class="sect-ar" lang="ar" dir="rtl">أبرز المختبرات</span></div>
+  <div class="sect-h"><h2 id="topT" data-ar="أبرز المختبرات">Top labs</h2></div>
   <ul class="cards" id="topList"></ul>
 </section>
 
 <section class="sect lib" id="labs" aria-labelledby="libT">
-  <div class="sect-h"><h2 id="libT">Lab library</h2><span class="sect-ar" lang="ar" dir="rtl">مكتبة المختبرات</span><span class="tp-chip" id="tpChip" hidden></span></div>
-<nav class="filters" aria-label="Find a lab">
-  <div class="fgrp search-g"><span class="flab" aria-hidden="true">Search</span>
+  <div class="sect-h"><h2 id="libT" data-ar="مكتبة المختبرات">Lab library</h2><span class="tp-chip" id="tpChip" hidden></span></div>
+<nav class="filters" aria-label="Find a lab" data-ar-aria="ابحث عن مختبر">
+  <div class="fgrp search-g"><span class="flab" aria-hidden="true" data-ar="بحث">Search</span>
   <div class="search">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-    <label class="vh" for="q">Search the labs</label>
-    <input id="q" type="search" placeholder="Search: waves, titration, half-life…" autocomplete="off" spellcheck="false">
-    <button type="button" class="clear" id="qClear" hidden aria-label="Clear the search">✕</button>
+    <label class="vh" for="q" data-ar="ابحث في المختبرات">Search the labs</label>
+    <input id="q" type="search" placeholder="Search: waves, titration, half-life…" data-ar-ph="ابحث: موجات، حركة، كيمياء…" autocomplete="off" spellcheck="false">
+    <button type="button" class="clear" id="qClear" hidden aria-label="Clear the search" data-ar-aria="امسح البحث">✕</button>
   </div></div>
-  <div class="fgrp"><span class="flab" aria-hidden="true">Grade</span>
-  <div class="seg" role="group" aria-label="Grade" id="gradeSeg">
-    <button type="button" data-grade="all" aria-pressed="true">All grades</button>
-    <button type="button" data-grade="7" aria-pressed="false" aria-label="Grade 7">7</button>
-    <button type="button" data-grade="9" aria-pressed="false" aria-label="Grade 9">9</button>
-    <button type="button" data-grade="10" aria-pressed="false" aria-label="Grade 10">10</button>
-    <button type="button" data-grade="11" aria-pressed="false" aria-label="Grade 11">11</button>
-    <button type="button" data-grade="12" aria-pressed="false" aria-label="Grade 12">12</button>
+  <div class="fgrp"><span class="flab" aria-hidden="true" data-ar="الصف">Grade</span>
+  <div class="seg" role="group" aria-label="Grade" data-ar-aria="الصف" id="gradeSeg">
+    <button type="button" data-grade="all" aria-pressed="true" data-ar="كل الصفوف">All grades</button>
+    <button type="button" data-grade="7" aria-pressed="false" aria-label="Grade 7" data-ar-aria="الصف 7">7</button>
+    <button type="button" data-grade="9" aria-pressed="false" aria-label="Grade 9" data-ar-aria="الصف 9">9</button>
+    <button type="button" data-grade="10" aria-pressed="false" aria-label="Grade 10" data-ar-aria="الصف 10">10</button>
+    <button type="button" data-grade="11" aria-pressed="false" aria-label="Grade 11" data-ar-aria="الصف 11">11</button>
+    <button type="button" data-grade="12" aria-pressed="false" aria-label="Grade 12" data-ar-aria="الصف 12">12</button>
   </div></div>
-  <div class="fgrp"><span class="flab" aria-hidden="true">Subject</span>
-  <div class="seg" role="group" aria-label="Subject" id="subSeg">
-    <button type="button" data-sub="all" aria-pressed="true">Both</button>
-    <button type="button" data-sub="phys" aria-pressed="false" class="dot" style="--c:var(--phys)">Physics</button>
-    <button type="button" data-sub="chem" aria-pressed="false" class="dot" style="--c:var(--chem)">Chemistry</button>
+  <div class="fgrp"><span class="flab" aria-hidden="true" data-ar="المادة">Subject</span>
+  <div class="seg" role="group" aria-label="Subject" data-ar-aria="المادة" id="subSeg">
+    <button type="button" data-sub="all" aria-pressed="true" data-ar="الكل">Both</button>
+    <button type="button" data-sub="phys" aria-pressed="false" class="dot" style="--c:var(--phys)" data-ar="فيزياء">Physics</button>
+    <button type="button" data-sub="chem" aria-pressed="false" class="dot" style="--c:var(--chem)" data-ar="كيمياء">Chemistry</button>
   </div></div>
   <span class="count" id="count" aria-live="polite"></span>
 </nav>
 
 <main id="list"></main>
-<p class="empty" id="empty" hidden><span id="emptyMsg">No labs match.</span><button type="button" id="showAll">Show all labs</button></p>
+<p class="empty" id="empty" hidden><span id="emptyMsg">No labs match.</span><button type="button" id="showAll" data-ar="عرض كل المختبرات">Show all labs</button></p>
 
 </section>
 
@@ -420,41 +439,41 @@ html body { background-image:none; }
   <div class="about-card">
     <svg class="logo-mark big" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="var(--logo-bg)"/><path d="M19 11h10M21 11v9.5L13.6 33.4A3 3 0 0 0 16.2 38h15.6a3 3 0 0 0 2.6-4.6L27 20.5V11" fill="none" stroke="var(--logo-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.4 31h15.2l1.9 3.4a1.4 1.4 0 0 1-1.2 2.1H15.7a1.4 1.4 0 0 1-1.2-2.1z" fill="var(--logo-liq)"/><ellipse cx="24" cy="27" rx="17" ry="6.2" fill="none" stroke="var(--hot)" stroke-width="2" transform="rotate(-24 24 27)"/><circle cx="38.6" cy="20.3" r="3" fill="var(--hot)"/></svg>
     <div>
-      <h2 id="aboutT">About</h2><p class="role">Khaled Badra · Physics and Chemistry teacher · Grades 7–12</p>
-      <p>I build these simulations so my students can try each experiment before they read about it. Every lab follows the Saudi Inspire books in book order, with short steps in English and Arabic, and works on a laptop, a tablet or a phone. I believe that when learning gets better and more people see how cool science is, we can lead with new ideas again.</p>
-      <p class="ar" lang="ar" dir="rtl">أصمّم هذه المحاكاة ليجرّب طلابي كل تجربة قبل أن يقرؤوا عنها. كل مختبر يتبع كتب Inspire السعودية بترتيب الكتاب، مع خطوات قصيرة بالإنجليزية والعربية، ويعمل على الحاسوب والجهاز اللوحي والهاتف. أؤمن أنه حين يتحسّن التعلّم ويرى المزيد من الناس روعة العلوم، نعود لنقود بأفكار جديدة.</p>
+      <h2 id="aboutT" data-ar="نبذة">About</h2><p class="role" data-ar="Khaled Badra · معلم الفيزياء والكيمياء · الصفوف 7–12">Khaled Badra · Physics and Chemistry teacher · Grades 7–12</p>
+      <p class="l-en">I build these simulations so my students can try each experiment before they read about it. Every lab follows the Saudi Inspire books in book order, with short steps in English and Arabic, and works on a laptop, a tablet or a phone. I believe that when learning gets better and more people see how cool science is, we can lead with new ideas again.</p>
+      <p class="ar l-ar" lang="ar" dir="rtl">أصمّم هذه المحاكاة ليجرّب طلابي كل تجربة قبل أن يقرؤوا عنها. كل مختبر يتبع كتب Inspire السعودية بترتيب الكتاب، مع خطوات قصيرة بالإنجليزية والعربية، ويعمل على الحاسوب والجهاز اللوحي والهاتف. أؤمن أنه حين يتحسّن التعلّم ويرى المزيد من الناس روعة العلوم، نعود لنقود بأفكار جديدة.</p>
     </div>
   </div>
 </section>
 
 <section class="sect" id="vision" aria-labelledby="visionT">
-  <h2 class="vh" id="visionT">Vision and mission</h2>
+  <h2 class="vh" id="visionT" data-ar="الرؤية والرسالة">Vision and mission</h2>
   <div class="vm">
     <article class="vm-card"><span class="vm-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></span>
-      <h3>Our vision <span lang="ar" dir="rtl">رؤيتنا</span></h3>
-      <p>Better learning, and more people who find science exciting. Together they can make us a place of new ideas and discovery again.</p>
-      <p class="ar" lang="ar" dir="rtl">تعلّم أفضل، وعدد أكبر ممن يجدون العلوم ممتعة. بهما نعود مكانًا للأفكار الجديدة والاكتشاف.</p></article>
+      <h3 data-ar="رؤيتنا">Our vision</h3>
+      <p class="l-en">Better learning, and more people who find science exciting. Together they can make us a place of new ideas and discovery again.</p>
+      <p class="ar l-ar" lang="ar" dir="rtl">تعلّم أفضل، وعدد أكبر ممن يجدون العلوم ممتعة. بهما نعود مكانًا للأفكار الجديدة والاكتشاف.</p></article>
     <article class="vm-card"><span class="vm-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></span>
-      <h3>Our mission <span lang="ar" dir="rtl">رسالتنا</span></h3>
-      <p>Free, interactive labs that follow the school books, in simple English and Arabic, so every student can see, try and understand science, on any device, and teachers can use them in class.</p>
-      <p class="ar" lang="ar" dir="rtl">مختبرات تفاعلية مجانية تتبع الكتب المدرسية، بلغة إنجليزية وعربية بسيطة، ليرى كل طالب العلوم ويجرّبها ويفهمها على أي جهاز، ويستخدمها المعلمون في الصف.</p></article>
+      <h3 data-ar="رسالتنا">Our mission</h3>
+      <p class="l-en">Free, interactive labs that follow the school books, in simple English and Arabic, so every student can see, try and understand science, on any device, and teachers can use them in class.</p>
+      <p class="ar l-ar" lang="ar" dir="rtl">مختبرات تفاعلية مجانية تتبع الكتب المدرسية، بلغة إنجليزية وعربية بسيطة، ليرى كل طالب العلوم ويجرّبها ويفهمها على أي جهاز، ويستخدمها المعلمون في الصف.</p></article>
   </div>
 </section>
 
 <section class="sect" id="contact" aria-labelledby="contactT">
   <div class="contact-card">
-    <div><h2 id="contactT">Contact us <span class="sect-ar" lang="ar" dir="rtl">تواصل معنا</span></h2>
-      <p>Questions, ideas for a new lab, or a mistake you spotted? Send a message.</p>
-      <p class="ar" lang="ar" dir="rtl">لديك سؤال أو فكرة لمختبر جديد أو لاحظت خطأ؟ أرسل لنا رسالة.</p></div>
+    <div><h2 id="contactT" data-ar="تواصل معنا">Contact us</h2>
+      <p class="l-en">Questions, ideas for a new lab, or a mistake you spotted? Send a message.</p>
+      <p class="ar l-ar" lang="ar" dir="rtl">لديك سؤال أو فكرة لمختبر جديد أو لاحظت خطأ؟ أرسل لنا رسالة.</p></div>
     <div class="social big" data-social></div>
   </div>
 </section>
 
 <footer class="foot">
-  <a class="brand" href="#top" aria-label="Back to top"><svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="var(--logo-bg)"/><path d="M19 11h10M21 11v9.5L13.6 33.4A3 3 0 0 0 16.2 38h15.6a3 3 0 0 0 2.6-4.6L27 20.5V11" fill="none" stroke="var(--logo-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.4 31h15.2l1.9 3.4a1.4 1.4 0 0 1-1.2 2.1H15.7a1.4 1.4 0 0 1-1.2-2.1z" fill="var(--logo-liq)"/><ellipse cx="24" cy="27" rx="17" ry="6.2" fill="none" stroke="var(--hot)" stroke-width="2" transform="rotate(-24 24 27)"/><circle cx="38.6" cy="20.3" r="3" fill="var(--hot)"/></svg><span><b>Khaled Badra</b><small>Science Simulations</small></span></a>
-  <nav class="foot-nav" aria-label="Footer"><a href="#labs">Labs</a><a href="#about">About</a><a href="#vision">Vision and mission</a><a href="#contact">Contact</a><a href="lab-room.html">Virtual Lab</a></nav>
+  <a class="brand" href="#top" aria-label="Back to top" data-ar-aria="العودة إلى الأعلى"><svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="var(--logo-bg)"/><path d="M19 11h10M21 11v9.5L13.6 33.4A3 3 0 0 0 16.2 38h15.6a3 3 0 0 0 2.6-4.6L27 20.5V11" fill="none" stroke="var(--logo-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.4 31h15.2l1.9 3.4a1.4 1.4 0 0 1-1.2 2.1H15.7a1.4 1.4 0 0 1-1.2-2.1z" fill="var(--logo-liq)"/><ellipse cx="24" cy="27" rx="17" ry="6.2" fill="none" stroke="var(--hot)" stroke-width="2" transform="rotate(-24 24 27)"/><circle cx="38.6" cy="20.3" r="3" fill="var(--hot)"/></svg><span><b>Khaled Badra</b><small data-ar="محاكاة العلوم">Science Simulations</small></span></a>
+  <nav class="foot-nav" aria-label="Footer" data-ar-aria="روابط أسفل الصفحة"><a href="#labs" data-ar="المختبرات">Labs</a><a href="#about" data-ar="نبذة">About</a><a href="#vision" data-ar="الرؤية والرسالة">Vision and mission</a><a href="#contact" data-ar="تواصل">Contact</a><a href="lab-room.html" data-ar="المختبر الافتراضي">Virtual Lab</a></nav>
   <div class="social" data-social></div>
-  <p class="copy">Every lab: Intro · Lab · Challenge screens and a Guide for students and teachers. © 2026 Khaled Badra.</p>
+  <p class="copy" data-ar="في كل مختبر: شاشات المقدمة والمختبر والتحدي، ودليل للطلاب والمعلمين. © 2026 Khaled Badra.">Every lab: Intro · Lab · Challenge screens and a Guide for students and teachers. © 2026 Khaled Badra.</p>
 </footer>
 </div>
 
@@ -990,24 +1009,28 @@ var GROUPS = [
   var state = { grade: 'all', sub: 'all', q: '', cam: false, tp: '' };
   var list = document.getElementById('list'), count = document.getElementById('count'), qIn = document.getElementById('q'), qClear = document.getElementById('qClear');
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function norm(t) { return (t || '').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
+  function norm(t) { return (' ' + (t || '').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ')).replace(/ ال(?=\p{L}{2})/gu, ' ').trim(); }
   function stem(f) { return f.replace(/\.html$/, ''); }
-  function subj(L) { return L.s === 'phys' ? 'Physics' : L.g === '7' ? 'Science' : 'Chemistry'; }   // Grade 7 chemistry is taught as Science
-  function gradeText(g) { var a = g.split(' '); return a.length > 1 ? 'G' + a[0] + '–' + a[a.length - 1] : 'G' + a[0]; }
+  function subj(L) { return L.s === 'phys' ? T('Physics', 'فيزياء') : L.g === '7' ? T('Science', 'علوم') : T('Chemistry', 'كيمياء'); }   // Grade 7 chemistry is taught as Science
+  function gradeText(g) { var a = g.split(' '), r = a.length > 1 ? a[0] + '–' + a[a.length - 1] : a[0]; return T('G' + r, 'الصف ' + r); }
+  var AR = { waves: 'الموجات والصوت', fields: 'القوى والمجالات والدوائر', atoms: 'الضوء والنواة', optics: 'البصريات الهندسية', motion: 'الحركة والقوى',
+    bonding: 'الذرات والروابط والمول', matter: 'الغازات وحالات المادة', reactions: 'التفاعلات والمحاليل', energy: 'الطاقة والسرعة والاتزان', organic: 'الكيمياء العضوية' };
   var gname = {}; GROUPS.forEach(function (x) { gname[x[0]] = x[1]; });
-  LABS.forEach(function (L) { L._text = ' ' + norm([L.t, L.k, gname[L.tp], L.s === 'phys' ? 'physics' : 'chemistry science', (L.cam || L.co) ? 'camera hands on hand' : '', L.m || ''].join(' ')) + ' '; });
+  function gTitle(k) { return T(gname[k], AR[k] || gname[k]); }
+  function labsWord(n) { return T(n + (n === 1 ? ' lab' : ' labs'), n === 1 ? 'مختبر واحد' : n === 2 ? 'مختبران' : n <= 10 ? n + ' مختبرات' : n + ' مختبرًا'); }
+  LABS.forEach(function (L) { L._text = ' ' + norm([L.t, L.k, gname[L.tp], AR[L.tp] || '', L.s === 'phys' ? 'فيزياء' : 'كيمياء علوم', L.s === 'phys' ? 'physics' : 'chemistry science', (L.cam || L.co) ? 'camera hands on hand' : '', L.m || ''].join(' ')) + ' '; });
 
   // best results saved on this device by the labs (parts.js "Find the part", bench-setup.js "Set it up" challenge)
   function bestChip(f) { try { var r = JSON.parse(localStorage.getItem('best:' + f) || 'null'); if (!r) return ''; var out = [];
-    if (r.fp) out.push('Find the part ' + r.fp.s + '/' + r.fp.n); if (r.su) { var s = Math.round(r.su / 1000); out.push('Set up ' + Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2)); }
-    return out.length ? '<span class="best" title="Your best on this device">★ ' + out.join(' · ') + '</span>' : ''; } catch (e) { return ''; } }
+    if (r.fp) out.push(T('Find the part ', 'اعثر على الجزء ') + r.fp.s + '/' + r.fp.n); if (r.su) { var s = Math.round(r.su / 1000); out.push(T('Set up ', 'التركيب ') + Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2)); }
+    return out.length ? '<span class="best" title="' + T('Your best on this device', 'أفضل نتيجة لك على هذا الجهاز') + '">★ ' + out.join(' · ') + '</span>' : ''; } catch (e) { return ''; } }
   function card(L, showModule, i) {
     var meta = '<span class="sub">' + subj(L) + '</span><span>' + gradeText(L.g) + '</span>' + (showModule && L.m ? '<span>' + esc(L.m) + '</span>' : '') + bestChip(L.f);
     return '<li class="card ' + L.s + '" style="--i:' + Math.min(i || 0, 16) + '">' +
-      (L.co ? '<span class="badge">' + HAND + 'Camera lab</span>' : '') +
-      '<button type="button" class="share" data-share="' + L.f + '" aria-label="Share ' + esc(L.t) + ': QR code and link">' + SHARE + '</button>' +
+      (L.co ? '<span class="badge">' + HAND + T('Camera lab', 'مختبر بالكاميرا') + '</span>' : '') +
+      '<button type="button" class="share" data-share="' + L.f + '" aria-label="' + T('Share ' + esc(L.t) + ': QR code and link', 'مشاركة ' + esc(L.t) + ': رمز QR ورابط') + '">' + SHARE + '</button>' +
       '<a class="main" href="' + L.f + '"><img loading="lazy" src="thumbs/' + stem(L.f) + '-card.jpg" alt=""><span class="body"><h3>' + esc(L.t) + '</h3><span class="meta">' + meta + '</span></span></a>' +
-      (L.cam ? '<a class="cam" href="' + L.cam + '">' + HAND + 'Also with camera</a>' : '') + '</li>';
+      (L.cam ? '<a class="cam" href="' + L.cam + '">' + HAND + T('Also with camera', 'جرّبه بالكاميرا أيضًا') + '</a>' : '') + '</li>';
   }
 
   // the Newest card: the lab with the highest sim number
@@ -1029,19 +1052,17 @@ var GROUPS = [
     energy: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
     organic: '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7l4.3 2.5"/>'
   };
-  var AR = { waves: 'الموجات والصوت', fields: 'القوى والمجالات والدوائر', atoms: 'الضوء والنواة', optics: 'البصريات الهندسية', motion: 'الحركة والقوى',
-    bonding: 'الذرات والروابط والمول', matter: 'الغازات وحالات المادة', reactions: 'التفاعلات والمحاليل', energy: 'الطاقة والسرعة والاتزان', organic: 'الكيمياء العضوية' };
   var tl = document.getElementById('topicList');
-  if (tl) tl.innerHTML = GROUPS.map(function (G) {
+  function drawTopics() { if (tl) tl.innerHTML = GROUPS.map(function (G) {
     var n = LABS.filter(function (L) { return L.tp === G[0]; }).length; if (!n) return '';
     var sub = LABS.filter(function (L) { return L.tp === G[0]; })[0].s;
-    return '<li><button type="button" class="topic ' + sub + '" data-tp="' + G[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICON[G[0]] || ICON.atoms) + '</svg><span class="tt"><b>' + G[1] + '</b><span lang="ar" dir="rtl">' + (AR[G[0]] || '') + '</span></span><span class="tn">' + n + (n === 1 ? ' lab' : ' labs') + '</span></button></li>';
-  }).join('');
+    return '<li><button type="button" class="topic ' + sub + '" data-tp="' + G[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICON[G[0]] || ICON.atoms) + '</svg><span class="tt"><b>' + gTitle(G[0]) + '</b></span><span class="tn">' + labsWord(n) + '</span></button></li>';
+  }).join(''); }
 
   /* ---- Top labs: chosen by hand (no visitor counts are kept). Change the list here. ---- */
   var TOP = ['titration-lab.html', 'galvanic-cell-lab.html', 'wave-speed-lab.html', 'waveoptics-lab.html', 'acids-bases-ph-lab.html', 'roller-coaster-lab.html'];
   var tpl = document.getElementById('topList');
-  if (tpl) tpl.innerHTML = TOP.map(function (fl, i) { var L = LABS.filter(function (x) { return x.f === fl; })[0]; return L ? card(L, false, i) : ''; }).join('');
+  function drawTop() { if (tpl) tpl.innerHTML = TOP.map(function (fl, i) { var L = LABS.filter(function (x) { return x.f === fl; })[0]; return L ? card(L, false, i) : ''; }).join(''); }
 
   try {
     var u = new URLSearchParams(location.search);
@@ -1057,7 +1078,7 @@ var GROUPS = [
     document.querySelectorAll('[data-sub]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.sub === state.sub)); });
     qClear.hidden = !state.q;
     var chip = document.getElementById('tpChip');
-    if (chip) { chip.hidden = !state.tp; if (state.tp) chip.innerHTML = 'Topic: <b>' + esc(gname[state.tp]) + '</b><button type="button" id="tpX" aria-label="Show all topics">✕</button>'; }
+    if (chip) { chip.hidden = !state.tp; if (state.tp) chip.innerHTML = T('Topic: ', 'الموضوع: ') + '<b>' + esc(gTitle(state.tp)) + '</b><button type="button" id="tpX" aria-label="' + T('Show all topics', 'عرض كل المواضيع') + '">✕</button>'; }
     document.querySelectorAll('.topic').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.tp === state.tp)); });
     var words = norm(state.q).split(' ').filter(Boolean);
     var hits = LABS.filter(function (L) {
@@ -1068,19 +1089,19 @@ var GROUPS = [
     if (state.grade === 'all') {
       GROUPS.forEach(function (G) {
         var g = hits.filter(function (L) { return L.tp === G[0]; });
-        if (g.length) html += '<section class="group"><h2>' + G[1] + ' <span class="n">' + g.length + '</span></h2><ul class="cards">' + g.map(function (L) { return card(L, false, k++); }).join('') + '</ul></section>';
+        if (g.length) html += '<section class="group"><h2>' + gTitle(G[0]) + ' <span class="n">' + g.length + '</span></h2><ul class="cards">' + g.map(function (L) { return card(L, false, k++); }).join('') + '</ul></section>';
       });
     } else {   // one grade: the textbook order, physics then chemistry
-      [['phys', 'Physics'], ['chem', state.grade === '7' ? 'Science' : 'Chemistry']].forEach(function (S) {
+      [['phys', T('Physics', 'فيزياء')], ['chem', state.grade === '7' ? T('Science', 'علوم') : T('Chemistry', 'كيمياء')]].forEach(function (S) {
         var g = hits.filter(function (L) { return L.s === S[0]; }).sort(function (a, b) { return a.o - b.o; });
-        if (g.length) html += '<section class="group"><h2>Grade ' + state.grade + ' ' + S[1] + ' <span class="n">in book order</span></h2><ul class="cards">' + g.map(function (L) { return card(L, true, k++); }).join('') + '</ul></section>';
+        if (g.length) html += '<section class="group"><h2>' + T('Grade ' + state.grade + ' ' + S[1], S[1] + ' الصف ' + state.grade) + ' <span class="n">' + T('in book order', 'بترتيب الكتاب') + '</span></h2><ul class="cards">' + g.map(function (L) { return card(L, true, k++); }).join('') + '</ul></section>';
       });
     }
     list.classList.remove('anim'); list.innerHTML = html; void list.offsetWidth; list.classList.add('anim');
     var n = hits.length;
-    count.textContent = state.q ? (n || 'No') + (n === 1 ? ' match' : ' matches') : n + (n === 1 ? ' lab' : ' labs');
+    count.textContent = state.q ? T((n || 'No') + (n === 1 ? ' match' : ' matches'), n ? n + ' ' + (n === 1 ? 'نتيجة' : n <= 10 ? 'نتائج' : 'نتيجة') : 'لا نتائج') : labsWord(n);
     document.getElementById('empty').hidden = n > 0;
-    if (!n) document.getElementById('emptyMsg').textContent = state.q ? 'No labs match “' + state.q + '”.' : 'No labs for these choices yet.';
+    if (!n) document.getElementById('emptyMsg').textContent = state.q ? T('No labs match “' + state.q + '”.', 'لا توجد مختبرات تطابق «' + state.q + '».') : T('No labs for these choices yet.', 'لا توجد مختبرات لهذه الاختيارات بعد.');
     if (push) {
       try {
         var p = [];
@@ -1097,21 +1118,21 @@ var GROUPS = [
   function openShare(f) {
     var L = LABS.filter(function (x) { return x.f === f; })[0], url = new URL(f, location.href).href.split('#')[0], last = document.activeElement;
     var back = document.createElement('div'); back.className = 'sh-back';
-    back.innerHTML = '<div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="hd"><div><h2 id="shT">' + esc(L ? L.t : 'Science Simulations') + '</h2><small>Scan to open the lab on a phone or tablet</small></div><button type="button" class="x" aria-label="Close">✕</button></div>' +
+    back.innerHTML = '<div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="hd"><div><h2 id="shT">' + esc(L ? L.t : 'Science Simulations') + '</h2><small>' + T('Scan to open the lab on a phone or tablet', 'امسح الرمز لفتح المختبر على هاتف أو جهاز لوحي') + '</small></div><button type="button" class="x" aria-label="' + T('Close', 'إغلاق') + '">✕</button></div>' +
       '<div class="code" data-theme="light">' + (window.QR ? QR.svg(url, { ecc: 'M', border: 2 }) : '') + '</div>' +
-      '<div class="url"><label class="vh" for="shU">Link</label><input id="shU" readonly value="' + esc(url) + '"></div>' +
-      '<div class="btns"><button type="button" class="b pri" data-act="copy">Copy link</button><button type="button" class="b" data-act="big">Show big on the board</button></div>' +
-      '<p class="note">The link opens the lab for anyone, no account needed.</p></div>';
+      '<div class="url"><label class="vh" for="shU">' + T('Link', 'الرابط') + '</label><input id="shU" readonly value="' + esc(url) + '"></div>' +
+      '<div class="btns"><button type="button" class="b pri" data-act="copy">' + T('Copy link', 'نسخ الرابط') + '</button><button type="button" class="b" data-act="big">' + T('Show big on the board', 'اعرضه كبيرًا على السبورة') + '</button></div>' +
+      '<p class="note">' + T('The link opens the lab for anyone, no account needed.', 'الرابط يفتح المختبر لأي شخص دون الحاجة إلى حساب.') + '</p></div>';
     document.body.appendChild(back);
     var close = function () { back.remove(); document.removeEventListener('keydown', key, true); if (last && last.focus) last.focus(); };
     var key = function (e) { if (e.key === 'Escape') { e.stopPropagation(); if (back.classList.contains('big')) toggleBig(); else close(); } };
-    var toggleBig = function () { var on = back.classList.toggle('big'); back.querySelector('[data-act=big]').textContent = on ? 'Back to small' : 'Show big on the board'; };
+    var toggleBig = function () { var on = back.classList.toggle('big'); back.querySelector('[data-act=big]').textContent = on ? T('Back to small', 'تصغير') : T('Show big on the board', 'اعرضه كبيرًا على السبورة'); };
     document.addEventListener('keydown', key, true);
     back.addEventListener('click', function (e) {
       if (e.target === back || e.target.closest('.x')) return close();
       var a = e.target.closest('[data-act]'); if (!a) return;
       if (a.dataset.act === 'big') return toggleBig();
-      var inp = back.querySelector('#shU'), done = function () { a.textContent = 'Copied ✓'; setTimeout(function () { a.textContent = 'Copy link'; }, 1600); };
+      var inp = back.querySelector('#shU'), done = function () { a.textContent = T('Copied ✓', 'تم النسخ ✓'); setTimeout(function () { a.textContent = T('Copy link', 'نسخ الرابط'); }, 1600); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { inp.select(); try { document.execCommand('copy'); done(); } catch (er) { } });
       else { inp.select(); try { document.execCommand('copy'); done(); } catch (er) { } }
     });
@@ -1139,7 +1160,7 @@ var GROUPS = [
   // dark mode: one choice for the whole site, remembered on this device
   var root = document.documentElement, tb = document.getElementById('themeBtn');
   function isDark() { var t = root.getAttribute('data-theme'); if (t) return t === 'dark'; return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
-  function tLabel() { tb.querySelector('span').textContent = isDark() ? 'Light' : 'Dark'; tb.setAttribute('aria-label', isDark() ? 'Light mode' : 'Dark mode'); }
+  function tLabel() { tb.querySelector('span').textContent = isDark() ? T('Light', 'فاتح') : T('Dark', 'داكن'); tb.setAttribute('aria-label', isDark() ? T('Light mode', 'الوضع الفاتح') : T('Dark mode', 'الوضع الداكن')); }
   tb.addEventListener('click', function () {
     var n = isDark() ? 'light' : 'dark';
     root.classList.add('theme-fade'); root.setAttribute('data-theme', n); tb.classList.toggle('turn');
@@ -1148,7 +1169,27 @@ var GROUPS = [
   });
   if (window.matchMedia) { var mq = matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', tLabel); }
   tLabel();
-  render(false);
+  drawTopics(); drawTop(); render(false);
+
+  // EN | عربي switch: swap static texts, flip direction, redraw the lists
+  var lb = document.getElementById('langBtn');
+  function swapStatic() {
+    var ar = window.SITE_LANG === 'ar';
+    document.querySelectorAll('[data-ar]').forEach(function (el) { if (el.dataset.en == null) el.dataset.en = el.textContent; el.textContent = ar ? el.dataset.ar : el.dataset.en; });
+    document.querySelectorAll('[data-ar-aria]').forEach(function (el) { if (el.dataset.enAria == null) el.dataset.enAria = el.getAttribute('aria-label') || ''; el.setAttribute('aria-label', ar ? el.dataset.arAria : el.dataset.enAria); });
+    document.querySelectorAll('[data-ar-ph]').forEach(function (el) { if (el.dataset.enPh == null) el.dataset.enPh = el.placeholder; el.placeholder = ar ? el.dataset.arPh : el.dataset.enPh; });
+    lb.textContent = ar ? 'English' : 'عربي'; lb.lang = ar ? 'en' : 'ar'; lb.dir = ar ? 'ltr' : 'rtl';
+    lb.setAttribute('aria-label', ar ? 'Switch to English' : 'التبديل إلى العربية');
+  }
+  function setLang(l) {
+    window.SITE_LANG = l; try { localStorage.setItem('site-lang', l); } catch (e) { }
+    root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
+    swapStatic(); tLabel(); drawTopics(); drawTop(); render(false);
+    document.querySelectorAll('.tour-offer').forEach(function (o) { o.remove(); });   // an offer opened in the other language
+    document.dispatchEvent(new CustomEvent('site-lang', { detail: l }));
+  }
+  lb.addEventListener('click', function () { setLang(window.SITE_LANG === 'ar' ? 'en' : 'ar'); });
+  swapStatic();
 })();
 </script>
 <script>
@@ -1168,15 +1209,16 @@ var CONTACT = {
     instagram: ['Instagram', 'إنستغرام', '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>']
   };
   function href(k, v) { return k === 'email' ? 'mailto:' + v + '?subject=' + encodeURIComponent('Science Simulations') : v; }
-  document.querySelectorAll('[data-social]').forEach(function (box) {
+  function drawSocial() { document.querySelectorAll('[data-social]').forEach(function (box) {
     var big = box.classList.contains('big');
     box.innerHTML = ['email', 'whatsapp', 'facebook', 'instagram'].map(function (k) {
       var v = (CONTACT[k] || '').trim(), ic = '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[k][2] + '</svg>';
-      var lab = big ? '<span>' + I[k][0] + ' <span lang="ar" dir="rtl">' + I[k][1] + '</span></span>' : '';
-      if (!v) return '<span class="soc off" title="' + I[k][0] + ': coming soon" aria-label="' + I[k][0] + ': coming soon">' + ic + (big ? '<span>' + I[k][0] + ' <small>coming soon</small></span>' : '') + '</span>';
-      return '<a class="soc ' + k + '" href="' + href(k, v).replace(/"/g, '&quot;') + '"' + (k === 'email' ? '' : ' target="_blank" rel="noopener"') + ' aria-label="' + I[k][0] + '">' + ic + lab + '</a>';
+      var lab = big ? '<span>' + T(I[k][0], I[k][1]) + '</span>' : '';
+      if (!v) return '<span class="soc off" title="' + T(I[k][0] + ': coming soon', I[k][1] + ': قريبًا') + '" aria-label="' + T(I[k][0] + ': coming soon', I[k][1] + ': قريبًا') + '">' + ic + (big ? '<span>' + T(I[k][0], I[k][1]) + ' <small>' + T('coming soon', 'قريبًا') + '</small></span>' : '') + '</span>';
+      return '<a class="soc ' + k + '" href="' + href(k, v).replace(/"/g, '&quot;') + '"' + (k === 'email' ? '' : ' target="_blank" rel="noopener"') + ' aria-label="' + T(I[k][0], I[k][1]) + '">' + ic + lab + '</a>';
     }).join('');
-  });
+  }); }
+  drawSocial(); document.addEventListener('site-lang', drawSocial);
 })();
 
 /* ===== Hero: a calm moving picture (atom + travelling wave). Slow, pausable, stops when off-screen,
@@ -1217,8 +1259,9 @@ var CONTACT = {
   }
   function loop(ts) { raf = 0; if (!(on && vis && user)) return; var dt = Math.min(.05, (ts - (last || ts)) / 1000); last = ts; t += dt; draw(); raf = requestAnimationFrame(loop); }
   function go() { if (!raf && on && vis && user && !(reduce && reduce.matches)) { last = 0; raf = requestAnimationFrame(loop); } }
-  btn.addEventListener('click', function () { user = !user; btn.setAttribute('aria-pressed', String(!user)); btn.textContent = user ? 'Pause' : 'Play'; go(); });
-  if (reduce && reduce.matches) { user = false; btn.textContent = 'Play'; btn.setAttribute('aria-pressed', 'true'); }
+  btn.addEventListener('click', function () { user = !user; btn.setAttribute('aria-pressed', String(!user)); btn.textContent = user ? T('Pause', 'إيقاف') : T('Play', 'تشغيل'); go(); });
+  document.addEventListener('site-lang', function () { btn.textContent = user ? T('Pause', 'إيقاف') : T('Play', 'تشغيل'); });
+  if (reduce && reduce.matches) { user = false; btn.textContent = T('Play', 'تشغيل'); btn.setAttribute('aria-pressed', 'true'); }
   if (window.IntersectionObserver) new IntersectionObserver(function (e) { vis = e[0].isIntersecting; go(); }).observe(cv);
   document.addEventListener('visibilitychange', function () { on = !document.hidden; go(); });
   new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -1230,22 +1273,23 @@ var CONTACT = {
 <script>
 (function(){
   if (!window.Tour) return;
-  var steps = [
-    { el: '#q', title: 'Search', text: 'Type a topic, for example waves, titration or half-life.' },
-    { el: '#gradeSeg', title: 'Your grade', text: 'Pick a grade to see only its labs, in the order of your textbook.' },
-    { el: '#subSeg', title: 'Subject', text: 'Physics, chemistry, or both.' },
-    { el: function () { return document.querySelector('#list .card'); }, title: 'Open a lab', text: 'The picture shows what you will see. Tap the card to start.' },
-    { el: function () { return document.querySelector('#list .card .share'); }, title: 'Share with the class', text: 'Shows a QR code students can scan, or puts the link big on the board.' },
-    { el: function () { var c = document.querySelector('#list .card a.cam, #list .card .cam'); return c; }, title: 'Camera labs', text: 'Some labs also come with a camera version: you move the apparatus with your own hand.' },
-    { el: '#themeBtn', title: 'Light or dark', text: 'Dark is easier on the eyes in a dim room. Every lab remembers your choice.' }
-  ];
-  function run() { Tour.start(steps, { key: 'home' }); }
+  function steps() { return [
+    { el: '#q', title: T('Search', 'بحث'), text: T('Type a topic, for example waves, titration or half-life.', 'اكتب موضوعًا، مثل: موجات أو حركة أو كيمياء.') },
+    { el: '#gradeSeg', title: T('Your grade', 'صفّك'), text: T('Pick a grade to see only its labs, in the order of your textbook.', 'اختر صفّك لترى مختبراته فقط، بترتيب كتابك المدرسي.') },
+    { el: '#subSeg', title: T('Subject', 'المادة'), text: T('Physics, chemistry, or both.', 'فيزياء أو كيمياء أو كلاهما.') },
+    { el: function () { return document.querySelector('#list .card'); }, title: T('Open a lab', 'افتح مختبرًا'), text: T('The picture shows what you will see. Tap the card to start.', 'تُظهر الصورة ما ستراه. اضغط على البطاقة للبدء.') },
+    { el: function () { return document.querySelector('#list .card .share'); }, title: T('Share with the class', 'شاركه مع الصف'), text: T('Shows a QR code students can scan, or puts the link big on the board.', 'يعرض رمز QR يمسحه الطلاب، أو يعرض الرابط كبيرًا على السبورة.') },
+    { el: function () { var c = document.querySelector('#list .card a.cam, #list .card .cam'); return c; }, title: T('Camera labs', 'مختبرات الكاميرا'), text: T('Some labs also come with a camera version: you move the apparatus with your own hand.', 'لبعض المختبرات نسخة بالكاميرا: تحرّك الأدوات بيدك.') },
+    { el: '#themeBtn', title: T('Light or dark', 'فاتح أو داكن'), text: T('Dark is easier on the eyes in a dim room. Every lab remembers your choice.', 'الوضع الداكن أريح للعين في الغرفة المعتمة. كل مختبر يتذكّر اختيارك.') }
+  ]; }
+  function L() { return { key: 'home', skipText: T('Skip tour', 'تخطَّ الجولة'), doneText: T('Done', 'تم'), nextText: T('Next', 'التالي'), backText: T('Back', 'السابق') }; }
+  function run() { Tour.start(steps(), L()); }
   document.getElementById('tourBtn').onclick = run;
-  setTimeout(function () { Tour.offer({ key: 'home', near: '#tourBtn', title: 'New here?', text: 'A 30-second tour shows how to find a lab and share it with your class.', start: run }); }, 1200);
+  setTimeout(function () { Tour.offer({ key: 'home', near: '#tourBtn', title: T('New here?', 'جديد هنا؟'), text: T('A 30-second tour shows how to find a lab and share it with your class.', 'جولة مدتها 30 ثانية تريك كيف تجد مختبرًا وتشاركه مع صفك.'), start: run, goText: T('Show me', 'أرني'), noText: T('No thanks', 'لا، شكرًا') }); }, 1200);
 })();
 </script>
 
-<button type="button" class="tofilters" id="toFilters" aria-label="Back to the filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Filters <span class="tf-n" id="tfN"></span></button>
+<button type="button" class="tofilters" id="toFilters" aria-label="Back to the filters" data-ar-aria="العودة إلى التصفية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-ar="التصفية">Filters</span> <span class="tf-n" id="tfN"></span></button>
 <script>
 (function(){
   var b = document.getElementById('toFilters'), f = document.querySelector('.filters'), n = document.getElementById('tfN');
