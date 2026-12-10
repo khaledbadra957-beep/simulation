@@ -415,6 +415,27 @@ function getFldLines(P){
    if(pts.length>6)fldLines.push(pts);
   }
  });
+ mags.forEach(m=>{
+  const sx=m.cx-m.pol*m.hw*.84,nSeeds=mags.length===1?14:10;
+  for(let k=0;k<nSeeds;k++){
+   const ang=(k+.5)/nSeeds*TAU;
+   if(Math.abs(Math.sin(ang))<.16&&Math.cos(ang)*m.pol>0)continue; /* skip straight forward into bar */
+   let x=sx+.24*Math.cos(ang),z=.24*Math.sin(ang),hitN=false;
+   const pts=[[x,z]];
+   for(let st=0;st<95;st++){
+    const [bx,bz]=magB(x,z,P),bm=Math.hypot(bx,bz);
+    if(bm<1e-4)break;
+    const ds=.085,mx=x-.5*ds*bx/bm,mz=z-.5*ds*bz/bm;
+    const [bx2,bz2]=magB(mx,mz,P),bm2=Math.hypot(bx2,bz2)||1;
+    x-=ds*bx2/bm2;z-=ds*bz2/bm2;
+    if(Math.abs(x)>3.85||Math.abs(z)>2.35)break;
+    pts.push([x,z]);
+    if(mags.some(q=>Math.hypot(x-(q.cx+q.pol*q.hw*.84),z)<.23)){hitN=true;break}
+    if(st>4&&insideMag(x,z,mags,-.06)){hitN=true;break}
+   }
+   if(!hitN&&pts.length>6){pts.reverse();fldLines.push(pts)}
+  }
+ });
  return fldLines;
 }
 let fldLang='en';
@@ -618,9 +639,9 @@ FLD.three={fov:()=>44,
    g.domGrp.add(arw);g.domArrows.push(arw);
   }
   sc.add(g.domGrp);
-  /* Field lines pool (up to 28 lines, 100 pts each) + midpoint cones */
-  g.lines=Array.from({length:28},()=>{const l=dashLine(TH,0x2f6fd0,100);sc.add(l);return l});
-  g.cones=Array.from({length:28},()=>{const c=new TH.Mesh(new TH.ConeGeometry(.065,.18,10),new TH.MeshBasicMaterial({color:0x2f6fd0}));c.visible=false;sc.add(c);return c});
+  /* Field lines pool (up to 48 lines, 100 pts each) + midpoint cones */
+  g.lines=Array.from({length:48},()=>{const l=dashLine(TH,0x2f6fd0,100);sc.add(l);return l});
+  g.cones=Array.from({length:48},()=>{const c=new TH.Mesh(new TH.ConeGeometry(.065,.18,10),new TH.MeshBasicMaterial({color:0x2f6fd0}));c.visible=false;sc.add(c);return c});
   /* Iron filings InstancedMesh */
   g.filings=new TH.InstancedMesh(new TH.BoxGeometry(.13,.02,.024),new TH.MeshStandardMaterial({color:0x334155,metalness:.7,roughness:.35}),FILINGS.length);
   sc.add(g.filings);
@@ -1506,8 +1527,8 @@ MOT.three={fov:()=>43,
   nPole.position.set(-2.15,0,-.1);sc.add(nPole);
   const sPole=new TH.Mesh(new TH.BoxGeometry(.85,1.8,2.2),new TH.MeshStandardMaterial({color:0x2563eb,roughness:.4}));
   sPole.position.set(2.15,0,-.1);sc.add(sPole);
-  const lN=label3(TH,'N','#ffffff',.42);lN.position.set(-2.15,.98,.85);sc.add(lN);
-  const lS=label3(TH,'S','#ffffff',.42);lS.position.set(2.15,.98,.85);sc.add(lS);
+  const lN=label3(TH,'N','#ffffff',.42);lN.position.set(-2.15,.48,1.06);sc.add(lN);
+  const lS=label3(TH,'S','#ffffff',.42);lS.position.set(2.15,.48,1.06);sc.add(lS);
   /* Uniform B arrows from N to S */
   [-.55,0,.55].forEach(z=>{
    const a=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(-1.55,0,z-.1),3.1,0x3b82f6,.22,.14);
