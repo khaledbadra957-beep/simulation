@@ -348,3 +348,120 @@ html.stage-ui.theme-fade,html.stage-ui.theme-fade *{transition:background-color 
 @media (prefers-reduced-motion: reduce){
   html.stage-ui *,html.stage-ui *::before,html.stage-ui *::after{animation:none!important;transition:none!important}
 }
+
+/* Guided investigation pilot. The original screens and tour targets stay available. */
+.gl-active > :not(.gl-layout) { display:none !important }
+html body .gl-active:not([hidden]) { display:block; padding:0; min-width:0 }
+.gl-layout { --gl-role:var(--subject-physics); display:grid; grid-template-columns:minmax(0,1fr) minmax(305px,29%); grid-template-rows:auto minmax(0,1fr) auto; grid-template-areas:"tools tools" "stage side" "transport side"; gap:12px; height:100%; min-height:0; color:var(--ink); font:16px/1.45 var(--body) }
+.gl-layout[lang=ar] { font:16px/1.65 var(--arabic) }
+.gl-tools,.gl-presets,.gl-sheet-head {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gl-tools { grid-area:tools }
+.gl-spacer { flex:1 }
+.gl-tools [data-gl=lab],.gl-tools [data-gl=graph],.gl-stage [data-gl=controls] {display:none}
+.gl-layout [data-gl],.gl-presets button,.gl-guide summary {min-height:44px;min-width:44px;border:1px solid var(--border-strong);border-radius:var(--r-ctl);padding:8px 12px;background:var(--surface);color:var(--ink);cursor:pointer;font:700 15px/1.25 var(--body)}
+.gl-layout[lang=ar] :is([data-gl],.gl-guide summary){font-family:var(--arabic);line-height:1.65}
+.gl-layout [aria-pressed=true]:is([data-gl],.gl-presets button){background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.gl-layout button.gl-main,.gl-layout [data-gl=controls] {background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.gl-layout .gl-main {width:100%;margin:10px 0}
+.gl-layout .gl-main:disabled {background:var(--sunk);color:var(--muted);border-style:dashed;cursor:default}
+.gl-layout :focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+.gl-stage {grid-area:stage;position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.gl-bench,.gl-plot {position:relative;min-width:0;border:1px solid var(--line);border-radius:var(--r-card);background:var(--stage);overflow:hidden}
+.gl-bench {flex:1 1 auto;min-height:0}
+.gl-plot {flex:0 1 clamp(115px,19vh,210px);min-height:90px}
+.gl-plot:has(> [hidden]) {display:none}
+html body .gl-bench > :is(.scene,.stagewrap),html body .gl-plot > .extra {position:absolute;inset:0;margin:0;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;border:0}
+html body .gl-bench canvas,html body .gl-plot canvas {position:absolute;inset:0;width:100%!important;height:100%!important;min-height:0;max-height:none;aspect-ratio:auto;border:0}
+.gl-transport {grid-area:transport;min-width:0}
+.gl-side {grid-area:side;display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;overflow:auto;padding:2px}
+.gl-guide,.gl-explain {background:var(--surface);border-radius:var(--r-card);border:1px solid var(--line);padding:18px;min-width:0}
+.gl-guide h2 {font:800 clamp(23px,2vw,30px)/1.14 var(--display);color:var(--ink);letter-spacing:normal;text-transform:none;margin:0 0 14px}
+.gl-guide h3,.gl-explain h3 {font:700 16px/1.4 var(--body);letter-spacing:normal;text-transform:none;margin:5px 0 8px;color:var(--ink)}
+.gl-layout[lang=ar] :is(h2,h3) {font-family:var(--arabic);line-height:1.65}
+.gl-guide ol {padding:0;margin:0;list-style:none;counter-reset:gl-step}
+.gl-guide li {display:flex;gap:10px;align-items:center;min-height:32px;counter-increment:gl-step;color:var(--muted)}
+.gl-guide li:before {content:counter(gl-step);display:grid;place-items:center;border:1px solid var(--border-strong);border-radius:50%;min-width:24px;height:24px;font:600 14px var(--data)}
+.gl-guide li[aria-current=step] {color:var(--ink);font-weight:700}
+.gl-guide li[aria-current=step]:before {color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+.gl-guide details {margin:12px 0 0}
+.gl-guide summary {border-inline:0;border-bottom:0;border-radius:0;padding-inline:0}
+.gl-adjust {display:grid;gap:10px;min-width:0}
+.gl-adjust :is(select,input,.tablewrap,.group) {max-width:100%;min-width:0}
+.gl-adjust .seg {flex-wrap:wrap}
+.gl-explain {border-inline-start:4px solid var(--gl-role)}
+.gl-explain p {margin:4px 0 8px}
+.gl-explain output {display:block;padding:9px 12px;border-radius:var(--r-ctl);background:var(--sunk);color:var(--gl-role);text-align:left;font:600 16px/1.5 var(--data);unicode-bidi:isolate;overflow-wrap:anywhere}
+.gl-dialog {color:var(--ink);background:var(--surface);max-width:100%;padding:14px;max-height:78dvh;width:100%;margin:auto 0 0;border:1px solid var(--line);border-radius:var(--r-dialog) var(--r-dialog) 0 0;box-sizing:border-box;overscroll-behavior:contain}
+.gl-dialog::backdrop {background:var(--bg-scrim)}
+.gl-sheet-head {justify-content:space-between}
+.gl-dialog .gl-guide {border:0;padding:12px 2px}
+html body:has(.gl-active) .lg-help.lg-float {display:none}
+#p-tit .gl-layout {--gl-role:var(--subject-chemistry);height:clamp(580px,calc(100dvh - 245px),980px)}
+#p-tit .gl-bench {min-height:295px}
+#p-tit .gl-transport {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#p-tit .gl-transport .card {margin:0;flex:1;min-width:155px}
+#p-tit .gl-transport .readouts {margin:0}
+#p-tit .gl-adjust .benchhead {align-items:stretch;flex-direction:column}
+@media(max-width:860px){
+ html.stage-ui body:has(.gl-active) .screens {padding:6px 8px calc(var(--bar-h) + 8px)}
+ .gl-layout,#p-tit .gl-layout {grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(240px,1fr) auto auto;grid-template-areas:"tools" "stage" "transport" "side";height:calc(100dvh - 144px);gap:6px}
+ .gl-tools [data-gl=lab],.gl-tools [data-gl=graph],.gl-stage [data-gl=controls] {display:inline-flex;align-items:center;justify-content:center}
+ .gl-tools {gap:4px}
+ .gl-stage [data-gl=controls] {position:absolute;z-index:2;inset-inline-end:8px;top:8px;box-shadow:var(--sh-dialog)}
+ .gl-stage .gl-bench,.gl-stage .gl-plot {display:block;position:absolute;inset:0;min-height:0}
+ .gl-layout[data-view=lab] .gl-plot,.gl-layout[data-view=graph] .gl-bench {visibility:hidden;pointer-events:none}
+ .gl-side {overflow:visible;padding:0}
+ .gl-side .gl-guide {display:none}
+ .gl-explain {padding:8px 12px}
+ .gl-explain h3,.gl-explain p {margin-block:0 3px}
+ .gl-layout .transport {gap:4px;flex-wrap:wrap}
+ .gl-transport .grow:empty {display:none}
+ .gl-layout .btn,.gl-layout .seg button,.gl-layout summary {min-height:44px}
+ .gl-layout .gl-adjust :is(input[type=range],.chk label) {min-height:44px}
+ html body .wrap:has(#p-tit.gl-active) :is(.lede,.eyebrow) {display:none}
+ html body .wrap:has(#p-tit.gl-active) {padding-inline:8px;row-gap:6px}
+ #p-tit .gl-layout {height:calc(100dvh - 220px);min-height:555px}
+ #p-tit.gl-active {border:0;border-radius:0}
+ #p-tit .gl-bench {min-height:0}
+ #p-tit .gl-transport .card {flex-basis:100%;padding:4px 8px}
+ #p-tit .gl-transport .readouts {display:flex;gap:10px;justify-content:space-between}
+ #p-tit .gl-transport .readouts div {font-size:13px}
+ .gl-adjust .ans {flex-wrap:wrap}
+ .gl-layout .gl-transport .btn,.gl-layout .seg button {padding-inline:8px}
+}
+
+/* Keep the older Titration shell within the same viewport budget as the stage shell. */
+html body .wrap:has(#p-tit.gl-active) {
+ position:fixed;inset:0 0 calc(72px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;margin:0;
+ display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:center;
+ gap:6px 12px;padding:6px 14px;box-sizing:border-box;background:var(--bg)
+}
+html body .wrap:has(#p-tit.gl-active) > .mk-home {grid-area:1/1;margin:0}
+html body .wrap:has(#p-tit.gl-active) > header {grid-area:1/2;align-items:center;margin:0}
+html body .wrap:has(#p-tit.gl-active) header :is(.lede,.eyebrow) {display:none}
+html body .wrap:has(#p-tit.gl-active) header h1 {font-size:21px}
+html body .wrap:has(#p-tit.gl-active) > main {grid-area:2/1/3/3;align-self:stretch;display:flex;flex-direction:column;min-height:0;gap:6px}
+html body #p-tit.gl-active {flex:1;min-height:0;overflow:visible;margin:0;background:transparent;border:0;box-shadow:none}
+html body #p-tit.gl-active .gl-layout {height:100%;min-height:0}
+html body .wrap:has(#p-tit.gl-active) > footer {display:none}
+.gl-picker {display:none}
+.gl-adjust .tools {display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:860px){
+ html body .wrap:has(#p-tit.gl-active) {padding:4px 8px;gap:4px 8px}
+ html body .wrap:has(#p-tit.gl-active) > .mk-home {font-size:13px;min-height:44px}
+ html body .wrap:has(#p-tit.gl-active) > main > .tabs {display:none}
+ html body .wrap:has(#p-tit.gl-active) header h1 {font-size:17px}
+ .gl-picker {display:block;max-width:100%;min-width:44px;min-height:44px;padding:4px;color:var(--ink);background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-ctl);font:700 14px var(--body)}
+
+ .gl-tools {flex-wrap:nowrap} .gl-layout .gl-tools [data-gl]{padding-inline:9px} .wrap:has(#p-tit.gl-active) header .gl-picker{width:95px} html body .wrap:has(#p-tit.gl-active) header{flex-wrap:nowrap}
+ #p-tit .gl-transport .transport {display:flex;flex-wrap:wrap;gap:4px}
+ #p-tit .gl-transport .flabel {display:none}
+ #p-tit .gl-transport .readouts div {display:flex;gap:5px;align-items:baseline}
+ html body #p-tit .gl-transport .readouts dd {font-size:14px}
+ .gl-layout .gl-explain output {font-size:15px}
+}
+@media(max-height:650px){html body .wrap:has(#p-tit.gl-active){position:static;min-height:100vh;margin-bottom:75px}html body #p-tit.gl-active .gl-layout{min-height:580px}}
+
+.gl-bench,.gl-plot{direction:ltr}
+
+.gl-transport dd{direction:ltr;unicode-bidi:isolate}.gl-explain{--gl-role:var(--subject-physics)}#p-tit .gl-explain{--gl-role:var(--subject-chemistry)}

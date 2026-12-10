@@ -246,7 +246,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 @media(max-width:520px){#pr-kit .scene > canvas.pr-cam{width:104px!important}#pr-kit .pr-coach{font-size:13px;padding:5px 8px}#pr-kit .pr-coach small{font-size:11.5px}}
 @media(max-width:820px){#p-practical{grid-template-columns:minmax(0,1fr)}#pr-desk{border:0;padding:0}#pr-kit .scene{height:320px}#pr-sheet table{min-width:640px}}
 #main{display:inherit;flex-direction:column;grid-template-columns:minmax(0,1fr);row-gap:inherit}
-</style><script src="lab-viz.js"></script><script src="parts.js"></script>
+</style><script src="guided-layout.js"></script><script src="lab-viz.js"></script><script src="parts.js"></script>
 <script src="bench-setup.js"></script><link rel="stylesheet" href="site.css">
 </head><body>
 
@@ -743,6 +743,7 @@ const IND=[{id:'php',name:'Phenolphthalein (8.2–10)',col:pH=>pH<8.2?[255,255,2
  {id:'none',name:'No indicator',col:()=>[255,255,255,0]}];
 RX.forEach(r=>$('#rxSel').insertAdjacentHTML('beforeend',`<option value="${r.id}">${r.name}</option>`));
 IND.forEach(i=>$('#indSel').insertAdjacentHTML('beforeend',`<option value="${i.id}">${i.name}</option>`));
+let titGuide;
 const tt={rx:RX[0],Ca:0.05,Vb:0,init:0,flow:0,drops:[],flashes:[],hist:[],trials:[],acc:0};
 const Veq=()=>tt.rx.type==='rx'?tt.Ca*tt.rx.Va/(5*tt.rx.Cb):tt.rx.z*tt.Ca*tt.rx.Va/tt.rx.Cb;
 function pHof(Vb){const r=tt.rx,Vt=(r.Va+Vb)/1000,na=tt.Ca*r.Va/1000,Na=r.Cb*Vb/1000/Vt,Ct=na/Vt;
@@ -754,9 +755,9 @@ function newUnknown(){const r=RX.find(x=>x.id===$('#rxSel').value);tt.rx=r;const
  $('#titInfo').innerHTML=`Flask: <b>Vₐ = ${r.Va} mL</b> of ${r.acid} (unknown concentration)${r.type==='rx'?', acidified with H₂SO₄':''}. Burette: <b>${r.base}</b>, C = ${r.Cb} mol/L.${r.type==='rx'?' KMnO₄ is its own indicator: the end point is the first permanent pale pink.':''}`;
  $('#ruleTxt').textContent=r.rule;$('#cInLab').textContent=`C(${r.acid}) =`;$('#rMeterLab').textContent=r.type==='rx'?'n(Fe²⁺) left':'pH';$('#cMeter').parentElement.style.display=r.type==='rx'?'none':'';
  tt.trials=[];renderTrials();$('#cMsg').hidden=true;$('#cSolTxt').hidden=true;$('#cIn').value='';refillT()}
-function refillT(){tt.init=Math.round(Math.random()*20)*0.05;tt.Vb=0;tt.hist=[[0,tt.rx.type==='rx'?tt.Ca*tt.rx.Va:pHof(0)]];tt.drops=[];tt.flashes=[];setFlow(0);drawTit()}
+function refillT(){tt.init=Math.round(Math.random()*20)*0.05;tt.Vb=0;tt.hist=[[0,tt.rx.type==='rx'?tt.Ca*tt.rx.Va:pHof(0)]];tt.drops=[];tt.flashes=[];setFlow(0);drawTit();titGuide?.reset()}
 function setFlow(f){tt.flow=f;$$('[data-flow]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.flow===f))}
-function addV(dv){const room=50-tt.init-tt.Vb;if(room<=0){setFlow(0);return}dv=Math.min(dv,room);tt.Vb+=dv;const y=tt.rx.type==='rx'?Math.max(0,tt.Ca*tt.rx.Va-5*tt.rx.Cb*tt.Vb):pHof(tt.Vb);tt.hist.push([tt.Vb,y]);
+function addV(dv){const room=50-tt.init-tt.Vb;if(room<=0){setFlow(0);return}dv=Math.min(dv,room);tt.Vb+=dv;const y=tt.rx.type==='rx'?Math.max(0,tt.Ca*tt.rx.Va-5*tt.rx.Cb*tt.Vb):pHof(tt.Vb);tt.hist.push([tt.Vb,y]);titGuide?.refresh();
  // local flash: colour where the drop lands lasts longer near the end point
  const dist=Math.abs(tt.Vb-Veq());tt.flashes.push({t:0,life:Math.min(3,0.25+0.25/Math.max(.02,dist)),x:(Math.random()-.5)*30})}
 $$('[data-flow]').forEach(b=>b.onclick=()=>setFlow(+b.dataset.flow));
@@ -774,7 +775,7 @@ $('#cSol').onclick=()=>{const r=tt.rx,ve=Veq();const el=$('#cSolTxt');el.hidden=
  :`${r.rule}\nTrue V_E = ${fx(ve,2)} mL (your concordant trials should agree)\nCₐ = ${r.z===2?'C_b × V_E / (2 × Vₐ)':'C_b × V_E / Vₐ'} = ${r.Cb} × ${fx(ve,2)} / ${r.z===2?'(2 × '+r.Va+')':r.Va} = ${(r.Cb*ve/(r.z*r.Va)).toPrecision(3)} mol/L`};
 const TG={};
 const SU=id=>!window.__su||window.__su.has(id);
-function drawTit(){if(tab!=='tit')return;const c=$('#tcv');const {x,w,h}=fit(c);x.clearRect(0,0,w,h);const base=h-24;const r=tt.rx;LabViz.bench(x,w,h,base);
+function drawTit(){if(tab!=='tit'||!$('#tcv').clientWidth)return;const c=$('#tcv');const {x,w,h}=fit(c);x.clearRect(0,0,w,h);const base=h-24;const r=tt.rx;LabViz.bench(x,w,h,base);
  const SUa=!!(window.__su&&window.__su.active),SUd=SUa&&SU('flask')&&SU('fill')&&SU('burette')&&SU('stirbar');
  // stand (Set it up: only the pieces already placed are drawn)
  if(SU('clamp'))LabViz.stand(x,w*.16+3,20,base,w*.3,91,w*.42);else if(SU('stand'))LabViz.stand(x,w*.16+3,20,base,w*.3);
@@ -1130,6 +1131,85 @@ function exSolve(){const X=exRead();if(!X||!window.Tour)return;
   steps.push({title:'Your answers',html:calc(`m = C × V × M = ${C} × ${V/1000} × ${so.M} = ${fx(need,2)} g\nGlassware: analytical balance, beaker, stirring rod, funnel, ${V} mL volumetric flask`)+'<p>Compare them with your own working.</p>'})}
  setTimeout(()=>Tour.start(steps,{label:'Exercise',skipText:'Stop',doneText:'Finish',lazy:true}),80)}
 $('#exSolve').onclick=exSolve;
+const practicalPicker = document.createElement('select');
+practicalPicker.className = 'gl-picker';
+function placeTitrationTools() {
+ const host = matchMedia('(max-width:860px)').matches ? $('#p-tit .gl-adjust') : $('.wrap > header');
+ host.append($('#fsBtn').closest('.tools'));
+}
+const titScreens = [
+ ['dil','Dilution','التخفيف'], ['prep','Preparation','التحضير'], ['tit','Titration','المعايرة'],
+ ['real','Real lab','المختبر الفعلي'], ['practical','Do the practical','نفّذ التجربة']
+];
+practicalPicker.onchange = () => {
+ const next = practicalPicker.value;
+ practicalPicker.value = 'tit';
+ document.querySelector('.tab[data-tab="'+next+'"]').click();
+};
+const guidedReactions = ['fo','hcl','h2so4'];
+titGuide = GuidedLayout.mount($('#p-tit'), {
+ enter() { document.querySelector('.wrap > header').append(practicalPicker); placeTitrationTools(); },
+ resize: placeTitrationTools,
+ leave() { practicalPicker.remove(); },
+ labels: {
+   'Stopcock:':'الصنبور','Closed':'مغلق','Slow':'بطيء','Fast':'سريع','One drop':'قطرة واحدة','New trial':'محاولة جديدة',
+   'Burette reading now':'قراءة السحاحة','Reaction':'التفاعل','Indicator':'الكاشف','New unknown':'عيّنة مجهولة جديدة',
+   'Record this trial':'سجّل هذه المحاولة','Find the unknown concentration':'أوجد التركيز المجهول',
+   'Check':'تحقّق','Show solution':'اعرض الحل','pH meter':'مقياس الرقم الهيدروجيني','Show the equivalence point':'أظهر نقطة التكافؤ',
+   'Dark mode':'الوضع الداكن','Light mode':'الوضع الفاتح','Full screen':'ملء الشاشة'
+ },
+ translate(tr) {
+   practicalPicker.setAttribute('aria-label',tr('Experiment','التجربة'));
+   practicalPicker.replaceChildren(...titScreens.map(([id,en,ar]) => new Option(tr(en,ar),id)));
+   practicalPicker.value = 'tit';
+ },
+ visible: () => tab === 'tit' && root.dataset.phase === 'lab',
+ question: ['What is the unknown concentration?','ما التركيز المجهول؟'],
+ steps: [['Read the burette','اقرأ السحاحة'],['Find the end point','حدِّد نقطة النهاية'],['Estimate concentration','قدِّر التركيز']],
+ presets: ['HCOOH','HCl','H₂SO₄'],
+ slots() {
+   const bench = $('#p-tit');
+   const columns = bench.querySelectorAll('.grid2 > .col');
+   return {
+     bench: [$('#tcv').parentElement], plot: [$('#tg')],
+     transport: [columns[0].querySelector('.transport'),$('#rBur').closest('.card')],
+     adjust: [document.querySelector('.wrap > header .tools'),document.querySelector('.wrap > footer'),bench.querySelector('.benchhead'),$('#titInfo'),columns[0].querySelector('.note'),
+       ...Array.from(columns[1].children).filter(el => el.id !== 'tg' && !el.contains($('#rBur')))]
+   };
+ },
+ choose(i) {
+   $('#rxSel').value = guidedReactions[i]; newUnknown(); return 0;
+ },
+ advance(step) {
+   if (step === 1) $('#recBtn').click();
+   // Record already refills the burette and retains the trial for the calculation.
+   return (step + 1) % 3;
+ },
+ draw: drawTit,
+ read(step,tr) {
+   const r = tt.rx, trial = tt.trials[tt.trials.length - 1];
+   if (tt.Vb > 0) step = 1;
+   if (step === 2 && !trial) step = 0;
+   const preset = guidedReactions.indexOf(r.id);
+   if (step === 0) return {step,preset,action:tr('Read initial volume','اقرأ الحجم الابتدائي'),
+     note:tr('Read the bottom of the meniscus at eye level.','اقرأ أسفل السطح الهلالي للسائل في مستوى العين.'),
+     equation:`Vᵢ = ${fx(tt.init,2)} mL · Vₐ = ${r.Va} mL`};
+   if (step === 1) return {step,preset,action:tr('Record this trial','سجّل هذه المحاولة'),disabled:tt.Vb<=0,
+     note:tr('Watch the indicator. Close the tap at the end point and record your trial.','راقب الكاشف. أغلق الصنبور عند نقطة النهاية وسجّل المحاولة.'),
+     equation:`ΔV = ${fx(tt.init+tt.Vb,2)} − ${fx(tt.init,2)} = ${fx(tt.Vb,2)} mL`};
+   const factor = r.type === 'rx' ? 5 : 1 / r.z;
+   const value = factor * r.Cb * trial.v / r.Va;
+   const ratio = r.type === 'rx' ? '5 × ' : '';
+   const denominator = r.z === 2 ? '(2 × '+r.Va+')' : r.Va;
+   return {step,preset,action:tr('Measure another trial','أجرِ محاولة أخرى'),
+     note:Math.abs(trial.over) > 0.3 ? tr('This trial missed the end point. Repeat it before using the estimate.','لم تتوقّف هذه المحاولة عند نقطة النهاية. كرّرها قبل اعتماد التقدير.') : tr('This estimate uses your last titre. Repeat and compare the trials.','يستند هذا التقدير إلى الحجم المستهلَك في محاولتك الأخيرة. كرّر التجربة وقارن النتائج.'),
+     equation:`C(${r.acid}) ≈ ${ratio}${r.Cb} × ${fx(trial.v,2)} / ${denominator} = ${value.toPrecision(3)} mol/L`};
+ }
+});
+
+
+
+
 </script>
 <script src="sim-kit.js"></script>
 <script src="hand-input.js"></script>
