@@ -43,13 +43,14 @@ PREP = {
   'optics-lab': "(()=>{const k=window.opticsKits?.[tab];if(k){k.goBeat(tab==='mirrors'?2:0);k.state.travel=k.state.model.end}})()",
   'fluids-lab': "(()=>{const k=window.fluidKits?.[tab];if(k){k.goBeat(tab==='buoyancy'?3:0);for(let i=0;i<5000&&!k.state.done;i++)specs[tab].module.step(0.02,k.P,k.state);k.setActive(true)}})()",
   'waveoptics-lab': "(()=>{const k=window.waveKits?.[tab];if(k){k.state.travel=k.state.end;k.setActive(true)}})()",
+  'magnetism-lab': "(()=>{const go=(k,n,t)=>{if(!window[k])drawAll();const K=window[k];if(K){K.goBeat(n);if(t!=null)K.state.t=t}};if(tab==='fields')go('__mgFields',0,1.2);if(tab==='wires')go('__mgWires',4,1.5);if(tab==='force')go('__mgForce',0,1.2);if(tab==='motor')go('__mgMotor',0,0);if(tab==='charges')go('__mgCharges',0,1.8)})()",
   'electrons-lab': "(()=>{if(tab==='cfg'&&cf.z!==26){setZ(26);setMode('show')}if(tab==='trend'){tr.b=17;drawTrend()}if(tab==='light'&&!lt.lines.length){lt.lines=[3,4,5,6].map(n=>({nm:lam(n,2),lab:n+'→2'}));lt.e.n=2;showPhoton(lam(4,2));drawLight();drawSpec()}})()",
   'five-types-of-chemical-reactions': "document.querySelector('[data-tab=pat]').click()",
   'galvanic-cell-lab': "(()=>{const b=document.getElementById('swBtn');if(/Close/.test(b.textContent))b.click()})()",
   'pulse-at-a-boundary': "(()=>{const s=document.getElementById('scrub');document.getElementById('play').click();s.value=330;s.dispatchEvent(new Event('input'))})()",
 }
 # which screen makes the homepage card of a stage-layout lab (default: 'lab', else the first screen)
-CARD = {'waveoptics-lab': 'double', 'fluids-lab': 'buoyancy', 'optics-lab': 'mirrors', 'momentum-lab': 'stop', 'projectile-circular-lab': 'launch', 'ramp-friction-lab': 'floor', 'forces-lab': 'push', 'motion-graphs-lab': 'road', 'roller-coaster-lab': 'ride', 'mole-lab': 'sto', 'states-of-matter-lab': 'phase', 'organic-naming-lab': 'build', 'chemical-change-lab': 'signs'}
+CARD = {'magnetism-lab': 'fields', 'waveoptics-lab': 'double', 'fluids-lab': 'buoyancy', 'optics-lab': 'mirrors', 'momentum-lab': 'stop', 'projectile-circular-lab': 'launch', 'ramp-friction-lab': 'floor', 'forces-lab': 'push', 'motion-graphs-lab': 'road', 'roller-coaster-lab': 'ride', 'mole-lab': 'sto', 'states-of-matter-lab': 'phase', 'organic-naming-lab': 'build', 'chemical-change-lab': 'signs'}
 
 async def shot_screen(pg):
     """The visible screen's scene; for a solo (scrolling) screen, the part of it in view."""
