@@ -1,12 +1,12 @@
 <!doctype html><html lang="en" class="stage-ui"><head><script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Momentum and Collisions</title>
-<meta name="description" content="Stop a car gently or against a wall, drop an egg on the floor or a pillow, crash carts that bounce or stick, explore recoil (skaters, astronaut thruster Example 4, boat), and crash cars on ice, in 3D. Momentum, impulse and kinetic energy (KE = p²/2m), Inspire Physics Module 9, in English or Arabic.">
+<meta name="description" content="Stop a car gently or against a wall, drop an egg on the floor or a pillow, crash carts that bounce or stick, explore recoil (skaters, astronaut thruster Example 4, boat), spin a figure skater (angular momentum Example 2), and crash cars on ice, in 3D. Momentum, impulse, angular momentum (L = Iω) and kinetic energy (KE = p²/2m), Inspire Physics Module 9, in English or Arabic.">
 <!-- og -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mr Khaled · Science Simulations">
 <meta property="og:title" content="Momentum and Collisions · Mr Khaled">
-<meta property="og:description" content="Stop a car gently or against a wall, drop an egg on the floor or a pillow, crash carts that bounce or stick, explore recoil (skaters, astronaut thruster Example 4, boat), and crash cars on ice, in 3D. Momentum, impulse and kinetic energy (KE = p²/2m), Inspire Physics Module 9, in English or Arabic.">
+<meta property="og:description" content="Stop a car gently or against a wall, drop an egg on the floor or a pillow, crash carts that bounce or stick, explore recoil (skaters, astronaut thruster Example 4, boat), spin a figure skater (angular momentum Example 2), and crash cars on ice, in 3D. Momentum, impulse, angular momentum (L = Iω) and kinetic energy (KE = p²/2m), Inspire Physics Module 9, in English or Arabic.">
 <meta property="og:url" content="https://khaledbadra957-beep.github.io/simulation/momentum-lab.html">
 <meta property="og:image" content="https://khaledbadra957-beep.github.io/simulation/og/momentum-lab.jpg">
 <meta property="og:image:width" content="1200">
@@ -204,6 +204,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
  <button class="tab" role="tab" aria-selected="false" data-tab="track" aria-controls="p-track">Collisions</button>
  <button class="tab" role="tab" aria-selected="false" data-tab="crash" aria-controls="p-crash">Car crashes</button>
  <button class="tab" role="tab" aria-selected="false" data-tab="recoil" aria-controls="p-recoil">Recoil</button>
+ <button class="tab" role="tab" aria-selected="false" data-tab="spin" aria-controls="p-spin">Spin</button>
  <button class="tab" role="tab" aria-selected="false" data-tab="chal" aria-controls="p-chal">Challenge</button>
 </div>
 <main class="screens">
@@ -211,15 +212,16 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
  <section class="screen" id="p-track" data-screens="track" role="tabpanel" hidden aria-label="Collisions"></section>
  <section class="screen" id="p-crash" data-screens="crash" role="tabpanel" hidden aria-label="Car crashes"></section>
  <section class="screen" id="p-recoil" data-screens="recoil" role="tabpanel" hidden aria-label="Recoil"></section>
+ <section class="screen" id="p-spin" data-screens="spin" role="tabpanel" hidden aria-label="Spin"></section>
  <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden><div class="solo-in">
   <div class="benchhead"><h2>Challenge</h2><span class="mono" id="score">Score 0 / 0</span></div>
   <p class="q" id="qText"></p><div class="opts" id="qOpts"></div><p class="status" id="qStatus" aria-live="polite" hidden></p>
   <div class="transport"><button class="btn primary" id="qNext" type="button">Next question</button></div>
  </div></section>
 </main>
-<p class="vh">Momentum, impulse, recoil, elastic and inelastic collisions, and the link between momentum and kinetic energy. Inspire Physics Grade 10, Module 9.</p>
+<p class="vh">Momentum, impulse, recoil, angular momentum of a spinning skater, elastic and inelastic collisions, and the link between momentum and kinetic energy. Inspire Physics Grade 10, Module 9.</p>
 <script src="sim-kit.js"></script>
-<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'stop', simple: true }, { id: 'stop', name: 'Impulse', tab: 'stop' }, { id: 'track', name: 'Collisions', tab: 'track' }, { id: 'crash', name: 'Car crashes', tab: 'crash' }, { id: 'recoil', name: 'Recoil', tab: 'recoil' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the lab scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or follow the motion where available.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'stop', simple: true }, { id: 'stop', name: 'Impulse', tab: 'stop' }, { id: 'track', name: 'Collisions', tab: 'track' }, { id: 'crash', name: 'Car crashes', tab: 'crash' }, { id: 'recoil', name: 'Recoil', tab: 'recoil' }, { id: 'spin', name: 'Spin', tab: 'spin' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the lab scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or follow the motion where available.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -240,7 +242,7 @@ new MutationObserver(()=>themeLabel()).observe(root,{attributes:true,attributeFi
 $('#themeBtn').onclick=()=>{const n=isDark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('site-theme',n)}catch(e){}themeLabel()};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeLabel);
 let tab='stop';
-const TABS=["stop", "track", "crash", "recoil", "chal"];
+const TABS=["stop", "track", "crash", "recoil", "spin", "chal"];
 $$('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));TABS.forEach(t=>$('#p-'+t).hidden=t!==tab);drawAll()});
 $('#fsBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen?.()}catch(e){}$('#fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen';setTimeout(drawAll,60)};
 document.addEventListener('fullscreenchange',()=>{$('#fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen';setTimeout(drawAll,60)});
@@ -287,7 +289,7 @@ function boxes(V,n){const top=30;if(V.w>=640){const W=Math.min(330,V.w*.36),h=Ma
  const w=(V.w-24-(n-1)*6)/n;return Array.from({length:n},(_,i)=>({x:12+i*(w+6),y:top,w,h:Math.min(118,V.h*.3)}))}
 function col2(V){if(V.w<640)return boxes(V,2);const W=Math.min(330,V.w*.36),av=V.h-30-12-8,h1=Math.min(230,av*.58),h2=Math.min(160,av-h1);return [{x:V.w-W-12,y:30,w:W,h:h1},{x:V.w-W-12,y:30+h1+8,w:W,h:h2}]}
 function panel(x,B,C,hi,title,arf){x.globalAlpha=.93;x.fillStyle=C.surface||'#fff';x.strokeStyle=hi?C.accent:C.line;x.lineWidth=hi?2.5:1;x.beginPath();x.roundRect?x.roundRect(B.x,B.y,B.w,B.h,8):x.rect(B.x,B.y,B.w,B.h);x.fill();x.stroke();x.globalAlpha=1;
- x.fillStyle=C.ink;x.font='700 '+(B.w<200?10:12)+'px '+(arf?'system-ui':'"IBM Plex Mono",monospace');x.textAlign=arf?'right':'left';x.fillText(title,arf?B.x+B.w-8:B.x+8,B.y+13);x.textAlign='left'}
+ x.save();x.direction=arf?'rtl':'ltr';x.fillStyle=C.ink;x.font='700 '+(B.w<200?10:12)+'px '+(arf?'system-ui':'"IBM Plex Mono",monospace');x.textAlign=arf?'right':'left';x.fillText(title,arf?B.x+B.w-8:B.x+8,B.y+13);x.restore()}
 function sf2(v){const a=Math.abs(v);return a>=10?v.toFixed(0):v.toFixed(1)}
 function range(vals,inc0){let a=Math.min(...vals),b=Math.max(...vals);if(inc0){a=Math.min(a,0);b=Math.max(b,0)}const p=(b-a)*.08||1;return [a-(a<0||!inc0?p:0),b+p]}
 function arrow(x,x0,y0,x1,y1,c,w){const a=Math.atan2(y1-y0,x1-x0);x.strokeStyle=c;x.fillStyle=c;x.lineWidth=w||2.5;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-8*Math.cos(a-.45),y1-8*Math.sin(a-.45));x.lineTo(x1-8*Math.cos(a+.45),y1-8*Math.sin(a+.45));x.fill()}
@@ -302,8 +304,12 @@ function graphXY(x,B,C,o){const sm=B.w<200,pad={l:sm?26:36,r:8,t:18,b:sm?14:18},
  if(o.note){x.textAlign='left';x.font='700 '+(sm?9:11)+'px "IBM Plex Mono",monospace';x.fillStyle=C.brass||C.ink;x.fillText(o.note,gx+6,gy+12)}x.restore()}
 function label3(TH,text,col,h){const c=document.createElement('canvas');c.width=256;c.height=96;const m=new TH.Sprite(new TH.SpriteMaterial({map:new TH.CanvasTexture(c),transparent:true,depthWrite:false}));m.userData.cv=c;m.scale.set(h*2.67,h,1);relabel(m,text,col);return m}
 function relabel(m,text,col,bg){if(m.userData.txt===text+col+bg)return;m.userData.txt=text+col+bg;const c=m.userData.cv,x=c.getContext('2d');x.clearRect(0,0,256,96);
- if(bg){x.fillStyle=bg;x.beginPath();x.roundRect?x.roundRect(4,8,248,80,14):x.rect(4,8,248,80);x.fill()}x.font='700 '+(text.length>8?40:text.length>6?46:56)+'px "IBM Plex Mono",monospace';x.textAlign='center';x.textBaseline='middle';
- if(!bg){x.lineWidth=9;x.lineJoin='round';x.strokeStyle='rgba(255,255,255,.85)';x.strokeText(text,128,50)}x.fillStyle=col;x.fillText(text,128,50);m.material.map.needsUpdate=true}
+ const hasAr=/[\u0600-\u06FF]/.test(text),plain=text.replace(/[\u2066-\u2069]/g,''),ff=hasAr?'system-ui':'"IBM Plex Mono",monospace';
+ if(bg){x.fillStyle=bg;x.beginPath();x.roundRect?x.roundRect(4,8,248,80,14):x.rect(4,8,248,80);x.fill()}
+ x.save();x.direction=hasAr?'rtl':'ltr';let fs=plain.length>11?32:plain.length>8?40:plain.length>6?46:56;
+ x.font='700 '+fs+'px '+ff;while(fs>20&&x.measureText(plain).width>232){fs-=2;x.font='700 '+fs+'px '+ff}
+ x.textAlign='center';x.textBaseline='middle';
+ if(!bg){x.lineWidth=9;x.lineJoin='round';x.strokeStyle='rgba(255,255,255,.85)';x.strokeText(text,128,50)}x.fillStyle=col;x.fillText(text,128,50);x.restore();m.material.map.needsUpdate=true}
 function person(TH,col,down){const g=new TH.Group(),sk=new TH.MeshStandardMaterial({color:0xc69c6d}),cl=new TH.MeshStandardMaterial({color:col,roughness:.6}),dk=new TH.MeshStandardMaterial({color:0x2b3238});
  [-.1,.1].forEach(z=>{const l=new TH.Mesh(new TH.BoxGeometry(.14,.8,.14),dk);l.position.set(0,.4,z);g.add(l)});
  const b=new TH.Mesh(new TH.BoxGeometry(.3,.66,.42),cl);b.position.y=1.13;g.add(b);const h=new TH.Mesh(new TH.SphereGeometry(.15,16,12),sk);h.position.y=1.63;g.add(h);
@@ -313,7 +319,7 @@ function setArrow(TH,A,x,y,z,dx,dy,L,dz){if(!(L>.02)){A.visible=false;return}A.v
 
 
 /* keep the action clear of the panels: panels sit on the right (wide) or on top (narrow) */
-function sceneEl(){const k={stop:'__moStop',track:'__moTrack',crash:'__moCrash',recoil:'__moRecoil'}[tab];return window[k]&&window[k].el}
+function sceneEl(){const k={stop:'__moStop',track:'__moTrack',crash:'__moCrash',recoil:'__moRecoil',spin:'__moSpin'}[tab];return window[k]&&window[k].el}
 function clear(c,f){const e=sceneEl();if(e&&e.closest&&e.closest('.sk-nohud'))return c;const w=e?e.clientWidth:1200,d=Math.hypot(c.pos[0]-c.look[0],c.pos[1]-c.look[1],c.pos[2]-c.look[2]),k=f==null?1:f;
  if(w>=640){const s=d*.24*k;c.pos[0]+=s;c.look[0]+=s}else{const s=d*.1*k;c.pos[1]+=s;c.look[1]+=s}return c}
 function dashLine(TH,col,n){const g=new TH.BufferGeometry();g.setAttribute('position',new TH.BufferAttribute(new Float32Array(n*3),3));const l=new TH.Line(g,new TH.LineBasicMaterial({color:col}));l.frustumCulled=false;return l}
@@ -599,13 +605,14 @@ const CRS_SPEC={id:'crash',lang:'en',cam:'observer',title:{en:'Car crashes',ar:'
    stepping off a boat (default 70 kg person, 140 kg boat, push relative speed 3.0 m/s).
    Sign convention: positive = right (+), negative = left (−). Total p_before = p_after = 0; KE starts at 0 and increases from the push. */
 const RTC=.6, RVREL=3.0;
-const LRI=s=>'\u2066'+s+'\u2069';
+const LRI=s=>'\u2066'+String(s).replace(/ /g,'\u00a0')+'\u2069';
 const sgn=(v,d=2)=>{const z=Math.abs(v)<.5*10**-d?0:v;return (z>0?'+':'')+z.toFixed(d).replace('-','−')};
 const sgnSci=(v,n=3)=>{if(Math.abs(v)<1e-9)return '0';return (v>0?'+':'')+sciN(v,n)};
+let recLang='en';
 function rNames(scn,A){
- if(scn===0)return A?{a:'المتزلّج '+LRI('A'),b:'المتزلّج '+LRI('B'),sa:'A',sb:'B'}:{a:'Skater A',b:'Skater B',sa:'A',sb:'B'};
- if(scn===1)return A?{a:'رائد الفضاء',b:'الغاز',sa:'Astro',sb:'Gas'}:{a:'Astronaut',b:'Gas',sa:'Astro',sb:'Gas'};
- return A?{a:'الشخص',b:'القارب',sa:'Person',sb:'Boat'}:{a:'Person',b:'Boat',sa:'Person',sb:'Boat'};
+ if(scn===0)return A?{a:'المتزلّج '+LRI('A'),b:'المتزلّج '+LRI('B'),sa:'متزلّج '+LRI('A'),sb:'متزلّج '+LRI('B')}:{a:'Skater A',b:'Skater B',sa:'Skater A',sb:'Skater B'};
+ if(scn===1)return A?{a:'رائد الفضاء',b:'الغاز',sa:'رائد الفضاء',sb:'الغاز'}:{a:'Astronaut',b:'Gas',sa:'Astro',sb:'Gas'};
+ return A?{a:'الشخص',b:'القارب',sa:'الشخص',sb:'القارب'}:{a:'Person',b:'Boat',sa:'Person',sb:'Boat'};
 }
 function rK(P){
  if(P.scn===1){
@@ -658,171 +665,181 @@ function recEqBox(x,V,C,S,P,L,hi){
  const m1s=String(K.m1),m2s=K.scn===1?(K.m2).toFixed(3):String(K.m2);
  const p1s=sgnSci(K.p1,3),p2s=sgnSci(K.p2,3),k1s=sciN(K.k1,3),k2s=sciN(K.k2,3),kts=sciN(K.k1+K.k2,3);
  let rows;
- if(K.scn===1){
-  const vs=sgn(K.v1,2),numS=sciN(Math.abs(K.p2),3);
-  rows=wide?[
-   {k:1,sub:[['v = −(m','gas'],['·v','gas'],[' ) ÷ m','astronaut']].map(([a,b])=>[a.replace(' )',')'),b])},
-   {k:0,t:'  = −('+m2s+' × '+K.v2+') ÷ '+m1s+' = −'+numS+' ÷ '+m1s},
-   {k:2,t:'  = '+vs+' m/s  '+(A?'':'(opposite to gas)'),arNote:A?'عكس اتجاه الغاز':''},
-   {k:2,sub:[['p','before'],[' = p','after'],[' = '+p1s+' + '+p2s.replace('+','')+' = 0 kg·m/s  ✓','']]},
-   {k:3,t:'KE: 0 J → '+k1s+' + '+k2s+' = '+kts+' J'+(A?'':' (from thrust)')}
-  ]:[
-   {k:1,sub:[['v = −m','gas'],['·v','gas'],['/m','astro'],[' = −('+m2s+'×'+K.v2+')/'+m1s+' = '+vs+' m/s','']]},
-   {k:2,t:'p = '+p1s+' + '+p2s.replace('+','')+' = 0 ✓ · KE = '+kts+' J'}
-  ];
- }else if(K.scn===0){
-  const v1s=sgn(K.v1,2),v2s=sgn(K.v2,2);
-  rows=wide?[
-   {k:1,sub:[['p','before'],[' = 0  →  p₁ + p₂ = 0  →  p₁ = −p₂','']]},
-   {k:0,t:'p₁ = '+m1s+' × ('+v1s+') = '+p1s+' kg·m/s'},
-   {k:0,t:'p₂ = '+m2s+' × ('+v2s+') = '+p2s+' kg·m/s'},
-   {k:2,sub:[['p','after'],[' = '+p1s+' + '+p2s.replace('+','')+' = 0 kg·m/s  ✓','']]},
-   {k:3,t:'KE: 0 J → '+k1s+' + '+k2s+' = '+kts+' J'+(A?'':' (from push)')}
-  ]:[
-   {k:1,t:'v₁ = '+v1s+' m/s · v₂ = '+v2s+' m/s'},
-   {k:2,t:'p = '+p1s+' + '+p2s.replace('+','')+' = 0 ✓ · KE = '+kts+' J'}
-  ];
- }else{
-  const v1s=sgn(K.v1,2),v2s=sgn(K.v2,2);
-  rows=wide?[
-   {k:1,sub:[['p','person'],[' + p','boat'],[' = 0  →  v','boat'],[' = −(m','p'],['·v','p'],[' ) ÷ m','boat']].map(([a,b])=>[a.replace(' )',')'),b])},
-   {k:0,sub:[['v','boat'],[' = −('+m1s+' × '+v1s+') ÷ '+m2s+' = '+v2s+' m/s','']]},
-   {k:0,sub:[['p','person'],[' = '+p1s+',  p','boat'],[' = '+p2s+' kg·m/s','']]},
-   {k:2,sub:[['p','after'],[' = '+p1s+' + ('+p2s+') = 0 kg·m/s  ✓','']]},
-   {k:3,t:'KE: 0 J → '+k1s+' + '+k2s+' = '+kts+' J'+(A?'':' (from jump)')}
-  ]:[
-   {k:1,sub:[['v','person'],[' = '+v1s+' · v','boat'],[' = '+v2s+' m/s','']]},
-   {k:2,t:'p = '+p1s+' + ('+p2s+') = 0 ✓ · KE = '+kts+' J'}
-  ];
- }
- if(!q.after)rows=[rows[0],{k:3,t:A?'قبل الدفع: ساكنان، p = 0 و KE = 0':'Before push: at rest, p = 0 and KE = 0'}];
- const h=rows.length*lh+(wide?26:22),bx=8,by=V.h-h-(wide?30:26);
- panel(x,{x:bx,y:by,w,h},C,hi==='eq',A?'معادلة الارتداد والأرقام':'Recoil equation & live numbers',A);
- rows.forEach((r,i)=>{
-  const yy=by+(wide?24:20)+lh*(i+.65);
-  const col=r.k===2?(C.brass||'#B8913A'):r.k===1?(C.a||'#2F6FD0'):r.k===3?C.muted:C.ink;
-  if(r.sub){drawSubLine(x,r.sub,bx+10,yy,fs,col);return}
-  x.save();
-  if(!q.after&&A&&i===1){x.direction='rtl';x.textAlign='right';x.font='600 '+fs+'px system-ui';x.fillStyle=col;x.fillText(r.t,bx+w-10,yy)}
-  else{
-   x.direction='ltr';x.textAlign='left';x.font=(r.k===2?'700 ':'600 ')+fs+'px "IBM Plex Mono",monospace';x.fillStyle=col;x.fillText(r.t,bx+10,yy);
-   if(r.arNote){x.direction='rtl';x.textAlign='right';x.font='700 '+fs+'px system-ui';x.fillText(r.arNote,bx+w-10,yy)}
+  if(K.scn===1){
+   const vs=sgn(K.v1,2),numS=sciN(Math.abs(K.p2),3);
+   rows=wide?[
+    {k:1,sub:A?[['v₁ = −(m₂·v₂) ÷ m₁','']]:[['v = −(m','gas'],['·v','gas'],[' ) ÷ m','astronaut']].map(([a,b])=>[a.replace(' )',')'),b])},
+    {k:0,t:'  = −('+m2s+' × '+K.v2+') ÷ '+m1s+' = −'+numS+' ÷ '+m1s},
+    {k:2,t:'  = '+vs+' m/s  '+(A?'':'(opposite to gas)'),arNote:A?'عكس اتجاه الغاز':''},
+    {k:2,sub:A?[['pᵢ = p','f'],[' = '+p1s+' + '+p2s.replace('+','')+' = 0 kg·m/s  ✓','']]:[['p','before'],[' = p','after'],[' = '+p1s+' + '+p2s.replace('+','')+' = 0 kg·m/s  ✓','']]},
+    {k:3,t:'KE: 0 J → '+k1s+' + '+k2s+' = '+kts+' J'+(A?'':' (from thrust)')}
+   ]:[
+    {k:1,sub:A?[['v₁ = −m₂·v₂/m₁ = −('+m2s+'×'+K.v2+')/'+m1s+' = '+vs+' m/s','']]:[['v = −m','gas'],['·v','gas'],['/m','astro'],[' = −('+m2s+'×'+K.v2+')/'+m1s+' = '+vs+' m/s','']]},
+    {k:2,t:'p = '+p1s+' + '+p2s.replace('+','')+' = 0 ✓ · KE = '+kts+' J'}
+   ];
+  }else if(K.scn===0){
+   const v1s=sgn(K.v1,2),v2s=sgn(K.v2,2);
+   rows=wide?[
+    {k:1,sub:A?[['pᵢ = 0  →  p₁ + p₂ = 0  →  p₁ = −p₂','']]:[['p','before'],[' = 0  →  p₁ + p₂ = 0  →  p₁ = −p₂','']]},
+    {k:0,t:'p₁ = '+m1s+' × ('+v1s+') = '+p1s+' kg·m/s'},
+    {k:0,t:'p₂ = '+m2s+' × ('+v2s+') = '+p2s+' kg·m/s'},
+    {k:2,sub:A?[['p','f'],[' = '+p1s+' + '+p2s.replace('+','')+' = 0 kg·m/s  ✓','']]:[['p','after'],[' = '+p1s+' + '+p2s.replace('+','')+' = 0 kg·m/s  ✓','']]},
+    {k:3,t:'KE: 0 J → '+k1s+' + '+k2s+' = '+kts+' J'+(A?'':' (from push)')}
+   ]:[
+    {k:1,t:'v₁ = '+v1s+' m/s · v₂ = '+v2s+' m/s'},
+    {k:2,t:'p = '+p1s+' + '+p2s.replace('+','')+' = 0 ✓ · KE = '+kts+' J'}
+   ];
+  }else{
+   const v1s=sgn(K.v1,2),v2s=sgn(K.v2,2);
+   rows=wide?[
+    {k:1,sub:A?[['p₁ + p₂ = 0  →  v₂ = −(m₁·v₁) ÷ m₂','']]:[['p','person'],[' + p','boat'],[' = 0  →  v','boat'],[' = −(m','p'],['·v','p'],[' ) ÷ m','boat']].map(([a,b])=>[a.replace(' )',')'),b])},
+    {k:0,sub:A?[['v₂ = −('+m1s+' × '+v1s+') ÷ '+m2s+' = '+v2s+' m/s','']]:[['v','boat'],[' = −('+m1s+' × '+v1s+') ÷ '+m2s+' = '+v2s+' m/s','']]},
+    {k:0,sub:A?[['p₁ = '+p1s+',  p₂ = '+p2s+' kg·m/s','']]:[['p','person'],[' = '+p1s+',  p','boat'],[' = '+p2s+' kg·m/s','']]},
+    {k:2,sub:A?[['p','f'],[' = '+p1s+' + ('+p2s+') = 0 kg·m/s  ✓','']]:[['p','after'],[' = '+p1s+' + ('+p2s+') = 0 kg·m/s  ✓','']]},
+    {k:3,t:'KE: 0 J → '+k1s+' + '+k2s+' = '+kts+' J'+(A?'':' (from jump)')}
+   ]:[
+    {k:1,sub:A?[['v₁ = '+v1s+' · v₂ = '+v2s+' m/s','']]:[['v','person'],[' = '+v1s+' · v','boat'],[' = '+v2s+' m/s','']]},
+    {k:2,t:'p = '+p1s+' + ('+p2s+') = 0 ✓ · KE = '+kts+' J'}
+   ];
   }
-  x.restore();
- });
-}
-const REC={
- init(P){return rState(P)},
- onParam(id,v,S,P){if(id==='slow')return;Object.assign(S,rState(P))},
- step(dt,P,S){if(S.done)return;S.t=Math.min(S.end,S.t+dt*P.slow);if(S.t>=S.end)S.done=true},
- readout(S,P,L){
-  const A=ar(L),K=rK(P),q=rAt(S,P),nm=rNames(K.scn,A),af=q.after;
-  const v1s=af?sgn(K.v1,2)+' m/s':'0.00 m/s';
-  const v2s=af?(K.scn===1?'+'+K.v2+' m/s':sgn(K.v2,2)+' m/s'):'0.00 m/s';
-  const p1s=af?sgnSci(K.p1,3)+' kg·m/s':'0 kg·m/s';
-  const p2s=af?sgnSci(K.p2,3)+' kg·m/s':'0 kg·m/s';
-  const k1s=af?sciN(K.k1,3)+' J':'0 J';
-  const k2s=af?sciN(K.k2,3)+' J':'0 J';
-  const kts=af?sciN(K.k1+K.k2,3)+' J':'0 J';
-  return [
-   [A?'سرعة '+nm.a:'Velocity of '+nm.a,v1s],
-   [A?'سرعة '+nm.b:'Velocity of '+nm.b,v2s],
-   [A?'زخم '+nm.a:'Momentum of '+nm.a,p1s],
-   [A?'زخم '+nm.b:'Momentum of '+nm.b,p2s],
-   [A?'الزخم الكلي '+LRI('p'):'Total momentum p','0 kg·m/s'],
-   [A?'طاقة '+nm.a+' الحركية':'KE of '+nm.a,k1s],
-   [A?'طاقة '+nm.b+' الحركية':'KE of '+nm.b,k2s],
-   [A?'الطاقة الحركية الكلية '+LRI('KE'):'Total KE (from push)',kts]
-  ];
- },
- badge(S,P,L){
-  const K=rK(P),q=rAt(S,P);
-  if(!q.after)return tr(L,'Before: at rest · total p = 0 · KE = 0','قبل: سكون · الزخم الكلي p = 0 · KE = 0');
-  if(K.scn===0)return tr(L,'After: p₁ + p₂ = 0 · lighter skater moves faster','بعد: p₁ + p₂ = 0 · المتزلّج الأخف أسرع');
-  if(K.scn===1)return tr(L,'Recoil v = ','الارتداد v = ')+sgn(K.v1,2)+tr(L,' m/s (opposite to gas) · p = 0',' m/s (عكس الغاز) · p = 0');
-  return tr(L,'Person forward (+), boat recoils (−) · total p = 0','الشخص للأمام (+) والقارب يرتد للخلف (−) · p = 0');
- },
- hud(x,V,C,S,P,L,hi){
-  const A=ar(L),B=col2(V),K=rK(P),q=rAt(S,P),af=q.after,nm=rNames(K.scn,false);
-  const col=[C.a||'#2F6FD0',C.ok||'#1E8A55',C.ink||'#13232b'];
-  /* sign axis badge top-left on wide screens (drawn in 3 pieces so arrows never flip in Arabic) */
-  if(V.w>=640){
+  if(!q.after)rows=[rows[0],{k:3,t:A?'قبل الدفع: ساكنان، p = 0 و KE = 0':'Before push: at rest, p = 0 and KE = 0'}];
+  const h=rows.length*lh+(wide?26:22),bx=8,by=V.h-h-(wide?30:26);
+  panel(x,{x:bx,y:by,w,h},C,hi==='eq',A?'معادلة الارتداد والأرقام':'Recoil equation & live numbers',A);
+  rows.forEach((r,i)=>{
+   const yy=by+(wide?24:20)+lh*(i+.65);
+   const col=r.k===2?(C.brass||'#B8913A'):r.k===1?(C.a||'#2F6FD0'):r.k===3?C.muted:C.ink;
+   if(r.sub){drawSubLine(x,r.sub,bx+10,yy,fs,col);return}
    x.save();
-   const mid=A?'موجب يمينًا':'positive right';
-   x.font='700 11px '+(A?'system-ui':'"IBM Plex Mono",monospace');
-   const mw=x.measureText(mid).width,tw=mw+74;
-   x.globalAlpha=.92;x.fillStyle=C.surface||'#fff';x.strokeStyle=C.line;x.lineWidth=1;
-   x.beginPath();x.roundRect?x.roundRect(10,6,tw,20,6):x.rect(10,6,tw,20);x.fill();x.stroke();
-   x.globalAlpha=1;x.fillStyle=C.ink;x.textBaseline='middle';
-   x.direction='ltr';x.font='700 11px "IBM Plex Mono",monospace';
-   x.textAlign='left';x.fillText('← −',17,16);
-   x.textAlign='right';x.fillText('+ →',10+tw-7,16);
-   x.direction=A?'rtl':'ltr';x.textAlign='center';x.font='700 11px '+(A?'system-ui':'"IBM Plex Mono",monospace');
-   x.fillText(mid,10+tw/2,16);
+   if(!q.after&&A&&i===1){x.direction='rtl';x.textAlign='right';x.font='600 '+fs+'px system-ui';x.fillStyle=col;x.fillText(r.t,bx+w-10,yy)}
+   else{
+    x.direction='ltr';x.textAlign='left';x.font=(r.k===2?'700 ':'600 ')+fs+'px "IBM Plex Mono",monospace';x.fillStyle=col;x.fillText(r.t,bx+10,yy);
+    if(r.arNote){x.direction='rtl';x.textAlign='right';x.font='700 '+fs+'px system-ui';x.fillText(r.arNote,bx+w-10,yy)}
+   }
    x.restore();
-  }
+  });
+ }
+ const REC={
+  init(P){return rState(P)},
+  onParam(id,v,S,P){if(id==='slow')return;Object.assign(S,rState(P))},
+  step(dt,P,S){if(S.done)return;S.t=Math.min(S.end,S.t+dt*P.slow);if(S.t>=S.end)S.done=true},
+  readout(S,P,L){
+   recLang=L;
+   const A=ar(L),K=rK(P),q=rAt(S,P),nm=rNames(K.scn,A),af=q.after;
+   const v1s=af?sgn(K.v1,2)+' m/s':'0.00 m/s';
+   const v2s=af?(K.scn===1?'+'+K.v2+' m/s':sgn(K.v2,2)+' m/s'):'0.00 m/s';
+   const p1s=af?sgnSci(K.p1,3)+' kg·m/s':'0 kg·m/s';
+   const p2s=af?sgnSci(K.p2,3)+' kg·m/s':'0 kg·m/s';
+   const k1s=af?sciN(K.k1,3)+' J':'0 J';
+   const k2s=af?sciN(K.k2,3)+' J':'0 J';
+   const kts=af?sciN(K.k1+K.k2,3)+' J':'0 J';
+   return [
+    [A?'سرعة '+nm.a:'Velocity of '+nm.a,v1s],
+    [A?'سرعة '+nm.b:'Velocity of '+nm.b,v2s],
+    [A?'زخم '+nm.a:'Momentum of '+nm.a,p1s],
+    [A?'زخم '+nm.b:'Momentum of '+nm.b,p2s],
+    [A?'الزخم الكلي '+LRI('p'):'Total momentum p','0 kg·m/s'],
+    [A?'طاقة '+nm.a+' الحركية':'KE of '+nm.a,k1s],
+    [A?'طاقة '+nm.b+' الحركية':'KE of '+nm.b,k2s],
+    [A?'الطاقة الحركية الكلية '+LRI('KE'):'Total KE (from push)',kts]
+   ];
+  },
+  badge(S,P,L){
+   recLang=L;
+   const K=rK(P),q=rAt(S,P);
+   if(!q.after)return tr(L,'Before: at rest · total p = 0 · KE = 0','قبل: سكون · الزخم الكلي p = 0 · KE = 0');
+   if(K.scn===0)return tr(L,'After: p₁ + p₂ = 0 · lighter skater moves faster','بعد: p₁ + p₂ = 0 · المتزلّج الأخف أسرع');
+   if(K.scn===1)return tr(L,'Recoil v = ','الارتداد v = ')+sgn(K.v1,2)+tr(L,' m/s (opposite to gas) · p = 0',' m/s (عكس الغاز) · p = 0');
+   return tr(L,'Person forward (+), boat recoils (−) · total p = 0','الشخص للأمام (+) والقارب يرتد للخلف (−) · p = 0');
+  },
+  hud(x,V,C,S,P,L,hi){
+   recLang=L;
+   const A=ar(L),B=col2(V),K=rK(P),q=rAt(S,P),af=q.after,nm=rNames(K.scn,A);
+   const col=[C.a||'#2F6FD0',C.ok||'#1E8A55',C.ink||'#13232b'];
+   /* sign axis badge top-left on wide screens (drawn in 3 pieces so arrows never flip in Arabic) */
+   if(V.w>=640){
+    x.save();
+    const mid=A?'موجب يمينًا':'positive right';
+    x.font='700 11px '+(A?'system-ui':'"IBM Plex Mono",monospace');
+    const mw=x.measureText(mid).width,tw=mw+74;
+    x.globalAlpha=.92;x.fillStyle=C.surface||'#fff';x.strokeStyle=C.line;x.lineWidth=1;
+    x.beginPath();x.roundRect?x.roundRect(10,6,tw,20,6):x.rect(10,6,tw,20);x.fill();x.stroke();
+    x.globalAlpha=1;x.fillStyle=C.ink;x.textBaseline='middle';
+    x.direction='ltr';x.font='700 11px "IBM Plex Mono",monospace';
+    x.textAlign='left';x.fillText('← −',17,16);
+    x.textAlign='right';x.fillText('+ →',10+tw-7,16);
+    x.direction=A?'rtl':'ltr';x.textAlign='center';x.font='700 11px '+(A?'system-ui':'"IBM Plex Mono",monospace');
+    x.fillText(mid,10+tw/2,16);
+    x.restore();
+   }
 
-  /* Panel 1: Signed Momentum Bars (before = 0, after = equal & opposite, total = 0) */
-  const P1=B[0],sm1=P1.w<200;
-  panel(x,P1,C,hi==='p',A?'الزخم p = mv':'Momentum p = mv',A);
-  const mxP=Math.max(1,Math.abs(K.p1),Math.abs(K.p2));
-  const lx1=P1.x+(sm1?8:58),wv1=P1.w-(sm1?16:74),cx1=lx1+wv1/2,sc1=(wv1*.40)/mxP;
-  const top1=P1.y+(sm1?22:32),rh1=(P1.h-(sm1?30:44))/6.6;
-  if(!sm1){
-   x.save();x.direction='ltr';x.font='600 10px "IBM Plex Mono",monospace';
-   const leg=[[col[0],nm.sa],[col[1],nm.sb],[col[2],A?'المجموع':'Total']];
-   let gx=P1.x+8;
-   leg.forEach(([cc,lb])=>{x.fillStyle=cc;x.fillRect(gx,P1.y+18,8,8);x.fillStyle=C.muted;x.textAlign='left';x.fillText(lb,gx+11,P1.y+25);gx+=18+x.measureText(lb).width+8});
-   x.restore();
-  }
-  x.save();x.direction='ltr';x.font='600 '+(sm1?9:10)+'px "IBM Plex Mono",monospace';
-  const drawPB=(vals,yy,lab)=>{
-   if(!sm1){x.fillStyle=C.muted;x.textAlign='left';x.fillText(lab,P1.x+8,yy+rh1*1.3)}
-   vals.forEach((v,i)=>{
-    const y=yy+i*rh1,bw=v*sc1;
-    x.fillStyle=alpha2(col[i],i===2?.9:.82);
-    if(Math.abs(bw)>=1)x.fillRect(bw>=0?cx1:cx1+bw,y+2,Math.abs(bw),rh1-4);
-    else{x.fillRect(cx1-1.5,y+2,3,rh1-4)}
-    if(!sm1){
-     x.fillStyle=C.ink;
-     const lbl=Math.abs(v)<1e-9?'0':sgnSci(v,3);
-     if(bw>=0){x.textAlign='left';x.fillText(lbl,cx1+Math.max(bw,2)+4,y+rh1-4)}
-     else{x.textAlign='right';x.fillText(lbl,cx1+bw-4,y+rh1-4)}
+   /* Panel 1: Signed Momentum Bars (before = 0, after = equal & opposite, total = 0) */
+   const P1=B[0],sm1=P1.w<200;
+   panel(x,P1,C,hi==='p',A?'الزخم '+LRI('p = mv'):'Momentum p = mv',A);
+   const mxP=Math.max(1,Math.abs(K.p1),Math.abs(K.p2));
+   const lx1=P1.x+(sm1?8:58),wv1=P1.w-(sm1?16:74),cx1=lx1+wv1/2,sc1=(wv1*.40)/mxP;
+   const top1=P1.y+(sm1?22:32),rh1=(P1.h-(sm1?30:44))/6.6;
+   if(!sm1){
+    x.save();
+    const leg=[[col[0],nm.sa],[col[1],nm.sb],[col[2],A?'المجموع':'Total']];
+    if(A){
+     x.direction='rtl';x.font='600 10.5px system-ui';x.textAlign='right';
+     let gx=P1.x+P1.w-8;
+     leg.forEach(([cc,lb])=>{x.fillStyle=cc;x.fillRect(gx-8,P1.y+18,8,8);x.fillStyle=C.muted;x.fillText(lb,gx-12,P1.y+25);gx-=18+x.measureText(lb).width+10});
+    }else{
+     x.direction='ltr';x.font='600 10px "IBM Plex Mono",monospace';x.textAlign='left';
+     let gx=P1.x+8;
+     leg.forEach(([cc,lb])=>{x.fillStyle=cc;x.fillRect(gx,P1.y+18,8,8);x.fillStyle=C.muted;x.fillText(lb,gx+11,P1.y+25);gx+=18+x.measureText(lb).width+8});
     }
-   });
-  };
-  drawPB([0,0,0],top1,A?'قبل':'before');
-  if(af)drawPB([K.p1,K.p2,0],top1+rh1*3.3,A?'بعد':'after');
-  x.strokeStyle=C.muted;x.lineWidth=1;x.beginPath();x.moveTo(cx1,top1);x.lineTo(cx1,top1+rh1*6.3);x.stroke();
-  if(!sm1){x.fillStyle=C.muted;x.textAlign='right';x.fillText('kg·m/s',P1.x+P1.w-8,P1.y+P1.h-5)}
-  x.restore();
+    x.restore();
+   }
+   x.save();x.direction='ltr';x.font='600 '+(sm1?9:10)+'px "IBM Plex Mono",monospace';
+   const drawPB=(vals,yy,lab)=>{
+    if(!sm1){x.fillStyle=C.muted;x.font='600 10px '+(A?'system-ui':'"IBM Plex Mono",monospace');x.textAlign='left';x.fillText(lab,P1.x+8,yy+rh1*1.3);x.font='600 10px "IBM Plex Mono",monospace'}
+    vals.forEach((v,i)=>{
+     const y=yy+i*rh1,bw=v*sc1;
+     x.fillStyle=alpha2(col[i],i===2?.9:.82);
+     if(Math.abs(bw)>=1)x.fillRect(bw>=0?cx1:cx1+bw,y+2,Math.abs(bw),rh1-4);
+     else{x.fillRect(cx1-1.5,y+2,3,rh1-4)}
+     if(!sm1){
+      x.fillStyle=C.ink;
+      const lbl=Math.abs(v)<1e-9?'0':sgnSci(v,3);
+      if(bw>=0){x.textAlign='left';x.fillText(lbl,cx1+Math.max(bw,2)+4,y+rh1-4)}
+      else{x.textAlign='right';x.fillText(lbl,cx1+bw-4,y+rh1-4)}
+     }
+    });
+   };
+   drawPB([0,0,0],top1,A?'قبل':'before');
+   if(af)drawPB([K.p1,K.p2,0],top1+rh1*3.3,A?'بعد':'after');
+   x.strokeStyle=C.muted;x.lineWidth=1;x.beginPath();x.moveTo(cx1,top1);x.lineTo(cx1,top1+rh1*6.3);x.stroke();
+   if(!sm1){x.fillStyle=C.muted;x.textAlign='right';x.fillText('kg·m/s',P1.x+P1.w-8,P1.y+P1.h-5)}
+   x.restore();
 
-  /* Panel 2: Kinetic Energy Bars (before = 0, after > 0 — NOT conserved) */
-  const P2=B[1],sm2=P2.w<200;
-  panel(x,P2,C,hi==='ke',A?'الطاقة الحركية KE = ½mv²':'Kinetic energy KE = ½mv²',A);
-  const kTot=K.k1+K.k2,mxK=Math.max(.01,kTot);
-  const lx2=P2.x+(sm2?8:58),wv2=P2.w-(sm2?16:152),sc2=wv2/mxK;
-  const top2=P2.y+(sm2?22:26),rh2=(P2.h-(sm2?34:44))/4.3;
-  x.save();x.direction='ltr';x.font='600 '+(sm2?9:10)+'px "IBM Plex Mono",monospace';
-  if(!sm2){x.fillStyle=C.muted;x.textAlign='left';x.fillText(A?'قبل':'before',P2.x+8,top2+rh2*.7)}
-  x.fillStyle=alpha2(col[2],.5);x.fillRect(lx2,top2+2,2,rh2-4);
-  if(!sm2){x.fillStyle=C.ink;x.fillText('0 J',lx2+6,top2+rh2-4)}
-  if(af){
-   if(!sm2){x.fillStyle=C.muted;x.textAlign='left';x.fillText(A?'بعد':'after',P2.x+8,top2+rh2*2.2)}
-   [[K.k1,col[0]],[K.k2,col[1]],[kTot,col[2]]].forEach(([v,cc],i)=>{
-    const y=top2+rh2*(1.15+i),bw=v>0?Math.max(3,v*sc2):0;
-    x.fillStyle=alpha2(cc,i===2?.88:.8);x.fillRect(lx2,y+2,bw,rh2-4);
-    if(!sm2){x.fillStyle=C.ink;x.textAlign='left';x.fillText(sciN(v,3)+' J',lx2+bw+5,y+rh2-4)}
-   });
-  }
-  x.fillStyle=C.brass||'#B8913A';x.font='700 '+(sm2?9:10)+'px '+(A?'system-ui':'"IBM Plex Mono",monospace');
-  x.textAlign=A?'right':'left';x.direction=A?'rtl':'ltr';
-  x.fillText(A?'من الدفع · غير محفوظة':'from push · not conserved',A?P2.x+P2.w-8:P2.x+8,P2.y+P2.h-5);
-  x.restore();
+   /* Panel 2: Kinetic Energy Bars (before = 0, after > 0 — NOT conserved) */
+   const P2=B[1],sm2=P2.w<200;
+   panel(x,P2,C,hi==='ke',A?'الطاقة الحركية '+LRI('KE = ½mv²'):'Kinetic energy KE = ½mv²',A);
+   const kTot=K.k1+K.k2,mxK=Math.max(.01,kTot);
+   const lx2=P2.x+(sm2?8:58),wv2=P2.w-(sm2?16:152),sc2=wv2/mxK;
+   const top2=P2.y+(sm2?22:26),rh2=(P2.h-(sm2?34:44))/4.3;
+   x.save();x.direction='ltr';x.font='600 '+(sm2?9:10)+'px "IBM Plex Mono",monospace';
+   if(!sm2){x.fillStyle=C.muted;x.font='600 10px '+(A?'system-ui':'"IBM Plex Mono",monospace');x.textAlign='left';x.fillText(A?'قبل':'before',P2.x+8,top2+rh2*.7);x.font='600 10px "IBM Plex Mono",monospace'}
+   x.fillStyle=alpha2(col[2],.5);x.fillRect(lx2,top2+2,2,rh2-4);
+   if(!sm2){x.fillStyle=C.ink;x.fillText('0 J',lx2+6,top2+rh2-4)}
+   if(af){
+    if(!sm2){x.fillStyle=C.muted;x.font='600 10px '+(A?'system-ui':'"IBM Plex Mono",monospace');x.textAlign='left';x.fillText(A?'بعد':'after',P2.x+8,top2+rh2*2.2);x.font='600 10px "IBM Plex Mono",monospace'}
+    [[K.k1,col[0]],[K.k2,col[1]],[kTot,col[2]]].forEach(([v,cc],i)=>{
+     const y=top2+rh2*(1.15+i),bw=v>0?Math.max(3,v*sc2):0;
+     x.fillStyle=alpha2(cc,i===2?.88:.8);x.fillRect(lx2,y+2,bw,rh2-4);
+     if(!sm2){x.fillStyle=C.ink;x.textAlign='left';x.fillText(sciN(v,3)+' J',lx2+bw+5,y+rh2-4)}
+    });
+   }
+   x.fillStyle=C.brass||'#B8913A';x.font='700 '+(sm2?9:10)+'px '+(A?'system-ui':'"IBM Plex Mono",monospace');
+   x.textAlign=A?'right':'left';x.direction=A?'rtl':'ltr';
+   x.fillText(A?'من الدفع · غير محفوظة':'from push · not conserved',A?P2.x+P2.w-8:P2.x+8,P2.y+P2.h-5);
+   x.restore();
 
-  /* Bottom-left live equation & numbers box */
-  recEqBox(x,V,C,S,P,L,hi);
- },
+   /* Bottom-left live equation & numbers box */
+   recEqBox(x,V,C,S,P,L,hi);
+  },
  draw2d(x,V,C,S,P,hi){
   const K=rK(P),q=rAt(S,P),wide=V.w>=640;
   const R=wide?V.w-Math.min(330,V.w*.36)-24:V.w-12,cx=R/2,cy=wide?V.h*.48:V.h*.54;
@@ -1047,7 +1064,7 @@ REC.three={fov:()=>44,
     relabel(g.v2,'+'+K.v2+' m/s',cbHex,bg);g.v2.position.set(q.x1+2.05,1.55,.25);g.v2.visible=true;
    }else{g.a1.visible=g.a2.visible=g.v1.visible=g.v2.visible=false}
    relabel(g.l1,K.m1+' kg',ink,bg);g.l1.position.set(q.x1,.18,.55);g.l1.visible=true;
-   relabel(g.l2,P.mg+' g gas',cbHex,bg);g.l2.position.set(q.x1+1.5,.62,.45);g.l2.visible=q.after;
+   relabel(g.l2,recLang==='ar'?'غاز '+LRI(P.mg+' g'):P.mg+' g gas',cbHex,bg);g.l2.position.set(q.x1+1.5,.62,.45);g.l2.visible=q.after;
   }else{
    const bs=Math.max(.85,Math.min(1.22,Math.cbrt(K.m2/140)));
    g.boat.position.set(q.x2,0,0);g.boat.scale.set(bs,1,bs);
@@ -1111,6 +1128,359 @@ const REC_SPEC={id:'recoil',lang:'en',cam:'observer',title:{en:'Recoil',ar:'ال
  module:REC
 };
 
+/* ======================= SPINNING SKATER (Angular momentum, Inspire Physics Module 9 Lesson 1–2) ======================= */
+/* Book Example 2 given values: skater spinning at f₁ = 2.5 rev/s with moment of inertia I₁ = 0.50 kg·m².
+   ω₁ = 2.5 × 2π ≈ 15.7 rad/s; L = I₁ω₁ ≈ 7.9 kg·m²/s.
+   OWN NUMBERS (not book values): the arms-in / arms-out moment of inertia slider I₂ (0.20–1.50 kg·m²; beat presets 0.25 and 1.00 kg·m²).
+   With no outside torque, L stays constant: I₁ω₁ = I₂ω₂. */
+const TAU=2*Math.PI;
+const fmtF=f=>Math.abs(f*10-Math.round(f*10))<.02?nf(f,1):nf(f,2);
+let spnLang='en';
+function spK(P){
+ const w1=P.f1*TAU,L=P.I1*w1,w2=L/P.I2,f2=w2/TAU;
+ return {I1:P.I1,f1:P.f1,w1,I2:P.I2,f2,w2,L};
+}
+function spState(P){return {t:0,tc:.9,tr:.85,end:3.0,ang:0,live:false}}
+function spAt(S,P){
+ const K=spK(P),same=Math.abs(P.I2-P.I1)<1e-6;
+ let curI=P.I2,u=1;
+ if(!S.live&&!same){
+  if(S.t<S.tc){u=0;curI=P.I1}
+  else if(S.t<S.tc+S.tr){const r=(S.t-S.tc)/S.tr;u=r*r*(3-2*r);curI=P.I1+(P.I2-P.I1)*u}
+  else{u=1;curI=P.I2}
+ }
+ const w=K.L/curI,f=w/TAU,ext=Math.max(0,Math.min(1,(curI-.22)/.85));
+ return {curI,w,f,L:K.L,ext,after:S.live||same||S.t>=S.tc};
+}
+function spinEqBox(x,V,C,S,P,L,hi){
+ const A=ar(L),K=spK(P),q=spAt(S,P),wide=V.w>=640;
+ const fs=wide?12:10,lh=fs+5,W3=wide?Math.min(330,V.w*.36):0;
+ const w=wide?Math.min(470,Math.max(270,V.w-W3-28)):V.w-16;
+ const I1s=nf(K.I1,2),f1s=fmtF(K.f1),w1s=nf(K.w1,1),Ls=nf(K.L,1);
+ const curIs=nf(q.curI,2),curWs=nf(q.w,1),curFs=fmtF(q.f);
+ const same=Math.abs(q.curI-K.I1)<.005;
+ const rows=wide?[
+  {k:1,t:'ω₁ = '+f1s+' × 2π = '+w1s+' rad/s'},
+  {k:0,t:'L = I₁ω₁ = '+I1s+' × '+w1s+' ≈ '+Ls+' kg·m²/s'},
+  same?{k:2,t:'I = '+curIs+' kg·m²  →  ω = '+curWs+' rad/s ('+curFs+' rev/s)'}
+      :{k:0,t:'I₁ω₁ = I₂ω₂  →  ω₂ = L ÷ I₂ = '+Ls+' ÷ '+curIs},
+  same?{k:2,t:'L₁ = L₂ = '+Ls+' kg·m²/s  ✓'}
+      :{k:2,t:'ω₂ = '+curWs+' rad/s ('+curFs+' rev/s)  ·  L = '+Ls+' ✓'},
+  {k:3,ar:A,sm:true,t:A?'الزخم الزاوي محفوظ مثل الزخم الخطي.':'Angular momentum is conserved like linear momentum.'}
+ ]:[
+  {k:1,t:'ω = '+f1s+'×2π = '+w1s+' · L = Iω ≈ '+Ls+' kg·m²/s'},
+  {k:2,t:same?('I = '+curIs+' → ω = '+curWs+' rad/s ('+curFs+' rev/s) ✓')
+             :('I₂ = '+curIs+' → ω₂ = '+curWs+' rad/s ('+curFs+' rev/s) ✓')}
+ ];
+ const h=rows.length*lh+(wide?26:22),bx=8,by=V.h-h-(wide?30:26);
+ panel(x,{x:bx,y:by,w,h},C,hi==='eq',A?'الزخم الزاوي والأرقام':'Angular momentum & live numbers',A);
+ rows.forEach((r,i)=>{
+  const yy=by+(wide?24:20)+lh*(i+.65),rfs=r.sm?Math.max(10,fs-1):fs;
+  const col=r.k===2?(C.brass||'#B8913A'):r.k===1?(C.a||'#2F6FD0'):r.k===3?C.muted:C.ink;
+  x.save();x.fillStyle=col;
+  if(r.ar){x.direction='rtl';x.textAlign='right';x.font='600 '+rfs+'px system-ui';x.fillText(r.t,bx+w-10,yy)}
+  else{x.direction='ltr';x.textAlign='left';x.font=(r.k===2?'700 ':'600 ')+rfs+'px "IBM Plex Mono",monospace';x.fillText(r.t,bx+10,yy)}
+  x.restore();
+ });
+}
+const SPN={
+ init(P){return spState(P)},
+ onParam(id,v,S,P){
+  if(id==='slow')return;
+  if(id==='I2'){if(S.t>=.05)S.live=true;return}
+  S.t=0;S.live=false;
+ },
+ step(dt,P,S){
+  const q=spAt(S,P),stepDt=dt*P.slow;
+  S.t+=stepDt;
+  S.ang=(S.ang+q.w*stepDt)%TAU;
+ },
+ readout(S,P,L){
+  spnLang=L;
+  const A=ar(L),K=spK(P),q=spAt(S,P);
+  return [
+   [A?'القصور الابتدائي '+LRI('I₁'):'Starting inertia I₁',nf(K.I1,2)+' kg·m²'],
+   [A?'الدوران الابتدائي '+LRI('f₁'):'Starting spin f₁',fmtF(K.f1)+' rev/s'],
+   [A?'السرعة الزاوية '+LRI('ω₁ = 2πf₁'):'Starting ω₁ = 2πf₁',nf(K.w1,1)+' rad/s'],
+   [A?'القصور الآن '+LRI('I₂'):'Current inertia I₂',nf(q.curI,2)+' kg·m²'],
+   [A?'الدوران الآن '+LRI('f₂'):'Current spin f₂',fmtF(q.f)+' rev/s'],
+   [A?'السرعة الزاوية الآن '+LRI('ω₂'):'Current ω₂',nf(q.w,1)+' rad/s'],
+   [A?'الزخم الزاوي قبل '+LRI('L₁'):'Angular momentum L₁',nf(K.L,1)+' kg·m²/s'],
+   [A?'الزخم الزاوي الآن '+LRI('L₂'):'Angular momentum L₂',nf(q.L,1)+' kg·m²/s']
+  ];
+ },
+ badge(S,P,L){
+  spnLang=L;
+  const K=spK(P),q=spAt(S,P),Ls=nf(K.L,1);
+  if(Math.abs(q.curI-K.I1)<.01)return tr(L,'L = Iω ≈ '+Ls+' kg·m²/s · conserved',LRI('L = Iω ≈ '+Ls+' kg·m²/s')+' · محفوظ مثل الزخم الخطي');
+  if(q.curI<K.I1)return tr(L,'Arms in: faster spin · L = '+Ls+' kg·m²/s','للداخل: دوران أسرع · '+LRI('L = '+Ls+' kg·m²/s'));
+  return tr(L,'Arms out: slower spin · L = '+Ls+' kg·m²/s','للخارج: دوران أبطأ · '+LRI('L = '+Ls+' kg·m²/s'));
+ },
+ hud(x,V,C,S,P,L,hi){
+  spnLang=L;
+  const A=ar(L),B=col2(V),K=spK(P),q=spAt(S,P);
+  const ca=C.a||'#2F6FD0',cb=C.ok||'#1E8A55',br=C.brass||'#B8913A';
+
+  /* Panel 1: Angular momentum L = Iω bars (before = after, conserved!) */
+  const P1=B[0],sm1=P1.w<200;
+  panel(x,P1,C,hi==='L',A?'الزخم الزاوي '+LRI('L = Iω'):'Angular momentum L = Iω',A);
+  const mxL=Math.max(12,K.L*1.3);
+  const lx1=P1.x+(sm1?10:62),wv1=P1.w-(sm1?20:150),sc1=wv1/mxL;
+  const top1=P1.y+(sm1?22:44),bh1=sm1?15:26,gap1=sm1?8:14;
+  x.save();
+  const drawL=(yy,lab,col,val)=>{
+   if(!sm1){x.fillStyle=C.muted;x.font='600 10.5px '+(A?'system-ui':'"IBM Plex Mono",monospace');x.direction=A?'rtl':'ltr';x.textAlign='left';x.fillText(lab,P1.x+8,yy+bh1*.66)}
+   x.direction='ltr';
+   const bw=Math.max(4,val*sc1);
+   x.fillStyle=alpha2(col,.85);x.fillRect(lx1,yy,bw,bh1);
+   x.fillStyle=C.ink;x.font='700 '+(sm1?9.5:11)+'px "IBM Plex Mono",monospace';x.textAlign='left';
+   x.fillText(nf(val,1)+(sm1?'':' kg·m²/s'),lx1+bw+6,yy+bh1*.66);
+  };
+  drawL(top1,A?'قبل':'before',ca,K.L);
+  drawL(top1+bh1+gap1,A?'بعد':'after',cb,q.L);
+  /* vertical dashed reference line proving L₁ = L₂ */
+  const refX=lx1+K.L*sc1;
+  x.strokeStyle=br;x.lineWidth=1.5;x.setLineDash([4,3]);
+  x.beginPath();x.moveTo(refX,top1-5);x.lineTo(refX,top1+bh1*2+gap1+5);x.stroke();
+  x.setLineDash([]);
+  if(!sm1){
+   x.fillStyle=br;x.font='700 10px "IBM Plex Mono",monospace';x.direction='ltr';x.textAlign='center';
+   x.fillText('L₁ = L₂',refX,top1-9);
+   /* Live product comparison below bars so Panel 1 is balanced and clear */
+   const sy=top1+bh1*2+gap1+26;
+   x.textAlign='left';x.font='600 10.5px "IBM Plex Mono",monospace';
+   x.fillStyle=ca;x.fillText('L₁ = '+nf(K.I1,2)+' × '+nf(K.w1,1)+' = '+nf(K.L,1)+' kg·m²/s',P1.x+10,sy);
+   x.fillStyle=cb;x.fillText('L₂ = '+nf(q.curI,2)+' × '+nf(q.w,1)+' = '+nf(q.L,1)+' kg·m²/s',P1.x+10,sy+18);
+  }
+  x.fillStyle=br;x.font='700 '+(sm1?9:10)+'px '+(A?'system-ui':'"IBM Plex Mono",monospace');
+  x.direction=A?'rtl':'ltr';x.textAlign=A?'right':'left';
+  const foot=sm1?(A?'L محفوظ':'L conserved'):(A?'لا عزم خارجي · الزخم الزاوي محفوظ':'no outside torque · L conserved');
+  x.fillText(foot,A?P1.x+P1.w-8:P1.x+8,P1.y+P1.h-7);
+  x.restore();
+
+  /* Panel 2: Inertia I and spin speed ω (when I shrinks, ω grows!) */
+  const P2=B[1],sm2=P2.w<200;
+  panel(x,P2,C,hi==='spin',A?'القصور '+LRI('I')+' والدوران '+LRI('ω'):'Inertia I & spin speed ω',A);
+  const lx2=P2.x+(sm2?26:52),wv2=P2.w-(sm2?34:146),top2=P2.y+(sm2?22:26),rh2=(P2.h-(sm2?30:36))/4.5;
+  const mxI=Math.max(1.5,K.I1,q.curI),mxW=Math.max(35,K.w1*1.1,q.w*1.1);
+  x.save();x.direction='ltr';
+  const rowBar=(yy,tag,val,mx,col,txt,dim)=>{
+   x.fillStyle=C.muted;x.font='600 '+(sm2?9:10)+'px "IBM Plex Mono",monospace';x.textAlign='left';
+   x.fillText(tag,P2.x+8,yy+rh2*.72);
+   const bw=Math.max(3,(val/mx)*wv2);
+   x.fillStyle=alpha2(col,dim?.45:.86);x.fillRect(lx2,yy+2,bw,rh2-4);
+   if(!sm2){x.fillStyle=dim?C.muted:C.ink;x.font=(dim?'600 ':'700 ')+'10px "IBM Plex Mono",monospace';x.fillText(txt,lx2+bw+5,yy+rh2*.74)}
+  };
+  rowBar(top2,'I₁',K.I1,mxI,ca,nf(K.I1,2)+' kg·m²',true);
+  rowBar(top2+rh2,'I₂',q.curI,mxI,br,nf(q.curI,2)+' kg·m²',false);
+  rowBar(top2+rh2*2.3,'ω₁',K.w1,mxW,ca,nf(K.w1,1)+' rad/s',true);
+  rowBar(top2+rh2*3.3,'ω₂',q.w,mxW,cb,nf(q.w,1)+' ('+fmtF(q.f)+' r/s)',false);
+  x.restore();
+
+  spinEqBox(x,V,C,S,P,L,hi);
+ },
+ draw2d(x,V,C,S,P,hi){
+  const K=spK(P),q=spAt(S,P),wide=V.w>=640;
+  const R=wide?V.w-Math.min(330,V.w*.36)-24:V.w-12,cx=R*(wide?.56:.5),cy=wide?V.h*.52:V.h*.54;
+  const ca=C.a||'#2F6FD0',cb=C.ok||'#1E8A55',br=C.brass||'#B8913A',ink=C.ink||'#13232b';
+  x.save();x.direction='ltr';
+  /* Ice surface + radius ellipse */
+  const rx=36+q.ext*58;
+  x.fillStyle=C.dark?'#1a2d38':'#e2f1f8';
+  x.beginPath();x.ellipse(cx,cy+66,Math.min(R*.42,165),26,0,0,TAU);x.fill();
+  x.strokeStyle=alpha2(cb,.6);x.lineWidth=2;
+  x.beginPath();x.ellipse(cx,cy+66,rx,rx*.24,0,0,TAU);x.stroke();
+  /* Rotating arrow tip on ice ring */
+  const ax=cx+Math.cos(S.ang)*rx,ay=cy+66+Math.sin(S.ang)*rx*.24;
+  x.fillStyle=cb;x.beginPath();x.arc(ax,ay,5,0,TAU);x.fill();
+  /* Spinning 2D skater (foreshortened arms with cos/sin of S.ang) */
+  const cs=Math.cos(S.ang),sn=Math.sin(S.ang),armReach=14+q.ext*60;
+  const drawArm=(side)=>{
+   const hx=cx+side*cs*armReach,hy=cy-14+(1-q.ext)*16+side*sn*4;
+   x.strokeStyle=ca;x.lineWidth=6;x.lineCap='round';
+   x.beginPath();x.moveTo(cx+side*cs*10,cy-18);x.lineTo(hx,hy);x.stroke();
+   x.fillStyle=br;x.beginPath();x.arc(hx,hy,6,0,TAU);x.fill();
+  };
+  if(sn>=0)drawArm(-1);else drawArm(1);
+  /* legs + blades */
+  x.strokeStyle=C.dark?'#cbd5e1':'#2b3238';x.lineWidth=6;
+  x.beginPath();x.moveTo(cx-4,cy+18);x.lineTo(cx-5,cy+62);x.moveTo(cx+4,cy+18);x.lineTo(cx+5+q.ext*18*cs,cy+62-q.ext*10);x.stroke();
+  x.strokeStyle=ink;x.lineWidth=2.5;x.beginPath();x.moveTo(cx-12,cy+64);x.lineTo(cx+6,cy+64);x.stroke();
+  /* torso + skirt */
+  x.fillStyle=ca;
+  x.beginPath();x.moveTo(cx-12,cy-22);x.lineTo(cx+12,cy-22);x.lineTo(cx+18,cy+22);x.lineTo(cx-18,cy+22);x.closePath();x.fill();
+  /* head */
+  x.fillStyle='#c69c6d';x.beginPath();x.arc(cx,cy-36,11,0,TAU);x.fill();
+  if(sn>=0)drawArm(1);else drawArm(-1);
+  /* Vertical constant L vector arrow above head */
+  const lLen=Math.min(72,26+K.L*3.6);
+  arrow(x,cx,cy-54,cx,cy-54-lLen,br,3);
+  x.font='700 11px "IBM Plex Mono",monospace';x.fillStyle=br;x.textAlign='left';
+  x.fillText('L = '+nf(K.L,1)+' kg·m²/s',cx+8,cy-54-lLen*.6);
+  x.fillStyle=cb;x.textAlign='center';
+  x.fillText('ω = '+nf(q.w,1)+' rad/s ('+fmtF(q.f)+' rev/s)',cx,cy+102);
+
+  /* Compact top-down view on upper-left (wide screens) */
+  if(wide&&R>340){
+   const tx=74,ty=94,trR=18+q.ext*34;
+   x.fillStyle=alpha2(C.surface||'#fff',.9);x.strokeStyle=C.line;x.lineWidth=1;
+   x.beginPath();x.arc(tx,ty,58,0,TAU);x.fill();x.stroke();
+   x.strokeStyle=alpha2(cb,.5);x.lineWidth=1.5;x.setLineDash([4,3]);
+   x.beginPath();x.arc(tx,ty,trR,0,TAU);x.stroke();x.setLineDash([]);
+   const dx=Math.cos(S.ang)*trR,dy=-Math.sin(S.ang)*trR;
+   x.strokeStyle=ca;x.lineWidth=5;x.beginPath();x.moveTo(tx-dx,ty-dy);x.lineTo(tx+dx,ty+dy);x.stroke();
+   x.fillStyle=br;x.beginPath();x.arc(tx+dx,ty+dy,5,0,TAU);x.arc(tx-dx,ty-dy,5,0,TAU);x.fill();
+   x.fillStyle='#c69c6d';x.beginPath();x.arc(tx,ty,8,0,TAU);x.fill();
+   x.fillStyle=C.muted;x.font='600 10px '+(spnLang==='ar'?'system-ui':'"IBM Plex Mono",monospace');x.textAlign='center';
+   x.fillText(spnLang==='ar'?'من الأعلى':'top view',tx,ty+48);
+  }
+  x.restore();
+ },
+ three:null
+};
+const GS={};
+function spinSkaterMesh(TH){
+ const g=new TH.Group();
+ const sk=new TH.MeshStandardMaterial({color:0xd2a478,roughness:.55});
+ const dress=new TH.MeshStandardMaterial({color:0x2f6fd0,roughness:.42,metalness:.1});
+ const sash=new TH.MeshStandardMaterial({color:0xf59e0b,roughness:.38,metalness:.15});
+ const hair=new TH.MeshStandardMaterial({color:0x2c221e,roughness:.7});
+ const tight=new TH.MeshStandardMaterial({color:0x252d36,roughness:.6});
+ const boot=new TH.MeshStandardMaterial({color:0xf8fafc,roughness:.4});
+ const blade=new TH.MeshStandardMaterial({color:0xd8e0e6,metalness:.9,roughness:.18});
+ const mit=new TH.MeshStandardMaterial({color:0xe07b00,roughness:.45});
+ /* Standing left leg */
+ const legL=new TH.Group();legL.position.set(-.09,.82,0);
+ const lMesh=new TH.Mesh(new TH.CylinderGeometry(.06,.048,.76,12),tight);lMesh.position.y=-.38;legL.add(lMesh);
+ const bL=new TH.Mesh(new TH.BoxGeometry(.10,.12,.22),boot);bL.position.set(0,-.74,.04);legL.add(bL);
+ const blL=new TH.Mesh(new TH.BoxGeometry(.025,.035,.32),blade);blL.position.set(0,-.80,.04);legL.add(blL);
+ g.add(legL);
+ /* Free right leg (pivots out slightly when I is large) */
+ const legR=new TH.Group();legR.position.set(.09,.82,0);
+ const rMesh=new TH.Mesh(new TH.CylinderGeometry(.06,.048,.76,12),tight);rMesh.position.y=-.38;legR.add(rMesh);
+ const bR=new TH.Mesh(new TH.BoxGeometry(.10,.12,.22),boot);bR.position.set(0,-.74,.04);legR.add(bR);
+ const blR=new TH.Mesh(new TH.BoxGeometry(.025,.035,.32),blade);blR.position.set(0,-.80,.04);legR.add(blR);
+ g.add(legR);
+ /* Torso + flared skating skirt + sleek waist belt + front gold emblem (clear spin cue) */
+ const torso=new TH.Mesh(new TH.CylinderGeometry(.16,.13,.56,16),dress);torso.position.y=1.18;g.add(torso);
+ const skirt=new TH.Mesh(new TH.ConeGeometry(.30,.36,20),dress);skirt.position.y=.88;g.add(skirt);
+ const trim=new TH.Mesh(new TH.TorusGeometry(.27,.022,10,24),sash);trim.rotation.x=Math.PI/2;trim.position.y=.72;g.add(trim);
+ const belt=new TH.Mesh(new TH.TorusGeometry(.14,.022,10,24),sash);belt.rotation.x=Math.PI/2;belt.position.y=1.04;g.add(belt);
+ const emblem=new TH.Mesh(new TH.CylinderGeometry(.055,.055,.02,16),sash);emblem.rotation.x=Math.PI/2;emblem.position.set(0,1.26,.15);g.add(emblem);
+ /* Head + hair bun */
+ const head=new TH.Mesh(new TH.SphereGeometry(.145,18,14),sk);head.position.y=1.64;g.add(head);
+ const cap=new TH.Mesh(new TH.SphereGeometry(.152,16,12,0,TAU,0,Math.PI*.55),hair);cap.position.y=1.65;cap.rotation.x=-.35;g.add(cap);
+ const bun=new TH.Mesh(new TH.SphereGeometry(.07,12,10),hair);bun.position.set(0,1.72,-.15);g.add(bun);
+ /* Articulated arms: shoulder pivot -> upper arm -> elbow pivot -> forearm -> ochre hand sphere */
+ const makeArm=(side)=>{
+  const sh=new TH.Group();sh.position.set(side*.20,1.40,0);
+  const ua=new TH.Mesh(new TH.CylinderGeometry(.048,.042,.34,10),dress);ua.rotation.z=Math.PI/2;ua.position.x=side*.17;sh.add(ua);
+  const el=new TH.Group();el.position.set(side*.34,0,0);
+  const fa=new TH.Mesh(new TH.CylinderGeometry(.04,.034,.30,10),sk);fa.rotation.z=Math.PI/2;fa.position.x=side*.15;el.add(fa);
+  const hd=new TH.Mesh(new TH.SphereGeometry(.075,14,10),mit);hd.position.x=side*.32;el.add(hd);
+  sh.add(el);g.add(sh);return {sh,el};
+ };
+ const armL=makeArm(-1),armR=makeArm(1);
+ g.userData={dress,sash,armL,armR,legR};
+ return g;
+}
+SPN.three={fov:()=>42,
+ build(TH,sc,S,C){
+  lights(TH,sc);
+  const g=GS;
+  /* Circular ice rink floor with concentric spin rings */
+  g.ice=new TH.Mesh(new TH.CircleGeometry(6.5,48),new TH.MeshStandardMaterial({color:0xdfeef5,roughness:.12,metalness:.1}));
+  g.ice.rotation.x=-Math.PI/2;sc.add(g.ice);
+  [1.2,2.4,3.8].forEach((r,i)=>{
+   const rg=new TH.Mesh(new TH.RingGeometry(r-.025,r+.025,48),new TH.MeshBasicMaterial({color:i===0?0xc94a3c:0x94b8cc,side:TH.DoubleSide,transparent:true,opacity:.55}));
+   rg.rotation.x=-Math.PI/2;rg.position.y=.005;sc.add(rg);
+  });
+  const wall=new TH.Mesh(new TH.CylinderGeometry(6.5,6.5,1.0,48,1,true),new TH.MeshStandardMaterial({color:0xf1f5f9,roughness:.7,side:TH.BackSide}));
+  wall.position.y=.5;sc.add(wall);
+  const rail=new TH.Mesh(new TH.TorusGeometry(6.5,.07,10,48),new TH.MeshStandardMaterial({color:0xc94a3c,roughness:.5}));
+  rail.rotation.x=Math.PI/2;rail.position.y=1.0;sc.add(rail);
+  /* Subtle vertical spin axis line up to head (where L arrow begins) */
+  g.axis=dashLine(TH,0xe07b00,2);setLine(g.axis,[[0,0,0],[0,1.90,0]]);sc.add(g.axis);
+  /* Spinning skater */
+  g.skater=spinSkaterMesh(TH);sc.add(g.skater);
+  /* Dynamic radius-of-gyration / spin ring on ice + 3 rotating chevron markers */
+  g.ringGrp=new TH.Group();g.ringGrp.position.y=.035;
+  g.ring=new TH.Mesh(new TH.TorusGeometry(1,.028,10,48),new TH.MeshBasicMaterial({color:0x1e8a55,transparent:true,opacity:.78}));
+  g.ring.rotation.x=Math.PI/2;g.ringGrp.add(g.ring);
+  g.chevs=[0,1,2].map(i=>{
+   const a=i*TAU/3,c=new TH.Mesh(new TH.ConeGeometry(.09,.24,8),new TH.MeshBasicMaterial({color:0x1e8a55}));
+   c.position.set(Math.cos(a),.02,-Math.sin(a));c.rotation.order='YXZ';c.rotation.y=a;c.rotation.x=-Math.PI/2;
+   g.ringGrp.add(c);return c;
+  });
+  sc.add(g.ringGrp);
+  /* Constant angular momentum vector L arrow pointing straight up (+y, right-hand rule) */
+  g.lArr=new TH.ArrowHelper(new TH.Vector3(0,1,0),new TH.Vector3(0,1.92,0),1.0,0xe07b00,.24,.16);
+  sc.add(g.lArr);
+  /* Floating 3D labels (numbers + SI units only -> always LTR) */
+  g.lLab=label3(TH,'L = 7.9 kg·m²/s','#b86b00',.34);g.lLab.scale.set(1.22,.34,1);
+  g.wLab=label3(TH,'ω = 15.7 rad/s','#157a47',.32);g.wLab.scale.set(1.12,.32,1);
+  g.fLab=label3(TH,'2.5 rev/s','#1d5bbf',.30);g.fLab.scale.set(.95,.30,1);
+  sc.add(g.lLab,g.wLab,g.fLab);
+ },
+ update(TH,S,P,C,hi){
+  const g=GS,K=spK(P),q=spAt(S,P),dark=C.dark;
+  const bg=dark?'rgba(15,24,34,.84)':'rgba(255,255,255,.90)';
+  const caHex=dark?'#6db3ff':'#1d5bbf',cbHex=dark?'#5eead4':'#157a47',brHex=dark?'#fbbf24':'#b45309';
+  g.ice.material.color.set(dark?'#34444f':'#dfeef5');
+  g.skater.rotation.y=S.ang;
+  g.skater.userData.dress.emissive.setHex(hi==='skater'?0x222200:0);
+  /* Pose arms & free leg smoothly from ext ∈ [0 (arms hugged across chest) .. 1 (stretched wide out)] */
+  const e=q.ext,u=1-e;
+  g.skater.userData.armL.sh.rotation.set(0,u*.45,u*1.12);
+  g.skater.userData.armL.el.rotation.set(0,u*1.65,-u*.45);
+  g.skater.userData.armR.sh.rotation.set(0,-u*.45,-u*1.12);
+  g.skater.userData.armR.el.rotation.set(0,-u*1.65,u*.45);
+  const legOut=Math.max(0,(e-.35)/.65);
+  g.skater.userData.legR.rotation.set(-legOut*.25,0,legOut*.55);
+  /* Dynamic spin ring shrinks/grows with arms and rotates with skater */
+  const radR=.48+e*.68;
+  g.ringGrp.scale.set(radR,1,radR);
+  g.ringGrp.rotation.y=S.ang;
+  /* Vertical L arrow: constant height when I changes! */
+  const lLen=Math.min(1.35,.42+K.L*.065);
+  setArrow(TH,g.lArr,0,1.90,0,0,1,lLen);
+  relabel(g.lLab,'L = '+nf(K.L,1)+' kg·m²/s',brHex,bg);
+  g.lLab.position.set(.78,1.90+lLen*.72,0);
+  relabel(g.wLab,'ω = '+nf(q.w,1)+' rad/s',cbHex,bg);
+  g.wLab.position.set(radR+.48,.34,.2);
+  relabel(g.fLab,fmtF(q.f)+' rev/s',caHex,bg);
+  g.fLab.position.set(-radR-.42,.34,.2);
+ },
+ observer(S,P){return clear({pos:[0,2.3,5.6],look:[0,1.15,0]},.7)},
+ zoom(S,P){return clear({pos:[0,1.9,3.4],look:[0,1.35,0]},.55)},
+ ride(S,P){return clear({pos:[0,5.2,.6],look:[0,1.0,0]},.55)}
+};
+const SPN_SPEC={id:'spin',lang:'en',cam:'observer',title:{en:'Spinning skater',ar:'المتزلّجة الدوّارة'},
+ ui:{en:{ride:'Top view'},ar:{ride:'منظر علوي'}},
+ alt:{en:'A figure skater spins on ice. Pulling her arms in lowers her moment of inertia I and makes her spin faster while angular momentum L = Iω stays constant.',ar:'متزلّجة تدور على الجليد. ضمّ ذراعيها يقلل عزم قصورها الذاتي I ويزيد سرعة دورانها بينما يبقى الزخم الزاوي L = Iω ثابتًا.'},
+ params:[
+  {id:'I2',hero:true,label:{en:'Arms: moment of inertia I₂',ar:'الذراعان: عزم القصور '+LRI('I₂')},min:.20,max:1.50,step:.05,value:.50,fmt:v=>(+v).toFixed(2)+' kg·m²'},
+  {id:'I1',label:{en:'Starting inertia I₁',ar:'عزم القصور الابتدائي '+LRI('I₁')},min:.25,max:1.50,step:.05,value:.50,fmt:v=>(+v).toFixed(2)+' kg·m²'},
+  {id:'f1',label:{en:'Starting spin f₁',ar:'سرعة الدوران الابتدائية '+LRI('f₁')},min:.5,max:4.0,step:.1,value:2.5,fmt:v=>(+v).toFixed(1)+' rev/s'},
+  {id:'slow',label:{en:'Speed of time',ar:'سرعة الزمن'},min:.1,max:1,step:.05,value:.5,fmt:(v,L)=>v>=1?(L==='ar'?'حقيقي':'real'):'× '+(+v).toFixed(2)}
+ ],
+ elements:[
+  {id:'skater',label:{en:'Skater & arms',ar:'المتزلّجة والذراعان'},note:{en:'Arms close to the body = smaller moment of inertia I. Arms stretched out = bigger I.',ar:'الذراعان قريبتان من الجسم = عزم قصور '+LRI('I')+' أصغر. الذراعان ممدودتان = '+LRI('I')+' أكبر.'}},
+  {id:'L',label:{en:'Angular momentum L',ar:'الزخم الزاوي '+LRI('L')},note:{en:'No outside torque on ice, so L stays the same before and after. Angular momentum is conserved like linear momentum.',ar:'لا عزم خارجي على الجليد، فيبقى '+LRI('L')+' ثابتًا قبل وبعد. الزخم الزاوي محفوظ مثل الزخم الخطي.'}},
+  {id:'spin',label:{en:'Inertia I & spin ω',ar:'القصور '+LRI('I')+' والدوران '+LRI('ω')},note:{en:'When I gets smaller, ω gets bigger so I₁ω₁ = I₂ω₂ stays true.',ar:'عندما يقل '+LRI('I')+' تزداد '+LRI('ω')+' ليبقى '+LRI('I₁ω₁ = I₂ω₂')+' صحيحًا.'}},
+  {id:'eq',label:{en:'Live equations',ar:'المعادلات الحية'},note:{en:'First convert rev/s to rad/s with ω = 2πf, then find L = Iω and ω₂ = L ÷ I₂.',ar:'حوّل '+LRI('rev/s')+' إلى '+LRI('rad/s')+' بالعلاقة '+LRI('ω = 2πf')+' ثم احسب '+LRI('L = Iω')+' و '+LRI('ω₂ = L ÷ I₂')+'.'}}
+ ],
+ beats:[
+  {label:{en:'Example 2: spinning skater',ar:'المثال 2: المتزلّجة الدوّارة'},cam:'observer',reset:true,set:{I1:.50,f1:2.5,I2:.50,slow:.5},play:true,focus:'eq',
+   caption:{en:'Example 2 given values: a skater spins at 2.5 rev/s with moment of inertia I = 0.50 kg·m². Her angular velocity is ω = 2.5 × 2π ≈ 15.7 rad/s, so L = Iω ≈ 7.9 kg·m²/s. Angular momentum is conserved like linear momentum.',ar:'قيم المثال 2 المعطاة: متزلّجة تدور بسرعة '+LRI('2.5 rev/s')+' وعزم قصور ذاتي '+LRI('I = 0.50 kg·m²')+'. سرعتها الزاوية '+LRI('ω = 2.5 × 2π ≈ 15.7 rad/s')+'، وزخمها الزاوي '+LRI('L = Iω ≈ 7.9 kg·m²/s')+'. الزخم الزاوي محفوظ مثل الزخم الخطي.'}},
+  {label:{en:'Pull arms in (smaller I)',ar:'ضمّ الذراعين ('+LRI('I')+' أصغر)'},cam:'observer',reset:true,set:{I1:.50,f1:2.5,I2:.25,slow:.5},play:true,focus:'L',
+   caption:{en:'She pulls her arms in so I drops to half (0.50 → 0.25 kg·m²). With no outside torque, L stays 7.9 kg·m²/s. By I₁ω₁ = I₂ω₂, her spin doubles to 5.0 rev/s (31.4 rad/s). Angular momentum is conserved like linear momentum.',ar:'تضمّ ذراعيها فينقص '+LRI('I')+' إلى النصف من '+LRI('0.50')+' إلى '+LRI('0.25 kg·m²')+'. بلا عزم خارجي، يبقى '+LRI('L = 7.9 kg·m²/s')+'. ومن '+LRI('I₁ω₁ = I₂ω₂')+' تتضاعف سرعتها إلى '+LRI('5.0 rev/s')+' ('+LRI('31.4 rad/s')+'). الزخم الزاوي محفوظ مثل الزخم الخطي.'}},
+  {label:{en:'Stretch arms out (bigger I)',ar:'بسط الذراعين ('+LRI('I')+' أكبر)'},cam:'observer',reset:true,set:{I1:.50,f1:2.5,I2:1.00,slow:.5},play:true,focus:'spin',
+   caption:{en:'Now she stretches her arms out, doubling I (0.50 → 1.00 kg·m²). Still no outside torque, so L stays 7.9 kg·m²/s and her spin drops to half: 1.25 rev/s (7.9 rad/s). Drag the arms slider to test any I₂.',ar:'الآن تبسط ذراعيها فيتضاعف '+LRI('I')+' من '+LRI('0.50')+' إلى '+LRI('1.00 kg·m²')+'. لا عزم خارجي، فيبقى '+LRI('L = 7.9 kg·m²/s')+' وتنخفض سرعتها إلى النصف: '+LRI('1.25 rev/s')+' ('+LRI('7.9 rad/s')+'). حرّك منزلق الذراعين لتجربة أي قيمة لـ '+LRI('I₂')+'.'}}
+ ],
+ module:SPN
+};
+
 /* ---------- challenge ---------- */
 const GEN=[
  ()=>['A 2200 kg car at 26 m/s stops. What is the change in its momentum?',['−5.7 × 10⁴ kg·m/s','−85 kg·m/s','−2.6 × 10³ kg·m/s','5.7 × 10³ kg·m/s'],0,'Δp = m(vf − vi) = 2200 × (0 − 26) = −57 200 kg·m/s.'],
@@ -1141,11 +1511,20 @@ const GEN=[
  ()=>{const m1=pick([40,50,60]),k=pick([2,3]),m2=m1*k,v2=pick([1.0,1.5,2.0]),v1=-k*v2,k1=.5*m1*v1*v1,k2=.5*m2*v2*v2,kt=k1+k2,f=x=>Math.abs(x)<1e-9?'0':sciN(x,3);
   return [`Two skaters (${m1} kg and ${m2} kg) start at rest and push apart. The ${m2} kg skater moves at +${v2.toFixed(1)} m/s. What is their total kinetic energy after the push?`,
    uniq(kt,[0,k2,.5*(m1+m2)*v2*v2],' J',f),0,
-   `First v₁ = −(${m2} × ${v2.toFixed(1)}) ÷ ${m1} = ${sciN(v1,2)} m/s. Then KE = ½m₁v₁² + ½m₂v₂² = ${f(k1)} + ${f(k2)} = ${f(kt)} J (gained from the push).`]}];
+   `First v₁ = −(${m2} × ${v2.toFixed(1)}) ÷ ${m1} = ${sciN(v1,2)} m/s. Then KE = ½m₁v₁² + ½m₂v₂² = ${f(k1)} + ${f(k2)} = ${f(kt)} J (gained from the push).`]},
+ /* --- 2 randomized Angular Momentum questions (Module 9 Lesson 1–2) --- */
+ ()=>{const I=pick([.40,.50,.60,.80]),fr=pick([1.5,2.0,2.5,3.0]),w=fr*TAU,L=I*w,f=x=>sciN(x,2);
+  return [`A skater spins at ${fr.toFixed(1)} rev/s with a moment of inertia of ${I.toFixed(2)} kg·m². What is her angular momentum L?`,
+   uniq(L,[I*fr,w/I,I*fr*Math.PI],' kg·m²/s',f),0,
+   `First ω = 2πf = 2π × ${fr.toFixed(1)} = ${nf(w,1)} rad/s. Then L = Iω = ${I.toFixed(2)} × ${nf(w,1)} ≈ ${f(L)} kg·m²/s.`]},
+ ()=>{const I1=pick([.60,.80,1.20,1.50]),I2=pick([.20,.30,.40,.50]),w1=pick([6.0,8.0,10.0,12.0]),w2=(I1*w1)/I2,f=x=>sciN(x,2);
+  return [`A spinning skater has I₁ = ${I1.toFixed(2)} kg·m² and ω₁ = ${w1.toFixed(1)} rad/s. She pulls her arms in so I₂ = ${I2.toFixed(2)} kg·m² with no outside torque. What is her new angular velocity ω₂?`,
+   uniq(w2,[w1*(I2/I1),w1,I1*w1],' rad/s',f),0,
+   `No outside torque, so I₁ω₁ = I₂ω₂. Thus ω₂ = (${I1.toFixed(2)} × ${w1.toFixed(1)}) ÷ ${I2.toFixed(2)} = ${f(w2)} rad/s.`]}];
 
 /* ---------- draw, start ---------- */
 function drawAll(){if(!C.ink)readColors();
- [['stop','__moStop',IMP_SPEC,'#p-stop'],['track','__moTrack',TRK_SPEC,'#p-track'],['crash','__moCrash',CRS_SPEC,'#p-crash'],['recoil','__moRecoil',REC_SPEC,'#p-recoil']].forEach(([t,k,sp,el])=>{if(tab===t){if(!window[k])window[k]=SimKit.mount($(el),sp);window[k].setActive(true)}else if(window[k])window[k].setActive(false)})}
+ [['stop','__moStop',IMP_SPEC,'#p-stop'],['track','__moTrack',TRK_SPEC,'#p-track'],['crash','__moCrash',CRS_SPEC,'#p-crash'],['recoil','__moRecoil',REC_SPEC,'#p-recoil'],['spin','__moSpin',SPN_SPEC,'#p-spin']].forEach(([t,k,sp,el])=>{if(tab===t){if(!window[k])window[k]=SimKit.mount($(el),sp);window[k].setActive(true)}else if(window[k])window[k].setActive(false)})}
 addEventListener('resize',drawAll);
 readColors();nextQ();themeLabel();drawAll();
 
