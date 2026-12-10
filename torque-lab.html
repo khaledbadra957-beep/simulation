@@ -620,31 +620,37 @@ function drawBal(){
   arrowHead(s,pxM,BY+8,pxM,BY+8+wLen,css('--force'),2);
   el('text',{x:pxM+10,y:BY+12+wLen*.65,fill:css('--force'),'font-family':'IBM Plex Mono','font-size':14,'font-weight':700},s).textContent=`W = ${f1(W,1)} N`;
   el('text',{x:pxM,y:BY-42,'text-anchor':'middle',fill:css('--force'),'font-family':ar()?'system-ui':'Atkinson Hyperlegible','font-size':12,'font-weight':700},s).textContent=tr('Middle (CM)','المنتصف (مركز الكتلة)');
-  /* Upward support force arrows F_A and F_B */
-  const fArrow=(px,F,col,lbl,side)=>{
+  /* Upward support force arrows F_A and F_B (start above ruler labels so 0.6m is never covered) */
+  const fArrow=(px,F,col,sub,side)=>{
    if(F<=0.05)return;
-   const fl=Math.min(110,28+F*1.25),y0=BY-14;
+   const fl=Math.min(100,28+F*1.15),y0=BY-36;
    el('line',{x1:px,y1:y0,x2:px,y2:y0-fl,stroke:col,'stroke-width':4.5,'stroke-linecap':'round'},s);
    arrowHead(s,px,y0,px,y0-fl,col,2);
-   el('text',{x:px+(side<0?-10:10),y:y0-fl+12,'text-anchor':side<0?'end':'start',fill:col,'font-family':'IBM Plex Mono','font-size':14,'font-weight':700},s).textContent=`${lbl} = ${f1(F,1)} N`;
+   const t=el('text',{x:px+(side<0?-10:10),y:y0-fl+12,'text-anchor':side<0?'end':'start',fill:col,'font-family':'IBM Plex Mono','font-size':14,'font-weight':700},s);
+   el('tspan',{},t).textContent='F';
+   el('tspan',{dy:3,'font-size':10},t).textContent=sub;
+   el('tspan',{dy:-3},t).textContent=` = ${f1(F,1)} N`;
   };
-  fArrow(pxA,fA,css('--ccw'),'F_A',-1);
-  fArrow(pxB,fB,css('--cw'),'F_B',1);
+  fArrow(pxA,fA,css('--ccw'),'A',-1);
+  fArrow(pxB,fB,css('--cw'),'B',1);
   /* Bottom dimension brackets: d_A, D (between A & B), d_B */
-  const dim=(x1,x2,y,txt,col)=>{
+  const dim=(x1,x2,y,sym,sub,val,col)=>{
    if(x2-x1<22)return;
    el('line',{x1,y1:y,x2,y2:y,stroke:col,'stroke-width':1.6},s);
    el('line',{x1,y1:y-5,x2:x1,y2:y+5,stroke:col,'stroke-width':1.6},s);
-   el('line',{x1:x2,y1:y-5,x2,y2:y+5,stroke:col,'stroke-width':1.6},s);
-   el('text',{x:(x1+x2)/2,y:y+16,'text-anchor':'middle',fill:col,'font-family':'IBM Plex Mono','font-size':12,'font-weight':600},s).textContent=txt;
+   el('line',{x1:x2,y1:y-5,x2:x2,y2:y+5,stroke:col,'stroke-width':1.6},s);
+   const t=el('text',{x:(x1+x2)/2,y:y+16,'text-anchor':'middle',fill:col,'font-family':'IBM Plex Mono','font-size':12,'font-weight':600},s);
+   el('tspan',{},t).textContent=sym;
+   if(sub){el('tspan',{dy:3,'font-size':9},t).textContent=sub;el('tspan',{dy:-3},t).textContent=val}
+   else el('tspan',{},t).textContent=val;
   };
-  dim(BX0,pxA,346,`d_A = ${f1(BAL.dA,2)} m`,css('--ccw'));
-  dim(pxA,pxB,346,`D = ${f1(D,2)} m`,ink);
-  dim(pxB,BX0+L*BPX,346,`d_B = ${f1(BAL.dB,2)} m`,css('--cw'));
+  dim(BX0,pxA,346,'d','A',` = ${f1(BAL.dA,2)} m`,css('--ccw'));
+  dim(pxA,pxB,346,'D','',` = ${f1(D,2)} m`,ink);
+  dim(pxB,BX0+L*BPX,346,'d','B',` = ${f1(BAL.dB,2)} m`,css('--cw'));
   /* Update readouts & working */
   $('#obDa').textContent=f1(BAL.dA,2)+' m';$('#obDb').textContent=f1(BAL.dB,2)+' m';$('#obM').textContent=f1(BAL.m,1)+' kg';
-  $('#bkA').innerHTML=tr('Sawhorse A force F<sub>A</sub>','قوة الحامل A ('+LRI('F_A')+')');
-  $('#bkB').innerHTML=tr('Sawhorse B force F<sub>B</sub>','قوة الحامل B ('+LRI('F_B')+')');
+  $('#bkA').innerHTML=tr('Sawhorse A force F<sub>A</sub>','قوة الحامل A (<span dir="ltr">F<sub>A</sub></span>)');
+  $('#bkB').innerHTML=tr('Sawhorse B force F<sub>B</sub>','قوة الحامل B (<span dir="ltr">F<sub>B</sub></span>)');
   $('#bvNetF').textContent=okEq?'0.0 N ✓':tr('≠ 0 (tips!)','≠ 0 (ينقلب!)');
   $('#bvNetF').style.color=okEq?css('--ok'):css('--force');
   $('#bvNetT').textContent=okEq?'0.0 N·m ✓':f1(Math.abs(netT),1)+' N·m';
@@ -654,19 +660,19 @@ function drawBal(){
   const st=$('#balStatus');
   if(okEq){
    st.className='status ok';
-   st.textContent=balIsEx5()
-    ?tr('Book Example 5 · In equilibrium (ΣF = 0 and Στ = 0): F_A ≈ 41 N, F_B ≈ 16 N.','المثال 5 في الكتاب · في حالة اتزان ('+LRI('ΣF = 0')+' و '+LRI('Στ = 0')+'): '+LRI('F_A ≈ 41 N')+' و '+LRI('F_B ≈ 16 N')+'.')
-    :tr('In equilibrium (ΣF = 0 and Στ = 0). Custom sawhorse positions (not book values).','في حالة اتزان ('+LRI('ΣF = 0')+' و '+LRI('Στ = 0')+'). مواضع مخصّصة للحاملين.');
+   st.innerHTML=balIsEx5()
+    ?tr('Book Example 5 · In equilibrium (ΣF = 0 and Στ = 0): F<sub>A</sub> ≈ 41 N, F<sub>B</sub> ≈ 16 N.','المثال 5 في الكتاب · في حالة اتزان (<bdi dir="ltr" style="white-space:nowrap">ΣF = 0</bdi> و <bdi dir="ltr" style="white-space:nowrap">Στ = 0</bdi>): <bdi dir="ltr" style="white-space:nowrap">F<sub>A</sub> ≈ 41 N</bdi> و <bdi dir="ltr" style="white-space:nowrap">F<sub>B</sub> ≈ 16 N</bdi>.')
+    :tr('In equilibrium (ΣF = 0 and Στ = 0). Custom sawhorse positions (not book values).','في حالة اتزان (<bdi dir="ltr" style="white-space:nowrap">ΣF = 0</bdi> و <bdi dir="ltr" style="white-space:nowrap">Στ = 0</bdi>). مواضع مخصّصة للحاملين.');
   }else{
    st.className='status bad';
    st.textContent=tr('Not in equilibrium! Center of mass is outside the two sawhorses — the ladder tips!','ليس في حالة اتزان! مركز الكتلة خارج الحاملين — ينقلب السلم!');
   }
-  $('#balEq').textContent=okEq
+  $('#balEq').innerHTML=okEq
    ?`W = m g = ${f1(BAL.m,1)} × 9.8 = ${f1(W,1)} N  (at middle: ${f1(xcm,2)} m)\n`+
-    `Pivot at A (x_A = ${f1(xA,2)} m):  D = ${f1(D,2)} m,  r_W = ${f1(rW,2)} m\n`+
-    `Στ_A = 0  →  F_B × ${f1(D,2)} = ${f1(W,1)} × ${f1(rW,2)}  →  F_B = ${f1(fB,1)} N`+(balIsEx5()?' (≈ 16 N)':'')+`\n`+
-    `ΣF = 0    →  F_A = ${f1(W,1)} − ${f1(fB,1)} = ${f1(fA,1)} N`+(balIsEx5()?' (≈ 41 N)':'')
-   :`W = ${f1(W,1)} N at x_cm = ${f1(xcm,2)} m, outside [x_A = ${f1(xA,2)} m, x_B = ${f1(xB,2)} m]\n`+
+    `Pivot at A (x<sub>A</sub> = ${f1(xA,2)} m):  D = ${f1(D,2)} m,  r<sub>W</sub> = ${f1(rW,2)} m\n`+
+    `Στ<sub>A</sub> = 0  →  F<sub>B</sub> × ${f1(D,2)} = ${f1(W,1)} × ${f1(rW,2)}  →  F<sub>B</sub> = ${f1(fB,1)} N`+(balIsEx5()?' (≈ 16 N)':'')+`\n`+
+    `ΣF = 0    →  F<sub>A</sub> = ${f1(W,1)} − ${f1(fB,1)} = ${f1(fA,1)} N`+(balIsEx5()?' (≈ 41 N)':'')
+   :`W = ${f1(W,1)} N at x<sub>cm</sub> = ${f1(xcm,2)} m, outside [x<sub>A</sub> = ${f1(xA,2)} m, x<sub>B</sub> = ${f1(xB,2)} m]\n`+
     `Unbalanced torque about closer sawhorse: Στ = ${f1(Math.abs(netT),1)} N·m ≠ 0 → tips!`;
   return;
  }
@@ -991,8 +997,8 @@ function applyLang(){
  $('#balTitle').textContent=tr('Equilibrium and tipping','الاتزان والانقلاب');
  $('#bmLad').textContent=tr('Ladder on sawhorses (Ex. 5)','سلم على حاملين (مثال 5)');
  $('#bmTip').textContent=tr('Tipping: box & tall truck','الانقلاب: صندوق وشاحنة عالية');
- $('#lbDa').innerHTML=tr('Sawhorse A from left end (d<sub>A</sub>)','بُعد الحامل A عن اليسار ('+LRI('d_A')+')');
- $('#lbDb').innerHTML=tr('Sawhorse B from right end (d<sub>B</sub>)','بُعد الحامل B عن اليمين ('+LRI('d_B')+')');
+ $('#lbDa').innerHTML=tr('Sawhorse A from left end (d<sub>A</sub>)','بُعد الحامل A عن اليسار (<span dir="ltr">d<sub>A</sub></span>)');
+ $('#lbDb').innerHTML=tr('Sawhorse B from right end (d<sub>B</sub>)','بُعد الحامل B عن اليمين (<span dir="ltr">d<sub>B</sub></span>)');
  $('#lbM').textContent=tr('Ladder mass m','كتلة السلم '+LRI('m'));
  $('#bEx5').textContent=tr('Book Example 5','المثال 5 في الكتاب');
  $('#bSym').textContent=tr('Symmetric (0.30 m & 0.30 m)','متماثل ('+LRI('0.30 m')+' و '+LRI('0.30 m')+')');

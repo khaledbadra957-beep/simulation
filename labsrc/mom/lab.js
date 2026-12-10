@@ -682,7 +682,6 @@ REC.three={fov:()=>44,
   g.ice.rotation.x=-Math.PI/2;g.iceGrp.add(g.ice);
   const board=new TH.Mesh(new TH.BoxGeometry(24,1.1,.2),new TH.MeshStandardMaterial({color:0xf1f5f9,roughness:.7}));board.position.set(0,.55,-3.2);g.iceGrp.add(board);
   const rail=new TH.Mesh(new TH.BoxGeometry(24,.12,.26),new TH.MeshStandardMaterial({color:0xc94a3c,roughness:.5}));rail.position.set(0,1.12,-3.2);g.iceGrp.add(rail);
-  const cLine=new TH.Mesh(new TH.PlaneGeometry(.08,6.4),new TH.MeshBasicMaterial({color:0xc94a3c}));cLine.rotation.x=-Math.PI/2;cLine.position.y=.005;g.iceGrp.add(cLine);
   for(let v=-4;v<=4;v+=2){const lb=label3(TH,(v>0?'+':'')+v+' m','#13232b',.38);lb.position.set(v,.45,-2.8);g.iceGrp.add(lb)}
   g.sk1=skaterMesh(TH,0x2f6fd0,true);g.sk2=skaterMesh(TH,0x1e8a55,false);
   g.iceGrp.add(g.sk1,g.sk2);
