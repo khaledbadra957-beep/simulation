@@ -1,0 +1,15 @@
+<main class="screens">
+ <section class="screen" id="p-fields" data-screens="intro fields" role="tabpanel" aria-label="Fields"></section>
+ <section class="screen" id="p-wires" data-screens="wires" role="tabpanel" hidden aria-label="Wires and coils"></section>
+ <section class="screen" id="p-force" data-screens="force" role="tabpanel" hidden aria-label="Force on a wire"></section>
+ <section class="screen" id="p-motor" data-screens="motor" role="tabpanel" hidden aria-label="Motor"></section>
+ <section class="screen" id="p-charges" data-screens="charges" data-no-num="1" role="tabpanel" hidden aria-label="Charges"></section>
+ <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden><div class="solo-in" id="chalBox">
+  <div class="benchhead"><h2 id="chalH2">Challenge</h2><span class="grow"></span><button class="btn" id="qLang" type="button" lang="ar">عربي</button><span class="mono" id="score">Score 0 / 0</span></div>
+  <p class="q" id="qText"></p><div class="opts" id="qOpts"></div><p class="status" id="qStatus" aria-live="polite" hidden></p>
+  <div class="transport"><button class="btn primary" id="qNext" type="button">Next question</button></div>
+ </div></section>
+</main>
+<p class="vh">Magnetic fields, compass and iron filings, magnetic domains, Ørsted's experiment, right-hand rules, solenoids, force on a current-carrying wire F = ILB, DC motor and split-ring commutator, and force on moving charges F = qvB. Inspire Physics Grade 12, Module 20.</p>
+<script src="sim-kit.js"></script>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'fields', simple: true }, { id: 'fields', name: 'Fields', tab: 'fields' }, { id: 'wires', name: 'Wires and coils', tab: 'wires' }, { id: 'force', name: 'Force on a wire', tab: 'force' }, { id: 'motor', name: 'Motor', tab: 'motor' }, { id: 'charges', name: 'Charges', tab: 'charges' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the lab scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or switch view.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
