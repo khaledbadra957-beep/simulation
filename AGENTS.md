@@ -12,7 +12,7 @@ Three AI helpers work on this repo: Claude, ChatGPT and Gemini (see section 6c).
 ## 1. Mr Khaled's rules (always)
 
 1. **Science must be correct first.** Use values, wording and examples from the Inspire books. If you are not sure of a value, say so in the PR. Do not guess silently.
-2. **No music.** It is an Islamic school. Use simple tones or clicks only, and keep them off by default.
+2. **Sound is welcome (rule changed by Mr Khaled, Dec 10, 2026).** Labs may use sound effects that explain the science (a motor hum that follows the speed, a click when a switch closes, bubbling, a tone at the real frequency). Always give a visible sound on/off button, start quiet, and keep every lab fully usable with sound off. Ask Mr Khaled before adding background music.
 3. **Short, simple English.** Students are not native speakers. Short sentences, common words.
 4. **Arabic help** where it is useful (labels, captions, the guided story). Arabic must be correct Modern Standard Arabic, right-to-left.
 5. **Works everywhere:** laptop 1440×900, classroom smartboard 1920×1080, phone 390×844, in light and dark mode.
