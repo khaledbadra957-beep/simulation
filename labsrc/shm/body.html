@@ -1,0 +1,14 @@
+<main class="screens">
+ <section class="screen" id="p-hooke" data-screens="intro hooke" role="tabpanel" aria-label="Hooke's law"></section>
+ <section class="screen" id="p-spring" data-screens="spring" role="tabpanel" hidden aria-label="Mass on a spring"></section>
+ <section class="screen" id="p-pend" data-screens="pend" role="tabpanel" hidden aria-label="Simple pendulum"></section>
+ <section class="screen" id="p-res" data-screens="res" role="tabpanel" hidden aria-label="Resonance"></section>
+ <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden><div class="solo-in" id="chalBox">
+  <div class="benchhead"><h2 id="chalH2">Challenge</h2><span class="grow"></span><button class="btn" id="qLang" type="button" lang="ar">عربي</button><span class="mono" id="score">Score 0 / 0</span></div>
+  <p class="q" id="qText"></p><div class="opts" id="qOpts"></div><p class="status" id="qStatus" aria-live="polite" hidden></p>
+  <div class="transport"><button class="btn primary" id="qNext" type="button">Next question</button></div>
+ </div></section>
+</main>
+<p class="vh">Hooke's law F = −kx, Force-vs-Stretch graph slope k and elastic potential energy PE = ½kx², mass-spring simple harmonic motion T = 2π√(m/k), simple pendulum T = 2π√(l/g) and 10-swing stopwatch to measure g, and driven resonance at natural frequency. Inspire Physics Grade 11, Module 13 Lesson 1.</p>
+<script src="sim-kit.js"></script>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'hooke', simple: true }, { id: 'hooke', name: "Hooke's law", tab: 'hooke' }, { id: 'spring', name: 'Mass on a spring', tab: 'spring' }, { id: 'pend', name: 'Simple pendulum', tab: 'pend' }, { id: 'res', name: 'Resonance', tab: 'res' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the lab scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or switch view.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
