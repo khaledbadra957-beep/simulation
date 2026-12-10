@@ -92,6 +92,21 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ans input{font:inherit;font-family:var(--data);width:9em;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--stage);color:var(--ink)}
 .sol{font-family:var(--data);white-space:pre-wrap;background:var(--stage);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto}
+.eq{white-space:pre-line;line-height:1.55}
+svg.stage{direction:ltr}
+.status.bad{border-color:var(--force);color:var(--force)}
+.read3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:600px){.read3{grid-template-columns:1fr}}
+.shape-card{background:var(--stage);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.shape-card .sh-name{font-weight:700;font-size:.95rem;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+[dir="rtl"] .shape-card .sh-name{align-items:flex-end}
+.shape-card .sh-form{font-family:var(--data);font-size:.82rem;color:var(--muted)}
+.shape-card .sh-val{font-family:var(--data);font-size:1.05rem;font-weight:600}
+.shape-card .sh-sub{font-family:var(--data);font-size:.84rem;color:var(--muted)}
+[dir="rtl"] .eyebrow{font-family:var(--body);letter-spacing:0;text-transform:none}
+[dir="rtl"] .cell .v,[dir="rtl"] .slider output,[dir="rtl"] .eq,[dir="rtl"] .sol,[dir="rtl"] .ans input,[dir="rtl"] .shape-card .sh-form,[dir="rtl"] .shape-card .sh-val,[dir="rtl"] .shape-card .sh-sub{direction:ltr;unicode-bidi:isolate}
+[dir="rtl"] .cell .v,[dir="rtl"] .shape-card .sh-val,[dir="rtl"] .shape-card .sh-sub{text-align:right}
+[dir="rtl"] .cell .k{text-transform:none;letter-spacing:0}
 footer{color:var(--muted);font-size:.85rem}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 #main{display:inherit;flex-direction:column;grid-template-columns:minmax(0,1fr);row-gap:inherit}
@@ -100,24 +115,27 @@ footer{color:var(--muted);font-size:.85rem}
 
 <div class="wrap">
 <style>.mk-home{display:flex;width:fit-content;align-items:center;gap:6px;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:inherit;opacity:.78;text-decoration:none;padding:8px 14px;border:1.5px solid currentColor;border-radius:999px;margin:0 0 6px}.mk-home:hover,.mk-home:focus-visible{opacity:1}</style><a class="mk-home" href="index.html"><span aria-hidden="true">&larr;</span> All simulations</a>
- <header>
+ <header id="topHdr">
   <div>
-   <p class="eyebrow">Grade 10 Physics · Module 8 · Lesson 2 · Rotational dynamics</p>
-   <h1>Torque Lab</h1>
-   <p class="lede">Push a door, pull a wrench and balance a seesaw. See how the size of the force, the distance from the pivot and the angle decide how strongly an object turns.</p>
+   <p class="eyebrow" id="eyebrow">Grade 10 Physics · Module 8 · Lessons 2–3 · Rotational dynamics</p>
+   <h1 id="pageH1">Torque Lab</h1>
+   <p class="lede" id="pageLede">Push a door, balance a seesaw and a ladder on sawhorses, test when tall objects tip, and spin three shapes with the same torque (τ = Iα).</p>
   </div>
   <div class="tools">
+   <button class="btn" id="langBtn" type="button" lang="ar">عربي</button>
    <button class="btn" id="fsBtn" type="button">Full screen</button>
    <button class="btn" id="themeBtn" type="button">Dark mode</button>
   </div>
  </header>
 
  <main id="main">
- <div class="tabs" role="tablist">
+ <div class="tabs" role="tablist" id="tabBar">
   <button class="tab" role="tab" aria-selected="true" data-tab="door" id="tab-door">1 · Turn the door</button>
   <button class="tab" role="tab" aria-selected="false" data-tab="see" id="tab-see">2 · Balance the seesaw</button>
   <button class="tab" role="tab" aria-selected="false" data-tab="lever" id="tab-lever">3 · Lever lab: predict</button>
-  <button class="tab" role="tab" aria-selected="false" data-tab="chal" id="tab-chal">4 · Challenge</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="bal" id="tab-bal">4 · Balance</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="spin" id="tab-spin">5 · Spin</button>
+  <button class="tab" role="tab" aria-selected="false" data-tab="chal" id="tab-chal">6 · Challenge</button>
   <button class="tab" role="tab" aria-selected="false" data-tab="ex" id="tab-ex">Your exercise</button>
  </div>
 
@@ -207,11 +225,106 @@ footer{color:var(--muted);font-size:.85rem}
   </div>
  </section>
 
- <!-- ===== TAB 4: CHALLENGE ===== -->
+ <!-- ===== TAB 4: BALANCE (EQUILIBRIUM & TIPPING) ===== -->
+ <section class="bench" id="p-bal" hidden>
+  <div class="benchhead">
+   <h2 id="balTitle">Equilibrium and tipping</h2>
+   <div class="presets" role="group" aria-label="Balance scene">
+    <button class="btn" type="button" data-bm="ladder" id="bmLad" aria-pressed="true">Ladder on sawhorses (Ex. 5)</button>
+    <button class="btn" type="button" data-bm="tip" id="bmTip" aria-pressed="false">Tipping: box &amp; tall truck</button>
+   </div>
+  </div>
+  <svg class="stage" id="balSvg" viewBox="0 0 800 380" aria-label="Equilibrium ladder on two sawhorses or tilting box and tall truck"></svg>
+  <div class="grid2">
+   <div class="ctrl">
+    <div id="balLadCtrl" class="ctrl">
+     <div class="slider"><label for="bDa"><span id="lbDa">Sawhorse A from left end (d<sub>A</sub>)</span> <output id="obDa"></output></label><input id="bDa" type="range" min="0.05" max="1.30" step="0.01" value="0.60"></div>
+     <div class="slider"><label for="bDb"><span id="lbDb">Sawhorse B from right end (d<sub>B</sub>)</span> <output id="obDb"></output></label><input id="bDb" type="range" min="0.05" max="1.30" step="0.01" value="0.15"></div>
+     <div class="slider"><label for="bM"><span id="lbM">Ladder mass m</span> <output id="obM"></output></label><input id="bM" type="range" min="2.0" max="15.0" step="0.1" value="5.8"></div>
+     <div class="presets">
+      <button class="btn primary" type="button" id="bEx5">Book Example 5</button>
+      <button class="btn" type="button" id="bSym">Symmetric (0.30 m &amp; 0.30 m)</button>
+      <button class="btn" type="button" id="bTipTest">Both left of CM (tips)</button>
+     </div>
+     <p class="note" id="balLadHint">Drag either sawhorse along the 1.80 m ladder, or use the sliders. Weight acts at the middle (0.90 m).</p>
+    </div>
+    <div id="balTipCtrl" class="ctrl" hidden>
+     <div class="presets" role="group" aria-label="Object shape">
+      <button class="btn" type="button" data-tobj="wide" id="toWide" aria-pressed="true">Wide box (low CM)</button>
+      <button class="btn" type="button" data-tobj="tall" id="toTall" aria-pressed="false">Tall box</button>
+      <button class="btn" type="button" data-tobj="truck" id="toTruck" aria-pressed="false">Tall truck (high CM)</button>
+     </div>
+     <div class="slider"><label for="tAng"><span id="ltAng">Tilt angle θ</span> <output id="otAng"></output></label><input id="tAng" type="range" min="0" max="60" step="0.5" value="0"></div>
+     <div class="presets">
+      <button class="btn primary" type="button" id="tPlay">Tilt slowly ▶</button>
+      <button class="btn" type="button" id="tReset">Reset to 0°</button>
+     </div>
+     <p class="note" id="balTipHint">An object tips when the vertical line from its center of mass passes outside the base edge. Taller objects tip at a smaller angle.</p>
+    </div>
+   </div>
+   <div class="ctrl">
+    <div class="read" id="balRead">
+     <div class="cell"><div class="k" id="bkNetF">Net force ΣF</div><div class="v" id="bvNetF"></div></div>
+     <div class="cell"><div class="k" id="bkNetT">Net torque Στ</div><div class="v" id="bvNetT"></div></div>
+     <div class="cell"><div class="k" id="bkA">Sawhorse A force F<sub>A</sub></div><div class="v" id="bvA" style="color:var(--ccw)"></div></div>
+     <div class="cell"><div class="k" id="bkB">Sawhorse B force F<sub>B</sub></div><div class="v" id="bvB" style="color:var(--cw)"></div></div>
+    </div>
+    <div class="status" id="balStatus"></div>
+    <div class="eq" id="balEq"></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- ===== TAB 5: SPIN (MOMENT OF INERTIA) ===== -->
+ <section class="bench" id="p-spin" hidden>
+  <div class="benchhead">
+   <h2 id="spinTitle">Moment of inertia: same mass, radius and torque</h2>
+   <span class="note" id="spinSub">τ = Iα · Smaller I speeds up faster.</span>
+  </div>
+  <svg class="stage" id="spinSvg" viewBox="0 0 800 370" aria-label="Hoop, solid cylinder and solid sphere spinning under the same torque"></svg>
+  <div class="grid2">
+   <div class="ctrl">
+    <div class="slider"><label for="spM"><span id="lspM">Mass m (all three)</span> <output id="ospM"></output></label><input id="spM" type="range" min="0.5" max="10.0" step="0.5" value="4.0"></div>
+    <div class="slider"><label for="spR"><span id="lspR">Radius r (all three)</span> <output id="ospR"></output></label><input id="spR" type="range" min="0.10" max="0.60" step="0.05" value="0.50"></div>
+    <div class="slider"><label for="spT"><span id="lspT">Applied torque τ</span> <output id="ospT"></output></label><input id="spT" type="range" min="0.5" max="10.0" step="0.5" value="2.0"></div>
+    <div class="presets">
+     <button class="btn primary" type="button" id="spGo">Spin them up ▶</button>
+     <button class="btn" type="button" id="spRst">Reset (t = 0)</button>
+     <button class="btn" type="button" id="sp3s">After 3.0 s</button>
+    </div>
+    <p class="note" id="spinHint">All three have the same mass m, radius r, and torque τ. Mass closer to the center means smaller I, so the solid sphere accelerates fastest.</p>
+   </div>
+   <div class="ctrl">
+    <div class="read3">
+     <div class="shape-card" style="border-color:var(--force)">
+      <div class="sh-name"><span id="snHoop">Hoop</span><span class="sh-form">I = mr²</span></div>
+      <div class="sh-val" id="svHoopA" style="color:var(--force)"></div>
+      <div class="sh-sub" id="svHoopI"></div>
+      <div class="sh-sub" id="svHoopW"></div>
+     </div>
+     <div class="shape-card" style="border-color:var(--arm)">
+      <div class="sh-name"><span id="snCyl">Solid cylinder</span><span class="sh-form">I = ½mr²</span></div>
+      <div class="sh-val" id="svCylA" style="color:var(--arm)"></div>
+      <div class="sh-sub" id="svCylI"></div>
+      <div class="sh-sub" id="svCylW"></div>
+     </div>
+     <div class="shape-card" style="border-color:var(--cw)">
+      <div class="sh-name"><span id="snSph">Solid sphere</span><span class="sh-form">I = ⅖mr²</span></div>
+      <div class="sh-val" id="svSphA" style="color:var(--cw)"></div>
+      <div class="sh-sub" id="svSphI"></div>
+      <div class="sh-sub" id="svSphW"></div>
+     </div>
+    </div>
+    <div class="eq" id="spinEq"></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- ===== TAB 6: CHALLENGE ===== -->
  <section class="bench" id="p-chal" hidden>
-  <div class="benchhead"><h2>Challenge</h2><span class="note" id="score">Score 0 / 0</span></div>
+  <div class="benchhead"><h2 id="chalTitle">Challenge</h2><span class="note" id="score">Score 0 / 0</span></div>
   <p class="q" id="cq"></p>
-  <div class="ans"><label for="cin" class="note">Your answer</label><input id="cin" inputmode="decimal" autocomplete="off"><span id="cunit" class="note"></span>
+  <div class="ans"><label for="cin" class="note" id="cAnsLbl">Your answer</label><input id="cin" inputmode="decimal" autocomplete="off"><span id="cunit" class="note"></span>
    <button class="btn primary" id="cCheck" type="button">Check</button><button class="btn" id="cShow" type="button">Show solution</button><button class="btn" id="cNext" type="button">Next question</button></div>
   <div class="status" id="cres" hidden></div>
   <div class="sol" id="csol" hidden></div>
@@ -238,7 +351,7 @@ footer{color:var(--muted);font-size:.85rem}
  </section>
 
  </main>
- <footer>Designed and built by Mr Khaled for his physics and chemistry students · Values follow Inspire Physics Module 8 Lesson 2 (τ = F r sin θ, L = r sin θ, net torque = 0 when balanced).</footer>
+ <footer id="pageFoot">Designed and built by Mr Khaled for his physics and chemistry students · Values follow Inspire Physics Module 8 Lessons 2–3 (τ = F r sin θ, equilibrium ΣF = 0 &amp; Στ = 0, Example 5 ladder, and τ = Iα).</footer>
 </div>
 
 <script src="parts.js"></script>
@@ -247,6 +360,7 @@ footer{color:var(--muted);font-size:.85rem}
 const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg';
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const f1=(x,d=2)=>Number(x).toFixed(d);
+const LRI=s=>'\u2066'+String(s).replace(/ /g,'\u00a0')+'\u2069';
 function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
 const dkT=()=>{const t=document.documentElement.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 function rdefs(s){const d=el('defs',{},s),dk=dkT(),i=s.id;
@@ -263,23 +377,25 @@ function rdefs(s){const d=el('defs',{},s),dk=dkT(),i=s.id;
  <linearGradient id="${i}BEN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${dk?'#2A3C44':'#CBD3D1'}"/><stop offset=".15" stop-color="${dk?'#1C2A30':'#B9C4C2'}"/><stop offset="1" stop-color="${dk?'#0F181C':'#A3AEAC'}"/></linearGradient>`}
 function grain(g,x,y,w,h,n,seed){for(let k=0;k<n;k++){const yy=y+h*(k+.5)/n,a=1.2+((k*37+seed)%5)*.4;let d=`M${x+2} ${yy}`;for(let j=1;j<=8;j++)d+=` Q${x+w*(j-.5)/8} ${yy+(j%2?a:-a)} ${x+w*j/8-2} ${yy}`;el('path',{d,fill:'none',stroke:'#6E4A22','stroke-opacity':.28,'stroke-width':1},g)}}
 
-// theme
+// language + theme
+let lang='en';
+const ar=()=>lang==='ar', tr=(e,a)=>lang==='ar'?a:e;
 const root=document.documentElement;
 function curDark(){const t=root.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
-function setThemeLabel(){$('#themeBtn').textContent=curDark()?'Light mode':'Dark mode'}
+function setThemeLabel(){$('#themeBtn').textContent=curDark()?tr('Light mode','الوضع الفاتح'):tr('Dark mode','الوضع الداكن')}
 try{const t=localStorage.getItem('tq-theme');if(t)root.setAttribute('data-theme',t)}catch(e){}
 setThemeLabel();
-$('#themeBtn').onclick=()=>{const n=curDark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('tq-theme',n)}catch(e){}setThemeLabel();drawDoor();drawSee();drawLev()};
+$('#themeBtn').onclick=()=>{const n=curDark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('tq-theme',n)}catch(e){}setThemeLabel();drawDoor();drawSee();drawLev();drawBal();drawSpin()};
 // tabs
 let tab='door';
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));
- ['door','see','lever','chal','ex'].forEach(t=>$('#p-'+t).hidden=t!==tab);if(tab==='see')drawSee();if(tab==='door')drawDoor();if(tab==='lever')drawLev()});
+ ['door','see','lever','bal','spin','chal','ex'].forEach(t=>$('#p-'+t).hidden=t!==tab);if(tab==='see')drawSee();if(tab==='door')drawDoor();if(tab==='lever')drawLev();if(tab==='bal')drawBal();if(tab==='spin')drawSpin()});
 // full screen on the active bench
 $('#fsBtn').onclick=async()=>{const b=$('#p-'+tab);const on=!b.classList.contains('fs');document.querySelectorAll('.bench').forEach(x=>x.classList.remove('fs'));
  if(on){b.classList.add('fs');try{await b.requestFullscreen?.()}catch(e){}}else{try{document.fullscreenElement&&await document.exitFullscreen()}catch(e){}}
- $('#fsBtn').textContent=on?'Exit full screen':'Full screen'};
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){document.querySelectorAll('.bench').forEach(x=>x.classList.remove('fs'));$('#fsBtn').textContent='Full screen'}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.bench').forEach(x=>x.classList.remove('fs'));$('#fsBtn').textContent='Full screen'}});
+ $('#fsBtn').textContent=on?tr('Exit full screen','إنهاء ملء الشاشة'):tr('Full screen','ملء الشاشة')};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){document.querySelectorAll('.bench').forEach(x=>x.classList.remove('fs'));$('#fsBtn').textContent=tr('Full screen','ملء الشاشة')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.bench').forEach(x=>x.classList.remove('fs'));$('#fsBtn').textContent=tr('Full screen','ملء الشاشة')}});
 
 /* ===== DOOR ===== */
 const D={F:40,r:.8,th:90,ang:0,anim:null};
@@ -445,34 +561,477 @@ $('#mystChk').onclick=()=>{const v=parseFloat(($('#mystIn').value||'').replace('
  m.textContent=ok?`Correct! Brick A is ${LV.myst.A} kg.`:'Not yet. Balance A against known bricks (supports removed, plank stays level), then m_A × r_A = m × r.'};
 LV.items=[{k:'b10',m:10,c:'#B5762F',id:'i0',d:-1.5},{k:'b20',m:20,c:'#7A5C2E',id:'i00',d:0.75}];newMyst();window.__LV=LV;
 
-/* ===== CHALLENGE ===== */
-let C=null,score=0,tries=0;
+/* ===== BALANCE (EQUILIBRIUM & TIPPING — Inspire Physics Module 8 Lesson 2–3) ===== */
+/* Book Example 5: 5.8 kg uniform ladder, 1.80 m long, weight at middle (0.90 m), g = 9.8 m/s² -> W = 56.8 N.
+   Sawhorse A is 0.60 m from left end (xA = 0.60 m), Sawhorse B is 0.15 m from right end (xB = 1.65 m).
+   Torques about A: F_B × 1.05 = 56.84 × 0.30 -> F_B = 16.24 N ≈ 16 N; ΣF = 0 -> F_A = 40.60 N ≈ 41 N.
+   Tipping presets (wide box, tall box, tall truck) are lab models (not book values). */
+const BAL={mode:'ladder',L:1.80,m:5.8,dA:0.60,dB:0.15,drag:null,tobj:'wide',ang:0,anim:null};
+const BX0=110,BPX=580/1.80,BY=192;
+const TIP_OBJS={
+ wide:{en:'Wide box',ar:'صندوق عريض',w:1.6,H:1.2,hcm:0.60,kind:'box'},
+ tall:{en:'Tall box',ar:'صندوق طويل',w:1.0,H:2.0,hcm:1.00,kind:'box'},
+ truck:{en:'Tall truck',ar:'شاحنة عالية',w:1.8,H:3.2,hcm:2.10,kind:'truck'}
+};
+function balIsEx5(){return Math.abs(BAL.m-5.8)<.01&&Math.abs(BAL.dA-.60)<.005&&Math.abs(BAL.dB-.15)<.005}
+function drawBal(){
+ const s=$('#balSvg');s.innerHTML='';const ink=css('--ink'),muted=css('--muted');rdefs(s);
+ if(BAL.mode==='ladder'){
+  const W=BAL.m*9.8,L=BAL.L,xcm=L/2,xA=BAL.dA,xB=L-BAL.dB,D=xB-xA;
+  const rW=xcm-xA,okEq=xA<=xcm+1e-6&&xB>=xcm-1e-6;
+  let fA=0,fB=0,netF=0,netT=0,tilt=0;
+  if(okEq){fB=W*rW/D;fA=W-fB;netF=0;netT=0}
+  else if(xA>xcm){fA=W;fB=0;netT=W*(xA-xcm);tilt=-9}
+  else{fA=0;fB=W;netT=-W*(xcm-xB);tilt=9}
+  /* Background */
+  el('rect',{x:0,y:0,width:800,height:300,fill:'url(#balSvgWALL)'},s);
+  el('rect',{x:0,y:300,width:800,height:80,fill:'url(#balSvgBEN)'},s);
+  el('line',{x1:0,y1:300,x2:800,y2:300,stroke:css('--line'),'stroke-width':1.5},s);
+  const pxA=BX0+xA*BPX,pxB=BX0+xB*BPX,pxM=BX0+xcm*BPX;
+  /* Sawhorses (draggable!) */
+  const horse=(px,id,col,lbl)=>{
+   const hg=el('g',{style:'cursor:grab','data-horse':id},s);
+   el('ellipse',{cx:px,cy:302,rx:28,ry:5,fill:'rgba(0,0,0,.2)'},hg);
+   el('path',{d:`M${px-22},300 L${px-8},206 L${px+8},206 L${px+22},300 L${px+13},300 L${px+4},224 L${px-4},224 L${px-13},300Z`,fill:'url(#balSvgS)',stroke:'rgba(0,0,0,.35)','stroke-width':1.2},hg);
+   el('rect',{x:px-18,y:198,width:36,height:10,rx:3,fill:col,stroke:'rgba(0,0,0,.3)'},hg);
+   el('circle',{cx:px,cy:262,r:10,fill:col,stroke:'#fff','stroke-width':2},hg);
+   el('text',{x:px,y:266,'text-anchor':'middle',fill:'#fff','font-family':'IBM Plex Mono','font-size':12,'font-weight':700},hg).textContent=id;
+   el('text',{x:px,y:322,'text-anchor':'middle',fill:col,'font-family':ar()?'system-ui':'Atkinson Hyperlegible','font-size':13,'font-weight':700},hg).textContent=lbl;
+  };
+  horse(pxA,'A',css('--ccw'),tr('Sawhorse A','الحامل A'));
+  horse(pxB,'B',css('--cw'),tr('Sawhorse B','الحامل B'));
+  /* Pivot marker at A */
+  el('circle',{cx:pxA,cy:BY+6,r:14,fill:'none',stroke:css('--ccw'),'stroke-width':2,'stroke-dasharray':'4 3'},s);
+  /* Ladder (tilts about closer sawhorse if CM is outside!) */
+  const pivX=tilt<0?pxA:tilt>0?pxB:pxM;
+  const lg=el('g',{transform:`rotate(${tilt} ${pivX} ${BY+6})`},s);
+  el('rect',{x:BX0,y:BY-10,width:L*BPX,height:16,rx:4,fill:'url(#balSvgW)',stroke:css('--wood-dark'),'stroke-width':1.5},lg);
+  grain(lg,BX0,BY-10,L*BPX,16,3,5);
+  for(let i=1;i<9;i++){const rx=BX0+i*(L/9)*BPX;el('rect',{x:rx-3,y:BY-9,width:6,height:14,rx:1.5,fill:css('--wood-dark'),opacity:.45},lg)}
+  /* Ruler ticks on ladder (0.00 to 1.80 m) */
+  for(let i=0;i<=18;i++){const tx=BX0+i*0.1*BPX;el('line',{x1:tx,y1:BY-10,x2:tx,y2:BY-(i%3?15:20),stroke:muted,'stroke-width':i%3?1:1.6},lg);
+   if(i%3===0)el('text',{x:tx,y:BY-24,'text-anchor':'middle',fill:muted,'font-family':'IBM Plex Mono','font-size':10.5},lg).textContent=f1(i*0.1,1)+'m'}
+  /* Center of mass dot at middle */
+  el('circle',{cx:pxM,cy:BY-2,r:7,fill:css('--force'),stroke:'#fff','stroke-width':2},lg);
+  el('circle',{cx:pxM,cy:BY-2,r:2.5,fill:'#fff'},lg);
+  /* Weight arrow W straight down from CM */
+  const wLen=Math.min(92,38+W*.62);
+  el('line',{x1:pxM,y1:BY+8,x2:pxM,y2:BY+8+wLen,stroke:css('--force'),'stroke-width':4.5,'stroke-linecap':'round'},s);
+  arrowHead(s,pxM,BY+8,pxM,BY+8+wLen,css('--force'),2);
+  el('text',{x:pxM+10,y:BY+12+wLen*.65,fill:css('--force'),'font-family':'IBM Plex Mono','font-size':14,'font-weight':700},s).textContent=`W = ${f1(W,1)} N`;
+  el('text',{x:pxM,y:BY-42,'text-anchor':'middle',fill:css('--force'),'font-family':ar()?'system-ui':'Atkinson Hyperlegible','font-size':12,'font-weight':700},s).textContent=tr('Middle (CM)','المنتصف (مركز الكتلة)');
+  /* Upward support force arrows F_A and F_B */
+  const fArrow=(px,F,col,lbl,side)=>{
+   if(F<=0.05)return;
+   const fl=Math.min(110,28+F*1.25),y0=BY-14;
+   el('line',{x1:px,y1:y0,x2:px,y2:y0-fl,stroke:col,'stroke-width':4.5,'stroke-linecap':'round'},s);
+   arrowHead(s,px,y0,px,y0-fl,col,2);
+   el('text',{x:px+(side<0?-10:10),y:y0-fl+12,'text-anchor':side<0?'end':'start',fill:col,'font-family':'IBM Plex Mono','font-size':14,'font-weight':700},s).textContent=`${lbl} = ${f1(F,1)} N`;
+  };
+  fArrow(pxA,fA,css('--ccw'),'F_A',-1);
+  fArrow(pxB,fB,css('--cw'),'F_B',1);
+  /* Bottom dimension brackets: d_A, D (between A & B), d_B */
+  const dim=(x1,x2,y,txt,col)=>{
+   if(x2-x1<22)return;
+   el('line',{x1,y1:y,x2,y2:y,stroke:col,'stroke-width':1.6},s);
+   el('line',{x1,y1:y-5,x2:x1,y2:y+5,stroke:col,'stroke-width':1.6},s);
+   el('line',{x1:x2,y1:y-5,x2,y2:y+5,stroke:col,'stroke-width':1.6},s);
+   el('text',{x:(x1+x2)/2,y:y+16,'text-anchor':'middle',fill:col,'font-family':'IBM Plex Mono','font-size':12,'font-weight':600},s).textContent=txt;
+  };
+  dim(BX0,pxA,346,`d_A = ${f1(BAL.dA,2)} m`,css('--ccw'));
+  dim(pxA,pxB,346,`D = ${f1(D,2)} m`,ink);
+  dim(pxB,BX0+L*BPX,346,`d_B = ${f1(BAL.dB,2)} m`,css('--cw'));
+  /* Update readouts & working */
+  $('#obDa').textContent=f1(BAL.dA,2)+' m';$('#obDb').textContent=f1(BAL.dB,2)+' m';$('#obM').textContent=f1(BAL.m,1)+' kg';
+  $('#bkA').innerHTML=tr('Sawhorse A force F<sub>A</sub>','قوة الحامل A ('+LRI('F_A')+')');
+  $('#bkB').innerHTML=tr('Sawhorse B force F<sub>B</sub>','قوة الحامل B ('+LRI('F_B')+')');
+  $('#bvNetF').textContent=okEq?'0.0 N ✓':tr('≠ 0 (tips!)','≠ 0 (ينقلب!)');
+  $('#bvNetF').style.color=okEq?css('--ok'):css('--force');
+  $('#bvNetT').textContent=okEq?'0.0 N·m ✓':f1(Math.abs(netT),1)+' N·m';
+  $('#bvNetT').style.color=okEq?css('--ok'):css('--force');
+  $('#bvA').textContent=f1(fA,1)+' N'+(balIsEx5()?' (≈ 41 N)':'');
+  $('#bvB').textContent=f1(fB,1)+' N'+(balIsEx5()?' (≈ 16 N)':'');
+  const st=$('#balStatus');
+  if(okEq){
+   st.className='status ok';
+   st.textContent=balIsEx5()
+    ?tr('Book Example 5 · In equilibrium (ΣF = 0 and Στ = 0): F_A ≈ 41 N, F_B ≈ 16 N.','المثال 5 في الكتاب · في حالة اتزان ('+LRI('ΣF = 0')+' و '+LRI('Στ = 0')+'): '+LRI('F_A ≈ 41 N')+' و '+LRI('F_B ≈ 16 N')+'.')
+    :tr('In equilibrium (ΣF = 0 and Στ = 0). Custom sawhorse positions (not book values).','في حالة اتزان ('+LRI('ΣF = 0')+' و '+LRI('Στ = 0')+'). مواضع مخصّصة للحاملين.');
+  }else{
+   st.className='status bad';
+   st.textContent=tr('Not in equilibrium! Center of mass is outside the two sawhorses — the ladder tips!','ليس في حالة اتزان! مركز الكتلة خارج الحاملين — ينقلب السلم!');
+  }
+  $('#balEq').textContent=okEq
+   ?`W = m g = ${f1(BAL.m,1)} × 9.8 = ${f1(W,1)} N  (at middle: ${f1(xcm,2)} m)\n`+
+    `Pivot at A (x_A = ${f1(xA,2)} m):  D = ${f1(D,2)} m,  r_W = ${f1(rW,2)} m\n`+
+    `Στ_A = 0  →  F_B × ${f1(D,2)} = ${f1(W,1)} × ${f1(rW,2)}  →  F_B = ${f1(fB,1)} N`+(balIsEx5()?' (≈ 16 N)':'')+`\n`+
+    `ΣF = 0    →  F_A = ${f1(W,1)} − ${f1(fB,1)} = ${f1(fA,1)} N`+(balIsEx5()?' (≈ 41 N)':'')
+   :`W = ${f1(W,1)} N at x_cm = ${f1(xcm,2)} m, outside [x_A = ${f1(xA,2)} m, x_B = ${f1(xB,2)} m]\n`+
+    `Unbalanced torque about closer sawhorse: Στ = ${f1(Math.abs(netT),1)} N·m ≠ 0 → tips!`;
+  return;
+ }
+
+ /* ===== TIPPING MODE (Box & Tall truck) ===== */
+ const obj=TIP_OBJS[BAL.tobj];
+ const thTip=Math.atan((obj.w/2)/obj.hcm)*180/Math.PI;
+ const th=BAL.ang,rad=th*Math.PI/180,tipped=th>thTip+0.05;
+ const extraTip=tipped?Math.min(34,(th-thTip)*2.4):0;
+ /* Background sky + ground */
+ el('rect',{x:0,y:0,width:800,height:325,fill:'url(#balSvgSKY)'},s);
+ el('rect',{x:0,y:325,width:800,height:55,fill:'url(#balSvgGR)'},s);
+ el('line',{x1:0,y1:325,x2:800,y2:325,stroke:css('--line'),'stroke-width':1.5},s);
+ /* Ramp hinged at (RX, RY) going up-right at -th */
+ const RX=215,RY=325,RLEN=390;
+ const cosT=Math.cos(rad),sinT=Math.sin(rad);
+ const rampEndX=RX+RLEN*cosT,rampEndY=RY-RLEN*sinT;
+ /* Angle arc at hinge */
+ if(th>1){
+  const arR=68;
+  el('path',{d:`M${RX+arR},${RY} A${arR},${arR} 0 0 0 ${RX+arR*cosT},${RY-arR*sinT}`,fill:'none',stroke:css('--accent'),'stroke-width':2.5},s);
+  el('text',{x:RX+arR+16,y:RY-8,fill:css('--accent'),'font-family':'IBM Plex Mono','font-size':13,'font-weight':700},s).textContent=`θ = ${f1(th,1)}°`;
+ }
+ /* Ramp board + hinge pin */
+ const rg=el('g',{transform:`rotate(${-th} ${RX} ${RY})`},s);
+ el('rect',{x:RX-10,y:RY,width:RLEN+20,height:14,rx:4,fill:'url(#balSvgS)',stroke:'rgba(0,0,0,.35)'},rg);
+ el('circle',{cx:RX,cy:RY+7,r:9,fill:'url(#balSvgK)',stroke:'rgba(0,0,0,.5)'},s);
+ /* Scale object so tall truck fits comfortably (px/m) */
+ const sc=obj.kind==='truck'?54:84;
+ const Wpx=obj.w*sc,Hpx=obj.H*sc,HcmPx=obj.hcm*sc;
+ const S0=115; // distance from hinge to lower-left base corner P along ramp
+ const Px=RX+S0*cosT,Py=RY-S0*sinT;
+ const Qx=Px+Wpx*cosT,Qy=Py-Wpx*sinT;
+ /* Draw object rotated around pivot P by -(th + extraTip) */
+ const totAng=th+extraTip,totRad=totAng*Math.PI/180;
+ const og=el('g',{transform:`translate(${Px},${Py}) rotate(${-totAng})`},s);
+ if(obj.kind==='box'){
+  el('rect',{x:0,y:-Hpx,width:Wpx,height:Hpx,rx:5,fill:'url(#balSvgW)',stroke:css('--wood-dark'),'stroke-width':2},og);
+  grain(og,0,-Hpx,Wpx,Hpx,5,9);
+  el('line',{x1:8,y1:-Hpx+8,x2:Wpx-8,y2:-8,stroke:css('--wood-dark'),'stroke-opacity':.35,'stroke-width':2},og);
+  el('line',{x1:Wpx-8,y1:-Hpx+8,x2:8,y2:-8,stroke:css('--wood-dark'),'stroke-opacity':.35,'stroke-width':2},og);
+ }else{
+  /* Tall truck (rear view: wheels at base edges, chassis, tall cargo box) */
+  const wh=25,ww=18;
+  el('rect',{x:2,y:-wh,width:ww,height:wh,rx:5,fill:'#222830',stroke:'#000'},og);
+  el('rect',{x:Wpx-ww-2,y:-wh,width:ww,height:wh,rx:5,fill:'#222830',stroke:'#000'},og);
+  el('rect',{x:6,y:-wh-13,width:Wpx-12,height:15,rx:3,fill:'url(#balSvgS)',stroke:'rgba(0,0,0,.4)'},og);
+  el('rect',{x:0,y:-Hpx,width:Wpx,height:Hpx-wh-9,rx:6,fill:css('--cw'),stroke:'rgba(0,0,0,.35)','stroke-width':2},og);
+  el('rect',{x:6,y:-Hpx+7,width:Wpx-12,height:Hpx-wh-24,rx:3,fill:'url(#balSvgG)',opacity:.35},og);
+  el('rect',{x:9,y:-wh-10,width:13,height:6,rx:2,fill:css('--force')},og);
+  el('rect',{x:Wpx-22,y:-wh-10,width:13,height:6,rx:2,fill:css('--force')},og);
+ }
+ /* Highlighted base segment on the ramp */
+ const baseCol=tipped?css('--force'):css('--ok');
+ el('line',{x1:Px,y1:Py,x2:Qx,y2:Qy,stroke:baseCol,'stroke-width':6,'stroke-linecap':'round'},s);
+ el('circle',{cx:Px,cy:Py,r:6,fill:baseCol,stroke:'#fff','stroke-width':2},s);
+ el('text',{x:(Px+Qx)/2+16,y:(Py+Qy)/2+26,'text-anchor':'middle',fill:baseCol,'font-family':ar()?'system-ui':'Atkinson Hyperlegible','font-size':13,'font-weight':700},s).textContent=tr('Base','القاعدة');
+ /* World CM position (accounting for extraTip rotation about P) */
+ const cmx=Px+(Wpx/2)*Math.cos(totRad)-HcmPx*Math.sin(totRad);
+ const cmy=Py-(Wpx/2)*Math.sin(totRad)-HcmPx*Math.cos(totRad);
+ /* Vertical plumb line straight down from CM to ground level */
+ const plumbCol=tipped?css('--force'):css('--ok');
+ el('line',{x1:cmx,y1:cmy,x2:cmx,y2:325,stroke:plumbCol,'stroke-width':3,'stroke-dasharray':'7 5'},s);
+ /* Downward weight arrow from CM */
+ el('line',{x1:cmx,y1:cmy,x2:cmx,y2:Math.min(315,cmy+64),stroke:css('--force'),'stroke-width':3.5,'stroke-linecap':'round'},s);
+ arrowHead(s,cmx,cmy,cmx,Math.min(315,cmy+64),css('--force'),1.5);
+ /* Intersection dot on ramp line (when not yet tipped far) */
+ const yRampAtCm=Py-(cmx-Px)*Math.tan(rad);
+ if(yRampAtCm>=cmy&&yRampAtCm<=325){el('circle',{cx:cmx,cy:yRampAtCm,r:5.5,fill:plumbCol,stroke:'#fff','stroke-width':1.5},s)}
+ /* CM dot */
+ el('circle',{cx:cmx,cy:cmy,r:8.5,fill:css('--ccw'),stroke:'#fff','stroke-width':2.5},s);
+ el('circle',{cx:cmx,cy:cmy,r:3,fill:'#fff'},s);
+ el('text',{x:cmx+14,y:cmy-8,fill:ink,'font-family':ar()?'system-ui':'Atkinson Hyperlegible','font-size':13,'font-weight':700},s).textContent=tr('Center of mass (CM)','مركز الكتلة');
+ /* Top-right status pill inside stage */
+ const tag=tipped?tr('CM outside base → TIPS!','مركز الكتلة خارج القاعدة ← ينقلب!'):tr('CM inside base → STABLE','مركز الكتلة داخل القاعدة ← متزن');
+ el('text',{x:780,y:32,'text-anchor':'end',fill:plumbCol,'font-family':ar()?'system-ui':'Atkinson Hyperlegible','font-size':16,'font-weight':700},s).textContent=tag;
+ /* Update readouts */
+ $('#otAng').textContent=f1(th,1)+'°';
+ $('#bkA').textContent=tr('Tilt angle θ','زاوية الميل θ');
+ $('#bkB').textContent=tr('Tipping angle θ_tip','زاوية الانقلاب θ_tip');
+ $('#bvNetF').textContent=tipped?tr('≠ 0 (tips!)','≠ 0 (ينقلب!)'):'0.0 N ✓';
+ $('#bvNetF').style.color=tipped?css('--force'):css('--ok');
+ $('#bvNetT').textContent=tipped?tr('≠ 0 (overturns!)','≠ 0 (عزم انقلاب!)'):'0.0 N·m ✓';
+ $('#bvNetT').style.color=tipped?css('--force'):css('--ok');
+ $('#bvA').textContent=f1(th,1)+'°';
+ $('#bvB').textContent=f1(thTip,1)+'°';
+ const st=$('#balStatus');
+ st.className='status '+(tipped?'bad':'ok');
+ st.textContent=tipped
+  ?tr(`Tipped! θ = ${f1(th,1)}° > ${f1(thTip,1)}° — vertical line from CM passed outside the base edge.`,'انقلب! '+LRI(`θ = ${f1(th,1)}° > ${f1(thTip,1)}°`)+' — الخط الرأسي من مركز الكتلة خرج عن حافة القاعدة.')
+  :tr(`Stable (ΣF = 0, Στ = 0). Vertical line from CM stays inside the base up to ${f1(thTip,1)}°.`,'متزن ('+LRI('ΣF = 0')+' و '+LRI('Στ = 0')+'). يبقى الخط الرأسي داخل القاعدة حتى '+LRI(`${f1(thTip,1)}°`)+'.');
+ $('#balEq').textContent=
+  `w = ${f1(obj.w,2)} m,  h_cm = ${f1(obj.hcm,2)} m\n`+
+  `tan θ_tip = (w/2) ÷ h_cm = ${f1(obj.w/2,2)} ÷ ${f1(obj.hcm,2)} = ${f1((obj.w/2)/obj.hcm,2)}\n`+
+  `θ_tip = ${f1(thTip,1)}°`;
+}
+function setBalMode(m){
+ cancelAnimationFrame(BAL.anim);BAL.anim=null;BAL.mode=m;
+ document.querySelectorAll('[data-bm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bm===m));
+ $('#balLadCtrl').hidden=m!=='ladder';$('#balTipCtrl').hidden=m!=='tip';
+ drawBal();
+}
+document.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>setBalMode(b.dataset.bm));
+function clampHorses(changed){
+ const minSep=0.15;
+ if(BAL.dA+BAL.dB>BAL.L-minSep){
+  if(changed==='A')BAL.dB=Math.max(0.05,+(BAL.L-minSep-BAL.dA).toFixed(2));
+  else BAL.dA=Math.max(0.05,+(BAL.L-minSep-BAL.dB).toFixed(2));
+  $('#bDa').value=BAL.dA;$('#bDb').value=BAL.dB;
+ }
+}
+$('#bDa').addEventListener('input',()=>{BAL.dA=+$('#bDa').value;clampHorses('A');drawBal()});
+$('#bDb').addEventListener('input',()=>{BAL.dB=+$('#bDb').value;clampHorses('B');drawBal()});
+$('#bM').addEventListener('input',()=>{BAL.m=+$('#bM').value;drawBal()});
+$('#bEx5').onclick=()=>{BAL.m=5.8;BAL.dA=0.60;BAL.dB=0.15;$('#bM').value=5.8;$('#bDa').value=0.60;$('#bDb').value=0.15;drawBal()};
+$('#bSym').onclick=()=>{BAL.m=5.8;BAL.dA=0.30;BAL.dB=0.30;$('#bM').value=5.8;$('#bDa').value=0.30;$('#bDb').value=0.30;drawBal()};
+$('#bTipTest').onclick=()=>{BAL.m=5.8;BAL.dA=0.25;BAL.dB=1.10;$('#bM').value=5.8;$('#bDa').value=0.25;$('#bDb').value=1.10;drawBal()};
+/* Drag sawhorses on SVG stage */
+const balSvg=$('#balSvg');
+balSvg.addEventListener('pointerdown',ev=>{if(BAL.mode!=='ladder')return;const h=ev.target.closest('[data-horse]');if(!h)return;BAL.drag=h.dataset.horse;balSvg.setPointerCapture(ev.pointerId)});
+balSvg.addEventListener('pointermove',ev=>{if(!BAL.drag)return;const r=balSvg.getBoundingClientRect(),sx=(ev.clientX-r.left)/r.width*800,xm=(sx-BX0)/BPX;
+ if(BAL.drag==='A'){BAL.dA=Math.max(0.05,Math.min(1.30,Math.round(xm*100)/100));$('#bDa').value=BAL.dA;clampHorses('A')}
+ else{BAL.dB=Math.max(0.05,Math.min(1.30,Math.round((BAL.L-xm)*100)/100));$('#bDb').value=BAL.dB;clampHorses('B')}
+ drawBal()});
+balSvg.addEventListener('pointerup',()=>BAL.drag=null);
+/* Tipping controls */
+document.querySelectorAll('[data-tobj]').forEach(b=>b.onclick=()=>{cancelAnimationFrame(BAL.anim);BAL.anim=null;BAL.tobj=b.dataset.tobj;document.querySelectorAll('[data-tobj]').forEach(x=>x.setAttribute('aria-pressed',x===b));BAL.ang=0;$('#tAng').value=0;drawBal()});
+$('#tAng').addEventListener('input',()=>{cancelAnimationFrame(BAL.anim);BAL.anim=null;BAL.ang=+$('#tAng').value;drawBal()});
+$('#tReset').onclick=()=>{cancelAnimationFrame(BAL.anim);BAL.anim=null;BAL.ang=0;$('#tAng').value=0;drawBal()};
+$('#tPlay').onclick=()=>{
+ cancelAnimationFrame(BAL.anim);
+ const obj=TIP_OBJS[BAL.tobj],thTip=Math.atan((obj.w/2)/obj.hcm)*180/Math.PI,stopAt=Math.min(60,thTip+9);
+ if(BAL.ang>=stopAt-0.5)BAL.ang=0;
+ let last=performance.now();
+ const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;BAL.ang=Math.min(stopAt,BAL.ang+dt*10);$('#tAng').value=BAL.ang.toFixed(1);drawBal();
+  if(BAL.ang<stopAt)BAL.anim=requestAnimationFrame(step);else BAL.anim=null};
+ BAL.anim=requestAnimationFrame(step);
+};
+drawBal();
+
+/* ===== SPIN (MOMENT OF INERTIA — Inspire Physics Module 8 Lesson 2–3) ===== */
+/* Book table of moments of inertia (central axis): Hoop I = mr², Solid cylinder I = ½mr², Solid sphere I = ⅖mr².
+   Same applied torque τ = Iα → smallest I speeds up fastest: sphere > cylinder > hoop.
+   Mass, radius, and torque sliders are lab values (not book values). */
+const SP={m:4.0,r:0.50,tau:2.0,t:3.0,tMax:3.0,playing:false,anim:null};
+const SHAPES=[
+ {id:'Hoop',en:'Hoop',ar:'حلقة',form:'I = mr²',c:1.0,colVar:'--force'},
+ {id:'Cyl',en:'Solid cylinder',ar:'أسطوانة مصمتة',form:'I = ½mr²',c:0.5,colVar:'--arm'},
+ {id:'Sph',en:'Solid sphere',ar:'كرة مصمتة',form:'I = ⅖mr²',c:0.4,colVar:'--cw'}
+];
+function drawSpin(){
+ const s=$('#spinSvg');s.innerHTML='';const ink=css('--ink'),muted=css('--muted'),dk=dkT();rdefs(s);
+ el('rect',{x:0,y:0,width:800,height:370,fill:'url(#spinSvgWALL)'},s);
+ /* Sphere radial gradients */
+ const d=s.querySelector('defs');
+ d.innerHTML+=`<radialGradient id="spSphG" cx=".34" cy=".30" r=".68"><stop offset="0" stop-color="#A8CEFF"/><stop offset=".55" stop-color="${css('--cw')}"/><stop offset="1" stop-color="#17386A"/></radialGradient>
+  <radialGradient id="spCylG" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#8AE6DC"/><stop offset=".6" stop-color="${css('--arm')}"/><stop offset="1" stop-color="#095252"/></radialGradient>`;
+ /* Timer pill top-right */
+ el('rect',{x:656,y:12,width:130,height:28,rx:8,fill:css('--stage'),stroke:css('--line')},s);
+ el('text',{x:721,y:31,'text-anchor':'middle',fill:ink,'font-family':'IBM Plex Mono','font-size':13,'font-weight':700},s).textContent=`t = ${f1(SP.t,2)} s`;
+ el('text',{x:16,y:28,fill:muted,'font-family':'IBM Plex Mono','font-size':12.5,'font-weight':600},s).textContent=`m = ${f1(SP.m,1)} kg · r = ${f1(SP.r,2)} m · τ = ${f1(SP.tau,1)} N·m`;
+
+ const mr2=SP.m*SP.r*SP.r,Rpx=48+(SP.r-0.10)*60;
+ const xs=[145,400,655],cy=146;
+ const wSphMax=(SP.tau/(0.4*mr2))*SP.tMax;
+ SHAPES.forEach((sh,idx)=>{
+  const I=sh.c*mr2,alpha=SP.tau/I,w=alpha*SP.t,w3=alpha*SP.tMax;
+  const angDeg=(0.5*alpha*SP.t*SP.t*180/Math.PI)%360;
+  const cx=xs[idx],col=css(sh.colVar);
+  /* Curved equal torque arrow around top of each shape */
+  const aR=Rpx+14;
+  el('path',{d:`M${cx-aR*.75},${cy-aR*.66} A${aR},${aR} 0 0 1 ${cx+aR*.75},${cy-aR*.66}`,fill:'none',stroke:css('--ccw'),'stroke-width':3},s);
+  arrowHead(s,cx+aR*.65,cy-aR*.74,cx+aR*.78,cy-aR*.62,css('--ccw'),1);
+  el('text',{x:cx,y:cy-aR-8,'text-anchor':'middle',fill:css('--ccw'),'font-family':'IBM Plex Mono','font-size':12,'font-weight':700},s).textContent=`τ = ${f1(SP.tau,1)} N·m`;
+  /* Rotating shape group */
+  const wg=el('g',{transform:`rotate(${angDeg} ${cx} ${cy})`},s);
+  if(sh.id==='Hoop'){
+   el('circle',{cx,cy,r:Rpx,fill:'none',stroke:col,'stroke-width':13},wg);
+   el('circle',{cx,cy,r:Rpx+6.5,fill:'none',stroke:'rgba(0,0,0,.25)','stroke-width':1.5},wg);
+   el('circle',{cx,cy,r:Rpx-6.5,fill:'none',stroke:'rgba(0,0,0,.25)','stroke-width':1.5},wg);
+   for(let k=0;k<4;k++){const a=k*Math.PI/2;el('line',{x1:cx,y1:cy,x2:cx+(Rpx-6)*Math.cos(a),y2:cy+(Rpx-6)*Math.sin(a),stroke:muted,'stroke-width':2,opacity:.55},wg)}
+   el('circle',{cx:cx+Rpx,cy,r:5.5,fill:'#fff',stroke:col,'stroke-width':2},wg);
+  }else if(sh.id==='Cyl'){
+   el('circle',{cx,cy,r:Rpx,fill:'url(#spCylG)',stroke:'rgba(0,0,0,.3)','stroke-width':1.5},wg);
+   for(let k=0;k<6;k++){const a=k*Math.PI/3;el('line',{x1:cx,y1:cy,x2:cx+(Rpx-4)*Math.cos(a),y2:cy+(Rpx-4)*Math.sin(a),stroke:'#fff','stroke-opacity':k===0?.9:.32,'stroke-width':k===0?3.5:1.8},wg)}
+   el('circle',{cx:cx+Rpx*.75,cy,r:5,fill:'#fff'},wg);
+  }else{
+   el('circle',{cx,cy,r:Rpx,fill:'url(#spSphG)',stroke:'rgba(0,0,0,.25)','stroke-width':1.5},wg);
+   el('ellipse',{cx,cy,rx:Rpx*.42,ry:Rpx,fill:'none',stroke:'#fff','stroke-opacity':.45,'stroke-width':2},wg);
+   el('line',{x1:cx-Rpx,y1:cy,x2:cx+Rpx,y2:cy,stroke:'#fff','stroke-opacity':.45,'stroke-width':2},wg);
+   el('line',{x1:cx,y1:cy,x2:cx+Rpx*.85,y2:cy,stroke:'#FFD27D','stroke-width':4,'stroke-linecap':'round'},wg);
+   el('circle',{cx:cx+Rpx*.75,cy,r:5.5,fill:'#FFD27D',stroke:'#fff','stroke-width':1.5},wg);
+  }
+  el('circle',{cx,cy,r:6,fill:'url(#spinSvgK)',stroke:'rgba(0,0,0,.5)'},s);
+  /* Label + speed bar + 2-line alpha/omega under each shape */
+  const yLbl=250;
+  el('text',{x:cx,y:yLbl,'text-anchor':'middle',fill:ink,'font-family':ar()?'system-ui':'Atkinson Hyperlegible','font-size':14,'font-weight':700},s).textContent=tr(sh.en,sh.ar);
+  el('text',{x:cx,y:yLbl+18,'text-anchor':'middle',fill:muted,'font-family':'IBM Plex Mono','font-size':12},s).textContent=`${sh.form} = ${f1(I,2)} kg·m²`;
+  /* Horizontal omega speed bar */
+  const bwMax=176,bx=cx-bwMax/2,by=yLbl+28,bw=wSphMax>1e-6?Math.max(4,(w/wSphMax)*bwMax):4;
+  el('rect',{x:bx,y:by,width:bwMax,height:14,rx:4,fill:dk?'#1D2833':'#E5E9EE'},s);
+  el('rect',{x:bx,y:by,width:bw,height:14,rx:4,fill:col},s);
+  el('text',{x:cx,y:by+31,'text-anchor':'middle',fill:col,'font-family':'IBM Plex Mono','font-size':12.5,'font-weight':700},s).textContent=`α = ${f1(alpha,2)} rad/s²`;
+  el('text',{x:cx,y:by+48,'text-anchor':'middle',fill:ink,'font-family':'IBM Plex Mono','font-size':12,'font-weight':600},s).textContent=`ω(${f1(SP.t,1)} s) = ${f1(w,1)} rad/s`;
+  /* Update shape cards */
+  $('#sv'+sh.id+'A').textContent=`α = ${f1(alpha,2)} rad/s²`;
+  $('#sv'+sh.id+'I').textContent=`I = ${f1(I,3)} kg·m²`;
+  $('#sv'+sh.id+'W').textContent=Math.abs(SP.t-SP.tMax)<.05?`ω(3 s) = ${f1(w3,1)} rad/s`:`ω = ${f1(w,1)} · 3 s: ${f1(w3,1)} rad/s`;
+ });
+ $('#ospM').textContent=f1(SP.m,1)+' kg';$('#ospR').textContent=f1(SP.r,2)+' m';$('#ospT').textContent=f1(SP.tau,1)+' N·m';
+ const aH=SP.tau/mr2,aC=SP.tau/(0.5*mr2),aS=SP.tau/(0.4*mr2);
+ $('#spinEq').textContent=
+  `mr² = ${f1(SP.m,1)} × (${f1(SP.r,2)})² = ${f1(mr2,3)} kg·m²\n`+
+  `α = τ ÷ I  →  Hoop: ${f1(aH,2)}  |  Cylinder: ${f1(aC,2)}  |  Sphere: ${f1(aS,2)} rad/s²\n`+
+  `After 3.0 s (ω = αt):  Hoop ${f1(aH*3,1)}  <  Cylinder ${f1(aC*3,1)}  <  Sphere ${f1(aS*3,1)} rad/s`;
+}
+function stopSpin(){SP.playing=false;cancelAnimationFrame(SP.anim);SP.anim=null;$('#spGo').textContent=tr('Spin them up ▶','أدِرها جميعًا ▶')}
+['spM','spR','spT'].forEach(id=>$('#'+id).addEventListener('input',()=>{
+ SP.m=+$('#spM').value;SP.r=+$('#spR').value;SP.tau=+$('#spT').value;drawSpin();
+}));
+$('#spRst').onclick=()=>{stopSpin();SP.t=0;drawSpin()};
+$('#sp3s').onclick=()=>{stopSpin();SP.t=SP.tMax;drawSpin()};
+$('#spGo').onclick=()=>{
+ if(SP.playing){stopSpin();return}
+ if(SP.t>=SP.tMax-0.02)SP.t=0;
+ SP.playing=true;$('#spGo').textContent=tr('Pause','إيقاف مؤقت');
+ let last=performance.now();
+ const step=now=>{if(!SP.playing)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+  SP.t=Math.min(SP.tMax,SP.t+dt);drawSpin();
+  if(SP.t<SP.tMax)SP.anim=requestAnimationFrame(step);else stopSpin()};
+ SP.anim=requestAnimationFrame(step);
+};
+drawSpin();
+
+/* ===== CHALLENGE (8 types: 4 original + 2 ladder + 1 tipping + 1 τ = Iα) ===== */
+let C=null,score=0,tries=0,lastType='';
 const rnd=(a,b,st=1)=>Math.round((a+Math.random()*(b-a))/st)*st;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
 const sind=x=>Math.sin(x*Math.PI/180);
 const sig=(x)=>{const p=Math.abs(x)>=100?0:Math.abs(x)>=10?1:2;return Number(x).toFixed(p)};
-function newQ(){
- const type=['tau','F','L','bal'][Math.floor(Math.random()*4)];
- if(type==='tau'){const F=rnd(20,150,5),r=rnd(0.15,0.60,0.05),th=[30,45,60,90][Math.floor(Math.random()*4)];const a=F*r*sind(th);
-  C={q:`A force of ${F} N is applied to a wrench ${r.toFixed(2)} m from the bolt, at ${th}° to the handle. What torque is produced?`,unit:'N·m',a,
-   sol:`τ = F r sin θ\n  = (${F} N)(${r.toFixed(2)} m)(sin ${th}°)\n  = ${sig(a)} N·m`}}
- else if(type==='F'){const tau=rnd(20,80,5),r=rnd(0.20,0.50,0.05),th=[45,60,90][Math.floor(Math.random()*3)];const a=tau/(r*sind(th));
-  C={q:`A bolt needs a torque of ${tau} N·m. You pull a ${r.toFixed(2)} m wrench at ${th}° to the handle. What force do you need?`,unit:'N',a,
-   sol:`F = τ / (r sin θ)\n  = ${tau} N·m / [(${r.toFixed(2)} m)(sin ${th}°)]\n  = ${sig(a)} N`}}
- else if(type==='L'){const r=rnd(0.20,0.90,0.05),th=[30,45,60][Math.floor(Math.random()*3)];const a=r*sind(th);
-  C={q:`You push a door ${r.toFixed(2)} m from its hinge at ${th}° to the door. How long is the lever arm?`,unit:'m',a,
-   sol:`L = r sin θ\n  = (${r.toFixed(2)} m)(sin ${th}°)\n  = ${sig(a)} m`}}
- else{const m1=rnd(40,70),m2=rnd(25,m1-5),r2=rnd(1.0,1.6,0.1);const a=m2*r2/m1;
-  C={q:`On a seesaw, a ${m2} kg child sits ${r2.toFixed(1)} m from the pivot. How far from the pivot must a ${m1} kg child sit on the other side to balance?`,unit:'m',a,
-   sol:`Balanced: m₁g r₁ = m₂g r₂ (g cancels)\nr₁ = m₂ r₂ / m₁ = (${m2} kg)(${r2.toFixed(1)} m) / ${m1} kg\n   = ${sig(a)} m`}}
- $('#cq').textContent=C.q;$('#cunit').textContent=C.unit;$('#cin').value='';$('#cres').hidden=true;$('#csol').hidden=true;$('#csol').textContent=C.sol;
+function renderQ(){
+ if(!C)return;
+ $('#cq').textContent=ar()&&C.qAr?C.qAr:C.q;
+ $('#cunit').textContent=C.unit;
+ $('#csol').textContent=C.sol;
+ $('#score').textContent=tr(`Score ${score} / ${tries}`,`النتيجة ${score} / ${tries}`);
 }
-$('#cCheck').onclick=()=>{const v=parseFloat($('#cin').value.replace(',','.'));const r=$('#cres');r.hidden=false;if(isNaN(v)){r.className='status';r.textContent='Type a number first.';return}
+function newQ(forceType){
+ const types=['tau','F','L','bal','lad1','lad2','tip','spin'];
+ let type=forceType||pick(types.filter(t=>t!==lastType));lastType=type;
+ if(type==='tau'){const F=rnd(20,150,5),r=rnd(0.15,0.60,0.05),th=pick([30,45,60,90]);const a=F*r*sind(th);
+  C={type,q:`A force of ${F} N is applied to a wrench ${r.toFixed(2)} m from the bolt, at ${th}° to the handle. What torque is produced?`,
+   qAr:`تؤثر قوة مقدارها ${LRI(F+' N')} في مفتاح ربط على بُعد ${LRI(r.toFixed(2)+' m')} من البرغي بزاوية ${LRI(th+'°')}. ما مقدار العزم الناتج؟`,
+   unit:'N·m',a,hint:tr('Check τ = F r sin θ and units.','تحقق من τ = F r sin θ والوحدات.'),
+   sol:`τ = F r sin θ\n  = (${F} N)(${r.toFixed(2)} m)(sin ${th}°)\n  = ${sig(a)} N·m`}}
+ else if(type==='F'){const tau=rnd(20,80,5),r=rnd(0.20,0.50,0.05),th=pick([45,60,90]);const a=tau/(r*sind(th));
+  C={type,q:`A bolt needs a torque of ${tau} N·m. You pull a ${r.toFixed(2)} m wrench at ${th}° to the handle. What force do you need?`,
+   qAr:`يحتاج برغي إلى عزم ${LRI(tau+' N·m')}. تسحب مفتاح ربط طوله ${LRI(r.toFixed(2)+' m')} بزاوية ${LRI(th+'°')}. ما القوة اللازمة؟`,
+   unit:'N',a,hint:tr('Check F = τ ÷ (r sin θ).','تحقق من F = τ ÷ (r sin θ).'),
+   sol:`F = τ / (r sin θ)\n  = ${tau} N·m / [(${r.toFixed(2)} m)(sin ${th}°)]\n  = ${sig(a)} N`}}
+ else if(type==='L'){const r=rnd(0.20,0.90,0.05),th=pick([30,45,60]);const a=r*sind(th);
+  C={type,q:`You push a door ${r.toFixed(2)} m from its hinge at ${th}° to the door. How long is the lever arm?`,
+   qAr:`تدفع بابًا على بُعد ${LRI(r.toFixed(2)+' m')} من المفصلة بزاوية ${LRI(th+'°')}. ما طول ذراع القوة؟`,
+   unit:'m',a,hint:tr('Check L = r sin θ.','تحقق من L = r sin θ.'),
+   sol:`L = r sin θ\n  = (${r.toFixed(2)} m)(sin ${th}°)\n  = ${sig(a)} m`}}
+ else if(type==='bal'){const m1=rnd(40,70),m2=rnd(25,m1-5),r2=rnd(1.0,1.6,0.1);const a=m2*r2/m1;
+  C={type,q:`On a seesaw, a ${m2} kg child sits ${r2.toFixed(1)} m from the pivot. How far from the pivot must a ${m1} kg child sit on the other side to balance?`,
+   qAr:`على أرجوحة، يجلس طفل كتلته ${LRI(m2+' kg')} على بُعد ${LRI(r2.toFixed(1)+' m')} من المحور. على أي بُعد يجلس طفل كتلته ${LRI(m1+' kg')} في الجهة الأخرى لتتزن؟`,
+   unit:'m',a,hint:tr('Use m₁ r₁ = m₂ r₂.','استخدم m₁ r₁ = m₂ r₂.'),
+   sol:`Balanced: m₁g r₁ = m₂g r₂ (g cancels)\nr₁ = m₂ r₂ / m₁ = (${m2} kg)(${r2.toFixed(1)} m) / ${m1} kg\n   = ${sig(a)} m`}}
+ else if(type==='lad1'){const m=pick([4.0,5.0,5.8,6.0,8.0]),L=pick([1.80,2.00,2.40]),dA=pick([0.40,0.50,0.60]),dB=pick([0.15,0.20,0.30]);
+  const W=m*9.8,D=L-dA-dB,rW=L/2-dA,a=W*rW/D;
+  C={type,q:`A uniform ${m.toFixed(1)} kg ladder, ${L.toFixed(2)} m long, rests on two sawhorses: A is ${dA.toFixed(2)} m from the left end and B is ${dB.toFixed(2)} m from the right end (g = 9.8 m/s²). What is the upward force from sawhorse B?`,
+   qAr:`يستقر سلم منتظم كتلته ${LRI(m.toFixed(1)+' kg')} وطوله ${LRI(L.toFixed(2)+' m')} على حاملين: الحامل A على بُعد ${LRI(dA.toFixed(2)+' m')} من الطرف الأيسر، والحامل B على بُعد ${LRI(dB.toFixed(2)+' m')} من الطرف الأيمن (${LRI('g = 9.8 m/s²')}). ما قوة الدفع للأعلى من الحامل B؟`,
+   unit:'N',a,hint:tr('Take torques about sawhorse A: F_B × D = W × r_W.','خذ العزوم حول الحامل A: F_B × D = W × r_W.'),
+   sol:`W = m g = ${m.toFixed(1)} × 9.8 = ${f1(W,1)} N (at middle ${f1(L/2,2)} m)\nDistance between sawhorses: D = ${L.toFixed(2)} − ${dA.toFixed(2)} − ${dB.toFixed(2)} = ${f1(D,2)} m\nDistance from A to middle: r_W = ${f1(L/2,2)} − ${dA.toFixed(2)} = ${f1(rW,2)} m\nΣτ_A = 0  →  F_B = W r_W / D = (${f1(W,1)})(${f1(rW,2)}) / ${f1(D,2)} = ${sig(a)} N`}}
+ else if(type==='lad2'){const m=pick([4.5,5.8,6.5,7.2,9.0]),L=pick([1.80,2.00,2.20]),dA=pick([0.50,0.60,0.70]),dB=pick([0.15,0.20,0.25]);
+  const W=m*9.8,D=L-dA-dB,rW=L/2-dA,fB=W*rW/D,a=W-fB;
+  C={type,q:`A uniform ${m.toFixed(1)} kg ladder, ${L.toFixed(2)} m long, rests on two sawhorses: A is ${dA.toFixed(2)} m from the left end and B is ${dB.toFixed(2)} m from the right end (g = 9.8 m/s²). What is the upward force from sawhorse A?`,
+   qAr:`يستقر سلم منتظم كتلته ${LRI(m.toFixed(1)+' kg')} وطوله ${LRI(L.toFixed(2)+' m')} على حاملين: الحامل A على بُعد ${LRI(dA.toFixed(2)+' m')} من الطرف الأيسر، والحامل B على بُعد ${LRI(dB.toFixed(2)+' m')} من الطرف الأيمن (${LRI('g = 9.8 m/s²')}). ما قوة الدفع للأعلى من الحامل A؟`,
+   unit:'N',a,hint:tr('Find F_B from Στ_A = 0, then F_A = W − F_B.','احسب F_B من Στ_A = 0 ثم F_A = W − F_B.'),
+   sol:`W = m g = ${m.toFixed(1)} × 9.8 = ${f1(W,1)} N  (middle at ${f1(L/2,2)} m)\nD = ${L.toFixed(2)} − ${dA.toFixed(2)} − ${dB.toFixed(2)} = ${f1(D,2)} m,  r_W = ${f1(rW,2)} m\nΣτ_A = 0  →  F_B = (${f1(W,1)} × ${f1(rW,2)}) / ${f1(D,2)} = ${f1(fB,1)} N\nΣF = 0    →  F_A = W − F_B = ${f1(W,1)} − ${f1(fB,1)} = ${sig(a)} N`}}
+ else if(type==='tip'){const w=pick([0.80,1.00,1.20,1.60]),h=pick([0.60,0.80,1.00,1.20,1.50]);const a=Math.atan((w/2)/h)*180/Math.PI;
+  C={type,q:`A box has a base width of ${w.toFixed(2)} m and its center of mass is ${h.toFixed(2)} m above the base. At what tilt angle does it start to tip over?`,
+   qAr:`صندوق عرض قاعدته ${LRI(w.toFixed(2)+' m')} وارتفاع مركز كتلته عن القاعدة ${LRI(h.toFixed(2)+' m')}. عند أي زاوية ميل يبدأ بالانقلاب؟`,
+   unit:'°',a,hint:tr('Use tan θ = (w/2) ÷ h_cm.','استخدم tan θ = (w/2) ÷ h_cm.'),
+   sol:`Tips when CM passes directly above the base edge:\ntan θ = (w/2) / h_cm = ${f1(w/2,2)} / ${h.toFixed(2)} = ${f1((w/2)/h,3)}\nθ = tan⁻¹(${f1((w/2)/h,3)}) = ${sig(a)}°`}}
+ else{const sh=pick(SHAPES),m=pick([2.0,3.0,4.0,5.0]),r=pick([0.20,0.30,0.40,0.50]),tau=pick([1.5,2.0,3.0,4.0,6.0]);
+  const I=sh.c*m*r*r,a=tau/I;
+  C={type,q:`A ${sh.en.toLowerCase()} (${sh.form}) has mass ${m.toFixed(1)} kg and radius ${r.toFixed(2)} m. A net torque of ${tau.toFixed(1)} N·m acts on it. What is its angular acceleration α?`,
+   qAr:`${sh.ar} (${LRI(sh.form)}) كتلتها ${LRI(m.toFixed(1)+' kg')} ونصف قطرها ${LRI(r.toFixed(2)+' m')}. يؤثر عليها عزم محصل ${LRI(tau.toFixed(1)+' N·m')}. ما تسارعها الزاوي ${LRI('α')}؟`,
+   unit:'rad/s²',a,hint:tr(`First find ${sh.form}, then α = τ ÷ I.`,'احسب '+LRI(sh.form)+' أولًا ثم '+LRI('α = τ ÷ I')+'.'),
+   sol:`${sh.form} = ${sh.c} × (${m.toFixed(1)} kg)(${r.toFixed(2)} m)² = ${f1(I,3)} kg·m²\nα = τ / I = ${tau.toFixed(1)} / ${f1(I,3)} = ${sig(a)} rad/s²`}}
+ $('#cin').value='';$('#cres').hidden=true;$('#csol').hidden=true;renderQ();
+}
+window.__newQ=newQ;window.__getC=()=>C;
+$('#cCheck').onclick=()=>{const v=parseFloat($('#cin').value.replace(',','.'));const r=$('#cres');r.hidden=false;if(isNaN(v)){r.className='status';r.textContent=tr('Type a number first.','اكتب رقمًا أولًا.');return}
  tries++;const ok=Math.abs(v-C.a)<=Math.max(0.03*Math.abs(C.a),0.01);if(ok)score++;r.className='status'+(ok?' ok':'');
- r.textContent=ok?`Correct! ${sig(C.a)} ${C.unit}`:`Not yet. Check your sin θ and units. (Your answer: ${v})`;$('#score').textContent=`Score ${score} / ${tries}`;if(ok)$('#csol').hidden=false};
-$('#cShow').onclick=()=>{$('#csol').hidden=false};$('#cNext').onclick=newQ;
+ r.textContent=ok?tr(`Correct! ${sig(C.a)} ${C.unit}`,`صحيح! ${LRI(sig(C.a)+' '+C.unit)}`):tr(`Not yet. ${C.hint||'Check your formula and units.'} (Your answer: ${v})`,`حاول مرة أخرى. ${C.hint||''} (${LRI(v)})`);
+ $('#score').textContent=tr(`Score ${score} / ${tries}`,`النتيجة ${score} / ${tries}`);if(ok)$('#csol').hidden=false};
+$('#cShow').onclick=()=>{$('#csol').hidden=false};$('#cNext').onclick=()=>newQ();
 $('#cin').addEventListener('keydown',e=>{if(e.key==='Enter')$('#cCheck').click()});
+
+/* ===== LANGUAGE TOGGLE (EN / AR) ===== */
+function applyLang(){
+ const A=ar();
+ $('#langBtn').textContent=A?'English':'عربي';$('#langBtn').setAttribute('lang',A?'en':'ar');
+ setThemeLabel();
+ $('#fsBtn').textContent=document.querySelector('.bench.fs')?tr('Exit full screen','إنهاء ملء الشاشة'):tr('Full screen','ملء الشاشة');
+ ['#topHdr','#tabBar','#p-bal','#p-spin','#p-chal'].forEach(sel=>{const n=$(sel);if(n){n.setAttribute('dir',A?'rtl':'ltr');n.setAttribute('lang',A?'ar':'en')}});
+ $('#eyebrow').textContent=tr('Grade 10 Physics · Module 8 · Lessons 2–3 · Rotational dynamics','الفيزياء · الصف العاشر · الوحدة 8 · الدروس 2–3 · ديناميكا الدوران');
+ $('#pageH1').textContent=tr('Torque Lab','مختبر العزم');
+ $('#pageLede').textContent=tr('Push a door, balance a seesaw and a ladder on sawhorses, test when tall objects tip, and spin three shapes with the same torque (τ = Iα).','ادفع بابًا، ووازن أرجوحة وسلمًا على حاملين، واختبر انقلاب الأجسام الطويلة، وأدِر ثلاثة أشكال بالعزم نفسه ('+LRI('τ = Iα')+').');
+ $('#tab-door').textContent=tr('1 · Turn the door','1 · تدوير الباب');
+ $('#tab-see').textContent=tr('2 · Balance the seesaw','2 · اتزان الأرجوحة');
+ $('#tab-lever').textContent=tr('3 · Lever lab: predict','3 · مختبر الرافعة');
+ $('#tab-bal').textContent=tr('4 · Balance','4 · الاتزان');
+ $('#tab-spin').textContent=tr('5 · Spin','5 · الدوران');
+ $('#tab-chal').textContent=tr('6 · Challenge','6 · التحدي');
+ $('#tab-ex').textContent=tr('Your exercise','تمرينك');
+ /* Balance tab labels */
+ $('#balTitle').textContent=tr('Equilibrium and tipping','الاتزان والانقلاب');
+ $('#bmLad').textContent=tr('Ladder on sawhorses (Ex. 5)','سلم على حاملين (مثال 5)');
+ $('#bmTip').textContent=tr('Tipping: box & tall truck','الانقلاب: صندوق وشاحنة عالية');
+ $('#lbDa').innerHTML=tr('Sawhorse A from left end (d<sub>A</sub>)','بُعد الحامل A عن اليسار ('+LRI('d_A')+')');
+ $('#lbDb').innerHTML=tr('Sawhorse B from right end (d<sub>B</sub>)','بُعد الحامل B عن اليمين ('+LRI('d_B')+')');
+ $('#lbM').textContent=tr('Ladder mass m','كتلة السلم '+LRI('m'));
+ $('#bEx5').textContent=tr('Book Example 5','المثال 5 في الكتاب');
+ $('#bSym').textContent=tr('Symmetric (0.30 m & 0.30 m)','متماثل ('+LRI('0.30 m')+' و '+LRI('0.30 m')+')');
+ $('#bTipTest').textContent=tr('Both left of CM (tips)','كلاهما يسار مركز الكتلة (ينقلب)');
+ $('#balLadHint').textContent=tr('Drag either sawhorse along the 1.80 m ladder, or use the sliders. Weight acts at the middle (0.90 m).','اسحب أي حامل على طول السلم ('+LRI('1.80 m')+') أو حرّك المنزلقات. يؤثر الوزن في المنتصف ('+LRI('0.90 m')+').');
+ $('#toWide').textContent=tr('Wide box (low CM)','صندوق عريض (مركز كتلة منخفض)');
+ $('#toTall').textContent=tr('Tall box','صندوق طويل');
+ $('#toTruck').textContent=tr('Tall truck (high CM)','شاحنة عالية (مركز كتلة مرتفع)');
+ $('#ltAng').textContent=tr('Tilt angle θ','زاوية الميل '+LRI('θ'));
+ $('#tPlay').textContent=tr('Tilt slowly ▶','أمل ببطء ▶');
+ $('#tReset').textContent=tr('Reset to 0°','إعادة إلى '+LRI('0°'));
+ $('#balTipHint').textContent=tr('An object tips when the vertical line from its center of mass passes outside the base edge. Taller objects tip at a smaller angle.','ينقلب الجسم عندما يخرج الخط الرأسي النازل من مركز كتلته عن حافة القاعدة. الأجسام الأطول تنقلب عند زاوية أصغر.');
+ $('#bkNetF').textContent=tr('Net force ΣF','محصلة القوى '+LRI('ΣF'));
+ $('#bkNetT').textContent=tr('Net torque Στ','محصلة العزوم '+LRI('Στ'));
+ /* Spin tab labels */
+ $('#spinTitle').textContent=tr('Moment of inertia: same mass, radius and torque','عزم القصور الذاتي: نفس الكتلة ونصف القطر والعزم');
+ $('#spinSub').textContent=tr('τ = Iα · Smaller I speeds up faster.',LRI('τ = Iα')+' · القصور الأصغر يتسارع أسرع.');
+ $('#lspM').textContent=tr('Mass m (all three)','الكتلة '+LRI('m')+' (للثلاثة)');
+ $('#lspR').textContent=tr('Radius r (all three)','نصف القطر '+LRI('r')+' (للثلاثة)');
+ $('#lspT').textContent=tr('Applied torque τ','العزم المؤثر '+LRI('τ'));
+ $('#spGo').textContent=SP.playing?tr('Pause','إيقاف مؤقت'):tr('Spin them up ▶','أدِرها جميعًا ▶');
+ $('#spRst').textContent=tr('Reset (t = 0)','إعادة ('+LRI('t = 0')+')');
+ $('#sp3s').textContent=tr('After 3.0 s','بعد '+LRI('3.0 s'));
+ $('#spinHint').textContent=tr('All three have the same mass m, radius r, and torque τ. Mass closer to the center means smaller I, so the solid sphere accelerates fastest.','للثلاثة الكتلة '+LRI('m')+' ونصف القطر '+LRI('r')+' والعزم '+LRI('τ')+' نفسها. كلما اقتربت الكتلة من المركز قل '+LRI('I')+' فتتسارع الكرة المصمتة أسرع.');
+ $('#snHoop').textContent=tr('Hoop','حلقة');
+ $('#snCyl').textContent=tr('Solid cylinder','أسطوانة مصمتة');
+ $('#snSph').textContent=tr('Solid sphere','كرة مصمتة');
+ /* Challenge labels */
+ $('#chalTitle').textContent=tr('Challenge','التحدي');
+ $('#cAnsLbl').textContent=tr('Your answer','إجابتك');
+ $('#cCheck').textContent=tr('Check','تحقق');
+ $('#cShow').textContent=tr('Show solution','أظهر الحل');
+ $('#cNext').textContent=tr('Next question','السؤال التالي');
+ drawBal();drawSpin();renderQ();
+}
+$('#langBtn').onclick=()=>{lang=lang==='en'?'ar':'en';applyLang()};
+window.__setLang=l=>{lang=l;applyLang()};
 newQ();
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{setThemeLabel();drawDoor();drawSee()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{setThemeLabel();drawDoor();drawSee();drawLev();drawBal();drawSpin()});
 
 /* ===== YOUR EXERCISE: solved step by step in the lab (tour.js) ===== */
 let exK='door';
