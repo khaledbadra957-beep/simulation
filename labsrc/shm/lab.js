@@ -391,18 +391,18 @@ function bindHookeBtns(){
 
 /* ======================= TAB 2: MASS ON A SPRING (SHM) ======================= */
 /* Frictionless mass-spring oscillator showing the 4 phases of a wave:
-   Phase 1 (0 → ¼T): 0 → +max, Phase 2 (¼T → ½T): +max → 0,
-   Phase 3 (½T → ¾T): 0 → −max, Phase 4 (¾T → T): −max → 0.
-   ω = √(k/m), T = 2π√(m/k), x(t) = A sin(ωt), v(t) = Aω cos(ωt), a(t) = −(k/m)x(t).
+   released from rest at +A (t = 0), so: Phase 1 (0 → ¼T): +max → 0, Phase 2 (¼T → ½T): 0 → −max,
+   Phase 3 (½T → ¾T): −max → 0, Phase 4 (¾T → T): 0 → +max.
+   ω = √(k/m), T = 2π√(m/k), x(t) = A cos(ωt), v(t) = −Aω sin(ωt), a(t) = −(k/m)x(t).
    PE = ½kx², KE = ½mv², Total E = ½kA² (conserved). Amplitude A does NOT change T!
    (All default m, k, A values on this tab are interactive slider values, not book values.) */
 let sprLang='en',sprSlowBtn=null,sprPhaseBtn=null;
-const PHASE_TAG=['0 → +max','+max → 0','0 → −max','−max → 0'];
-const PHASE_SHORT=['0→+max','+max→0','0→−max','−max→0'];
+const PHASE_TAG=['+max → 0','0 → −max','−max → 0','0 → +max'];
+const PHASE_SHORT=['+max→0','0→−max','−max→0','0→+max'];
 const PHASE_SPAN=['0 → ¼T','¼T → ½T','½T → ¾T','¾T → T'];
 function sK(P,t){
  const w=Math.sqrt(P.k/P.m),T=TAU/w,ph=w*t;
- const x=P.A*Math.sin(ph),v=P.A*w*Math.cos(ph),a=-(P.k/P.m)*x;
+ const x=P.A*Math.cos(ph),v=-P.A*w*Math.sin(ph),a=-(P.k/P.m)*x;
  const PE=0.5*P.k*x*x,KE=0.5*P.m*v*v,Etot=0.5*P.k*P.A*P.A;
  const cyc=((ph%TAU)+TAU)%TAU,q=Math.min(3,Math.floor((cyc/TAU)*4));
  return {w,T,f:1/T,ph,cyc,q,x,v,a,PE,KE,Etot,vmax:P.A*w,amax:P.A*w*w};
@@ -470,7 +470,7 @@ const SPR={
   const gx=P1.x+(sm1?8:12),gy=P1.y+(sm1?22:52),gw=P1.w-(sm1?16:24),gh=P1.h-(sm1?28:70),midY=gy+gh/2;
   const ampY=gh*(sm1?.40:.37);
   x.save();x.direction='ltr';
-  /* Highlight active quarter-wave phase band (1: 0→+max, 2: +max→0, 3: 0→−max, 4: −max→0) */
+  /* Highlight active quarter-wave phase band (1: +max→0, 2: 0→−max, 3: −max→0, 4: 0→+max; released from +A at t = 0) */
   x.fillStyle=alpha2(C.accent||'#2F6FD0',C.dark?.22:.13);
   x.fillRect(gx+q*(gw/4),gy,gw/4,gh);
   /* Subtle vertical dashed quarter dividers at ¼T, ½T, ¾T */
@@ -482,7 +482,7 @@ const SPR={
   x.beginPath();x.moveTo(gx,midY);x.lineTo(gx+gw,midY);x.stroke();
   /* x = sin(u), v = cos(u), a = −sin(u) */
   const colX=C.a||'#2F6FD0',colV=C.ok||'#1E8A55',colA=C.hot||'#D9534F';
-  [[u=>Math.sin(u),colX,2.4],[u=>Math.cos(u),colV,1.7],[u=>-Math.sin(u),colA,1.7]].forEach(([fn,col,lw])=>{
+  [[u=>Math.cos(u),colX,2.4],[u=>-Math.sin(u),colV,1.7],[u=>-Math.cos(u),colA,1.7]].forEach(([fn,col,lw])=>{
    x.strokeStyle=col;x.lineWidth=lw;x.beginPath();
    for(let i=0;i<=64;i++){const u=(i/64)*TAU,px=gx+(i/64)*gw,py=midY-fn(u)*ampY;i?x.lineTo(px,py):x.moveTo(px,py)}
    x.stroke();
@@ -491,7 +491,7 @@ const SPR={
   const cycDraw=atEnd?TAU:K.cyc,cxDot=gx+(cycDraw/TAU)*gw;
   x.strokeStyle=alpha2(C.accent||'#2F6FD0',.45);x.lineWidth=1.2;
   x.beginPath();x.moveTo(cxDot,gy);x.lineTo(cxDot,gy+gh);x.stroke();
-  [[Math.sin(cycDraw),colX],[Math.cos(cycDraw),colV],[-Math.sin(cycDraw),colA]].forEach(([val,col])=>{
+  [[Math.cos(cycDraw),colX],[-Math.sin(cycDraw),colV],[-Math.cos(cycDraw),colA]].forEach(([val,col])=>{
    x.fillStyle=col;x.beginPath();x.arc(cxDot,midY-val*ampY,sm1?3.2:4.2,0,TAU);x.fill();
   });
   if(!sm1){
@@ -544,7 +544,7 @@ const SPR={
   const rows=V.w>=640?[
    {k:1,t:`T = 2π √(m ÷ k) = 2π √(${nf(P.m,2)} ÷ ${nf(P.k,0)}) = ${nf(K.T,2)} s   (f = ${nf(K.f,2)} Hz)`},
    {k:2,t:`E = PE + KE = ½kx² + ½mv² = ${nf(K.PE,2)} + ${nf(K.KE,2)} = ${nf(K.Etot,2)} J`},
-   {k:3,ar:A,sm:true,t:A?'الأطوار الأربعة: '+LRI('0→+max')+' · '+LRI('+max→0')+' · '+LRI('0→−max')+' · '+LRI('−max→0')+' (السعة A لا تغيّر T)':'4 wave phases: 0→+max · +max→0 · 0→−max · −max→0 (A does not change T)'}
+   {k:3,ar:A,sm:true,t:A?'الأطوار الأربعة: '+LRI('+max→0')+' · '+LRI('0→−max')+' · '+LRI('−max→0')+' · '+LRI('0→+max')+' (السعة A لا تغيّر T)':'4 wave phases: +max→0 · 0→−max · −max→0 · 0→+max (A does not change T)'}
   ]:[
    {k:1,t:`T = 2π√(${nf(P.m,2)}÷${nf(P.k,0)}) = ${nf(K.T,2)} s`},
    {k:2,t:`PE + KE = ${nf(K.PE,2)} + ${nf(K.KE,2)} = ${nf(K.Etot,2)} J`}
@@ -649,7 +649,7 @@ const SPR_SPEC={id:'spring',lang:'en',cam:'observer',title:{en:'Mass on a spring
  ],
  elements:[
   {id:'xva',label:{en:'Position, v & a',ar:'الموضع والسرعة والتسارع'},note:{en:'At the ends (±A), speed v = 0 and acceleration |a| is maximum. Passing equilibrium (x = 0), a = 0 and speed |v| is maximum!',ar:'عند الطرفين ('+LRI('±A')+') تكون السرعة '+LRI('v = 0')+' والتسارع أكبر ما يمكن، وعند الاتزان ('+LRI('x = 0')+') يكون '+LRI('a = 0')+' والسرعة أكبر ما يمكن!'}},
-  {id:'phases',label:{en:'4 wave phases',ar:'أطوار الموجة الأربعة'},note:{en:'One full wave has 4 equal quarter-cycles (¼T each): (1) 0 → +max, (2) +max → 0, (3) 0 → −max, and (4) −max → 0. Use "Slow: on" or "Next phase (¼T)" to show each step.',ar:'تتكون الموجة الكاملة من 4 أطوار متساوية (كل منها '+LRI('¼T')+'): (1) '+LRI('0 → +max')+'، (2) '+LRI('+max → 0')+'، (3) '+LRI('0 → −max')+'، و(4) '+LRI('−max → 0')+'. استخدم "بطيء: يعمل" أو "الطور التالي '+LRI('(¼T)')+'".'}},
+  {id:'phases',label:{en:'4 wave phases',ar:'أطوار الموجة الأربعة'},note:{en:'One full wave has 4 equal quarter-cycles (¼T each): (1) +max → 0, (2) 0 → −max, (3) −max → 0, and (4) 0 → +max. Use "Slow: on" or "Next phase (¼T)" to show each step.',ar:'تتكون الموجة الكاملة من 4 أطوار متساوية (كل منها '+LRI('¼T')+'): (1) '+LRI('+max → 0')+'، (2) '+LRI('0 → −max')+'، (3) '+LRI('−max → 0')+'، و(4) '+LRI('0 → +max')+'. استخدم "بطيء: يعمل" أو "الطور التالي '+LRI('(¼T)')+'".'}},
   {id:'energy',label:{en:'PE ↔ KE bars',ar:'تبادل '+LRI('PE ↔ KE')},note:{en:'Total energy E = ½kA² stays constant: it is 100 % spring PE at ±A and 100 % kinetic energy KE at x = 0.',ar:'الطاقة الكلية '+LRI('E = ½kA²')+' ثابتة: تكون كلها طاقة وضع مرونية عند '+LRI('±A')+' وكلها طاقة حركية عند '+LRI('x = 0')+'.'}},
   {id:'period',label:{en:'T = 2π√(m/k)',ar:LRI('T = 2π√(m/k)')},note:{en:'Heavier mass m → longer period T. Softer spring (smaller k) → longer T. Amplitude A does NOT change T!',ar:'كتلة أكبر أو نابض ألين (أصغر '+LRI('k')+') ← زمن دوري '+LRI('T')+' أطول. أما السعة '+LRI('A')+' فلا تغيّر الزمن الدوري!'}}
  ],
@@ -663,7 +663,7 @@ const SPR_SPEC={id:'spring',lang:'en',cam:'observer',title:{en:'Mass on a spring
   {label:{en:'Double amplitude A → SAME period T!',ar:'مضاعفة السعة '+LRI('A')+' ← الزمن الدوري ثابت!'},cam:'observer',reset:false,set:{m:.50,k:80,A:.24,slow:.45},play:true,focus:'period',
    caption:{en:'Return to m = 0.50 kg, k = 80 N/m and double the pull amplitude A from 0.12 m to 0.24 m. Total energy quadruples and max speed doubles, so the block covers the wider path in the EXACT same period T = 0.50 s!',ar:'ضاعف السعة '+LRI('A')+' من '+LRI('0.12 m')+' إلى '+LRI('0.24 m')+'. تتضاعف الطاقة 4 مرات وتتضاعف السرعة القصوى، فتقطع الكتلة المسار الأوسع في الزمن الدوري نفسه تمامًا '+LRI('T = 0.50 s')+'!'}},
   {label:{en:'Slow motion: the 4 phases of a wave',ar:'حركة بطيئة: أطوار الموجة الأربعة'},cam:'observer',reset:true,set:{m:.50,k:80,A:.12,slow:.05},play:true,focus:'phases',
-   caption:{en:'Slow time down to ×0.05 (or down to ×0.02!) to trace all 4 quarter-wave phases: (1) 0 → +max, (2) +max → 0, (3) 0 → −max, and (4) −max → 0. Press "Next phase (¼T)" to step and pause after each phase!',ar:'أبطئ الزمن إلى '+LRI('×0.05')+' (أو حتى '+LRI('×0.02')+') لمتابعة أطوار الموجة الأربعة: (1) '+LRI('0 → +max')+'، (2) '+LRI('+max → 0')+'، (3) '+LRI('0 → −max')+'، و(4) '+LRI('−max → 0')+'. اضغط "الطور التالي '+LRI('(¼T)')+'" للتوقف بعد كل طور!'}}
+   caption:{en:'Slow time down to ×0.05 (or down to ×0.02!) to trace all 4 quarter-wave phases: (1) +max → 0, (2) 0 → −max, (3) −max → 0, and (4) 0 → +max. Press "Next phase (¼T)" to step and pause after each phase!',ar:'أبطئ الزمن إلى '+LRI('×0.05')+' (أو حتى '+LRI('×0.02')+') لمتابعة أطوار الموجة الأربعة: (1) '+LRI('+max → 0')+'، (2) '+LRI('0 → −max')+'، (3) '+LRI('−max → 0')+'، و(4) '+LRI('0 → +max')+'. اضغط "الطور التالي '+LRI('(¼T)')+'" للتوقف بعد كل طور!'}}
  ],
  module:SPR
 };
