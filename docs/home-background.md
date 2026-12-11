@@ -28,6 +28,19 @@ The browser downloads **one** picture (the one that matches the theme and screen
 ```
 Not on lab pages: the scene owns its look there (DESIGN.md §1).
 
+**Mr Khaled's choice (Dec 11): remove the atom-and-wave hero card.** The background is now the hero picture.
+Keep the `#heroPause` button (moved into the hero, bottom corner; under the buttons on phones). With no `#heroCv` on the page,
+home-bg.js runs the button itself (Pause/Play, English and Arabic, starts as Play under reduced motion). Tested layout:
+```css
+.hero{grid-template-columns:minmax(0,1fr);min-height:clamp(420px,50vh,560px);align-content:center;position:relative;margin-bottom:24px}
+.hero .home-bg-pause{position:absolute;inset-inline-end:0;bottom:0}
+@media (max-width:860px){.hero{min-height:0}.hero .home-bg-pause{position:static;justify-self:start;margin-top:4px}}
+```
+```html
+<button type="button" class="hero-pause home-bg-pause" id="heroPause" aria-pressed="false" data-ar="إيقاف">Pause</button>
+```
+Then the hero canvas script and its CSS (`.hero-art`) can go.
+
 ## Motion rules (kept by the code)
 - Drift 70 s, glints and rings at ~30 fps, pixel ratio capped at 1.5 for school laptops.
 - Stops with `prefers-reduced-motion`, when scrolled away, in a hidden tab, and when the hero **Pause** button is pressed (one button pauses all motion at the top of the page, WCAG 2.2.2).
