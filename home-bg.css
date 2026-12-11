@@ -1,0 +1,72 @@
+/* Homepage background · Islamic geometry turning into science (Nano Banana 3, Dec 2026).
+   Pictures: img/bg/home-bg-{dark|light}[-tall]-<width>.webp · glints drawn by home-bg.js.
+   Homepage only. Lab pages keep their own scene backgrounds (DESIGN.md §1). */
+:root{
+  --hb-img:url(img/bg/home-bg-light-1600.webp);
+  --hb-op:.42;          /* light lines are strong; let the paper colour through */
+  --hb-pos:right center;
+  --hb-glow:0;          /* moving highlight: dark mode only */
+}
+@media (min-width:1600px),(min-width:1100px) and (min-resolution:1.5dppx){
+  :root{--hb-img:url(img/bg/home-bg-light-2560.webp)}
+}
+@media (max-width:860px){
+  :root{--hb-img:url(img/bg/home-bg-light-tall-720.webp);--hb-pos:center top}
+}
+@media (max-width:860px) and (min-resolution:2dppx){
+  :root{--hb-img:url(img/bg/home-bg-light-tall-1080.webp)}
+}
+/* dark: system dark (unless the user picked light) or the user picked dark */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--hb-img:url(img/bg/home-bg-dark-1600.webp);--hb-op:.95;--hb-glow:1}
+}
+@media (prefers-color-scheme:dark) and (min-width:1600px),(prefers-color-scheme:dark) and (min-width:1100px) and (min-resolution:1.5dppx){
+  :root:not([data-theme="light"]){--hb-img:url(img/bg/home-bg-dark-2560.webp)}
+}
+@media (prefers-color-scheme:dark) and (max-width:860px){
+  :root:not([data-theme="light"]){--hb-img:url(img/bg/home-bg-dark-tall-720.webp)}
+}
+@media (prefers-color-scheme:dark) and (max-width:860px) and (min-resolution:2dppx){
+  :root:not([data-theme="light"]){--hb-img:url(img/bg/home-bg-dark-tall-1080.webp)}
+}
+:root[data-theme="dark"]{--hb-img:url(img/bg/home-bg-dark-1600.webp);--hb-op:.95;--hb-glow:1}
+@media (min-width:1600px),(min-width:1100px) and (min-resolution:1.5dppx){:root[data-theme="dark"]{--hb-img:url(img/bg/home-bg-dark-2560.webp)}}
+@media (max-width:860px){:root[data-theme="dark"]{--hb-img:url(img/bg/home-bg-dark-tall-720.webp)}}
+@media (max-width:860px) and (min-resolution:2dppx){:root[data-theme="dark"]{--hb-img:url(img/bg/home-bg-dark-tall-1080.webp)}}
+
+body{position:relative;isolation:isolate}
+.home-bg{position:absolute;top:0;left:0;right:0;height:clamp(680px,56.25vw,1000px);z-index:-1;overflow:hidden;pointer-events:none}
+.home-bg__par{position:absolute;inset:0;will-change:transform}
+.home-bg__img{position:absolute;inset:-3%;background:var(--hb-img) var(--hb-pos)/cover no-repeat;opacity:var(--hb-op);
+  animation:hb-drift 70s ease-in-out infinite alternate;will-change:transform}
+.home-bg__img canvas{position:absolute;inset:0;width:100%;height:100%}
+/* a soft light that wanders slowly over the pattern (dark mode) */
+.home-bg__img::after{content:"";position:absolute;inset:0;opacity:calc(var(--hb-glow) * .55);mix-blend-mode:screen;
+  background:radial-gradient(28% 34% at var(--gx,72%) var(--gy,35%),rgba(86,195,223,.28),transparent 70%);
+  animation:hb-glow 26s ease-in-out infinite alternate}
+@property --gx{syntax:"<percentage>";inherits:false;initial-value:72%}
+@property --gy{syntax:"<percentage>";inherits:false;initial-value:35%}
+/* keep text readable: fade from the page colour on the text side, and into the page colour at the bottom */
+.home-bg::after{content:"";position:absolute;inset:0;background:var(--hb-scrim)}
+:root{--hb-scrim:
+  linear-gradient(to bottom,color-mix(in srgb,var(--bg) 90%,transparent) 64px,transparent 160px),
+  linear-gradient(to bottom,transparent 60%,var(--bg) 97%),
+  linear-gradient(var(--hb-dir,90deg),var(--bg) 0%,color-mix(in srgb,var(--bg) 92%,transparent) 26%,color-mix(in srgb,var(--bg) 53%,transparent) 40%,transparent 56%)}
+html[dir="rtl"]{--hb-dir:270deg}
+html[dir="rtl"] .home-bg__img{transform:scaleX(-1)}
+@media (max-width:860px){
+  .home-bg{height:clamp(620px,178vw,1000px)}
+  :root{--hb-scrim:
+    linear-gradient(to bottom,color-mix(in srgb,var(--bg) 78%,transparent) 62px,transparent 137px),
+    linear-gradient(to bottom,color-mix(in srgb,var(--bg) 35%,transparent) 0%,transparent 28%,color-mix(in srgb,var(--bg) 65%,transparent) 48%,var(--bg) 90%)}
+}
+@keyframes hb-drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-1.2%,-.8%,0) scale(1.035)}}
+@keyframes hb-glow{0%{--gx:66%;--gy:22%}50%{--gx:86%;--gy:48%}100%{--gx:74%;--gy:78%}}
+html[dir="rtl"] .home-bg__img{animation-name:hb-drift-rtl}
+@keyframes hb-drift-rtl{from{transform:scaleX(-1)}to{transform:scaleX(-1) translate3d(-1.2%,-.8%,0) scale(1.035)}}
+/* paused (hero Pause button) or less motion asked for: everything still */
+.home-bg.is-still .home-bg__img,.home-bg.is-still .home-bg__img::after{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){
+  .home-bg:not(.motion-opt-in) .home-bg__img,.home-bg:not(.motion-opt-in) .home-bg__img::after{animation:none}
+}
+@media print{.home-bg{display:none}}

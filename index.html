@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="home-bg.css">
 <style>
 /* Homepage · DESIGN.md §7: one filter row, real pictures, one card per experiment, textbook order per grade */
 :root {
@@ -65,8 +66,6 @@ a{color:inherit}
 .about .ar{font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
 .about .x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:10px;background:var(--sunk);color:var(--ink);font:700 16px var(--sans);cursor:pointer}
 
-/* hero: title on the left, the newest lab on the right */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:28px;align-items:end;margin:34px 0 26px}
 h1{margin:0;font:800 clamp(40px,5.4vw,72px)/.96 var(--display);letter-spacing:-.03em}
 .lede{margin:14px 0 0;font-size:18px;color:var(--muted);max-width:34ch}
 .newest{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 16px 10px 10px;transition:border-color .15s,transform .15s}
@@ -198,7 +197,6 @@ html.theme-fade,html.theme-fade *{transition:background-color .3s,color .3s,bord
 .tofilters .tf-n:empty{display:none}
 @media (prefers-reduced-motion: reduce){.tofilters{transition:none}}
 @media (max-width:820px){
-  .hero{grid-template-columns:minmax(0,1fr);margin:22px 0 16px;gap:18px}
   .lede{font-size:16.5px}
   .filters{gap:8px}
   .search{flex-basis:100%;max-width:none}
@@ -225,7 +223,12 @@ html.theme-fade,html.theme-fade *{transition:background-color .3s,color .3s,bord
 .sitenav a{padding:9px 12px;border-radius:999px;text-decoration:none;font-weight:700;font-size:15px;color:var(--muted)}
 .sitenav a:hover{color:var(--ink);background:var(--sunk)}
 /* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:center;margin:30px 0 40px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);min-height:clamp(420px,50vh,560px);align-content:center;position:relative;margin:30px 0 24px}
+.hero .home-bg-pause{position:absolute;inset-inline-end:0;bottom:0}
+@media (max-width:860px){
+  .hero{min-height:0;margin-top:20px;gap:12px}
+  .hero .home-bg-pause{position:static;justify-self:start;margin-top:4px}
+}
 .eyebrow{margin:0 0 12px;font:700 13.5px/1.3 var(--sans);letter-spacing:.04em;color:var(--hot-text);text-transform:uppercase}
 .eyebrow [lang=ar]{text-transform:none;letter-spacing:0}
 .lede{max-width:40ch}.lede.ar{margin-top:6px;font-size:17px;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
@@ -238,10 +241,9 @@ html.theme-fade,html.theme-fade *{transition:background-color .3s,color .3s,bord
 .ic-flask{flex:none}
 .newest .kick{background:var(--hot-text);color:var(--bg);padding:4px 9px;border-radius:999px;font-size:12px}
 .newest b{display:inline;font:700 15px/1.2 var(--sans);margin:0}
-.hero-art{position:relative;margin:0;aspect-ratio:5/4;border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-dialog)}
-.hero-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hero-pause{position:absolute;right:12px;bottom:12px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 13.5px var(--sans);cursor:pointer;opacity:.85}
-.hero-pause:hover{opacity:1}
+.hero-pause{padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 13.5px var(--sans);cursor:pointer}
+.hero-pause:hover{border-color:var(--accent)}
+#themeBtn span{min-inline-size:5ch;text-align:center}
 /* sections */
 .sect{margin:44px 0 0;scroll-margin-top:16px}
 .sect-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 0 16px}
@@ -290,8 +292,6 @@ a.soc:hover{border-color:var(--accent);color:var(--accent)}
 .foot .copy{grid-column:1/-1;margin:0;font-size:14px}
 @media (max-width:980px){.top{flex-wrap:wrap}.sitenav{order:3;flex-basis:100%;margin:2px -6px 0;overflow-x:auto;scrollbar-width:none;gap:2px}.sitenav::-webkit-scrollbar{display:none}.sitenav a{padding:8px 12px;font-size:14.5px;white-space:nowrap;background:var(--surface);border:1px solid var(--line)}}
 @media (max-width:820px){
-  .hero{grid-template-columns:minmax(0,1fr);gap:22px;margin:20px 0 28px}
-  .hero-art{aspect-ratio:16/11;order:-1}
   .topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .topic{grid-template-columns:36px minmax(0,1fr);padding:11px;gap:2px 10px}.topic svg{width:36px;height:36px;padding:7px}
   .topic .tt b{font-size:14px}.topic .tt span{font-size:12.5px}
@@ -361,6 +361,7 @@ html[lang="ar"] .card h3, html[lang="ar"] #nTitle{direction:ltr;unicode-bidi:iso
 </style>
 </head>
 <body>
+<div class="home-bg" aria-hidden="true"><div class="home-bg__par"><div class="home-bg__img"></div></div></div>
 <div class="wrap">
 <script>
 /* ===== Language: one at a time (EN | عربي), remembered on this device as site-lang ===== */
@@ -381,15 +382,14 @@ html[lang="ar"] .card h3, html[lang="ar"] #nTitle{direction:ltr;unicode-bidi:iso
 
 <section class="hero" aria-labelledby="heroT">
   <div class="hero-txt">
-    <p class="eyebrow" data-ar="الصفوف 7–12 · فيزياء وكيمياء">Grades 7–12 · Physics and Chemistry</p>
+    <p class="eyebrow"><span class="l-en">Grades 7–12 · Physics and Chemistry</span><span class="l-ar" lang="ar">الصفوف <bdi dir="ltr">7–12</bdi> · فيزياء وكيمياء</span></p>
     <h1 id="heroT"><span class="l-en">Science<br>Simulations</span><span class="l-ar" lang="ar">محاكاة<br>العلوم</span></h1>
     <p class="lede l-en">Try the experiment before you read about it. Free interactive labs that follow your school book.</p>
     <p class="lede ar l-ar" lang="ar" dir="rtl">جرّب التجربة قبل أن تقرأ عنها. مختبرات تفاعلية مجانية تتبع كتابك المدرسي.</p>
     <div class="hero-btns"><a class="btn-pri" href="#labs" data-ar="تصفّح المختبرات">Explore the labs</a><a class="btn-sec" href="lab-room.html"><svg class="ic-flask" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9.5 3h5M10.5 3v6L5.8 17.2A2 2 0 0 0 7.5 20h9a2 2 0 0 0 1.7-2.8L13.5 9V3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 15h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg> <span data-ar="المختبر الافتراضي">Virtual Science Lab</span></a></div>
     <a class="newest" id="newest" href="#"><span class="kick" data-ar="جديد">New</span><b id="nTitle"></b><span aria-hidden="true">→</span></a>
   </div>
-  <figure class="hero-art"><canvas id="heroCv" role="img" aria-label="A moving picture: electrons orbit an atom while a wave travels past it" data-ar-aria="صورة متحركة: إلكترونات تدور حول ذرة بينما تمر موجة بجانبها"></canvas>
-    <button type="button" class="hero-pause" id="heroPause" aria-pressed="false" data-ar="إيقاف">Pause</button></figure>
+  <button type="button" class="hero-pause home-bg-pause" id="heroPause" aria-pressed="false" data-ar="إيقاف">Pause</button>
 </section>
 
 <section class="sect" id="topics" aria-labelledby="topicsT">
@@ -1232,53 +1232,6 @@ var CONTACT = {
   drawSocial(); document.addEventListener('site-lang', drawSocial);
 })();
 
-/* ===== Hero: a calm moving picture (atom + travelling wave). Slow, pausable, stops when off-screen,
-   one still frame when the device asks for less motion. Pixel ratio capped for slow school laptops. ===== */
-(function () {
-  var cv = document.getElementById('heroCv'), btn = document.getElementById('heroPause'); if (!cv || !cv.getContext) return;
-  var x = cv.getContext('2d'), W = 0, H = 0, dpr = 1, t = 0, last = 0, on = true, vis = true, user = true, raf = 0;
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
-  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
-  function size() { var r = cv.getBoundingClientRect(); dpr = Math.min(1.5, window.devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); draw(); }
-  var dots = []; for (var i = 0; i < 26; i++) dots.push([Math.random(), Math.random(), .4 + Math.random() * .8, Math.random() * 6.28]);
-  function draw() {
-    if (!W) return; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
-    var P = css('--phys'), C = css('--chem'), HOT = css('--hot'), INK = css('--ink'), LINE = css('--line');
-    // faint grid
-    x.strokeStyle = LINE; x.globalAlpha = .55; x.lineWidth = 1; var g = 28;
-    for (var gx = (W % g) / 2; gx < W; gx += g) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); }
-    for (var gy = (H % g) / 2; gy < H; gy += g) { x.beginPath(); x.moveTo(0, gy); x.lineTo(W, gy); x.stroke(); }
-    x.globalAlpha = 1;
-    // drifting particles (gas)
-    dots.forEach(function (d) { var px = ((d[0] + t * .012 * d[2]) % 1) * W, py = (d[1] + .03 * Math.sin(t * .5 + d[3])) * H; x.fillStyle = C; x.globalAlpha = .25; x.beginPath(); x.arc(px, py, 2.4 * d[2] + 1, 0, 7); x.fill(); });
-    x.globalAlpha = 1;
-    // travelling wave along the bottom, with beads that only move up and down
-    var wy = H * .8, A = Math.min(22, H * .07), lam = Math.max(160, W * .42), k = 6.283 / lam, w = 1.4;
-    x.strokeStyle = P; x.lineWidth = 3; x.beginPath();
-    for (var px = 0; px <= W; px += 4) { var y = wy - A * Math.sin(k * px - w * t); px ? x.lineTo(px, y) : x.moveTo(px, y); } x.stroke();
-    for (var bx = 18; bx < W; bx += 36) { var by = wy - A * Math.sin(k * bx - w * t); x.fillStyle = bx > W * .45 && bx < W * .45 + 36 ? HOT : P; x.beginPath(); x.arc(bx, by, 4.5, 0, 7); x.fill(); }
-    // atom
-    var cx = W * .5, cy = H * .4, R = Math.min(W * .3, H * .3);
-    x.lineWidth = 2; x.strokeStyle = INK; x.globalAlpha = .55;
-    for (var o = 0; o < 3; o++) { x.save(); x.translate(cx, cy); x.rotate(o * 1.047); x.beginPath(); x.ellipse(0, 0, R, R * .36, 0, 0, 7); x.stroke(); x.restore(); }
-    x.globalAlpha = 1;
-    for (var o2 = 0; o2 < 3; o2++) { var a = t * (0.9 + o2 * .18) + o2 * 2.1, ex = R * Math.cos(a), ey = R * .36 * Math.sin(a), ro = o2 * 1.047;
-      var X = cx + ex * Math.cos(ro) - ey * Math.sin(ro), Y = cy + ex * Math.sin(ro) + ey * Math.cos(ro);
-      x.fillStyle = HOT; x.beginPath(); x.arc(X, Y, 6, 0, 7); x.fill(); x.fillStyle = css('--bg'); x.font = '700 9px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('−', X, Y + .5); }
-    var n = [[0, 0, P], [7, -4, C], [-6, 5, C], [4, 7, P], [-5, -6, P], [8, 4, C]];
-    n.forEach(function (q) { x.fillStyle = q[2]; x.beginPath(); x.arc(cx + q[0], cy + q[1], 7, 0, 7); x.fill(); });
-  }
-  function loop(ts) { raf = 0; if (!(on && vis && user)) return; var dt = Math.min(.05, (ts - (last || ts)) / 1000); last = ts; t += dt; draw(); raf = requestAnimationFrame(loop); }
-  function go() { if (!raf && on && vis && user && !(reduce && reduce.matches)) { last = 0; raf = requestAnimationFrame(loop); } }
-  btn.addEventListener('click', function () { user = !user; btn.setAttribute('aria-pressed', String(!user)); btn.textContent = user ? T('Pause', 'إيقاف') : T('Play', 'تشغيل'); go(); });
-  document.addEventListener('site-lang', function () { btn.textContent = user ? T('Pause', 'إيقاف') : T('Play', 'تشغيل'); });
-  if (reduce && reduce.matches) { user = false; btn.textContent = T('Play', 'تشغيل'); btn.setAttribute('aria-pressed', 'true'); }
-  if (window.IntersectionObserver) new IntersectionObserver(function (e) { vis = e[0].isIntersecting; go(); }).observe(cv);
-  document.addEventListener('visibilitychange', function () { on = !document.hidden; go(); });
-  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  window.addEventListener('resize', size); size(); go();
-  window.__hero = { draw: draw, t: function () { return t; } };
-})();
 </script>
 <script src="tour.js"></script>
 <script>
@@ -1343,5 +1296,6 @@ var CONTACT = {
   window.__reveal = { arm: arm };
 })();
 </script>
+<script src="home-bg.js"></script>
 </body>
 </html>
