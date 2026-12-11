@@ -11,7 +11,7 @@
      step(dt, P, state, snd)                  advance the physics (dt in s)
      readout(state, P, L) -> [[label, value]] L = 'en' | 'ar'
      draw2d(ctx, view, theme, state, P, hi)   2D picture (also the fallback); view={w,h}; hi = highlighted part id
-     three: { build(THREE, scene, state, theme), update(THREE, state, P, theme, hi, camMode),
+     three: { build(THREE, scene, state, theme, renderer), shadows: true (optional), update(THREE, state, P, theme, hi, camMode),
               observer: {pos, look} or observer(state, P), zoom(state, P) -> {pos, look}, ride(state, P) -> {pos, look} }
      onParam(id, value, state, P)             optional: a slider moved by the user
      act(name, state, P)                      optional: a beat with act:"name" (e.g. put the cart at the bottom)
@@ -141,7 +141,8 @@
     };
     function setSimple(value) {
       simple = value;
-      if (R3) { R3.setPixelRatio(pixelRatio(simple)); R3.shadowMap.enabled = !simple && normalShadows; }
+      if (R3) { R3.setPixelRatio(pixelRatio(simple)); var sh = !simple && normalShadows;
+        if (R3.shadowMap.enabled !== sh) { R3.shadowMap.enabled = sh; if (S3) S3.traverse(function (o) { if (o.material) [].concat(o.material).forEach(function (m) { m.needsUpdate = true; }); }); } }
     }
     window.addEventListener('simkit-graphics', function () {
       meter.reset(); card.hidden = true; setSimple(graphicsMode === 'simple'); label(); draw();
@@ -227,7 +228,7 @@
 
     /* ---------- 3D ---------- */
     var three = null, R3, S3, C3, cam = { az: .6, el: .35, dist: 1, yaw: 0, pitch: 0, from: null, to: null, t: 1 };
-    function rebuild() { if (!three) return; while (S3.children.length) S3.remove(S3.children[0]); M.three.build(three, S3, state, themeColors()); }
+    function rebuild() { if (!three) return; while (S3.children.length) S3.remove(S3.children[0]); M.three.build(three, S3, state, themeColors(), R3); }
     function want3d() {
       if (!has3d || SPEC.no3d || viewChoice === 'flat' || three === false || use3d || loading3d) return;
       if (R3) {
@@ -239,7 +240,9 @@
     function init3d(TH) { loading3d = false; three = TH; if (!TH) { three = false; label(); return; }
       try { glCanvas = el('canvas', { class: 'stage' }); R3 = new TH.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true }); }
       catch (e) { three = false; label(); return; }
-      scene.replaceChild(glCanvas, cv); cv = glCanvas; normalShadows = R3.shadowMap.enabled;
+      scene.replaceChild(glCanvas, cv); cv = glCanvas;
+      if (M.three.shadows) { R3.shadowMap.enabled = true; R3.shadowMap.type = TH.PCFSoftShadowMap; }   // opt-in soft shadows (look3d.js); Simple graphics turns them off
+      normalShadows = R3.shadowMap.enabled;
       setSimple(simple); S3 = new TH.Scene(); C3 = new TH.PerspectiveCamera(50, 1, .05, 500);
       use3d = true; camSeg.hidden = false; rebuild(); setCam(camMode, false, true); bindDrag(); label(); }
     function camTarget(m) { var o = typeof M.three.observer === 'function' ? M.three.observer(state, P) : M.three.observer, t = m === 'zoom' ? M.three.zoom(state, P) : m === 'ride' ? M.three.ride(state, P) : o;
