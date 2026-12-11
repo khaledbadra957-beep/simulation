@@ -189,6 +189,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 #p-chal .benchhead{gap:10px;flex-wrap:wrap}
 #p-chal .benchhead .grow{flex:1 1 auto}
 #chalBox[dir="rtl"] .status{padding:10px 42px 10px 12px}
+#sprSlowBtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 </style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
 
 <header class="topbar">
@@ -665,61 +666,138 @@ function bindHookeBtns(){
 }
 
 /* ======================= TAB 2: MASS ON A SPRING (SHM) ======================= */
-/* Pull to +A and release from rest on a frictionless track:
+/* Frictionless mass-spring oscillator showing the 4 phases of a wave:
+   released from rest at +A (t = 0), so: Phase 1 (0 → ¼T): +max → 0, Phase 2 (¼T → ½T): 0 → −max,
+   Phase 3 (½T → ¾T): −max → 0, Phase 4 (¾T → T): 0 → +max.
    ω = √(k/m), T = 2π√(m/k), x(t) = A cos(ωt), v(t) = −Aω sin(ωt), a(t) = −(k/m)x(t).
    PE = ½kx², KE = ½mv², Total E = ½kA² (conserved). Amplitude A does NOT change T!
    (All default m, k, A values on this tab are interactive slider values, not book values.) */
-let sprLang='en';
+let sprLang='en',sprSlowBtn=null,sprPhaseBtn=null;
+const PHASE_TAG=['+max → 0','0 → −max','−max → 0','0 → +max'];
+const PHASE_SHORT=['+max→0','0→−max','−max→0','0→+max'];
+const PHASE_SPAN=['0 → ¼T','¼T → ½T','½T → ¾T','¾T → T'];
 function sK(P,t){
  const w=Math.sqrt(P.k/P.m),T=TAU/w,ph=w*t;
  const x=P.A*Math.cos(ph),v=-P.A*w*Math.sin(ph),a=-(P.k/P.m)*x;
  const PE=0.5*P.k*x*x,KE=0.5*P.m*v*v,Etot=0.5*P.k*P.A*P.A;
- return {w,T,f:1/T,ph,x,v,a,PE,KE,Etot,vmax:P.A*w,amax:P.A*w*w};
+ const cyc=((ph%TAU)+TAU)%TAU,q=Math.min(3,Math.floor((cyc/TAU)*4));
+ return {w,T,f:1/T,ph,cyc,q,x,v,a,PE,KE,Etot,vmax:P.A*w,amax:P.A*w*w};
 }
+function sPhaseIdx(S,K){return S.stepPhase!=null?S.stepPhase:K.q}
 const SPR={
- init(){return {t:0}},
- onParam(){},
- step(dt,P,S){S.t+=dt*P.slow},
+ init(){return {t:0,targetPh:null,stepPhase:null,pendingSlow:null}},
+ onParam(id,v,S){
+  if(id==='m'||id==='k'){S.targetPh=null;S.stepPhase=null}
+  if(id==='slow')syncSprBtns();
+ },
+ sync(S,P,setSlider){
+  if(S.pendingSlow!=null){const v=S.pendingSlow;S.pendingSlow=null;setSlider('slow',v);syncSprBtns()}
+ },
+ act(name,S,P){
+  if(name==='nextPhase'){
+   const K=sK(P,S.t),nextIdx=Math.floor(K.ph/(Math.PI/2)+1e-4)+1;
+   S.targetPh=nextIdx*(Math.PI/2);
+   S.stepPhase=(nextIdx-1)%4;
+   if(window.__shSpring)window.__shSpring.play(true);
+  }
+  if(name==='toggleSlow'){
+   S.pendingSlow=P.slow<=.08?.45:.05;
+  }
+ },
+ step(dt,P,S){
+  const K=sK(P,S.t);
+  if(S.targetPh!=null){
+   const rate=Math.min(P.slow,.12);
+   S.t+=dt*rate;
+   if(K.w*S.t>=S.targetPh-1e-6){
+    S.t=S.targetPh/K.w;
+    S.targetPh=null;
+    if(window.__shSpring)window.__shSpring.play(false);
+   }
+  }else{
+   S.stepPhase=null;
+   S.t+=dt*P.slow;
+  }
+ },
  readout(S,P,L){
-  sprLang=L;const A=ar(L),K=sK(P,S.t);
+  sprLang=L;syncSprBtns();
+  const A=ar(L),K=sK(P,S.t),q=sPhaseIdx(S,K);
   return [
    [A?'الزمن الدوري '+LRI('T = 2π√(m/k)'):'Period T = 2π√(m/k)',nf(K.T,2)+' s'],
+   [A?'طور الموجة':'Wave phase',(q+1)+'/4: '+PHASE_TAG[q]],
    [A?'الموضع '+LRI('x'):'Position x',sgn(K.x,3)+' m'],
    [A?'السرعة '+LRI('v'):'Velocity v',sgn(K.v,2)+' m/s'],
    [A?'التسارع '+LRI('a = −(k/m)x'):'Accel. a = −(k/m)x',sgn(K.a,1)+' m/s²'],
    [A?'طاقة النابض '+LRI('PE = ½kx²'):'Spring PE = ½kx²',nf(K.PE,2)+' J'],
-   [A?'طاقة الحركة '+LRI('KE = ½mv²'):'Kinetic KE = ½mv²',nf(K.KE,2)+' J']
+   [A?'طاقة الحركة '+LRI('KE = ½mv²'):'Kinetic KE = ½mv²',nf(K.KE,2)+' J'],
+   [A?'الطاقة الكلية '+LRI('E = PE + KE'):'Total E = PE + KE',nf(K.Etot,2)+' J']
   ];
  },
  badge(S,P,L){
-  sprLang=L;const K=sK(P,S.t);
-  return tr(L,`T = 2π√(m/k) = ${nf(K.T,2)} s · PE + KE = ${nf(K.Etot,2)} J`,LRI(`T = ${nf(K.T,2)} s`)+' · '+LRI(`PE + KE = ${nf(K.Etot,2)} J`));
+  sprLang=L;syncSprBtns();
+  const K=sK(P,S.t),q=sPhaseIdx(S,K);
+  return tr(L,`Phase ${q+1}/4 (${PHASE_SHORT[q]}) · T = ${nf(K.T,2)} s · E = ${nf(K.Etot,2)} J`,
+   'الطور '+LRI(`${q+1}/4 (${PHASE_SHORT[q]})`)+' · '+LRI(`T = ${nf(K.T,2)} s`)+' · '+LRI(`E = ${nf(K.Etot,2)} J`));
  },
  hud(x,V,C,S,P,L,hi){
-  sprLang=L;const A=ar(L),B=col2(V),K=sK(P,S.t),P1=B[0],P2=B[1],sm1=P1.w<200,sm2=P2.w<200;
-  /* Panel 1: x(t), v(t), a(t) phase curves over one full cycle */
-  panel(x,P1,C,hi==='xva',A?'الموضع x والسرعة v والتسارع a':'Position x, velocity v & accel. a',A);
-  const gx=P1.x+12,gy=P1.y+(sm1?22:36),gw=P1.w-24,gh=P1.h-(sm1?30:52),midY=gy+gh/2;
+  sprLang=L;const A=ar(L),B=col2(V),K=sK(P,S.t),q=sPhaseIdx(S,K),P1=B[0],P2=B[1],sm1=P1.w<200,sm2=P2.w<200;
+  /* Panel 1: x(t), v(t), a(t) sine-wave cycle divided into the 4 quarter-wave phases */
+  panel(x,P1,C,hi==='xva'||hi==='phases',A?'الموجة وأطوارها الأربعة (x, v, a)':'Wave & 4 phases (x, v, a)',A);
+  const gx=P1.x+(sm1?8:12),gy=P1.y+(sm1?22:52),gw=P1.w-(sm1?16:24),gh=P1.h-(sm1?28:70),midY=gy+gh/2;
+  const ampY=gh*(sm1?.40:.37);
   x.save();x.direction='ltr';
+  /* Highlight active quarter-wave phase band (1: +max→0, 2: 0→−max, 3: −max→0, 4: 0→+max; released from +A at t = 0) */
+  x.fillStyle=alpha2(C.accent||'#2F6FD0',C.dark?.22:.13);
+  x.fillRect(gx+q*(gw/4),gy,gw/4,gh);
+  /* Subtle vertical dashed quarter dividers at ¼T, ½T, ¾T */
+  x.strokeStyle=alpha2(C.ink,.22);x.lineWidth=1;x.setLineDash([3,3]);
+  for(let i=1;i<=3;i++){const dx=gx+(i/4)*gw;x.beginPath();x.moveTo(dx,gy);x.lineTo(dx,gy+gh);x.stroke()}
+  x.setLineDash([]);
+  /* Equilibrium axis */
   x.strokeStyle=alpha2(C.ink,.3);x.lineWidth=1;
   x.beginPath();x.moveTo(gx,midY);x.lineTo(gx+gw,midY);x.stroke();
+  /* x = sin(u), v = cos(u), a = −sin(u) */
   const colX=C.a||'#2F6FD0',colV=C.ok||'#1E8A55',colA=C.hot||'#D9534F';
-  [[u=>Math.cos(u),colX,2.2],[u=>-Math.sin(u),colV,1.8],[u=>-Math.cos(u),colA,1.8]].forEach(([fn,col,lw])=>{
+  [[u=>Math.cos(u),colX,2.4],[u=>-Math.sin(u),colV,1.7],[u=>-Math.cos(u),colA,1.7]].forEach(([fn,col,lw])=>{
    x.strokeStyle=col;x.lineWidth=lw;x.beginPath();
-   for(let i=0;i<=60;i++){const u=(i/60)*TAU,px=gx+(i/60)*gw,py=midY-fn(u)*(gh*.42);i?x.lineTo(px,py):x.moveTo(px,py)}
+   for(let i=0;i<=64;i++){const u=(i/64)*TAU,px=gx+(i/64)*gw,py=midY-fn(u)*ampY;i?x.lineTo(px,py):x.moveTo(px,py)}
    x.stroke();
   });
-  const cyc=((K.ph%TAU)+TAU)%TAU,cxDot=gx+(cyc/TAU)*gw;
-  [[Math.cos(cyc),colX],[-Math.sin(cyc),colV],[-Math.cos(cyc),colA]].forEach(([val,col])=>{
-   x.fillStyle=col;x.beginPath();x.arc(cxDot,midY-val*(gh*.42),sm1?3.2:4.2,0,TAU);x.fill();
+  const atEnd=S.stepPhase===3&&K.cyc<1e-4;
+  const cycDraw=atEnd?TAU:K.cyc,cxDot=gx+(cycDraw/TAU)*gw;
+  x.strokeStyle=alpha2(C.accent||'#2F6FD0',.45);x.lineWidth=1.2;
+  x.beginPath();x.moveTo(cxDot,gy);x.lineTo(cxDot,gy+gh);x.stroke();
+  [[Math.cos(cycDraw),colX],[-Math.sin(cycDraw),colV],[-Math.cos(cycDraw),colA]].forEach(([val,col])=>{
+   x.fillStyle=col;x.beginPath();x.arc(cxDot,midY-val*ampY,sm1?3.2:4.2,0,TAU);x.fill();
   });
   if(!sm1){
+   /* Legend row */
    x.font='700 10px "IBM Plex Mono",monospace';x.textAlign='left';
-   x.fillStyle=colX;x.fillText('● x',gx,P1.y+27);
-   x.fillStyle=colV;x.fillText('● v',gx+44,P1.y+27);
-   x.fillStyle=colA;x.fillText('● a = −(k/m)x',gx+88,P1.y+27);
+   x.fillStyle=colX;x.fillText('● x',gx,P1.y+28);
+   x.fillStyle=colV;x.fillText('● v',gx+44,P1.y+28);
+   x.fillStyle=colA;x.fillText('● a = −(k/m)x',gx+88,P1.y+28);
+   /* Active phase callout row */
+   x.save();x.fillStyle=C.accent||'#2F6FD0';
+   if(A){
+    x.direction='rtl';x.textAlign='right';x.font='700 11px system-ui';
+    x.fillText('الطور '+LRI(`${q+1}/4: ${PHASE_TAG[q]}`)+'  '+LRI(`(${PHASE_SPAN[q]})`),P1.x+P1.w-10,P1.y+44);
+   }else{
+    x.direction='ltr';x.textAlign='left';x.font='700 10.5px "IBM Plex Mono",monospace';
+    x.fillText(`Phase ${q+1}/4: ${PHASE_TAG[q]}  (${PHASE_SPAN[q]})`,gx,P1.y+44);
+   }
+   x.restore();
+   /* Quarter numbers 1..4 inside top of bands */
+   x.textAlign='center';
+   for(let i=0;i<4;i++){
+    x.font=(i===q?'700 10.5px':'600 9.5px')+' "IBM Plex Mono",monospace';
+    x.fillStyle=i===q?(C.accent||'#2F6FD0'):C.muted;
+    x.fillText(String(i+1),gx+(i+.5)*(gw/4),gy+11);
+   }
+   /* Quarter time ticks along bottom */
    x.fillStyle=C.muted;x.font='600 9.5px "IBM Plex Mono",monospace';
-   x.fillText('0',gx,gy+gh+11);x.fillText('½T',gx+gw*.47,gy+gh+11);x.fillText('T = '+nf(K.T,2)+' s',gx+gw-62,gy+gh+11);
+   x.textAlign='left';x.fillText('0',gx,gy+gh+12);
+   x.textAlign='center';x.fillText('¼T',gx+gw*.25,gy+gh+12);x.fillText('½T',gx+gw*.50,gy+gh+12);x.fillText('¾T',gx+gw*.75,gy+gh+12);
+   x.textAlign='right';x.fillText('T',gx+gw,gy+gh+12);
   }
   x.restore();
 
@@ -742,7 +820,7 @@ const SPR={
   const rows=V.w>=640?[
    {k:1,t:`T = 2π √(m ÷ k) = 2π √(${nf(P.m,2)} ÷ ${nf(P.k,0)}) = ${nf(K.T,2)} s   (f = ${nf(K.f,2)} Hz)`},
    {k:2,t:`E = PE + KE = ½kx² + ½mv² = ${nf(K.PE,2)} + ${nf(K.KE,2)} = ${nf(K.Etot,2)} J`},
-   {k:3,ar:A,sm:true,t:A?'لاحظ أن السعة A لا تدخل في معادلة T: زيادة السعة لا تغيّر الزمن الدوري!':'Amplitude A is NOT in T = 2π√(m/k): A does not change T!'}
+   {k:3,ar:A,sm:true,t:A?'الأطوار الأربعة: '+LRI('+max→0')+' · '+LRI('0→−max')+' · '+LRI('−max→0')+' · '+LRI('0→+max')+' (السعة A لا تغيّر T)':'4 wave phases: +max→0 · 0→−max · −max→0 · 0→+max (A does not change T)'}
   ]:[
    {k:1,t:`T = 2π√(${nf(P.m,2)}÷${nf(P.k,0)}) = ${nf(K.T,2)} s`},
    {k:2,t:`PE + KE = ${nf(K.PE,2)} + ${nf(K.KE,2)} = ${nf(K.Etot,2)} J`}
@@ -812,7 +890,7 @@ SPR.three={fov:()=>43,
   const WSC=6.2,wx=K.x*WSC,wA=P.A*WSC,bs=Math.max(.75,Math.min(1.4,Math.cbrt(P.m/.65)));
   g.block.scale.set(bs,bs,bs);
   g.block.position.set(wx,-.34+.30*bs,0);
-  g.block.material.emissive.setHex(hi==='period'||hi==='xva'?0x0f2448:0);
+  g.block.material.emissive.setHex(hi==='period'||hi==='xva'||hi==='phases'?0x0f2448:0);
   const leftFace=wx-.32*bs;
   g.coil.position.y=-.34+.30*bs;
   g.coil.scale.set(Math.max(.35,leftFace-(-2.43)),1,1);
@@ -838,15 +916,16 @@ SPR.three={fov:()=>43,
 };
 const SPR_SPEC={id:'spring',lang:'en',cam:'observer',title:{en:'Mass on a spring',ar:'كتلة على نابض'},
  ui:{en:{ride:'Top view'},ar:{ride:'منظر علوي'}},
- alt:{en:'A mass attached to a spring oscillates in simple harmonic motion, trading elastic PE and kinetic energy KE with period T = 2π√(m/k).',ar:'كتلة متصلة بنابض تهتز بحركة توافقية بسيطة، وتتبادل طاقة الوضع المرونية وطاقة الحركة بزمن دوري T = 2π√(m/k).'},
+ alt:{en:'A mass attached to a spring oscillates in simple harmonic motion, trading elastic PE and kinetic energy KE with period T = 2π√(m/k). Watch the 4 quarter-wave phases in slow motion.',ar:'كتلة متصلة بنابض تهتز بحركة توافقية بسيطة، وتتبادل طاقة الوضع المرونية وطاقة الحركة بزمن دوري T = 2π√(m/k). راقب أطوار الموجة الأربعة بالحركة البطيئة.'},
  params:[
   {id:'m',hero:true,label:{en:'Mass m',ar:'الكتلة '+LRI('m')},min:.20,max:2.50,step:.10,value:.50,fmt:v=>(+v).toFixed(2)+' kg'},
   {id:'k',label:{en:'Spring constant k',ar:'ثابت النابض '+LRI('k')},min:20,max:200,step:5,value:80,fmt:v=>v+' N/m'},
   {id:'A',label:{en:'Pull amplitude A',ar:'سعة الاهتزاز '+LRI('A')},min:.06,max:.24,step:.02,value:.12,fmt:v=>(+v).toFixed(2)+' m'},
-  {id:'slow',label:{en:'Speed of time',ar:'سرعة الزمن'},min:.20,max:1.00,step:.05,value:.45,fmt:(v,L)=>v>=.99?(L==='ar'?'حقيقي':'real'):'× '+(+v).toFixed(2)}
+  {id:'slow',label:{en:'Speed of time',ar:'سرعة الزمن'},min:.02,max:1.00,step:.01,value:.45,fmt:(v,L)=>v>=.99?(L==='ar'?'حقيقي':'real'):'× '+(+v).toFixed(2)}
  ],
  elements:[
   {id:'xva',label:{en:'Position, v & a',ar:'الموضع والسرعة والتسارع'},note:{en:'At the ends (±A), speed v = 0 and acceleration |a| is maximum. Passing equilibrium (x = 0), a = 0 and speed |v| is maximum!',ar:'عند الطرفين ('+LRI('±A')+') تكون السرعة '+LRI('v = 0')+' والتسارع أكبر ما يمكن، وعند الاتزان ('+LRI('x = 0')+') يكون '+LRI('a = 0')+' والسرعة أكبر ما يمكن!'}},
+  {id:'phases',label:{en:'4 wave phases',ar:'أطوار الموجة الأربعة'},note:{en:'One full wave has 4 equal quarter-cycles (¼T each): (1) +max → 0, (2) 0 → −max, (3) −max → 0, and (4) 0 → +max. Use "Slow: on" or "Next phase (¼T)" to show each step.',ar:'تتكون الموجة الكاملة من 4 أطوار متساوية (كل منها '+LRI('¼T')+'): (1) '+LRI('+max → 0')+'، (2) '+LRI('0 → −max')+'، (3) '+LRI('−max → 0')+'، و(4) '+LRI('0 → +max')+'. استخدم "بطيء: يعمل" أو "الطور التالي '+LRI('(¼T)')+'".'}},
   {id:'energy',label:{en:'PE ↔ KE bars',ar:'تبادل '+LRI('PE ↔ KE')},note:{en:'Total energy E = ½kA² stays constant: it is 100 % spring PE at ±A and 100 % kinetic energy KE at x = 0.',ar:'الطاقة الكلية '+LRI('E = ½kA²')+' ثابتة: تكون كلها طاقة وضع مرونية عند '+LRI('±A')+' وكلها طاقة حركية عند '+LRI('x = 0')+'.'}},
   {id:'period',label:{en:'T = 2π√(m/k)',ar:LRI('T = 2π√(m/k)')},note:{en:'Heavier mass m → longer period T. Softer spring (smaller k) → longer T. Amplitude A does NOT change T!',ar:'كتلة أكبر أو نابض ألين (أصغر '+LRI('k')+') ← زمن دوري '+LRI('T')+' أطول. أما السعة '+LRI('A')+' فلا تغيّر الزمن الدوري!'}}
  ],
@@ -858,10 +937,34 @@ const SPR_SPEC={id:'spring',lang:'en',cam:'observer',title:{en:'Mass on a spring
   {label:{en:'Softer spring (¼ k) → 2× period T',ar:'نابض ألين ('+LRI('¼ k')+') ← ضعف الزمن الدوري'},cam:'observer',reset:false,set:{m:.50,k:20,A:.12,slow:.45},play:true,focus:'period',
    caption:{en:'Keep m = 0.50 kg and switch to a softer spring (k = 20 N/m instead of 80 N/m). The gentler restoring force again doubles the period T to 0.99 s!',ar:'أبقِ الكتلة '+LRI('0.50 kg')+' واستخدم نابضًا ألين ('+LRI('k = 20 N/m')+' بدلًا من '+LRI('80 N/m')+'). قوة الإرجاع الأضعف تضاعف الزمن الدوري أيضًا إلى '+LRI('0.99 s')+'!'}},
   {label:{en:'Double amplitude A → SAME period T!',ar:'مضاعفة السعة '+LRI('A')+' ← الزمن الدوري ثابت!'},cam:'observer',reset:false,set:{m:.50,k:80,A:.24,slow:.45},play:true,focus:'period',
-   caption:{en:'Return to m = 0.50 kg, k = 80 N/m and double the pull amplitude A from 0.12 m to 0.24 m. Total energy quadruples and max speed doubles, so the block covers the wider path in the EXACT same period T = 0.50 s!',ar:'ضاعف السعة '+LRI('A')+' من '+LRI('0.12 m')+' إلى '+LRI('0.24 m')+'. تتضاعف الطاقة 4 مرات وتتضاعف السرعة القصوى، فتقطع الكتلة المسار الأوسع في الزمن الدوري نفسه تمامًا '+LRI('T = 0.50 s')+'!'}}
+   caption:{en:'Return to m = 0.50 kg, k = 80 N/m and double the pull amplitude A from 0.12 m to 0.24 m. Total energy quadruples and max speed doubles, so the block covers the wider path in the EXACT same period T = 0.50 s!',ar:'ضاعف السعة '+LRI('A')+' من '+LRI('0.12 m')+' إلى '+LRI('0.24 m')+'. تتضاعف الطاقة 4 مرات وتتضاعف السرعة القصوى، فتقطع الكتلة المسار الأوسع في الزمن الدوري نفسه تمامًا '+LRI('T = 0.50 s')+'!'}},
+  {label:{en:'Slow motion: the 4 phases of a wave',ar:'حركة بطيئة: أطوار الموجة الأربعة'},cam:'observer',reset:true,set:{m:.50,k:80,A:.12,slow:.05},play:true,focus:'phases',
+   caption:{en:'Slow time down to ×0.05 (or down to ×0.02!) to trace all 4 quarter-wave phases: (1) +max → 0, (2) 0 → −max, (3) −max → 0, and (4) 0 → +max. Press "Next phase (¼T)" to step and pause after each phase!',ar:'أبطئ الزمن إلى '+LRI('×0.05')+' (أو حتى '+LRI('×0.02')+') لمتابعة أطوار الموجة الأربعة: (1) '+LRI('+max → 0')+'، (2) '+LRI('0 → −max')+'، (3) '+LRI('−max → 0')+'، و(4) '+LRI('0 → +max')+'. اضغط "الطور التالي '+LRI('(¼T)')+'" للتوقف بعد كل طور!'}}
  ],
  module:SPR
 };
+function syncSprBtns(){
+ const A=sprLang==='ar',kit=window.__shSpring,isSlow=kit&&kit.P.slow<=.08;
+ if(sprSlowBtn){
+  sprSlowBtn.dir=A?'rtl':'ltr';
+  sprSlowBtn.textContent=A?(isSlow?'بطيء: يعمل':'بطيء: متوقف'):(isSlow?'Slow: on':'Slow: off');
+  sprSlowBtn.setAttribute('aria-pressed',String(!!isSlow));
+ }
+ if(sprPhaseBtn){
+  sprPhaseBtn.dir=A?'rtl':'ltr';
+  sprPhaseBtn.textContent=A?('الطور التالي '+LRI('(¼T)')):'Next phase (¼T)';
+ }
+}
+function bindSpringBtns(){
+ const host=$('#p-spring'),trp=host&&host.querySelector('.transport'),kit=window.__shSpring;
+ if(!trp||!kit||kit.__sprBound)return;kit.__sprBound=true;
+ sprSlowBtn=document.createElement('button');sprSlowBtn.type='button';sprSlowBtn.className='btn';sprSlowBtn.id='sprSlowBtn';
+ sprPhaseBtn=document.createElement('button');sprPhaseBtn.type='button';sprPhaseBtn.className='btn';sprPhaseBtn.id='sprPhaseBtn';
+ sprSlowBtn.onclick=()=>SPR.act('toggleSlow',kit.state,kit.P);
+ sprPhaseBtn.onclick=()=>SPR.act('nextPhase',kit.state,kit.P);
+ trp.appendChild(sprSlowBtn);trp.appendChild(sprPhaseBtn);
+ syncSprBtns();
+}
 
 /* ======================= TAB 3: SIMPLE PENDULUM ======================= */
 /* T = 2π√(l/g) for small angles: length l and gravity g change T; mass m and small angle θ₀ do NOT!
@@ -1443,6 +1546,7 @@ function drawAll(){
    if(!window[k]){
     window[k]=SimKit.mount($(el),sp);
     if(t==='hooke')bindHookeBtns();
+    if(t==='spring')bindSpringBtns();
     if(t==='pend')bindPendBtns();
    }
    window[k].setActive(true);
