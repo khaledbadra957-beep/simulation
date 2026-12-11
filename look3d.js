@@ -92,9 +92,9 @@
   var GR = {};
   function grain(TH, mat, kind, rep) {
     if (!mat || !mat.isMeshStandardMaterial) return mat; kind = kind || 'speck';
-    if (!GR[kind]) GR[kind] = noise(TH, kind === 'wood' ? { size: 256, lo: 90, hi: 255, streak: true, seed: 11 } : kind === 'brushed' ? { size: 128, lo: 170, hi: 255, streak: true, seed: 5 } : { size: 128, lo: 140, hi: 255, blobs: 18, seed: 3 });
+    if (!GR[kind]) GR[kind] = noise(TH, kind === 'wood' ? { size: 32, lo: 150, hi: 255, streak: true, seed: 11 } : kind === 'brushed' ? { size: 128, lo: 170, hi: 255, streak: true, seed: 5 } : { size: 128, lo: 140, hi: 255, blobs: 18, seed: 3 });
     var t = GR[kind].clone(); t.needsUpdate = true; t.repeat.set(rep ? rep[0] : 2, rep ? rep[1] : 2);
-    mat.bumpMap = t; mat.bumpScale = kind === 'wood' ? .012 : .006; mat.needsUpdate = true; return mat;
+    mat.bumpMap = t; mat.bumpScale = kind === 'wood' ? .008 : .006; mat.needsUpdate = true; return mat;
   }
 
   /* ---- automatic dressing for an existing scene ---- */
@@ -154,7 +154,7 @@
     flat.sort(function (a, b) { return b.w * b.d - a.w * a.d; });
     flat.slice(0, 3).forEach(function (f) { if (seen.has(f.x)) return; seen.add(f.x); var c = f.x.color, hsl = {}; c.getHSL(hsl);
       var wood = hsl.h > .04 && hsl.h < .14 && hsl.s > .25 && hsl.l > .15 && hsl.l < .7, r = f.w / Math.max(f.d, 1e-6);
-      grain(TH, f.x, wood ? 'wood' : 'speck', wood ? [1, Math.max(1, Math.min(6, Math.round(4 / Math.max(r, .3))))] : [Math.max(1, Math.min(12, Math.round(r * 4))), 4]); });
+      grain(TH, f.x, wood ? 'wood' : 'speck', wood ? [1, 1] : [Math.max(1, Math.min(12, Math.round(r * 4))), 4]); });
   }
   function follow(scene, look, dist) {
     var st = scene.userData.look3d; if (!st || !st.sun) return; var o = st.o, s = st.sun;
