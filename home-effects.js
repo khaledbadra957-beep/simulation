@@ -1,51 +1,6 @@
 /* Homepage interactions. The library and all six Top labs are usable before enhancement. */
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const hero = document.querySelector('.hero');
-  const background = document.querySelector('.home-bg');
-  const waves = [];
-  let slot = 0;
-  let lastMouse = -Infinity;
-
-  function ripple(event) {
-    if (reduced.matches || background.classList.contains('is-still') ||
-        event.target.closest('button, a, input')) return;
-    if (event.pointerType === 'mouse') {
-      if (event.timeStamp - lastMouse < 400) return;
-      lastMouse = event.timeStamp;
-    }
-    const bounds = background.getBoundingClientRect();
-    const origin = `translate(${event.clientX - bounds.left}px, ${event.clientY - bounds.top}px)`;
-    // Allocate on demand. An idle wave is transparent and has no animation clock.
-    if (!waves[slot]) {
-      const sprite = document.createElement('i');
-      sprite.className = 'hero-wave';
-      background.append(sprite);
-      waves[slot] = sprite;
-    }
-    const sprite = waves[slot];
-    slot = (slot + 1) % 3;
-    for (const previous of sprite.getAnimations()) previous.cancel();
-    sprite.animate([
-      {transform: origin + ' scale(.055)', opacity: .46},
-      {transform: origin + ' scale(1)', opacity: 0}
-    ], {duration: 1650, easing: 'linear'});
-  }
-  hero.addEventListener('pointermove', event => {
-    if (event.pointerType === 'mouse') ripple(event);
-  }, {passive: true});
-  hero.addEventListener('click', event => {
-    if (event.pointerType === 'touch' || event.pointerType === 'pen') ripple(event);
-  });
-  function stopWaves() {
-    if (!reduced.matches && !background.classList.contains('is-still')) return;
-    for (const sprite of waves) {
-      for (const animation of sprite.getAnimations()) animation.cancel();
-    }
-  }
-  new MutationObserver(stopWaves).observe(background, {attributes: true, attributeFilter: ['class']});
-  reduced.addEventListener('change', stopWaves);
-
   const library = document.querySelector('#list');
   const revealed = new Set();
   if ('IntersectionObserver' in window) {
