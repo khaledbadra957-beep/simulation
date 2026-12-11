@@ -155,7 +155,11 @@
     R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     host.appendChild(R.domElement); R.domElement.style.display = 'block'; R.domElement.style.touchAction = 'none';
     scene = new T.Scene(); cam = new T.PerspectiveCamera(40, 1, .1, 200);
-    scene.add(new T.HemisphereLight(0xffffff, 0x445566, .8)); var dl = new T.DirectionalLight(0xffffff, .8); dl.position.set(5, 10, 8); scene.add(dl);
+    var L3 = window.Look3D, dark = document.documentElement.getAttribute('data-theme') === 'dark' || (!document.documentElement.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    scene.add(new T.HemisphereLight(0xffffff, 0x445566, L3 ? .65 : .8)); var dl = new T.DirectionalLight(0xffffff, .8); dl.position.set(5, 10, 8); scene.add(dl);
+    if (L3) {   // look3d.js: soft studio reflections and atoms that shade each other; the atom colours stay the same
+      scene.environment = L3.env(T, R, dark); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+      dl.castShadow = true; var sc = dl.shadow.camera; sc.left = sc.bottom = -9; sc.right = sc.top = 9; sc.near = 1; sc.far = 40; dl.shadow.mapSize.set(1024, 1024); dl.shadow.bias = -.0005; dl.shadow.normalBias = .02; dl.shadow.radius = 3; }
     var dl2 = new T.DirectionalLight(0xffffff, .3); dl2.position.set(-6, -3, -5); scene.add(dl2);
     var el = R.domElement, drag = null, pinch = null;
     el.addEventListener('pointerdown', function (e) { el.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; S.rot = false; syncBtns(); });
@@ -194,7 +198,7 @@
     if (!S.ready || !S.mol) return;
     if (world) scene.remove(world);
     world = new T.Group(); scene.add(world); electrons = [];
-    cylG = cylG || new T.CylinderGeometry(1, 1, 1, 14); sphG = sphG || new T.SphereGeometry(1, 28, 20);
+    cylG = cylG || new T.CylinderGeometry(1, 1, 1, 24); sphG = sphG || new T.SphereGeometry(1, 28, 20);
     var m = S.mol, sf = S.rep === 'sf', bondM = mat(0xB9C0C8, { r: .5 });
     var hidden = {}; if (!S.showH) m.A.forEach(function (a, i) { if (a.el === 'H') hidden[i] = 1; });
     m.A.forEach(function (a, i) {
@@ -233,6 +237,7 @@
       }
     });
     if (m.arom) drawPi(m, ri);
+    if (window.Look3D) world.traverse(function (o) { if (o.isMesh && !o.material.transparent) { o.castShadow = o.receiveShadow = true; o.material.envMapIntensity = .45; } });
     note();
   }
   function drawPi(m, ri) {

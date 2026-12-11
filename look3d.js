@@ -10,7 +10,15 @@
                                            o = { pos:[x,y,z], at:[x,y,z], half, size, intensity, far }
    Look3D.cast(obj, cast, receive)         turn shadows on for every mesh under obj
    Look3D.beam(TH, m4, a, b, w)            matrix for a unit box (1 long in z) from point a to point b, w thick
-   Look3D.aniso(renderer, tex)             sharper ground textures at a low angle, where the GPU allows it */
+   Look3D.aniso(renderer, tex)             sharper ground textures at a low angle, where the GPU allows it
+   Look3D.grain(TH, mat, kind, repeat)     fine surface texture through the bump map only (wood, speckle, brushed), so the colour stays the same
+
+   For the sim-kit labs sim-kit calls these three for you, when a lab loads this file with
+   <script src="look3d.js" data-auto></script> (every 3D scene of the page) or sets three: { look: {...} } on one scene:
+   Look3D.dress(TH, scene, renderer, o, dark)  after the scene is built: soft shadows from the lab's own sun, reflections, rounder shapes
+                                           o = { half, k, size, fill, envLevel, smooth, smoothCap, env, shadow }
+   Look3D.tag(TH, scene, renderer, dark)   now and then: shadows and reflections for parts the lab adds later; light or dark reflections
+   Look3D.follow(scene, look, dist)        every frame: keeps the shadow box around the point the camera looks at */
 (function () {
   'use strict';
   function rnd(seed) { var s = seed || 1; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
@@ -79,5 +87,80 @@
 
   function aniso(renderer, tex) { try { if (renderer && tex) tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); } catch (e) { } return tex; }
 
-  window.Look3D = { env: env, sky: sky, noise: noise, sun: sun, cast: cast, beam: beam, aniso: aniso };
+  var GR = {};
+  function grain(TH, mat, kind, rep) {
+    if (!mat || !mat.isMeshStandardMaterial) return mat; kind = kind || 'speck';
+    if (!GR[kind]) GR[kind] = noise(TH, kind === 'wood' ? { size: 256, lo: 90, hi: 255, streak: true, seed: 11 } : kind === 'brushed' ? { size: 128, lo: 170, hi: 255, streak: true, seed: 5 } : { size: 128, lo: 140, hi: 255, blobs: 18, seed: 3 });
+    var t = GR[kind].clone(); t.needsUpdate = true; t.repeat.set(rep ? rep[0] : 2, rep ? rep[1] : 2);
+    mat.bumpMap = t; mat.bumpScale = kind === 'wood' ? .012 : .006; mat.needsUpdate = true; return mat;
+  }
+
+  /* ---- automatic dressing for an existing scene ---- */
+  function tris(g) { return g.index ? g.index.count / 3 : (g.attributes.position ? g.attributes.position.count / 3 : 0); }
+  function smooth(TH, scene, o) {
+    if (o.smooth === false) return; var done = new Map(), extra = 0, cap = o.smoothCap || 90000;
+    scene.traverse(function (m) {
+      if (!m.isMesh || m.isInstancedMesh || !m.geometry || m.userData.keepShape) return;
+      var g = m.geometry, p = g.parameters, mt = [].concat(m.material); if (!p || mt.some(function (x) { return x && x.flatShading; })) return;
+      var ng = done.get(g);
+      if (ng === undefined) { ng = null;
+        if (g.type === 'SphereGeometry' && p.widthSegments >= 12 && p.widthSegments < 32) ng = new TH.SphereGeometry(p.radius, 32, Math.max(p.heightSegments, 20), p.phiStart, p.phiLength, p.thetaStart, p.thetaLength);
+        else if (g.type === 'CylinderGeometry' && p.radialSegments >= 12 && p.radialSegments < 32) ng = new TH.CylinderGeometry(p.radiusTop, p.radiusBottom, p.height, 32, p.heightSegments, p.openEnded, p.thetaStart, p.thetaLength);
+        else if (g.type === 'TorusGeometry' && p.tubularSegments >= 16 && p.tubularSegments < 48) ng = new TH.TorusGeometry(p.radius, p.tube, Math.max(p.radialSegments, 12), 48, p.arc);
+        if (ng) { var add = tris(ng) - tris(g); if (extra + add > cap) { ng.dispose(); ng = null; } else extra += add; }
+        done.set(g, ng); }
+      if (ng) m.geometry = ng;
+    });
+  }
+  function envFor(TH, R, dark) { if (!R) return null; var c = R.__look3d || (R.__look3d = {}), k = dark ? 'd' : 'l'; if (!(k in c)) c[k] = env(TH, R, dark); return c[k]; }
+  function tag(TH, scene, R, dark) {
+    var st = scene.userData.look3d; if (!st) return; var o = st.o;
+    if (o.env !== false) { var e = envFor(TH, R, !!dark); if (e && scene.environment !== e) scene.environment = e; }
+    var lv = o.envLevel == null ? .35 : o.envLevel;   // see-through liquids get little reflection, so they keep their colour
+    scene.traverse(function (m) {
+      if (!m.isMesh || m.userData.look3d) return; m.userData.look3d = 1;
+      var mt = [].concat(m.material), solid = mt.length && mt.every(function (x) { return x && !x.isMeshBasicMaterial && !x.transparent && x.depthWrite !== false; });
+      mt.forEach(function (x) { if (x && x.isMeshStandardMaterial && !x.userData.look3d) { x.userData.look3d = 1; if (!x.envMap) x.envMapIntensity = x.transparent ? Math.min(lv, .2) : lv + (1 - lv) * (x.metalness || 0); } });
+      if (!solid || m.userData.noShadow) return; m.receiveShadow = true;
+      var t = m.geometry && m.geometry.type; if (t !== 'PlaneGeometry' && t !== 'CircleGeometry' && t !== 'RingGeometry') m.castShadow = true;
+    });
+  }
+  function dress(TH, scene, R, o, dark) {
+    o = o === true || !o ? {} : o; var st = scene.userData.look3d = { o: o, sun: null, dir: null }, best = null;
+    scene.traverse(function (l) {
+      if (l.isDirectionalLight && (!best || l.intensity > best.intensity)) best = l;
+      if ((l.isHemisphereLight || l.isAmbientLight) && !l.userData.look3d) { l.userData.look3d = 1; if (o.env !== false && R) l.intensity *= o.fill == null ? .8 : o.fill; }
+    });
+    if (best && o.shadow !== false) {
+      st.dir = new TH.Vector3().subVectors(best.position, best.target.position).normalize(); if (!st.dir.lengthSq()) st.dir.set(.4, 1, .6).normalize();
+      best.castShadow = true; var s = best.shadow, n = o.size || 1024; s.mapSize.set(n, n); s.bias = -.0005; if ('normalBias' in s) s.normalBias = .02; s.radius = 3;
+      if (!best.target.parent) scene.add(best.target); st.sun = best; st.half = 0;
+    }
+    smooth(TH, scene, o); if (o.grain !== false) grainAuto(TH, scene); tag(TH, scene, R, dark);
+  }
+  // Fine texture on the biggest matte boxes and floors (benches, tables, floors) and on metal parts, through the bump map only.
+  function grainAuto(TH, scene) {
+    var flat = [], seen = new Set();
+    scene.traverse(function (m) {
+      if (!m.isMesh || m.isInstancedMesh || !m.geometry || !m.geometry.parameters) return; var x = m.material, t = m.geometry.type, p = m.geometry.parameters;
+      if (!x || !x.isMeshStandardMaterial || x.transparent || x.map || x.bumpMap || seen.has(x)) return;
+      if (x.metalness >= .6 && (t === 'CylinderGeometry' || t === 'BoxGeometry')) { seen.add(x); grain(TH, x, 'brushed', [1, 3]); return; }
+      if (x.roughness < .6 || x.metalness > .3 || (t !== 'BoxGeometry' && t !== 'PlaneGeometry')) return;
+      var w = p.width || 1, d = t === 'BoxGeometry' ? Math.max(p.depth, p.height) : p.height, sc = m.getWorldScale(new TH.Vector3());
+      flat.push({ x: x, w: w * Math.abs(sc.x), d: d * Math.max(Math.abs(sc.y), Math.abs(sc.z)) });
+    });
+    flat.sort(function (a, b) { return b.w * b.d - a.w * a.d; });
+    flat.slice(0, 3).forEach(function (f) { if (seen.has(f.x)) return; seen.add(f.x); var c = f.x.color, hsl = {}; c.getHSL(hsl);
+      var wood = hsl.h > .04 && hsl.h < .14 && hsl.s > .25 && hsl.l > .15 && hsl.l < .7, r = f.w / Math.max(f.d, 1e-6);
+      grain(TH, f.x, wood ? 'wood' : 'speck', wood ? [1, Math.max(1, Math.min(6, Math.round(4 / Math.max(r, .3))))] : [Math.max(1, Math.min(12, Math.round(r * 4))), 4]); });
+  }
+  function follow(scene, look, dist) {
+    var st = scene.userData.look3d; if (!st || !st.sun) return; var o = st.o, s = st.sun;
+    var h = typeof o.half === 'function' ? o.half(dist) : o.half || Math.max(.5, dist * (o.k || .8));
+    s.target.position.set(look[0], look[1], look[2]); s.position.copy(s.target.position).addScaledVector(st.dir, h * 3); s.target.updateMatrixWorld();
+    if (Math.abs(st.half - h) > h * .02) { st.half = h; var c = s.shadow.camera; c.left = -h; c.right = h; c.top = h; c.bottom = -h; c.near = h * .05; c.far = h * 7; c.updateProjectionMatrix(); }
+  }
+
+  var me = document.currentScript;
+  window.Look3D = { auto: !!(me && me.hasAttribute('data-auto')), env: env, sky: sky, noise: noise, sun: sun, cast: cast, beam: beam, aniso: aniso, grain: grain, dress: dress, tag: tag, follow: follow };
 })();
