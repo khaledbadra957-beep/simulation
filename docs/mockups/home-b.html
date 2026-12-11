@@ -1,0 +1,578 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Find a physics or chemistry lab for your school lesson."><title>Science Simulations · Mr Khaled</title><link rel="icon" href="../../favicon.svg"><link rel="stylesheet" href="../../site.css"><link rel="stylesheet" href="home-proposals.css"><script>try{const root=document.documentElement;root.lang=localStorage.getItem('site-lang')==='ar'?'ar':'en';root.dir=root.lang==='ar'?'rtl':'ltr';const theme=localStorage.getItem('site-theme');if(['dark','light'].includes(theme))root.dataset.theme=theme}catch(e){}</script></head>
+<body class="direction-b"><div class="page"><a class="skip" href="#q"><span class="en" lang="en">Skip to lab search</span><span class="ar" lang="ar">انتقل إلى البحث</span></a><header><a class="brand" href="../../index.html"><svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="var(--logo-bg)"/><path d="M19 11h10M21 11v9.5L13.6 33.4A3 3 0 0 0 16.2 38h15.6a3 3 0 0 0 2.6-4.6L27 20.5V11" fill="none" stroke="var(--logo-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.4 31h15.2l1.9 3.4a1.4 1.4 0 0 1-1.2 2.1H15.7a1.4 1.4 0 0 1-1.2-2.1z" fill="var(--logo-liq)"/><ellipse cx="24" cy="27" rx="17" ry="6.2" fill="none" stroke="var(--hot)" stroke-width="2" transform="rotate(-24 24 27)"/><circle cx="38.6" cy="20.3" r="3" fill="var(--hot)"/></svg><span class="en" lang="en">Khaled Badra</span><span class="ar" lang="ar">خالد بدرة</span></a><nav><a href="#q"><span class="en" lang="en">Find a lab</span><span class="ar" lang="ar">ابحث عن مختبر</span></a><a href="../../lab-room.html"><span class="en" lang="en">Virtual lab</span><span class="ar" lang="ar">المختبر الافتراضي</span></a></nav><button id="lang" lang="ar">عربي</button><button id="theme">Dark</button></header><main><section class="opening"><div class="finder"><h1><span class="en" lang="en">Find your lab</span><span class="ar" lang="ar">ابحث عن مختبرك</span></h1><p><span class="en" lang="en">Start with your school book, a topic or a lab name.</span><span class="ar" lang="ar">ابدأ بصفّك الدراسي أو بموضوع الدرس أو باسم المختبر.</span></p><label class="search"><span><span class="en" lang="en">Search labs</span><span class="ar" lang="ar">ابحث عن مختبر</span></span><input id="q" type="search" autocomplete="off" placeholder="Lab name or topic" data-ar-placeholder="اسم المختبر أو الموضوع"></label><div class="filters"><label><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span><select id="grade"><option value="" data-en="All" data-ar="الكل">All</option><option value="7" data-en="Grade 7" data-ar="الصف 7">Grade 7</option><option value="9" data-en="Grade 9" data-ar="الصف 9">Grade 9</option><option value="10" data-en="Grade 10" data-ar="الصف 10">Grade 10</option><option value="11" data-en="Grade 11" data-ar="الصف 11">Grade 11</option><option value="12" data-en="Grade 12" data-ar="الصف 12">Grade 12</option></select></label><label><span class="en" lang="en">Subject</span><span class="ar" lang="ar">المادة</span><select id="subject"><option value="" data-en="All" data-ar="الكل">All</option><option value="phys" data-en="Physics" data-ar="الفيزياء">Physics</option><option value="chem" data-en="Chemistry / Science" data-ar="الكيمياء / العلوم">Chemistry / Science</option></select></label><label><span class="en" lang="en">Topic</span><span class="ar" lang="ar">الموضوع</span><select id="topic"><option value="" data-en="All" data-ar="الكل">All</option><option value="waves" data-en="Waves and sound" data-ar="الموجات والصوت">Waves and sound</option><option value="fields" data-en="Forces, fields and circuits" data-ar="القوى والمجالات والدوائر">Forces, fields and circuits</option><option value="atoms" data-en="Light and the nucleus" data-ar="الضوء والنواة">Light and the nucleus</option><option value="optics" data-en="Geometric optics" data-ar="البصريات الهندسية">Geometric optics</option><option value="motion" data-en="Motion and forces" data-ar="الحركة والقوى">Motion and forces</option><option value="bonding" data-en="Atoms, bonding and the mole" data-ar="الذرات والروابط والمول">Atoms, bonding and the mole</option><option value="matter" data-en="Gases and states of matter" data-ar="الغازات وحالات المادة">Gases and states of matter</option><option value="reactions" data-en="Reactions and solutions" data-ar="التفاعلات والمحاليل">Reactions and solutions</option><option value="energy" data-en="Energy, rates and equilibrium" data-ar="الطاقة وسرعة التفاعل والاتزان">Energy, rates and equilibrium</option><option value="organic" data-en="Organic chemistry" data-ar="الكيمياء العضوية">Organic chemistry</option></select></label></div><a class="primary" id="resultsLink" href="#labs"><span class="en" lang="en">Show labs</span><span class="ar" lang="ar">اعرض المختبرات</span></a></div><figure class="string"><div class="bench-head"><h2><span class="en" lang="en">Wave speed</span><span class="ar" lang="ar">سرعة الموجة</span></h2><a href="../../wave-speed-lab.html#lab"><span class="en" lang="en">Open lab</span><span class="ar" lang="ar">افتح المختبر</span></a></div><p class="prompt"><span class="en" lang="en">What changes at twice the frequency?</span><span class="ar" lang="ar">ماذا يتغيّر عند مضاعفة التردّد؟</span> <bdi id="wavelength"></bdi></p><canvas id="rope" aria-label="Transverse wave on a string" data-ar-aria="موجة مستعرضة على وتر"></canvas><div class="bench-controls"><span><span class="en" lang="en">Frequency</span><span class="ar" lang="ar">التردّد</span></span><button data-hz="1" aria-pressed="true"><bdi>1 Hz</bdi></button><button data-hz="2" aria-pressed="false"><bdi>2 Hz</bdi></button><button id="motion"></button></div></figure></section>
+<section id="labs" tabindex="-1"><div class="list-head"><h2><span class="en" lang="en">Lab library</span><span class="ar" lang="ar">مكتبة المختبرات</span></h2><output id="count">48</output></div><div class="no-results" hidden><span class="en" lang="en">No matching labs.</span><span class="ar" lang="ar">لا توجد مختبرات مطابقة.</span> <button id="reset"><span class="en" lang="en">Clear filters</span><span class="ar" lang="ar">امسح التصفية</span></button></div><div id="catalog"><section class="shelf" data-topic="waves"><h3><span class="en" lang="en">Waves and sound</span><span class="ar" lang="ar">الموجات والصوت</span></h3><ul><li data-file="shm-lab.html"><a class="entry" href="../../shm-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/shm-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Oscillations: Spring and Pendulum</span><span class="ar" lang="ar">الاهتزازات: النابض والبندول</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>11</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>13</bdi></small></span></a></li>
+<li data-file="wave-speed-lab.html"><a class="entry" href="../../wave-speed-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/wave-speed-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Wave Speed Lab</span><span class="ar" lang="ar">سرعة الموجة</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>11</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>14</bdi></small></span></a><a class="cam" href="../../hands-on-waves.html"><span class="en" lang="en">With camera</span><span class="ar" lang="ar">بالكاميرا</span></a></li>
+<li data-file="pulse-at-a-boundary.html"><a class="entry" href="../../pulse-at-a-boundary.html"><img loading="lazy" width="140" height="85" src="../../thumbs/pulse-at-a-boundary-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Pulse at a Boundary</span><span class="ar" lang="ar">نبضة عند حد فاصل</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>11</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>14</bdi></small></span></a></li>
+<li data-file="resonance-on-a-string.html"><a class="entry" href="../../resonance-on-a-string.html"><img loading="lazy" width="140" height="85" src="../../thumbs/resonance-on-a-string-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Resonance on a String</span><span class="ar" lang="ar">الرنين في وتر</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>11</bdi></small></span></a></li>
+<li data-file="waveoptics-lab.html"><a class="entry" href="../../waveoptics-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/waveoptics-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Wave Optics: Interference and Diffraction</span><span class="ar" lang="ar">البصريات الموجية: التداخل والحيود</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>11</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>17</bdi></small></span></a></li></ul></section>
+<section class="shelf" data-topic="fields"><h3><span class="en" lang="en">Forces, fields and circuits</span><span class="ar" lang="ar">القوى والمجالات والدوائر</span></h3><ul><li data-file="keplers-laws.html"><a class="entry" href="../../keplers-laws.html"><img loading="lazy" width="140" height="85" src="../../thumbs/keplers-laws-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Kepler's Laws</span><span class="ar" lang="ar">قوانين كبلر</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>10</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>7</bdi></small></span></a></li>
+<li data-file="torque-lab.html"><a class="entry" href="../../torque-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/torque-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Torque Lab</span><span class="ar" lang="ar">عزم القوة</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>10</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>8</bdi></small></span></a></li>
+<li data-file="hands-on-fields.html"><a class="entry" href="../../hands-on-fields.html"><img loading="lazy" width="140" height="85" src="../../thumbs/hands-on-fields-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Electric Fields</span><span class="ar" lang="ar">المجالات الكهربائية</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>12</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>18</bdi></small></span></a></li>
+<li data-file="hands-on-circuits.html"><a class="entry" href="../../hands-on-circuits.html"><img loading="lazy" width="140" height="85" src="../../thumbs/hands-on-circuits-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Circuit Builder</span><span class="ar" lang="ar">بناء الدوائر الكهربائية</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>12</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>19</bdi></small></span></a></li>
+<li data-file="magnetism-lab.html"><a class="entry" href="../../magnetism-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/magnetism-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Magnetism and the Motor</span><span class="ar" lang="ar">المغناطيسية والمحرك</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>12</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>20</bdi></small></span></a></li>
+<li data-file="hands-on-induction.html"><a class="entry" href="../../hands-on-induction.html"><img loading="lazy" width="140" height="85" src="../../thumbs/hands-on-induction-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Electromagnetic Induction</span><span class="ar" lang="ar">الحث الكهرومغناطيسي</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>12</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>21</bdi></small></span></a></li></ul></section>
+<section class="shelf" data-topic="atoms"><h3><span class="en" lang="en">Light and the nucleus</span><span class="ar" lang="ar">الضوء والنواة</span></h3><ul><li data-file="electrons-lab.html"><a class="entry" href="../../electrons-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/electrons-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Electrons and Periodic Trends</span><span class="ar" lang="ar">الإلكترونات والتدرّج في خواص العناصر</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>10</bdi></small></span></a></li>
+<li data-file="hands-on-photoelectric.html"><a class="entry" href="../../hands-on-photoelectric.html"><img loading="lazy" width="140" height="85" src="../../thumbs/hands-on-photoelectric-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">The Photoelectric Effect</span><span class="ar" lang="ar">التأثير الكهروضوئي</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>12</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>22</bdi></small></span></a></li>
+<li data-file="nuclear-lab.html"><a class="entry" href="../../nuclear-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/nuclear-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Nuclear Chemistry</span><span class="ar" lang="ar">الكيمياء النووية</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>12</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>23</bdi></small></span></a></li>
+<li data-file="hands-on-radioactivity.html"><a class="entry" href="../../hands-on-radioactivity.html"><img loading="lazy" width="140" height="85" src="../../thumbs/hands-on-radioactivity-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Radioactivity</span><span class="ar" lang="ar">النشاط الإشعاعي</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>12</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>24</bdi></small></span></a></li></ul></section>
+<section class="shelf" data-topic="optics"><h3><span class="en" lang="en">Geometric optics</span><span class="ar" lang="ar">البصريات الهندسية</span></h3><ul><li data-file="optics-lab.html"><a class="entry" href="../../optics-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/optics-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Mirrors, Lenses and Refraction</span><span class="ar" lang="ar">المرايا والعدسات والانكسار</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>11</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>16</bdi></small></span></a></li></ul></section>
+<section class="shelf" data-topic="motion"><h3><span class="en" lang="en">Motion and forces</span><span class="ar" lang="ar">الحركة والقوى</span></h3><ul><li data-file="motion-graphs-lab.html"><a class="entry" href="../../motion-graphs-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/motion-graphs-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Motion Graphs and Free Fall</span><span class="ar" lang="ar">التمثيل البياني للحركة والسقوط الحر</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>9</bdi></small></span></a></li>
+<li data-file="forces-lab.html"><a class="entry" href="../../forces-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/forces-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Forces and Newton's Laws</span><span class="ar" lang="ar">القوى وقوانين نيوتن</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>9</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>4</bdi></small></span></a></li>
+<li data-file="ramp-friction-lab.html"><a class="entry" href="../../ramp-friction-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/ramp-friction-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Ramp and Friction</span><span class="ar" lang="ar">المستوى المائل والاحتكاك</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>10</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>5</bdi></small></span></a></li>
+<li data-file="projectile-circular-lab.html"><a class="entry" href="../../projectile-circular-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/projectile-circular-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Projectiles and Circular Motion</span><span class="ar" lang="ar">المقذوفات والحركة الدائرية</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>10</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>6</bdi></small></span></a></li>
+<li data-file="momentum-lab.html"><a class="entry" href="../../momentum-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/momentum-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Momentum and Collisions</span><span class="ar" lang="ar">الزخم والتصادمات</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>10</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>6</bdi></small></span></a></li></ul></section>
+<section class="shelf" data-topic="bonding"><h3><span class="en" lang="en">Atoms, bonding and the mole</span><span class="ar" lang="ar">الذرات والروابط والمول</span></h3><ul><li data-file="density-lab.html"><a class="entry" href="../../density-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/density-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Density and Measurement</span><span class="ar" lang="ar">الكثافة والقياس</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>9</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>1</bdi></small></span></a></li>
+<li data-file="mixtures-lab.html"><a class="entry" href="../../mixtures-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/mixtures-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Mixtures and Separation</span><span class="ar" lang="ar">المخاليط وطرق الفصل</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>9</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>2</bdi></small></span></a></li>
+<li data-file="atom-lab.html"><a class="entry" href="../../atom-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/atom-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Inside the Atom</span><span class="ar" lang="ar">داخل الذرة</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>9</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>3</bdi></small></span></a></li>
+<li data-file="ionic-compounds-lab.html"><a class="entry" href="../../ionic-compounds-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/ionic-compounds-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Ionic Compounds</span><span class="ar" lang="ar">المركبات الأيونية</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>10</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>6</bdi></small></span></a></li>
+<li data-file="molecule-shapes-lab.html"><a class="entry" href="../../molecule-shapes-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/molecule-shapes-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Molecule Shapes and Polarity</span><span class="ar" lang="ar">أشكال الجزيئات وقطبيتها</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>10</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>7</bdi></small></span></a></li>
+<li data-file="mole-lab.html"><a class="entry" href="../../mole-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/mole-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">The Mole and Stoichiometry</span><span class="ar" lang="ar">المول والحسابات الكيميائية</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>10</bdi></small></span></a></li></ul></section>
+<section class="shelf" data-topic="matter"><h3><span class="en" lang="en">Gases and states of matter</span><span class="ar" lang="ar">الغازات وحالات المادة</span></h3><ul><li data-file="states-of-matter-lab.html"><a class="entry" href="../../states-of-matter-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/states-of-matter-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">States of Matter</span><span class="ar" lang="ar">حالات المادة</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>11</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>11</bdi></small></span></a></li>
+<li data-file="gas-laws-lab.html"><a class="entry" href="../../gas-laws-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/gas-laws-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Gas Laws</span><span class="ar" lang="ar">قوانين الغازات</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>11</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>12</bdi></small></span></a></li>
+<li data-file="fluids-lab.html"><a class="entry" href="../../fluids-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/fluids-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Fluids: Pressure, Buoyancy and Flow</span><span class="ar" lang="ar">الموائع: الضغط والطفو والجريان</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>11</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>12</bdi></small></span></a></li>
+<li data-file="solutions-lab.html"><a class="entry" href="../../solutions-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/solutions-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Solutions</span><span class="ar" lang="ar">المحاليل</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>11</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>13</bdi></small></span></a></li></ul></section>
+<section class="shelf" data-topic="reactions"><h3><span class="en" lang="en">Reactions and solutions</span><span class="ar" lang="ar">التفاعلات والمحاليل</span></h3><ul><li data-file="chemical-change-lab.html"><a class="entry" href="../../chemical-change-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/chemical-change-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Chemical Change Lab</span><span class="ar" lang="ar">التغيّر الكيميائي</span></strong><small><span class="en" lang="en">Science</span><span class="ar" lang="ar">العلوم</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>7</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>2</bdi></small></span></a><a class="cam" href="../../hands-on-chemical-change.html"><span class="en" lang="en">With camera</span><span class="ar" lang="ar">بالكاميرا</span></a></li>
+<li data-file="five-types-of-chemical-reactions.html"><a class="entry" href="../../five-types-of-chemical-reactions.html"><img loading="lazy" width="140" height="85" src="../../thumbs/five-types-of-chemical-reactions-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">5 Types of Chemical Reactions</span><span class="ar" lang="ar">خمسة أنواع من التفاعلات الكيميائية</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>10</bdi></small></span></a></li>
+<li data-file="acids-bases-ph-lab.html"><a class="entry" href="../../acids-bases-ph-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/acids-bases-ph-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Acids, Bases and pH</span><span class="ar" lang="ar">الأحماض والقواعد والرقم الهيدروجيني</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>11</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>17</bdi></small></span></a></li>
+<li data-file="redox-lab.html"><a class="entry" href="../../redox-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/redox-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Redox Reactions</span><span class="ar" lang="ar">تفاعلات الأكسدة والاختزال</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>12</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>18</bdi></small></span></a></li>
+<li data-file="titration-lab.html"><a class="entry" href="../../titration-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/titration-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Titration &amp; Dilution</span><span class="ar" lang="ar">المعايرة والتخفيف</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>10–12</bdi></small></span></a><a class="cam" href="../../hands-on-titration.html"><span class="en" lang="en">With camera</span><span class="ar" lang="ar">بالكاميرا</span></a></li>
+<li data-file="electrolysis-lab.html"><a class="entry" href="../../electrolysis-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/electrolysis-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Electrolysis</span><span class="ar" lang="ar">التحليل الكهربائي</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>12</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>19</bdi></small></span></a></li>
+<li data-file="galvanic-cell-lab.html"><a class="entry" href="../../galvanic-cell-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/galvanic-cell-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Galvanic Cell</span><span class="ar" lang="ar">الخلية الجلفانية</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>12</bdi></small></span></a><a class="cam" href="../../hands-on-lab.html"><span class="en" lang="en">With camera</span><span class="ar" lang="ar">بالكاميرا</span></a></li></ul></section>
+<section class="shelf" data-topic="energy"><h3><span class="en" lang="en">Energy, rates and equilibrium</span><span class="ar" lang="ar">الطاقة وسرعة التفاعل والاتزان</span></h3><ul><li data-file="roller-coaster-lab.html"><a class="entry" href="../../roller-coaster-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/roller-coaster-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Roller Coaster Energy</span><span class="ar" lang="ar">طاقة الأفعوانية</span></strong><small><span class="en" lang="en">Physics</span><span class="ar" lang="ar">الفيزياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>10</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>10</bdi></small></span></a></li>
+<li data-file="enthalpy-lab.html"><a class="entry" href="../../enthalpy-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/enthalpy-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Enthalpy Lab</span><span class="ar" lang="ar">المحتوى الحراري</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>11</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>14</bdi></small></span></a></li>
+<li data-file="entropy-lab.html"><a class="entry" href="../../entropy-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/entropy-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Entropy Lab</span><span class="ar" lang="ar">الإنتروبي</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>11</bdi></small></span></a></li>
+<li data-file="reaction-rates-lab.html"><a class="entry" href="../../reaction-rates-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/reaction-rates-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Reaction Rates</span><span class="ar" lang="ar">سرعة التفاعلات</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>11–12</bdi></small></span></a></li>
+<li data-file="kinetics-lab.html"><a class="entry" href="../../kinetics-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/kinetics-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Kinetics Lab</span><span class="ar" lang="ar">حركية التفاعلات</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>12</bdi></small></span></a></li>
+<li data-file="chemical-equilibrium-lab.html"><a class="entry" href="../../chemical-equilibrium-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/chemical-equilibrium-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Chemical Equilibrium</span><span class="ar" lang="ar">الاتزان الكيميائي</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>11–12</bdi></small></span></a></li>
+<li data-file="equilibrium-table-lab.html"><a class="entry" href="../../equilibrium-table-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/equilibrium-table-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Equilibrium Table</span><span class="ar" lang="ar">جدول الاتزان</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>11</bdi></small></span></a></li></ul></section>
+<section class="shelf" data-topic="organic"><h3><span class="en" lang="en">Organic chemistry</span><span class="ar" lang="ar">الكيمياء العضوية</span></h3><ul><li data-file="organic-naming-lab.html"><a class="entry" href="../../organic-naming-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/organic-naming-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Organic Naming</span><span class="ar" lang="ar">تسمية المركبات العضوية</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>11–12</bdi></small></span></a></li>
+<li data-file="organic-reactions-lab.html"><a class="entry" href="../../organic-reactions-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/organic-reactions-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Organic Reactions and Polymers</span><span class="ar" lang="ar">التفاعلات العضوية والبوليمرات</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>12</bdi><span class="en" lang="en"> / Module </span><span class="ar" lang="ar"> / الوحدة </span><bdi>21</bdi></small></span></a></li>
+<li data-file="esterification-lab.html"><a class="entry" href="../../esterification-lab.html"><img loading="lazy" width="140" height="85" src="../../thumbs/esterification-lab-card.jpg" alt=""><span class="caption"><strong><span class="en" lang="en">Esterification</span><span class="ar" lang="ar">الأسترة</span></strong><small><span class="en" lang="en">Chemistry</span><span class="ar" lang="ar">الكيمياء</span><span class="divider"></span><span class="en" lang="en">Grade</span><span class="ar" lang="ar">الصف</span> <bdi>12</bdi></small></span></a></li></ul></section></div></section></main><footer><a href="../../index.html#about"><span class="en" lang="en">About Mr Khaled</span><span class="ar" lang="ar">عن الأستاذ خالد</span></a><a href="../../index.html#contact"><span class="en" lang="en">Contact</span><span class="ar" lang="ar">تواصل</span></a></footer></div>
+<script type="application/json" id="lab-data">[
+  {
+    "f": "shm-lab.html",
+    "t": "Oscillations: Spring and Pendulum",
+    "s": "phys",
+    "g": "11",
+    "tp": "waves",
+    "sim": 52,
+    "o": 13.1,
+    "k": "Hang masses on a spring to plot Hooke's law F = −kx and elastic energy PE = ½kx² (Table 1, Example 1), watch PE and KE trade places in mass-spring SHM, time 10 swings of a pendulum to find g (Example 2), and push a swing at resonance. Inspire Physics Module 13.",
+    "m": "Module 13"
+  },
+  {
+    "f": "magnetism-lab.html",
+    "t": "Magnetism and the Motor",
+    "s": "phys",
+    "g": "12",
+    "tp": "fields",
+    "sim": 51,
+    "o": 20.1,
+    "k": "Drag a compass around bar magnets, see iron filings and magnetic domains, test Ørsted's wire (1/r) and a solenoid electromagnet, measure F = ILB (Example 1), step through a 3D DC motor commutator, and bend electrons into circles with F = qvB (Example 2). Inspire Physics Module 20.",
+    "m": "Module 20"
+  },
+  {
+    "f": "waveoptics-lab.html",
+    "t": "Wave Optics: Interference and Diffraction",
+    "s": "phys",
+    "g": "11",
+    "tp": "waves",
+    "sim": 50,
+    "o": 17.1,
+    "k": "Young interference thin film slit diffraction DVD spectrum تداخل حيود",
+    "m": "Module 17"
+  },
+  {
+    "f": "fluids-lab.html",
+    "t": "Fluids: Pressure, Buoyancy and Flow",
+    "s": "phys",
+    "g": "11",
+    "tp": "matter",
+    "sim": 49,
+    "o": 12.1,
+    "k": "Hydraulics, submersible, Archimedes, Bernoulli, thermal expansion. الضغط والطفو والجريان والتمدد الحراري",
+    "m": "Module 12"
+  },
+  {
+    "f": "optics-lab.html",
+    "t": "Mirrors, Lenses and Refraction",
+    "s": "phys",
+    "g": "11",
+    "tp": "optics",
+    "sim": 48,
+    "o": 16.1,
+    "k": "Candle and screen, plane and curved mirrors, refraction, optical fibre, rainbow, lenses and vision.",
+    "m": "Module 16"
+  },
+  {
+    "f": "momentum-lab.html",
+    "t": "Momentum and Collisions",
+    "s": "phys",
+    "g": "10",
+    "tp": "motion",
+    "sim": 47,
+    "o": 9.1,
+    "k": "Stop the 2200 kg car in 21 s, 3.8 s or against a wall (Example 1) and see the force grow as Δt shrinks, drop an egg on the floor or a pillow, crash carts that bounce or stick with momentum and kinetic-energy bars (KE = p²/2m), push them apart, then crash cars on ice: rear-end (Example 3), crossroads (Example 5) and head-on, in 3D.",
+    "m": "Module 6"
+  },
+  {
+    "f": "projectile-circular-lab.html",
+    "t": "Projectiles and Circular Motion",
+    "s": "phys",
+    "g": "10",
+    "tp": "motion",
+    "sim": 46,
+    "o": 6.1,
+    "k": "Drop one ball and throw another and watch them land together, follow the plate off the counter (Example 1) and the 66° launch to the top (Example 2), whirl the 13 g stopper (Example 3) and let go along the tangent, then walk in a moving bus, roll the marble across the ferry (Example 4) and cross a river, in 3D. Strobe dots, velocity parts, v²/r and tip-to-tail vectors, from Inspire Physics Module 6.",
+    "m": "Module 6"
+  },
+  {
+    "f": "ramp-friction-lab.html",
+    "t": "Ramp and Friction",
+    "s": "phys",
+    "g": "10",
+    "tp": "motion",
+    "sim": 45,
+    "o": 5.1,
+    "k": "Push a box until it slips and watch static friction drop to kinetic, raise a ramp until the box slides, follow Ichiko down a 27° slide, and add vectors tip to tail on a map, in 3D. Friction coefficients from Table 2, weight components, μs = tan φ, the law of cosines and the hike to camp, from Inspire Physics Module 5.",
+    "m": "Module 5"
+  },
+  {
+    "f": "forces-lab.html",
+    "t": "Forces and Newton's Laws",
+    "s": "phys",
+    "g": "9",
+    "tp": "motion",
+    "sim": 44,
+    "o": 4.1,
+    "k": "Push a cart with two people, ride an elevator standing on a scale, and drop brass cylinders and coffee filters, in 3D. Live free-body diagrams, Fnet = ma, first-law coasting, third-law pairs, apparent weight (490 N, 590 N, 390 N, weightless), drag and terminal velocity. English and Arabic, from Inspire Physics Module 4.",
+    "m": "Module 4"
+  },
+  {
+    "f": "motion-graphs-lab.html",
+    "t": "Motion Graphs and Free Fall",
+    "s": "phys",
+    "g": "9",
+    "tp": "motion",
+    "sim": 43,
+    "o": 2.1,
+    "k": "Ride in a car or with a thrown ball in 3D while the x–t, v–t and a–t graphs draw live. Motion diagrams, slope = velocity, area under v–t = displacement, reaction time and braking (25 m/s, 0.45 s), ball thrown up at 20 m/s, hammer and feather on the Moon. English and Arabic, from Inspire Physics Modules 2–3.",
+    "m": "Modules 2–3"
+  },
+  {
+    "f": "roller-coaster-lab.html",
+    "t": "Roller Coaster Energy",
+    "s": "phys",
+    "g": "10",
+    "tp": "energy",
+    "sim": 42,
+    "o": 10.1,
+    "k": "Ride in the cart in 3D. Watch GPE turn into KE on the way down and back on the way up, see that the total stays the same, then turn on friction and watch thermal energy grow. Guided story in English and Arabic, from Inspire Physics Module 10.",
+    "m": "Module 10"
+  },
+  {
+    "f": "states-of-matter-lab.html",
+    "t": "States of Matter",
+    "s": "chem",
+    "g": "11",
+    "tp": "matter",
+    "sim": 29,
+    "o": 11,
+    "k": "Heat ice until it melts and boils, and ride one water particle in 3D from ice to steam: the particles break out of the solid, the temperature stops on the heating curve while the energy breaks the forces. Compare dispersion forces, dipole–dipole forces and hydrogen bonds with boiling points, and drag a point around the phase diagrams of water and CO₂ (triple point, critical point, sublimation of dry ice).",
+    "m": "Module 11"
+  },
+  {
+    "f": "nuclear-lab.html",
+    "t": "Nuclear Chemistry",
+    "s": "chem",
+    "g": "12",
+    "tp": "atoms",
+    "sim": 41,
+    "o": 23,
+    "k": "Find a nucleus on the neutron–proton chart: above the band of stability it beta-decays, below it emits a positron or captures an electron, and heavy nuclei alpha-decay. Write each balanced nuclear equation, run the 14-step uranium-238 series to lead-206, watch Sr-90 and C-14 halve again and again, and start a U-235 chain reaction, then tame it with control rods.",
+    "m": "Module 23"
+  },
+  {
+    "f": "organic-reactions-lab.html",
+    "t": "Organic Reactions and Polymers",
+    "s": "chem",
+    "g": "12",
+    "tp": "organic",
+    "sim": 40,
+    "o": 21.5,
+    "k": "Pick a starting molecule and a reagent and watch the product form as a structural formula: halogenation, hydrolysis and amination (substitution), dehydration and dehydrogenation (elimination), hydration, hydrogenation, HBr and Br₂ (addition), esterification (condensation) and oxidation of ethanol. Then grow polyethene, PVC, polystyrene or PTFE monomer by monomer, and make nylon and PET with water given off.",
+    "m": "Module 21"
+  },
+  {
+    "f": "electrolysis-lab.html",
+    "t": "Electrolysis",
+    "s": "chem",
+    "g": "12",
+    "tp": "reactions",
+    "sim": 39,
+    "o": 19.5,
+    "k": "Connect a power supply to a Zn–Cu cell: below 1.10 V the cell still runs as a voltaic cell, above it the reaction goes backwards and zinc plates out. Then electrolyse molten NaCl (sodium and chlorine), brine (hydrogen, chlorine and NaOH), water (hydrogen and oxygen in a 2 : 1 ratio), purify copper and silver-plate a key.",
+    "m": "Module 19"
+  },
+  {
+    "f": "redox-lab.html",
+    "t": "Redox Reactions",
+    "s": "chem",
+    "g": "12",
+    "tp": "reactions",
+    "sim": 38,
+    "o": 18,
+    "k": "Assign oxidation numbers with the book's rules (KClO₃, SO₃²⁻, MnO₄⁻, H₂O₂ and more), then balance redox equations step by step: find what is oxidized and reduced, write the half-reactions, add H₂O, H⁺ and electrons, multiply so the electrons cancel, and add. Includes Cu + HNO₃, ClO₄⁻ + Br⁻ and MnO₄⁻ + Sn²⁺.",
+    "m": "Module 18"
+  },
+  {
+    "f": "atom-lab.html",
+    "t": "Inside the Atom",
+    "s": "chem",
+    "g": "9",
+    "tp": "bonding",
+    "sim": 37,
+    "o": 3,
+    "k": "Repeat Rutherford's gold-foil experiment: most alpha particles pass straight through, a few bounce back, which the plum-pudding model cannot explain. Build atoms, ions and isotopes from protons, neutrons and electrons (carbon-12, carbon-14, Na⁺), and read a mass spectrum to calculate the average atomic mass of chlorine, copper or lithium.",
+    "m": "Module 3"
+  },
+  {
+    "f": "mixtures-lab.html",
+    "t": "Mixtures and Separation",
+    "s": "chem",
+    "g": "9",
+    "tp": "bonding",
+    "sim": 36,
+    "o": 2,
+    "k": "Separate a mixture of sand, salt and iron filings step by step: pull out the iron with a magnet, dissolve the salt, filter off the sand, evaporate or distil the filtrate, and check that every gram comes back. Then run paper chromatography of coloured inks, measure the Rf values and identify the unknown ink.",
+    "m": "Module 2"
+  },
+  {
+    "f": "density-lab.html",
+    "t": "Density and Measurement",
+    "s": "chem",
+    "g": "9",
+    "tp": "bonding",
+    "sim": 35,
+    "o": 1,
+    "k": "Dig a mystery rock out of desert sand, weigh it, read the water at eye level and drop it in with a splash, in 3D. Is it gold or fool’s gold? Then measure mystery metals with the estimated digit, find percent error, and plot mass against volume: the slope is the density.",
+    "m": "Module 1"
+  },
+  {
+    "f": "mole-lab.html",
+    "t": "The Mole and Stoichiometry",
+    "s": "chem",
+    "g": "10",
+    "tp": "bonding",
+    "sim": 34,
+    "o": 9,
+    "k": "Weigh any element or compound and follow the mole map between grams, moles and particles (6.02 × 10²³). Heat blue CuSO₄·xH₂O in a crucible until it turns white and find x, then mix reactants such as N₂ + 3H₂ or P₄ + 5O₂ to see the limiting reactant, the excess, the theoretical yield and your percent yield.",
+    "m": "Modules 9–10"
+  },
+  {
+    "f": "molecule-shapes-lab.html",
+    "t": "Molecule Shapes and Polarity",
+    "s": "chem",
+    "g": "10",
+    "tp": "bonding",
+    "sim": 33,
+    "o": 7,
+    "k": "Draw Lewis structures the book's way: count the valence electrons, place single bonds, complete the octets and make double or triple bonds when you run short (NH₃, CO₂, PO₄³⁻, XeF₄ and more). Then turn the molecule in 3D to see its VSEPR shape, bond angle and hybridization, and use electronegativity to decide if the bonds and the molecule are polar.",
+    "m": "Module 7"
+  },
+  {
+    "f": "ionic-compounds-lab.html",
+    "t": "Ionic Compounds",
+    "s": "chem",
+    "g": "10",
+    "tp": "bonding",
+    "sim": 32,
+    "o": 6,
+    "k": "Pick a metal and a nonmetal (or a polyatomic ion), move the electrons with electron-dot structures and watch the ions form. Charge tiles balance the formula unit (K₂O, Al₂S₃, Ca₃(PO₄)₂) and the name follows the book's rules, with Stock names such as iron(III). Then compare lattice energies, hit an ionic crystal and a metal, and test which states conduct.",
+    "m": "Module 6"
+  },
+  {
+    "f": "acids-bases-ph-lab.html",
+    "t": "Acids, Bases and pH",
+    "s": "chem",
+    "g": "11",
+    "tp": "reactions",
+    "sim": 31,
+    "o": 17,
+    "k": "Pick a strong or weak acid or base, change its concentration and read pH, pOH, [H⁺] and [OH⁻] with a pH meter and universal indicator. Light a conductivity bulb in 0.10 M HCl and in acetic acid to see strong against weak, add drops of acid and base to water and to a buffer, and test salts such as NH₄Cl and KF with bromothymol blue.",
+    "m": "Module 17"
+  },
+  {
+    "f": "solutions-lab.html",
+    "t": "Solutions",
+    "s": "chem",
+    "g": "11",
+    "tp": "matter",
+    "sim": 30,
+    "o": 13,
+    "k": "Spoon a salt into 100 g of water until crystals stay, then heat or cool it and read the solubility curves (KCl, NaCl, KNO₃, AgNO₃, sugar, Ca(OH)₂). Make a supersaturated solution and drop in a seed crystal. Add sugar, NaCl or CaCl₂ to see the freezing point fall and the boiling point rise (ΔT = i·K·m), and shine a torch through a solution, a colloid and a suspension (Tyndall effect).",
+    "m": "Module 13"
+  },
+  {
+    "f": "resonance-on-a-string.html",
+    "t": "Resonance on a String",
+    "s": "phys",
+    "g": "11",
+    "tp": "waves",
+    "sim": 3,
+    "o": 14.4,
+    "k": ""
+  },
+  {
+    "f": "pulse-at-a-boundary.html",
+    "t": "Pulse at a Boundary",
+    "s": "phys",
+    "g": "11",
+    "tp": "waves",
+    "sim": 4,
+    "o": 14.3,
+    "k": "Send a pulse from one spring into another and see which part reflects, which part passes through, and where the energy goes.",
+    "m": "Module 14"
+  },
+  {
+    "f": "wave-speed-lab.html",
+    "t": "Wave Speed Lab",
+    "s": "phys",
+    "g": "11",
+    "tp": "waves",
+    "sim": 20,
+    "o": 14.2,
+    "k": "Shake a string, send pulses and play sounds, measure each wave with a ruler and stopwatch, and race two pulses to see what really sets a wave's speed. Hold a long spring between your two real hands. Put on goggles and a lab coat, send pulses, watch them reflect and cross, build standing waves, and check v = √(T ÷ μ). Works with mouse or two fingers too.",
+    "m": "Module 14",
+    "cam": "hands-on-waves.html"
+  },
+  {
+    "f": "keplers-laws.html",
+    "t": "Kepler's Laws",
+    "s": "phys",
+    "g": "10",
+    "tp": "fields",
+    "sim": 1,
+    "o": 7.1,
+    "k": "Drag a planet to make your own orbit and test all three of Kepler's laws, from Mars moving backward to Jupiter's moons.",
+    "m": "Module 7"
+  },
+  {
+    "f": "torque-lab.html",
+    "t": "Torque Lab",
+    "s": "phys",
+    "g": "10",
+    "tp": "fields",
+    "sim": 8,
+    "o": 8.2,
+    "k": "Push a door with any force, distance and angle, see the lever arm and τ = F r sin θ live, balance a seesaw and solve torque challenges.",
+    "m": "Module 8"
+  },
+  {
+    "f": "hands-on-fields.html",
+    "t": "Electric Fields",
+    "s": "phys",
+    "g": "12",
+    "tp": "fields",
+    "sim": 25,
+    "o": 18,
+    "k": "Hold a test charge near charged spheres with your real hand and read the force: 10 cm, then 20 cm, a bigger test charge, a + and − pair, and the point where the force vanishes. Then map equipotentials on conducting paper with a voltmeter probe and find E = ΔV ÷ d. Works with mouse or touch too.",
+    "m": "Module 18",
+    "co": 1
+  },
+  {
+    "f": "hands-on-circuits.html",
+    "t": "Circuit Builder",
+    "s": "phys",
+    "g": "12",
+    "tp": "fields",
+    "sim": 24,
+    "o": 19,
+    "k": "capacitor RC circuit charge discharge time constant tau rheostat variable resistor equivalent resistance ohmmeter multimeter Lebanese Build series and parallel circuits with your real hand: drop bulbs, resistors and wires into the gaps of a board, grab the switch, and measure with an ammeter and a two-probe voltmeter. Then solve the resistor challenge and see what a short circuit does. Works with mouse or touch too.",
+    "m": "Module 19",
+    "co": 1
+  },
+  {
+    "f": "hands-on-induction.html",
+    "t": "Electromagnetic Induction",
+    "s": "phys",
+    "g": "12",
+    "tp": "fields",
+    "sim": 22,
+    "o": 21,
+    "k": "Push a bar magnet into a coil with your real hand and watch the galvanometer kick. Hold it still, pull it out, turn it round, go faster, add turns: Faraday's law and Lenz's law with live flux and EMF graphs. Works with mouse or touch too.",
+    "m": "Module 21",
+    "co": 1
+  },
+  {
+    "f": "hands-on-photoelectric.html",
+    "t": "The Photoelectric Effect",
+    "s": "phys",
+    "g": "12",
+    "tp": "atoms",
+    "sim": 23,
+    "o": 22,
+    "k": "Slide colour filters into a lamp with your real hand and shine the light on a metal plate in a vacuum tube. See which colours free electrons, turn the knobs to find the stopping voltage, and plot your own line to get Planck's constant and the work function. Works with mouse or touch too.",
+    "m": "Module 22",
+    "co": 1
+  },
+  {
+    "f": "hands-on-radioactivity.html",
+    "t": "Radioactivity",
+    "s": "phys",
+    "g": "12",
+    "tp": "atoms",
+    "sim": 26,
+    "o": 24,
+    "k": "Count the clicks of a Geiger-Müller tube with your real hand on the sources, held in tongs. Measure the background, find what paper, aluminium and lead stop, test the inverse-square law, then shake a protactinium generator and measure its half-life. Mystery source and generator for exercises. Works with mouse or touch too.",
+    "m": "Module 24",
+    "co": 1
+  },
+  {
+    "f": "chemical-change-lab.html",
+    "t": "Chemical Change Lab",
+    "s": "chem",
+    "g": "7",
+    "tp": "reactions",
+    "sim": 21,
+    "o": 2.2,
+    "k": "Run nine experiments and spot the signs of a chemical change, weigh a reaction in an open and closed flask, watch atoms rearrange and balance equations. Put on goggles, coat and gloves, then pour and mix five pairs of substances with your real hand: tilt your hand to pour. Spot the gas, the new solid, the colour or the temperature change, and decide what kind of change it was. Works with mouse or touch too.",
+    "m": "Module 2",
+    "cam": "hands-on-chemical-change.html"
+  },
+  {
+    "f": "gas-laws-lab.html",
+    "t": "Gas Laws",
+    "s": "chem",
+    "g": "11",
+    "tp": "matter",
+    "sim": 28,
+    "o": 12,
+    "k": "Push a piston, heat the cylinder and watch the particles hit the walls. Boyle's, Charles's, Gay-Lussac's, combined and ideal gas laws with a live graph and a table of your points, a real gas (nitrogen) that stops behaving ideally, and a Graham's law race where NH₃ meets HCl in a white ring. Exercise solver with the book examples, and a challenge.",
+    "m": "Module 12"
+  },
+  {
+    "f": "electrons-lab.html",
+    "t": "Electrons and Periodic Trends",
+    "s": "chem",
+    "g": "10",
+    "tp": "atoms",
+    "sim": 27,
+    "o": 4.5,
+    "k": "Fill orbital boxes electron by electron and see the aufbau, Pauli and Hund rules refuse a wrong move. Read the configuration, noble-gas notation and electron-dot structures, explore atomic and ionic radius, ionization energy and electronegativity on a heat-map periodic table, and drop hydrogen's electron to make its spectrum lines.",
+    "m": "Modules 4–5"
+  },
+  {
+    "f": "five-types-of-chemical-reactions.html",
+    "t": "5 Types of Chemical Reactions",
+    "s": "chem",
+    "g": "10",
+    "tp": "reactions",
+    "sim": 2,
+    "o": 9,
+    "k": "Build the reactants atom by atom, predict the type and the products before it reacts, see the five patterns animated, and test yourself with activity-series and “no reaction” challenges."
+  },
+  {
+    "f": "titration-lab.html",
+    "t": "Titration & Dilution",
+    "s": "chem",
+    "g": "10 11 12",
+    "tp": "reactions",
+    "sim": 19,
+    "o": 18,
+    "k": "Choose the right glassware and dilute, prepare a solution from a solid, then titrate unknowns drop by drop with indicators, a pH curve and KMnO₄. Do the dilution and the titration with your real hand: close it to pick up the pipette, the wash bottle and the stopper, and grab the burette tap to let drops fall until the first pale pink. Works with mouse or touch too.",
+    "cam": "hands-on-titration.html"
+  },
+  {
+    "f": "galvanic-cell-lab.html",
+    "t": "Galvanic Cell",
+    "s": "chem",
+    "g": "12",
+    "tp": "reactions",
+    "sim": 18,
+    "o": 20,
+    "k": "Build a cell from any two metals: watch electrons in the wire and ions in the salt bridge, zoom in to the electrodes and turn the atoms around in 3D. Build a galvanic cell with your real hand: the camera follows it, close your hand to pick up the metals, the salt bridge, the bulb and the word cards. Works with mouse or touch too.",
+    "cam": "hands-on-lab.html"
+  },
+  {
+    "f": "enthalpy-lab.html",
+    "t": "Enthalpy Lab",
+    "s": "chem",
+    "g": "11",
+    "tp": "energy",
+    "sim": 6,
+    "o": 14,
+    "k": "Heat, calorimetry, thermochemical equations, Hess's law and enthalpies of formation, worked step by step.",
+    "m": "Module 14"
+  },
+  {
+    "f": "entropy-lab.html",
+    "t": "Entropy Lab",
+    "s": "chem",
+    "g": "11",
+    "tp": "energy",
+    "sim": 5,
+    "o": 14.5,
+    "k": "Remove a wall and count the ways (S = k ln Ω) as a gas spreads, predict ΔS for real changes, then use ΔG = ΔH − TΔS in a spontaneity challenge."
+  },
+  {
+    "f": "reaction-rates-lab.html",
+    "t": "Reaction Rates",
+    "s": "chem",
+    "g": "11 12",
+    "tp": "energy",
+    "sim": 11,
+    "o": 15,
+    "k": "Watch particles collide and react, then change temperature, concentration, surface area and add a catalyst. Measure the rate and find a rate law."
+  },
+  {
+    "f": "kinetics-lab.html",
+    "t": "Kinetics Lab",
+    "s": "chem",
+    "g": "12",
+    "tp": "energy",
+    "sim": 13,
+    "o": 15.5,
+    "k": "Follow H₂O₂ + I⁻ in time: find the limiting reagent, fill the n(I₂) table, read t½ from the curve, draw tangents and practise the full exercise."
+  },
+  {
+    "f": "chemical-equilibrium-lab.html",
+    "t": "Chemical Equilibrium",
+    "s": "chem",
+    "g": "11 12",
+    "tp": "energy",
+    "sim": 12,
+    "o": 16,
+    "k": "See the forward and reverse reactions balance, predict Le Châtelier shifts when you add, squeeze or heat, then compare Q with K and solve ICE tables."
+  },
+  {
+    "f": "equilibrium-table-lab.html",
+    "t": "Equilibrium Table",
+    "s": "chem",
+    "g": "11",
+    "tp": "energy",
+    "sim": 17,
+    "o": 16.5,
+    "k": "The table of progress, Lebanese style: initial, during and final states, xmax and the limiting reactant, xf, τ and K. Step by step, a calculator for teachers, and random tables for students to calculate."
+  },
+  {
+    "f": "organic-naming-lab.html",
+    "t": "Organic Naming",
+    "s": "chem",
+    "g": "11 12",
+    "tp": "organic",
+    "sim": 7,
+    "o": 21,
+    "k": "Build a molecule and get its IUPAC name step by step, rings and benzene included, then name esters and amides, hunt isomers and identify mystery compounds."
+  },
+  {
+    "f": "esterification-lab.html",
+    "t": "Esterification",
+    "s": "chem",
+    "g": "12",
+    "tp": "organic",
+    "sim": 14,
+    "o": 22,
+    "k": "Build and name esters from any acid and alcohol, run the reaction to equilibrium, fill the table in moles and see why the yield is 67 %, 60 % or 5 %."
+  }
+]</script><script src="home-catalog.js"></script><script src="home-string.js"></script></body></html>
