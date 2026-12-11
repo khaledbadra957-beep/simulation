@@ -1,0 +1,17 @@
+:root{--hot:#D9534F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hot:#FF7B73}}
+:root[data-theme="dark"]{--hot:#FF7B73}
+#p-chal .benchhead{gap:10px;flex-wrap:wrap}
+#p-chal .benchhead .grow{flex:1 1 auto}
+#chalBox[dir="rtl"] .status{padding:10px 42px 10px 12px}
+/* Impeccable audit fixes (lab-scoped): >=24px desktop / >=44px mobile touch targets on story dots, range sliders & part chips */
+:is(#p-speed,#p-doppler,#p-pipes,#p-tube) .sk-dots{gap:16px;padding:6px 2px}
+:is(#p-speed,#p-doppler,#p-pipes,#p-tube) .sk-dots button{position:relative}
+:is(#p-speed,#p-doppler,#p-pipes,#p-tube) .sk-dots button::after{content:"";position:absolute;inset:-8px}
+:is(#p-speed,#p-doppler,#p-pipes,#p-tube) input[type="range"]{min-height:32px;cursor:pointer}
+@media (max-width:860px),(any-pointer:coarse){
+ :is(#p-speed,#p-doppler,#p-pipes,#p-tube) .sk-dots{gap:30px;padding:15px 8px}
+ :is(#p-speed,#p-doppler,#p-pipes,#p-tube) .sk-dots button::after{inset:-15px}
+ :is(#p-speed,#p-doppler,#p-pipes,#p-tube) .sk-parts button{min-height:44px;padding:0 14px}
+ :is(#p-speed,#p-doppler,#p-pipes,#p-tube) input[type="range"]{min-height:44px;height:44px}
+}
