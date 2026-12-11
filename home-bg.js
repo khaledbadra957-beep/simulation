@@ -73,7 +73,14 @@
   // follow the hero Pause button
   var btn = document.getElementById('heroPause');
   function syncBtn() { if (btn) { user = btn.getAttribute('aria-pressed') !== 'true'; go(); } }
-  if (btn) { btn.addEventListener('click', function () { setTimeout(syncBtn, 0); }); syncBtn(); }
+  var ownBtn = btn && !document.getElementById('heroCv');                // no hero animation: this button is ours
+  function label() { var t = window.T || function (en) { return en; }; btn.textContent = user ? t('Pause', 'إيقاف') : t('Play', 'تشغيل'); }
+  if (ownBtn) {
+    if (reduce && reduce.matches) { btn.setAttribute('aria-pressed', 'true'); }
+    btn.addEventListener('click', function () { btn.setAttribute('aria-pressed', String(btn.getAttribute('aria-pressed') !== 'true')); syncBtn(); label(); });
+    document.addEventListener('site-lang', label);
+    syncBtn(); label();
+  } else if (btn) { btn.addEventListener('click', function () { setTimeout(syncBtn, 0); }); syncBtn(); }
   if (window.IntersectionObserver) new IntersectionObserver(function (e) { vis = e[0].isIntersecting; go(); }).observe(root);
   document.addEventListener('visibilitychange', function () { shown = !document.hidden; go(); });
   if (reduce && reduce.addEventListener) reduce.addEventListener('change', go);
