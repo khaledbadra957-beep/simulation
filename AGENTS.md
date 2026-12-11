@@ -40,6 +40,7 @@ Three AI helpers work on this repo: Claude, ChatGPT and Gemini (see section 6c).
 | `vendor/three.min.js` | three.js r128. Do not upgrade. |
 | `thumbs/`, `og/` | Card pictures and social pictures, made by `tools/thumbs.py` and `tools/og.py`. |
 | `DESIGN.md` | The design rules every lab follows (layout, colours, controls). Read it before UI work. |
+| `docs/image-making.md`, `tools/prep_images.py` | How to make, check and add AI pictures (Nano Banana 3 in Google Flow): textures in `img/tex/`, apparatus drawings in `img/apparatus/`. |
 
 ### The golden rule about built pages
 
