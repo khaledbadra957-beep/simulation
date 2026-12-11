@@ -49,14 +49,16 @@ body{position:relative;isolation:isolate}
 /* keep text readable: fade from the page colour on the text side, and into the page colour at the bottom */
 .home-bg::after{content:"";position:absolute;inset:0;background:var(--hb-scrim)}
 :root{--hb-scrim:
-  linear-gradient(to bottom,color-mix(in srgb,var(--bg) 80%,transparent) 0,transparent 120px),
+  linear-gradient(to bottom,color-mix(in srgb,var(--bg) 90%,transparent) 64px,transparent 160px),
   linear-gradient(to bottom,transparent 60%,var(--bg) 97%),
-  linear-gradient(var(--hb-dir,90deg),var(--bg) 0%,color-mix(in srgb,var(--bg) 88%,transparent) 26%,color-mix(in srgb,var(--bg) 45%,transparent) 40%,transparent 56%)}
+  linear-gradient(var(--hb-dir,90deg),var(--bg) 0%,color-mix(in srgb,var(--bg) 92%,transparent) 26%,color-mix(in srgb,var(--bg) 53%,transparent) 40%,transparent 56%)}
 html[dir="rtl"]{--hb-dir:270deg}
 html[dir="rtl"] .home-bg__img{transform:scaleX(-1)}
 @media (max-width:860px){
   .home-bg{height:clamp(620px,178vw,1000px)}
-  :root{--hb-scrim:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 35%,transparent) 0%,transparent 28%,color-mix(in srgb,var(--bg) 65%,transparent) 48%,var(--bg) 90%)}
+  :root{--hb-scrim:
+    linear-gradient(to bottom,color-mix(in srgb,var(--bg) 78%,transparent) 62px,transparent 137px),
+    linear-gradient(to bottom,color-mix(in srgb,var(--bg) 35%,transparent) 0%,transparent 28%,color-mix(in srgb,var(--bg) 65%,transparent) 48%,var(--bg) 90%)}
 }
 @keyframes hb-drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-1.2%,-.8%,0) scale(1.035)}}
 @keyframes hb-glow{0%{--gx:66%;--gy:22%}50%{--gx:86%;--gy:48%}100%{--gx:74%;--gy:78%}}
@@ -64,7 +66,7 @@ html[dir="rtl"] .home-bg__img{animation-name:hb-drift-rtl}
 @keyframes hb-drift-rtl{from{transform:scaleX(-1)}to{transform:scaleX(-1) translate3d(-1.2%,-.8%,0) scale(1.035)}}
 /* paused (hero Pause button) or less motion asked for: everything still */
 .home-bg.is-still .home-bg__img,.home-bg.is-still .home-bg__img::after{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.home-bg__img,.home-bg__img::after{animation:none}}
-/* the hero picture card lets the pattern show through softly */
-.hero-art{background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+@media (prefers-reduced-motion:reduce){
+  .home-bg:not(.motion-opt-in) .home-bg__img,.home-bg:not(.motion-opt-in) .home-bg__img::after{animation:none}
+}
 @media print{.home-bg{display:none}}
