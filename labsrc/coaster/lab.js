@@ -98,19 +98,19 @@ function treeSet(TH){const pos=[],r=(s=>()=>(s=s*16807%2147483647)/2147483647)(1
  for(let i=0;i<70;i++){const x=-60+r()*230,z=-16-r()*70;pos.push([x,z,.8+r()*.7])}
  for(let i=0;i<24;i++){const left=r()<.5,x=left?-20-r()*40:120+r()*40,z=-10+r()*60;pos.push([x,z,.8+r()*.6])}
  const trunk=new TH.CylinderGeometry(.22,.32,1.6,7);trunk.translate(0,.8,0);const c1=new TH.ConeGeometry(1.9,3.6,8);c1.translate(0,3,0);const c2=new TH.ConeGeometry(1.35,2.8,8);c2.translate(0,4.6,0);
- const tm=new TH.MeshStandardMaterial({color:0x5a4330,roughness:.9}),lm=new TH.MeshStandardMaterial({color:0x4f7d45,roughness:.85}),g=new TH.Group(),m4=new TH.Matrix4();
+ const tm=new TH.MeshStandardMaterial({color:0x5a4330,roughness:.9,envMapIntensity:.3}),lm=new TH.MeshStandardMaterial({color:0x4f7d45,roughness:.85,envMapIntensity:.3}),g=new TH.Group(),m4=new TH.Matrix4();
  [[trunk,tm],[c1,lm],[c2,lm]].forEach(([geo,mat])=>{const im=new TH.InstancedMesh(geo,mat,pos.length);pos.forEach((p,i)=>{m4.makeScale(p[2],p[2],p[2]);m4.setPosition(p[0],0,p[1]);im.setMatrixAt(i,m4)});im.castShadow=true;g.add(im)});
  g.userData.leaf=lm;return g}
 RC.three={fov:m=>m==='ride'?75:48,shadows:true,
- build(TH,scene,S,C,R){const L3=window.Look3D;G3.R=R;G3.envs=G3.envs||{};
+ build(TH,scene,S,C,R){const L3=window.Look3D;G3.R=R;G3.envs=G3.envs||{};G3.trk=[];
   if(!G3.made){G3.made=true;   // made once; a reset only puts the same objects back in the scene
    G3.hemi=new TH.HemisphereLight(0xdfeeff,0x55664a,.4);G3.sun=L3.sun(TH,{pos:[95,75,55],at:[50,6,0],half:70,intensity:.85});
-   G3.sky=L3.sky(TH,380);G3.sky.position.set(50,0,0);
+   G3.sky=L3.sky(TH,420);G3.sky.position.set(50,0,0);
    G3.rail=new TH.MeshStandardMaterial({color:0x8a2e2e,metalness:.55,roughness:.32});G3.sup=new TH.MeshStandardMaterial({color:0x9aa3a8,metalness:.5,roughness:.45});
    G3.steel=new TH.MeshStandardMaterial({color:0x6f777c,metalness:.6,roughness:.4});
    G3.conc=new TH.MeshStandardMaterial({color:0xb9b6ae,roughness:.95,map:L3.noise(TH,{size:64,lo:170,hi:255,seed:5})});
    const grass=L3.aniso(R,L3.noise(TH,{size:256,lo:196,hi:255,blobs:40,seed:3,repeat:[180,180]}));
-   G3.ground=new TH.Mesh(new TH.PlaneGeometry(900,900),new TH.MeshStandardMaterial({color:0x8fb07a,roughness:1,map:grass}));G3.ground.rotation.x=-Math.PI/2;G3.ground.position.set(50,-.02,0);G3.ground.receiveShadow=true;
+   G3.ground=new TH.Mesh(new TH.PlaneGeometry(900,900),new TH.MeshStandardMaterial({color:0x8fb07a,roughness:1,map:grass,envMapIntensity:.25}));G3.ground.rotation.x=-Math.PI/2;G3.ground.position.set(50,-.02,0);G3.ground.receiveShadow=true;
    G3.trees=treeSet(TH);
    G3.ref=new TH.Mesh(new TH.PlaneGeometry(XEND,4),new TH.MeshBasicMaterial({color:0x1e8a55,transparent:true,opacity:.18,side:TH.DoubleSide,depthWrite:false}));G3.ref.rotation.x=-Math.PI/2;
    const cm=cartModel(TH);G3.cart=cm.cart;G3.body=cm.body}

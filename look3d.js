@@ -37,6 +37,8 @@
     var tex = new TH.CanvasTexture(gradientCanvas(SKY.light));
     var m = new TH.Mesh(new TH.SphereGeometry(radius || 400, 32, 16), new TH.MeshBasicMaterial({ map: tex, side: TH.BackSide, fog: false, depthWrite: false }));
     m.renderOrder = -10; m.userData.look = 'sky';
+    // keep the dome centred on the camera so its far side never passes the camera's far plane
+    m.onBeforeRender = function (r, s, cam) { m.matrixWorld.setPosition(cam.matrixWorld.elements[12], cam.matrixWorld.elements[13], cam.matrixWorld.elements[14]); };
     m.paint = function (dark) { if (m.userData.dark === dark) return; m.userData.dark = dark; tex.image = gradientCanvas(dark ? SKY.dark : SKY.light); tex.needsUpdate = true; };
     m.horizon = function (dark) { return HORIZON[dark ? 'dark' : 'light']; };
     return m;
