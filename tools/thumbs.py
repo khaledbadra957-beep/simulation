@@ -45,13 +45,14 @@ PREP = {
   'waveoptics-lab': "(()=>{const k=window.waveKits?.[tab];if(k){k.state.travel=k.state.end;k.setActive(true)}})()",
   'magnetism-lab': "(()=>{const go=(k,n,t)=>{if(!window[k])drawAll();const K=window[k];if(K){K.goBeat(n);if(t!=null)K.state.t=t}};if(tab==='fields')go('__mgFields',0,1.2);if(tab==='wires')go('__mgWires',4,1.5);if(tab==='force')go('__mgForce',0,1.2);if(tab==='motor')go('__mgMotor',0,0);if(tab==='charges')go('__mgCharges',0,1.8)})()",
   'shm-lab': "(()=>{const go=(k,n,t)=>{if(!window[k])drawAll();const K=window[k];if(K){K.goBeat(n);if(t!=null)K.state.t=t}};if(tab==='hooke')go('__shHooke',0,1.2);if(tab==='spring')go('__shSpring',0,0.18);if(tab==='pend')go('__shPend',0,0.15);if(tab==='res'){go('__shRes',0,0);const K=window.__shRes;if(K)for(let i=0;i<260;i++)RES.step(0.04,K.P,K.state)}})()",
+  'sound-lab': "(()=>{const go=(k,n,t)=>{if(!window[k])drawAll();const K=window[k];if(K){K.goBeat(n);if(t!=null)K.state.t=t}};if(tab==='speed'){go('__snSpeed',0,0);const K=window.__snSpeed;if(K)for(let i=0;i<36;i++)SPD.step(0.04,K.P,K.state)}if(tab==='doppler'){go('__snDoppler',0,0);const K=window.__snDoppler;if(K)for(let i=0;i<32;i++)DOP.step(0.04,K.P,K.state)}if(tab==='pipes')go('__snPipes',0,0.22);if(tab==='tube'){go('__snTube',0,0.18);const K=window.__snTube;if(K)TUB.act('markEx2',K.state,K.P)}})()",
   'electrons-lab': "(()=>{if(tab==='cfg'&&cf.z!==26){setZ(26);setMode('show')}if(tab==='trend'){tr.b=17;drawTrend()}if(tab==='light'&&!lt.lines.length){lt.lines=[3,4,5,6].map(n=>({nm:lam(n,2),lab:n+'→2'}));lt.e.n=2;showPhoton(lam(4,2));drawLight();drawSpec()}})()",
   'five-types-of-chemical-reactions': "document.querySelector('[data-tab=pat]').click()",
   'galvanic-cell-lab': "(()=>{const b=document.getElementById('swBtn');if(/Close/.test(b.textContent))b.click()})()",
   'pulse-at-a-boundary': "(()=>{const s=document.getElementById('scrub');document.getElementById('play').click();s.value=330;s.dispatchEvent(new Event('input'))})()",
 }
 # which screen makes the homepage card of a stage-layout lab (default: 'lab', else the first screen)
-CARD = {'shm-lab': 'hooke', 'magnetism-lab': 'fields', 'waveoptics-lab': 'double', 'fluids-lab': 'buoyancy', 'optics-lab': 'mirrors', 'momentum-lab': 'stop', 'projectile-circular-lab': 'launch', 'ramp-friction-lab': 'floor', 'forces-lab': 'push', 'motion-graphs-lab': 'road', 'roller-coaster-lab': 'ride', 'mole-lab': 'sto', 'states-of-matter-lab': 'phase', 'organic-naming-lab': 'build', 'chemical-change-lab': 'signs'}
+CARD = {'sound-lab': 'doppler', 'shm-lab': 'hooke', 'magnetism-lab': 'fields', 'waveoptics-lab': 'double', 'fluids-lab': 'buoyancy', 'optics-lab': 'mirrors', 'momentum-lab': 'stop', 'projectile-circular-lab': 'launch', 'ramp-friction-lab': 'floor', 'forces-lab': 'push', 'motion-graphs-lab': 'road', 'roller-coaster-lab': 'ride', 'mole-lab': 'sto', 'states-of-matter-lab': 'phase', 'organic-naming-lab': 'build', 'chemical-change-lab': 'signs'}
 
 async def shot_screen(pg):
     """The visible screen's scene; for a solo (scrolling) screen, the part of it in view."""
