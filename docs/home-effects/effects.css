@@ -1,0 +1,15 @@
+.ripple-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.wave-sprite{position:absolute;top:0;left:0;opacity:0;will-change:transform,opacity;width:280px;height:280px;margin:-140px;border-radius:50%;border:3px solid var(--accent);box-shadow:0 0 5px var(--accent),inset 0 0 4px var(--accent);pointer-events:none}
+
+.lens-picture{display:block;position:relative;overflow:hidden}
+.lens-opening{position:absolute;top:50%;left:50%;width:100%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1200px var(--surface);pointer-events:none;animation:lens-open .45s ease-out both}
+@keyframes lens-open{from{transform:translate(-50%,-50%) scale(.08)}to{transform:translate(-50%,-50%) scale(1.6)}}
+.ring-tools{display:flex;gap:8px;align-items:center}
+.ring-tools button{min-height:44px;min-width:44px;padding:4px 14px;border:1px solid var(--border-strong);color:var(--ink);background:var(--surface);border-radius:var(--r-ctl);font:inherit}
+.ring-window{overflow:hidden;perspective:1100px;touch-action:pan-y}
+@media(min-width:861px){
+ #topList{position:relative;display:block;height:380px;margin:0;transform-style:preserve-3d;transform:translateZ(-285px) rotateY(var(--rotation));transition:transform .4s ease-out}
+ #topList>.card{position:absolute;width:300px;inset-inline-start:calc(50% - 150px);top:12px;transform:rotateY(var(--angle)) translateZ(285px);backface-visibility:hidden}
+}
+@media(max-width:860px){#topList{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px;gap:12px}.ring-window{touch-action:auto}#topList>.card{flex:0 0 min(78vw,320px);scroll-snap-align:center}}
+@media(prefers-reduced-motion:reduce){.ripple-front,.lens-opening{display:none}#topList{transition:none}.home-bg__img,.home-bg__img::after{animation:none!important}}

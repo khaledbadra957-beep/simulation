@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../../favicon.svg"><title>Homepage effects · Mr Khaled</title>
+<style>html,body,iframe{margin:0;width:100%;height:100%;border:0;display:block}</style></head>
+<body><iframe title="Science Simulations · محاكاة العلوم" src="../../index.html"></iframe>
+<script>
+const frame = document.querySelector('iframe');
+frame.addEventListener('load', () => {
+  const doc = frame.contentDocument;
+  if (!doc || !doc.querySelector('.hero .home-bg-pause')) return;
+  const css = doc.createElement('link');
+  css.rel = 'stylesheet'; css.href = 'docs/home-effects/effects.css'; doc.head.append(css);
+  const script = doc.createElement('script');
+  script.src = 'docs/home-effects/effects.js'; doc.body.append(script);
+});
+</script></body></html>
