@@ -453,13 +453,22 @@ html body .wrap:has(#p-tit.gl-active) > footer {display:none}
  html body .wrap:has(#p-tit.gl-active) header h1 {font-size:17px}
  .gl-picker {display:block;max-width:100%;min-width:44px;min-height:44px;padding:4px;color:var(--ink);background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-ctl);font:700 14px var(--body)}
 
- .gl-tools {flex-wrap:nowrap} .gl-layout .gl-tools [data-gl]{padding-inline:9px} .wrap:has(#p-tit.gl-active) header .gl-picker{width:95px} html body .wrap:has(#p-tit.gl-active) header{flex-wrap:nowrap}
+ .gl-tools {flex-wrap:nowrap} .gl-layout .gl-tools [data-gl]{padding-inline:9px} html body .wrap:has(#p-tit.gl-active) header{flex-wrap:nowrap}
+ html body .wrap:has(#p-tit.gl-active) header .gl-picker{flex:0 0 95px}
+ html body .wrap:has(#p-tit .gl-layout[lang="ar"]) header .gl-picker{direction:rtl;font-family:var(--arabic);line-height:1.65}
  #p-tit .gl-transport .transport {display:flex;flex-wrap:wrap;gap:4px}
  #p-tit .gl-transport .flabel {display:none}
  #p-tit .gl-transport .readouts div {display:flex;gap:5px;align-items:baseline}
  html body #p-tit .gl-transport .readouts dd {font-size:14px}
  .gl-layout .gl-explain output {font-size:15px}
 }
+/* On narrow phones give the Wave Speed heading room to wrap beside the four tools. */
+@media(max-width:420px){
+ html.stage-ui:has(#p-lab .gl-layout) body .topbar:has(a[href="hands-on-waves.html"]){gap:6px}
+ html.stage-ui:has(#p-lab .gl-layout) body .topbar:has(a[href="hands-on-waves.html"]) .tb-space{display:none}
+ html.stage-ui:has(#p-lab .gl-layout) body .topbar:has(a[href="hands-on-waves.html"]) h1{flex:1;font-size:16px;white-space:normal}
+}
+
 @media(max-height:650px){html body .wrap:has(#p-tit.gl-active){position:static;min-height:100vh;margin-bottom:75px}html body #p-tit.gl-active .gl-layout{min-height:580px}}
 
 .gl-bench,.gl-plot{direction:ltr}
