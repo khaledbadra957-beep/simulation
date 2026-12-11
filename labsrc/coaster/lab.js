@@ -52,27 +52,75 @@ const RC={
  three:null};
 function alpha2(c,a){const s=(c||'#888').trim().replace('#','');if(!/^[0-9a-f]{6}$/i.test(s))return c;const n=parseInt(s,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
 
-/* ---------- 3D ---------- */
+/* ---------- 3D ----------
+   Realistic look (Dec 2026): steel tube rails on cross-ties and a box spine, steel supports on concrete footings with bracing,
+   a rounded cart with seat, lap bar and wheel bogies (running, up-stop and side wheels), grass, sky, trees, soft shadows.
+   Everything is built in code (look3d.js): no model or image files. Teaching colours stay: teal cart, red rails, green reference level. */
 const G3={};
-function trackMeshes(TH,scene,S){(G3.trk||[]).forEach(m=>{scene.remove(m);m.geometry.dispose()});G3.trk=[];const T=S.T,pts=[];for(let i=0;i<T.n;i+=20)pts.push(new TH.Vector3(T.X[i],T.Y[i],0));
- const curve=new TH.CatmullRomCurve3(pts);[-.7,.7].forEach(z=>{const tg=new TH.TubeGeometry(curve,500,.13,6,false);tg.translate(0,0,z);const m=new TH.Mesh(tg,G3.rail);scene.add(m);G3.trk.push(m)});
- const sl=new TH.TubeGeometry(curve,500,.05,4,false);const spine=new TH.Mesh(sl,G3.rail);spine.position.y=-.35;scene.add(spine);G3.trk.push(spine);
- const cnt=Math.floor(XEND/4),cyl=new TH.CylinderGeometry(.12,.16,1,6),im=new TH.InstancedMesh(cyl,G3.sup,cnt*2),m4=new TH.Matrix4();let k=0;
- for(let xx=4;xx<XEND;xx+=4){const y=T.Y[Math.round(xx/.05)];[-.7,.7].forEach(z=>{if(y>.4){m4.makeScale(1,y,1);m4.setPosition(xx,y/2,z)}else m4.makeScale(0,0,0);im.setMatrixAt(k++,m4)})}
- scene.add(im);G3.trk.push(im);G3.ver=T.ver}
-RC.three={fov:m=>m==='ride'?75:48,
- build(TH,scene,S,C){scene.add(new TH.HemisphereLight(0xffffff,0x667766,.75));const dl=new TH.DirectionalLight(0xffffff,.7);dl.position.set(40,60,50);scene.add(dl);
-  G3.rail=new TH.MeshStandardMaterial({color:0x8a2e2e,metalness:.3,roughness:.5});G3.sup=new TH.MeshStandardMaterial({color:0x9aa3a8,roughness:.8});
-  G3.ground=new TH.Mesh(new TH.PlaneGeometry(240,120),new TH.MeshStandardMaterial({color:0x8fb07a,roughness:1}));G3.ground.rotation.x=-Math.PI/2;G3.ground.position.set(50,-.02,0);scene.add(G3.ground);
-  G3.ref=new TH.Mesh(new TH.PlaneGeometry(XEND,4),new TH.MeshBasicMaterial({color:0x1e8a55,transparent:true,opacity:.18,side:TH.DoubleSide,depthWrite:false}));G3.ref.rotation.x=-Math.PI/2;scene.add(G3.ref);
-  const cart=new TH.Group(),body=new TH.Mesh(new TH.BoxGeometry(2.6,1,1.8),new TH.MeshStandardMaterial({color:0x0a6a88,roughness:.4}));body.position.y=.85;cart.add(body);
-  const seat=new TH.Mesh(new TH.BoxGeometry(.9,.9,1.6),new TH.MeshStandardMaterial({color:0x13232b}));seat.position.set(-.6,1.5,0);cart.add(seat);
-  const wg=new TH.CylinderGeometry(.28,.28,.2,12),wm=new TH.MeshStandardMaterial({color:0x222222});[[-.9,.7],[.9,.7],[-.9,-.7],[.9,-.7]].forEach(([a,b])=>{const w=new TH.Mesh(wg,wm);w.rotation.x=Math.PI/2;w.position.set(a,.3,b);cart.add(w)});
-  G3.cart=cart;G3.body=body;scene.add(cart);trackMeshes(TH,scene,S);
-  scene.fog=null},
- update(TH,S,P,C,hi,cm){const sc=G3.cart.parent;if(G3.ver!==S.T.ver)trackMeshes(TH,sc,S);const p=atS(S.T,S.s);G3.cart.position.set(p.x,p.y,0);G3.cart.rotation.z=Math.atan(p.d);G3.cart.visible=cm!=='ride';
+function trackFrame(T,i){const d=T.D[i],n=Math.hypot(1,d);return {x:T.X[i],y:T.Y[i],tx:1/n,ty:d/n,nx:-d/n,ny:1/n}}
+function trackMeshes(TH,scene,S){(G3.trk||[]).forEach(m=>{scene.remove(m);m.geometry.dispose();if(m.dispose)m.dispose()});G3.trk=[];const T=S.T,add=m=>{m.castShadow=true;m.receiveShadow=true;scene.add(m);G3.trk.push(m);return m};
+ const rail=[],spine=[];for(let i=0;i<T.n;i+=20){const f=trackFrame(T,i);rail.push(new TH.Vector3(f.x,f.y,0));spine.push(new TH.Vector3(f.x-.38*f.nx,f.y-.38*f.ny,0))}
+ const curve=new TH.CatmullRomCurve3(rail),sc=new TH.CatmullRomCurve3(spine),segs=700;
+ [-.7,.7].forEach(z=>{const tg=new TH.TubeGeometry(curve,segs,.11,10,false);tg.translate(0,0,z);add(new TH.Mesh(tg,G3.rail))});
+ add(new TH.Mesh(new TH.TubeGeometry(sc,segs,.2,8,false),G3.rail));
+ // cross-ties every 0.9 m along the track, each with two braces down to the spine
+ const len=curve.getLength(),nt=Math.floor(len/.9),m4=new TH.Matrix4(),Zv=new TH.Vector3(0,0,1),tie=[],bl=[],br=[];
+ for(let k=0;k<=nt;k++){const u=k/nt,p=curve.getPointAt(u),t=curve.getTangentAt(u),up=new TH.Vector3().crossVectors(Zv,t).normalize();m4.makeBasis(t,up,Zv);m4.setPosition(p.x,p.y,0);tie.push(m4.clone())}
+ const inst=(geo,mat,list)=>{const im=new TH.InstancedMesh(geo,mat,list.length);list.forEach((q,i)=>im.setMatrixAt(i,q));im.instanceMatrix.needsUpdate=true;return add(im)};
+ const tg=new TH.BoxGeometry(.12,.1,1.62);tg.translate(0,-.12,0);inst(tg,G3.steel,tie);
+ [-1,1].forEach(sd=>{const a=Math.atan2(.27,.66),g=new TH.BoxGeometry(.07,.07,Math.hypot(.66,.27));g.rotateX(-sd*a);g.translate(0,-.27,sd*.36);inst(g,G3.steel,tie)});
+ // supports every 4 m: two steel columns on concrete footings, a cross-beam under the spine, bracing on tall ones
+ const col=[],foot=[],beam=[];
+ for(let xx=4;xx<XEND;xx+=4){const i=Math.round(xx/.05),f=trackFrame(T,i),top=f.y-.55;if(top<.5)continue;
+  [-.7,.7].forEach(z=>{m4.makeScale(1,top,1);m4.setPosition(xx,top/2,z);col.push(m4.clone());m4.makeTranslation(xx,.12,z);foot.push(m4.clone())});
+  beam.push(Look3D.beam(TH,new TH.Matrix4(),[xx,top,-.85],[xx,top,.85],.16));
+  beam.push(Look3D.beam(TH,new TH.Matrix4(),[xx,top,0],[f.x-.5*f.nx,f.y-.5*f.ny,0],.14));
+  for(let y=2.6;y<top-.8;y+=2.6){beam.push(Look3D.beam(TH,new TH.Matrix4(),[xx,y,-.7],[xx,y,.7],.08));const sd=(Math.round(y/2.6)%2)?1:-1;
+   beam.push(Look3D.beam(TH,new TH.Matrix4(),[xx,y-2.6,-.7*sd],[xx,y,.7*sd],.07))}}
+ if(col.length){inst(new TH.CylinderGeometry(.12,.15,1,10),G3.sup,col);inst(new TH.BoxGeometry(.7,.25,.7),G3.conc,foot);inst(new TH.BoxGeometry(1,1,1),G3.sup,beam)}
+ G3.ver=T.ver}
+function cartModel(TH){const cart=new TH.Group(),paint=new TH.MeshStandardMaterial({color:0x0a6a88,metalness:.35,roughness:.28}),dark=new TH.MeshStandardMaterial({color:0x13232b,roughness:.7}),
+  chrome=new TH.MeshStandardMaterial({color:0xd0d6dc,metalness:.95,roughness:.18}),iron=new TH.MeshStandardMaterial({color:0x2b3136,metalness:.6,roughness:.45}),tyre=new TH.MeshStandardMaterial({color:0x222222,roughness:.85});
+ const s=new TH.Shape();s.moveTo(-1.25,.45);s.lineTo(1.05,.45);s.quadraticCurveTo(1.42,.48,1.42,.85);s.quadraticCurveTo(1.4,1.22,1.05,1.28);s.lineTo(.45,1.18);s.quadraticCurveTo(.25,1.02,0,1);s.lineTo(-1,1);s.quadraticCurveTo(-1.28,1.02,-1.3,.8);s.lineTo(-1.3,.55);s.quadraticCurveTo(-1.3,.45,-1.25,.45);
+ const bg=new TH.ExtrudeGeometry(s,{depth:1.6,bevelEnabled:true,bevelThickness:.08,bevelSize:.08,bevelSegments:3,curveSegments:10});bg.translate(0,0,-.8);const body=new TH.Mesh(bg,paint);cart.add(body);
+ const box=(w,h,d,m,x,y,z)=>{const b=new TH.Mesh(new TH.BoxGeometry(w,h,d),m);b.position.set(x,y,z);cart.add(b);return b};
+ box(.7,.16,1.4,dark,-.45,1.06,0);box(.2,.9,1.4,dark,-.82,1.45,0);box(.18,.32,.9,dark,-.86,2.02,0);   // seat, back, headrest
+ box(2.5,.16,1.2,iron,0,.33,0);[-1.32,1.5].forEach(x=>box(.1,.12,1.5,chrome,x,.62,0));                 // chassis, bumpers
+ const bar=new TH.Mesh(new TH.CylinderGeometry(.045,.045,1.3,10),chrome);bar.rotation.x=Math.PI/2;bar.position.set(.12,1.38,0);cart.add(bar);   // lap bar
+ [-.55,.55].forEach(z=>{const p=new TH.Mesh(new TH.CylinderGeometry(.04,.04,.4,8),chrome);p.position.set(.3,1.2,z);p.rotation.z=.5;cart.add(p)});
+ const wr=new TH.CylinderGeometry(.2,.2,.14,18),wu=new TH.CylinderGeometry(.12,.12,.12,14),hub=new TH.CylinderGeometry(.08,.08,.16,10);
+ [-.9,.9].forEach(x=>[-1,1].forEach(sd=>{const z=.7*sd;box(.46,.72,.1,iron,x,.02,1.05*sd);                                            // bogie plate outside the rail
+  const run=new TH.Mesh(wr,tyre);run.rotation.x=Math.PI/2;run.position.set(x,.33,z);cart.add(run);const h=new TH.Mesh(hub,chrome);h.rotation.x=Math.PI/2;h.position.set(x,.33,z);cart.add(h);   // running wheel on top
+  const up=new TH.Mesh(wu,tyre);up.rotation.x=Math.PI/2;up.position.set(x,-.25,z);cart.add(up);                                         // up-stop wheel under the rail
+  const side=new TH.Mesh(wu,tyre);side.position.set(x,0,z+.23*sd);cart.add(side)}));                                                  // side wheel outside the rail
+ Look3D.cast(cart,true,true);return {cart,body}}
+function treeSet(TH){const pos=[],r=(s=>()=>(s=s*16807%2147483647)/2147483647)(11);
+ for(let i=0;i<70;i++){const x=-60+r()*230,z=-16-r()*70;pos.push([x,z,.8+r()*.7])}
+ for(let i=0;i<24;i++){const left=r()<.5,x=left?-20-r()*40:120+r()*40,z=-10+r()*60;pos.push([x,z,.8+r()*.6])}
+ const trunk=new TH.CylinderGeometry(.22,.32,1.6,7);trunk.translate(0,.8,0);const c1=new TH.ConeGeometry(1.9,3.6,8);c1.translate(0,3,0);const c2=new TH.ConeGeometry(1.35,2.8,8);c2.translate(0,4.6,0);
+ const tm=new TH.MeshStandardMaterial({color:0x5a4330,roughness:.9,envMapIntensity:.3}),lm=new TH.MeshStandardMaterial({color:0x4f7d45,roughness:.85,envMapIntensity:.3}),g=new TH.Group(),m4=new TH.Matrix4();
+ [[trunk,tm],[c1,lm],[c2,lm]].forEach(([geo,mat])=>{const im=new TH.InstancedMesh(geo,mat,pos.length);pos.forEach((p,i)=>{m4.makeScale(p[2],p[2],p[2]);m4.setPosition(p[0],0,p[1]);im.setMatrixAt(i,m4)});im.castShadow=true;g.add(im)});
+ g.userData.leaf=lm;return g}
+RC.three={fov:m=>m==='ride'?75:48,shadows:true,
+ build(TH,scene,S,C,R){const L3=window.Look3D;G3.R=R;G3.envs=G3.envs||{};G3.trk=[];
+  if(!G3.made){G3.made=true;   // made once; a reset only puts the same objects back in the scene
+   G3.hemi=new TH.HemisphereLight(0xdfeeff,0x55664a,.4);G3.sun=L3.sun(TH,{pos:[95,75,55],at:[50,6,0],half:70,intensity:.85});
+   G3.sky=L3.sky(TH,420);G3.sky.position.set(50,0,0);
+   G3.rail=new TH.MeshStandardMaterial({color:0x8a2e2e,metalness:.55,roughness:.32});G3.sup=new TH.MeshStandardMaterial({color:0x9aa3a8,metalness:.5,roughness:.45});
+   G3.steel=new TH.MeshStandardMaterial({color:0x6f777c,metalness:.6,roughness:.4});
+   G3.conc=new TH.MeshStandardMaterial({color:0xb9b6ae,roughness:.95,map:L3.noise(TH,{size:64,lo:170,hi:255,seed:5})});
+   const grass=L3.aniso(R,L3.noise(TH,{size:256,lo:196,hi:255,blobs:40,seed:3,repeat:[180,180]}));
+   G3.ground=new TH.Mesh(new TH.PlaneGeometry(900,900),new TH.MeshStandardMaterial({color:0x8fb07a,roughness:1,map:grass,envMapIntensity:.25}));G3.ground.rotation.x=-Math.PI/2;G3.ground.position.set(50,-.02,0);G3.ground.receiveShadow=true;
+   G3.trees=treeSet(TH);
+   G3.ref=new TH.Mesh(new TH.PlaneGeometry(XEND,4),new TH.MeshBasicMaterial({color:0x1e8a55,transparent:true,opacity:.18,side:TH.DoubleSide,depthWrite:false}));G3.ref.rotation.x=-Math.PI/2;
+   const cm=cartModel(TH);G3.cart=cm.cart;G3.body=cm.body}
+  scene.add(G3.hemi,G3.sun,G3.sun.target,G3.sky,G3.ground,G3.trees,G3.ref,G3.cart);G3.dark=null;
+  scene.fog=new TH.Fog(0xdce9f2,140,400);trackMeshes(TH,scene,S)},
+ update(TH,S,P,C,hi,cm,simple){const sc=G3.cart.parent;if(G3.ver!==S.T.ver)trackMeshes(TH,sc,S);const p=atS(S.T,S.s);G3.cart.position.set(p.x,p.y,0);G3.cart.rotation.z=Math.atan(p.d);G3.cart.visible=cm!=='ride';
   G3.body.material.color.set(hi==='cart'?(C.brass||'#B8913A'):'#0A6A88');G3.rail.color.set(hi==='track'?(C.accent||'#0A6A88'):'#8a2e2e');
-  G3.ref.position.set(XEND/2,P.ref+.02,0);G3.ref.material.opacity=hi==='ref'?.45:.16;G3.ground.material.color.set(C.dark?'#3c4a3a':'#a9c495')},
+  G3.ref.position.set(XEND/2,P.ref+.02,0);G3.ref.material.opacity=hi==='ref'?.45:.16;G3.ground.material.color.set(C.dark?'#3c4a3a':'#a9c495');
+  G3.trees.visible=!simple;
+  if(G3.dark!==!!C.dark){G3.dark=!!C.dark;G3.sky.paint(G3.dark);const k=G3.dark?'d':'l';if(!(k in G3.envs))G3.envs[k]=window.Look3D.env(TH,G3.R,G3.dark);if(G3.envs[k])sc.environment=G3.envs[k];if(sc.fog)sc.fog.color.set(G3.sky.horizon(G3.dark));G3.trees.userData.leaf.color.set(G3.dark?'#2f4a2c':'#4f7d45')}},
  observer:{pos:[50,32,95],look:[50,9,0]},
  zoom(S){const p=atS(S.T,S.s);return {pos:[p.x-7,p.y+5,11],look:[p.x,p.y+1,0]}},
  ride(S){const r=S.ride||[S.x,S.y],dir=S.v<-.05?-1:1,q=atS(S.T,S.s+dir*6);return {pos:[r[0],r[1]+2.1,0],look:[q.x,q.y+1.6,0]}}};
