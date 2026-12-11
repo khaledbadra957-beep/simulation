@@ -1483,9 +1483,9 @@ TUB.three={fov:()=>44,
   g.floor=new TH.Mesh(new TH.BoxGeometry(7.2,.16,4.4),new TH.MeshStandardMaterial({color:0xe2e8f0,roughness:.86}));
   g.floor.position.set(0,-2.02,0);sc.add(g.floor);
   const standM=new TH.MeshStandardMaterial({color:0x334155,metalness:.55,roughness:.38});
-  const base=new TH.Mesh(new TH.BoxGeometry(2.3,.12,1.3),standM);base.position.set(-.60,-1.90,0);sc.add(base);
-  const rod=new TH.Mesh(new TH.CylinderGeometry(.06,.06,4.15,16),standM);rod.position.set(-1.62,.15,0);sc.add(rod);
-  const clamp=new TH.Mesh(new TH.BoxGeometry(1.68,.08,.10),standM);clamp.position.set(-.81,1.98,0);sc.add(clamp);
+  const base=new TH.Mesh(new TH.BoxGeometry(2.8,.12,1.3),standM);base.position.set(-.85,-1.90,0);sc.add(base);
+  const rod=new TH.Mesh(new TH.CylinderGeometry(.06,.06,4.15,16),standM);rod.position.set(-2.10,.15,0);sc.add(rod);
+  const clamp=new TH.Mesh(new TH.BoxGeometry(2.16,.08,.10),standM);clamp.position.set(-1.05,1.98,0);sc.add(clamp);
   /* Tuning fork at top rim yRim = 1.45 */
   const forkM=new TH.MeshStandardMaterial({color:0x94a3b8,metalness:.82,roughness:.2});
   const stem=new TH.Mesh(new TH.CylinderGeometry(.035,.035,.34,14),forkM);stem.position.set(0,1.95,0);sc.add(stem);
@@ -1499,14 +1499,14 @@ TUB.three={fov:()=>44,
   /* Water column inside cylinder */
   g.water=new TH.Mesh(new TH.CylinderGeometry(.325,.325,1,24),new TH.MeshStandardMaterial({color:0x0284c7,transparent:true,opacity:.68,roughness:.2}));
   sc.add(g.water);
-  /* Graduated ruler beside tube (tick marks aligned with water level; labels clear of stand pole at x = -1.62) */
+  /* Graduated ruler beside tube (tick marks aligned with water level; labels clear of stand pole at x = -2.10, drawn on top) */
   const rul=new TH.Mesh(new TH.BoxGeometry(.20,3.26,.04),new TH.MeshStandardMaterial({color:0xfef3c7,roughness:.72}));
   rul.position.set(-.64,-.195,0);sc.add(rul);
   g.rulLbls=[];
   for(let cm=0;cm<=80;cm+=20){
    const yy=1.42-cm*.038;
    const tk=new TH.Mesh(new TH.BoxGeometry(.14,.018,.05),standM);tk.position.set(-.59,yy,.01);sc.add(tk);
-   const lb=label3(TH,cm+' cm','#1e293b',.22);lb.position.set(-1.06,yy,.08);sc.add(lb);
+   const lb=label3(TH,cm+' cm','#1e293b',.22);lb.position.set(-1.06,yy,.08);lb.material.depthTest=false;lb.renderOrder=5;sc.add(lb);
    g.rulLbls.push({sp:lb,cm});
   }
   /* Standing wave curves inside air column */
