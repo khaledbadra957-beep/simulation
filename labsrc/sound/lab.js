@@ -1171,7 +1171,7 @@ const TUB={
   for(let cm=0;cm<=80;cm+=20){
    const yy=yRim+cm*pxCm;
    x.beginPath();x.moveTo(rx-5,yy);x.lineTo(rx+3,yy);x.stroke();
-   x.fillStyle=C.muted;x.font='600 9.5px "IBM Plex Mono",monospace';x.textAlign='right';
+   x.fillStyle=C.ink;x.font='700 10px "IBM Plex Mono",monospace';x.textAlign='right';
    x.fillText(cm+' cm',rx-7,yy+3.5);
   }
   /* Current L label (hidden when coinciding with a marked L₁/L₂ pin so labels never overlap) + marked pins */
@@ -1194,12 +1194,12 @@ const GT={};
 TUB.three={fov:()=>44,
  build(TH,sc){
   lights(TH,sc);const g=GT;
-  g.floor=new TH.Mesh(new TH.BoxGeometry(6.8,.16,4.4),new TH.MeshStandardMaterial({color:0xe2e8f0,roughness:.86}));
+  g.floor=new TH.Mesh(new TH.BoxGeometry(7.2,.16,4.4),new TH.MeshStandardMaterial({color:0xe2e8f0,roughness:.86}));
   g.floor.position.set(0,-2.02,0);sc.add(g.floor);
   const standM=new TH.MeshStandardMaterial({color:0x334155,metalness:.55,roughness:.38});
-  const base=new TH.Mesh(new TH.BoxGeometry(1.8,.12,1.3),standM);base.position.set(-.35,-1.90,0);sc.add(base);
-  const rod=new TH.Mesh(new TH.CylinderGeometry(.06,.06,4.15,16),standM);rod.position.set(-1.05,.15,0);sc.add(rod);
-  const clamp=new TH.Mesh(new TH.BoxGeometry(1.1,.08,.10),standM);clamp.position.set(-.52,1.98,0);sc.add(clamp);
+  const base=new TH.Mesh(new TH.BoxGeometry(2.3,.12,1.3),standM);base.position.set(-.60,-1.90,0);sc.add(base);
+  const rod=new TH.Mesh(new TH.CylinderGeometry(.06,.06,4.15,16),standM);rod.position.set(-1.62,.15,0);sc.add(rod);
+  const clamp=new TH.Mesh(new TH.BoxGeometry(1.68,.08,.10),standM);clamp.position.set(-.81,1.98,0);sc.add(clamp);
   /* Tuning fork at top rim yRim = 1.45 */
   const forkM=new TH.MeshStandardMaterial({color:0x94a3b8,metalness:.82,roughness:.2});
   const stem=new TH.Mesh(new TH.CylinderGeometry(.035,.035,.34,14),forkM);stem.position.set(0,1.95,0);sc.add(stem);
@@ -1213,13 +1213,15 @@ TUB.three={fov:()=>44,
   /* Water column inside cylinder */
   g.water=new TH.Mesh(new TH.CylinderGeometry(.325,.325,1,24),new TH.MeshStandardMaterial({color:0x0284c7,transparent:true,opacity:.68,roughness:.2}));
   sc.add(g.water);
-  /* Graduated ruler beside tube */
+  /* Graduated ruler beside tube (tick marks aligned with water level; labels clear of stand pole at x = -1.62) */
   const rul=new TH.Mesh(new TH.BoxGeometry(.20,3.26,.04),new TH.MeshStandardMaterial({color:0xfef3c7,roughness:.72}));
   rul.position.set(-.64,-.195,0);sc.add(rul);
+  g.rulLbls=[];
   for(let cm=0;cm<=80;cm+=20){
    const yy=1.42-cm*.038;
    const tk=new TH.Mesh(new TH.BoxGeometry(.14,.018,.05),standM);tk.position.set(-.59,yy,.01);sc.add(tk);
-   const lb=label3(TH,cm+' cm','#334155',.21);lb.position.set(-.96,yy,.05);sc.add(lb);
+   const lb=label3(TH,cm+' cm','#1e293b',.22);lb.position.set(-1.06,yy,.08);sc.add(lb);
+   g.rulLbls.push({sp:lb,cm});
   }
   /* Standing wave curves inside air column */
   g.wA=dashLine(TH,0x1e8a55,49);g.wB=dashLine(TH,0x1e8a55,49);g.wLive=dashLine(TH,0x22c55e,49);
@@ -1250,6 +1252,7 @@ TUB.three={fov:()=>44,
    pA.push([dx,yy,.05]);pB.push([-dx,yy,.05]);pL.push([ph*dx,yy,.08]);
   }
   setLine(g.wA,pA);setLine(g.wB,pB);setLine(g.wLive,pL);
+  g.rulLbls.forEach(({sp,cm})=>relabel(sp,cm+' cm',dark?'#e2e8f0':'#1e293b',bg));
   relabel(g.lFork,P.f+' Hz',dark?'#e2e8f0':'#1e293b',bg);g.lFork.position.set(.58,1.76,0);
   const nearMark=S.marks.some(m=>Math.abs(m-P.Lcm)<5.5);
   g.lWat.visible=!nearMark;
