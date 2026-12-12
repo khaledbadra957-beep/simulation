@@ -1515,7 +1515,7 @@ var GROUPS = [
         topics.open = false;
         document.getElementById('topicsT').focus({ preventScroll: true });
       }
-      var lib = document.getElementById('labs'), rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; if (lib && state.tp) { qIn.focus({ preventScroll: true }); lib.scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'start' }); } }
+      var lib = document.getElementById('labs'), rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; if (lib && state.tp) { var lr = lib.getBoundingClientRect(); if (lr.top < 0 || lr.top > innerHeight * 0.6) lib.scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'start' }); } }
   });
   var tmr;
   qIn.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(function () { state.q = qIn.value.trim().slice(0, 60); render(true); }, 120); });
