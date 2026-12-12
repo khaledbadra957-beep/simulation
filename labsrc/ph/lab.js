@@ -300,9 +300,9 @@ function drawBC(){const c=$('#bc');if(!c.offsetParent)return;const {x:X,w,h}=fit
  beaker(X,b1,by,bw,bh,uiCol(pw_),'water','pH '+fx(pw_,2));beaker(X,b2,by,bw,bh,uiCol(pb_),'buffer','pH '+fx(pb_,2));
  if(B.drop&&performance.now()-B.drop.t<700){const k=(performance.now()-B.drop.t)/700;[b1,b2].forEach(x=>{X.fillStyle=B.drop.s>0?C.rose:C.solid;X.beginPath();X.arc(x+bw/2,by-30+k*(bh*.22+30),5,0,7);X.fill()});txt(X,B.drop.s>0?'+ HCl':'+ NaOH',b2+bw+8,by-20,B.drop.s>0?C.rose:C.solid,12,'left','alphabetic',700)}
  const gx=wide?b2+bw+60:20,gy=wide?20:by+bh+48,gw=w-gx-20,gh=wide?h-56:h-gy-34;if(gh<60)return;const L=gx+32,pw=gw-32,sx=k=>L+k/24*pw,sy=p=>gy+gh-p/14*gh;
- for(let p=0;p<=14;p+=2){X.strokeStyle=C.grid;X.lineWidth=1;X.beginPath();X.moveTo(L,sy(p));X.lineTo(L+pw,sy(p));X.stroke();txt(X,String(p),L-6,sy(p)+4,C.muted,13,'right')}
+ for(let p=0;p<=14;p+=gh<140?7:2){X.strokeStyle=C.grid;X.lineWidth=1;X.beginPath();X.moveTo(L,sy(p));X.lineTo(L+pw,sy(p));X.stroke();txt(X,String(p),L-6,sy(p)+4,C.muted,13,'right')}
  for(let k=0;k<=24;k+=4)txt(X,String(k),sx(k),gy+gh+16,C.muted,13,'center');X.strokeStyle=C.ink;X.lineWidth=1.5;X.beginPath();X.moveTo(L,gy);X.lineTo(L,gy+gh);X.lineTo(L+pw,gy+gh);X.stroke();
- txt(X,'pH',gx,gy+8,C.ink,13,'left','alphabetic',600);txt(X,'drops added',L+pw,gy+gh+30,C.ink,13,'right','alphabetic',600);
+ txt(X,'pH',gx,gh<140?gy-6:gy+8,C.ink,13,'left','alphabetic',600);txt(X,'drops added',L+pw,gy+gh+30,C.ink,13,'right','alphabetic',600);
  const ser=(idx,col,p0)=>{X.strokeStyle=col;X.lineWidth=2.5;X.beginPath();X.moveTo(sx(0),sy(p0));B.pts.forEach((p,k)=>X.lineTo(sx(k+1),sy(p[idx])));X.stroke();X.fillStyle=col;B.pts.forEach((p,k)=>{X.beginPath();X.arc(sx(k+1),sy(p[idx]),3.5,0,7);X.fill()})};
  ser(0,C.muted,7);ser(1,C.accent,BUF[B.sys][1]);txt(X,'water',L+pw,gy+12,C.muted,13,'right','alphabetic',700);txt(X,'buffer',L+pw,gy+30,C.accent,13,'right','alphabetic',700)}
 
