@@ -1,0 +1,26 @@
+<main class="screens">
+ <section class="screen" id="p-rub" data-screens="rub" role="tabpanel" data-no-num="1" aria-label="Rub and charge"></section>
+ <section class="screen" id="p-scope" data-screens="scope" role="tabpanel" data-no-num="1" aria-label="Electroscope" hidden></section>
+ <section class="screen" id="p-force" data-screens="force" role="tabpanel" data-no-num="1" aria-label="Coulomb force" hidden></section>
+ <section class="screen" id="p-drop" data-screens="drop" role="tabpanel" data-no-num="1" aria-label="Millikan drop" hidden></section>
+ <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden aria-label="Challenge">
+  <div class="solo-in" id="chalBox">
+   <div class="benchhead"><h2 id="chalH2"></h2><span class="mono" id="score"></span><button class="btn" id="qLang" type="button"></button></div>
+   <progress max="10" value="0" id="progress" aria-labelledby="chalH2"></progress>
+   <p class="q" id="qText" tabindex="-1"></p>
+   <div class="opts" id="qOpts"></div>
+   <p id="qStatus" role="status"></p>
+   <div class="transport"><button class="btn primary" id="qNext" type="button"></button></div>
+  </div>
+ </section>
+</main>
+<script src="sim-kit.js"></script>
+<script>
+window.LAB = {
+ screens: [{"id":"rub","name":"Rub and charge","tab":"rub"},{"id":"scope","name":"Electroscope","tab":"scope"},{"id":"force","name":"Coulomb force","tab":"force"},{"id":"drop","name":"Millikan drop","tab":"drop"},{"id":"chal","name":"Challenge","tab":"chal"}],
+ tour:[
+  {el:'.sk-nav',title:'Guided scenes',text:'Choose Next for another investigation.'},
+  {el:'.experiment',title:'Try it',text:'Use these controls below the diagram.'}
+ ]
+};
+</script>
