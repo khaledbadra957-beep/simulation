@@ -930,7 +930,7 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
     host.insertAdjacentHTML('beforeend',
       '<div class="solveGrid"><form class="group" id="solveForm">' +
       '<div class="stepHeading"><h2 id="solveTitle" tabindex="-1">' + title + '</h2><strong>' +
-        t('Step ','الخطوة ') + chem((step + 1) + ' / 7') + '</strong></div>' +
+        t('Step ','الخطوة ') + '<bdi dir="ltr">' + chem((step + 1) + ' / 7') + '</bdi></strong></div>' +
       pathHTML() +
       (step >= 2 ? '<div class="reaction" dir="ltr">' + (step > 3 || (step === 3 && solved) ? r.equation : r.skeleton) + '</div>' : '') +
       '<figure class="scene" id="solveScene"></figure>' +

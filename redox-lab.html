@@ -304,7 +304,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 #solver .solvePath .done .dot{background:var(--ok);border-color:var(--ok);color:var(--surface)}
 #solver .solvePath .now .lab{color:var(--ink);font-weight:700}
 #solver .sceneCard{width:min(100%,940px);margin:auto;gap:12px}
-#solver .scene{margin:0;border-radius:var(--r-card);background:var(--sunk);overflow:hidden;min-height:150px}
+#solver .scene{position:static;flex:none;margin:0;border:0;border-radius:var(--r-card);background:var(--sunk);overflow:hidden;min-height:0;max-height:none;aspect-ratio:auto}
 #solver .scene svg{display:block;width:100%;height:auto}
 #solver .scene text{fill:var(--ink);font-family:var(--body)}
 #solver .scene .ptx{font-weight:700}
@@ -1448,7 +1448,7 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
     host.insertAdjacentHTML('beforeend',
       '<div class="solveGrid"><form class="group" id="solveForm">' +
       '<div class="stepHeading"><h2 id="solveTitle" tabindex="-1">' + title + '</h2><strong>' +
-        t('Step ','الخطوة ') + chem((step + 1) + ' / 7') + '</strong></div>' +
+        t('Step ','الخطوة ') + '<bdi dir="ltr">' + chem((step + 1) + ' / 7') + '</bdi></strong></div>' +
       pathHTML() +
       (step >= 2 ? '<div class="reaction" dir="ltr">' + (step > 3 || (step === 3 && solved) ? r.equation : r.skeleton) + '</div>' : '') +
       '<figure class="scene" id="solveScene"></figure>' +
