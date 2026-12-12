@@ -1,0 +1,22 @@
+.mechanics-dock{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.mechanics-fields{display:flex;flex:1 1 220px;gap:12px;flex-wrap:wrap}
+.mechanics-fields .field{flex:1 1 135px;min-width:0}
+.mechanics-fields input[type=range]{height:32px;width:100%}
+.mechanics-actions{display:flex;flex-wrap:wrap;gap:4px}
+.mechanics-actions:empty,.mechanics-plots:empty,.sk-nohud .mechanics-plots{display:none}
+.tilt-gauge{width:165px;height:72px;background:#17343e;border-radius:8px;touch-action:none;cursor:ns-resize}
+.mechanics-plots{position:relative;overflow:hidden;flex:none;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.mechanics-plots canvas{position:absolute!important;inset:-18px 0 auto!important;width:100%!important}
+.mechanics-dock+.mechanics-plots{margin-top:-4px}
+@media(max-width:860px){
+ .mechanics-dock{gap:4px 8px;padding:6px 10px}
+ .mechanics-dock .btn,.mechanics-dock input[type=range]{min-height:44px}
+ .tilt-gauge{width:130px;height:57px}
+ .tilt-gauge+.mechanics-fields{flex:1 1 150px}
+ .sk-wrap .sk-badge{max-width:95%;padding:4px;background:var(--surface);font:600 13px system-ui,"Segoe UI",Tahoma,sans-serif}
+}
+.mechanics-prompt{flex-basis:100%;display:grid;gap:2px}
+.mechanics-meter{flex-basis:100%;font:600 14px system-ui,"Segoe UI",Tahoma,sans-serif;color:var(--accent);font-variant-numeric:tabular-nums}
+.mechanics-meter:empty{display:none}
+
+.board-handle{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:50%;border:2px solid #fff;background:#086780;color:white;font:700 23px system-ui;box-shadow:0 2px 8px #18343955;touch-action:none;cursor:ns-resize}.board-handle[hidden]{display:none}
