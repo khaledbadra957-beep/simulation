@@ -476,8 +476,12 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
   const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   const isAr = s => /[؀-ۿ]/.test(s);
   const textW = (s, px) => [...String(s)].reduce((w,c) => w + px * (/[₀-₉⁰-⁹⁺⁻]/.test(c) ? .45 : /[A-Z0-9]/.test(c) ? .66 : /[ .·]/.test(c) ? .3 : .55), 0);
-  const tx = (x, y, s, cls = '', anchor = 'middle', px = 0) => '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" class="' + cls + '"' +
-    ' text-anchor="' + anchor + '"' + (px ? ' font-size="' + px.toFixed(1) + '"' : '') + (isAr(s) ? ' direction="rtl"' : '') + '>' + esc(s) + '</text>';
+  // Arabic text runs right to left, which swaps what start and end mean; swap them back so the text sits where the layout put it.
+  const tx = (x, y, s, cls = '', anchor = 'middle', px = 0) => {
+    const rtl = isAr(s), a = rtl && anchor !== 'middle' ? (anchor === 'start' ? 'end' : 'start') : anchor;
+    return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" class="' + cls + '"' +
+      ' text-anchor="' + a + '"' + (px ? ' font-size="' + px.toFixed(1) + '"' : '') + (rtl ? ' direction="rtl"' : '') + '>' + esc(s) + '</text>';
+  };
   const pillW = (label, px) => textW(label, px) + px * 1.2;
   const pill = (cx, cy, label, cls, px) => {
     const w = pillW(label, px), h = px * 1.9;
@@ -510,7 +514,7 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
     const names = [r.donor, r.acceptor, r.ion, r.product].map((f,k) => (done && r.coefficients[k % 2] > 1 ? r.coefficients[k % 2] : '') + f);
     const items = [{label:names[0]},{sep:1},{label:names[1]},{sep:1},{label:names[2]},{sep:1},{label:names[3]}];
     const L = fitRow(items, W, W < 520 ? 19 : 24), px = L.px, ph = px * 1.9;
-    const cy = 64 + ph / 2 + 30, xs = [L.xs[0], L.xs[2], L.xs[4], L.xs[6]];
+    const arcs = mode !== 'ox', cy = (arcs ? 76 : 30) + ph / 2 + 30, xs = [L.xs[0], L.xs[2], L.xs[4], L.xs[6]];
     const side = ['loss','gain','loss','gain'];
     const truth = [r.numbers[0][0], r.numbers[0][1], r.numbers[1][0], r.numbers[1][1]].map(sgn);
     const known = mode !== 'ox' || solved;
@@ -532,26 +536,26 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
         const c = role(i), cls = c === null ? 'unk' : c ? 'gain' : 'loss';
         const name = c === null ? '?' : c ? t('reduction','اختزال') : t('oxidation','أكسدة');
         return '<path class="arc ' + cls + '" d="' + d + '" marker-end="url(#solveHead' + (c === null ? 'U' : c ? 'G' : 'L') + ')"/>' +
-          tx(lx, ly, name, 'alab c-' + cls, 'middle', 14) + (solved || done ? tx(lx, ly + (i ? 17 : -17), count, 'data c-' + cls, 'middle', 13) : '');
+          tx(lx, ly, name, 'alab arcl c-' + cls, 'middle', 14) + (solved || done ? tx(lx, ly + (i ? 17 : -16), count, 'arcn data c-' + cls, 'middle', 13) : '');
       };
       const top = by - 46, bot = cy + ph / 2 + 44;
       svg += arc(0, 'M' + xs[0] + ' ' + (by - 17) + ' C' + xs[0] + ' ' + top + ' ' + xs[2] + ' ' + top + ' ' + xs[2] + ' ' + (by - 19),
-        (xs[0] + xs[2]) / 2, top + 6, '−' + electrons(r.lost));
+        (xs[0] + xs[2]) / 2, top - 4, '−' + electrons(r.lost));
       svg += arc(1, 'M' + xs[1] + ' ' + (cy + ph / 2 + 2) + ' C' + xs[1] + ' ' + bot + ' ' + xs[3] + ' ' + bot + ' ' + xs[3] + ' ' + (cy + ph / 2 + 4),
-        (xs[1] + xs[3]) / 2, bot - 5, '+' + electrons(r.gained));
+        (xs[1] + xs[3]) / 2, bot + 12, '+' + electrons(r.gained));
       if (solved || done) {
         const y0 = cy + ph / 2 + 3, mid = (xs[0] + xs[1]) / 2;
         svg += flow('M' + xs[0] + ' ' + y0 + ' Q' + mid + ' ' + (y0 + 34) + ' ' + xs[1] + ' ' + y0, 3, 1.8, 6);
       }
     }
-    const H = cy + ph / 2 + 74;
+    const H = cy + ph / 2 + (arcs ? 86 : 26);
     const label = known ? names.map((n,k) => n + ' ' + truth[k]).join(', ') : t('Reaction with oxidation numbers to fill in','التفاعل مع أعداد التأكسد المطلوبة');
     return {H, svg, label};
   }
 
   // Step 3: each half-reaction, with the electrons drawn on the side the student picked.
   function sceneHalves(W) {
-    const r = run, rowH = r.acid ? 92 : 84, H = 14 + rowH * 2;
+    const r = run, rowH = r.acid ? 92 : 84, H = 30 + rowH * 2;
     let svg = '';
     [0,1].forEach(i => {
       const acid = i && r.acid, f = i === 0 ? 0 : acid ? 4 : 2;
@@ -599,7 +603,8 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
 
   // Step 4: electrons lost (top) must equal electrons gained (bottom).
   function sceneBalance(W) {
-    const r = run, H = 196, left = W < 520 ? 66 : 90, right = W < 520 ? 74 : 110, area = W - left - right;
+    const r = run, H = 196, fsN = W < 520 ? 12 : 14,
+      left = Math.max(W < 520 ? 66 : 90, Math.ceil(Math.max(...[r.donor, r.acceptor].map(n => [...('9 × ' + n)].length)) * fsN * .62) + (W < 520 ? 16 : 24)), right = W < 520 ? 74 : 110, area = W - left - right;
     const mult = [0,1].map(i => solved ? r.coefficients[i] : pickedText(i) === null ? null : +pickedText(i));
     const per = [r.lost, r.gained];
     const totals = mult.map((m,i) => m === null ? null : m * per[i]);
@@ -609,7 +614,7 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
       const cls = i ? 'gain' : 'loss', y = rowY[i], m = mult[i];
       svg += tx(W < 520 ? 8 : 14, y - 26, i ? t('Gained','مكتسبة') : t('Lost','مفقودة'), 'rowt c-' + cls, 'start', 14);
       const name = i ? r.acceptor : r.donor;
-      svg += tx(W < 520 ? 8 : 14, y + 5, (m === null ? '?' : m) + ' × ' + name, 'data', 'start', W < 520 ? 12 : 14);
+      svg += tx(W < 520 ? 8 : 14, y + 5, (m === null ? '?' : m) + ' × ' + name, 'data', 'start', fsN);
       if (m === null) { svg += '<rect class="ghostBox" x="' + left + '" y="' + (y - 16) + '" width="' + Math.max(40, area * .5) + '" height="32" rx="16"/>'; return; }
       const groupW = per[i] * 15 + 12, fit = Math.max(1, Math.floor(area / groupW)), show = Math.min(m, fit);
       for (let g = 0; g < show; g++) {
@@ -691,9 +696,11 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
 
   // Step 6: mass bars first, then mole ÷ coefficient bars that show the limiting reactant.
   function sceneLimit(W) {
-    const r = run, H = 200, species = [r.donor, r.acceptor], left = W < 520 ? 64 : 96, right = W < 520 ? 92 : 150, area = W - left - right;
+    const r = run, H = 200, species = [r.donor, r.acceptor], narrow = W < 520, left = narrow ? 64 : 96, right = narrow ? (solved ? 18 : 64) : 150, area = W - left - right;
+    // On a phone the value goes above its bar, so the bars can use the full width.
+    const lbl = (w, y) => narrow ? [left, y - 20] : [left + w + 8, y + 5];
     const choices = [...species].sort(), mine = picked(2) === null ? null : species.indexOf(choices[picked(2)]);
-    const rowY = [78, 138];
+    const rowY = [78, narrow && solved ? 152 : 138];
     let svg = '';
     const head = solved ? t('Moles ÷ coefficient','المولات ÷ المعامل') : t('Given mass','الكتلة المعطاة');
     svg += tx(W / 2, 30, head, 'alab', 'middle', 15);
@@ -710,12 +717,12 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
       }
       const lim = i === r.limit, anim = d => still() ? '' : '<animate attributeName="width" from="' + wMass + '" to="' + d + '" dur=".9s" fill="freeze"/>';
       if (lim) svg += '<rect class="bar lim" x="' + left + '" y="' + (y - 14) + '" width="' + wExt + '" height="28" rx="6">' + anim(wExt) + '</rect>' +
-        tx(left + wExt + 8, y + 5, three(r.extent[i]) + ' · ' + t('limiting','المحدِّدة'), 'data c-ok', 'start', 13);
+        tx(...lbl(wExt, y), three(r.extent[i]) + ' · ' + t('limiting','المحدِّدة'), 'data c-ok', 'start', 13);
       else {
         const used = area * r.extent[r.limit] / ex;
         svg += '<rect class="bar left" x="' + left + '" y="' + (y - 14) + '" width="' + wExt + '" height="28" rx="6">' + anim(wExt) + '</rect>' +
           '<rect class="bar used" x="' + left + '" y="' + (y - 14) + '" width="' + used + '" height="28" rx="6">' + anim(used) + '</rect>' +
-          tx(left + wExt + 8, y + 5, three(r.extent[i]) + ' · ' + t('excess','فائضة'), 'data', 'start', 13) +
+          tx(...lbl(wExt, y), three(r.extent[i]) + ' · ' + t('excess','فائضة'), 'data', 'start', 13) +
           tx(left + (used + wExt) / 2, y + 30, t('left over','متبقٍّ') + ' ' + three(r.left) + ' g', 'small', 'middle', 12);
       }
     });

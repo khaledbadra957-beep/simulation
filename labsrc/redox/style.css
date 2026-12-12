@@ -127,6 +127,7 @@
 #solver .scene .btx,#solver .scene .mtx{font-weight:700}
 #solver .scene .small,#solver .scene .sep{fill:var(--muted)}
 #solver .scene .alab,#solver .scene .rowt{font-weight:700}
+#solver .scene .arcl,#solver .scene .arcn{paint-order:stroke;stroke:var(--sunk);stroke-width:5px;stroke-linejoin:round}
 #solver .scene .pill rect{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
 #solver .scene .pill.loss rect{stroke:var(--rose);stroke-width:2.5}
 #solver .scene .pill.gain rect{stroke:var(--solid);stroke-width:2.5}
@@ -213,9 +214,7 @@
 @keyframes solvePop{0%{transform:scale(.6)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
 @keyframes solveShake{0%,100%{translate:0}25%{translate:-6px}75%{translate:6px}}
 @media(max-width:680px){
-  #solver .solvePath li:not(.now) .lab{display:none}
-  #solver .solvePath li.now .lab{position:absolute;top:36px;white-space:nowrap;font-size:12px}
-  #solver .solvePath{padding-bottom:18px}
+  #solver .solvePath .lab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   #solver .solvePath .dot{width:28px;height:28px;font-size:12px}
   #solver .solvePath li::before{top:13px}
   #solver .chip{padding:8px 12px;font-size:15px}
