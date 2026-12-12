@@ -1,0 +1,75 @@
+/* Local stage controls. Text tabs work before the thumbnail pass. */
+html body .lg-nav .ph:not(.home) .th,html body .lg-home .card .pic{display:none}
+html body .lg-home .cards{counter-reset:chapter;gap:12px;max-width:820px}
+html body .lg-home .cards .card{padding:16px;min-height:88px;align-items:flex-start;gap:10px}
+html body .lg-home .card::before{counter-increment:chapter;content:counter(chapter,decimal-leading-zero);color:var(--accent);font:600 16px var(--data)}
+html body .lg-nav{justify-content:center}
+html body .lg-nav .scr{justify-content:center;flex-wrap:wrap;overflow:visible}
+html body .lg-nav button.ph:not(.home){padding:8px;min-height:44px;font-size:15px;border-radius:var(--r-ctl)}
+html body .lg-nav button.ph[aria-current=true]{background:var(--accent-soft);color:var(--accent)}
+html body .lg-nav .sp{flex:none}
+html body .tour-offer{bottom:auto!important;top:64px!important}
+html body .sk-wrap .panel{scroll-padding:8px}
+html body #p-chal .solo-in{scroll-margin-top:64px}
+html body #p-chal .opts button{scroll-margin:72px 0 124px}
+html body .sk-wrap .scene{scroll-margin-top:64px}
+html body .sk-wrap .scene{touch-action:pan-y;cursor:auto;background:linear-gradient(var(--stage),var(--sunk))}
+html body .sk-wrap .sk-badge,html body .sk-wrap .sk-hint{display:none}
+html body .sk-wrap .transport{align-items:center;flex-wrap:wrap;gap:6px}
+html body .sk-wrap .transport > :not(:last-child):not(.related):not(.primary):not(.tick){display:none}
+html body .sk-wrap .transport .related{display:flex;flex:1;align-items:center;gap:0 14px;flex-wrap:wrap;font-size:14px}
+.related a{color:var(--accent);font-weight:700;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
+html body .sk-wrap .panel .readouts{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+html body .sk-wrap .readouts :is(dt,dd){overflow-wrap:anywhere;unicode-bidi:plaintext}
+html body .sk-wrap .sk-step{white-space:nowrap;font-family:var(--body)}
+html body .sk-wrap .sk-nav button{min-height:44px;padding-inline:9px}
+html body .sk-wrap .field output{direction:ltr;unicode-bidi:isolate}
+html body .sk-wrap .group:has(>h2:only-child){display:none}
+html body .sk-wrap .sk-dots{gap:1px}
+html body .sk-wrap :is(.experiment,.measure){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+html body .sk-wrap .experiment .btn{min-height:44px;white-space:normal}
+.experiment .btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.measure{border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);padding:12px 16px;text-align:center}
+html body .sk-wrap .measure{justify-content:space-evenly}
+.measure div{display:grid;gap:4px;min-width:0}
+.measure bdi{font:600 16px/1.55 var(--data);color:var(--accent);overflow-wrap:anywhere}
+.measure strong{font-size:15px}
+.measure .note{flex-basis:100%;color:var(--muted);font-size:14px;margin:0}
+.measure .big{font-size:19px}
+.sk-wrap:lang(ar),.lg-home:lang(ar),.lg-home:lang(ar) :is(b,h1),#chalBox[dir=rtl]{font-family:var(--arabic);line-height:1.65}
+#chalBox .benchhead{gap:12px;flex-wrap:wrap}
+#chalH2{flex:1}
+#chalBox progress{width:100%;height:8px;accent-color:var(--accent)}
+#chalBox .opts button{min-height:56px;white-space:normal;text-align:start;overflow-wrap:anywhere}
+#chalBox .opts button.right{border:2px solid var(--ok-fg);color:var(--ok-fg);opacity:1}
+#chalBox .opts button.wrong{border:2px solid var(--bad-fg);color:var(--bad-fg);opacity:1}
+#qStatus{min-height:32px;font-weight:700}
+@media(max-width:860px){
+ html.stage-ui{--bar-h:116px}
+ html body .lg-nav{height:auto;min-height:98px;gap:2px;padding:4px}
+ html body .lg-nav button.ph:not(.home){font-size:13px;padding:3px;white-space:normal}
+ html body .lg-nav .scr{gap:2px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;flex:1;mask-image:none}
+ html body .lg-nav .ph.home{justify-self:center}
+ html body .sk-wrap .scene{aspect-ratio:1.12;min-height:296px;max-height:none}
+ html body .sk-wrap .transport .related{gap:0 10px;justify-content:center}
+ html body .sk-wrap .transport .related span{display:none}
+ html body .sk-wrap .experiment .btn{padding-inline:10px;font-size:14px}
+ .measure{padding:9px 6px}
+ .measure bdi,.measure strong{font-size:14px}
+ .measure .big{font-size:16px}
+}
+@media(max-height:680px) and (min-width:861px){
+ .measure{padding:6px 8px}
+ html body .sk-wrap .play{gap:4px}
+}
+html body .sk-wrap .transport button{min-height:44px}
+html body .sk-wrap .transport .related{min-width:max-content}
+html body .sk-wrap .experiment:lang(ar),.measure:lang(ar){direction:rtl}
+html body .sk-wrap .field[hidden],html body .sk-wrap .group:has(.field):not(:has(.field:not([hidden]))){display:none}
+html body .sk-wrap .sk-dots button{position:relative}
+html body .sk-wrap .sk-dots button::after{content:'';position:absolute;inset:-16px}
+@media(max-width:860px){
+ html body .sk-wrap .transport{justify-content:center}
+ html body .sk-wrap .transport .related{flex-basis:100%;order:2}
+ html body .sk-wrap .transport .btn{padding-inline:10px}
+}
