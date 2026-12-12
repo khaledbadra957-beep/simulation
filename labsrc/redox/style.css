@@ -12,3 +12,105 @@
 .panel select{font:600 14px var(--data);padding:7px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--stage);color:var(--ink);width:100%}
 .key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted);margin:4px 0 0}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .btnrow{display:flex;flex-wrap:wrap;gap:6px}.btnrow .btn{padding:6px 10px}
+
+/* Solve it · shared shell, local problem controls */
+[data-ph="solve"] :is(.pic,.th){background-image:url("labsrc/redox/solve-thumb.jpg")!important}
+#p-solve > #solver{width:min(1136px,100%);gap:16px;padding:8px;min-width:0}
+#solver{font-size:16px;line-height:1.5}
+#solver[lang="ar"],#solver [lang="ar"]{font-family:Tahoma,sans-serif;line-height:1.65}
+#solver :is(h2,p,dl,dd){margin:0}
+#solver :is(.solveTools,.stepHeading,dl div,label){display:flex;align-items:center;justify-content:space-between;gap:12px}
+#solver .solveTools{flex-wrap:wrap;justify-content:flex-start;gap:8px}
+#solveSound{margin-inline-start:auto}
+#solver .solveGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(276px,29%);gap:16px;align-items:start}
+#solver .group{padding:20px;gap:16px;min-width:0}
+#solver h2{font:700 20px/1.4 var(--body);color:var(--ink)}
+#solver .stepHeading strong{white-space:nowrap;color:var(--accent)}
+#solver progress{display:block;width:100%;height:7px;border:0;border-radius:8px;overflow:hidden;background:var(--sunk);accent-color:var(--accent)}
+#solver progress::-webkit-progress-bar{background:var(--sunk)}
+#solver progress::-webkit-progress-value{background:var(--accent)}
+#solver .reaction{font:700 clamp(18px,2vw,28px)/1.5 var(--body);padding:16px 8px;background:var(--sunk);border-radius:var(--r-ctl);text-align:center;text-wrap:balance}
+#solver .prompt{font-weight:700;font-size:18px}
+#solver .answers{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#solver .answers > p,#solver .answers > :last-child:nth-child(odd){grid-column:1/-1}
+#solver .part{display:grid;align-content:start;gap:12px;min-width:0;border:1px solid var(--line);padding:16px;border-radius:var(--r-card)}
+#solver .loss{border-block-start:4px solid var(--rose)}
+#solver .gain{border-block-start:4px solid var(--solid)}
+#solver .part strong{font-size:18px}
+#solver .entry{display:flex;align-items:center;gap:6px}
+#solver :is(input,select){max-width:100%;min-width:0;min-height:44px;border-radius:var(--r-ctl);border:1px solid var(--muted);color:var(--ink);background:var(--surface);padding:6px 10px;font:700 16px var(--body)}
+#solver input{width:100px;font:600 16px var(--data)}
+#solver select{min-width:74px}
+#solver [aria-invalid=true]{border:2px solid var(--bad)}
+#solver :is(input,select):disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink);background:var(--sunk);border-color:var(--line)}
+#solver dl div{padding:12px 0;border-top:1px solid var(--line)}
+#solver dd{font:600 16px var(--data);white-space:nowrap}
+#solver aside p{font-size:15px}
+#solveNote:not(:empty){padding:12px 16px;background:var(--sunk);border-inline-start:4px solid var(--accent);border-radius:8px}
+#solveNote:empty{display:none}
+#solveNote.incorrect{border-color:var(--bad)}
+#solveCheck{margin-inline-start:auto}
+#solver .transfer{display:flex;align-items:center;gap:8px;font-weight:bold;margin-block:6px}
+#solver .transfer span{display:flex;align-items:center;width:130px;height:2px;background:var(--line)}
+#solver .transfer b{background:var(--surface);border:1px solid var(--accent);border-radius:50%;text-align:center;width:32px;line-height:30px;transform:translateX(96px)}
+@media(prefers-reduced-motion:no-preference){
+  #solver .transfer b{animation:sendElectron 1.2s ease-in-out}
+  @keyframes sendElectron{from{transform:translateX(0)}}
+}
+#solver .results{width:min(100%,940px);margin:auto;gap:8px}
+#solver table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.35}
+#solver :is(th,td){padding:5px 8px;border-top:1px solid var(--line);text-align:left;white-space:normal;overflow-wrap:anywhere;color:var(--ink)}
+#solver th{width:43%;background:var(--sunk);font-weight:700}
+#solver th span{display:inline-block;float:right}
+#solver td{font:600 15px/1.35 var(--body)}
+#solver .entry{min-width:0}
+#solver .part bdi{display:inline-block;max-width:100%}
+#solver .part.acid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#solver .part.acid strong,#solver .part.acid label:nth-last-child(-n+2){grid-column:1/-1}
+#solver .part.acid strong bdi{display:block}
+#solver :is(label,.part){min-width:0}
+#solver .part label{flex-wrap:wrap}
+#solver .entry select{max-width:100%}
+#solver input{max-width:100%}
+#solver .solveTools select{color:var(--ink)}
+#solver .answers > label{flex-wrap:wrap}
+#solver .results h2{display:flex;justify-content:space-between}
+#solver .results h2 span{font-size:16px}
+#solver .results + .transport{width:min(100%,940px);margin-inline:auto}
+#solver .results th{font-size:14px}
+#solver .results th span{font-family:Tahoma,sans-serif;font-size:13px}
+#solver .results td bdi{unicode-bidi:isolate}
+@media(min-width:1001px) and (max-height:930px){
+  #solver .group{gap:12px;padding:16px}
+  #solver .part{gap:8px;padding:12px}
+  #solver .reaction{padding:10px 6px}
+}
+@media(max-width:1000px){
+  #solver .solveGrid{grid-template-columns:minmax(0,1fr)}
+  #solver aside{grid-row:1}
+  #solver aside h2{font-size:16px}
+  #solver dl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px}
+  #solver dl div{padding:0;border:0;gap:6px}
+  #solver .group{padding:12px;gap:10px}
+}
+@media(max-width:680px){
+  #p-solve > #solver{padding:2px;gap:10px}
+  #solver .solveTools{display:grid;grid-template-columns:1fr 1fr}
+  #solver .solveTools > *{width:100%;margin:0;padding-inline:6px}
+  #solver .answers{grid-template-columns:minmax(0,1fr);gap:8px}
+  #solver .part{padding:10px;gap:8px}
+  #solver .stepHeading{gap:6px;font-size:14px}
+  #solver h2,#solver .part strong,#solver .prompt{font-size:16px}
+  #solver .reaction{padding:10px 4px}
+  #solver .solveGrid{gap:10px}
+  #solver table{font-size:13px;table-layout:fixed}
+  #solver .results{padding:8px}
+  #solver .results :is(th,td){padding:3px 4px;font-size:13px;line-height:1.25}
+  #solver .results th span{line-height:1.4}
+  #solver th span{display:block;float:none;text-align:right}
+  #solver :is(input,select,button){scroll-margin-block:90px}
+}
+@media(min-width:1700px){
+  #solver,#solver .prompt,#solver .part strong{font-size:20px}
+  #solver .group{gap:20px}
+}
