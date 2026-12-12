@@ -73,8 +73,8 @@ const IBM={
   const xl=clamp(xm,x0+40,x0+w-40),nm=tr2(L,IND[P.ind].en,IND[P.ind].ar);txt(x,'pH '+fx(S.shown,2),xl,y0-18,C.ink,14,'center','alphabetic',700);
   x.font='600 13px "Atkinson Hyperlegible",Tahoma,sans-serif';const nw=x.measureText(nm).width,onR=xl-44<x0+nw+8;
   txt(x,nm,onR?x0+w:x0,y0-18,C.muted,13,onR?'right':'left','alphabetic',600,'"Atkinson Hyperlegible",Tahoma,sans-serif');
-  if(S.cam==='zoom'||S.cam==='flat'){const cnt=ibCounts(c),rows=[];[1,2,3,4,0].forEach(k=>{if(cnt[k]>0||k<3)rows.push(k)});
-   const lw=wide?210:180,rh=wide?22:18,lh=rh*rows.length+(wide?52:46),lx=10,ly=10;x.fillStyle=alpha(C.surface||'#ffffff',.9);rrect(x,lx,ly,lw,lh,10);x.fill();x.strokeStyle=C.line;x.stroke();
+  if(S.cam==='zoom'||(S.cam==='flat'&&wide)){const cnt=ibCounts(c),rows=[];[1,2,3,4,0].forEach(k=>{if(cnt[k]>0||k<3)rows.push(k)});
+   const lw=(wide?210:180)+(L==='ar'?44:0),rh=wide?22:18,lh=rh*rows.length+(wide?52:46),lx=10,ly=10;x.fillStyle=alpha(C.surface||'#ffffff',.9);rrect(x,lx,ly,lw,lh,10);x.fill();x.strokeStyle=C.line;x.stroke();
    rows.forEach((k,i)=>{const yy=ly+(wide?20:17)+i*rh;x.fillStyle=ibKindCol(C,k,c.s);x.beginPath();x.arc(lx+16,yy-4,6,0,7);x.fill();
     txt(x,ibKindName(c.s,k),lx+30,yy,C.ink,14,'left','alphabetic',700);txt(x,k===0?tr2(L,'many','كثير'):String(cnt[k])+(c.cap&&cnt[k]>=IB_MAX?'+':''),lx+lw-12,yy,C.muted,14,'right','alphabetic',600)});
    txt(x,tr2(L,'1 ball ≈ 0.0020 M','الكرة الواحدة ≈ 0.0020 M'),lx+12,ly+lh-24,C.muted,13,'left','alphabetic',600,'"Atkinson Hyperlegible",Tahoma,sans-serif');
