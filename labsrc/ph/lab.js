@@ -64,14 +64,15 @@ const IBM={
    [tr2(L,'Ionised','نسبة التأين'),c.ion==null?'–':c.ion>=.995?'100 %':(c.ion*100<.1?sf(c.ion*100,2):fx(c.ion*100,1))+' %'],
    [tr2(L,'Colour','اللون'),ar_(L)?col[2][1]:col[2][0]],[tr2(L,'The solution is','المحلول'),c.pH<6.995?tr2(L,'acidic','حمضي'):c.pH>7.005?tr2(L,'basic','قاعدي'):tr2(L,'neutral','متعادل')]]},
  badge(S,P,L){const c=ibChem(P);return c.s.k==='w'?tr2(L,'Pure water','ماء نقي'):ibConc(P.conc)+' '+c.s.f},
- hud(x,V,C,S,P,L,hi){const c=ibChem(P),wide=V.w>=560,y0=V.h-(wide?52:46),x0=wide?24:14,w=V.w-2*x0,px=p=>x0+p/14*w;x.direction='ltr';
-  x.fillStyle=alpha(C.surface||'#ffffff',.86);rrect(x,x0-10,y0-30,w+20,(wide?52:46)+22,10);x.fill();
+ hud(x,V,C,S,P,L,hi){const c=ibChem(P),wide=V.w>=560,y0=V.h-(wide?76:70),x0=wide?24:14,w=V.w-2*x0,px=p=>x0+p/14*w;x.direction='ltr';
+  x.fillStyle=alpha(C.surface||'#ffffff',.86);rrect(x,x0-10,y0-30,w+20,46,10);x.fill();
   for(let i=0;i<=140;i++){x.fillStyle=IND[P.ind].col(i/10)[0];x.fillRect(px(i/10),y0,w/140+1,12)}
   x.strokeStyle=alpha(C.ink||'#13232B',.25);x.lineWidth=1;x.strokeRect(x0,y0,w,12);
   for(let p=0;p<=14;p+=wide?1:2)txt(x,String(p),px(p),y0+28,C.ink,13,'center','alphabetic',600);
   const xm=px(clamp(S.shown,0,14));x.fillStyle=C.ink;x.beginPath();x.moveTo(xm,y0-2);x.lineTo(xm-8,y0-14);x.lineTo(xm+8,y0-14);x.closePath();x.fill();
-  txt(x,'pH '+fx(S.shown,2),clamp(xm,x0+40,x0+w-40),y0-18,C.ink,14,'center','alphabetic',700);
-  txt(x,tr2(L,IND[P.ind].en,IND[P.ind].ar),x0,y0-18,C.muted,13,'left','alphabetic',600,'"Atkinson Hyperlegible",Tahoma,sans-serif');
+  const xl=clamp(xm,x0+40,x0+w-40),nm=tr2(L,IND[P.ind].en,IND[P.ind].ar);txt(x,'pH '+fx(S.shown,2),xl,y0-18,C.ink,14,'center','alphabetic',700);
+  x.font='600 13px "Atkinson Hyperlegible",Tahoma,sans-serif';const nw=x.measureText(nm).width,onR=xl-44<x0+nw+8;
+  txt(x,nm,onR?x0+w:x0,y0-18,C.muted,13,onR?'right':'left','alphabetic',600,'"Atkinson Hyperlegible",Tahoma,sans-serif');
   if(S.cam==='zoom'||S.cam==='flat'){const cnt=ibCounts(c),rows=[];[1,2,3,4,0].forEach(k=>{if(cnt[k]>0||k<3)rows.push(k)});
    const lw=wide?210:180,lh=22*rows.length+52,lx=10,ly=10;x.fillStyle=alpha(C.surface||'#ffffff',.9);rrect(x,lx,ly,lw,lh,10);x.fill();x.strokeStyle=C.line;x.stroke();
    rows.forEach((k,i)=>{const yy=ly+20+i*22;x.fillStyle=ibKindCol(C,k,c.s);x.beginPath();x.arc(lx+16,yy-4,6,0,7);x.fill();
