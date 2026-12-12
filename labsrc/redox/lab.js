@@ -256,14 +256,80 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
     }
   }
 
+  // Answers are tapped, not typed, wherever the answer is a choice:
+  // a − / + stepper for whole numbers, and a row of chips for words and formulas.
+  // A hidden input keeps each value, so checking works the same for every kind.
   function field(label, answer, why, options, unit = '') {
-    const id = 'solveField' + fields.length;
-    fields.push({answer, why, options});
-    const input = options
-      ? '<select id="' + id + '" dir="' + (/[\u0600-\u06ff]/.test(options[0]) ? 'rtl' : 'ltr') + '"><option value="">—</option>' + options.map((option,i) =>
-          '<option value="' + i + '">' + option + '</option>').join('') + '</select>'
-      : '<input id="' + id + '" inputmode="decimal" autocomplete="off" dir="ltr">';
-    return '<label><span>' + label + '</span><span class="entry" dir="ltr">' + input + unit + '</span></label>';
+    const i = fields.length, id = 'solveField' + i;
+    const numeric = !!options && options.every(o => /^[−+]?\d+$/.test(o));
+    fields.push({answer, why, options, numeric, start: numeric ? (options[0] === '0' ? 1 : Math.max(0, options.indexOf('0'))) : 0});
+    if (!options) return '<label><span>' + label + '</span><span class="entry" dir="ltr"><input id="' + id +
+      '" inputmode="decimal" autocomplete="off" dir="ltr">' + unit + '</span></label>';
+    const hidden = '<input type="hidden" id="' + id + '">';
+    if (numeric) return '<div class="pick"><span id="' + id + 'L">' + label + '</span><span class="stepper" dir="ltr">' +
+      '<button type="button" class="stepBtn" data-f="' + i + '" data-d="-1" aria-label="' + t('Lower','أقل') + '">−</button>' +
+      '<span class="stepVal" id="' + id + 'V" role="spinbutton" tabindex="0" data-f="' + i + '" aria-labelledby="' + id + 'L"' +
+      ' aria-valuetext="—">—</span>' +
+      '<button type="button" class="stepBtn" data-f="' + i + '" data-d="1" aria-label="' + t('Higher','أعلى') + '">+</button>' + hidden + '</span></div>';
+    return '<div class="pick wide"><span id="' + id + 'L">' + label + '</span><span class="chips" role="radiogroup" id="' + id +
+      'V" aria-labelledby="' + id + 'L">' + options.map((o,k) => '<button type="button" role="radio" aria-checked="false" class="chip" data-f="' +
+      i + '" data-v="' + k + '"' + (/[؀-ۿ]/.test(o) ? '' : ' dir="ltr"') + '>' + o + '</button>').join('') + '</span>' + hidden + '</div>';
+  }
+
+  const fieldValue = i => $('#solveField' + i)?.value ?? '';
+  const picked = i => fieldValue(i) === '' ? null : +fieldValue(i);
+  const pickedText = i => picked(i) === null ? null : fields[i].options[picked(i)];
+
+  function syncField(i) {
+    const f = fields[i];
+    if (!f || !f.options) return;
+    const value = fieldValue(i), ui = $('#solveField' + i + 'V');
+    if (f.numeric) {
+      ui.textContent = value === '' ? '—' : f.options[value];
+      ui.setAttribute('aria-valuetext', ui.textContent);
+      ui.classList.toggle('set', value !== '');
+    } else {
+      [...ui.querySelectorAll('.chip')].forEach((chip,k) => {
+        const on = chip.dataset.v === value;
+        chip.setAttribute('aria-checked', String(on));
+        chip.tabIndex = on || (value === '' && k === 0) ? 0 : -1;
+      });
+    }
+  }
+
+  function setField(i, value) {
+    $('#solveField' + i).value = value === '' ? '' : String(value);
+    syncField(i);
+    $('#solveField' + i + 'V').removeAttribute('aria-invalid');
+    updateScene();
+  }
+
+  function wirePicks() {
+    $$('#solveForm .stepBtn').forEach(button => button.onclick = () => {
+      const i = +button.dataset.f, f = fields[i], value = fieldValue(i);
+      setField(i, value === '' ? f.start : Math.min(f.options.length - 1, Math.max(0, +value + +button.dataset.d)));
+      tap();
+    });
+    $$('#solveForm .stepVal').forEach(ui => ui.onkeydown = event => {
+      const d = {ArrowUp:1, ArrowRight:1, ArrowDown:-1, ArrowLeft:-1}[event.key];
+      if (!d) return;
+      event.preventDefault();
+      const button = ui.parentElement.querySelector('[data-d="' + d + '"]');
+      if (!button.disabled) button.click();
+    });
+    $$('#solveForm .chip').forEach(chip => {
+      chip.onclick = () => { setField(+chip.dataset.f, chip.dataset.v); tap(); };
+      chip.onkeydown = event => {
+        const rtl = getComputedStyle(chip.parentElement).direction === 'rtl';
+        const d = {ArrowDown:1, ArrowUp:-1, ArrowRight:rtl ? -1 : 1, ArrowLeft:rtl ? 1 : -1}[event.key];
+        if (!d) return;
+        event.preventDefault();
+        const chips = [...chip.parentElement.querySelectorAll('.chip')];
+        const next = chips[(chips.indexOf(chip) + d + chips.length) % chips.length];
+        next.focus();
+        next.click();
+      };
+    });
   }
 
   function working() {
@@ -402,6 +468,332 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
     return {prompt, body, explanation, hint};
   }
 
+
+  /* ---------- The moving picture above the answers ---------- */
+  // One SVG per step. It redraws when a value is tapped or typed, so students
+  // see their own numbers in the picture before they press Check.
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  const isAr = s => /[؀-ۿ]/.test(s);
+  const textW = (s, px) => [...String(s)].reduce((w,c) => w + px * (/[₀-₉⁰-⁹⁺⁻]/.test(c) ? .45 : /[A-Z0-9]/.test(c) ? .66 : /[ .·]/.test(c) ? .3 : .55), 0);
+  // Arabic text runs right to left, which swaps what start and end mean; swap them back so the text sits where the layout put it.
+  const tx = (x, y, s, cls = '', anchor = 'middle', px = 0) => {
+    const rtl = isAr(s), a = rtl && anchor !== 'middle' ? (anchor === 'start' ? 'end' : 'start') : anchor;
+    return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" class="' + cls + '"' +
+      ' text-anchor="' + a + '"' + (px ? ' font-size="' + px.toFixed(1) + '"' : '') + (rtl ? ' direction="rtl"' : '') + '>' + esc(s) + '</text>';
+  };
+  const pillW = (label, px) => textW(label, px) + px * 1.2;
+  const pill = (cx, cy, label, cls, px) => {
+    const w = pillW(label, px), h = px * 1.9;
+    return '<g class="pill ' + cls + '"><rect x="' + (cx - w / 2).toFixed(1) + '" y="' + (cy - h / 2).toFixed(1) + '" width="' + w.toFixed(1) +
+      '" height="' + h.toFixed(1) + '" rx="' + (h / 2).toFixed(1) + '"/>' + tx(cx, cy + px * .36, label, 'ptx', 'middle', px) + '</g>';
+  };
+  // An electron: a small orange ball with a minus sign.
+  const electron = (x, y, rad = 7, cls = '') => '<g class="el ' + cls + '" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"><circle r="' + rad +
+    '"/><text y="' + (rad * .45).toFixed(1) + '" font-size="' + (rad * 1.5).toFixed(1) + '" text-anchor="middle">−</text></g>';
+  // Electrons that keep moving along a path. Negative begin times spread them out from the first frame.
+  const flow = (d, n, dur, rad = 7) => still() ? '' : Array.from({length:n}, (_,k) =>
+    '<g class="el"><circle r="' + rad + '"/><text y="' + (rad * .45).toFixed(1) + '" font-size="' + (rad * 1.5).toFixed(1) +
+    '" text-anchor="middle">−</text><animateMotion dur="' + dur + 's" repeatCount="indefinite" begin="-' + (k * dur / n).toFixed(2) +
+    's" path="' + d + '"/></g>').join('');
+  // Fit one row of items to the width. A gap item is a plus or an arrow.
+  function fitRow(items, W, px, minPx = 12) {
+    const widths = p => items.map(it => it.w ? it.w(p) : it.sep ? p * (W < 520 ? 1.1 : 1.5) : pillW(it.label, p));
+    const gap = W < 520 ? 4 : 8;
+    let ws = widths(px), total = () => ws.reduce((a,b) => a + b, 0) + gap * (items.length - 1);
+    while (px > minPx && total() > W - 16) { px -= .5; ws = widths(px); }
+    let x = (W - total()) / 2;
+    const xs = ws.map(w => { const c = x + w / 2; x += w + gap; return c; });
+    return {px, xs, ws};
+  }
+  const sepTx = (x, cy, s, px) => tx(x, cy + px * .36, s, 'sep', 'middle', px);
+
+  // Steps 1 and 2, and the results: the reaction itself, with oxidation numbers and electron arrows.
+  function sceneReaction(W, mode) {
+    const r = run, done = mode === 'done';
+    const names = [r.donor, r.acceptor, r.ion, r.product].map((f,k) => (done && r.coefficients[k % 2] > 1 ? r.coefficients[k % 2] : '') + f);
+    const items = [{label:names[0]},{sep:1},{label:names[1]},{sep:1},{label:names[2]},{sep:1},{label:names[3]}];
+    const L = fitRow(items, W, W < 520 ? 19 : 24), px = L.px, ph = px * 1.9;
+    const arcs = mode !== 'ox', cy = (arcs ? 76 : 30) + ph / 2 + 30, xs = [L.xs[0], L.xs[2], L.xs[4], L.xs[6]];
+    const side = ['loss','gain','loss','gain'];
+    const truth = [r.numbers[0][0], r.numbers[0][1], r.numbers[1][0], r.numbers[1][1]].map(sgn);
+    const known = mode !== 'ox' || solved;
+    // Field order in step 1: donor before, ion after, acceptor before, product after.
+    const shown = known ? truth : [0,2,1,3].map(pickedText);
+    let svg = '';
+    names.forEach((n,k) => svg += pill(xs[k], cy, n, known ? side[k] : '', px));
+    svg += sepTx(L.xs[1], cy, '+', px) + sepTx(L.xs[3], cy, '→', px) + sepTx(L.xs[5], cy, '+', px);
+    const by = cy - ph / 2 - 20;
+    shown.forEach((v,k) => {
+      const cls = known ? side[k] : v === null ? 'unk' : 'pick';
+      svg += '<g class="badge ' + cls + (known && mode === 'ox' ? ' pop' : '') + '"><circle cx="' + xs[k].toFixed(1) + '" cy="' + by.toFixed(1) + '" r="16"/>' +
+        tx(xs[k], by + 5, v === null ? '?' : v, 'btx', 'middle', 14) + '</g>';
+    });
+    if (mode !== 'ox') {
+      // Which way did the student say each atom changes? After Check, the true answer.
+      const role = i => solved || done ? i : picked(i * 2);
+      const arc = (i, d, lx, ly, count) => {
+        const c = role(i), cls = c === null ? 'unk' : c ? 'gain' : 'loss';
+        const name = c === null ? '?' : c ? t('reduction','اختزال') : t('oxidation','أكسدة');
+        return '<path class="arc ' + cls + '" d="' + d + '" marker-end="url(#solveHead' + (c === null ? 'U' : c ? 'G' : 'L') + ')"/>' +
+          tx(lx, ly, name, 'alab arcl c-' + cls, 'middle', 14) + (solved || done ? tx(lx, ly + (i ? 17 : -16), count, 'arcn data c-' + cls, 'middle', 13) : '');
+      };
+      const top = by - 46, bot = cy + ph / 2 + 44;
+      svg += arc(0, 'M' + xs[0] + ' ' + (by - 17) + ' C' + xs[0] + ' ' + top + ' ' + xs[2] + ' ' + top + ' ' + xs[2] + ' ' + (by - 19),
+        (xs[0] + xs[2]) / 2, top - 4, '−' + electrons(r.lost));
+      svg += arc(1, 'M' + xs[1] + ' ' + (cy + ph / 2 + 2) + ' C' + xs[1] + ' ' + bot + ' ' + xs[3] + ' ' + bot + ' ' + xs[3] + ' ' + (cy + ph / 2 + 4),
+        (xs[1] + xs[3]) / 2, bot + 12, '+' + electrons(r.gained));
+      if (solved || done) {
+        const y0 = cy + ph / 2 + 3, mid = (xs[0] + xs[1]) / 2;
+        svg += flow('M' + xs[0] + ' ' + y0 + ' Q' + mid + ' ' + (y0 + 34) + ' ' + xs[1] + ' ' + y0, 3, 1.8, 6);
+      }
+    }
+    const H = cy + ph / 2 + (arcs ? 86 : 26);
+    const label = known ? names.map((n,k) => n + ' ' + truth[k]).join(', ') : t('Reaction with oxidation numbers to fill in','التفاعل مع أعداد التأكسد المطلوبة');
+    return {H, svg, label};
+  }
+
+  // Step 3: each half-reaction, with the electrons drawn on the side the student picked.
+  function sceneHalves(W) {
+    const r = run, rowH = r.acid ? 92 : 84, H = 30 + rowH * 2;
+    let svg = '';
+    [0,1].forEach(i => {
+      const acid = i && r.acid, f = i === 0 ? 0 : acid ? 4 : 2;
+      const sideV = solved ? 1 - i : picked(f);
+      const raw = solved ? (i ? r.gained : r.lost) : pickedText(f + 1);
+      const n = raw === null ? null : +raw;
+      const water = acid ? (solved ? 4 : pickedText(2)) : null, hplus = acid ? (solved ? 8 : pickedText(3)) : null;
+      const eLabel = (n === null ? '?' : n === 1 ? '' : n) + 'e⁻';
+      const dots = n === null ? 1 : Math.min(n, 8);
+      const eItem = {e:1, label:eLabel, w:p => textW(eLabel, p) + dots * p * .62 + 6};
+      const cls = i ? 'gain' : 'loss';
+      const items = [];
+      const add = it => { if (items.length) items.push({sep:'+'}); items.push(it); };
+      if (sideV === 0) add(eItem);
+      add({label:i ? r.acceptor : r.donor, cls});
+      if (acid) add({label:(hplus === null ? '□' : hplus === '1' ? '' : hplus) + 'H⁺', cls:'soft'});
+      items.push({sep:'→'});
+      const before = items.length;
+      items.push({label:i ? r.product : r.ion, cls});
+      if (acid) { items.push({sep:'+'}); items.push({label:(water === null ? '□' : water === '1' ? '' : water) + 'H₂O', cls:'soft'}); }
+      if (sideV === 1) { items.push({sep:'+'}); items.push(eItem); }
+      const L = fitRow(items, W, W < 520 ? 17 : 21, 11), px = L.px, cy = 14 + rowH * i + rowH / 2 + 12;
+      svg += tx(W < 520 ? 10 : 16, cy - px * 1.9 / 2 - 10, i ? t('Reduction','الاختزال') : t('Oxidation','الأكسدة'), 'rowt c-' + cls, 'start', 14);
+      let eX = null;
+      items.forEach((it,k) => {
+        const x = L.xs[k];
+        if (it.sep) svg += sepTx(x, cy, k === before - 1 ? '→' : '+', px);
+        else if (it.e) {
+          const x0 = x - L.ws[k] / 2;
+          svg += tx(x0, cy + px * .36, eLabel, 'data c-' + (n === null ? 'unk' : 'el'), 'start', px * .9);
+          const dx = x0 + textW(eLabel, px) + px * .4;
+          for (let d = 0; d < dots; d++) svg += n === null ? '<circle class="ghostEl" cx="' + (dx + d * px * .62) + '" cy="' + cy + '" r="' + px * .27 + '"/>'
+            : electron(dx + d * px * .62, cy, px * .27, solved ? 'pop' : '');
+          eX = x;
+        } else svg += pill(x, cy, it.label, it.cls, px);
+      });
+      if (sideV === null) svg += tx(L.xs[before - 1], cy + px * 1.9 / 2 + 16, t('electrons go on which side?','في أي طرف الإلكترونات؟'), 'small', 'middle', 12);
+      if (solved && eX !== null) {
+        const sx = i ? eX : L.xs[0], ex = i ? L.xs[2] : eX, y = cy + px;
+        svg += flow('M' + sx + ' ' + y + ' Q' + (sx + ex) / 2 + ' ' + (y + 18) + ' ' + ex + ' ' + y, 2, 1.6, px * .25);
+      }
+    });
+    return {H, svg, label:r.half.join('; ')};
+  }
+
+  // Step 4: electrons lost (top) must equal electrons gained (bottom).
+  function sceneBalance(W) {
+    const r = run, H = 196, fsN = W < 520 ? 12 : 14,
+      left = Math.max(W < 520 ? 66 : 90, Math.ceil(Math.max(...[r.donor, r.acceptor].map(n => [...('9 × ' + n)].length)) * fsN * .62) + (W < 520 ? 16 : 24)), right = W < 520 ? 74 : 110, area = W - left - right;
+    const mult = [0,1].map(i => solved ? r.coefficients[i] : pickedText(i) === null ? null : +pickedText(i));
+    const per = [r.lost, r.gained];
+    const totals = mult.map((m,i) => m === null ? null : m * per[i]);
+    let svg = '';
+    const rowY = [62, 146];
+    [0,1].forEach(i => {
+      const cls = i ? 'gain' : 'loss', y = rowY[i], m = mult[i];
+      svg += tx(W < 520 ? 8 : 14, y - 26, i ? t('Gained','مكتسبة') : t('Lost','مفقودة'), 'rowt c-' + cls, 'start', 14);
+      const name = i ? r.acceptor : r.donor;
+      svg += tx(W < 520 ? 8 : 14, y + 5, (m === null ? '?' : m) + ' × ' + name, 'data', 'start', fsN);
+      if (m === null) { svg += '<rect class="ghostBox" x="' + left + '" y="' + (y - 16) + '" width="' + Math.max(40, area * .5) + '" height="32" rx="16"/>'; return; }
+      const groupW = per[i] * 15 + 12, fit = Math.max(1, Math.floor(area / groupW)), show = Math.min(m, fit);
+      for (let g = 0; g < show; g++) {
+        const gx = left + g * groupW;
+        svg += '<rect class="grp ' + cls + '" x="' + gx + '" y="' + (y - 14) + '" width="' + (groupW - 6) + '" height="28" rx="14"/>';
+        for (let d = 0; d < per[i]; d++) svg += electron(gx + 10 + d * 15, y, 6);
+      }
+      if (m > show) svg += tx(left + show * groupW + 4, y + 5, '+' + (m - show), 'small', 'start', 13);
+    });
+    const ready = totals.every(v => v !== null), even = ready && totals[0] === totals[1];
+    totals.forEach((v,i) => svg += tx(W - right + 10, rowY[i] + 5, '= ' + (v === null ? '?' : v) + 'e⁻', 'data', 'start', W < 520 ? 13 : 16));
+    const mark = !ready ? '?' : even ? '=' : '≠', mcls = !ready ? 'unk' : even ? 'ok' : 'bad';
+    svg += '<g class="mark ' + mcls + (even && solved ? ' pop' : '') + '"><circle cx="' + (W - right / 2 + 8) + '" cy="104" r="17"/>' +
+      tx(W - right / 2 + 8, 111, mark, 'mtx', 'middle', 20) + '</g>';
+    if (ready) svg += tx(left + area / 2, 108, even ? t('Electrons lost = electrons gained','المفقودة = المكتسبة')
+      : t('Not equal yet. Change a multiplier.','غير متساوية بعد. غيّر أحد المعاملين.'), 'small c-' + (even ? 'ok' : 'bad'), 'middle', 13);
+    if (solved && !still()) {
+      // Each lost electron drops to a place in the gained row.
+      const pos = (i) => { const out = []; const groupW = per[i] * 15 + 12;
+        for (let g = 0; g < mult[i]; g++) for (let d = 0; d < per[i]; d++) out.push([left + g * groupW + 10 + d * 15, rowY[i]]); return out; };
+      const a = pos(0), b = pos(1);
+      a.slice(0, 12).forEach(([x,y],k) => { if (b[k] && x < W - right && b[k][0] < W - right)
+        svg += '<g class="el fly"><circle r="6"/><animateMotion dur="2.4s" repeatCount="indefinite" begin="-' + (k * .12).toFixed(2) +
+          's" path="M' + x + ' ' + y + ' L' + b[k][0] + ' ' + b[k][1] + '"/></g>'; });
+    }
+    return {H, svg, label:totals.map(v => v ?? '?').join(' and ') + ' electrons'};
+  }
+
+  // Step 5: the two couples on a line of reduction potentials. The arrow is the student's E°cell.
+  function scenePotential(W) {
+    const r = run, H = 218, x0 = W < 520 ? 22 : 40, x1 = W - (W < 520 ? 22 : 40), vmin = -2, vmax = 1;
+    const X = v => x0 + (v - vmin) / (vmax - vmin) * (x1 - x0), y = 96;
+    let svg = '<line class="axis" x1="' + x0 + '" y1="' + y + '" x2="' + x1 + '" y2="' + y + '"/>';
+    for (let v = vmin; v <= vmax + 1e-9; v += .5) {
+      const major = Number.isInteger(v);
+      if (!major && W < 520) continue;
+      svg += '<line class="tick" x1="' + X(v) + '" y1="' + (y - 5) + '" x2="' + X(v) + '" y2="' + (y + 5) + '"/>' +
+        tx(X(v), y + 22, (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1), 'small', 'middle', 12);
+    }
+    svg += tx(x1, y + 40, 'E° (V)', 'small', 'end', 12);
+    const shownEl = r.acid ? [] : r.atoms;
+    Object.entries(potential).forEach(([el,v]) => { if (!shownEl.includes(el))
+      svg += '<circle class="other" cx="' + X(v) + '" cy="' + y + '" r="4"/>' + tx(X(v), y - 10, el, 'small', 'middle', 12); });
+    if (r.acid) {
+      const couples = ['Fe³⁺/Fe²⁺','MnO₄⁻/Mn²⁺'];
+      couples.forEach((c,i) => {
+        const cx = W / 2 + (i ? 1 : -1) * Math.min(130, W * .22), cy = 168;
+        svg += '<g class="flag ' + (i ? 'gain' : 'loss') + '"><rect x="' + (cx - 66) + '" y="' + (cy - 18) + '" width="132" height="36" rx="10"/>' +
+          tx(cx, cy + 6, c + (solved ? '  ✗' : '  ?'), 'data', 'middle', 14) + '</g>';
+      });
+      svg += tx(W / 2, 34, solved ? t('Neither couple is on this table.','لا يوجد أي من الزوجين في هذا الجدول.')
+        : t('Are these couples on the table?','هل هذان الزوجان في الجدول؟'), 'alab' + (solved ? ' c-bad' : ''), 'middle', 15);
+      return {H, svg, label:'Table of reduction potentials; Fe3+/Fe2+ and MnO4-/Mn2+ are not listed'};
+    }
+    const va = potential[r.atoms[0]], vc = potential[r.atoms[1]];
+    const flag = (v, i, depth) => {
+      const cls = i ? 'gain' : 'loss', x = X(v), w = W < 520 ? 116 : 150;
+      const lx = Math.min(W - w / 2 - 4, Math.max(w / 2 + 4, x));
+      const couple = (i ? r.acceptor + '/' + r.product : r.ion + '/' + r.donor);
+      return '<line class="stem ' + cls + '" x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="' + (y + depth - 18) + '"/>' +
+        '<circle class="dotv ' + cls + '" cx="' + x + '" cy="' + y + '" r="7"/>' +
+        '<g class="flag ' + cls + '"><rect x="' + (lx - w / 2) + '" y="' + (y + depth - 18) + '" width="' + w + '" height="36" rx="10"/>' +
+        tx(lx, y + depth - 2, (i ? t('cathode','مهبط') : t('anode','مصعد')) + ' · ' + r.potentials[i] + ' V', 'data', 'middle', W < 520 ? 12 : 13) +
+        tx(lx, y + depth + 13, couple, 'small', 'middle', 11.5) + '</g>';
+    };
+    svg += flag(va, 0, 52) + flag(vc, 1, 96);
+    // The student's typed value draws the arrow from the anode.
+    const typed = solved ? +r.cell : readNumber(fieldValue(0));
+    const has = Number.isFinite(typed);
+    const end = has ? Math.max(vmin, Math.min(vmax, va + typed)) : vc;
+    const right = has && Math.abs(typed - +r.cell) < .006;
+    const cls = !has ? 'unk' : right ? 'ok' : 'bad', ay = y - 30;
+    svg += '<path class="arc ' + cls + '" d="M' + X(va) + ' ' + (y - 8) + ' L' + X(va) + ' ' + ay + ' L' + X(end) + ' ' + ay + '" marker-end="url(#solveHead' +
+      (cls === 'unk' ? 'U' : cls === 'ok' ? 'O' : 'B') + ')"/>';
+    svg += tx((X(va) + X(end)) / 2, ay - 10, 'E°cell = ' + (has ? (typed > 0 ? '+' : '') + typed + ' V' : '? V'), 'data c-' + cls, 'middle', W < 520 ? 14 : 16);
+    if (solved) svg += tx(W / 2, 22, t('Positive E°cell: the reaction is spontaneous ✓','جهد موجب: التفاعل تلقائي ✓'), 'alab c-ok', 'middle', 14);
+    return {H, svg, label:'Anode ' + r.potentials[0] + ' V, cathode ' + r.potentials[1] + ' V, E°cell ' + (has ? typed : 'unknown')};
+  }
+
+  // Step 6: mass bars first, then mole ÷ coefficient bars that show the limiting reactant.
+  function sceneLimit(W) {
+    const r = run, H = 200, species = [r.donor, r.acceptor], narrow = W < 520, left = narrow ? 64 : 96, right = narrow ? (solved ? 18 : 64) : 150, area = W - left - right;
+    // On a phone the value goes above its bar, so the bars can use the full width.
+    const lbl = (w, y) => narrow ? [left, y - 20] : [left + w + 8, y + 5];
+    const choices = [...species].sort(), mine = picked(2) === null ? null : species.indexOf(choices[picked(2)]);
+    const rowY = [78, narrow && solved ? 152 : 138];
+    let svg = '';
+    const head = solved ? t('Moles ÷ coefficient','المولات ÷ المعامل') : t('Given mass','الكتلة المعطاة');
+    svg += tx(W / 2, 30, head, 'alab', 'middle', 15);
+    if (!solved) svg += tx(W / 2, 48, t('A bigger mass does not mean more reaction.','الكتلة الأكبر لا تعني تفاعلًا أكثر.'), 'small', 'middle', 12);
+    const mx = Math.max(...r.grams), ex = Math.max(...r.extent);
+    species.forEach((f,i) => {
+      const y = rowY[i], wMass = area * r.grams[i] / mx, wExt = area * r.extent[i] / ex;
+      svg += tx(left - 10, y + 6, f, 'ptx', 'end', W < 520 ? 15 : 18);
+      if (!solved) {
+        svg += '<rect class="bar mass" x="' + left + '" y="' + (y - 14) + '" width="' + wMass + '" height="28" rx="6"/>' +
+          tx(left + wMass + 8, y + 5, three(r.grams[i]) + ' g', 'data', 'start', 14);
+        if (mine === i) svg += '<rect class="mine" x="' + (left - 4) + '" y="' + (y - 18) + '" width="' + (wMass + 8) + '" height="36" rx="9"/>';
+        return;
+      }
+      const lim = i === r.limit, anim = d => still() ? '' : '<animate attributeName="width" from="' + wMass + '" to="' + d + '" dur=".9s" fill="freeze"/>';
+      if (lim) svg += '<rect class="bar lim" x="' + left + '" y="' + (y - 14) + '" width="' + wExt + '" height="28" rx="6">' + anim(wExt) + '</rect>' +
+        tx(...lbl(wExt, y), three(r.extent[i]) + ' · ' + t('limiting','المحدِّدة'), 'data c-ok', 'start', 13);
+      else {
+        const used = area * r.extent[r.limit] / ex;
+        svg += '<rect class="bar left" x="' + left + '" y="' + (y - 14) + '" width="' + wExt + '" height="28" rx="6">' + anim(wExt) + '</rect>' +
+          '<rect class="bar used" x="' + left + '" y="' + (y - 14) + '" width="' + used + '" height="28" rx="6">' + anim(used) + '</rect>' +
+          tx(...lbl(wExt, y), three(r.extent[i]) + ' · ' + t('excess','فائضة'), 'data', 'start', 13) +
+          tx(left + (used + wExt) / 2, y + 30, t('left over','متبقٍّ') + ' ' + three(r.left) + ' g', 'small', 'middle', 12);
+      }
+    });
+    return {H, svg, label:solved ? 'Limiting reactant ' + species[r.limit] : 'Given masses ' + r.grams.join(' g and ') + ' g'};
+  }
+
+  // Step 7: actual mass inside the theoretical mass. The fill follows the student's number.
+  function sceneYield(W) {
+    const r = run, H = 176, x0 = W < 520 ? 16 : 40, x1 = W - (W < 520 ? 16 : 40), y = 84, h = 40;
+    const theo = solved ? r.theoretical : readNumber(fieldValue(0));
+    const has = Number.isFinite(theo) && theo > 0;
+    const frac = has ? r.actual / theo : 0, over = frac > 1;
+    const fill = Math.min(1.08, frac) * (x1 - x0);
+    let svg = tx(W / 2, 28, t('Product','الناتج') + ' · ' + r.product, 'alab', 'middle', 15);
+    svg += '<rect class="track' + (has ? '' : ' ghostBox') + '" x="' + x0 + '" y="' + y + '" width="' + (x1 - x0) + '" height="' + h + '" rx="10"/>';
+    if (has) svg += '<rect class="fillbar' + (over ? ' bad' : '') + '" x="' + x0 + '" y="' + y + '" width="' + fill + '" height="' + h + '" rx="10">' +
+      (still() || !solved ? '' : '<animate attributeName="width" from="0" to="' + fill + '" dur="1s" fill="freeze"/>') + '</rect>';
+    svg += tx(x0, y - 10, t('actual','الفعلية') + ' ' + three(r.actual) + ' g', 'data', 'start', 13);
+    svg += tx(x1, y - 10, t('theoretical','النظرية') + ' ' + (has ? three(theo) : '?') + ' g', 'data', 'end', 13);
+    const pct = has ? three(100 * frac) + '%' : '?%';
+    const right = solved || (has && three(theo) === three(r.theoretical));
+    svg += tx(W / 2, y + h + 34, t('Percent yield','المردود المئوي') + ' = ' + pct, 'alab c-' + (!has ? 'unk' : over ? 'bad' : right ? 'ok' : 'el'), 'middle', 18);
+    if (over) svg += tx(W / 2, y + h + 52, t('More than 100% is not possible. Check the theoretical mass.','لا يمكن أن يزيد على ١٠٠٪. راجع الكتلة النظرية.'), 'small c-bad', 'middle', 12);
+    return {H, svg, label:'Percent yield ' + pct};
+  }
+
+  const DEFS = '<defs>' + [['L','loss'],['G','gain'],['U','unk'],['O','ok'],['B','bad']].map(([k,c]) =>
+    '<marker id="solveHead' + k + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
+    '<path class="head c-' + c + '" d="M0 0 L10 5 L0 10 z"/></marker>').join('') +
+    '<pattern id="solveHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+    '<rect class="hatchBg" width="8" height="8"/><line class="hatch" x1="0" y1="0" x2="0" y2="8"/></pattern></defs>';
+
+  function updateScene() {
+    const el = $('#solveScene');
+    if (!el) return;
+    const W = Math.round(Math.min(980, Math.max(280, el.clientWidth || 640)));
+    const s = step === 7 ? sceneReaction(W, 'done') : [
+      () => sceneReaction(W, 'ox'), () => sceneReaction(W, 'agents'), () => sceneHalves(W), () => sceneBalance(W),
+      () => scenePotential(W), () => sceneLimit(W), () => sceneYield(W)][step]();
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + Math.round(s.H) + '" width="' + W + '" height="' + Math.round(s.H) +
+      '" role="img" aria-label="' + esc(s.label) + '" direction="ltr">' + DEFS + s.svg + '</svg>';
+  }
+  let sceneTimer;
+  addEventListener('resize', () => { clearTimeout(sceneTimer); sceneTimer = setTimeout(() => { if (!host.closest('[hidden]')) updateScene(); }, 120); });
+
+  // A seven-dot path. Finished steps turn green.
+  let celebrate = false;
+  function pathHTML() {
+    return '<ol class="solvePath" aria-label="' + t('Progress','التقدم') + '">' + labels.map((l,k) => {
+      const done = step === 7 || k < step || (k === step && solved), now = k === step;
+      return '<li class="' + (done ? 'done' : '') + (now ? ' now' : '') + (now && celebrate ? ' pop' : '') + '"' + (now ? ' aria-current="step"' : '') +
+        '><span class="dot" dir="ltr">' + (done ? '✓' : k + 1) + '</span><span class="lab">' + t(...l) + '</span></li>';
+    }).join('') + '</ol>';
+  }
+
+  function tone(freq, length, volume = .03, type = 'sine') {
+    if (!sound || !window.AudioContext) return;
+    audio ??= new AudioContext();
+    audio.resume();
+    const oscillator = audio.createOscillator(), gain = audio.createGain();
+    oscillator.type = type;
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.frequency.value = freq;
+    gain.gain.value = volume;
+    gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + length);
+    oscillator.start();
+    oscillator.stop(audio.currentTime + length + .01);
+  }
+  const tap = () => tone(880, .04, .02);
+  const buzz = () => tone(160, .18, .03, 'triangle');
+
   function summary() {
     const r = run, species = [r.donor,r.acceptor];
     const row = (en,ar,value) => '<tr><th scope="row">' + en + '<span lang="ar" dir="rtl">' + ar +
@@ -441,10 +833,6 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
     oscillator.stop(audio.currentTime + 0.13);
   }
 
-  function transferScene() {
-    return '<div class="transfer" dir="ltr">' + chem(run.donor) + '<span><b>e⁻</b></span>→ ' + chem(run.acceptor) + '</div>';
-  }
-
   function readNumber(value) {
     return num(value.replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace('٫','.'));
   }
@@ -454,22 +842,32 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
     if (solved) return moveTo(step + 1);
     let error;
     fields.forEach(({answer,why,options},i) => {
-      const input = $('#solveField' + i);
+      const input = $('#solveField' + i), ui = $('#solveField' + i + 'V') || input;
       const value = readNumber(input.value);
       const correct = options ? value === answer : value > 0 && three(value) === three(+answer);
-      input.setAttribute('aria-invalid',String(!correct));
-      if (!correct && !error) error = {input,why};
+      ui.setAttribute('aria-invalid',String(!correct));
+      if (!correct && !error) error = {input,ui,why};
     });
     const note = $('#solveNote');
     if (error) {
       note.className = 'incorrect';
       note.textContent = error.input.value.trim() ? error.why : t('Fill in the missing answer.','أكمل الإجابة الناقصة.');
-      error.input.focus();
+      const target = error.ui.classList.contains('chips') ? error.ui.querySelector('[aria-checked=true]') || error.ui.querySelector('.chip') : error.ui;
+      target.focus();
+      buzz();
+      if (!still()) {
+        const box = error.ui.closest('.stepper, .chips') || error.ui;
+        box.classList.remove('shake');
+        void box.offsetWidth;
+        box.classList.add('shake');
+      }
       return;
     }
     solved = true;
     chime();
+    celebrate = true;
     render();
+    celebrate = false;
     $('#solveCheck').focus();
   }
 
@@ -477,8 +875,10 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
     fields.forEach(({answer,options},i) => {
       const input = $('#solveField' + i);
       input.value = options || typeof answer === 'string' ? answer : three(answer);
-      input.removeAttribute('aria-invalid');
+      ($('#solveField' + i + 'V') || input).removeAttribute('aria-invalid');
+      syncField(i);
     });
+    updateScene();
     $('#solveNote').className = '';
     $('#solveNote').textContent = t('Read the answers, then check this step.','راجع الإجابات ثم تحقّق من هذه الخطوة.');
     $('#solveCheck').focus();
@@ -514,9 +914,11 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
       event.target.textContent = t(sound ? 'Sound on' : 'Sound off',sound ? 'الصوت مفعّل' : 'الصوت متوقف');
     };
     if (step === 7) {
-      host.insertAdjacentHTML('beforeend',summary() + '<div class="transport"><button class="btn primary" id="solveAgain">' +
+      host.insertAdjacentHTML('beforeend','<div class="group sceneCard">' + pathHTML() + '<figure class="scene" id="solveScene"></figure></div>' +
+        summary() + '<div class="transport"><button class="btn primary" id="solveAgain">' +
         (index === 0 ? t('Next · Cu + Ag⁺','التالي · ') + (arabic ? chem('Cu + Ag⁺') : '') : t('Try again','حاول مجددًا')) + '</button></div>');
       $('#solveAgain').onclick = () => start(index === 0 ? 1 : index);
+      updateScene();
       return;
     }
     const w = working();
@@ -528,12 +930,13 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
     host.insertAdjacentHTML('beforeend',
       '<div class="solveGrid"><form class="group" id="solveForm">' +
       '<div class="stepHeading"><h2 id="solveTitle" tabindex="-1">' + title + '</h2><strong>' +
-        t('Step ','الخطوة ') + chem((step + 1) + ' / 7') + '</strong></div>' +
-      '<progress aria-label="' + title + '" value="' + (step + 1) + '" max="7"></progress>' +
-      '<div class="reaction" dir="ltr">' + (step > 3 || (step === 3 && solved) ? r.equation : r.skeleton) + '</div>' +
+        t('Step ','الخطوة ') + '<bdi dir="ltr">' + chem((step + 1) + ' / 7') + '</bdi></strong></div>' +
+      pathHTML() +
+      (step >= 2 ? '<div class="reaction" dir="ltr">' + (step > 3 || (step === 3 && solved) ? r.equation : r.skeleton) + '</div>' : '') +
+      '<figure class="scene" id="solveScene"></figure>' +
       '<p class="prompt">' + w.prompt + '</p><div class="answers">' + w.body + '</div>' +
       '<div id="solveNote" role="status">' + (solved ? '<strong>✓ ' + t('Correct','إجابة صحيحة') + '</strong> ' +
-        (step === 1 ? transferScene() : '') + w.explanation : '') + '</div>' +
+        w.explanation : '') + '</div>' +
       '<div class="transport">' + (solved ? '' : '<button type="button" class="btn" id="solveHelp">' +
         (hinted ? t('Show answer','عرض الإجابة') : t('Hint','تلميح')) + '</button>') +
       '<button class="btn primary" id="solveCheck">' + (solved ? next : t('Check','تحقّق')) + '</button></div></form>' +
@@ -548,6 +951,12 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
       input.value = solved && !options ? (typeof answer === 'string' ? answer : three(answer)) : saved[i] ?? '';
       input.disabled = solved;
     });
+    fields.forEach((f,i) => syncField(i));
+    $$('#solveForm .stepBtn, #solveForm .chip').forEach(button => button.disabled = solved);
+    if (solved) $$('#solveForm .stepVal').forEach(ui => ui.tabIndex = -1);
+    wirePicks();
+    $('#solveForm').oninput = updateScene;
+    updateScene();
     if (!solved) {
       if (hinted) $('#solveNote').innerHTML = w.hint;
       $('#solveHelp').onclick = event => {
@@ -568,6 +977,7 @@ readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();
   LAB.onScreen = id => {
     onScreen(id);
     if (id === 'solve') {
+      requestAnimationFrame(updateScene);
       const active = $('.lg-nav [data-ph="solve"]');
       active.parentElement.scrollLeft = active.offsetLeft - (active.parentElement.clientWidth - active.offsetWidth) / 2;
     }

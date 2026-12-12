@@ -50,13 +50,6 @@
 #solveNote:empty{display:none}
 #solveNote.incorrect{border-color:var(--bad)}
 #solveCheck{margin-inline-start:auto}
-#solver .transfer{display:flex;align-items:center;gap:8px;font-weight:bold;margin-block:6px}
-#solver .transfer span{display:flex;align-items:center;width:130px;height:2px;background:var(--line)}
-#solver .transfer b{background:var(--surface);border:1px solid var(--accent);border-radius:50%;text-align:center;width:32px;line-height:30px;transform:translateX(96px)}
-@media(prefers-reduced-motion:no-preference){
-  #solver .transfer b{animation:sendElectron 1.2s ease-in-out}
-  @keyframes sendElectron{from{transform:translateX(0)}}
-}
 #solver .results{width:min(100%,940px);margin:auto;gap:8px}
 #solver table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.35}
 #solver :is(th,td){padding:5px 8px;border-top:1px solid var(--line);text-align:left;white-space:normal;overflow-wrap:anywhere;color:var(--ink)}
@@ -113,4 +106,119 @@
 @media(min-width:1700px){
   #solver,#solver .prompt,#solver .part strong{font-size:20px}
   #solver .group{gap:20px}
+}
+
+/* Solve it · step path, tap-to-pick answers and the moving picture */
+#solver .solvePath{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+#solver .solvePath li{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;text-align:center;font-size:13px;line-height:1.25;color:var(--muted);min-width:0}
+#solver .solvePath li::before{content:"";position:absolute;top:15px;inset-inline-end:50%;width:100%;height:3px;background:var(--line)}
+#solver .solvePath li:first-child::before{display:none}
+#solver .solvePath li:is(.done,.now)::before{background:var(--accent)}
+#solver .solvePath .dot{position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--surface);border:2px solid var(--line);font:700 14px var(--data);color:var(--muted)}
+#solver .solvePath .now .dot{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+#solver .solvePath .done .dot{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+#solver .solvePath .now .lab{color:var(--ink);font-weight:700}
+#solver .sceneCard{width:min(100%,940px);margin:auto;gap:12px}
+#solver .scene{position:static;flex:none;margin:0;border:0;border-radius:var(--r-card);background:var(--sunk);overflow:hidden;min-height:0;max-height:none;aspect-ratio:auto}
+#solver .scene svg{display:block;width:100%;height:auto}
+#solver .scene text{fill:var(--ink);font-family:var(--body)}
+#solver .scene .ptx{font-weight:700}
+#solver .scene :is(.data,.btx,.mtx){font-family:var(--data);font-weight:600}
+#solver .scene .btx,#solver .scene .mtx{font-weight:700}
+#solver .scene .small,#solver .scene .sep{fill:var(--muted)}
+#solver .scene .alab,#solver .scene .rowt{font-weight:700}
+#solver .scene .arcl,#solver .scene .arcn{paint-order:stroke;stroke:var(--sunk);stroke-width:5px;stroke-linejoin:round}
+#solver .scene .pill rect{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+#solver .scene .pill.loss rect{stroke:var(--rose);stroke-width:2.5}
+#solver .scene .pill.gain rect{stroke:var(--solid);stroke-width:2.5}
+#solver .scene .pill.soft rect{stroke-dasharray:4 3}
+#solver .scene .badge circle{fill:var(--surface);stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3}
+#solver .scene .badge.pick circle{stroke:var(--accent);stroke-width:2.5;stroke-dasharray:none}
+#solver .scene .badge.loss circle{fill:var(--rose);stroke:var(--rose);stroke-dasharray:none}
+#solver .scene .badge.gain circle{fill:var(--solid);stroke:var(--solid);stroke-dasharray:none}
+#solver .scene .badge:is(.loss,.gain) text{fill:var(--surface)}
+#solver .scene .arc{fill:none;stroke-width:2.5}
+#solver .scene .arc.loss{stroke:var(--rose)}
+#solver .scene .arc.gain{stroke:var(--solid)}
+#solver .scene .arc.ok{stroke:var(--ok)}
+#solver .scene .arc.bad{stroke:var(--bad)}
+#solver .scene .arc.unk{stroke:var(--muted);stroke-dasharray:5 4}
+#solver .scene .head.c-loss{fill:var(--rose)}
+#solver .scene .head.c-gain{fill:var(--solid)}
+#solver .scene .head.c-ok{fill:var(--ok)}
+#solver .scene .head.c-bad{fill:var(--bad)}
+#solver .scene .head.c-unk{fill:var(--muted)}
+#solver .scene .c-loss{fill:var(--rose)}
+#solver .scene .c-gain{fill:var(--solid)}
+#solver .scene .c-ok{fill:var(--ok)}
+#solver .scene .c-bad{fill:var(--bad)}
+#solver .scene .c-unk{fill:var(--muted)}
+#solver .scene .c-el{fill:var(--gas)}
+#solver .scene .el circle{fill:var(--gas)}
+#solver .scene .el text{fill:#fff;font:700 11px var(--body)}
+#solver .scene .el.fly circle{fill:var(--gas);opacity:.75}
+#solver .scene .ghostEl{fill:none;stroke:var(--muted);stroke-dasharray:3 3}
+#solver .scene .ghostBox{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 5}
+#solver .scene .grp{fill:var(--surface);stroke-width:1.5}
+#solver .scene .grp.loss{stroke:var(--rose)}
+#solver .scene .grp.gain{stroke:var(--solid)}
+#solver .scene .mark circle{fill:var(--surface);stroke:var(--muted);stroke-width:2}
+#solver .scene .mark.ok circle{fill:var(--ok);stroke:var(--ok)}
+#solver .scene .mark.bad circle{fill:var(--bad);stroke:var(--bad)}
+#solver .scene .mark:is(.ok,.bad) text{fill:var(--surface)}
+#solver .scene .axis{stroke:var(--muted);stroke-width:2}
+#solver .scene .tick{stroke:var(--muted);stroke-width:1.5}
+#solver .scene .other{fill:var(--muted)}
+#solver .scene .stem{stroke-width:2;stroke-dasharray:3 3}
+#solver .scene .stem.loss,#solver .scene .flag.loss rect{stroke:var(--rose)}
+#solver .scene .stem.gain,#solver .scene .flag.gain rect{stroke:var(--solid)}
+#solver .scene .dotv.loss{fill:var(--rose)}
+#solver .scene .dotv.gain{fill:var(--solid)}
+#solver .scene .flag rect{fill:var(--surface);stroke-width:2}
+#solver .scene .bar.mass{fill:var(--muted);opacity:.55}
+#solver .scene .bar.lim{fill:var(--ok)}
+#solver .scene .bar.used{fill:var(--solid)}
+#solver .scene .bar.left{fill:url(#solveHatch);stroke:var(--solid);stroke-width:1.5}
+#solver .scene .hatchBg{fill:var(--surface)}
+#solver .scene .hatch{stroke:var(--solid);stroke-width:2.5;opacity:.5}
+#solver .scene .mine{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-dasharray:6 4}
+#solver .scene .track{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+#solver .scene .track.ghostBox{fill:none;stroke:var(--muted)}
+#solver .scene .fillbar{fill:var(--solid)}
+#solver .scene .fillbar.bad{fill:var(--bad)}
+#solver .pick{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;min-width:0}
+#solver .pick.wide{display:grid;justify-content:stretch}
+#solver .stepper{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface)}
+#solver .stepBtn{width:44px;height:44px;border:0;border-radius:50%;background:var(--sunk);color:var(--ink);font:700 22px/1 var(--body);cursor:pointer;touch-action:manipulation}
+#solver .stepBtn:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 18%,var(--sunk))}
+#solver .stepBtn:disabled{opacity:.3;cursor:default}
+#solver .stepVal{min-width:50px;text-align:center;font:700 20px/1 var(--data);color:var(--muted)}
+#solver .stepVal.set{color:var(--ink)}
+#solver .stepVal[aria-invalid=true]{border:0}
+#solver .stepper:has([aria-invalid=true]){border:2px solid var(--bad)}
+#solver .chips{display:flex;flex-wrap:wrap;gap:8px}
+#solver .chip{min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:700 16px/1.25 var(--body);cursor:pointer;touch-action:manipulation}
+#solver .chip:hover:not(:disabled){border-color:var(--accent)}
+#solver .chip[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#solver .chip:disabled{cursor:default}
+#solver .chip:disabled:not([aria-checked=true]){opacity:.45}
+#solver .chips[aria-invalid=true]{border:0;outline:2px solid var(--bad);outline-offset:4px;border-radius:12px}
+#solver :is(.stepBtn,.chip,.stepVal):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+  #solver .solvePath .pop .dot{animation:solvePop .55s ease-out}
+  #solver .scene .pop{animation:solvePop .55s ease-out;transform-box:fill-box;transform-origin:center}
+  #solver .shake{animation:solveShake .4s ease-in-out}
+  #solver .chip,#solver .stepBtn{transition:background-color .15s,border-color .15s,transform .1s}
+  #solver .chip:active:not(:disabled),#solver .stepBtn:active:not(:disabled){transform:scale(.94)}
+}
+@keyframes solvePop{0%{transform:scale(.6)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes solveShake{0%,100%{translate:0}25%{translate:-6px}75%{translate:6px}}
+@media(max-width:680px){
+  #solver .solvePath .lab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #solver .solvePath .dot{width:28px;height:28px;font-size:12px}
+  #solver .solvePath li::before{top:13px}
+  #solver .chip{padding:8px 12px;font-size:15px}
+}
+@media(min-width:1001px) and (max-height:930px){
+  #solver .scene{min-height:0}
 }
