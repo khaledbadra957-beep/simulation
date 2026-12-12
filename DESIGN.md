@@ -128,3 +128,17 @@ No grid paper on lab pages; a grid appears only inside a scene where it measures
 ## 8 · Before publishing any change
 
 Test at 1440×900, 1920×1080 and 390×844, in light and dark. Check: no page scroll on the first two; nothing overlaps; every control reachable; text ≥ 13 px.
+
+## 9. Science Simulations front end, approved 12 December 2026
+
+Pair the title with a small bench instrument. A student can change the amplitude of a standing wave and watch a single rose bead move while the ends stay fixed. Pause holds the string at its current position. The illustration mirrors in Arabic. Keep text and readings upright.
+
+Put the lab search, grade and subject choices together directly below the experiment. Give topics a compact index beside the experiments on large screens and a single disclosure on phones. Keep module and lesson order under each grade, real thumbnails, camera links, Share and QR, Top labs, the newest lab and the teacher’s bilingual sections. Include every experiment link in the static page.
+
+### Shared visual rules
+
+- Use the existing paper and ink tokens. Light surfaces are white on #F4F5F7 with #13232B type. Dark surfaces are #152229 on #0E161A with #E6EEF0 type. Use #0A6A88 or #56C3DF for actions and selection. Keep the orange orbit and Reset, violet chemistry and the existing roles for teaching colours. Text needs 4.5 to 1 contrast and controls need 3 to 1.
+- Use Bricolage Grotesque 800 for the 44–88 px homepage title, 28–36 px section headings and 20–24 px lab titles. Set Atkinson Hyperlegible labels at 15–18 px and body text at 16–20 px. Use IBM Plex Mono 600 for values with units. Arabic uses Tahoma or Noto Sans Arabic, line height 1.65 and isolated left-to-right quantities.
+- Space on 4, 8, 12, 16, 24 and 32 px steps. Use 8 px control radii, 12 px panels and 44 px minimum hit areas. Use a single hairline between control groups, a 1 px contact shadow under the experiment cards in light mode and the existing dialog shadow for overlays.
+- Keep a 56 px lab header, one clear selected tab, the largest available scene and a 300–340 px control panel. Place each reading beside its label and adjustment. Keep guided steps adjacent to their scene and use the same selection treatment for challenge choices. Stack in reading order on phones. Give the smartboard the larger labels.
+- Animate only transforms and opacity. Use 160 ms for tabs and page entry, 180 ms for card lift and one short topic loop on hover or keyboard focus. Keep focus immediate. Stop the wave when paused, offscreen or the tab is hidden. Reduced motion starts with a still scene and instant state changes. Keep content readable before enhancement. Use native HTML, SVG, CSS and JavaScript.

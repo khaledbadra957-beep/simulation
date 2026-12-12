@@ -50,7 +50,8 @@ window.GuidedLayout = {
         if (i === step) el.setAttribute('aria-current','step'); else el.removeAttribute('aria-current');
       });
       presets.forEach((el,i) => el.setAttribute('aria-pressed',String(i === view.preset)));
-      label(button('act'),view.action);
+      const action = language === 'ar' ? view.action.replace(/\d+(?:\.\d+)? Hz/g, '\u2066$&\u2069') : view.action;
+      label(button('act'),action);
       button('act').disabled = !!view.disabled;
       label(find('.gl-explain p'),view.note);
       label(find('.gl-explain output'),view.equation);
