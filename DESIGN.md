@@ -129,11 +129,11 @@ No grid paper on lab pages; a grid appears only inside a scene where it measures
 
 Test at 1440×900, 1920×1080 and 390×844, in light and dark. Check: no page scroll on the first two; nothing overlaps; every control reachable; text ≥ 13 px.
 
-## 9. Science Simulations front end, approved 12 December 2026
+## 9. Science Simulations front end, proposed 12 December 2026, waiting for Mr Khaled
 
-Pair the title with a small bench instrument. A student can change the amplitude of a standing wave and watch a single rose bead move while the ends stay fixed. Pause holds the string at its current position. The illustration mirrors in Arabic. Keep text and readings upright.
+Show the prism in the light hero and the atom in the dark hero. Place the standing wave under the lab library in “Try it here”. A student can change the amplitude of a standing wave and watch a single rose bead move while the ends stay fixed. Pause holds the string at its current position. The illustration mirrors in Arabic. Keep text and readings upright.
 
-Put the lab search, grade and subject choices together directly below the experiment. Give topics a compact index beside the experiments on large screens and a single disclosure on phones. Keep module and lesson order under each grade, real thumbnails, camera links, Share and QR, Top labs, the newest lab and the teacher’s bilingual sections. Include every experiment link in the static page.
+Put the lab search, grade and subject choices together directly below the hero. Give topics a compact index beside the experiments on large screens and a single disclosure on phones. Keep module and lesson order under each grade, real thumbnails, camera links, Share and QR, Top labs, the newest lab and the teacher’s bilingual sections. Include every experiment link in the static page.
 
 ### Shared visual rules
 

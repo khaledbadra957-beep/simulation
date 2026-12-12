@@ -490,7 +490,7 @@ html body .sk-dots button::before {
 }
 html body .sk-dots button[aria-current=true]::before { background:var(--accent); }
 html body .sk-dots button:hover::before { outline:2px solid var(--accent); outline-offset:3px; }
-html body :is(.panel,.gl-adjust,.instrument) input[type=range] {
+html body :is(.panel,.gl-adjust,.instrument,.mechanics-fields) input[type=range] {
   min-height:44px;
   accent-color:var(--accent-primary);
   cursor:pointer;
@@ -547,6 +547,10 @@ html body .gl-explain output { padding-inline:7px; font-size:15px; border-inline
 html body .gl-presets { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); }
 html body .gl-presets button { padding-inline:4px; }
 html body .gl-guide h2 { text-wrap:balance; font-size:24px; }
+html body .wrap:has(#p-tit.gl-active) header .btn {
+  border:1.5px solid var(--border-strong); border-radius:var(--r-ctl);
+  background:var(--surface); color:var(--ink);
+}
 html body .gl-guide .gl-main { font-size:17px; margin-block:12px 16px; }
 html body .gl-guide summary { border-block:1px solid var(--line); }
 html body .gl-layout[lang=ar] :is(.gl-main,summary) { font-size:16px; }
@@ -561,10 +565,9 @@ html body .gl-layout[lang=ar] :is(.gl-main,summary) { font-size:16px; }
   html body .lg-nav button.ph { min-width:72px!important; }
   html body .topbar h1 { font-size:22px; }
   html body .topbar .tb-tag { border:0; background:none; font:400 15px var(--body); }
-  html body .topbar .tb-btn { border-color:transparent; font-size:15px; }
+  html body .topbar .tb-btn { font-size:15px; }
   html body .topbar .tb-btn:hover { background:var(--sunk); }
   html body .wrap:has(#p-tit.gl-active) header { min-height:56px; }
-  html body .wrap:has(#p-tit.gl-active) header .btn { border:0; background:none; color:var(--ink); }
 }
 @media(min-width:1200px) {
   html body:has(.gl-active) .topbar,html body .wrap:has(#p-tit.gl-active) header { padding-inline-end:206px; }
@@ -589,6 +592,8 @@ html body .gl-layout[lang=ar] :is(.gl-main,summary) { font-size:16px; }
     animation:pageEnter var(--ui-time) var(--ui-ease);
   }
   html body .lg-home :is(.card,.tg,h1) { animation:none; }
+  .stage-ui .tb-btn[data-tool="theme"] svg { transition:transform .45s var(--ui-ease); }
+  .stage-ui .tb-btn.turn svg { transform:rotate(180deg); }
   html body :is(.btn,.tab,.lg-nav button,.lg-home .card,.opts button,.tb-btn,.seg button) {
     transition:transform var(--ui-time) var(--ui-ease), opacity var(--ui-time);
   }
@@ -603,6 +608,28 @@ html body .gl-layout[lang=ar] :is(.gl-main,summary) { font-size:16px; }
   html body .lg-home .card:is(:hover,:focus-visible) { transform:none; }
 }
 
+/* Standing wave materials, shared with the two component preview panes. */
+.instrument {
+  --bench-glint:light-dark(#ffffff,#f2fbff);
+  --bench-steel-light:light-dark(#dbe7e9,#d8eff5);
+  --bench-steel:light-dark(#b7cbd0,#a7c3d0);
+  --bench-steel-mid:light-dark(#9cafb8,#92adbb);
+  --bench-steel-edge:light-dark(#6a828c,#81a2b2);
+  --bench-steel-shade:light-dark(#4b6774,#557887);
+  --bench-iron:light-dark(#38525e,#426476);
+  --bench-iron-edge:light-dark(#233c47,#2d4c5a);
+  --bench-iron-shade:light-dark(#1c343f,#18323e);
+  --bench-recess:light-dark(#0e2028,#07161f);
+  --bench-brass-glint:light-dark(#ffe9a8,#fff1c3);
+  --bench-brass:light-dark(#e8b768,#f4c675);
+  --bench-brass-mid:light-dark(#d99c49,#dc9e50);
+  --bench-brass-shade:light-dark(#99632d,#ad7236);
+  --bench-ruler:light-dark(#f5dca4,#f0d9a7);
+  --bench-engraving:light-dark(#695139,#513b24);
+  --bench-bead-light:light-dark(#ffabb8,#ffc5cd);
+  --bench-bead:light-dark(#e9537b,#ff7597);
+  --bench-bead-shade:light-dark(#931b48,#a22250);
+}
 .instrument {margin:0;width:100%;max-width:860px;justify-self:end;min-width:0}
 .bench-art {display:block;width:100%;height:auto}
 [dir=rtl] .bench-art {transform:scaleX(-1)}
@@ -662,6 +689,15 @@ html body .gl-layout[dir=rtl] .gl-stage [data-gl=controls] { direction:rtl; }
 }
 
 html body:has(.gl-layout[dir=rtl],.sk-wrap:not([hidden]) .panel[dir=rtl],#chalBox[dir=rtl]) .lg-nav { direction:rtl; }
+@media(max-width:560px) {
+  html body .lg-nav .scr { padding-inline:0 12px; mask-image:none; }
+  /* Keep the floor and ramp tabs in view together at 375 px. */
+  html body .lg-nav:has([data-ph="ramp"]) button.ph {
+    padding:2px 0; min-width:44px!important; max-width:76px;
+    height:58px; gap:2px; white-space:normal; text-wrap:balance;
+  }
+  html body .lg-nav:has([data-ph="ramp"]) .th { height:26px; flex:none; }
+}
 html body .lg-nav .ph, html body .topbar h1 { unicode-bidi:plaintext; }
 html.lg-simple body .lg-start { animation:none; outline:3px solid var(--focus); }
 html body .sk-wrap .transport .btn { line-height:1.35; }

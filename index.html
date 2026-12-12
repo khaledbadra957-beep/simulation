@@ -216,13 +216,24 @@ body .tour-tip { transition:none; }
 @media (prefers-reduced-motion: reduce){.tofilters{transition:none}}
 .tofilters:not(.on) { visibility:hidden; }
 /* Library */
-.top,.hero-band,html[dir=rtl] .hero-band {background:var(--surface)}
+.top {background:var(--surface)}
+.hero-band { background:linear-gradient(115deg,light-dark(#fff,#080d18),light-dark(#eaf3f8,#102430)); }
+html[dir="rtl"] .hero-band { background:linear-gradient(245deg,light-dark(#fff,#080d18),light-dark(#eaf3f8,#102430)); }
+.hero-art { display:block; width:100%; aspect-ratio:992/568; background:var(--hero-art) center/contain no-repeat; }
+:root { --hero-art:url("img/hero/hero-prism-light.webp"); }
+@media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) { --hero-art:url("img/hero/hero-atom-dark.webp"); } }
+:root[data-theme="dark"] { --hero-art:url("img/hero/hero-atom-dark.webp"); }
+.try-it { background:var(--surface); text-align:center; }
+.try-it .instrument { max-width:600px; margin:12px auto 0; }
 .top {min-height:76px;gap:24px}
 .logo-mark {border:0}
 .theme {border-radius:8px;background:transparent;border-color:transparent;padding-inline:10px}
 .topbtns {gap:4px;border-inline-start:1px solid var(--line);padding-inline-start:18px}
 .sitenav a,.foot-nav a,.brand {min-width:44px;min-height:44px;text-align:center}
 .hero {grid-template-columns:minmax(0,43fr) minmax(0,57fr);align-items:center;padding-block:36px 44px;gap:24px}
+@media(min-width:1200px) {
+  .hero { grid-template-columns:minmax(0,2fr) minmax(0,3fr); padding-block:clamp(42px,4.6vw,76px); gap:0; }
+}
 .hero h1 {font-size:clamp(46px,5.9vw,88px);line-height:1;letter-spacing:-.04em}
 .hero .lede {max-width:43ch;font-size:clamp(18px,1.4vw,22px);margin:18px 0 24px;text-wrap:pretty}
 .btn-pri,.btn-sec {border-radius:8px;min-height:50px;font-size:17px}
@@ -263,8 +274,12 @@ body .tour-tip { transition:none; }
   .top {gap:4px;padding-block:8px 0;min-height:0}
   .topbtns {padding:0;border:0;margin-inline-start:auto}
   .theme {padding:4px;min-width:44px}
-  .hero {grid-template-columns:minmax(0,1fr);padding-block:24px;gap:12px}
-  .hero h1 {font-size:clamp(44px,12vw,62px)}
+  .hero {grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);padding-block:24px;gap:0 6px}
+  .hero-txt {display:contents}
+  .hero .lede,.hero-btns,.newest {grid-column:1/-1}
+  .hero h1 {grid-column:1;grid-row:1;font-size:clamp(28px,7.6vw,62px)}
+  .hero-art {grid-column:2;grid-row:1}
+  .hero .newest {justify-self:start}
   .hero .lede {margin:12px 0 16px;font-size:16px}
   .hero-btns {gap:8px}
   .btn-pri,.btn-sec {font-size:15px;padding:8px 10px;min-height:44px}
@@ -337,12 +352,9 @@ html[dir=rtl] .newest .kick { padding:0 0 0 12px; }
   .instrument label { min-width:124px; }
   .instrument strong { margin-inline-end:auto; }
   .hero .lede { max-width:60ch; }
-  .hero h1 br { display:none; }
   .hero h1 span { text-wrap:balance; }
 }
 @media(max-width:480px) {
-  .hero h1 br { display:initial; }
-  .hero h1 { font-size:clamp(40px,11.8vw,52px); }
   .home-page .hero-btns a { padding-inline:9px; gap:5px; }
   .home-page .instrument figcaption { gap:4px 6px; }
   .home-page .instrument label { min-width:118px; }
@@ -364,7 +376,6 @@ html[dir=rtl] .newest .kick { padding:0 0 0 12px; }
 @keyframes shake { 25%,75% { transform:rotate(8deg); } 50% { transform:rotate(-8deg); } }
 @keyframes rise { 50% { transform:translateY(-3px); opacity:.6; } }
 @media(prefers-reduced-motion:no-preference) {
-  .home-page .hero-txt { animation:pageEnter var(--ui-time) var(--ui-ease); }
   .card { transition:transform 180ms var(--ui-ease); }
   .card:is(:hover,:focus-within) { transform:translateY(-2px); }
   .card:is(:hover,:focus-within) .mini g { animation:var(--preview,rise) 900ms ease-in-out; }
@@ -409,128 +420,12 @@ html[dir=rtl] .newest .kick { padding:0 0 0 12px; }
 <section class="hero" aria-labelledby="heroT">
   <div class="hero-txt">
     <h1 id="heroT"><span class="l-en">Science <br>Simulations</span><span class="l-ar" lang="ar">محاكاة <br>العلوم</span></h1>
-    <p class="lede l-en">Try the experiment before you read about it. Free interactive labs for grades 7–12 follow your school book.</p>
-    <p class="lede ar l-ar" lang="ar" dir="rtl">جرّب التجربة قبل أن تقرأ عنها. مختبرات تفاعلية مجانية للصفوف <bdi dir="ltr">7–12</bdi> تتبع كتابك المدرسي.</p>
+    <p class="lede l-en">Free interactive labs for grades 7–12 that follow your school book.</p>
+    <p class="lede ar l-ar" lang="ar" dir="rtl">مختبرات تفاعلية مجانية للصفوف <bdi dir="ltr">7–12</bdi> تتبع كتابك المدرسي.</p>
     <div class="hero-btns"><a class="btn-pri" href="#labs" data-ar="تصفّح المختبرات">Explore the labs</a><a class="btn-sec" href="lab-room.html"><svg class="ic-flask" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9.5 3h5M10.5 3v6L5.8 17.2A2 2 0 0 0 7.5 20h9a2 2 0 0 0 1.7-2.8L13.5 9V3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 15h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg> <span data-ar="المختبر الافتراضي">Virtual Science Lab</span></a></div>
     <a class="newest" id="newest" href="#"><span class="kick" data-ar="جديد">New</span><b id="nTitle"></b></a>
   </div>
-  <figure class="instrument">
-  <svg class="bench-art" viewBox="0 0 800 402" role="img" aria-label="Standing wave on a string" data-ar-aria="موجة واقفة على وتر">
-    <defs>
-      <pattern id="ruler-ticks" width="40" height="14" patternUnits="userSpaceOnUse" x="7">
-        <path d="M0 0v12 M5 0v5 M10 0v5 M15 0v5 M20 0v9 M25 0v5 M30 0v5 M35 0v5" stroke="#775931"/>
-      </pattern>
-      <linearGradient id="chrome"><stop offset="0" stop-color="#4b6774"/><stop offset="0.2" stop-color="#cedde1"/><stop offset="0.4" stop-color="#ffffff"/><stop offset="0.6" stop-color="#9cafb8"/><stop offset="0.8" stop-color="#38505d"/><stop offset="1" stop-color="#758e9b"/></linearGradient>
-      <linearGradient id="iron"><stop offset="0" stop-color="#243c48"/><stop offset="0.25" stop-color="#62808c"/><stop offset="0.5" stop-color="#3a5461"/><stop offset="0.75" stop-color="#263e4a"/><stop offset="1" stop-color="#172e37"/></linearGradient>
-      <linearGradient id="brass"><stop offset="0" stop-color="#99632d"/><stop offset="0.25" stop-color="#e8b768"/><stop offset="0.5" stop-color="#ffe9a8"/><stop offset="0.75" stop-color="#d99c49"/><stop offset="1" stop-color="#815326"/></linearGradient>
-      <radialGradient id="bead" cx="30%" cy="20%" r="80%"><stop stop-color="#fff"/><stop offset=".24" stop-color="#ffabb8"/><stop offset=".62" stop-color="#e9537b"/><stop offset="1" stop-color="#931b48"/></radialGradient>
-      <g id="screw"><circle r="3.4" fill="#1c353f"/><circle r="2.5" fill="#b5c8cf"/>
-        <path d="M-1.5 1.5l3-3" stroke="#233a42"/></g>
-      <path id="string" d="M0 0 C30.55 -50.27 61.1 -96 91.67 -96 S152.78 -50.27 183.33 0 S244.45 96 275 96 S336.1 50.27 366.67 0 S427.78 -96 458.33 -96 S519.45 -50.27 550 0" fill="none" vector-effect="non-scaling-stroke"/>
-      <g id="foot"><rect width="42" height="25" rx="6" fill="url(#iron)"/>
-        <path d="M2 19h38" stroke="#0c1920" stroke-width="4"/></g>
-    <g id="stand">
-    <g transform="translate(-52 242)" stroke-linejoin="round" stroke="#233c47" stroke-width="1.1">
-    <path d="M0 0h66l38 21.65H38Z" fill="#c0cfd0"/>
-    <path d="M0 0l38 21.65v12L0 12Z" fill="#39505b"/>
-    <path d="M38 21.65h66v12h-66Z" fill="#6d858f"/>
-    <path d="M39 22.65h64" stroke="#fff" opacity=".55"/></g>
-    <path d="M-20 270h58v6h-58z" fill="#283e45"/>
-    <path d="M-18 272h54" stroke="#869da5"/>
-    <use href="#screw" x="-32" y="250"/>
-        <use href="#screw" x="-16" y="259"/>
-        <use href="#screw" x="16" y="250"/>
-        <use href="#screw" x="32" y="259"/>
-    <rect x="-19" y="224" width="38" height="31" fill="url(#iron)" rx="4"/><ellipse cy="224" rx="19" ry="5" fill="#b9c9cd"/>
-    <rect x="-10" y="54" width="20" height="171" fill="url(#chrome)" stroke="#334952"/>
-    <path d="M-8 166v49" stroke="#fff" opacity=".8"/>
-    <path d="M2 175h7" stroke="#1e333a"/>
-        <path d="M2 180h4" stroke="#1e333a"/>
-        <path d="M2 185h4" stroke="#1e333a"/>
-        <path d="M2 190h4" stroke="#1e333a"/>
-        <path d="M2 195h7" stroke="#1e333a"/>
-        <path d="M2 200h4" stroke="#1e333a"/>
-        <path d="M2 205h4" stroke="#1e333a"/>
-        <path d="M2 210h4" stroke="#1e333a"/>
-        <path d="M2 215h7" stroke="#1e333a"/>
-    <rect x="-15" y="214" width="30" height="11" rx="2" fill="url(#brass)"/>
-    <g transform="translate(0 -20)"><rect x="-14" y="71" width="28" height="21" fill="url(#iron)"/>
-    <ellipse cy="71" rx="14" ry="4.5" fill="#b6cbd0" stroke="#334952"/>
-    <ellipse cy="71" rx="6" ry="2" fill="#344e56"/>
-    <g transform="translate(-38 100)" stroke-linejoin="round" stroke="#233c47" stroke-width="1.1">
-    <path d="M0 0h48l28 15.95H28Z" fill="#b7cbd0"/>
-    <path d="M0 0l28 15.95v54L0 54Z" fill="#1c343f"/>
-    <path d="M28 15.95h48v54h-48Z" fill="#38525e"/>
-    <path d="M29 16.96h46" stroke="#fff" opacity=".55"/></g>
-    <path d="M-32 112l15 8v31l-15-8z" fill="#0e2028"/>
-    <path d="M-30 115l11 6" stroke="#60777e"/>
-        <path d="M-30 120l11 6" stroke="#60777e"/>
-        <path d="M-30 125l11 6" stroke="#60777e"/>
-        <path d="M-30 130l11 6" stroke="#60777e"/>
-        <path d="M-30 135l11 6" stroke="#60777e"/>
-        <path d="M-30 140l11 6" stroke="#60777e"/>
-    <circle cx="14" cy="143" r="19" fill="#18282e" stroke="#c7dbdf"/>
-    <circle cx="14" cy="143" r="15" fill="url(#brass)" stroke="#132b34"/>
-    <circle cx="14" cy="143" r="12.5" stroke="#5d4322" stroke-width="3" fill="none" stroke-dasharray="1 2"/>
-    <circle cx="14" cy="143" r="9" fill="#e6b863" stroke="#7a5829"/>
-    <path d="M10 147l8-8" stroke="#6e4921" stroke-width="3"/>
-    <use href="#screw" x="-4" y="122"/>
-        <use href="#screw" x="32" y="164"/></g>
-  </g>
-    </defs>
-    <g transform="translate(0 88) skewY(-8)">
-      <path d="M12 271h688l88 48H100z" fill="var(--ink)" opacity=".08"/>
-      <use href="#foot" x="38" y="255"/>
-        <use href="#foot" x="653" y="255"/>
-        <use href="#foot" x="104" y="288"/>
-        <use href="#foot" x="710" y="288"/>
-      <g transform="translate(19 234)" stroke-linejoin="round" stroke="#233c47" stroke-width="1.1">
-    <path d="M0 0h686l75 42.74H75Z" fill="#a1b8bf"/>
-    <path d="M0 0l75 42.74v22L0 22Z" fill="#142c38"/>
-    <path d="M75 42.74h686v22h-686Z" fill="#263e49"/>
-    <path d="M76 43.74h684" stroke="#fff" opacity=".55"/></g>
-      <path d="M34 237h665l61 35H96Z" fill="#5d7884" stroke="#e1eaeb"/>
-      <g transform="translate(41 240)" stroke-linejoin="round" stroke="#233c47" stroke-width="1.1">
-    <path d="M0 0h650l22 12.54H22Z" fill="#dbe7e9"/>
-    <path d="M0 0l22 12.54v6L0 6Z" fill="#546c79"/>
-    <path d="M22 12.54h650v6h-650Z" fill="url(#chrome)"/>
-    <path d="M23 13.54h648" stroke="#fff" opacity=".55"/></g>
-      <g transform="translate(83 264)" stroke-linejoin="round" stroke="#233c47" stroke-width="1.1">
-    <path d="M0 0h650l14 7.97H14Z" fill="#d6e2e6"/>
-    <path d="M0 0l14 7.97v4L0 4Z" fill="#53636c"/>
-    <path d="M14 7.97h650v4h-650Z" fill="#6a828c"/>
-    <path d="M15 8.98h648" stroke="#fff" opacity=".55"/></g>
-      <path d="M104 282h664v11H104z" fill="#0b202b"/>
-      <use href="#screw" x="114" y="287.5"/>
-        <use href="#screw" x="328" y="287.5"/>
-        <use href="#screw" x="542" y="287.5"/>
-        <use href="#screw" x="756" y="287.5"/>
-      <g transform="translate(188 277)"><rect width="494" height="16" rx="2" fill="#f5dca4" stroke="#695139"/>
-      <rect x="7" width="480" height="14" fill="url(#ruler-ticks)"/>
-      <path d="M487 0v12" stroke="#775931" stroke-width="2"/></g>
-      <use href="#stand" x="111"/>
-      <use href="#stand" x="661"/>
-      <g transform="translate(125 123)">
-        <path d="M0 0H550" stroke="var(--muted)" stroke-dasharray="6 6"/>
-        <g class="limits" stroke="var(--accent)" opacity=".42" stroke-width="1.4" stroke-dasharray="4 4">
-        <use href="#string"/>
-        <use href="#string" transform="scale(1 -1)"/></g>
-        <g class="strand">
-        <use href="#string" stroke="var(--accent)" stroke-width="5"/>
-        <use href="#string" stroke="white" stroke-opacity=".48" stroke-width="1.2"/></g>
-        <g fill="var(--surface)" stroke="var(--accent)" stroke-width="3"><circle cx="183.33" r="5"/><circle cx="366.67" r="5"/></g>
-        <g class="marker" transform="translate(275 96)"><circle r="12" fill="url(#bead)" stroke="#881c45" stroke-width="1.2"/><circle cx="-3" cy="-5" r="2.1" fill="white"/></g>
-        <use href="#screw"/>
-        <use href="#screw" x="550"/>
-      </g>
-    </g>
-  </svg>
-  <figcaption>
-    <strong data-ar="موجة واقفة">Standing wave</strong>
-    <label><span data-ar="السعة">Amplitude</span><input type="range" min="10" max="100" value="90"></label>
-    <button type="button" class="toggle-wave">Pause</button>
-  </figcaption>
-</figure>
+  <span class="hero-art" aria-hidden="true"></span>
 </section>
 </div>
 
@@ -620,6 +515,127 @@ html[dir=rtl] .newest .kick { padding:0 0 0 12px; }
 <p class="empty" id="empty" hidden><span id="emptyMsg">No labs match.</span><button type="button" id="showAll" data-ar="عرض كل المختبرات">Show all labs</button></p>
   </div>
 </div>
+</section>
+
+<section class="sect try-it" id="try-it" aria-labelledby="tryT">
+  <h2 id="tryT" data-ar="جرّب هنا">Try it here</h2>
+  <figure class="instrument">
+  <svg class="bench-art" viewBox="0 0 800 402" role="img" aria-label="Standing wave on a string" data-ar-aria="موجة واقفة على وتر">
+    <defs>
+      <pattern id="ruler-ticks" width="40" height="14" patternUnits="userSpaceOnUse" x="7">
+        <path d="M0 0v12 M5 0v5 M10 0v5 M15 0v5 M20 0v9 M25 0v5 M30 0v5 M35 0v5" stroke="var(--bench-engraving)"/>
+      </pattern>
+      <linearGradient id="chrome"><stop offset="0" stop-color="var(--bench-steel-shade)"/><stop offset="0.2" stop-color="var(--bench-steel-light)"/><stop offset="0.4" stop-color="var(--bench-glint)"/><stop offset="0.6" stop-color="var(--bench-steel-mid)"/><stop offset="0.8" stop-color="var(--bench-iron)"/><stop offset="1" stop-color="var(--bench-steel-edge)"/></linearGradient>
+      <linearGradient id="iron"><stop offset="0" stop-color="var(--bench-iron-edge)"/><stop offset="0.25" stop-color="var(--bench-steel-edge)"/><stop offset="0.5" stop-color="var(--bench-iron)"/><stop offset="0.75" stop-color="var(--bench-iron-edge)"/><stop offset="1" stop-color="var(--bench-iron-shade)"/></linearGradient>
+      <linearGradient id="brass"><stop offset="0" stop-color="var(--bench-brass-shade)"/><stop offset="0.25" stop-color="var(--bench-brass)"/><stop offset="0.5" stop-color="var(--bench-brass-glint)"/><stop offset="0.75" stop-color="var(--bench-brass-mid)"/><stop offset="1" stop-color="var(--bench-brass-shade)"/></linearGradient>
+      <radialGradient id="bead" cx="30%" cy="20%" r="80%"><stop stop-color="var(--bench-glint)"/><stop offset=".24" stop-color="var(--bench-bead-light)"/><stop offset=".62" stop-color="var(--bench-bead)"/><stop offset="1" stop-color="var(--bench-bead-shade)"/></radialGradient>
+      <g id="screw"><circle r="3.4" fill="var(--bench-iron-shade)"/><circle r="2.5" fill="var(--bench-steel)"/>
+        <path d="M-1.5 1.5l3-3" stroke="var(--bench-iron-edge)"/></g>
+      <path id="string" d="M0 0 C30.55 -50.27 61.1 -96 91.67 -96 S152.78 -50.27 183.33 0 S244.45 96 275 96 S336.1 50.27 366.67 0 S427.78 -96 458.33 -96 S519.45 -50.27 550 0" fill="none" vector-effect="non-scaling-stroke"/>
+      <g id="foot"><rect width="42" height="25" rx="6" fill="url(#iron)"/>
+        <path d="M2 19h38" stroke="var(--bench-recess)" stroke-width="4"/></g>
+    <g id="stand">
+    <g transform="translate(-52 242)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
+    <path d="M0 0h66l38 21.65H38Z" fill="var(--bench-steel)"/>
+    <path d="M0 0l38 21.65v12L0 12Z" fill="var(--bench-iron)"/>
+    <path d="M38 21.65h66v12h-66Z" fill="var(--bench-steel-edge)"/>
+    <path d="M39 22.65h64" stroke="var(--bench-glint)" opacity=".55"/></g>
+    <path d="M-20 270h58v6h-58z" fill="var(--bench-iron-edge)"/>
+    <path d="M-18 272h54" stroke="var(--bench-steel-mid)"/>
+    <use href="#screw" x="-32" y="250"/>
+        <use href="#screw" x="-16" y="259"/>
+        <use href="#screw" x="16" y="250"/>
+        <use href="#screw" x="32" y="259"/>
+    <rect x="-19" y="224" width="38" height="31" fill="url(#iron)" rx="4"/><ellipse cy="224" rx="19" ry="5" fill="var(--bench-steel)"/>
+    <rect x="-10" y="54" width="20" height="171" fill="url(#chrome)" stroke="var(--bench-iron)"/>
+    <path d="M-8 166v49" stroke="var(--bench-glint)" opacity=".8"/>
+    <path d="M2 175h7" stroke="var(--bench-iron-shade)"/>
+        <path d="M2 180h4" stroke="var(--bench-iron-shade)"/>
+        <path d="M2 185h4" stroke="var(--bench-iron-shade)"/>
+        <path d="M2 190h4" stroke="var(--bench-iron-shade)"/>
+        <path d="M2 195h7" stroke="var(--bench-iron-shade)"/>
+        <path d="M2 200h4" stroke="var(--bench-iron-shade)"/>
+        <path d="M2 205h4" stroke="var(--bench-iron-shade)"/>
+        <path d="M2 210h4" stroke="var(--bench-iron-shade)"/>
+        <path d="M2 215h7" stroke="var(--bench-iron-shade)"/>
+    <rect x="-15" y="214" width="30" height="11" rx="2" fill="url(#brass)"/>
+    <g transform="translate(0 -20)"><rect x="-14" y="71" width="28" height="21" fill="url(#iron)"/>
+    <ellipse cy="71" rx="14" ry="4.5" fill="var(--bench-steel)" stroke="var(--bench-iron)"/>
+    <ellipse cy="71" rx="6" ry="2" fill="var(--bench-iron)"/>
+    <g transform="translate(-38 100)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
+    <path d="M0 0h48l28 15.95H28Z" fill="var(--bench-steel)"/>
+    <path d="M0 0l28 15.95v54L0 54Z" fill="var(--bench-iron-shade)"/>
+    <path d="M28 15.95h48v54h-48Z" fill="var(--bench-iron)"/>
+    <path d="M29 16.96h46" stroke="var(--bench-glint)" opacity=".55"/></g>
+    <path d="M-32 112l15 8v31l-15-8z" fill="var(--bench-recess)"/>
+    <path d="M-30 115l11 6" stroke="var(--bench-steel-edge)"/>
+        <path d="M-30 120l11 6" stroke="var(--bench-steel-edge)"/>
+        <path d="M-30 125l11 6" stroke="var(--bench-steel-edge)"/>
+        <path d="M-30 130l11 6" stroke="var(--bench-steel-edge)"/>
+        <path d="M-30 135l11 6" stroke="var(--bench-steel-edge)"/>
+        <path d="M-30 140l11 6" stroke="var(--bench-steel-edge)"/>
+    <circle cx="14" cy="143" r="19" fill="var(--bench-recess)" stroke="var(--bench-steel-light)"/>
+    <circle cx="14" cy="143" r="15" fill="url(#brass)" stroke="var(--bench-iron-shade)"/>
+    <circle cx="14" cy="143" r="12.5" stroke="var(--bench-engraving)" stroke-width="3" fill="none" stroke-dasharray="1 2"/>
+    <circle cx="14" cy="143" r="9" fill="var(--bench-brass)" stroke="var(--bench-engraving)"/>
+    <path d="M10 147l8-8" stroke="var(--bench-engraving)" stroke-width="3"/>
+    <use href="#screw" x="-4" y="122"/>
+        <use href="#screw" x="32" y="164"/></g>
+  </g>
+    </defs>
+    <g transform="translate(0 88) skewY(-8)">
+      <path d="M12 271h688l88 48H100z" fill="var(--ink)" opacity=".08"/>
+      <use href="#foot" x="38" y="255"/>
+        <use href="#foot" x="653" y="255"/>
+        <use href="#foot" x="104" y="288"/>
+        <use href="#foot" x="710" y="288"/>
+      <g transform="translate(19 234)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
+    <path d="M0 0h686l75 42.74H75Z" fill="var(--bench-steel-mid)"/>
+    <path d="M0 0l75 42.74v22L0 22Z" fill="var(--bench-iron-shade)"/>
+    <path d="M75 42.74h686v22h-686Z" fill="var(--bench-iron-edge)"/>
+    <path d="M76 43.74h684" stroke="var(--bench-glint)" opacity=".55"/></g>
+      <path d="M34 237h665l61 35H96Z" fill="var(--bench-steel-edge)" stroke="var(--bench-steel-light)"/>
+      <g transform="translate(41 240)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
+    <path d="M0 0h650l22 12.54H22Z" fill="var(--bench-steel-light)"/>
+    <path d="M0 0l22 12.54v6L0 6Z" fill="var(--bench-steel-shade)"/>
+    <path d="M22 12.54h650v6h-650Z" fill="url(#chrome)"/>
+    <path d="M23 13.54h648" stroke="var(--bench-glint)" opacity=".55"/></g>
+      <g transform="translate(83 264)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
+    <path d="M0 0h650l14 7.97H14Z" fill="var(--bench-steel-light)"/>
+    <path d="M0 0l14 7.97v4L0 4Z" fill="var(--bench-steel-shade)"/>
+    <path d="M14 7.97h650v4h-650Z" fill="var(--bench-steel-edge)"/>
+    <path d="M15 8.98h648" stroke="var(--bench-glint)" opacity=".55"/></g>
+      <path d="M104 282h664v11H104z" fill="var(--bench-recess)"/>
+      <use href="#screw" x="114" y="287.5"/>
+        <use href="#screw" x="328" y="287.5"/>
+        <use href="#screw" x="542" y="287.5"/>
+        <use href="#screw" x="756" y="287.5"/>
+      <g transform="translate(188 277)"><rect width="494" height="16" rx="2" fill="var(--bench-ruler)" stroke="var(--bench-engraving)"/>
+      <rect x="7" width="480" height="14" fill="url(#ruler-ticks)"/>
+      <path d="M487 0v12" stroke="var(--bench-engraving)" stroke-width="2"/></g>
+      <use href="#stand" x="111"/>
+      <use href="#stand" x="661"/>
+      <g transform="translate(125 123)">
+        <path d="M0 0H550" stroke="var(--muted)" stroke-dasharray="6 6"/>
+        <g class="limits" stroke="var(--accent)" opacity=".42" stroke-width="1.4" stroke-dasharray="4 4">
+        <use href="#string"/>
+        <use href="#string" transform="scale(1 -1)"/></g>
+        <g class="strand">
+        <use href="#string" stroke="var(--accent)" stroke-width="5"/>
+        <use href="#string" stroke="var(--bench-glint)" stroke-opacity=".48" stroke-width="1.2"/></g>
+        <g fill="var(--surface)" stroke="var(--accent)" stroke-width="3"><circle cx="183.33" r="5"/><circle cx="366.67" r="5"/></g>
+        <g class="marker" transform="translate(275 96)"><circle r="12" fill="url(#bead)" stroke="var(--bench-bead-shade)" stroke-width="1.2"/><circle cx="-3" cy="-5" r="2.1" fill="var(--bench-glint)"/></g>
+        <use href="#screw"/>
+        <use href="#screw" x="550"/>
+      </g>
+    </g>
+  </svg>
+  <figcaption>
+    <strong data-ar="موجة واقفة">Standing wave</strong>
+    <label><span data-ar="السعة">Amplitude</span><input type="range" min="10" max="100" value="90"></label>
+    <button type="button" class="toggle-wave">Pause</button>
+  </figcaption>
+</figure>
 </section>
 
 <section class="sect" id="top-labs" aria-labelledby="topT">
@@ -1387,7 +1403,7 @@ var GROUPS = [
       thumbnails.unobserve(entry.target);
       loadThumbnail(entry.target);
     });
-  }, { rootMargin: '80px' });
+  });
 
   function bookOrder(records) {
     var html = '';

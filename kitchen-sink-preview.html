@@ -14,7 +14,8 @@ h1{font:800 22px/1.2 var(--display);margin:0 0 4px}
 .lede{margin:0 0 16px;color:var(--text-secondary);max-width:70ch}
 .panes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
 .ks-pane{background:var(--bg-page);color:var(--text-primary);border:1px solid var(--border-subtle);border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:16px;font-family:var(--body)}
-.ks-pane[data-theme="dark"]{--stage:#0F1B20}
+.ks-pane[data-theme="light"]{color-scheme:light}
+.ks-pane[data-theme="dark"]{color-scheme:dark;--stage:#0F1B20}
 .ks-pane h2{margin:0;font:700 13px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .card{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--r-card);box-shadow:var(--sh-card);padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -107,6 +108,27 @@ h1{font:800 22px/1.2 var(--display);margin:0 0 4px}
 })();
 </script>
 <script>
+// Reuse the homepage drawing. Prefix its paint servers and shapes for each theme.
+fetch('index.html').then(response => response.text()).then(html => {
+  const source = new DOMParser().parseFromString(html, 'text/html').querySelector('.bench-art');
+  document.querySelectorAll('.instrument').forEach(figure => {
+    const prefix = figure.closest('.ks-pane').dataset.theme + '-';
+    const svg = source.cloneNode(true);
+    svg.querySelectorAll('[id]').forEach(node => { node.id = prefix + node.id; });
+    svg.querySelectorAll('use, [fill^="url("]').forEach(node => {
+      const attr = node.hasAttribute('href') ? 'href' : 'fill';
+      node.setAttribute(attr, node.getAttribute(attr).replace('#', '#' + prefix));
+    });
+    figure.prepend(svg);
+    const slider = figure.querySelector('input');
+    slider.oninput = () => {
+      const amplitude = slider.valueAsNumber / 100;
+      svg.querySelectorAll('.limits,.strand').forEach(line => line.setAttribute('transform', 'scale(1 ' + amplitude + ')'));
+      svg.querySelector('.marker').setAttribute('transform', 'translate(275 ' + 96 * amplitude + ')');
+    };
+    slider.oninput();
+  });
+});
 document.querySelectorAll('.gl-presets').forEach(group => {
   group.addEventListener('click', event => {
     const buttons = Array.from(group.querySelectorAll('button'));
