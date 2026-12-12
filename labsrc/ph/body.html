@@ -1,19 +1,22 @@
 <main class="screens">
- <section class="screen" id="p-ph" data-screens="intro ph" role="tabpanel">
+ <section class="screen" id="p-beaker" data-screens="intro beaker" role="tabpanel" aria-label="Inside the beaker"></section>
+ <section class="screen" id="p-ph" data-screens="ph" role="tabpanel" hidden>
   <div class="play">
    <div class="scene"><canvas class="stage" id="pc" aria-label="A beaker with universal indicator, a pH meter, and the pH scale with everyday examples"></canvas></div>
-   <div class="transport" id="pBar"><div class="seg" role="group" aria-label="Kind" id="pKind"><button type="button" data-k="sa" aria-pressed="true">Strong acid</button><button type="button" data-k="wa" aria-pressed="false">Weak acid</button><button type="button" data-k="sb" aria-pressed="false">Strong base</button><button type="button" data-k="wb" aria-pressed="false">Weak base</button><button type="button" data-k="w" aria-pressed="false">Pure water</button></div><span class="grow"></span></div>
+   <div class="transport" id="pBar"><div class="seg" role="group" aria-label="Kind" id="pKind"><button type="button" data-k="sa" aria-pressed="true">Strong acid</button><button type="button" data-k="wa" aria-pressed="false">Weak acid</button><button type="button" data-k="sb" aria-pressed="false">Strong base</button><button type="button" data-k="wb" aria-pressed="false">Weak base</button><button type="button" data-k="w" aria-pressed="false">Pure water</button></div><button class="btn" id="pDil" type="button">Dilute ×10</button><span class="grow"></span></div>
   </div>
   <aside class="panel">
    <section class="group"><h2>Make a solution</h2>
     <div class="field" id="pSubF"><label class="flabel" for="pSub">Substance</label><select id="pSub"></select></div>
     <div class="field" id="pCF"><div class="field-head"><label for="pC">Concentration</label><output id="pCo"></output></div><input id="pC" type="range" min="-6" max="0" step="0.05" value="-1"></div>
+    <div class="field"><label class="flabel" for="pInd">Indicator</label><select id="pInd"></select></div>
     <p class="rule" id="pMsg"></p>
    </section>
    <section class="group"><h2>Readings (25 °C)</h2><dl class="readouts">
     <div><dt>pH</dt><dd id="rpH">–</dd></div><div><dt>pOH</dt><dd id="rpOH">–</dd></div>
     <div><dt>[H⁺]</dt><dd id="rH">–</dd></div><div><dt>[OH⁻]</dt><dd id="rOH">–</dd></div>
-    <div><dt>[H⁺] × [OH⁻]</dt><dd id="rKw">–</dd></div><div><dt>Ionised</dt><dd id="rIon">–</dd></div></dl></section>
+    <div><dt>[H⁺] × [OH⁻]</dt><dd id="rKw">–</dd></div><div><dt>Ionised</dt><dd id="rIon">–</dd></div></dl>
+    <p class="note">Mix an acid and a base: <a href="titration-lab.html">open the Titration lab</a>.</p></section>
   </aside>
  </section>
 
@@ -56,5 +59,7 @@
  </section>
  <!--EXCHAL-->
 </main>
-<p class="vh">Kw = 1.0 × 10⁻¹⁴ at 25 °C. Ka and Kb values from Inspire Chemistry Module 17 Tables 4 and 6 (ammonia: 1.8 × 10⁻⁵).</p>
-<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'ph', simple: true }, { id: 'ph', name: 'pH scale', tab: 'ph' }, { id: 'str', name: 'Strong or weak', tab: 'str' }, { id: 'buf', name: 'Buffers & salts', tab: 'buf' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#pKind', title: 'Choose', text: 'Pick a strong or weak acid or base.' }, { el: '#pC', title: 'Concentration', text: 'Each step of ×10 in concentration moves a strong acid by one pH unit.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
+<p class="vh">Kw = 1.0 × 10⁻¹⁴ at 25 °C. Indicator ranges are the usual textbook ranges. Ka and Kb values from Inspire Chemistry Module 17 Tables 4 and 6 (ammonia: 1.8 × 10⁻⁵).</p>
+<script src="look3d.js" data-auto></script>
+<script src="sim-kit.js"></script>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'beaker', simple: true }, { id: 'beaker', name: 'Inside the beaker', tab: 'beaker' }, { id: 'ph', name: 'pH scale', tab: 'ph' }, { id: 'str', name: 'Strong or weak', tab: 'str' }, { id: 'buf', name: 'Buffers & salts', tab: 'buf' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#pKind', title: 'Choose', text: 'Pick a strong or weak acid or base.' }, { el: '#pC', title: 'Concentration', text: 'Each step of ×10 in concentration moves a strong acid by one pH unit.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
