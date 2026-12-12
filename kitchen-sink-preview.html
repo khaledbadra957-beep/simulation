@@ -14,7 +14,8 @@ h1{font:800 22px/1.2 var(--display);margin:0 0 4px}
 .lede{margin:0 0 16px;color:var(--text-secondary);max-width:70ch}
 .panes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
 .ks-pane{background:var(--bg-page);color:var(--text-primary);border:1px solid var(--border-subtle);border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:16px;font-family:var(--body)}
-.ks-pane[data-theme="dark"]{--stage:#0F1B20}
+.ks-pane[data-theme="light"]{color-scheme:light}
+.ks-pane[data-theme="dark"]{color-scheme:dark;--stage:#0F1B20}
 .ks-pane h2{margin:0;font:700 13px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .card{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--r-card);box-shadow:var(--sh-card);padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -59,6 +60,7 @@ h1{font:800 22px/1.2 var(--display);margin:0 0 4px}
   <div class="row"><div class="opts" style="display:grid;gap:8px;width:100%"><button type="button" class="right">0.10 mol/L</button><button type="button" class="wrong">0.25 mol/L</button><button type="button">0.50 mol/L</button></div></div>
   <div class="nav" role="tablist" aria-label="Screens"><button aria-current="false">Intro</button><button aria-current="true">Lab</button><button aria-current="false">Challenge</button><button aria-current="false">Guide</button></div>
   <div class="dlg" role="group" aria-label="Help dialog sample"><header><b>How to use this screen</b><button class="btn small" type="button">Close</button></header><ol><li>Move the slider to change the concentration.</li><li class="sample" dir="rtl" lang="ar">حرّك المنزلق لتغيير التركيز <span class="ltr">mol/L</span> وراقب <span class="ltr">pH</span>.</li></ol></div>
+  <figure class="instrument"><figcaption><strong>Standing wave</strong><label>Amplitude<input type="range" min="10" max="100" value="90"></label><button class="toggle-wave" data-playing="false" type="button" disabled>Play</button></figcaption></figure>
   <section class="gl-guide"><h2>How does frequency change wavelength?</h2><ol><li aria-current="step">Measure one wavelength</li><li>Double the frequency</li><li>Compare the spacing</li></ol><p><a class="btn primary" href="wave-speed-lab.html#lab">Open the string lab</a></p><h3>Quick compare</h3><div class="gl-presets"><button type="button" aria-pressed="true">1 Hz</button><button type="button" aria-pressed="false">2 Hz</button></div><details><summary>Fine-tune</summary>Frequency and tension</details></section><section class="gl-explain"><h3>What the numbers show</h3><output dir="ltr">v = fλ = 1.00 × 4.00 = 4.00 m/s</output></section>
 <div class="swatches" aria-label="Colour tokens"></div>
 </section>
@@ -76,6 +78,7 @@ h1{font:800 22px/1.2 var(--display);margin:0 0 4px}
   <div class="row"><div class="opts" style="display:grid;gap:8px;width:100%"><button type="button" class="right">0.10 mol/L</button><button type="button" class="wrong">0.25 mol/L</button><button type="button">0.50 mol/L</button></div></div>
   <div class="nav" role="tablist" aria-label="Screens"><button aria-current="false">Intro</button><button aria-current="true">Lab</button><button aria-current="false">Challenge</button><button aria-current="false">Guide</button></div>
   <div class="dlg" role="group" aria-label="Help dialog sample"><header><b>How to use this screen</b><button class="btn small" type="button">Close</button></header><ol><li>Move the slider to change the concentration.</li><li class="sample" dir="rtl" lang="ar">حرّك المنزلق لتغيير التركيز <span class="ltr">mol/L</span> وراقب <span class="ltr">pH</span>.</li></ol></div>
+  <figure class="instrument"><figcaption><strong>Standing wave</strong><label>Amplitude<input type="range" min="10" max="100" value="90"></label><button class="toggle-wave" data-playing="false" type="button" disabled>Play</button></figcaption></figure>
   <section class="gl-guide"><h2>How does frequency change wavelength?</h2><ol><li aria-current="step">Measure one wavelength</li><li>Double the frequency</li><li>Compare the spacing</li></ol><p><a class="btn primary" href="wave-speed-lab.html#lab">Open the string lab</a></p><h3>Quick compare</h3><div class="gl-presets"><button type="button" aria-pressed="true">1 Hz</button><button type="button" aria-pressed="false">2 Hz</button></div><details><summary>Fine-tune</summary>Frequency and tension</details></section><section class="gl-explain"><h3>What the numbers show</h3><output dir="ltr">v = fλ = 1.00 × 4.00 = 4.00 m/s</output></section>
 <div class="swatches" aria-label="Colour tokens"></div>
 </section>
@@ -105,6 +108,27 @@ h1{font:800 22px/1.2 var(--display);margin:0 0 4px}
 })();
 </script>
 <script>
+// Reuse the homepage drawing. Prefix its paint servers and shapes for each theme.
+fetch('index.html').then(response => response.text()).then(html => {
+  const source = new DOMParser().parseFromString(html, 'text/html').querySelector('.bench-art');
+  document.querySelectorAll('.instrument').forEach(figure => {
+    const prefix = figure.closest('.ks-pane').dataset.theme + '-';
+    const svg = source.cloneNode(true);
+    svg.querySelectorAll('[id]').forEach(node => { node.id = prefix + node.id; });
+    svg.querySelectorAll('use, [fill^="url("]').forEach(node => {
+      const attr = node.hasAttribute('href') ? 'href' : 'fill';
+      node.setAttribute(attr, node.getAttribute(attr).replace('#', '#' + prefix));
+    });
+    figure.prepend(svg);
+    const slider = figure.querySelector('input');
+    slider.oninput = () => {
+      const amplitude = slider.valueAsNumber / 100;
+      svg.querySelectorAll('.limits,.strand').forEach(line => line.setAttribute('transform', 'scale(1 ' + amplitude + ')'));
+      svg.querySelector('.marker').setAttribute('transform', 'translate(275 ' + 96 * amplitude + ')');
+    };
+    slider.oninput();
+  });
+});
 document.querySelectorAll('.gl-presets').forEach(group => {
   group.addEventListener('click', event => {
     const buttons = Array.from(group.querySelectorAll('button'));

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Register a lab: index card, lab-guide entries, thumbs PREP. usage: addlab.py <dir> (meta.json has card, guide, answers, cfg, ph, prep)"""
 import json, os, re, sys
+from home_catalog import static_catalog
 D = sys.argv[1]; S = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 m = json.load(open(os.path.join(D, 'meta.json'), encoding='utf-8')); f = m['file']; stem = f[:-5]
 J = lambda o: json.dumps(o, ensure_ascii=False)
@@ -15,7 +16,7 @@ if 'groups' in m:
     for g, name in m['groups']:
         if "['%s'," % g not in s:
             s = s.replace("['atoms', 'Light and the nucleus'],", "['atoms', 'Light and the nucleus'], ['%s', '%s']," % (g, name), 1)
-open(p, 'w', encoding='utf-8').write(s)
+open(p, 'w', encoding='utf-8').write(static_catalog(s))
 # lab guide
 p = os.path.join(S, 'lab-guide.js'); s = open(p, encoding='utf-8').read()
 def put(anchor, entry):

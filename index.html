@@ -24,25 +24,16 @@
 <script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="site.css">
 <style>
-/* Homepage colors follow Mr Khaled’s two reference images. */
 :root { color-scheme: light dark; }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
+
 html body {
-  --bg: light-dark(#f7fafc,#09111e);
-  --surface: light-dark(#fff,#1a2736);
-  --sunk: light-dark(#eef3f8,#132231);
-  --ink: light-dark(#111b2c,#f7f9fc);
-  --muted: light-dark(#465468,#b9c7d5);
-  --line: light-dark(#cbd5df,#405266);
-  --accent: light-dark(#0776a0,#12bedb);
-  --on-accent: light-dark(#fff,#061722);
-  --hot-text: light-dark(#aa401d,#ffa56e);
+  --gutter:max(5%, (100% - 1520px) / 2);
   --hot: var(--orange-graphic);
   --logo-bg: var(--surface); --logo-ink: var(--ink); --logo-liq: var(--accent);
   --phys: var(--subject-physics); --chem: var(--subject-chemistry);
   --sans: var(--body);
-  --gutter: max(5.5vw,calc((100vw - 1600px) / 2));
   margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans);
 }
 * { box-sizing: border-box; }
@@ -71,17 +62,10 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline: 3px solid va
 .theme,.btn-pri,.btn-sec,.newest,.soc,.empty button,.more-labs {
   display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:44px; padding:8px 16px; font-weight:700;
 }
-.theme,.seg button,.newest,.tp-chip,.more-labs { border-radius:var(--r-pill); }
+.tp-chip { border-radius:var(--r-pill); }
 .theme svg { width:18px; height:18px; }
-.hero-band { background:linear-gradient(115deg,light-dark(#fff,#080d18),light-dark(#eaf3f8,#102430)); }
-html[dir="rtl"] .hero-band { background:linear-gradient(245deg,light-dark(#fff,#080d18),light-dark(#eaf3f8,#102430)); }
-.hero { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); align-items:center; padding-block:clamp(42px,4.6vw,76px); }
+.hero { display:grid; }
 .hero-txt { min-width:0; }
-.hero-art { display:block; width:100%; aspect-ratio:992/568; background:var(--hero-art) center/contain no-repeat; }
-:root { --hero-art:url("img/hero/hero-prism-light.webp"); }
-@media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) { --hero-art:url("img/hero/hero-atom-dark.webp"); } }
-:root[data-theme="dark"] { --hero-art:url("img/hero/hero-atom-dark.webp"); }
-.eyebrow { margin:0 0 14px; color:var(--hot-text); font-weight:700; text-transform:uppercase; }
 h1,h2,h3,p { margin:0; }
 h1 { font:800 clamp(48px,5.2vw,88px)/.99 var(--display); letter-spacing:-.035em; }
 .lede { font-size:clamp(17px,1.4vw,22px); line-height:1.48; margin:18px 0 26px; max-width:43ch; }
@@ -89,17 +73,12 @@ h1 { font:800 clamp(48px,5.2vw,88px)/.99 var(--display); letter-spacing:-.035em;
 .btn-pri,.btn-sec { padding:12px 20px; min-height:50px; }
 .btn-pri { border-radius:var(--r-ctl); color:var(--on-accent); background:var(--accent); }
 .btn-pri:hover,.btn-sec:hover,.newest:hover,.theme:hover,.more-labs:hover,.seg button:hover { outline:1px solid var(--accent); }
-.newest { justify-content:flex-start; max-width:100%; margin-top:16px; padding-inline:10px 16px; gap:10px; font-size:15px; }
-.newest .kick { padding:2px 9px; color:light-dark(#fff,#111b2c); background:var(--hot-text); border-radius:999px; font-size:13px; }
-.newest b { min-width:0; }
 .sect { padding-block:clamp(30px,3.2vw,58px); border-block-start:1px solid var(--line); }
-#topics { padding-top:0; border:0; }
 .sect-h { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:18px; }
 .sect h2 { font:800 clamp(26px,2.5vw,40px)/1.15 var(--display); letter-spacing:-.025em; }
 .topics,.cards { list-style:none; margin:0; padding:0; display:grid; gap:clamp(12px,1.1vw,20px); }
-.topics { grid-template-columns:repeat(5,minmax(0,1fr)); }
 .topic,.card,.vm-card { color:var(--ink); border:1px solid var(--line); border-radius:var(--r-card); background:var(--surface); box-shadow:var(--sh-card); }
-.topic { width:100%; height:100%; display:grid; grid-template-columns:auto 1fr; align-content:center; align-items:center; column-gap:12px; row-gap:3px; min-height:96px; padding:14px; text-align:start; }
+.topic { width:100%; text-align:start; }
 .topic svg,.vm-ic { grid-row:span 2; width:44px; height:44px; padding:10px; border-radius:10px; background:color-mix(in srgb,var(--icon) 12%,var(--surface)); color:var(--icon); }
 .topic svg { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .phys,.vm-card { --icon:var(--phys); }
@@ -122,7 +101,6 @@ h1 { font:800 clamp(48px,5.2vw,88px)/.99 var(--display); letter-spacing:-.035em;
 .search input::-webkit-search-cancel-button { display:none; }
 .search .clear { position:absolute; inset-inline-end:0; }
 .seg button { min-width:44px; min-height:44px; padding:6px 14px; }
-.seg button[aria-pressed="true"] { color:var(--on-accent); border-color:var(--accent); background:var(--accent); }
 .cards { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .card { position:relative; display:flex; flex-direction:column; justify-content:center; min-width:0; padding:14px; }
 .card .main { display:flex; align-items:center; gap:clamp(10px,1.25vw,22px); flex:1; min-width:0; padding-inline-end:30px; }
@@ -172,14 +150,12 @@ html[lang="ar"] body,html[lang="ar"] body :is(h1,h2,h3,button) { font-family:var
 html[lang="ar"] h1 { letter-spacing:normal; line-height:1.15; }
 html[lang="ar"] p { line-height:1.65; }
 html[lang="ar"] .card h3,html[lang="ar"] #nTitle { direction:ltr; unicode-bidi:isolate; text-align:end; }
-html[dir="rtl"] .newest > span:last-child { transform:scaleX(-1); }
 body .tour-offer,body .tour-beacon::after { animation:none; }
 body .tour-tip { transition:none; }
 @media (max-width:1060px) {
   .top { gap:8px; }
   .sitenav { gap:0; }
   .sitenav a { padding-inline:6px; }
-  .topics { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media (max-width:800px) {
@@ -195,20 +171,6 @@ body .tour-tip { transition:none; }
   .topbtns { gap:4px; } .theme { padding:6px 8px; min-width:44px; }
   #themeBtn span,#tourBtn span { display:none; }
   .sitenav a { font-size:14px; }
-  .hero { grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:0 6px; padding-block:32px; }
-  .hero-txt { display:contents; }
-  .eyebrow,.lede,.hero-btns,.newest { grid-column:1/-1; }
-  .eyebrow { grid-row:1; font-size:13px; margin-bottom:9px; }
-  .hero h1 { grid-column:1; grid-row:2; font-size:clamp(29px,7.6vw,44px); }
-  .hero-art { grid-column:2; grid-row:2; width:100%; }
-  .hero .lede { margin-block:14px 18px; }
-  .hero-btns { gap:8px; }
-  .btn-pri,.btn-sec { padding:8px 11px; min-height:44px; font-size:15px; }
-  .newest { justify-self:start; margin-top:12px; font-size:14px; }
-  .topics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-  .topic { padding:10px; column-gap:8px; min-height:80px; }
-  .topic svg { width:29px; height:29px; padding:5px; }
-  .topic .tt,.topic .tn { font-size:14px; }
   .filters { align-items:start; gap:12px; }
   .search-g { flex-basis:100%; }
   .seg { gap:4px; }
@@ -221,17 +183,12 @@ body .tour-tip { transition:none; }
 }
 
 /* share: a small button on every card opens a QR code for the board and a copy-link button */
-.card .share{position:absolute;top:10px;right:10px;z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:.85}
-.card .share svg{width:18px;height:18px}
-.card:hover .share,.card .share:focus-visible{opacity:1}
-.card .share:hover{;background:var(--surface)}
-@media (any-pointer:coarse){.card .share{width:44px;height:44px}}
 .sh-back{position:fixed;inset:0;z-index:50;background:var(--bg-scrim);display:flex;align-items:center;justify-content:center;padding:16px}
 .sh{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;box-shadow:var(--sh-dialog);display:flex;flex-direction:column;gap:12px}
 .sh .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .sh h2{margin:0;font:800 21px/1.15 var(--display)}
 .sh .hd small{display:block;color:var(--muted);font-size:14px;margin-top:3px}
-.sh .x{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 18px/1 var(--sans);cursor:pointer}
+.sh .x{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 18px/1 var(--sans);cursor:pointer}
 .sh .code{background:var(--surface);border-radius:12px;padding:10px;border:1px solid var(--line)}
 .sh .code svg{display:block;width:100%;height:auto}
 .sh .url{display:flex;gap:8px}
@@ -258,9 +215,188 @@ body .tour-tip { transition:none; }
 .tofilters .tf-n:empty{display:none}
 @media (prefers-reduced-motion: reduce){.tofilters{transition:none}}
 .tofilters:not(.on) { visibility:hidden; }
+/* Library */
+.top {background:var(--surface)}
+.hero-band { background:linear-gradient(115deg,light-dark(#fff,#080d18),light-dark(#eaf3f8,#102430)); }
+html[dir="rtl"] .hero-band { background:linear-gradient(245deg,light-dark(#fff,#080d18),light-dark(#eaf3f8,#102430)); }
+.hero-art { display:block; width:100%; aspect-ratio:992/568; background:var(--hero-art) center/contain no-repeat; }
+:root { --hero-art:url("img/hero/hero-prism-light.webp"); }
+@media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) { --hero-art:url("img/hero/hero-atom-dark.webp"); } }
+:root[data-theme="dark"] { --hero-art:url("img/hero/hero-atom-dark.webp"); }
+.try-it { background:var(--surface); text-align:center; }
+.try-it .instrument { max-width:600px; margin:12px auto 0; }
+.top {min-height:76px;gap:24px}
+.logo-mark {border:0}
+.theme {border-radius:8px;background:transparent;border-color:transparent;padding-inline:10px}
+.topbtns {gap:4px;border-inline-start:1px solid var(--line);padding-inline-start:18px}
+.sitenav a,.foot-nav a,.brand {min-width:44px;min-height:44px;text-align:center}
+.hero {grid-template-columns:minmax(0,43fr) minmax(0,57fr);align-items:center;padding-block:36px 44px;gap:24px}
+@media(min-width:1200px) {
+  .hero { grid-template-columns:minmax(0,2fr) minmax(0,3fr); padding-block:clamp(42px,4.6vw,76px); gap:0; }
+}
+.hero h1 {font-size:clamp(46px,5.9vw,88px);line-height:1;letter-spacing:-.04em}
+.hero .lede {max-width:43ch;font-size:clamp(18px,1.4vw,22px);margin:18px 0 24px;text-wrap:pretty}
+.btn-pri,.btn-sec {border-radius:8px;min-height:50px;font-size:17px}
+.btn-sec {border-color:var(--border-strong)}
+.newest {background:none;border:none;margin:12px 0 0;padding:0;font-weight:400;gap:12px}
+.newest .kick {background:none;border-radius:0;color:var(--orange-text);font-size:16px;padding:0 12px 0 0;border-inline-end:1px solid var(--line);font-weight:700}
+.newest b {font-weight:400;text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:4px}
+#labs {padding-block:32px 40px}
+.lib .sect-h {display:flex;align-items:center;margin:0;gap:16px}
+.lib .search-g {flex:0 1 440px;margin-inline-start:auto}
+.search-g .flab {display:none}
+.search input,.seg button {border-radius:8px;border:1px solid var(--border-strong)}
+.filters {gap:16px 40px;margin:18px 0 24px;align-items:center;padding:0 0 24px;border-bottom:1px solid var(--line)}
+.filters .fgrp {display:flex;align-items:center;gap:16px}
+.filters .flab {font-weight:700;margin:0;color:var(--muted)}
+.seg {gap:4px}
+.seg button {background:transparent;border-color:transparent;font-size:16px;font-weight:700}
+.seg button[aria-pressed=true] {background:var(--surface);box-shadow:inset 0 -3px var(--accent);color:var(--accent);border-color:var(--line)}
+.seg button:hover {background:var(--surface)}
+.browse {display:grid;grid-template-columns:minmax(244px,22%) minmax(0,1fr);gap:32px}
+.browse summary {font-size:20px;line-height:44px;cursor:pointer;list-style:none;font-weight:700}
+.browse .topics {display:block}
+.browse .topic {min-height:48px;display:flex;gap:12px;align-items:center;padding:8px 0;border:none;border-radius:0;box-shadow:none;background:transparent;border-bottom:1px solid var(--line)}
+.browse .topic svg {width:24px;height:24px;flex:none;padding:0;background:none;border-radius:0}
+.browse .topic .tt b {font-weight:400}
+.browse .topic .tn {margin-inline-start:auto;font-variant-numeric:tabular-nums;font-size:15px}
+.browse .topic:hover {color:var(--accent)}
+.browse .cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.browse #moreLabs {border:1px solid var(--border-strong);border-radius:8px;margin-block-start:20px}
+.browse .card {padding:16px;border-radius:12px;box-shadow:var(--sh-card);}
+.browse .card .main {gap:16px;padding-inline-end:30px}
+.browse .card img {width:clamp(80px,8vw,128px);border-radius:8px;background:var(--sunk);object-fit:contain;aspect-ratio:1.25}
+.browse .card h3 {font-size:clamp(18px,1.4vw,22px);line-height:1.2;text-align:start}
+.browse .meta {gap:10px;align-items:center}
+.browse .meta bdi {border-inline-end:1px solid var(--line);padding-inline-end:10px}
+.mini {width:22px;height:22px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:899px){
+  .top {gap:4px;padding-block:8px 0;min-height:0}
+  .topbtns {padding:0;border:0;margin-inline-start:auto}
+  .theme {padding:4px;min-width:44px}
+  .hero {grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);padding-block:24px;gap:0 6px}
+  .hero-txt {display:contents}
+  .hero .lede,.hero-btns,.newest {grid-column:1/-1}
+  .hero h1 {grid-column:1;grid-row:1;font-size:clamp(28px,7.6vw,62px)}
+  .hero-art {grid-column:2;grid-row:1}
+  .hero .newest {justify-self:start}
+  .hero .lede {margin:12px 0 16px;font-size:16px}
+  .hero-btns {gap:8px}
+  .btn-pri,.btn-sec {font-size:15px;padding:8px 10px;min-height:44px}
+  .newest {margin-top:4px;font-size:14px}
+  .newest .kick {padding-inline:0 8px;font-size:14px}
+  .instrument {grid-column:1;justify-self:center}
+  .browse {display:block}
+  .browse summary {list-style:revert}
+  .lib .sect-h {flex-wrap:wrap;gap:12px}
+  .lib .search-g {flex-basis:100%}
+  .filters .fgrp {display:block}
+  .seg {gap:2px}
+  .seg button {padding:6px 8px;font-size:14px}
+  .browse .cards {grid-template-columns:minmax(0,1fr)}
+  #labs {padding-block:20px}
+}
+
+
+html,body { overflow-x:clip; }
+::selection { color:var(--on-accent); background:var(--accent); }
+input { caret-color:var(--accent); }
+h1,h2 { text-wrap:balance; }
+.home-page .topic:active, .home-page .theme:active { background:var(--accent-soft); }
+.home-page .instrument button:hover { border-color:var(--accent); }
+.home-page .instrument .bench-art { pointer-events:none; }
+html[lang=ar] .hero h1 { line-height:1.35; letter-spacing:normal; }
+html[lang=ar] :is(.instrument,.topic,.filters,.card,.newest,.foot) { line-height:1.65; }
+html[lang=ar] input { font-family:var(--arabic); }
+html[dir=rtl] .mini { transform:scaleX(-1); }
+html[dir=rtl] .tofilters { right:auto; left:16px; }
+html[dir=rtl] .newest .kick { padding:0 0 0 12px; }
+.home-page .top { flex-wrap:wrap; }
+.home-page .brand { text-align:start; }
+.home-page .foot { background:var(--surface); padding-block:32px; }
+.home-page .foot-nav a { display:inline-grid; place-items:center; }
+.home-page .sect-h { flex-wrap:wrap; }
+.home-page .card .share:hover { background:var(--accent-soft); color:var(--accent); }
+.home-page .browse .topic[aria-pressed=true] { outline:0; color:var(--accent); box-shadow:inset 0 -2px var(--accent); }
+.home-page .browse .topic[aria-pressed=true] b { font-weight:700; }
+.home-page .browse .topic:focus-visible { outline:3px solid var(--accent); }
+.home-page .browse .topic .tn { white-space:nowrap; }
+.home-page .browse .card .main { min-height:60px; }
+.home-page .group h2 { font-size:22px; }
+.home-page .group h3.module { font:700 17px/1.5 var(--sans); margin-block:16px 8px; color:var(--muted); }
+.home-page .card.chem .mini { stroke:var(--chem); }
+.home-page .mini g { transform-origin:12px 12px; }
+.home-page .seg button { margin:0; }
+.home-page .seg button[aria-pressed=false]:hover { color:var(--accent); }
+#static-labs a,.static-links a { display:inline-flex; align-items:center; min-height:44px; color:var(--accent); text-decoration:underline; }
+@media(min-width:900px) and (max-width:1199px) {
+  .browse .cards { grid-template-columns:minmax(0,1fr); }
+  .instrument figcaption { margin-inline:0; }
+  .instrument strong { font-size:16px; }
+  .hero-btns a { padding-inline:12px; font-size:15px; }
+}
+@media(max-width:899px) {
+  .top { justify-content:space-between; }
+  .sitenav { order:3; width:100%; justify-content:space-between; }
+  .browse summary { margin-bottom:8px; }
+  .filters { padding-bottom:16px; gap:8px; margin:12px 0; }
+  .browse .card { padding:12px; }
+  .browse .card .main { gap:12px; }
+  .browse .card h3 { font-size:17px; }
+  .browse .meta { font-size:14px; gap:6px; }
+  .browse .meta bdi { padding-inline-end:6px; }
+  .browse .card img { width:clamp(62px,19vw,104px); }
+  .browse .topic .tt { font-size:16px; }
+  .instrument { max-width:540px; }
+  .instrument figcaption { flex-wrap:wrap; gap:4px 10px; }
+  .instrument label { min-width:124px; }
+  .instrument strong { margin-inline-end:auto; }
+  .hero .lede { max-width:60ch; }
+  .hero h1 span { text-wrap:balance; }
+}
+@media(max-width:480px) {
+  .home-page .hero-btns a { padding-inline:9px; gap:5px; }
+  .home-page .instrument figcaption { gap:4px 6px; }
+  .home-page .instrument label { min-width:118px; }
+  .home-page .sitenav a { padding-inline:4px; }
+  .home-page .filters .fgrp { width:100%; }
+  .home-page .seg { gap:0; }
+  .home-page .seg button { padding-inline:5px; }
+}
+@media(max-width:370px) {
+  .hero-btns a { flex:1 1 auto; }
+  .instrument strong { flex-basis:100%; }
+}
+@keyframes oscillate { 25%,75% { transform:scaleY(-1); } 50% { transform:scaleY(1); } }
+@keyframes attract { 50% { transform:translateX(2.5px); } }
+@keyframes travel { 40% { transform:translateX(-4px); } 80% { transform:translateX(1px); } }
+@keyframes orbit { to { transform:rotate(180deg); } }
+@keyframes refract { 50% { transform:scaleY(.35); } }
+@keyframes flicker { 30%,70% { transform:scale(.8,1.15); } 50% { transform:scale(1.05,.9); } }
+@keyframes shake { 25%,75% { transform:rotate(8deg); } 50% { transform:rotate(-8deg); } }
+@keyframes rise { 50% { transform:translateY(-3px); opacity:.6; } }
+@media(prefers-reduced-motion:no-preference) {
+  .card { transition:transform 180ms var(--ui-ease); }
+  .card:is(:hover,:focus-within) { transform:translateY(-2px); }
+  .card:is(:hover,:focus-within) .mini g { animation:var(--preview,rise) 900ms ease-in-out; }
+  .mini.waves { --preview:oscillate; }
+  .mini.motion { --preview:travel; }
+  .mini.fields { --preview:attract; }
+  .mini.atoms,.mini.organic { --preview:orbit; }
+  .mini.optics { --preview:refract; }
+  .mini.bonding { --preview:attract; }
+  .mini.bonding g { transform-origin:6px 12px; }
+  .mini.energy { --preview:flicker; }
+  .mini.matter { --preview:shake; }
+  .mini.reactions { --preview:rise; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .home-page .card:is(:hover,:focus-within) { transform:none; }
+}
 </style>
+<noscript><style>.topbtns,.filters,.search-g,.newest,.instrument label,.toggle-wave,.browse,#top-labs,.skip-to-library { display:none; }</style></noscript>
 </head>
-<body>
+<body class="home-page">
 <div class="wrap">
 <script>
 /* ===== Language: one at a time (EN | عربي), remembered on this device as site-lang ===== */
@@ -283,26 +419,18 @@ body .tour-tip { transition:none; }
 <div class="hero-band">
 <section class="hero" aria-labelledby="heroT">
   <div class="hero-txt">
-    <p class="eyebrow"><span class="l-en">Grades 7–12 · Physics and Chemistry</span><span class="l-ar" lang="ar">الصفوف <bdi dir="ltr">7–12</bdi> · فيزياء وكيمياء</span></p>
-    <h1 id="heroT"><span class="l-en">Science<br>Simulations</span><span class="l-ar" lang="ar">محاكاة<br>العلوم</span></h1>
-    <p class="lede l-en">Try the experiment before you read about it. Free interactive labs that follow your school book.</p>
-    <p class="lede ar l-ar" lang="ar" dir="rtl">جرّب التجربة قبل أن تقرأ عنها. مختبرات تفاعلية مجانية تتبع كتابك المدرسي.</p>
+    <h1 id="heroT"><span class="l-en">Science <br>Simulations</span><span class="l-ar" lang="ar">محاكاة <br>العلوم</span></h1>
+    <p class="lede l-en">Try the experiment before you read about it. Free interactive labs for grades 7–12 that follow your school book.</p>
+    <p class="lede ar l-ar" lang="ar" dir="rtl">جرّب التجربة قبل أن تقرأ عنها. مختبرات تفاعلية مجانية للصفوف <bdi dir="ltr">7–12</bdi> تتبع كتابك المدرسي.</p>
     <div class="hero-btns"><a class="btn-pri" href="#labs" data-ar="تصفّح المختبرات">Explore the labs</a><a class="btn-sec" href="lab-room.html"><svg class="ic-flask" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9.5 3h5M10.5 3v6L5.8 17.2A2 2 0 0 0 7.5 20h9a2 2 0 0 0 1.7-2.8L13.5 9V3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 15h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg> <span data-ar="المختبر الافتراضي">Virtual Science Lab</span></a></div>
-    <a class="newest" id="newest" href="#"><span class="kick" data-ar="جديد">New</span><b id="nTitle"></b><span aria-hidden="true">→</span></a>
+    <a class="newest" id="newest" href="#"><span class="kick" data-ar="جديد">New</span><b id="nTitle"></b></a>
   </div>
   <span class="hero-art" aria-hidden="true"></span>
 </section>
-
-<section class="sect" id="topics" aria-labelledby="topicsT">
-  <div class="sect-h"><h2 id="topicsT" data-ar="تصفّح حسب الموضوع">Explore by topic</h2></div>
-  <ul class="topics" id="topicList"></ul>
-</section>
-
 </div>
 
 <section class="sect lib" id="labs" aria-labelledby="libT">
-  <div class="sect-h"><h2 id="libT" data-ar="مكتبة المختبرات">Lab library</h2><span class="count" id="count" aria-live="polite"></span><span class="tp-chip" id="tpChip" hidden></span></div>
-<nav class="filters" aria-label="Find a lab" data-ar-aria="ابحث عن مختبر">
+  <div class="sect-h"><h2 id="libT" data-ar="مكتبة المختبرات">Lab library</h2><span class="count" id="count" aria-live="polite"></span><span class="tp-chip" id="tpChip" hidden></span>
   <div class="fgrp search-g"><span class="flab" aria-hidden="true" data-ar="بحث">Search</span>
   <div class="search">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
@@ -310,6 +438,9 @@ body .tour-tip { transition:none; }
     <input id="q" type="search" placeholder="Search: waves, titration, half-life…" data-ar-ph="ابحث: موجات، حركة، كيمياء…" autocomplete="off" spellcheck="false">
     <button type="button" class="clear" id="qClear" hidden aria-label="Clear the search" data-ar-aria="امسح البحث">✕</button>
   </div></div>
+  </div>
+<nav class="filters" aria-label="Find a lab" data-ar-aria="ابحث عن مختبر">
+
   <div class="fgrp"><span class="flab" aria-hidden="true" data-ar="الصف">Grade</span>
   <div class="seg" role="group" aria-label="Grade" data-ar-aria="الصف" id="gradeSeg">
     <button type="button" data-grade="all" aria-pressed="true" data-ar="كل الصفوف">All grades</button>
@@ -322,10 +453,189 @@ body .tour-tip { transition:none; }
   </div></div>
 </nav>
 
-<div id="list"></div>
+<noscript><ul id="static-labs">
+  <li><a href="sound-lab.html">Sound: Doppler and Air Columns</a> (Grade 11, Physics, Module 14)</li>
+  <li><a href="shm-lab.html">Oscillations: Spring and Pendulum</a> (Grade 11, Physics, Module 13)</li>
+  <li><a href="magnetism-lab.html">Magnetism and the Motor</a> (Grade 12, Physics, Module 20)</li>
+  <li><a href="waveoptics-lab.html">Wave Optics: Interference and Diffraction</a> (Grade 11, Physics, Module 17)</li>
+  <li><a href="fluids-lab.html">Fluids: Pressure, Buoyancy and Flow</a> (Grade 11, Physics, Module 12)</li>
+  <li><a href="optics-lab.html">Mirrors, Lenses and Refraction</a> (Grade 11, Physics, Module 16)</li>
+  <li><a href="momentum-lab.html">Momentum and Collisions</a> (Grade 10, Physics, Module 6)</li>
+  <li><a href="projectile-circular-lab.html">Projectiles and Circular Motion</a> (Grade 10, Physics, Module 6)</li>
+  <li><a href="ramp-friction-lab.html">Ramp and Friction</a> (Grade 10, Physics, Module 5)</li>
+  <li><a href="forces-lab.html">Forces and Newton&#x27;s Laws</a> (Grade 9, Physics, Module 4)</li>
+  <li><a href="motion-graphs-lab.html">Motion Graphs and Free Fall</a> (Grade 9, Physics, Modules 2–3)</li>
+  <li><a href="roller-coaster-lab.html">Roller Coaster Energy</a> (Grade 10, Physics, Module 10)</li>
+  <li><a href="states-of-matter-lab.html">States of Matter</a> (Grade 11, Chemistry, Module 11)</li>
+  <li><a href="nuclear-lab.html">Nuclear Chemistry</a> (Grade 12, Chemistry, Module 23)</li>
+  <li><a href="organic-reactions-lab.html">Organic Reactions and Polymers</a> (Grade 12, Chemistry, Module 21)</li>
+  <li><a href="electrolysis-lab.html">Electrolysis</a> (Grade 12, Chemistry, Module 19)</li>
+  <li><a href="redox-lab.html">Redox Reactions</a> (Grade 12, Chemistry, Module 18)</li>
+  <li><a href="atom-lab.html">Inside the Atom</a> (Grade 9, Chemistry, Module 3)</li>
+  <li><a href="mixtures-lab.html">Mixtures and Separation</a> (Grade 9, Chemistry, Module 2)</li>
+  <li><a href="density-lab.html">Density and Measurement</a> (Grade 9, Chemistry, Module 1)</li>
+  <li><a href="mole-lab.html">The Mole and Stoichiometry</a> (Grade 10, Chemistry, Modules 9–10)</li>
+  <li><a href="molecule-shapes-lab.html">Molecule Shapes and Polarity</a> (Grade 10, Chemistry, Module 7)</li>
+  <li><a href="ionic-compounds-lab.html">Ionic Compounds</a> (Grade 10, Chemistry, Module 6)</li>
+  <li><a href="acids-bases-ph-lab.html">Acids, Bases and pH</a> (Grade 11, Chemistry, Module 17)</li>
+  <li><a href="solutions-lab.html">Solutions</a> (Grade 11, Chemistry, Module 13)</li>
+  <li><a href="resonance-on-a-string.html">Resonance on a String</a> (Grade 11, Physics)</li>
+  <li><a href="pulse-at-a-boundary.html">Pulse at a Boundary</a> (Grade 11, Physics, Module 14)</li>
+  <li><a href="wave-speed-lab.html">Wave Speed Lab</a> <a href="hands-on-waves.html">Also with camera</a> (Grade 11, Physics, Module 14)</li>
+  <li><a href="keplers-laws.html">Kepler&#x27;s Laws</a> (Grade 10, Physics, Module 7)</li>
+  <li><a href="torque-lab.html">Torque Lab</a> (Grade 10, Physics, Module 8)</li>
+  <li><a href="hands-on-fields.html">Electric Fields</a> (Grade 12, Physics, Module 18)</li>
+  <li><a href="hands-on-circuits.html">Circuit Builder</a> (Grade 12, Physics, Module 19)</li>
+  <li><a href="hands-on-induction.html">Electromagnetic Induction</a> (Grade 12, Physics, Module 21)</li>
+  <li><a href="hands-on-photoelectric.html">The Photoelectric Effect</a> (Grade 12, Physics, Module 22)</li>
+  <li><a href="hands-on-radioactivity.html">Radioactivity</a> (Grade 12, Physics, Module 24)</li>
+  <li><a href="chemical-change-lab.html">Chemical Change Lab</a> <a href="hands-on-chemical-change.html">Also with camera</a> (Grade 7, Science, Module 2)</li>
+  <li><a href="gas-laws-lab.html">Gas Laws</a> (Grade 11, Chemistry, Module 12)</li>
+  <li><a href="electrons-lab.html">Electrons and Periodic Trends</a> (Grade 10, Chemistry, Modules 4–5)</li>
+  <li><a href="five-types-of-chemical-reactions.html">5 Types of Chemical Reactions</a> (Grade 10, Chemistry)</li>
+  <li><a href="titration-lab.html">Titration &amp; Dilution</a> <a href="hands-on-titration.html">Also with camera</a> (Grade 10–12, Chemistry)</li>
+  <li><a href="galvanic-cell-lab.html">Galvanic Cell</a> <a href="hands-on-lab.html">Also with camera</a> (Grade 12, Chemistry)</li>
+  <li><a href="enthalpy-lab.html">Enthalpy Lab</a> (Grade 11, Chemistry, Module 14)</li>
+  <li><a href="entropy-lab.html">Entropy Lab</a> (Grade 11, Chemistry)</li>
+  <li><a href="reaction-rates-lab.html">Reaction Rates</a> (Grade 11–12, Chemistry)</li>
+  <li><a href="kinetics-lab.html">Kinetics Lab</a> (Grade 12, Chemistry)</li>
+  <li><a href="chemical-equilibrium-lab.html">Chemical Equilibrium</a> (Grade 11–12, Chemistry)</li>
+  <li><a href="equilibrium-table-lab.html">Equilibrium Table</a> (Grade 11, Chemistry)</li>
+  <li><a href="organic-naming-lab.html">Organic Naming</a> (Grade 11–12, Chemistry)</li>
+  <li><a href="esterification-lab.html">Esterification</a> (Grade 12, Chemistry)</li>
+</ul></noscript>
+<div class="browse">
+  <details id="topics" open>
+    <summary id="topicsT" data-ar="تصفّح حسب الموضوع">Explore by topic</summary>
+    <ul class="topics" id="topicList"></ul>
+  </details>
+  <div>
+    <div id="list"></div>
 <button type="button" class="more-labs" id="moreLabs" aria-controls="list" data-ar="عرض كل المختبرات">Show all labs</button>
 <p class="empty" id="empty" hidden><span id="emptyMsg">No labs match.</span><button type="button" id="showAll" data-ar="عرض كل المختبرات">Show all labs</button></p>
+  </div>
+</div>
+</section>
 
+<section class="sect try-it" id="try-it" aria-labelledby="tryT">
+  <h2 id="tryT" data-ar="جرّب هنا">Try it here</h2>
+  <figure class="instrument">
+  <svg class="bench-art" viewBox="0 0 800 402" role="img" aria-label="Standing wave on a string" data-ar-aria="موجة واقفة على وتر">
+    <defs>
+      <pattern id="ruler-ticks" width="40" height="14" patternUnits="userSpaceOnUse" x="7">
+        <path d="M0 0v12 M5 0v5 M10 0v5 M15 0v5 M20 0v9 M25 0v5 M30 0v5 M35 0v5" stroke="var(--bench-engraving)"/>
+      </pattern>
+      <linearGradient id="chrome"><stop offset="0" stop-color="var(--bench-steel-shade)"/><stop offset="0.2" stop-color="var(--bench-steel-light)"/><stop offset="0.4" stop-color="var(--bench-glint)"/><stop offset="0.6" stop-color="var(--bench-steel-mid)"/><stop offset="0.8" stop-color="var(--bench-iron)"/><stop offset="1" stop-color="var(--bench-steel-edge)"/></linearGradient>
+      <linearGradient id="iron"><stop offset="0" stop-color="var(--bench-iron-edge)"/><stop offset="0.25" stop-color="var(--bench-steel-edge)"/><stop offset="0.5" stop-color="var(--bench-iron)"/><stop offset="0.75" stop-color="var(--bench-iron-edge)"/><stop offset="1" stop-color="var(--bench-iron-shade)"/></linearGradient>
+      <linearGradient id="brass"><stop offset="0" stop-color="var(--bench-brass-shade)"/><stop offset="0.25" stop-color="var(--bench-brass)"/><stop offset="0.5" stop-color="var(--bench-brass-glint)"/><stop offset="0.75" stop-color="var(--bench-brass-mid)"/><stop offset="1" stop-color="var(--bench-brass-shade)"/></linearGradient>
+      <radialGradient id="bead" cx="30%" cy="20%" r="80%"><stop stop-color="var(--bench-glint)"/><stop offset=".24" stop-color="var(--bench-bead-light)"/><stop offset=".62" stop-color="var(--bench-bead)"/><stop offset="1" stop-color="var(--bench-bead-shade)"/></radialGradient>
+      <g id="screw"><circle r="3.4" fill="var(--bench-iron-shade)"/><circle r="2.5" fill="var(--bench-steel)"/>
+        <path d="M-1.5 1.5l3-3" stroke="var(--bench-iron-edge)"/></g>
+      <path id="string" d="M0 0 C30.55 -50.27 61.1 -96 91.67 -96 S152.78 -50.27 183.33 0 S244.45 96 275 96 S336.1 50.27 366.67 0 S427.78 -96 458.33 -96 S519.45 -50.27 550 0" fill="none" vector-effect="non-scaling-stroke"/>
+      <g id="foot"><rect width="42" height="25" rx="6" fill="url(#iron)"/>
+        <path d="M2 19h38" stroke="var(--bench-recess)" stroke-width="4"/></g>
+    <g id="stand">
+    <g transform="translate(-52 242)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
+    <path d="M0 0h66l38 21.65H38Z" fill="var(--bench-steel)"/>
+    <path d="M0 0l38 21.65v12L0 12Z" fill="var(--bench-iron)"/>
+    <path d="M38 21.65h66v12h-66Z" fill="var(--bench-steel-edge)"/>
+    <path d="M39 22.65h64" stroke="var(--bench-glint)" opacity=".55"/></g>
+    <path d="M-20 270h58v6h-58z" fill="var(--bench-iron-edge)"/>
+    <path d="M-18 272h54" stroke="var(--bench-steel-mid)"/>
+    <use href="#screw" x="-32" y="250"/>
+        <use href="#screw" x="-16" y="259"/>
+        <use href="#screw" x="16" y="250"/>
+        <use href="#screw" x="32" y="259"/>
+    <rect x="-19" y="224" width="38" height="31" fill="url(#iron)" rx="4"/><ellipse cy="224" rx="19" ry="5" fill="var(--bench-steel)"/>
+    <rect x="-10" y="54" width="20" height="171" fill="url(#chrome)" stroke="var(--bench-iron)"/>
+    <path d="M-8 166v49" stroke="var(--bench-glint)" opacity=".8"/>
+    <path d="M2 175h7" stroke="var(--bench-iron-shade)"/>
+        <path d="M2 180h4" stroke="var(--bench-iron-shade)"/>
+        <path d="M2 185h4" stroke="var(--bench-iron-shade)"/>
+        <path d="M2 190h4" stroke="var(--bench-iron-shade)"/>
+        <path d="M2 195h7" stroke="var(--bench-iron-shade)"/>
+        <path d="M2 200h4" stroke="var(--bench-iron-shade)"/>
+        <path d="M2 205h4" stroke="var(--bench-iron-shade)"/>
+        <path d="M2 210h4" stroke="var(--bench-iron-shade)"/>
+        <path d="M2 215h7" stroke="var(--bench-iron-shade)"/>
+    <rect x="-15" y="214" width="30" height="11" rx="2" fill="url(#brass)"/>
+    <g transform="translate(0 -20)"><rect x="-14" y="71" width="28" height="21" fill="url(#iron)"/>
+    <ellipse cy="71" rx="14" ry="4.5" fill="var(--bench-steel)" stroke="var(--bench-iron)"/>
+    <ellipse cy="71" rx="6" ry="2" fill="var(--bench-iron)"/>
+    <g transform="translate(-38 100)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
+    <path d="M0 0h48l28 15.95H28Z" fill="var(--bench-steel)"/>
+    <path d="M0 0l28 15.95v54L0 54Z" fill="var(--bench-iron-shade)"/>
+    <path d="M28 15.95h48v54h-48Z" fill="var(--bench-iron)"/>
+    <path d="M29 16.96h46" stroke="var(--bench-glint)" opacity=".55"/></g>
+    <path d="M-32 112l15 8v31l-15-8z" fill="var(--bench-recess)"/>
+    <path d="M-30 115l11 6" stroke="var(--bench-steel-edge)"/>
+        <path d="M-30 120l11 6" stroke="var(--bench-steel-edge)"/>
+        <path d="M-30 125l11 6" stroke="var(--bench-steel-edge)"/>
+        <path d="M-30 130l11 6" stroke="var(--bench-steel-edge)"/>
+        <path d="M-30 135l11 6" stroke="var(--bench-steel-edge)"/>
+        <path d="M-30 140l11 6" stroke="var(--bench-steel-edge)"/>
+    <circle cx="14" cy="143" r="19" fill="var(--bench-recess)" stroke="var(--bench-steel-light)"/>
+    <circle cx="14" cy="143" r="15" fill="url(#brass)" stroke="var(--bench-iron-shade)"/>
+    <circle cx="14" cy="143" r="12.5" stroke="var(--bench-engraving)" stroke-width="3" fill="none" stroke-dasharray="1 2"/>
+    <circle cx="14" cy="143" r="9" fill="var(--bench-brass)" stroke="var(--bench-engraving)"/>
+    <path d="M10 147l8-8" stroke="var(--bench-engraving)" stroke-width="3"/>
+    <use href="#screw" x="-4" y="122"/>
+        <use href="#screw" x="32" y="164"/></g>
+  </g>
+    </defs>
+    <g transform="translate(0 88) skewY(-8)">
+      <path d="M12 271h688l88 48H100z" fill="var(--ink)" opacity=".08"/>
+      <use href="#foot" x="38" y="255"/>
+        <use href="#foot" x="653" y="255"/>
+        <use href="#foot" x="104" y="288"/>
+        <use href="#foot" x="710" y="288"/>
+      <g transform="translate(19 234)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
+    <path d="M0 0h686l75 42.74H75Z" fill="var(--bench-steel-mid)"/>
+    <path d="M0 0l75 42.74v22L0 22Z" fill="var(--bench-iron-shade)"/>
+    <path d="M75 42.74h686v22h-686Z" fill="var(--bench-iron-edge)"/>
+    <path d="M76 43.74h684" stroke="var(--bench-glint)" opacity=".55"/></g>
+      <path d="M34 237h665l61 35H96Z" fill="var(--bench-steel-edge)" stroke="var(--bench-steel-light)"/>
+      <g transform="translate(41 240)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
+    <path d="M0 0h650l22 12.54H22Z" fill="var(--bench-steel-light)"/>
+    <path d="M0 0l22 12.54v6L0 6Z" fill="var(--bench-steel-shade)"/>
+    <path d="M22 12.54h650v6h-650Z" fill="url(#chrome)"/>
+    <path d="M23 13.54h648" stroke="var(--bench-glint)" opacity=".55"/></g>
+      <g transform="translate(83 264)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
+    <path d="M0 0h650l14 7.97H14Z" fill="var(--bench-steel-light)"/>
+    <path d="M0 0l14 7.97v4L0 4Z" fill="var(--bench-steel-shade)"/>
+    <path d="M14 7.97h650v4h-650Z" fill="var(--bench-steel-edge)"/>
+    <path d="M15 8.98h648" stroke="var(--bench-glint)" opacity=".55"/></g>
+      <path d="M104 282h664v11H104z" fill="var(--bench-recess)"/>
+      <use href="#screw" x="114" y="287.5"/>
+        <use href="#screw" x="328" y="287.5"/>
+        <use href="#screw" x="542" y="287.5"/>
+        <use href="#screw" x="756" y="287.5"/>
+      <g transform="translate(188 277)"><rect width="494" height="16" rx="2" fill="var(--bench-ruler)" stroke="var(--bench-engraving)"/>
+      <rect x="7" width="480" height="14" fill="url(#ruler-ticks)"/>
+      <path d="M487 0v12" stroke="var(--bench-engraving)" stroke-width="2"/></g>
+      <use href="#stand" x="111"/>
+      <use href="#stand" x="661"/>
+      <g transform="translate(125 123)">
+        <path d="M0 0H550" stroke="var(--muted)" stroke-dasharray="6 6"/>
+        <g class="limits" stroke="var(--accent)" opacity=".42" stroke-width="1.4" stroke-dasharray="4 4">
+        <use href="#string"/>
+        <use href="#string" transform="scale(1 -1)"/></g>
+        <g class="strand">
+        <use href="#string" stroke="var(--accent)" stroke-width="5"/>
+        <use href="#string" stroke="var(--bench-glint)" stroke-opacity=".48" stroke-width="1.2"/></g>
+        <g fill="var(--surface)" stroke="var(--accent)" stroke-width="3"><circle cx="183.33" r="5"/><circle cx="366.67" r="5"/></g>
+        <g class="marker" transform="translate(275 96)"><circle r="12" fill="url(#bead)" stroke="var(--bench-bead-shade)" stroke-width="1.2"/><circle cx="-3" cy="-5" r="2.1" fill="var(--bench-glint)"/></g>
+        <use href="#screw"/>
+        <use href="#screw" x="550"/>
+      </g>
+    </g>
+  </svg>
+  <figcaption>
+    <strong data-ar="موجة واقفة">Standing wave</strong>
+    <label><span data-ar="السعة">Amplitude</span><input type="range" min="10" max="100" value="90"></label>
+    <button type="button" class="toggle-wave">Pause</button>
+  </figcaption>
+</figure>
 </section>
 
 <section class="sect" id="top-labs" aria-labelledby="topT">
@@ -337,7 +647,7 @@ body .tour-tip { transition:none; }
   <div class="about-card">
     <svg class="logo-mark big" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="var(--logo-bg)"/><path d="M19 11h10M21 11v9.5L13.6 33.4A3 3 0 0 0 16.2 38h15.6a3 3 0 0 0 2.6-4.6L27 20.5V11" fill="none" stroke="var(--logo-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.4 31h15.2l1.9 3.4a1.4 1.4 0 0 1-1.2 2.1H15.7a1.4 1.4 0 0 1-1.2-2.1z" fill="var(--logo-liq)"/><ellipse cx="24" cy="27" rx="17" ry="6.2" fill="none" stroke="var(--hot)" stroke-width="2" transform="rotate(-24 24 27)"/><circle cx="38.6" cy="20.3" r="3" fill="var(--hot)"/></svg>
     <div>
-      <h2 id="aboutT" data-ar="نبذة">About</h2><p class="role" data-ar="Khaled Badra · معلم الفيزياء والكيمياء · الصفوف 7–12">Khaled Badra · Physics and Chemistry teacher · Grades 7–12</p>
+      <h2 id="aboutT" data-ar="نبذة">About</h2><p class="role" data-ar="Khaled Badra · معلم الفيزياء والكيمياء · الصفوف 7–12">Khaled Badra, Physics and Chemistry teacher for grades 7–12</p>
       <p class="l-en">I build these simulations so my students can try each experiment before they read about it. Every lab follows the Saudi Inspire books in book order, with short steps in English and Arabic, and works on a laptop, a tablet or a phone. I believe that when learning gets better and more people see how cool science is, we can lead with new ideas again.</p>
       <p class="ar l-ar" lang="ar" dir="rtl">أصمّم هذه المحاكاة ليجرّب طلابي كل تجربة قبل أن يقرؤوا عنها. كل مختبر يتبع كتب Inspire السعودية بترتيب الكتاب، مع خطوات قصيرة بالإنجليزية والعربية، ويعمل على الحاسوب والجهاز اللوحي والهاتف. أؤمن أنه حين يتحسّن التعلّم ويرى المزيد من الناس روعة العلوم، نعود لنقود بأفكار جديدة.</p>
     </div>
@@ -363,6 +673,7 @@ body .tour-tip { transition:none; }
     <div><h2 id="contactT" data-ar="تواصل معنا">Contact us</h2>
       <p class="l-en">Questions, ideas for a new lab, or a mistake you spotted? Send a message.</p>
       <p class="ar l-ar" lang="ar" dir="rtl">لديك سؤال أو فكرة لمختبر جديد أو لاحظت خطأ؟ أرسل لنا رسالة.</p></div>
+    <noscript><p class="static-links"><a href="mailto:khaledbadra957@gmail.com">Email</a> / <a href="https://wa.me/96170239843">WhatsApp</a></p></noscript>
     <div class="social big" data-social></div>
   </div>
 </section>
@@ -373,10 +684,70 @@ body .tour-tip { transition:none; }
   <a class="brand" href="#top" aria-label="Back to top" data-ar-aria="العودة إلى الأعلى"><svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="var(--logo-bg)"/><path d="M19 11h10M21 11v9.5L13.6 33.4A3 3 0 0 0 16.2 38h15.6a3 3 0 0 0 2.6-4.6L27 20.5V11" fill="none" stroke="var(--logo-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.4 31h15.2l1.9 3.4a1.4 1.4 0 0 1-1.2 2.1H15.7a1.4 1.4 0 0 1-1.2-2.1z" fill="var(--logo-liq)"/><ellipse cx="24" cy="27" rx="17" ry="6.2" fill="none" stroke="var(--hot)" stroke-width="2" transform="rotate(-24 24 27)"/><circle cx="38.6" cy="20.3" r="3" fill="var(--hot)"/></svg><span><b>Khaled Badra</b><small data-ar="محاكاة العلوم">Science Simulations</small></span></a>
   <nav class="foot-nav" aria-label="Footer" data-ar-aria="روابط أسفل الصفحة"><a href="#labs" data-ar="المختبرات">Labs</a><a href="#about" data-ar="نبذة">About</a><a href="#vision" data-ar="الرؤية والرسالة">Vision and mission</a><a href="#contact" data-ar="تواصل">Contact</a><a href="lab-room.html" data-ar="المختبر الافتراضي">Virtual Lab</a></nav>
   <div class="social" data-social></div>
-  <p class="copy" data-ar="في كل مختبر: شاشات المقدمة والمختبر والتحدي، ودليل للطلاب والمعلمين. © 2026 Khaled Badra.">Every lab: Intro · Lab · Challenge screens and a Guide for students and teachers. © 2026 Khaled Badra.</p>
+  <p class="copy" data-ar="في كل مختبر: شاشات المقدمة والمختبر والتحدي، ودليل للطلاب والمعلمين. © 2026 Khaled Badra.">Every lab has Intro, Lab and Challenge screens and a Guide for students and teachers. © 2026 Khaled Badra.</p>
 </footer>
 </div>
 
+<script>
+(function standingWave() {
+  const instrument = document.querySelector('.instrument');
+  const slider = instrument.querySelector('input');
+  const toggle = instrument.querySelector('button');
+  const limits = instrument.querySelector('.limits');
+  const strand = instrument.querySelector('.strand');
+  const marker = instrument.querySelector('.marker');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let playing = !reduced.matches;
+  let visible = true;
+  let frame = 0;
+  let phase = 0;
+  let lastTime = 0;
+  function render() {
+    const amplitude = slider.valueAsNumber / 100;
+    const displacement = amplitude * Math.cos(phase);
+    strand.setAttribute('transform', `scale(1 ${displacement})`);
+    marker.setAttribute('transform', `translate(275 ${96 * displacement})`);
+  }
+  function tick(time) {
+    if (lastTime) phase += (time - lastTime) * Math.PI / 1800;
+    lastTime = time;
+    render();
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    lastTime = 0;
+    toggle.textContent = playing ? T('Pause', 'إيقاف مؤقت') : T('Play', 'تشغيل');
+    toggle.dataset.playing = playing;
+    if (visible && playing && !document.hidden) frame = requestAnimationFrame(tick);
+    render();
+  }
+  toggle.onclick = () => {
+    playing = !playing;
+    sync();
+  };
+  function setAmplitude() {
+    limits.setAttribute('transform', 'scale(1 ' + slider.valueAsNumber / 100 + ')');
+    render();
+  }
+  slider.oninput = setAmplitude;
+  setAmplitude();
+  document.addEventListener('site-lang', sync);
+  document.addEventListener('visibilitychange', sync);
+  reduced.onchange = () => {
+    playing = false;
+    phase = 0;
+    sync();
+  };
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      visible = entries[0].isIntersecting;
+      sync();
+    }).observe(instrument);
+  }
+  sync();
+})();
+</script>
 <script src="qr.js"></script>
 <script>
 /* ===== The labs. To add one: add a line here and run tools/thumbs.py for its picture. =====
@@ -946,22 +1317,22 @@ var GROUPS = [
   function bestChip(f) { try { var r = JSON.parse(localStorage.getItem('best:' + f) || 'null'); if (!r) return ''; var out = [];
     if (r.fp) out.push(T('Find the part ', 'اعثر على الجزء ') + r.fp.s + '/' + r.fp.n); if (r.su) { var s = Math.round(r.su / 1000); out.push(T('Set up ', 'التركيب ') + Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2)); }
     return out.length ? '<span class="best" title="' + T('Your best on this device', 'أفضل نتيجة لك على هذا الجهاز') + '">★ ' + out.join(' · ') + '</span>' : ''; } catch (e) { return ''; } }
-  function card(L, showModule) {
-    var meta = '<bdi>' + gradeText(L.g) + '</bdi><span aria-hidden="true">·</span><span>' + subj(L) + '</span>' + (showModule && L.m ? '<span>' + esc(L.m) + '</span>' : '') + bestChip(L.f);
+  function card(L) {
+    var meta = '<svg class="mini ' + esc(L.tp) + '" aria-hidden="true" viewBox="0 0 24 24"><g>' +
+      (ICON[L.tp] || ICON.atoms) + '</g></svg><bdi>' + gradeText(L.g) + '</bdi><span>' + subj(L) + '</span>' + bestChip(L.f);
     return '<li class="card ' + L.s + '">' +
       (L.co ? '<span class="badge">' + HAND + T('Camera lab', 'مختبر بالكاميرا') + '</span>' : '') +
       '<button type="button" class="share" data-share="' + L.f + '" aria-label="' + T('Share ' + esc(L.t) + ': QR code and link', 'مشاركة ' + esc(L.t) + ': رمز QR ورابط') + '">' + SHARE + '</button>' +
-      '<a class="main" href="' + L.f + '"><img loading="lazy" src="thumbs/' + stem(L.f) + '-card.jpg" alt=""><span class="body"><h3>' + esc(L.t) + '</h3><span class="meta">' + meta + '</span></span></a>' +
+      '<a class="main" href="' + L.f + '"><img loading="lazy" data-thumb="thumbs/' + stem(L.f) + '-card.jpg" alt=""><span class="body"><h3>' + esc(L.t) + '</h3><span class="meta">' + meta + '</span></span></a>' +
       (L.cam ? '<a class="cam" href="' + L.cam + '">' + HAND + T('Also with camera', 'جرّبه بالكاميرا أيضًا') + '</a>' : '') + '</li>';
   }
 
   // the Newest card: the lab with the highest sim number
   var nw = LABS.slice().sort(function (a, b) { return b.sim - a.sim; })[0];
-  var nf = nw.cam && nw.sim > 0 ? nw.f : nw.f;
-  document.getElementById('newest').href = nf;
+  document.getElementById('newest').href = nw.f;
   document.getElementById('nTitle').textContent = nw.t;
 
-  /* ---- Explore by topic: one tile per group, with an icon; a tap filters the library ---- */
+  /* ---- Topic index and preview artwork ---- */
   var ICON = {
     waves: '<path d="M2 12c2.5-6 5-6 7.5 0s5 6 7.5 0 3.5-4 5-2"/>',
     fields: '<path d="M7 3v8a5 5 0 0 0 10 0V3"/><path d="M7 3h3v8M17 3h-3v8"/><path d="M12 17v4"/>',
@@ -974,6 +1345,10 @@ var GROUPS = [
     energy: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
     organic: '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7l4.3 2.5"/>'
   };
+  var topics = document.getElementById('topics');
+  var narrow = matchMedia('(max-width:899px)');
+  topics.open = !narrow.matches;
+  narrow.addEventListener('change', function () { topics.open = !narrow.matches; });
   var tl = document.getElementById('topicList');
   function drawTopics() { if (tl) tl.innerHTML = GROUPS.map(function (G) {
     var n = LABS.filter(function (L) { return L.tp === G[0]; }).length; if (!n) return '';
@@ -984,7 +1359,7 @@ var GROUPS = [
   /* ---- Top labs: chosen by hand (no visitor counts are kept). Change the list here. ---- */
   var TOP = ['titration-lab.html', 'galvanic-cell-lab.html', 'wave-speed-lab.html', 'waveoptics-lab.html', 'acids-bases-ph-lab.html', 'roller-coaster-lab.html'];
   var tpl = document.getElementById('topList');
-  function drawTop() { if (tpl) tpl.innerHTML = TOP.map(function (fl) { var L = LABS.filter(function (x) { return x.f === fl; })[0]; return L ? card(L, false) : ''; }).join(''); }
+  function drawTop() { if (tpl) tpl.innerHTML = TOP.map(function (fl) { var L = LABS.filter(function (x) { return x.f === fl; })[0]; return L ? card(L) : ''; }).join(''); }
 
   // Cover the whole catalog grade range, including years awaiting their first lab.
   var catalogGrades = LABS.flatMap(function (lab) { return lab.g.split(' ').map(Number); });
@@ -993,8 +1368,7 @@ var GROUPS = [
     var chip = document.createElement('button');
     chip.type = 'button';
     chip.dataset.grade = grade;
-    chip.textContent = 'Grade ' + grade;
-    chip.dataset.ar = 'الصف ' + grade;
+    chip.textContent = grade;
     chip.setAttribute('aria-label', 'Grade ' + grade);
     chip.dataset.arAria = 'الصف ' + grade;
     gradeSeg.appendChild(chip);
@@ -1019,6 +1393,34 @@ var GROUPS = [
     if (next) next.focus();
   });
 
+  function loadThumbnail(image) {
+    image.src = image.dataset.thumb;
+    image.removeAttribute('data-thumb');
+  }
+  var thumbnails = window.IntersectionObserver && new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting || !entry.target.isConnected || !entry.target.dataset.thumb) return;
+      thumbnails.unobserve(entry.target);
+      loadThumbnail(entry.target);
+    });
+  });
+
+  function bookOrder(records) {
+    var html = '';
+    records.forEach(function (lab, index) {
+      if (!index || lab.m !== records[index - 1].m) {
+        if (index) html += '</ul>';
+        if (lab.m) {
+          var moduleName = lab.m.replace(/^Module (.+)$/, 'الوحدة $1').replace(/^Modules (.+)$/, 'الوحدتان $1');
+          html += '<h3 class="module"><bdi>' + esc(T(lab.m, moduleName)) + '</bdi></h3>';
+        }
+        html += '<ul class="cards">';
+      }
+      html += card(lab);
+    });
+    return html + '</ul>';
+  }
+
   function render(push) {
     document.querySelectorAll('[data-grade]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.grade === state.grade)); });
     document.querySelectorAll('[data-sub]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.sub === state.sub)); });
@@ -1035,19 +1437,24 @@ var GROUPS = [
     var overview = !libraryExpanded && hits.length > 6 && state.grade === 'all' && state.sub === 'all' && !state.q && !state.tp && !state.cam;
     moreLabs.hidden = !overview;
     if (overview) {
-      html = '<ul class="cards">' + hits.slice(0, 6).map(function (lab) { return card(lab, false); }).join('') + '</ul>';
+      html = '<ul class="cards">' + hits.slice(0, 6).map(card).join('') + '</ul>';
     } else if (state.grade === 'all') {
       GROUPS.forEach(function (G) {
         var g = hits.filter(function (L) { return L.tp === G[0]; });
-        if (g.length) html += '<section class="group"><h2>' + gTitle(G[0]) + ' <span class="n">' + g.length + '</span></h2><ul class="cards">' + g.map(function (L) { return card(L, false); }).join('') + '</ul></section>';
+        if (g.length) html += '<section class="group"><h2>' + gTitle(G[0]) + ' <span class="n">' + g.length + '</span></h2><ul class="cards">' + g.map(card).join('') + '</ul></section>';
       });
     } else {   // one grade: the textbook order, physics then chemistry
       [['phys', T('Physics', 'فيزياء')], ['chem', state.grade === '7' ? T('Science', 'علوم') : T('Chemistry', 'كيمياء')]].forEach(function (S) {
         var g = hits.filter(function (L) { return L.s === S[0]; }).sort(function (a, b) { return a.o - b.o; });
-        if (g.length) html += '<section class="group"><h2>' + T('Grade ' + state.grade + ' ' + S[1], S[1] + ' الصف ' + state.grade) + ' <span class="n">' + T('in book order', 'بترتيب الكتاب') + '</span></h2><ul class="cards">' + g.map(function (L) { return card(L, true); }).join('') + '</ul></section>';
+        if (g.length) html += '<section class="group"><h2>' + T('Grade ' + state.grade + ' ' + S[1], S[1] + ' الصف ' + state.grade) + ' <span class="n">' + T('in book order', 'بترتيب الكتاب') + '</span></h2>' + bookOrder(g) + '</section>';
       });
     }
+    if (thumbnails) thumbnails.disconnect();
     list.innerHTML = html;
+    document.querySelectorAll('img[data-thumb]').forEach(function (image) {
+      if (thumbnails) thumbnails.observe(image);
+      else loadThumbnail(image);
+    });
     var n = hits.length;
     count.textContent = state.q ? T((n || 'No') + (n === 1 ? ' match' : ' matches'), n ? n + ' ' + (n === 1 ? 'نتيجة' : n <= 10 ? 'نتائج' : 'نتيجة') : 'لا نتائج') : labsWord(n);
     document.getElementById('empty').hidden = n > 0;
@@ -1104,6 +1511,10 @@ var GROUPS = [
     else if (e.target.closest('#showAll')) { libraryExpanded = true; state = { grade: 'all', sub: 'all', q: '', cam: false, tp: '' }; qIn.value = ''; render(true); }
     else if (e.target.closest('#tpX')) { state.tp = ''; render(true); qIn.focus(); }
     else if (e.target.closest('[data-tp]')) { var t = e.target.closest('[data-tp]').dataset.tp; state.tp = state.tp === t ? '' : t; render(true);
+      if (narrow.matches) {
+        topics.open = false;
+        document.getElementById('topicsT').focus({ preventScroll: true });
+      }
       var lib = document.getElementById('labs'), rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; if (lib && state.tp) { qIn.focus({ preventScroll: true }); lib.scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'start' }); } }
   });
   var tmr;
@@ -1216,12 +1627,12 @@ var CONTACT = {
     if (g && g.dataset.grade !== 'all') parts.push('G' + g.dataset.grade);
     if (sb && sb.dataset.sub !== 'all') parts.push(sb.textContent.trim());
     if (q && q.value.trim()) parts.push('“' + q.value.trim().slice(0, 12) + '”');
-    n.textContent = parts.length ? '· ' + parts.join(' · ') : '';
+    n.textContent = parts.join(' / ');
   }
-  f.addEventListener('click', function(){ setTimeout(summary, 0); }); f.addEventListener('input', summary); summary();
+  f.addEventListener('click', function(){ setTimeout(summary, 0); }); document.getElementById('q').addEventListener('input', summary); summary();
   b.addEventListener('click', function(){
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    f.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    document.getElementById('labs').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   });
 })();
 </script>
