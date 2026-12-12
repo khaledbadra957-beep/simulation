@@ -79,7 +79,7 @@ const IBM={
     txt(x,ibKindName(c.s,k),lx+30,yy,C.ink,14,'left','alphabetic',700);txt(x,k===0?tr2(L,'many','كثير'):String(cnt[k])+(c.cap&&cnt[k]>=IB_MAX?'+':''),lx+lw-12,yy,C.muted,14,'right','alphabetic',600)});
    txt(x,tr2(L,'1 ball ≈ 0.0020 M','الكرة الواحدة ≈ 0.0020 M'),lx+12,ly+lh-24,C.muted,13,'left','alphabetic',600,'"Atkinson Hyperlegible",Tahoma,sans-serif');
    txt(x,tr2(L,'H₂O drawn far fewer','جزيئات الماء أقل بكثير من الحقيقة'),lx+12,ly+lh-8,C.muted,12.5,'left','alphabetic',500,'"Atkinson Hyperlegible",Tahoma,sans-serif')}},
- draw2d(x,V,C,S,P,hi){S.cam='flat';const c=ibChem(P),col=IND[P.ind].col(c.pH),wide=V.w>=640,bot=V.h-84;
+ draw2d(x,V,C,S,P,hi){S.cam='flat';const c=ibChem(P),col=IND[P.ind].col(c.pH),wide=V.w>=640,bot=V.h-(V.w>=560?116:110);
   const bh=Math.min(bot*.62,wide?300:200),bw=bh*.78,bx=wide?V.w*.10:V.w*.08,by=Math.max(wide?120:40,bot-bh-10),lv=by+bh*.28;
   x.fillStyle=col[0];x.globalAlpha=col[1];x.fillRect(bx,lv,bw,by+bh-lv);x.globalAlpha=1;
   x.strokeStyle=hi==='beaker'?C.accent:C.ink;x.lineWidth=hi==='beaker'?4:3;x.beginPath();x.moveTo(bx-6,by);x.lineTo(bx,by+4);x.lineTo(bx,by+bh);x.lineTo(bx+bw,by+bh);x.lineTo(bx+bw,by+4);x.lineTo(bx+bw+6,by);x.stroke();
