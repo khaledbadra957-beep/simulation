@@ -74,8 +74,8 @@ const IBM={
   x.font='600 13px "Atkinson Hyperlegible",Tahoma,sans-serif';const nw=x.measureText(nm).width,onR=xl-44<x0+nw+8;
   txt(x,nm,onR?x0+w:x0,y0-18,C.muted,13,onR?'right':'left','alphabetic',600,'"Atkinson Hyperlegible",Tahoma,sans-serif');
   if(S.cam==='zoom'||S.cam==='flat'){const cnt=ibCounts(c),rows=[];[1,2,3,4,0].forEach(k=>{if(cnt[k]>0||k<3)rows.push(k)});
-   const lw=wide?210:180,lh=22*rows.length+52,lx=10,ly=10;x.fillStyle=alpha(C.surface||'#ffffff',.9);rrect(x,lx,ly,lw,lh,10);x.fill();x.strokeStyle=C.line;x.stroke();
-   rows.forEach((k,i)=>{const yy=ly+20+i*22;x.fillStyle=ibKindCol(C,k,c.s);x.beginPath();x.arc(lx+16,yy-4,6,0,7);x.fill();
+   const lw=wide?210:180,rh=wide?22:18,lh=rh*rows.length+(wide?52:46),lx=10,ly=10;x.fillStyle=alpha(C.surface||'#ffffff',.9);rrect(x,lx,ly,lw,lh,10);x.fill();x.strokeStyle=C.line;x.stroke();
+   rows.forEach((k,i)=>{const yy=ly+(wide?20:17)+i*rh;x.fillStyle=ibKindCol(C,k,c.s);x.beginPath();x.arc(lx+16,yy-4,6,0,7);x.fill();
     txt(x,ibKindName(c.s,k),lx+30,yy,C.ink,14,'left','alphabetic',700);txt(x,k===0?tr2(L,'many','كثير'):String(cnt[k])+(c.cap&&cnt[k]>=IB_MAX?'+':''),lx+lw-12,yy,C.muted,14,'right','alphabetic',600)});
    txt(x,tr2(L,'1 ball ≈ 0.0020 M','الكرة الواحدة ≈ 0.0020 M'),lx+12,ly+lh-24,C.muted,13,'left','alphabetic',600,'"Atkinson Hyperlegible",Tahoma,sans-serif');
    txt(x,tr2(L,'H₂O drawn far fewer','جزيئات الماء أقل بكثير من الحقيقة'),lx+12,ly+lh-8,C.muted,12.5,'left','alphabetic',500,'"Atkinson Hyperlegible",Tahoma,sans-serif')}},
@@ -232,7 +232,7 @@ function drawPC(){const c=$('#pc');if(!c.offsetParent)return;const {x:X,w,h}=fit
  const sh=86,top=18,bh=Math.min(h-sh-top-60,330),bw=Math.min(bh*.9,wide?w*.26:w*.42),bx=wide?Math.max(20,w*.06):16,by=top+20,lv=by+bh*.25;PG={bx,by,bw,bh};
  const ic=IND[A.ind].col(st.pH);X.fillStyle=ic[0];X.globalAlpha=ic[1];X.fillRect(bx,lv,bw,by+bh-lv);X.globalAlpha=1;
  X.strokeStyle=C.ink;X.lineWidth=3;X.beginPath();X.moveTo(bx-6,by);X.lineTo(bx,by+4);X.lineTo(bx,by+bh);X.lineTo(bx+bw,by+bh);X.lineTo(bx+bw,by+4);X.lineTo(bx+bw+6,by);X.stroke();
- txt(X,A.k==='w'?'water':`${sf(st.C,2)} M ${st.s[0]}`,bx+bw/2,by-6,C.ink,13,'center','alphabetic',700);txt(X,'+ '+IND[A.ind].en.toLowerCase()+': '+ic[2][0],bx+bw/2,by+bh+20,C.muted,13,'center','alphabetic',500,'"IBM Plex Sans",sans-serif');
+ txt(X,A.k==='w'?'water':`${sf(st.C,2)} M ${st.s[0]}`,bx+bw/2,by-6,C.ink,13,'center','alphabetic',700);const il='+ '+IND[A.ind].en.toLowerCase()+': '+ic[2][0];X.font='500 13px "IBM Plex Sans",sans-serif';txt(X,il,Math.max(bx+bw/2,8+X.measureText(il).width/2),by+bh+20,C.muted,13,'center','alphabetic',500,'"IBM Plex Sans",sans-serif');
  const mx=bx+bw+(wide?40:14),mw=wide?118:96,mh=58,my=by+8;X.strokeStyle=C.ink;X.lineWidth=2;X.beginPath();X.moveTo(mx+20,my+mh);X.quadraticCurveTo(mx+10,lv-20,bx+bw*.7,lv-10);X.lineTo(bx+bw*.7,by+bh-24);X.stroke();X.fillStyle=C.muted;X.fillRect(bx+bw*.7-4,by+bh-30,8,10);
  X.fillStyle=C.ink;rrect(X,mx,my,mw,mh,8);X.fill();X.fillStyle='#CFE8C8';rrect(X,mx+8,my+8,mw-16,mh-24,4);X.fill();txt(X,fx(st.pH,2),mx+mw/2,my+mh-21,'#16351C',wide?24:20,'center','alphabetic',700);txt(X,'pH meter',mx+mw/2,my+mh-4,'#CFE8C8',12,'center','alphabetic',600,'"IBM Plex Sans",sans-serif');
  if(wide){const gx=mx+mw+40,gw=w-gx-24,yA=by+40,yB=by+150,lx=v=>gx+(Math.log10(v)+14)/14*gw;
@@ -241,7 +241,7 @@ function drawPC(){const c=$('#pc');if(!c.offsetParent)return;const {x:X,w,h}=fit
   txt(X,`[H⁺] × [OH⁻] = ${sci(st.h*st.oh,1)} = Kw`,gx,by+240,C.ink,15,'left','alphabetic',600)}
  const sy=h-sh+8,sx0=24,sw=w-48,px=p=>sx0+p/14*sw;for(let i=0;i<280;i++){X.fillStyle=uiCol(i/20);X.fillRect(px(i/20),sy,sw/280+1,16)}
  for(let p=0;p<=14;p++){if(wide||p%2===0)txt(X,String(p),px(p),sy+31,C.ink,13,'center','alphabetic',600)}
- EVERY.forEach(([p,n],i)=>{if(!wide&&i%2)return;const up=i%2===0;X.strokeStyle=C.muted;X.lineWidth=1;X.beginPath();X.moveTo(px(p),sy);X.lineTo(px(p),sy-(up?8:22));X.stroke();txt(X,n,px(p),sy-(up?11:25),C.muted,wide?13:12,'center','alphabetic',500,'"IBM Plex Sans",sans-serif')});
+ const EVS=wide?EVERY.map((e,i)=>i):[0,3,6,9,11];EVS.forEach((i,j)=>{const [p,n]=EVERY[i],up=(wide?i:j)%2===0;X.strokeStyle=C.muted;X.lineWidth=1;X.beginPath();X.moveTo(px(p),sy);X.lineTo(px(p),sy-(up?8:22));X.stroke();txt(X,n,px(p),sy-(up?11:25),C.muted,wide?13:12,'center','alphabetic',500,'"IBM Plex Sans",sans-serif')});
  const xm=px(clamp(st.pH,0,14));X.fillStyle=C.ink;X.beginPath();X.moveTo(xm,sy+18);X.lineTo(xm-7,sy+30);X.lineTo(xm+7,sy+30);X.closePath();X.fill();
  txt(X,'acidic',sx0,sy+50,C.rose,13,'left','alphabetic',700,'"IBM Plex Sans",sans-serif');txt(X,'neutral',px(7),sy+50,C.ok,13,'center','alphabetic',700,'"IBM Plex Sans",sans-serif');txt(X,'basic',sx0+sw,sy+50,C.solid,13,'right','alphabetic',700,'"IBM Plex Sans",sans-serif')}
 
