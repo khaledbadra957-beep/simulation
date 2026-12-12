@@ -65,7 +65,7 @@ const IBM={
    [tr2(L,'Colour','اللون'),ar_(L)?col[2][1]:col[2][0]],[tr2(L,'The solution is','المحلول'),c.pH<6.995?tr2(L,'acidic','حمضي'):c.pH>7.005?tr2(L,'basic','قاعدي'):tr2(L,'neutral','متعادل')]]},
  badge(S,P,L){const c=ibChem(P);return c.s.k==='w'?tr2(L,'Pure water','ماء نقي'):ibConc(P.conc)+' '+c.s.f},
  hud(x,V,C,S,P,L,hi){const c=ibChem(P),wide=V.w>=560,y0=V.h-(wide?76:70),x0=wide?24:14,w=V.w-2*x0,px=p=>x0+p/14*w;x.direction='ltr';
-  x.fillStyle=alpha(C.surface||'#ffffff',.86);rrect(x,x0-10,y0-30,w+20,46,10);x.fill();
+  x.fillStyle=alpha(C.surface||'#ffffff',.86);rrect(x,x0-10,y0-30,w+20,64,10);x.fill();
   for(let i=0;i<=140;i++){x.fillStyle=IND[P.ind].col(i/10)[0];x.fillRect(px(i/10),y0,w/140+1,12)}
   x.strokeStyle=alpha(C.ink||'#13232B',.25);x.lineWidth=1;x.strokeRect(x0,y0,w,12);
   for(let p=0;p<=14;p+=wide?1:2)txt(x,String(p),px(p),y0+28,C.ink,13,'center','alphabetic',600);
