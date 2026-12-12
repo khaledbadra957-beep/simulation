@@ -1,0 +1,32 @@
+<main class="screens">
+ <section class="screen" id="p-wire" data-screens="wire" role="tabpanel" aria-label="Moving wire"></section>
+ <section class="screen" id="p-ac" data-screens="ac" role="tabpanel" aria-label="AC generator" hidden></section>
+ <section class="screen" id="p-lenz" data-screens="lenz" role="tabpanel" aria-label="Lenz’s law" hidden></section>
+ <section class="screen" id="p-transformer" data-screens="transformer" role="tabpanel" aria-label="Transformer" hidden></section>
+ <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" aria-label="Challenge" hidden>
+  <div class="solo-in" id="chalBox">
+   <div class="benchhead"><h2 id="chalH2"></h2><span class="mono" id="score"></span><button class="btn" id="qLang" type="button"></button></div>
+   <progress max="10" value="0" id="progress" aria-labelledby="chalH2"></progress>
+   <p class="q" id="qText" tabindex="-1"></p>
+   <div class="opts" id="qOpts"></div>
+   <p class="status" id="qStatus" aria-live="polite" hidden></p>
+   <div class="transport"><button class="btn primary" id="qNext" type="button"></button></div>
+  </div>
+ </section>
+</main>
+<script src="sim-kit.js"></script>
+<script>
+window.LAB = {
+ screens: [
+  {id:'wire',name:'Moving wire',tab:'wire'},
+  {id:'ac',name:'AC generator',tab:'ac'},
+  {id:'lenz',name:'Lenz’s law',tab:'lenz'},
+  {id:'transformer',name:'Transformer',tab:'transformer'},
+  {id:'chal',name:'Challenge',tab:'chal'}
+ ],
+ tour: [
+  {el:'.sk-nav',title:'Guided scenes',text:'Select Next to explore each change.'},
+  {el:'.transport',title:'Your view',text:'Pause or switch to a diagram.'}
+ ]
+};
+</script>
