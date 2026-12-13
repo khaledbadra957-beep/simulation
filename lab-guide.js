@@ -200,7 +200,7 @@
     },
     'solid-state-lab.html': {
       big: "Moving charges make devices work.",
-      tryThis: ["Narrow the energy gap.", "Replace silicon with arsenic.", "Reverse the battery.", "Change the base current."],
+      tryThis: ["Narrow the energy gap.", "Add arsenic to silicon.", "Reverse the battery.", "Change the base current."],
       words: [["Hole", "An empty electron state in the valence band."], ["Bias", "Voltage applied across a junction."]],
       goals: ["Compare materials using energy bands.", "Control a lamp with current."],
       flow: [["3 min", "Bands", "Raise the temperature."], ["3 min", "Doping", "Count both charge signs."], ["5 min", "Diode", "Find the threshold."], ["3 min", "Switch", "Watch the lamp."]],
