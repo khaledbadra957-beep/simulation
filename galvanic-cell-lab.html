@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" class="stage-ui"><head><script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<!doctype html><html lang="en" class="stage-ui"><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Galvanic Cell Lab</title>
 <meta name="description" content="Build a galvanic cell from any two metals: electrons in the wire, ions in the salt bridge, electrode close-ups, a 3D atomic view and the electrochemical series.">
@@ -188,7 +188,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 .stage-ui .exq p{margin:0}.stage-ui .exq ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
 @media (max-width:860px),(max-height:560px){.stage-ui .scene{aspect-ratio:1000/600}.stage-ui .hint3{display:none}}
 .flip-msg{position:absolute;z-index:3;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));margin:0;display:flex;flex-direction:column;gap:3px;padding:10px 14px;border-radius:12px;background:var(--surface,#fff);color:var(--ink,#13232B);border:2px solid var(--accent,#0A6A88);box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px;line-height:1.4;pointer-events:none}.flip-msg span[lang=ar]{color:var(--muted,#6b7b83)}.flip-msg[hidden]{display:none}@media (max-width:560px){.flip-msg{font-size:12.5px;padding:7px 10px;bottom:6px}}
-</style><link rel="stylesheet" href="site.css">
+</style><script src="lab-viz.js"></script><script src="parts.js"></script><script src="bench-setup.js"></script><link rel="stylesheet" href="site.css">
 </head><body>
 
 <header class="topbar">
@@ -382,7 +382,6 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
  </div></section>
 
 </main>
-<script src="lab-viz.js"></script><script src="parts.js"></script><script src="bench-setup.js"></script>
 <script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'cell', simple: true }, { id: 'lab', name: 'Lab', tab: 'cell' }, { id: 'zoom', name: 'Zoom', tab: 'cell' }, { id: 'three', name: '3D', tab: 'three' }, { id: 'series', name: 'Series', tab: 'series' }, { id: 'chal', name: 'Challenge', tab: 'chal' }, { id: 'ex', name: 'Exercise' } ] };
 (function(){ var a = document.getElementById('swBtn'), b = document.getElementById('swBtn2');
   b.onclick = function(){ a.click(); };

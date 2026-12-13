@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" class="stage-ui"><head><script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<!doctype html><html lang="en" class="stage-ui"><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Forces and Newton's Laws</title>
 <meta name="description" content="Push a cart, ride an elevator on a scale and drop brass cylinders and coffee filters, in 3D, with live free-body diagrams. Net force, Fnet = ma, Newton&#x27;s three laws, weight, apparent weight, drag and terminal velocity, from Inspire Physics Module 4.">
@@ -186,7 +186,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 :root{--hot:#D9534F}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hot:#FF7B73}}
 :root[data-theme="dark"]{--hot:#FF7B73}
-</style><link rel="stylesheet" href="site.css"></head><body>
+</style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
 
 <header class="topbar">
  <a class="tb-back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -215,7 +215,6 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 </main>
 <p class="vh">Forces in one dimension, Inspire Physics Module 4. Free-body diagrams, net force, Newton's three laws, weight Fg = mg, apparent weight in an elevator, drag and terminal velocity.</p>
 <link rel="stylesheet" href="mechanics-bench.css">
-<script src="lab-viz.js"></script><script src="parts.js"></script>
 <script src="sim-kit.js"></script>
 <script src="mechanics-bench.js"></script>
 <script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'push', simple: true }, { id: 'push', name: 'Pushing a cart', tab: 'push' }, { id: 'lift', name: 'Elevator', tab: 'lift' }, { id: 'fall', name: 'Falling and drag', tab: 'fall' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the forces scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or ride along.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>

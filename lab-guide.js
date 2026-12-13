@@ -1102,3 +1102,7 @@
     '@media (any-pointer:coarse){.eb select{min-height:44px;font-size:16px}}@media print{.eb{display:none}}';
   document.head.appendChild(css);
 })();
+
+/* Each lab's <head> hides <main> (html.lg-wait) until the screens above are set up, so the page
+   does not jump while it loads. Show it now. A 3 s timer in the <head> shows it anyway if this file fails. */
+document.documentElement.classList.remove('lg-wait');

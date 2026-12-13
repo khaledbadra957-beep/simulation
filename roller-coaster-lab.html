@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" class="stage-ui"><head><script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<!doctype html><html lang="en" class="stage-ui"><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Roller Coaster Energy</title>
 <meta name="description" content="Ride a roller-coaster cart in 3D and watch kinetic, potential and thermal energy change: GPE = mgh, KE = ½mv², conservation of mechanical energy, and friction. Guided story and challenge from Inspire Physics Module 10.">
@@ -186,7 +186,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 :root{--hot:#D9534F}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hot:#FF7B73}}
 :root[data-theme="dark"]{--hot:#FF7B73}
-</style><link rel="stylesheet" href="site.css"></head><body>
+</style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
 
 <header class="topbar">
  <a class="tb-back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -210,7 +210,6 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
  </div></section>
 </main>
 <p class="vh">Energy and its conservation, Inspire Physics Module 10. g = 9.8 m/s². GPE = mgh, KE = ½mv², thermal energy from friction.</p>
-<script src="lab-viz.js"></script><script src="parts.js"></script>
 <script src="look3d.js"></script>
 <script src="sim-kit.js"></script>
 <script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'ride', simple: true }, { id: 'ride', name: 'Roller coaster', tab: 'ride' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the cart scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Observer, Zoom in, or ride in the cart.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>

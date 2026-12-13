@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" class="stage-ui"><head><script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<!doctype html><html lang="en" class="stage-ui"><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Motion Graphs and Free Fall</title>
 <meta name="description" content="Drive a car on a straight road and throw a ball straight up, in 3D, while position, velocity and acceleration graphs draw themselves. Motion diagrams, slope = velocity, area = displacement, stopping distance and free fall, from Inspire Physics Modules 2 and 3.">
@@ -186,7 +186,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 :root{--hot:#D9534F}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hot:#FF7B73}}
 :root[data-theme="dark"]{--hot:#FF7B73}
-</style><link rel="stylesheet" href="site.css"></head><body>
+</style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
 
 <header class="topbar">
  <a class="tb-back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -212,7 +212,6 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
  </div></section>
 </main>
 <p class="vh">Representing motion and accelerated motion, Inspire Physics Modules 2 and 3. Position-time, velocity-time and acceleration-time graphs, motion diagrams and free fall with g = 9.8 m/s².</p>
-<script src="lab-viz.js"></script><script src="parts.js"></script>
 <script src="look3d.js" data-auto></script>
 <script src="sim-kit.js"></script>
 <script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'road', simple: true }, { id: 'road', name: 'Motion on a road', tab: 'road' }, { id: 'fall', name: 'Free fall', tab: 'fall' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the motion scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or ride along.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
