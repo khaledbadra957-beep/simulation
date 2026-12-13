@@ -419,6 +419,15 @@
       mis: [['3d fills before 4s because 3 is smaller than 4.', '4s is lower in energy, so it fills first (K and Ca).'], ['Electrons pair up as soon as they can.', "Hund's rule: one per orbital first."], ['Atoms with more electrons are always bigger.', 'Across a period atoms get smaller: more protons pull the same level in.'], ['Red light has the most energy because it looks strong.', 'Shorter λ means more energy: violet beats red.']],
       qs: ['Why is the 4s sublevel filled before 3d?', 'Why is the first ionization energy of oxygen lower than that of nitrogen?', 'Which photon has more energy: 656 nm or 410 nm? Why?']
     },
+    'charge-lab.html': {
+      big: "Charge moves when electrons transfer.",
+      tryThis: ["Rub the rod with wool.", "Ground the electroscope near the rod.", "Double the distance between charges.", "Hold an oil drop still."],
+      words: [["Conductor", "Charge moves through this material."], ["Induction", "Charging without touching the charged object."]],
+      goals: ["Explain electron transfer.", "Add forces as vectors."],
+      flow: [["3 min", "Rub", "Follow the electrons."], ["4 min", "Induce", "Disconnect the ground first."], ["4 min", "Measure", "Find the net force."], ["3 min", "Balance", "Find the charge on each drop."]],
+      mis: [["Protons move during rubbing.", "Electrons move between objects."]],
+      qs: ["Which charges attract?", "What happens when distance doubles?", "What balances the drop’s weight?"]
+    },
     'gas-laws-lab.html': {
       big: 'Gas particles are far apart and always moving. Pressure comes from their hits on the walls. Squeeze them (smaller V), heat them (higher T) or add more (bigger n) and the pressure changes in a way we can predict: PV = nRT.',
       tryThis: [
@@ -566,6 +575,7 @@
     'five-types-of-chemical-reactions.html': ['A more reactive metal gives up electrons more easily, so it can push the ions of a less reactive metal out of a compound, but not the other way round (the activity series).', 'Synthesis: iron + oxygen → iron oxide, slowly and without a flame. Combustion is the fast burning of a fuel.'],
     'galvanic-cell-lab.html': ['Without the bridge, ions cannot move to keep each beaker neutral. Charge builds up, the circuit is open, and the electrons stop flowing.', 'The blue Cu²⁺ ions are reduced to copper metal on the cathode, so there are fewer of them in the solution.', 'The two metals furthest apart on the E° scale, because E°cell = E°cathode − E°anode. For example Zn and Ag: 0.80 − (−0.76) = 1.56 V.'],
     'keplers-laws.html': ['Equal areas in equal times: near the Sun the line to the Sun is short, so the comet must move faster to sweep the same area.', 'T² ∝ a³, so T ∝ a^1.5: 2^1.5 ≈ 2.8 times longer.'],
+    'charge-lab.html': ["Unlike charges attract.", "The force falls to one quarter.", "The upward electric force."],
     'gas-laws-lab.html': ['Halving the volume halves the space, so the particles hit the walls twice as often: the pressure doubles.', 'Volume and pressure are proportional to the kelvin temperature; at 0 K they would be zero. Celsius has the wrong zero.', 'HCl (36.46 g/mol) is heavier than NH₃ (17.03 g/mol), so it moves more slowly and the gases meet nearer the HCl end.'],
     'solutions-lab.html': ["The solution holds more solute than it can at that temperature; the seed gives the particles a surface to build a crystal on, so the extra solute comes out until the solution is just saturated.", "Each CaCl₂ unit splits into three ions (Ca²⁺ and 2 Cl⁻), and colligative properties depend only on the number of dissolved particles.", "Gases such as oxygen dissolve less in warm water, so there is less oxygen for the fish to breathe."],
     'acids-bases-ph-lab.html': ["HCl ionises completely, so [H⁺] = 0.10 M; acetic acid ionises only about 1 %, so [H⁺] is much smaller.", "[H⁺] = 1.0 × 10⁻³ M, so [OH⁻] = Kw ÷ [H⁺] = 1.0 × 10⁻¹¹ M (pOH = 11.00).", "NH₄⁺ is the conjugate acid of the weak base NH₃; it gives H⁺ to water: NH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺."],
@@ -762,6 +772,7 @@
   if (file === 'index.html' || file === '') return;
   var CFG = {
     'wave-speed-lab.html': { hide: ['[data-mode="manual"]', '.seg:has([data-end])', '#step1', '.seg:has([data-speed])', 'label:has(#tVRuler)', 'label:has(#tRef)', 'label:has(#tGraph)', 'label:has(#tVals)', '[data-n]', '.field:has(#damp1)'] },
+    'charge-lab.html': {"hide": []},
     'gas-laws-lab.html': { hide: ['#clrBtn'], start: '#recBtn' },
     'solutions-lab.html': {"hide": ["#sReset"], "start": "#sAdd5"},
     'acids-bases-ph-lab.html': {"hide": [], "start": "#pC"},
@@ -973,6 +984,7 @@
     'esterification-lab.html': { intro: '[data-tab="build"]', game: '[data-tab="chal"]', ex: '[data-tab="my"]' },
     'galvanic-cell-lab.html': { intro: '[data-tab="cell"]', game: '[data-tab="chal"]' },
     'keplers-laws.html': { intro: '#t-retro', game: null, ex: '#t-ex' },
+    'charge-lab.html': {"intro": "[data-tab=\"rub\"]", "game": "[data-tab=\"chal\"]"},
     'gas-laws-lab.html': { intro: '[data-tab="law"]', game: '[data-tab="chal"]', ex: '[data-tab="ex"]' },
     'solutions-lab.html': {"intro": "[data-tab=\"sol\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
     'acids-bases-ph-lab.html': {"intro": "[data-tab=\"beaker\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
@@ -1425,6 +1437,13 @@
       ];
       return { intro: a, lab: a.concat(b) };
     })(),
+    'charge-lab.html': {
+      rub: [["Neutral atoms have equal opposite charges. Rub to move electrons onto rubber.","تتساوى الشحنات الموجبة والسالبة في الذرّة المتعادلة. ادلك المطاط لينتقل إليه بعض إلكترونات الصوف."]],
+      scope: [["Touch the knob with a negative rod. Electrons enter. Both leaves spread apart.","المس القرص بقضيب سالب. تنتقل إلكترونات إلى الكشّاف، فتتباعد الورقتان."]],
+      force: [["Unlike charges pull together. Arrows show equal and opposite forces.","تتجاذب الشحنتان المختلفتان. يبيّن السهمان قوتين متساويتين مقدارًا ومتعاكستين اتجاهًا."]],
+      drop: [["Adjust voltage until the drop stays still. Match electric force to weight.","اضبط الجهد حتى تسكن القطرة وتتساوى القوة الكهربائية مع وزنها."]],
+      chal: [["Choose one answer. Read the explanation before continuing.","اختر إجابة واحدة، ثم اقرأ التفسير قبل المتابعة."]]
+    },
     'pulse-at-a-boundary.html': (function () {
       var a = [
         ['A pulse travels along spring 1 toward the join. Press Again to send it once more.', 'تنتقل نبضة على النابض 1 نحو نقطة الوصل. اضغط Again لإرسالها مرة أخرى.'],
