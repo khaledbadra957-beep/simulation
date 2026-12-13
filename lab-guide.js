@@ -7,6 +7,15 @@
 (function () {
   'use strict';
   var GUIDES = {
+    'capacitors-lab.html': {
+      big: 'Capacitance tells us the charge per volt. Divide charge by potential difference.',
+      tryThis: ['Read the charge at 12 V.', 'Find the slope of the line.', 'Solve Example 6 for the sphere.', 'Double the voltage between the plates.', 'Try the ten challenge questions.'],
+      words: [['Capacitance', 'Charge stored per volt'], ['Farad', 'One coulomb per volt'], ['Dielectric', 'An insulator between the plates']],
+      goals: ['Calculate capacitance from charge and voltage.', 'Explain the slope of the graph.'],
+      flow: [['2 min', 'Predict', 'What happens when voltage doubles?'], ['5 min', 'Explore', 'Change voltage without changing the plates.'], ['3 min', 'Calculate', 'Use the book graph and Example 6.'], ['5 min', 'Go further', 'Compare series and parallel connections.']],
+      mis: [['More charge always means greater capacitance.', 'Voltage can increase with charge. Their ratio can stay constant.'], ['The slope gives charge.', 'The slope gives charge per volt.']],
+      qs: ['What does the graph slope represent?', 'What is the capacitance in Example 6?', 'What happens when voltage doubles?']
+    },
     'chemical-change-lab.html': {
       big: 'In a chemical change the atoms rearrange into new substances, but no atoms are created or destroyed, so mass is conserved.',
       tryThis: [
@@ -538,6 +547,7 @@
   if (!G) return;
   /* answers to the discussion questions, in the same order (for the answer key and "Reveal answers") */
   var ANSWERS = {
+    'capacitors-lab.html': ['The slope gives capacitance. Here 30.1 µC / 12 V ≈ 2.5 µF.', 'Divide charge by voltage. (2.4 × 10⁻⁶ C) / 40 V = 6.0 × 10⁻⁸ F.', 'For fixed plates and dielectric, charge doubles. Capacitance stays the same.'],
     'chemical-change-lab.html': ['No. Steam is still water (H₂O), and cooling turns it back. You would need evidence of a NEW substance: a gas with new properties, a colour change, a precipitate, or heat or light given out.', 'The carbon dioxide gas made in the reaction escapes into the air and takes its mass with it. In the closed flask the gas stays in, so the mass does not change.', 'The number of atoms of each element, so the total mass. Only the way the atoms are joined changes.'],
     'chemical-equilibrium-lab.html': ['The system shifts towards N₂O₄ to use up some of the added NO₂, but only partly. K stays the same, so [NO₂] settles higher than before, but lower than just after you added it.', 'ΔH is not zero, so temperature changes the forward and reverse rates by different amounts and their ratio K changes. Pressure and concentration only move the amounts; at the new equilibrium the ratio is the same K.', 'The equilibrium keeps shifting forwards: more NO₂ turns into N₂O₄ until almost all of it is used up. The reaction goes almost to completion.'],
     'enthalpy-lab.html': ['Water has a very high specific heat (4.18 J/g·°C): it takes in a lot of heat for a small rise in temperature.', 'Enthalpy depends only on the start and the end, not on the path (Hess’s law). Adding the equations adds their ΔH.', 'Positive (ΔH > 0): the change is endothermic and takes heat from your hand.'],
@@ -1374,6 +1384,12 @@
     ['Frequency alone does not change the speed. Check it: v = f × λ stays the same when only f changes.', 'التردد وحده لا يغيّر السرعة. تحقّق: v = f × λ تبقى نفسها عندما يتغيّر f فقط.']
   ];
   var HELP = {
+    'capacitors-lab.html': { lab: [
+      ['Choose a tab. Adjust the sliders in Controls.', 'اختر علامة تبويب ثم حرّك أشرطة التحكم في قسم الإعدادات.'],
+      ['Focus the 3D view. Rotate with arrows. Zoom with + or −. Press R to reset.', 'حدّد العرض ثلاثي الأبعاد. استخدم الأسهم للتدوير، و+ أو − للتكبير والتصغير، وR لإعادة ضبط العرض.'],
+      ['Switch off 3D for a diagram.', 'أوقف العرض ثلاثي الأبعاد لرؤية الرسم التخطيطي.'],
+      ['Try each guided scene. Then answer ten challenge questions.', 'جرّب كل مشهد موجّه ثم أجب عن أسئلة التحدّي العشرة.']
+    ] },
     'wave-speed-lab.html': {
       intro: WAVE_INTRO,
       lab: WAVE_INTRO.concat([['Open Tools. Use the Ruler to measure λ and the Stopwatch to time a pulse. Type your answer in Measure and record.', 'افتح Tools. استخدم المسطرة (Ruler) لقياس λ والساعة (Stopwatch) لقياس زمن النبضة. اكتب إجابتك في Measure and record.']])
