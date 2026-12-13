@@ -1432,7 +1432,19 @@ function where(id){
 }
 const markerHeight={tube:2.55,bottle:.76,pipette:1.48,indicator:.65};
 function dest(){if(stage==='clamp')return [station,2.55,0];if(stage==='rinse'||stage==='fill')return [station,3.42,0];return [station,1,0]}
-let models, flaskFluid, liquidProfile, buretteFluid, waste, rinsate, flask, stream, dropMesh, swirl, tapLever;
+let models, flaskFluid, liquidProfile, buretteFluid, waste, rinsate, flask, stream, dropMesh, swirl, tapLever, tapMat;
+/* Detailed stand, boss head, burette clamp and stopcock: models/titration-stand.glb, built with Sculta from
+   models/titration-stand.sculta. It loads after the scene opens; until then, and if it cannot load
+   (for example a page saved and opened from the computer), the simple shapes in build() stay. */
+let standModel=null;
+function loadStand(TH){
+ if(!standModel)standModel=new Promise((ok,fail)=>{
+  const go=()=>new TH.GLTFLoader().load('models/titration-stand.glb',ok,undefined,fail);
+  if(TH.GLTFLoader)return go();
+  const s=document.createElement('script');s.src='vendor/GLTFLoader.js';s.onload=()=>TH.GLTFLoader?go():fail();s.onerror=fail;document.head.appendChild(s);
+ });
+ return standModel;
+}
 function build(TH,scene){
  models={};
  const mat=(c,alpha=1,metal=0)=>new TH.MeshStandardMaterial({color:c,roughness:.38,metalness:metal,transparent:alpha<1,opacity:alpha,depthWrite:alpha===1,side:TH.DoubleSide});
@@ -1449,14 +1461,14 @@ function build(TH,scene){
  }
  scene.add(new TH.HemisphereLight(0xfff7e9,0x87b7c8,.76));const lamp=new TH.DirectionalLight(0xffffff,.73);lamp.position.set(-3,6,4);scene.add(lamp);
  box(6.9,.16,2.05,mat(0x304850),0,-.12,0);box(6.85,.035,2,mat(0x527071),0,-.026,0);
- box(1.14,.075,.7,dark,-1.08,.04,-.13);cyl(.043,.043,3.56,steel,-1.35,1.82,-.18);
- box(.69,.08,.105,steel,-1.03,2.56,-.16);box(.22,.12,.25,teal,station,2.56,-.08);
+ const plain=[box(1.14,.075,.7,dark,-1.08,.04,-.13),cyl(.043,.043,3.56,steel,-1.35,1.82,-.18)];
+ plain.push(box(.69,.08,.105,steel,-1.03,2.56,-.16),box(.22,.12,.25,teal,station,2.56,-.08));
  box(.93,.035,.78,mat(0xa6b2aa),station,.015,.04);
  for(const id of Object.keys(locations))models[id]=group();
  const tube=models.tube;
  vessel([[.068,bottom],[.068,top+.13],[.085,top+.15]],glass,tube);
- band(.076,top+.14,steel,tube);vessel([[.018,1.07],[.023,1.28],[.067,bottom]],glass,tube);
- cyl(.095,.095,.07,teal,0,1.39,0,tube);tapLever=box(.34,.06,.08,teal.clone(),0,1.38,.04,tube);
+ band(.076,top+.14,steel,tube);plain.push(vessel([[.018,1.07],[.023,1.28],[.067,bottom]],glass,tube));
+ plain.push(cyl(.095,.095,.07,teal,0,1.39,0,tube));tapLever=box(.34,.06,.08,teal.clone(),0,1.38,.04,tube);tapMat=tapLever.material;plain.push(tapLever);
  for(let i=0;i<=100;i++){const y=top-(top-bottom)*i/100;
   box(i%10===0?.095:.045,.005,.012,light,-.017,y,.068,tube);
   if(i%20===0)tag(String(i/2),.17,y,.04,.13,tube)
@@ -1473,6 +1485,22 @@ function build(TH,scene){
  rinsate=cyl(.237,.237,.10,blue,0,.07,0,waste);
  stream=cyl(.012,.012,.94,blue,station,.68,.03);
  dropMesh=mesh(new TH.SphereGeometry(.043,16,12),blue,station,1,.035);
+ const mine=models;
+ loadStand(TH).then(g=>{
+  if(models!==mine)return;   // the scene was built again while the file loaded
+  const onTube={barrel:1,backnut:1},paint={jaws:teal,neck:teal,barrel:glass};
+  for(const node of g.scene.children.slice()){
+   const o=node.clone(true),name=node.name;
+   o.traverse(m=>{if(m.isMesh){m.userData.keepShape=true;if(paint[name])m.material=paint[name]}});
+   if(name==='key'){   // the tap's key turns about its own axis, like the old lever
+    tapMat=teal.clone();o.traverse(m=>{if(m.isMesh)m.material=tapMat});
+    const pivot=group(tube);pivot.position.set(0,1.39,0);o.position.x-=station;o.position.y-=1.39;pivot.add(o);
+    pivot.rotation.z=tapLever.rotation.z;tapLever=pivot;
+   }else if(onTube[name]){o.position.x-=station;tube.add(o)}   // moves with the burette
+   else scene.add(o);
+  }
+  plain.forEach(o=>o.visible=false);
+ }).catch(()=>{});
 }
 function update3d(TH){
  for(const id of Object.keys(models)){
@@ -1500,7 +1528,7 @@ function update3d(TH){
  flaskFluid.material.color.setHex(colours[appearance()]);swirl.position.y=h+.006;
  const moving=stage==='tap'&&(run.flow>0||run.flash>0);const phase=run.time*8;
  flask.rotation.z=moving?.038*Math.sin(phase):0;swirl.scale.x=moving?.78+.17*Math.cos(phase):.9;
- tapLever.material.emissive.setHex(stage==='tap'?0x21897b:0);tapLever.rotation.z=run.flow?Math.PI/2:0;
+ tapMat.emissive.setHex(stage==='tap'?0x21897b:0);tapLever.rotation.z=run.flow?Math.PI/2:0;
  stream.visible=(stage==='tap'&&run.flow===4)||(rinse&&age>.3&&age<1.05);
  dropMesh.visible=moving&&!stream.visible;dropMesh.position.y=1.05-(run.time*2%1)*.7;
  updateHandle()
