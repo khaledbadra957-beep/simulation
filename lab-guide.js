@@ -383,6 +383,15 @@
       mis: [["Sound travels fastest in air because air is light and easy to move through.", "Sound needs stiffness to pass vibrations quickly from atom to atom: it travels at 343 m/s in 20 °C air, ~1500 m/s in water, and nearly 5000 m/s in iron!"], ["As a siren approaches at constant speed, the pitch keeps climbing higher and higher.", "At constant approach speed vs, fd stays at one constant higher frequency while approaching, then drops to one constant lower frequency after passing."], ["Both closed and open pipes have all harmonics (f₁, 2f₁, 3f₁…).", "An open pipe has all harmonics (λ/2, λ, 3λ/2…), whereas a pipe closed at one end must have a node at one end and an antinode at the other, allowing odd harmonics only (λ/4, 3λ/4, 5λ/4…)."], ["In a resonance tube, λ equals 4 times the first loud length L₁ exactly.", "The open-end antinode sits slightly above the tube rim (end correction), so 4L₁ underestimates λ; doubling the gap 2(L₂ − L₁) cancels the end correction cleanly!"]],
       qs: ["In fd = fs(v − vd)/(v − vs), what is the sign of vs when a sound source moves away from a stationary listener, and does fd become higher or lower than fs?", "An open pipe is 0.39 m long. What is the wavelength λ of its lowest resonant note, and what would λ be if one end of that 0.39 m pipe were closed?", "Why do we subtract two loud water levels (L₂ − L₁ = λ/2) in a resonance tube instead of just multiplying the first loud level by 4?"]
     },
+    'generators-lab.html': {
+      big: "Motion through a field can induce voltage.",
+      tryThis: ["Reverse the wire motion.", "Stop the loop at peak voltage.", "Compare the two rings.", "Swap the winding counts."],
+      words: [["EMF", "Induced voltage"], ["Slip rings", "Rotating contacts for alternating current"]],
+      goals: ["Calculate EMF and current.", "Compare primary and secondary voltages."],
+      flow: [["3 min", "Predict", "What happens when motion reverses?"], ["5 min", "Explore", "Compare the loop with its graph."], ["4 min", "Explain", "Test the ring and the brake."], ["3 min", "Apply", "Solve the transformer example."]],
+      mis: [["Both currents increase together.", "Higher voltage means lower current here."]],
+      qs: ["When does EMF reach zero?", "Which ring jumps?", "Which winding has higher voltage?"]
+    },
     'electrons-lab.html': {
       big: 'Electrons fill orbitals from the lowest energy up (aufbau), two per orbital with opposite spins (Pauli), one per orbital before pairing (Hund). The outer electrons explain where an element sits in the table and its trends.',
       tryThis: [
@@ -573,6 +582,7 @@
     'magnetism-lab.html': ["The external field aligns the iron's random magnetic domains so their fields add together.", "One-third of B₁ (B₁ ÷ 3), because the field around a long straight wire falls off as 1/r.", "Past the vertical position (90°), the forces on the two sides of the coil would pull it back the other way unless the commutator reverses the current every half turn."],
     'shm-lab.html': ["The slope ΔF/Δx equals the spring constant k (in N/m), and the triangular area under the line (½ × base × height = ½ x × kx) equals the elastic potential energy PE = ½kx² (in J).", "The period doubles, because T = 2π√(m/k) and √4 = 2.", "Human reaction-time error at start and stop is spread across 10 periods instead of 1, dividing the timing uncertainty in T by 10."],
     'sound-lab.html': ["Because the positive direction is from the source to the detector, moving away makes vs negative (vs < 0), so the denominator (v − vs) is larger than v and fd is lower than fs.", "Open at both ends: L = λ/2, so λ = 2 × 0.39 m = 0.78 m. Closed at one end: L = λ/4, so λ = 4 × 0.39 m = 1.56 m (one octave lower).", "The pressure node / displacement antinode forms slightly above the open rim of the tube. Subtracting L₂ − L₁ cancels that end offset and gives an exact half-wavelength λ/2."],
+    'generators-lab.html': ["When the loop is perpendicular to the field.", "The continuous aluminium ring jumps.", "The winding with more turns."],
     'electrons-lab.html': ['4s is lower in energy than 3d, so the aufbau principle fills it first.', 'Oxygen’s fourth 2p electron has to pair up in an orbital that already has one electron. The two repel, so it is easier to remove.', '410 nm: a shorter wavelength means a higher frequency, and E = hν, so more energy (about 4.85 × 10⁻¹⁹ J against 3.03 × 10⁻¹⁹ J).'],
     'kinetics-lab.html': ['The reagents are used up, so collisions become rarer and the rate (the slope) falls to zero when the limiting reagent is gone.', 'If H₂O₂ is the limiting reagent, n(I₂)max doubles. If iodide is limiting, it stays the same.', 'Cold water slows the reaction almost to a stop, so the amount you measure is the amount at that moment.'],
     'organic-naming-lab.html': ['Same formula, C₄H₁₀, but a different shape. The straight chain has more surface contact and stronger London forces, so butane boils higher (about −1 °C, against about −12 °C).', 'Tollens’ reagent (silver mirror) or Fehling’s solution (red precipitate): positive with an aldehyde, negative with a ketone.'],
@@ -768,6 +778,7 @@
     'magnetism-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'shm-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'sound-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
+    'generators-lab.html': {"hide": [], "start": ".sk-nav .primary"},
     'electrons-lab.html': { hide: ['#undoE', '#specClr'], start: '#nextE' },
     'kinetics-lab.html': { hide: ['.seg:has([data-spd])', '.field:has([data-every])', '.seg:has([data-view])', 'label:has(#cMax)'], start: '#runBtn' },
     'galvanic-cell-lab.html': { hide: ['#p-cell > .checks', '.seg:has([data-rep])', 'label:has(#c3Lab)', '#t3Reset'], start: '#swBtn' },
@@ -978,6 +989,7 @@
     'magnetism-lab.html': {"intro": "[data-tab=\"fields\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"force\"]"},
     'shm-lab.html': {"intro": "[data-tab=\"hooke\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"pend\"]"},
     'sound-lab.html': {"intro": "[data-tab=\"speed\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"tube\"]"},
+    'generators-lab.html': {"intro": "[data-tab=\"wire\"]", "game": "[data-tab=\"chal\"]"},
     'electrons-lab.html': { intro: '[data-tab="cfg"]', game: '[data-tab="chal"]', ex: '[data-tab="ex"]' },
     'kinetics-lab.html': { intro: '[data-tab="lab"]', game: '[data-tab="chal"]' },
     'organic-naming-lab.html': { intro: '#t-build', game: '#t-quiz', gameName: 'Name challenge' },
@@ -1377,6 +1389,13 @@
     'wave-speed-lab.html': {
       intro: WAVE_INTRO,
       lab: WAVE_INTRO.concat([['Open Tools. Use the Ruler to measure λ and the Stopwatch to time a pulse. Type your answer in Measure and record.', 'افتح Tools. استخدم المسطرة (Ruler) لقياس λ والساعة (Stopwatch) لقياس زمن النبضة. اكتب إجابتك في Measure and record.']])
+    },
+    'generators-lab.html': {
+      wire: [["Press Play or drag the wire. Use 0.11 V for current.","اضغط تشغيل أو اسحب السلك. استخدم القيمة المقرّبة 0.11 V لحساب التيار."]],
+      ac: [["Move the angle slider. Follow the dot on the graph.","حرّك منزلق الزاوية وتتبّع النقطة على الرسم."]],
+      lenz: [["Press Play to turn the crank. The bulb stays dark.","اضغط تشغيل لتدوير الذراع. يبقى المصباح مطفأً."]],
+      transformer: [["Divide 3000 turns by 200. Multiply 90.0 V by that ratio.","اقسم 3000 لفة على 200 لفة. اضرب 90.0 V في النسبة الناتجة."]],
+      chal: [["Choose one answer. Read the explanation before continuing.","اختر إجابة واحدة، ثم اقرأ التفسير قبل المتابعة."]]
     },
     'resonance-on-a-string.html': (function () {
       var a = [
