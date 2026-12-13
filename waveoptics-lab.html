@@ -17,7 +17,7 @@
 <!-- /og -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
 <style>
 /* Same lab-bench layout as the other labs. */
 :root{
@@ -192,7 +192,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 #quizLang{margin-inline-start:auto;min-height:44px}
 #p-film[data-mode="1"] .field:has(#sk-film-nm),#p-grating[data-mode="0"] .field:has(#sk-grating-line){display:none}
 @media(max-width:639px){.sk-wrap .sk-hint{display:none}}
-</style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
+</style><link rel="stylesheet" href="site.css"></head><body>
 
 <header class="topbar">
  <a class="tb-back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -220,6 +220,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
  <p id="qText" class="q"></p><div class="opts" id="qOpts"></div><p class="status" id="qStatus" aria-live="polite" hidden></p>
  <button id="qNext" type="button" class="btn primary">Next question</button></div></section>
 </main>
+<script src="lab-viz.js"></script><script src="parts.js"></script>
 <script src="look3d.js" data-auto></script>
 <script src="sim-kit.js"></script>
 <script>window.LAB={screens:[{"id":"intro","name":"Intro","tab":"double","simple":true},{"id":"double","name":"Double slit","tab":"double"},{"id":"film","name":"Thin films","tab":"film"},{"id":"single","name":"Single slit","tab":"single"},{"id":"grating","name":"Grating","tab":"grating"},{"id":"chal","name":"Challenge","tab":"chal"}],onScreen:function(){setTimeout(function(){window.dispatchEvent(new Event('resize'))},30)}};</script>

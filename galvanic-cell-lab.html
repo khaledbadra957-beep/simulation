@@ -17,7 +17,7 @@
 <!-- /og -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
 <style>
 /* Same lab-bench layout as the other labs. Yellow dots are electrons, rose is the conventional current, purple K+ and orange NO3- ions move in the salt bridge. Each metal ion keeps its real colour (Cu2+ blue, Ni2+ green). */
 :root{
@@ -188,7 +188,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 .stage-ui .exq p{margin:0}.stage-ui .exq ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
 @media (max-width:860px),(max-height:560px){.stage-ui .scene{aspect-ratio:1000/600}.stage-ui .hint3{display:none}}
 .flip-msg{position:absolute;z-index:3;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));margin:0;display:flex;flex-direction:column;gap:3px;padding:10px 14px;border-radius:12px;background:var(--surface,#fff);color:var(--ink,#13232B);border:2px solid var(--accent,#0A6A88);box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px;line-height:1.4;pointer-events:none}.flip-msg span[lang=ar]{color:var(--muted,#6b7b83)}.flip-msg[hidden]{display:none}@media (max-width:560px){.flip-msg{font-size:12.5px;padding:7px 10px;bottom:6px}}
-</style><script src="lab-viz.js"></script><script src="parts.js"></script><script src="bench-setup.js"></script><link rel="stylesheet" href="site.css">
+</style><link rel="stylesheet" href="site.css">
 </head><body>
 
 <header class="topbar">
@@ -382,6 +382,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
  </div></section>
 
 </main>
+<script src="lab-viz.js"></script><script src="parts.js"></script><script src="bench-setup.js"></script>
 <script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'cell', simple: true }, { id: 'lab', name: 'Lab', tab: 'cell' }, { id: 'zoom', name: 'Zoom', tab: 'cell' }, { id: 'three', name: '3D', tab: 'three' }, { id: 'series', name: 'Series', tab: 'series' }, { id: 'chal', name: 'Challenge', tab: 'chal' }, { id: 'ex', name: 'Exercise' } ] };
 (function(){ var a = document.getElementById('swBtn'), b = document.getElementById('swBtn2');
   b.onclick = function(){ a.click(); };

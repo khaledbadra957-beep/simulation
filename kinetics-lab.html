@@ -17,7 +17,7 @@
 <!-- /og -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
 <style>
 /* Same lab-bench layout as the other labs. Teal is the n(I2) curve, rose marks t-half and tangents, brass the maximum amount of I2. H2O2 is blue and I- amber on the reagents graph. */
 :root{
@@ -180,7 +180,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 .stage-ui .ownf input[type=number],.stage-ui .ownf select{width:7.5em;font:600 15px var(--data);padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--stage);color:var(--ink)}
 .stage-ui .ownf input[aria-invalid="true"]{border-color:var(--bad)}
 @media (max-width:860px),(max-height:560px){.stage-ui .play > .extra.tall{height:220px}.stage-ui .scene .mkey{display:none}.stage-ui .sc-eq{font-size:12.5px;top:8px;left:8px}}
-</style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css">
+</style><link rel="stylesheet" href="site.css">
 </head><body>
 
 <header class="topbar">
@@ -316,6 +316,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 
 </main>
 <p class="vh">Model: rate = k[H₂O₂][I⁻] with H₃O⁺ in excess; k doubles for roughly every 10 °C and the catalyst makes it 4 times bigger. Values are rounded like real measurements.</p>
+<script src="lab-viz.js"></script><script src="parts.js"></script>
 <script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'lab', simple: true }, { id: 'lab', name: 'Lab', tab: 'lab' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];

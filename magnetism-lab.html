@@ -17,7 +17,7 @@
 <!-- /og -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
 <style>
 /* Same lab-bench layout as the other labs. */
 :root{
@@ -189,7 +189,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 #p-chal .benchhead{gap:10px;flex-wrap:wrap}
 #p-chal .benchhead .grow{flex:1 1 auto}
 #chalBox[dir="rtl"] .status{padding:10px 42px 10px 12px}
-</style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
+</style><link rel="stylesheet" href="site.css"></head><body>
 
 <header class="topbar">
  <a class="tb-back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -221,6 +221,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
  </div></section>
 </main>
 <p class="vh">Magnetic fields, compass and iron filings, magnetic domains, Ørsted's experiment, right-hand rules, solenoids, force on a current-carrying wire F = ILB, DC motor and split-ring commutator, and force on moving charges F = qvB. Inspire Physics Grade 12, Module 20.</p>
+<script src="lab-viz.js"></script><script src="parts.js"></script>
 <script src="look3d.js" data-auto></script>
 <script src="sim-kit.js"></script>
 <script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'fields', simple: true }, { id: 'fields', name: 'Fields', tab: 'fields' }, { id: 'wires', name: 'Wires and coils', tab: 'wires' }, { id: 'force', name: 'Force on a wire', tab: 'force' }, { id: 'motor', name: 'Motor', tab: 'motor' }, { id: 'charges', name: 'Charges', tab: 'charges' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the lab scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or switch view.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>

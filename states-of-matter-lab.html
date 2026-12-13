@@ -17,7 +17,7 @@
 <!-- /og -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
 <style>
 /* Same lab-bench layout as the other labs. */
 :root{
@@ -196,7 +196,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 .exgrid input[aria-invalid]{border-color:var(--bad)}
 .panel select{font:600 14px var(--data);padding:7px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--stage);color:var(--ink);width:100%}
 .key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted);margin:4px 0 0}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-</style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
+</style><link rel="stylesheet" href="site.css"></head><body>
 
 <header class="topbar">
  <a class="tb-back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -292,6 +292,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
  </div></section>
 </main>
 <p class="vh">Water: c(ice) 2.03, c(water) 4.184, c(steam) 2.01 J/(g·°C); ΔH(fus) 6.01 kJ/mol, ΔH(vap) 40.7 kJ/mol. Inspire Chemistry Module 11.</p>
+<script src="lab-viz.js"></script><script src="parts.js"></script>
 <script src="look3d.js" data-auto></script><script src="sim-kit.js"></script><script src="som-inside.js"></script>
 <script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'heat', simple: true }, { id: 'heat', name: 'Heating curve', tab: 'heat' }, { id: 'inside', name: 'Inside the particles (3D)', tab: 'inside' }, { id: 'imf', name: 'Forces', tab: 'imf' }, { id: 'phase', name: 'Phase diagram', tab: 'phase' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#hGo', title: 'Heat it', text: 'Start the heater and watch the particles and the curve.' }, { el: '#hg', title: 'The heating curve', text: 'Flat parts are phase changes: the energy breaks forces instead of raising the temperature.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
 

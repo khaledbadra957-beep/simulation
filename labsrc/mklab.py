@@ -40,7 +40,7 @@ core = re.sub(r"\['stage','surface'[^\]]*\]", repr(cols).replace(' ', ''), core,
 core = re.sub(r"let tab='[a-z]+';", "let tab='%s';" % m['tabs'][0][0], core)
 core = re.sub(r"const TABS=\[[^\]]*\];", 'const TABS=%s;' % json.dumps([t[0] for t in m['tabs']]), core)
 tabs = '\n'.join(' <button class="tab" role="tab" aria-selected="%s" data-tab="%s" aria-controls="p-%s">%s</button>' % ('true' if i == 0 else 'false', t[0], t[0], t[1]) for i, t in enumerate(m['tabs']))
-header = '''</style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
+header = '''</style><link rel="stylesheet" href="site.css"></head><body>
 
 <header class="topbar">
  <a class="tb-back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -56,6 +56,10 @@ header = '''</style><script src="lab-viz.js"></script><script src="parts.js"></s
 </div>
 ''' % (m['title'], m['tag'], tabs)
 out = head + '\n/* ---------- this lab ---------- */\n' + css + header + body + '\n<script>\n' + core + '\n' + js + '\n</script>\n<script src="tour.js" defer></script>\n<script src="lab-guide.js" defer></script>\n</body></html>\n'
+# lab-viz.js and parts.js only define helpers, so they load just before the first script that uses them,
+# not in <head>: the page can be drawn without waiting for them (faster first screen on phones).
+k = out.index('<script', out.index('<body>'))
+out = out[:k] + '<script src="lab-viz.js"></script><script src="parts.js"></script>\n' + out[k:]
 dst = os.path.join(os.path.dirname(B), m['file'])
 open(dst, 'w', encoding='utf-8').write(out)
 print('wrote', dst, len(out))

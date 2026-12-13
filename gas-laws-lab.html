@@ -17,7 +17,7 @@
 <!-- /og -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
 <style>
 /* Same lab-bench layout as the other labs. */
 :root{
@@ -198,7 +198,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 .exgrid input,.exgrid select{font:600 15px var(--data);padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--stage);color:var(--ink)}
 .exgrid input[aria-invalid]{border-color:var(--bad)}
 .panel select{font:600 14px var(--data);padding:7px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--stage);color:var(--ink);width:100%}
-</style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
+</style><link rel="stylesheet" href="site.css"></head><body>
 
 <header class="topbar">
  <a class="tb-back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -329,6 +329,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 
 </main>
 <p class="vh">Model: ideal gas, P = nRT/V with R = 8.314 L·kPa/(mol·K). Real gas: van der Waals for nitrogen, a = 137 kPa·L²/mol², b = 0.0387 L/mol. Inspire Chemistry Module 12 (and Module 11 Lesson 1 for Graham's law).</p>
+<script src="lab-viz.js"></script><script src="parts.js"></script>
 <script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'law', simple: true }, { id: 'lab', name: 'Gas laws', tab: 'law' }, { id: 'graham', name: 'Graham', tab: 'graham' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#lawSeg', title: 'Choose a law', text: 'Each law keeps two things the same. Locked sliders show what stays constant.' }, { el: '#recBtn', title: 'Record points', text: 'Change one thing, record a point, and the graph builds up the law.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
 
 <script>
