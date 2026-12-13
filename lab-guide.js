@@ -750,7 +750,6 @@
   'use strict';
   var file = (location.pathname.split('/').pop() || 'index.html').split('?')[0];
   if (file === 'index.html' || file === '') return;
-  if (file === 'capacitors-lab.html') return; // The five tabs provide their own navigation.
   var CFG = {
     'wave-speed-lab.html': { hide: ['[data-mode="manual"]', '.seg:has([data-end])', '#step1', '.seg:has([data-speed])', 'label:has(#tVRuler)', 'label:has(#tRef)', 'label:has(#tGraph)', 'label:has(#tVals)', '[data-n]', '.field:has(#damp1)'] },
     'gas-laws-lab.html': { hide: ['#clrBtn'], start: '#recBtn' },
