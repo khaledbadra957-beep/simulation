@@ -1,0 +1,26 @@
+<main class="screens">
+ <section class="screen" id="p-bands" data-screens="bands" role="tabpanel" data-no-num="1" aria-label="Bands"></section>
+ <section class="screen" id="p-doping" data-screens="doping" role="tabpanel" data-no-num="1" aria-label="Doping" hidden></section>
+ <section class="screen" id="p-diode" data-screens="diode" role="tabpanel" data-no-num="1" aria-label="Diode" hidden></section>
+ <section class="screen" id="p-transistor" data-screens="transistor" role="tabpanel" data-no-num="1" aria-label="Transistor" hidden></section>
+ <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden aria-label="Challenge">
+  <div class="solo-in" id="chalBox">
+   <div class="benchhead"><h2 id="chalH2"></h2><span class="mono" id="score"></span><button class="btn" id="qLang" type="button"></button></div>
+   <progress max="10" value="0" id="progress" aria-labelledby="chalH2"></progress>
+   <p class="q" id="qText" tabindex="-1"></p>
+   <div class="opts" id="qOpts"></div>
+   <p id="qStatus" role="status"></p>
+   <div class="transport"><button class="btn primary" id="qNext" type="button"></button></div>
+  </div>
+ </section>
+</main>
+<script src="sim-kit.js"></script>
+<script>
+window.LAB = {
+ screens: [{"id":"bands","name":"Bands","tab":"bands"},{"id":"doping","name":"Doping","tab":"doping"},{"id":"diode","name":"Diode","tab":"diode"},{"id":"transistor","name":"Transistor","tab":"transistor"},{"id":"chal","name":"Challenge","tab":"chal"}],
+ tour:[
+  {el:'.sk-nav',title:'Guided scenes',text:'Choose Next for another investigation.'},
+  {el:'.experiment',title:'Try it',text:'Use these controls below the diagram.'}
+ ]
+};
+</script>

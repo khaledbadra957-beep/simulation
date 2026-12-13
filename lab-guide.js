@@ -198,6 +198,15 @@
       mis: [["The formula shows a molecule of NaCl.", "It is a ratio of ions in a giant lattice (a formula unit)."], ["Subscripts come from the number of electrons in the atom.", "They come from balancing the charges to zero."], ["Polyatomic ions break apart in compounds.", "They stay together as one ion; use brackets when you need more than one."], ["Ionic solids conduct electricity.", "Only when molten or dissolved: the ions must be free to move."]],
       qs: ["Why is the formula of aluminium sulfide Al₂S₃?", "Why does MgO have a much larger lattice energy than NaCl?", "Why does a metal bend when you hit it but an ionic crystal shatters?"]
     },
+    'solid-state-lab.html': {
+      big: "Moving charges make devices work.",
+      tryThis: ["Narrow the energy gap.", "Replace silicon with arsenic.", "Reverse the battery.", "Change the base current."],
+      words: [["Hole", "An empty electron state in the valence band."], ["Bias", "Voltage applied across a junction."]],
+      goals: ["Compare materials using energy bands.", "Control a lamp with current."],
+      flow: [["3 min", "Bands", "Raise the temperature."], ["3 min", "Doping", "Count both charge signs."], ["5 min", "Diode", "Find the threshold."], ["3 min", "Switch", "Watch the lamp."]],
+      mis: [["Doping charges the material.", "Fixed ions balance mobile charges."]],
+      qs: ["Which carriers do donors supply?", "Which bias narrows the depletion layer?", "What controls the collector current?"]
+    },
     'molecule-shapes-lab.html': {
       big: "Atoms share electron pairs so that each atom has an octet (H has two). Electron pairs round the central atom push each other as far apart as possible (VSEPR), which sets the shape. Polar bonds in a symmetric shape cancel; in an unsymmetric shape they make a polar molecule.",
       tryThis: ["Build NH₃ step by step. How many valence electrons are there? Where do the last two go?", "Build CO₂. Why must it have double bonds?", "Build PO₄³⁻. Where do the three extra electrons come from?", "XeF₄ has 36 valence electrons. Where are the two lone pairs?", "Shape: compare CH₄, NH₃ and H₂O. Why do the angles get smaller?", "Polarity: CO₂ and H₂O both have polar bonds. Why is only water polar?", "Find a molecule with fewer than eight electrons round the central atom."],
@@ -580,6 +589,7 @@
     'solutions-lab.html': ["The solution holds more solute than it can at that temperature; the seed gives the particles a surface to build a crystal on, so the extra solute comes out until the solution is just saturated.", "Each CaCl₂ unit splits into three ions (Ca²⁺ and 2 Cl⁻), and colligative properties depend only on the number of dissolved particles.", "Gases such as oxygen dissolve less in warm water, so there is less oxygen for the fish to breathe."],
     'acids-bases-ph-lab.html': ["HCl ionises completely, so [H⁺] = 0.10 M; acetic acid ionises only about 1 %, so [H⁺] is much smaller.", "[H⁺] = 1.0 × 10⁻³ M, so [OH⁻] = Kw ÷ [H⁺] = 1.0 × 10⁻¹¹ M (pOH = 11.00).", "NH₄⁺ is the conjugate acid of the weak base NH₃; it gives H⁺ to water: NH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺."],
     'ionic-compounds-lab.html': ["Each Al loses 3 electrons (Al³⁺) and each S gains 2 (S²⁻). 2 × (+3) = +6 and 3 × (−2) = −6, so the charges cancel.", "Mg²⁺ and O²⁻ have twice the charges of Na⁺ and Cl⁻ and are smaller, so they attract much more strongly.", "In a metal the cations slide past each other in the sea of electrons; in an ionic crystal the shift brings like charges next to each other and they repel, so it splits."],
+    'solid-state-lab.html': ["Free electrons.", "Forward bias.", "The base current."],
     'molecule-shapes-lab.html': ["CO₂ has 16 valence electrons. With single bonds the carbon would have only 4 electrons, so each oxygen shares a second pair: O=C=O gives every atom an octet.", "Water has two lone pairs on oxygen; lone pairs repel more than bonding pairs and squeeze the H–O–H angle to 104.5°.", "The four polar bonds point to the corners of a tetrahedron, so their dipoles cancel and there is no positive or negative end."],
     'mole-lab.html': ["Both have 6.02 × 10²³ atoms, but each gold atom is much heavier (197 g/mol against 12.01 g/mol).", "Change each reactant’s mass to moles, divide by its coefficient (or use the mole ratio): the reactant that can make less product is limiting.", "Only then has all the water been driven off; otherwise the anhydrous mass is too high and x comes out too small."],
     'density-lab.html': ["Density is an intensive property: every piece of the same metal has the same density, whatever its size; mass depends on the amount.", "The metal pushes aside (displaces) its own volume of water, so the water rises by exactly that volume.", "The zero after the decimal point shows the reading was made to the nearest 0.1 mL; it is a measured digit."],
@@ -777,6 +787,7 @@
     'solutions-lab.html': {"hide": ["#sReset"], "start": "#sAdd5"},
     'acids-bases-ph-lab.html': {"hide": [], "start": "#pC"},
     'ionic-compounds-lab.html': {"hide": [], "start": "#iGo"},
+    'solid-state-lab.html': {"hide": []},
     'molecule-shapes-lab.html': {"hide": [], "start": "#lNext"},
     'mole-lab.html': {"hide": [], "start": "#mSub"},
     'density-lab.html': {"hide": [], "start": "#dNext"},
@@ -989,6 +1000,7 @@
     'solutions-lab.html': {"intro": "[data-tab=\"sol\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
     'acids-bases-ph-lab.html': {"intro": "[data-tab=\"beaker\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
     'ionic-compounds-lab.html': {"intro": "[data-tab=\"ion\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
+    'solid-state-lab.html': {"intro": "[data-tab=\"bands\"]", "game": "[data-tab=\"chal\"]"},
     'molecule-shapes-lab.html': {"intro": "[data-tab=\"lewis\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
     'mole-lab.html': {"intro": "[data-tab=\"mole\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
     'density-lab.html': {"intro": "[data-tab=\"meas\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
@@ -1456,6 +1468,13 @@
       ];
       return { intro: a, lab: a.concat(b) };
     })(),
+    'solid-state-lab.html': {
+      bands: [["Atomic levels split into bands. Narrow the gap. Heat lifts electrons more easily.","تنقسم مستويات طاقة الذرات إلى نطاقات. ضيّق الفجوة ليسهل انتقال الإلكترونات بالتسخين."]],
+      doping: [["Add arsenic to silicon. Each donor supplies an extra electron.","أضف الزرنيخ إلى السيليكون. تمنح كل ذرة مانحة إلكترونًا إضافيًا."]],
+      diode: [["Reverse bias blocks current. Watch the depletion layer widen. Forward bias narrows it.","يمنع الانحياز العكسي مرور التيار ويوسّع منطقة الاستنزاف. يضيّق الانحياز الأمامي هذه المنطقة."]],
+      transistor: [["Raise the base current. The lamp limits the collector current.","زِد تيار القاعدة. يحدّ المصباح من تيار المجمع."]],
+      chal: [["Choose one answer. Read the explanation before continuing.","اختر إجابة واحدة، ثم اقرأ التفسير قبل المتابعة."]]
+    },
     'galvanic-cell-lab.html': (function () {
       var a = [
         ['Choose the Left and Right half-cells (the two metals). Predict which one is the anode first.', 'اختر نصفَي الخلية Left وRight (الفلزّين). توقّع أولًا أيهما المصعد (الأنود).'],
