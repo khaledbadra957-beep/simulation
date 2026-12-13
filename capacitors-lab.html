@@ -1,8 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr" data-theme="light">
-<head>
+<head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
 <title>Capacitors · Grade 12 Physics · Module 18, Lesson 4</title>
 <meta name="description" content="Explore charge, voltage and capacitance. Test capacitor circuits and a flash lamp. Inspire Physics Grade 12, Module 18, Lesson 4.">
 <!-- og -->
@@ -855,7 +858,7 @@ function init3D() {
 
     scene = new THREE.Scene();
     cam = new THREE.PerspectiveCamera(40, 1.6, 0.1, 60);
-    envDark = mkEnv(true); envLight = mkEnv(false);
+    // Each light/dark environment is made only when it is first needed.
     ambL = new THREE.HemisphereLight(day.soft, night.surface, 0.95); scene.add(ambL);
     dirL = new THREE.DirectionalLight(day.surface, 1.25);
     dirL.position.set(4.5, 8.5, 5.5); dirL.castShadow = true;
@@ -868,13 +871,27 @@ function init3D() {
     bench.position.y = -0.14; bench.receiveShadow = true; scene.add(bench);
 
     for (let i = 0; i < 4; i++) { const g = new THREE.Group(); scene.add(g); groups.push(g); }
-    buildTab0(); buildTab1(); buildTab2(); buildTab3();
+    // Build only the open tab now; the other tabs are built when first opened.
+    // This keeps phones from freezing while the page opens.
+    ensureTab(S.tab);
     S.glOK = true;
     applyTheme3D();
     resizeAll();
   } catch (_) {
     S.glOK = false; S.simple2D = true; showGLAlert('glUnavail');
   }
+}
+
+const tabBuilt = [false, false, false, false];
+function ensureTab(i) {
+  if (i > 3 || tabBuilt[i] || !scene) return;
+  tabBuilt[i] = true;
+  [buildTab0, buildTab1, buildTab2, buildTab3][i]();
+  if (i === 0) O3.pp.aMat.color.set(colorsFor(S.theme === 'dark').warm);
+}
+function envFor(dark) {
+  if (dark) return envDark || (envDark = mkEnv(true));
+  return envLight || (envLight = mkEnv(false));
 }
 
 function buildTab0() {
@@ -1021,8 +1038,8 @@ function applyTheme3D() {
   const dark = S.theme === 'dark';
   const colors = colorsFor(dark);
   scene.background = new THREE.Color(colors.inset);
-  scene.environment = dark ? envDark : envLight;
-  O3.pp.aMat.color.set(colors.warm);
+  scene.environment = envFor(dark);
+  if (O3.pp.aMat) O3.pp.aMat.color.set(colors.warm);
   setMap(benchMat, mkBenchTex(dark));
   ambL.intensity = dark ? 0.65 : 1.05;
   dirL.intensity = dark ? 1.15 : 1.35;
@@ -1030,6 +1047,9 @@ function applyTheme3D() {
 
 function update3DScene(dt) {
   if (!S.glOK || S.simple2D || S.tab === 4) return;
+  try { ensureTab(S.tab); } catch (_) {
+    S.glOK = false; S.simple2D = true; showGLAlert('glUnavail'); renderChrome(); draw2D(); return;
+  }
   groups.forEach((g, i) => g.visible = (i === S.tab));
 
   if (S.tab === 0) {

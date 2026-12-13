@@ -1,16 +1,10 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
 /* site.css: the shared look and layout for every lab page, loaded after each page's own styles.
    Step 2: one look for the whole site (the homepage's colours and grid paper, the labs' fonts).
    Step 1: lab pages give the screen to the simulation.
    - a compact header: the back link sits beside the title, the title is smaller, the gaps are tighter
    - camera labs: the 3-D bench stays in view while the side panel scrolls, and a full-screen mode */
 
-/* The web fonts load without holding up the page (each page links them; site.css no longer imports them).
-   Until they arrive, text uses a local font stretched to the same size, so nothing jumps when they swap in.
-   Latin letters only: Arabic keeps the system font. Sizes measured from the Google Fonts files against Arial. */
-@font-face{font-family:"Atkinson Fallback";font-weight:100 549;src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Helvetica"),local("Roboto");size-adjust:99.8%;ascent-override:95.2%;descent-override:29.1%;line-gap-override:0%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Atkinson Fallback";font-weight:550 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Helvetica Bold"),local("Roboto Bold");size-adjust:100.2%;ascent-override:94.8%;descent-override:28.9%;line-gap-override:0%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Bricolage Fallback";font-weight:100 699;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Helvetica Bold"),local("Roboto Bold");size-adjust:100.7%;ascent-override:92.3%;descent-override:26.8%;line-gap-override:0%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Bricolage Fallback";font-weight:700 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Helvetica Bold"),local("Roboto Bold");size-adjust:102.5%;ascent-override:91%;descent-override:26.4%;line-gap-override:0%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* ---------- house colours and type ----------
    Paper and ink from the homepage; teal for anything you can press. Bricolage Grotesque for titles,
    Atkinson Hyperlegible (made for easy reading) for text, IBM Plex Mono for numbers and readings.
@@ -56,8 +50,8 @@
 }
 /* fixed values: type, spacing (4 px grid), corners */
 :root{
-  --display:"Bricolage Grotesque","Bricolage Fallback","Trebuchet MS",system-ui,sans-serif;
-  --body:"Atkinson Hyperlegible","Atkinson Fallback",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
   --data:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   --arabic:Tahoma,"Segoe UI","Noto Sans Arabic",system-ui,sans-serif;
   --mono:var(--data); --font-display:var(--display); --font-body:var(--body); --font-mono:var(--data);
