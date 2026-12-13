@@ -1,0 +1,18 @@
+# Rebuild: npx -y sculta-3d eval --scene --out models/collision-track.glb models/collision-track.sculta
+# Z up. Three (x, y, z) maps to (x, -z, y).
+# Dimensions in metres. Rail tops are at y = 0.02, matching the cart origins.
+track = box(3,0.10,0.025,at=(0,0,0.0025)) | bevel(all,0.002) | mat("channel",color=(0.68,0.73,0.77),metallic=0.38)
+rails = box(3,0.018,0.005,at=[(0,-0.04,0.0175),(0,0.04,0.0175)]) | mat("tracks",color=(0.88,0.91,0.92))
+stops = box(0.03,0.14,0.1,at=[(-1.5,0,0.05),(1.5,0,0.05)]) | bevel(vertical,0.006,segs=2) | mat("stops",color=(0.16,0.2,0.22))
+caps = cyl(0.009,0.004,segs=8,at=[(-1.5,0,0.102),(1.5,0,0.102)]) | mat("steel",color=(0.6,0.67,0.7))
+chassis = box(0.274,0.118,0.051,at=(0,0,0.0545)) | bevel(vertical,0.011,segs=3) | bevel(top_rim,0.004) | mat("paint",color=(0.2,0.42,0.8))
+bumper = box(0.013,0.107,0.032,at=(0.1435,0,0.044)) | bevel(all,0.003) | mat("rubber",color=(0.12,0.15,0.16))
+# Local to the axle. The asymmetric spokes show travel in either direction.
+wheel = pipe(0.021,0.014,0.015,axis=y,segs=24) | mat("tire",color=(0.1,0.12,0.13))
+hub = cyl(0.014,0.016,axis=y,segs=20) | mat("hub",color=(0.66,0.7,0.74),metallic=0.4)
+spoke = box(0.0035,0.017,0.011,at=(0,0,0.006)) | mat("slot",color=(0.18,0.21,0.25))
+# Couplings face left on cart two. Recess the spring into its housing.
+spring = tube([(0.002+i*0.0005,0.011*cos(i*pi/7),0.011*sin(i*pi/7)) for i in range(78)],r=0.002,segs=6) | mat("spring",color=(0.78,0.82,0.86),metallic=0.48)
+plunger = cyl(0.016,0.005,axis=x,segs=20,at=(0.0025,0,0)) | add(cyl(0.004,0.044,axis=x,segs=12,at=(0.022,0,0))) | mat("plunger",color=(0.38,0.44,0.5))
+velcro = box(0.012,0.1,0.05,at=(0.006,0,0)) | bevel(all,0.002) | mat("pad",color=(0.48,0.35,0.23))
+ribs = box(0.002,0.004,0.046,at=[(0,0.008*(i-5),0) for i in range(11)]) | mat("pile",color=(0.3,0.21,0.15))
