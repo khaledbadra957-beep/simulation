@@ -825,61 +825,62 @@ function showGLAlert(key) {
   el.classList.add('show');
 }
 
+/* The 3D scene is built in a few small steps after the page is drawn, so a phone does not freeze while
+   the lab opens. Until it is ready the 2D drawing shows. Only the open tab is built now; the other tabs
+   and the other light/dark environment are built when they are first needed. */
 function init3D() {
-  if (typeof THREE === 'undefined') {
-    S.glOK = false; S.simple2D = true; showGLAlert('glUnavail'); return;
-  }
-  try {
-    const canvas = document.getElementById('glCanvas');
-    const options = { antialias: true, powerPreference: 'high-performance' };
-    const context = canvas.getContext('webgl2', options) || canvas.getContext('webgl', options);
-    if (!context) {
-      S.glOK = false; S.simple2D = true; showGLAlert('glUnavail'); return;
-    }
-    renderer = new THREE.WebGLRenderer({ canvas, context, ...options });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
-    renderer.outputEncoding = THREE.sRGBEncoding;
+  const fail = () => { S.glOK = false; S.simple2D = true; showGLAlert('glUnavail'); renderChrome(); renderOnce(); };
+  if (typeof THREE === 'undefined') { fail(); return; }
+  const steps = [
+    () => {
+      const canvas = document.getElementById('glCanvas');
+      const options = { antialias: true, powerPreference: 'high-performance' };
+      const context = canvas.getContext('webgl2', options) || canvas.getContext('webgl', options);
+      if (!context) throw new Error('no WebGL');
+      renderer = new THREE.WebGLRenderer({ canvas, context, ...options });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      renderer.outputEncoding = THREE.sRGBEncoding;
 
-    canvas.addEventListener('webglcontextlost', e => {
-      e.preventDefault();
-      S.glOK = false; S.simple2D = true;
-      showGLAlert('glLost');
-      renderChrome(); renderOnce();
-    }, false);
-    canvas.addEventListener('webglcontextrestored', () => {
-      S.glOK = true; S.simple2D = false;
-      showGLAlert('');
-      applyTheme3D(); renderChrome(); resizeAll();
-    }, false);
+      canvas.addEventListener('webglcontextlost', e => {
+        e.preventDefault();
+        S.glOK = false; S.simple2D = true;
+        showGLAlert('glLost');
+        renderChrome(); renderOnce();
+      }, false);
+      canvas.addEventListener('webglcontextrestored', () => {
+        S.glOK = true; S.simple2D = false;
+        showGLAlert('');
+        applyTheme3D(); renderChrome(); resizeAll();
+      }, false);
 
-    scene = new THREE.Scene();
-    cam = new THREE.PerspectiveCamera(40, 1.6, 0.1, 60);
-    // Each light/dark environment is made only when it is first needed.
-    ambL = new THREE.HemisphereLight(day.soft, night.surface, 0.95); scene.add(ambL);
-    dirL = new THREE.DirectionalLight(day.surface, 1.25);
-    dirL.position.set(4.5, 8.5, 5.5); dirL.castShadow = true;
-    dirL.shadow.mapSize.set(1024, 1024); dirL.shadow.bias = -0.0005; scene.add(dirL);
-    rimL = new THREE.DirectionalLight(night.accent, 0.45);
-    rimL.position.set(-5, 4, -4); scene.add(rimL);
+      scene = new THREE.Scene();
+      cam = new THREE.PerspectiveCamera(40, 1.6, 0.1, 60);
+      ambL = new THREE.HemisphereLight(day.soft, night.surface, 0.95); scene.add(ambL);
+      dirL = new THREE.DirectionalLight(day.surface, 1.25);
+      dirL.position.set(4.5, 8.5, 5.5); dirL.castShadow = true;
+      dirL.shadow.mapSize.set(1024, 1024); dirL.shadow.bias = -0.0005; scene.add(dirL);
+      rimL = new THREE.DirectionalLight(night.accent, 0.45);
+      rimL.position.set(-5, 4, -4); scene.add(rimL);
 
-    benchMat = new THREE.MeshStandardMaterial({ map: mkBenchTex(false), roughness: 0.72, metalness: 0.08 });
-    const bench = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.28, 7.2), benchMat);
-    bench.position.y = -0.14; bench.receiveShadow = true; scene.add(bench);
-
-    for (let i = 0; i < 4; i++) { const g = new THREE.Group(); scene.add(g); groups.push(g); }
-    // Build only the open tab now; the other tabs are built when first opened.
-    // This keeps phones from freezing while the page opens.
-    ensureTab(S.tab);
-    S.glOK = true;
-    applyTheme3D();
-    resizeAll();
-  } catch (_) {
-    S.glOK = false; S.simple2D = true; showGLAlert('glUnavail');
-  }
+      benchMat = new THREE.MeshStandardMaterial({ map: mkBenchTex(false), roughness: 0.72, metalness: 0.08 });
+      const bench = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.28, 7.2), benchMat);
+      bench.position.y = -0.14; bench.receiveShadow = true; scene.add(bench);
+      for (let i = 0; i < 4; i++) { const g = new THREE.Group(); scene.add(g); groups.push(g); }
+    },
+    () => { scene.environment = envFor(S.theme === 'dark'); },
+    () => { ensureTab(S.tab); },
+    () => { S.glOK = true; applyTheme3D(); renderChrome(); resizeAll(); }
+  ];
+  let i = 0;
+  const next = () => {
+    try { steps[i++](); } catch (_) { fail(); return; }
+    if (i < steps.length) setTimeout(next, 0);
+  };
+  requestAnimationFrame(() => setTimeout(next, 0));
 }
 
 const tabBuilt = [false, false, false, false];
