@@ -486,7 +486,7 @@ const mirrorLesson=(()=>{
  const initial=()=>({activity:'image',f:10,d:15,h:5,far:false,cover:false,screen:false,
    rays:[true,true,true,false],example:'8',parabola:false,normals:true,rough:false,
    /* OWN NUMBERS */ aperture:58,angle:30,double:false,stand:150});
- let s=initial(),host,pane,bar,stage,svg,drag,frame,view=true,step=0;
+ let s=initial(),host,pane,bar,stage,svg,drag,frame,view=true,step=0,motion=null;
  const t=(en,ar)=>tr(opticsLang,en,ar),get=id=>host.querySelector('#mr-'+id);
  const fmt=v=>String(+v.toFixed(3)).replace('-','−'),signed=v=>(v>0?'+':'')+fmt(v);
  const bdi=v=>'<bdi dir="ltr">'+v+'</bdi>';
@@ -522,16 +522,38 @@ const mirrorLesson=(()=>{
  function fullBody(H,e,d){
   return {bottom:e/2,top:(e+H)/2,di:-d,hi:H};
  }
+ // Reserve the space behind the mirror before the object crosses F.
+ // Fit the image vertically whenever its base is in view. Only a genuinely
+ // distant image gets an edge indicator, so the object stays easy to drag.
+ function imageLayout(w,h,{d,f,h:H,far},img,drag){
+  const A=Math.abs(f),pad=w<500?24:47;
+  const left=Math.max(far?0:d,(f<0 ? .75 : 3.6)*A);
+  const right=(far ? .2 : 2.25)*A;
+  const k=drag?.k||(w-2*pad)/(left+right),V=drag?.V||pad+left*k;
+  const I=V-(img?.di||0)*k,off=I<13||I>w-13;
+  // Keep the vertical scale continuous through the singularity at F.
+  const zoom=far?0:A/Math.max(.25*A,Math.abs(d-f));
+  const height=far ? .58*A : Math.max(.58*A,H,5,zoom*H);
+  const u=(h/2-31)/(off?height:Math.max(height,Math.abs(img?.hi||0)));
+  return {k,V,I,off,u};
+ }
+ function projection(img,far){
+  if(!img)return 'unfocused';
+  if(img.di<0)return 'dark';
+  return far?'point':'inverted';
+ }
  function drawing(){
   const w=svg.clientWidth,h=svg.clientHeight,small=w<500;
   let out='';
   function line(x,y,X,Y,color,width=2,dash='',opacity=1){
    out+='<path d="M'+x+' '+y+'L'+X+' '+Y+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" opacity="'+opacity+'" stroke-dasharray="'+(dash||'none')+'"/>';
   }
-  function ray(x,y,X,Y,col,part=.5){
+  function ray(x,y,X,Y,col,part=.5,animate=false){
+   if(animate)out+='<g class="mr-leg">';
    line(x,y,X,Y,col,small?1.8:2.3);
    const a=Math.atan2(Y-y,X-x),l=Math.min(small?9:12,Math.hypot(Y-y,X-x)*.28);
    out+='<path transform="translate('+(x+(X-x)*part)+' '+(y+(Y-y)*part)+') rotate('+deg(a)+')" fill="'+col+'" d="M'+l*.6+' 0L-'+l*.5+' '+l*.45+'V-'+l*.45+'Z"/>';
+   if(animate){dot(x,y,4,col);out+='</g>';}
   }
   function label(x,y,str,col=white){
    out+='<text x="'+x+'" y="'+y+'" fill="'+col+'">'+str+'</text>';
@@ -539,12 +561,12 @@ const mirrorLesson=(()=>{
   function dot(x,y,r,col){
    out+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+col+'"/>';
   }
-  function arrowAt(x,y,Y,col,ghost=false,object=false){
+  function arrowAt(x,y,Y,col,ghost=false,object=false,dim=false){
    const len=Math.abs(Y-y),a=Math.sign(Y-y)*Math.min(small?12:17,len*.5);
-   out+='<g class="'+(object?'mr-object':'mr-image')+'" opacity="'+(object?1:(ghost?.81:1)*(s.cover?.52:1))+'">';
+   out+='<g class="'+(object?(s.activity==='image'?'mr-object':'mr-person'):'mr-image')+'" opacity="'+(object?1:(ghost?.81:1)*(dim?.52:1))+'">';
    line(x,y,x,Y-a*.66,col,small?4:6,ghost?'6 4':'');
    out+='<path fill="'+col+'" d="M'+x+' '+Y+'l'+a*.54+' '+(-a)+'h'+(-a*1.08)+'Z"/>';
-   if(object)out+='<rect x="'+(x-22)+'" y="'+(Y-16)+'" width="44" height="'+Math.max(44,len+28)+'" fill="transparent"/>';
+   if(object&&s.activity==='image')out+='<rect x="'+(x-22)+'" y="'+(Y-16)+'" width="44" height="'+Math.max(44,len+28)+'" fill="transparent"/>';
    out+='</g>';
   }
   function axis(y,marks){
@@ -557,23 +579,19 @@ const mirrorLesson=(()=>{
   function finish(){
    svg.innerHTML=out;
   }
-  return {w,h,small,line,ray,label,dot,arrowAt,axis,finish};
+  function guides(draw){
+   out+='<g class="mr-guides">';draw();out+='</g>';
+  }
+  return {w,h,small,line,ray,label,dot,arrowAt,axis,finish,guides};
  }
  function imageView(g){
   const {w,h,small,line,ray,label,dot,arrowAt,axis}=g;
-  const {f,d,h:H,far,cover,screen}=s,A=Math.abs(f),convex=f<0,img=solve(s);
+  const {f,d,h:H,far,cover,screen}=s,convex=f<0,img=solve(s);
   const virtual=img&&img.di<0,di=img?.di||0,hi=img?.hi||0;
-  // Limit auto-zoom near F so moving the object stays possible.
-  const left=Math.max(convex?A*.75:2.25*A,far?0:d,Math.min(3.5*A,di));
-  const right=convex?2.2*A:virtual?Math.min(2.7*A,-di):.16*A;
-  const pad=small?24:47;
-  const k=drag?.k||(w-2*pad)/(left+right),V=drag?.V||pad+left*k;
-  const O=V-k*d,I=V-k*di,F=V-k*f,C=V-2*k*f;
-  const maxHeight=Math.max(A*.58,far?0:Math.max(H,5)*Math.min(2,Math.max(1,Math.abs(img?.m||0))));
-  const u=(h*.5-31)/maxHeight,Y=h/2,T=Y-H*u;
-  const limit=(Y-18)/u,off=img&&(I<13||I>w-13||Math.abs(hi)>limit);
-  const X=x=>V+x*k,B=y=>Y-y*u;
-  frame={V,k,O,T,Y};
+  const {k,V,I,off,u}=imageLayout(w,h,s,img,drag);
+  const O=V-k*d,F=V-k*f,C=V-2*k*f,Y=h/2,T=Y-H*u;
+  const limit=(Y-18)/u,X=x=>V+x*k,B=y=>Y-y*u;
+  frame={V,k};
   const sag=(convex?1:-1)*(small?10:17);
   // Shallow circular outline, with a thin tangent through all construction hits.
   const radius=((Y-13)**2+sag*sag)/(2*Math.abs(sag));
@@ -584,7 +602,6 @@ const mirrorLesson=(()=>{
   path.setAttribute('d',arc);path.setAttribute('fill','none');path.setAttribute('stroke','#a3d8ee');
   path.setAttribute('stroke-width',small?5:8);path.setAttribute('stroke-linecap','round');
   const caught=screen&&img&&!virtual&&!off;
-  if(screen&&virtual&&!off)line(I,Y+10,I,B(hi)-10,white,small?13:20,'',.22);
   if(caught)line(I,Y-13,I,B(hi)+14,'#eaf7ff',small?11:17,'',.4);
   let omitted=false;
   function trace(height,hit,slope,id,base=false){
@@ -592,9 +609,14 @@ const mirrorLesson=(()=>{
    const col=base?'#b6cdd9':colors[id];
    const end=Math.max((9-V)/k,slope>0?(-limit-hit)/slope:slope<0?(limit-hit)/slope:-Infinity);
    const x=caught?-di:end;
-   ray(far?8:O,B(height),V,B(hit),col,id===3?.35:.5);
-   ray(V,B(hit),X(x),B(hit+slope*x),col,id===3?.22:.53);
-   if(virtual)line(V,B(hit),I,B(hi*height/H),col,2,'6 5');
+   const moving=motion&&id===step-1;
+   ray(far?8:O,B(height),V,B(hit),col,id===3?.35:.5,moving);
+   ray(V,B(hit),X(x),B(hit+slope*x),col,id===3?.22:.53,moving);
+   // Extensions are construction lines. They never carry a moving light marker.
+   if(virtual){
+    const extension=()=>line(V,B(hit),I,B(hi*height/H),col,2,'6 5');
+    if(moving)g.guides(extension);else extension();
+   }
    if(!far&&!base&&!cover){
     const target=id===2?F:id===3?C:null;
     if(target!==null&&target>V)line(V,B(hit),target,Y,col,1.5,'3 5',.85);
@@ -611,22 +633,24 @@ const mirrorLesson=(()=>{
     trace(height,hit,(height-hit)/d+hit/f,hit>-.5*limit?0:1,height===0);
   }else{
    s.rays.forEach((on,i)=>{
-    if(!on||step&&i>=step)return;
+    if(step?i>=step:!on)return;
     const r=principal(s,i);
     if(r)trace(H,r.hit,r.slope,i);
     else if(i===3&&d!==2*f)omitted=true;
    });
   }
   if(cover)line(V,12,V,Y,'#7e8990',small?16:25);
-  const reveal=!step||step>=2;
+  const reveal=!motion&&step!==1;
+  showScreen(screen&&reveal?projection(img,far):null,cover);
   if(img&&reveal){
    if(far)dot(F,Y,cover?6:8,gold);
    else if(off)label(virtual?w-74:73,virtual?23:h-14,virtual?t('Virtual image →','صورة وهمية →'):t('← Real image','← صورة حقيقية'),violet);
-   else arrowAt(I,Y,B(hi),violet,virtual);
+   else arrowAt(I,Y,B(hi),violet,virtual,false,cover);
   }
   if(!far)arrowAt(O,Y,T,gold,false,true);
   axis(Y,[['C',C],['F',F],['V',V]]);
   g.finish();svg.prepend(path);
+  if(motion)prepareTrace();
   const title=!img?t('No finite image','لا تتكوّن صورة على بُعد محدود'):
    far?t('Real point at F','نقطة حقيقية عند البؤرة'):
    [virtual?t('Virtual','وهمية'):t('Real','حقيقية'),virtual?t('upright','معتدلة'):t('inverted','مقلوبة'),
@@ -641,11 +665,15 @@ const mirrorLesson=(()=>{
   if(!far&&!cover&&!step&&!screen&&!omitted&&img)note+=' '+t('Drag the yellow arrow.','اسحب السهم الأصفر.');
   if(step===1)note=t('One ray is not enough. Add the ray to V.','لا يكفي شعاع واحد. أضف الشعاع المتجه إلى القطب.');
   if(cover)note+=' '+(!img?'':t('The whole image remains, but dimmer.','تبقى الصورة كاملة وتقلّ إضاءتها.'));
-  if(screen)note+=' '+(img&&!virtual?t('A screen at the image catches the light.','يمكن استقبال الصورة على شاشة في موضعها.'):t('No sharp image on a screen.','لا تظهر صورة واضحة على الشاشة.'));
+  if(screen&&reveal&&virtual)note+=' '+t('No light reaches a screen behind the mirror.','لا يصل الضوء إلى شاشة خلف المرآة.');
   if(!img&&!cover)note+=' '+t('The object is at F.','الجسم عند البؤرة.');
   if(omitted)note+=' '+t('A selected ray misses the mirror.','أحد الأشعة المختارة لا يصل إلى المرآة.');
   const values='dᵢ = '+(img?signed(di)+' cm':'∞')+'    m = '+(img?signed(img.m):'—')+'    hᵢ = '+(img?signed(hi)+' cm':'—');
-  result(step===1?t('Parallel ray','الشعاع الموازي'):title,step===1?'dₒ = '+fmt(d)+' cm    f = '+signed(f)+' cm':values,note);
+  if(motion)note=step===1?
+   (convex?t('The reflected ray appears to come from F.','يبدو الشعاع المنعكس كأنه صادر من البؤرة.'):t('The parallel ray reflects through F.','ينعكس الشعاع الموازي مارًّا بالبؤرة.')):
+   t('At V the angles to the axis are equal.','عند القطب تتساوى زاويتا السقوط والانعكاس مع المحور.');
+  const rayTitle=step===1?t('Parallel ray','الشعاع الموازي'):t('Vertex ray','شعاع القطب');
+  result(reveal?title:rayTitle,reveal?values:'dₒ = '+fmt(d)+' cm    f = '+signed(f)+' cm',note);
  }
 
  function beamView(g){
@@ -671,7 +699,7 @@ const mirrorLesson=(()=>{
   axis(Y,[['C',X(-R)],['F',X(-f)],['V',V]]);
   const edge=-reflectBeam(f,a,s.parabola).focus;
   result(s.parabola?t('One focus','بؤرة واحدة'):t('Spherical aberration','الزيغ الكروي'),
-    'f = '+fmt(f)+' cm    '+t('Edge','الحافة')+' = '+fmt(edge)+' cm',
+    'f = '+fmt(f)+' cm    '+t('Edge','الحافة')+'  ⁦= '+fmt(edge)+' cm⁩',
     s.parabola?t('All parallel rays meet at F.','تلتقي جميع الأشعة الموازية للمحور عند البؤرة.'):
     t('Outer rays cross closer to V. Narrow the beam to bring them nearer F.','تتقاطع الأشعة الطرفية أقرب إلى القطب. ضيّق الحزمة ليقترب التقاطع من البؤرة.'));
   g.finish();
@@ -709,7 +737,7 @@ const mirrorLesson=(()=>{
   }
   label(X,Y+32,'θᵢ = θᵣ = '+s.angle+'°');
   result(s.rough?t('Diffuse reflection','انعكاس غير منتظم'):t('Specular reflection','انعكاس منتظم'),
-   'θᵢ = θᵣ = '+s.angle+'°    '+t('Surface','السطح')+' = '+(90-s.angle)+'°',
+   'θᵢ = θᵣ = '+s.angle+'°    '+t('Surface','السطح')+'  ⁦= '+(90-s.angle)+'°⁩',
    t('Measure both angles from the central normal. Each facet has its own normal.','قِس الزاويتين عند المنتصف من العمود المقام. لكل جزء من السطح عمود خاص به.'));
   g.finish();
  }
@@ -723,7 +751,7 @@ const mirrorLesson=(()=>{
    const mid=B((e+y)/2);
    ray(O,B(y),V,mid,cyan);ray(V,mid,O,B(e),gold);line(V,mid,I,B(y),violet,2,'6 5');
   }
-  arrowAt(O,B(0),B(H),gold);arrowAt(I,B(0),B(person.hi),violet,true);
+  arrowAt(O,B(0),B(H),gold,false,true);arrowAt(I,B(0),B(person.hi),violet,true);
   label(V+(small?38:62),B((e+H/2)/2),'H/2');
   g.dot(O,B(e),5,white);
   result(t('Mirror height = half your height','يكفي نصف طولك لرؤيتك كاملًا'),
@@ -784,8 +812,84 @@ const mirrorLesson=(()=>{
   pane.insertAdjacentHTML('beforeend','<div class="group mr-group">'+html+'</div>');
   get('legend').innerHTML=image||s.activity==='plane'?
     '<span>'+t('Object','الجسم')+'</span><span>'+t('Image','الصورة')+'</span><span>'+t('Extension','امتداد')+'</span>':'';
-  get('steps').innerHTML=image?button('step',t('Trace rays','تتبّع الأشعة'))+button('all',t('Show all','أظهر الكل')):'';
+  get('steps').innerHTML=image?button('play',t('Play','تشغيل'))+button('step',t('Step','خطوة'))+button('all',t('Show all','أظهر الكل')):'';
+  get('steps').hidden=!image;
+  get('projection').hidden=true;
   update();
+ }
+
+ // Frame time is for the slowed classroom demonstration only. Each ray
+ // takes the same teaching time, split by length at the point of incidence.
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const travelMs=3000,holdMs=650;
+ function prepareTrace(){
+  let total=0;
+  motion.legs=Array.from(svg.querySelectorAll('.mr-leg'),group=>{
+   const [path,head,spot]=group.children;
+   const length=path.getTotalLength(),start=total;
+   total+=length;
+   path.style.strokeDasharray=length+' '+length;
+   return {path,head,spot,start,length};
+  });
+  motion.length=total;
+  motion.guides=svg.querySelector('.mr-guides');
+  paintTrace();
+ }
+ function paintTrace(){
+  const distance=motion.length*Math.min(1,motion.elapsed/travelMs);
+  for(const {path,head,spot,start,length} of motion.legs){
+   const shown=Math.min(length,Math.max(0,distance-start));
+   path.style.strokeDashoffset=length-shown;
+   head.style.visibility=shown>=length/2?'visible':'hidden';
+   spot.style.visibility=shown>0&&shown<length?'visible':'hidden';
+   if(shown>0&&shown<length){
+    const p=path.getPointAtLength(shown);
+    spot.setAttribute('cx',p.x);spot.setAttribute('cy',p.y);
+   }
+  }
+  if(motion.guides)motion.guides.style.visibility=motion.elapsed>=travelMs?'visible':'hidden';
+ }
+ function endTrace(){
+  if(motion)cancelAnimationFrame(motion.raf);
+  motion=null;
+ }
+ function tick(now){
+  if(!motion||motion.paused)return;
+  if(motion.last!=null)motion.elapsed+=now-motion.last;
+  motion.last=now;
+  if(motion.elapsed>=travelMs+holdMs){
+   if(step===2){endTrace();update();return}
+   step=2;motion.elapsed=0;update();
+  }else paintTrace();
+  motion.raf=requestAnimationFrame(tick);
+ }
+ function pauseTrace(){
+  if(!motion||motion.paused)return;
+  cancelAnimationFrame(motion.raf);
+  motion.paused=true;
+  get('play').textContent=t('Resume','متابعة');
+ }
+ function playTrace(){
+  if(motion&&!motion.paused){pauseTrace();return}
+  if(!motion){step=1;motion={elapsed:0}}
+  motion.last=null;motion.paused=false;
+  update();motion.raf=requestAnimationFrame(tick);
+ }
+ // The test screen shows what a student would see looking directly at it.
+ // Keep it separate from the virtual construction behind the mirror.
+ function showScreen(kind,dim){
+  const panel=get('projection');
+  if(panel.hidden!==!kind)panel.hidden=!kind;
+  if(!kind)return;
+  panel.dataset.kind=kind;
+  panel.classList.toggle('mr-dim',dim);
+  const labels={
+   dark:t('Screen stays dark','الشاشة مظلمة'),
+   unfocused:t('No sharp image','لا صورة واضحة'),
+   point:t('Point on screen','نقطة على الشاشة'),
+   inverted:t('Image on screen','صورة على الشاشة')
+  };
+  if(panel.lastElementChild.textContent!==labels[kind])panel.lastElementChild.textContent=labels[kind];
  }
 
  function update(){
@@ -811,8 +915,18 @@ const mirrorLesson=(()=>{
    for(let i=0;i<2;i++)press('sign'+i,i===+(f<0));
    if(get('examples').value!==s.example)get('examples').value=s.example;
    if(get('h').disabled!==far)get('h').disabled=far;
-   if(get('steps').hidden!==(cover||far))get('rays').hidden=get('steps').hidden=cover||far;
-   const next=step===1?t('Add vertex ray','أضف شعاع القطب'):step===2?t('Trace again','أعد التتبّع'):t('Trace rays','تتبّع الأشعة');
+   for(const field of [get('rays'),get('steps')]){
+    if(field.hidden!==(cover||far))field.hidden=cover||far;
+   }
+   const play=get('play');
+   if(play.hidden!==reduced.matches)play.hidden=reduced.matches;
+   const label=motion?(motion.paused?t('Resume','متابعة'):t('Pause','إيقاف مؤقت')):step===2?t('Replay','إعادة العرض'):t('Play','تشغيل');
+   if(play.textContent!==label)play.textContent=label;
+   for(let i=0;i<4;i++){
+    const check=get('ray'+i),on=step?i<step:s.rays[i];
+    if(check.checked!==on)check.checked=on;
+   }
+   const next=step===1?t('Next ray','الشعاع التالي'):step===2?t('First ray','الشعاع الأول'):t('Step','خطوة');
    if(get('step').textContent!==next)get('step').textContent=next;
    const all=!step&&s.rays.every(Boolean);
    if(get('all').disabled!==all)get('all').disabled=all;
@@ -843,7 +957,8 @@ const mirrorLesson=(()=>{
    get('view0').setAttribute('aria-pressed',view);get('view1').setAttribute('aria-pressed',!view);
    return;
   }
-  const previous=step;step=0;
+  if(key==='play'){playTrace();return}
+  const previous=step;endTrace();step=0;
   if(key.startsWith('sign')){
    s.f=(key==='sign1'?-1:1)*Math.abs(s.f);s.far=false;s.example='';
   }else if(key.startsWith('zone')){
@@ -851,8 +966,7 @@ const mirrorLesson=(()=>{
    setDistance([3,3,2,1.5,1,.5][i]*s.f);s.far=i===0;
   }else if(key==='step'||key==='all'){
    step=key==='step'?(previous===1?2:1):0;
-   s.rays.fill(true);
-   s.rays.forEach((v,i)=>get('ray'+i).checked=v);
+   if(!step)s.rays.fill(true);
   }else{
    if(key.startsWith('shape'))s.parabola=key==='shape1';
    if(key.startsWith('surface'))s.rough=key==='surface1';
@@ -862,7 +976,8 @@ const mirrorLesson=(()=>{
  }
  function handleInput(event){
   const el=event.target,key=el.id.slice(3);
-  step=0;
+  if(step&&key.startsWith('ray'))s.rays=s.rays.map((_,i)=>i<step);
+  endTrace();step=0;
   if(key==='activity'){s.activity=el.value;controls();get('activity').focus();return}
   if(key==='examples'){
    s.example=el.value;
@@ -890,7 +1005,8 @@ const mirrorLesson=(()=>{
   stage=document.createElement('div');stage.className='mr-stage';
   stage.innerHTML='<div class="mr-board"><svg dir="ltr" role="img"></svg><div id="mr-legend"></div></div>'+
     '<div class="mr-readout"><div aria-live="polite"><strong id="mr-type"></strong><div dir="ltr" id="mr-values"></div></div>'+
-    '<div id="mr-steps"></div></div><div id="mr-note"></div>';
+    '<div id="mr-steps"></div></div><div class="mr-observation"><div id="mr-note"></div>'+
+    '<div id="mr-projection" hidden><i aria-hidden="true"></i><strong></strong></div></div>';
   svg=stage.querySelector('svg');
   pane=document.createElement('aside');pane.className='panel mr-pane';pane.setAttribute('data-no-num','');
   const play=host.querySelector('.play');
@@ -901,6 +1017,7 @@ const mirrorLesson=(()=>{
   svg.onpointerdown=e=>{
    if(s.activity!=='image'||s.far||!e.target.closest('.mr-object'))return;
    drag={...frame,start:e.clientX,d:s.d};svg.setPointerCapture(e.pointerId);
+   if(step){endTrace();step=0;update()}
   };
   svg.onpointermove=e=>{
    if(!drag)return;
@@ -910,16 +1027,19 @@ const mirrorLesson=(()=>{
   };
   svg.onlostpointercapture=()=>{drag=null;update()};
   new ResizeObserver(update).observe(svg);
+  new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)pauseTrace()}).observe(svg);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseTrace()});
+  reduced.addEventListener('change',()=>{endTrace();step=0;update()});
   controls();
  }
  function active(){
   const show=tab==='mirrors'&&document.documentElement.dataset.screen==='mirrors';
   bar.hidden=!show;
   host.toggleAttribute('data-rays',show&&view);
-  if(show&&view)update();
+  if(show&&view)update();else pauseTrace();
   return show&&view;
  }
- return {mount,active,language(){if(host)controls()},reset(){s=initial();step=0;controls()}};
+ return {mount,active,language(){if(host)controls()},reset(){endTrace();s=initial();step=0;controls()}};
 })();
 
 function drawAll(){if(!C.ink)readColors();

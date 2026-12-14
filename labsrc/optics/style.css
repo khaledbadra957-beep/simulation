@@ -74,3 +74,25 @@
  #p-mirrors .mr-bar .btn{padding-inline:5px}
  #mr-values{font-size:12.5px;text-align:center}
 }
+
+/* A separate face-on screen keeps the virtual construction visible. */
+.mr-observation{display:flex;align-items:stretch;gap:8px}
+.mr-observation #mr-note{flex:1;align-content:center}
+#mr-projection:not([hidden]){display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+#mr-projection i{display:grid;place-items:center;width:46px;height:42px;border:2px solid #7b98a7;border-radius:4px;background:#122632;flex:none}
+#mr-projection i::before{content:"";background:#dfb5ff}
+#mr-projection[data-kind=inverted] i::before{width:15px;height:30px;clip-path:polygon(34% 0,66% 0,66% 64%,100% 64%,50% 100%,0 64%,34% 64%)}
+#mr-projection[data-kind=point] i::before{width:8px;height:8px;border-radius:50%;background:#ffd373}
+#mr-projection[data-kind=unfocused] i::before{width:30px;height:26px;border-radius:50%;opacity:.32;filter:blur(5px)}
+#mr-projection.mr-dim i{opacity:.65}
+#p-mirrors #mr-play[hidden]{display:none}
+#p-mirrors #mr-play{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#p-mirrors #mr-steps{justify-content:center}
+@media(max-width:560px){
+ .mr-observation{flex-direction:column;gap:4px}
+ #mr-projection:not([hidden]){justify-content:center;padding:3px}
+ #p-mirrors #mr-steps button{padding-inline:9px;font-size:14px}
+}
+
+/* The SVG stays mounted when the object arrow is redrawn during a drag. */
+#p-mirrors .mr-board svg{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}

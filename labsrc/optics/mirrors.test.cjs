@@ -10,8 +10,8 @@ const start=src.indexOf(' const cases=',src.indexOf('const mirrorLesson='));
 const end=src.indexOf(' function drawing()',start);
 assert.ok(start>0 && end>start);
 const model=vm.runInNewContext(src.slice(start,end)+
- '\n({cases,solve,principal,reflectBeam,bounce,doubleMirror,fullBody})');
-const {cases,solve,principal,reflectBeam,bounce,doubleMirror,fullBody}=model;
+ '\n({cases,solve,principal,reflectBeam,bounce,doubleMirror,fullBody,imageLayout,projection})');
+const {cases,solve,principal,reflectBeam,bounce,doubleMirror,fullBody,imageLayout,projection}=model;
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' ≠ '+b);
 
 test('1. Angles from the normal and the surface',()=>{
@@ -80,3 +80,33 @@ expected.forEach((target,i)=>test((i+8)+'. Worked example',()=>{
  if(target.length>2)near(img.hi,target[2]);
  checkIntersection(p);
 }));
+
+test('Dragging through F keeps the virtual image visible at half the focal length',()=>{
+ for(const [w,h] of [[353,232],[368,243],[1082,536],[1536,712]]){
+  const p={f:10,d:15,h:5},frame=imageLayout(w,h,p,solve(p));
+  const heights=[9.9,10,10.1].map(d=>{
+   const at={...p,d};return imageLayout(w,h,at,solve(at),frame).u;
+  });
+  near(heights[0],heights[1]);near(heights[1],heights[2]);
+  p.d=5;
+  const view=imageLayout(w,h,p,solve(p),frame);
+  assert.ok(view.I>view.V&&view.I<w-13&&!view.off);
+  near(view.I,imageLayout(w,h,p,solve(p)).I);
+ }
+});
+test('A 35 cm image fits vertically and distant images keep an edge indicator',()=>{
+ for(const [w,h] of [[353,232],[1082,536]]){
+  const p={f:10,d:14,h:5},img=solve(p),view=imageLayout(w,h,p,img);
+  near(img.di,35);near(img.hi,-12.5);
+  assert.ok(!view.off&&Math.abs(view.u*img.hi)<h/2-18);
+  for(const d of [9.9,10.1]){
+   p.d=d;assert.ok(imageLayout(w,h,p,solve(p)).off);
+  }
+ }
+});
+test('The projection distinguishes actual light from virtual extensions',()=>{
+ for(const [f,d,expected] of [[-4,12,'dark'],[10,5,'dark'],[10,10,'unfocused'],[10,14,'inverted']]){
+  assert.equal(projection(solve({f,d,h:5}),false),expected);
+ }
+ assert.equal(projection(solve({f:10,far:true}),true),'point');
+});
