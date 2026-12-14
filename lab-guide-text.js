@@ -416,6 +416,15 @@
       mis: [["Each series resistor gets the full voltage.", "The two drops share the supply."], ["A higher resistance always raises power.", "At fixed voltage, power falls."]],
       qs: ["Which quantity changes with heating time?", "What stays equal across parallel branches?", "Why does the lamp dim?"]
     },
+    'quantum-lab.html': {
+      big: "Energy moves in discrete amounts.",
+      tryThis: ["Heat the filament. Follow the peak.", "Try red light. Raise the brightness.", "Record three points for one metal.", "Compare jumps ending on levels one and two."],
+      words: [["Quantum", "One packet of energy."], ["Work function", "Minimum energy to release an electron."], ["Threshold frequency", "Lowest frequency that can release electrons."], ["Ground state", "Lowest energy state."]],
+      goals: ["Connect light frequency with photon energy.", "Compare wavelengths for different particles.", "Explain the lines in hydrogen’s spectrum."],
+      flow: [["2 min", "Glow", "Heat the filament and track the peak."], ["5 min", "Photons", "Plot kinetic energy against frequency."], ["3 min", "Waves", "Compare an electron and a baseball."], ["4 min", "Atom", "Compare emission and absorption lines."]],
+      mis: [["Brighter light always frees electrons.", "Each photon needs enough energy."], ["Higher levels have lower energy.", "Their energies approach zero from below."]],
+      qs: ["Where does the peak move during heating?", "What does the graph slope represent?", "Which visible jumps does this model show?"]
+    },
     'electrons-lab.html': {
       big: 'Electrons fill orbitals from the lowest energy up (aufbau), two per orbital with opposite spins (Pauli), one per orbital before pairing (Hund). The outer electrons explain where an element sits in the table and its trends.',
       tryThis: [
@@ -616,6 +625,7 @@
     'sound-lab.html': ["Because the positive direction is from the source to the detector, moving away makes vs negative (vs < 0), so the denominator (v − vs) is larger than v and fd is lower than fs.", "Open at both ends: L = λ/2, so λ = 2 × 0.39 m = 0.78 m. Closed at one end: L = λ/4, so λ = 4 × 0.39 m = 1.56 m (one octave lower).", "The pressure node / displacement antinode forms slightly above the open rim of the tube. Subtracting L₂ − L₁ cancels that end offset and gives an exact half-wavelength λ/2."],
     'generators-lab.html': ["When the loop is perpendicular to the field.", "The continuous aluminium ring jumps.", "The winding with more turns."],
     'power-circuits-lab.html': ["Energy and cost increase. Power stays constant.", "The voltage across each branch.", "More current increases the series wire drop."],
+    'quantum-lab.html': ["Toward shorter wavelengths.", "Planck’s constant in compatible units.", "Hydrogen levels three through six to level two."],
     'electrons-lab.html': ['4s is lower in energy than 3d, so the aufbau principle fills it first.', 'Oxygen’s fourth 2p electron has to pair up in an orbital that already has one electron. The two repel, so it is easier to remove.', '410 nm: a shorter wavelength means a higher frequency, and E = hν, so more energy (about 4.85 × 10⁻¹⁹ J against 3.03 × 10⁻¹⁹ J).'],
     'kinetics-lab.html': ['The reagents are used up, so collisions become rarer and the rate (the slope) falls to zero when the limiting reagent is gone.', 'If H₂O₂ is the limiting reagent, n(I₂)max doubles. If iodide is limiting, it stays the same.', 'Cold water slows the reaction almost to a stop, so the amount you measure is the amount at that moment.'],
     'organic-naming-lab.html': ['Same formula, C₄H₁₀, but a different shape. The straight chain has more surface contact and stronger London forces, so butane boils higher (about −1 °C, against about −12 °C).', 'Tollens’ reagent (silver mirror) or Fehling’s solution (red precipitate): positive with an aldehyde, negative with a ketone.'],
