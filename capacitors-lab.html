@@ -344,6 +344,7 @@ html body :is(.lg-btn,.lg-help,.lg-panel button,.lh-x):focus-visible{outline-col
 </nav>
 <footer class="footer">Designed and built by Mr Khaled</footer>
 
+<script src="model-kit.js"></script>
 <script src="vendor/three.min.js"></script>
 <script>
 (() => {
@@ -801,7 +802,7 @@ function mkCapUnit(rad, h, lbl, sub) {
   });
   return g;
 }
-function mkSupplyBox(meterTxt, subTxt) {
+function mkSupplyBox(meterTxt, subTxt, isSource = true) {
   const g = new THREE.Group();
   const box = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.15, 1.15),
     new THREE.MeshStandardMaterial({ color: night.surface, metalness: 0.45, roughness: 0.42 }));
@@ -814,6 +815,21 @@ function mkSupplyBox(meterTxt, subTxt) {
   const blk = new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,0.12,16), new THREE.MeshStandardMaterial({color:day.ink,metalness:0.3,roughness:0.35}));
   blk.rotation.x = Math.PI/2; blk.position.set(-0.45, 0.22, 0.6); g.add(blk);
   g.userData.scrMat = scrMat;
+  if (isSource) {
+    ModelKit.mount(THREE, 'capacitor-bench', () => g.parent?.parent === scene, parts => {
+      parts.battery.material = box.material;
+      parts.battery.castShadow = true;
+      g.add(parts.battery, parts.lid);
+      for (const terminal of [red, blk]) {
+        const socket = parts.socket.clone(), liner = parts.liner.clone();
+        socket.position.x = liner.position.x = terminal.position.x;
+        socket.material = terminal.material;
+        g.add(socket, liner);
+        terminal.visible = false;
+      }
+      box.visible = false;
+    });
+  }
   return g;
 }
 
@@ -900,7 +916,15 @@ function buildTab0() {
     const rim = new THREE.Mesh(new THREE.BoxGeometry(0.115, 2.04, 2.04),
       new THREE.MeshBasicMaterial({ color: isPos ? day.positive : day.negative, wireframe: true, transparent: true, opacity: 0.85 }));
     rim.position.y = 1.45; p.add(rim);
-    p.userData = { metal, rim }; return p;
+    p.userData = { metal, rim };
+    ModelKit.mount(THREE, 'capacitor-bench', () => p.parent === groups[0], parts => {
+      parts.foot.material = baseMat;
+      parts.insulator.position.y = 0.22;
+      p.userData.stand = parts.insulator;
+      p.add(parts.insulator, parts.foot, parts.fasteners);
+      stem.visible = foot.visible = false;
+    });
+    return p;
   };
   const pPos = mkPlate(true), pNeg = mkPlate(false); g.add(pPos, pNeg);
   const dielMat = new THREE.MeshPhysicalMaterial({ color: night.accent, transparent: true, opacity: 0.0, roughness: 0.08, metalness: 0.05, clearcoat: 1.0 });
@@ -948,6 +972,16 @@ function buildTab1() {
   const handle = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16),
     new THREE.MeshStandardMaterial({ color: day.positive, roughness: 0.35 }));
   handle.position.set(0, 0.04, -0.78); bladePivot.add(handle);
+  ModelKit.mount(THREE, 'capacitor-bench', () => swGrp.parent === groups[1], parts => {
+    parts.switchBase.material = swBase.material;
+    parts.blade.material = blade.material;
+    parts.handle.material = handle.material;
+    swGrp.add(parts.switchBase, parts.contacts);
+    bladePivot.add(parts.blade, parts.handle, parts.pin);
+    swBase.visible = blade.visible = handle.visible = false;
+    // The reduced-motion view has no animation loop to paint the loaded parts.
+    if (S.reducedMotion) requestAnimationFrame(renderOnce);
+  });
   swGrp.add(bladePivot); swGrp.position.set(0.05, 0, 1.25); g.add(swGrp);
 
   g.add(mkWire([[-1.8,0.22,-0.1],[-0.8,0.22,1.25],[0.05,0.22,1.25]], day.positive));
@@ -961,7 +995,7 @@ function buildTab1() {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), bMat);
     g.add(b); beads.push(b);
   }
-  const meter = mkSupplyBox('0.00 V', 'u_C(t)');
+  const meter = mkSupplyBox('0.00 V', 'u_C(t)', false);
   meter.scale.set(0.82, 0.82, 0.82); meter.position.set(2.3, 0, 1.55); meter.rotation.y = -0.35; g.add(meter);
   O3.rc = { sup, cap, rGrp, swGrp, bladePivot, beads, bMat, meter, phase: 0 };
 }
@@ -1040,6 +1074,10 @@ function update3DScene(dt) {
     const sc = Math.sqrt(S.pp.S / 200);
     const gap = 0.45 + (S.pp.d / 5) * 1.45;
     O3.pp.pPos.position.x = -gap; O3.pp.pNeg.position.x = gap;
+    for (const plate of [O3.pp.pPos, O3.pp.pNeg]) {
+      const stand = plate.userData.stand;
+      if (stand) stand.scale.y = Math.max(0.05, (1.45 - sc - 0.20) / 0.5);
+    }
     O3.pp.pPos.userData.metal.scale.set(1, sc, sc);
     O3.pp.pNeg.userData.metal.scale.set(1, sc, sc);
     O3.pp.pPos.userData.rim.scale.set(1, sc, sc);

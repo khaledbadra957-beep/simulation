@@ -197,7 +197,7 @@
     },
     'solid-state-lab.html': {
       big: "Moving charges make devices work.",
-      tryThis: ["Narrow the energy gap.", "Replace silicon with arsenic.", "Reverse the battery.", "Change the base current."],
+      tryThis: ["Narrow the energy gap.", "Add arsenic to silicon.", "Reverse the battery.", "Change the base current."],
       words: [["Hole", "An empty electron state in the valence band."], ["Bias", "Voltage applied across a junction."]],
       goals: ["Compare materials using energy bands.", "Control a lamp with current."],
       flow: [["3 min", "Bands", "Raise the temperature."], ["3 min", "Doping", "Count both charge signs."], ["5 min", "Diode", "Find the threshold."], ["3 min", "Switch", "Watch the lamp."]],
@@ -407,6 +407,15 @@
       mis: [["Both currents increase together.", "Higher voltage means lower current here."]],
       qs: ["When does EMF reach zero?", "Which ring jumps?", "Which winding has higher voltage?"]
     },
+    'power-circuits-lab.html': {
+      big: "Power tells how fast energy transfers.",
+      tryThis: ["Double the heating time. Compare costs.", "Measure the output across the second resistor.", "Open a parallel branch. Watch the total.", "Switch on all three appliances."],
+      words: [["Power", "Energy transferred per unit time."], ["Kilowatt-hour", "Energy used by one kilowatt in one hour."], ["Junction", "A point where branches meet."], ["Voltage divider", "Series resistors share the supply voltage."]],
+      goals: ["Distinguish power from energy.", "Apply the loop and junction rules.", "Explain why protection opens a circuit."],
+      flow: [["3 min", "Power", "Compare 10.0 s and 30.0 min."], ["4 min", "Series", "Find the 5 V output."], ["3 min", "Parallel", "Compare the three branch currents."], ["4 min", "Home", "Predict which appliance trips the breaker."]],
+      mis: [["Each series resistor gets the full voltage.", "The two drops share the supply."], ["A higher resistance always raises power.", "At fixed voltage, power falls."]],
+      qs: ["Which quantity changes with heating time?", "What stays equal across parallel branches?", "Why does the lamp dim?"]
+    },
     'electrons-lab.html': {
       big: 'Electrons fill orbitals from the lowest energy up (aufbau), two per orbital with opposite spins (Pauli), one per orbital before pairing (Hund). The outer electrons explain where an element sits in the table and its trends.',
       tryThis: [
@@ -606,6 +615,7 @@
     'shm-lab.html': ["The slope ΔF/Δx equals the spring constant k (in N/m), and the triangular area under the line (½ × base × height = ½ x × kx) equals the elastic potential energy PE = ½kx² (in J).", "The period doubles, because T = 2π√(m/k) and √4 = 2.", "Human reaction-time error at start and stop is spread across 10 periods instead of 1, dividing the timing uncertainty in T by 10."],
     'sound-lab.html': ["Because the positive direction is from the source to the detector, moving away makes vs negative (vs < 0), so the denominator (v − vs) is larger than v and fd is lower than fs.", "Open at both ends: L = λ/2, so λ = 2 × 0.39 m = 0.78 m. Closed at one end: L = λ/4, so λ = 4 × 0.39 m = 1.56 m (one octave lower).", "The pressure node / displacement antinode forms slightly above the open rim of the tube. Subtracting L₂ − L₁ cancels that end offset and gives an exact half-wavelength λ/2."],
     'generators-lab.html': ["When the loop is perpendicular to the field.", "The continuous aluminium ring jumps.", "The winding with more turns."],
+    'power-circuits-lab.html': ["Energy and cost increase. Power stays constant.", "The voltage across each branch.", "More current increases the series wire drop."],
     'electrons-lab.html': ['4s is lower in energy than 3d, so the aufbau principle fills it first.', 'Oxygen’s fourth 2p electron has to pair up in an orbital that already has one electron. The two repel, so it is easier to remove.', '410 nm: a shorter wavelength means a higher frequency, and E = hν, so more energy (about 4.85 × 10⁻¹⁹ J against 3.03 × 10⁻¹⁹ J).'],
     'kinetics-lab.html': ['The reagents are used up, so collisions become rarer and the rate (the slope) falls to zero when the limiting reagent is gone.', 'If H₂O₂ is the limiting reagent, n(I₂)max doubles. If iodide is limiting, it stays the same.', 'Cold water slows the reaction almost to a stop, so the amount you measure is the amount at that moment.'],
     'organic-naming-lab.html': ['Same formula, C₄H₁₀, but a different shape. The straight chain has more surface contact and stronger London forces, so butane boils higher (about −1 °C, against about −12 °C).', 'Tollens’ reagent (silver mirror) or Fehling’s solution (red precipitate): positive with an aldehyde, negative with a ketone.'],

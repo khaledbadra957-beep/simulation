@@ -290,6 +290,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 </main>
 <p class="vh">Kw = 1.0 × 10⁻¹⁴ at 25 °C. Indicator ranges are the usual textbook ranges. Ka and Kb values from Inspire Chemistry Module 17 Tables 4 and 6 (ammonia: 1.8 × 10⁻⁵).</p>
 <script src="look3d.js" data-auto></script>
+<script src="model-kit.js"></script>
 <script src="sim-kit.js"></script>
 <script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'beaker', simple: true }, { id: 'beaker', name: 'Inside the beaker', tab: 'beaker' }, { id: 'ph', name: 'pH scale', tab: 'ph' }, { id: 'str', name: 'Strong or weak', tab: 'str' }, { id: 'buf', name: 'Buffers & salts', tab: 'buf' }, { id: 'ex', name: 'Exercise', tab: 'ex' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '#pKind', title: 'Choose', text: 'Pick a strong or weak acid or base.' }, { el: '#pC', title: 'Concentration', text: 'Each step of ×10 in concentration moves a strong acid by one pH unit.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
 
@@ -474,6 +475,30 @@ IBM.three={fov:m=>m==='zoom'?46:m==='ride'?34:40,shadows:true,
   const metal=std(0x9AA4AB,{metalness:.7,roughness:.35});const stb=new TH.Mesh(new TH.BoxGeometry(6,.5,5),std(0x2B3238));stb.position.set(-9,.25,-2);sc.add(stb);
   const rod=new TH.Mesh(new TH.CylinderGeometry(.22,.22,17,12),metal);rod.position.set(-10,8.5,-2.8);sc.add(rod);
   const arm=new TH.Mesh(new TH.BoxGeometry(8.6,.35,.35),metal);arm.position.set(-5.8,13.6,-1.8);arm.rotation.y=-.12;sc.add(arm);
+  ModelKit.mount(TH,'titration-stand',()=>rod.parent===sc,parts=>{
+   // This stand supports a pH electrode. Fit the stock and the jaws independently.
+   const stand=new TH.Group();
+   for(const [name,node] of Object.entries(parts)){
+    if(['barrel','key','backnut'].includes(name))continue;
+    if(['base','feet','nut','rod'].includes(name)){
+     node.scale.set(5.3,17/3.64,7);
+     node.position.set(-10+1.35*5.3,0,-2.8+.18*7);
+    }else if(['boss','screw1','screw2'].includes(name)){
+     node.scale.setScalar(6);
+     node.position.set(-10+1.35*6,13.6-2.56*6,-2.8+.18*6);
+    }else if(name==='arm'){
+     // Extend from inside the boss to the back of the clamp neck.
+     node.scale.set(16,7,7);
+     node.position.set(-9.4+1.31*16,13.6-2.56*7,-2.8+.18*7);
+    }else{
+     node.scale.set(7,7,10);
+     node.position.set(-1.6+.68*7,13.6-2.56*7,-.9);
+    }
+    stand.add(node);
+   }
+   sc.add(stand);
+   stb.visible=rod.visible=arm.visible=false;
+  });
   IBK.probeM=std(0x1F2A30,{roughness:.4});IBK.probeG=new TH.MeshStandardMaterial({color:0xDDF1F7,transparent:true,opacity:.45,roughness:.05});
   const cap=new TH.Mesh(new TH.CylinderGeometry(.45,.45,3.2,16),IBK.probeM);cap.position.set(-1.6,13.4,-.9);sc.add(cap);
   const stem=new TH.Mesh(new TH.CylinderGeometry(.34,.34,10.8,16),IBK.probeG);stem.position.set(-1.6,6.4,-.9);sc.add(stem);

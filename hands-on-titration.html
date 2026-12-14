@@ -69,6 +69,7 @@
  </div>
 </div>
 
+<script src="model-kit.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="hand-model.js"></script>
 <script src="hand-kit.js"></script>
@@ -123,11 +124,13 @@ K.addItem('flask',fl,{r:1.0,grabY:NECK,tab:'dil',locked:true,fixed:true,firm:tru
 
 /* ================= TITRATION bench ================= */
 const Cb=0.10,Va=20;
+const plainStand=[];
 {// retort stand and clamp
  const chrome=K.metal(0xC9D1D6);const rod=new T.Mesh(new T.CylinderGeometry(.07,.07,6.9,12),chrome);rod.position.set(TX-1.35,3.45,-.2);rod.castShadow=true;grpT.add(rod);
  const base=new T.Mesh(new T.BoxGeometry(3.2,.14,1.9),new T.MeshStandardMaterial({color:0x2D363B,roughness:.6}));base.position.set(TX-.35,.07,-.1);base.receiveShadow=true;grpT.add(base);
  const arm=new T.Mesh(new T.CylinderGeometry(.045,.045,1.3,10),chrome);arm.rotation.z=Math.PI/2;arm.position.set(TX-.68,4.9,-.1);grpT.add(arm);
  const boss=new T.Mesh(new T.BoxGeometry(.3,.34,.3),new T.MeshStandardMaterial({color:0x2C3236}));boss.position.set(TX-1.35,4.9,-.2);grpT.add(boss);const jaw=new T.Mesh(new T.BoxGeometry(.42,.24,.42),new T.MeshStandardMaterial({color:0x2C3236}));jaw.position.set(TX,4.9,0);grpT.add(jaw);
+ plainStand.push(rod,base,arm,boss,jaw);
  const tile=new T.Mesh(new T.BoxGeometry(2.3,.06,1.6),new T.MeshStandardMaterial({color:0xFFFFFF,roughness:.4}));tile.position.set(TX,.17,0);tile.receiveShadow=true;grpT.add(tile)}
 const BTOP=6.75,BBOT=2.9,TIPY=2.5;let burLiq;
 {const gl=K.glass(.28);const tube=new T.Mesh(new T.CylinderGeometry(.12,.12,BTOP-BBOT,20,1,true),gl);tube.position.set(TX,(BTOP+BBOT)/2,0);grpT.add(tube);
@@ -135,9 +138,42 @@ const BTOP=6.75,BBOT=2.9,TIPY=2.5;let burLiq;
  burLiq=new T.Mesh(new T.CylinderGeometry(.095,.095,1,16),new T.MeshStandardMaterial({color:0xBFDDF0,transparent:true,opacity:.75}));grpT.add(burLiq);
  const marks=new T.Mesh(new T.CylinderGeometry(.125,.125,BTOP-BBOT-.5,12,1,true,.3,1.2),new T.MeshBasicMaterial({map:K.canvasTex(64,512,(x)=>{x.clearRect(0,0,64,512);x.strokeStyle='rgba(40,60,70,.9)';for(let i=0;i<=50;i++){x.lineWidth=i%5?2:4;const y=6+i*10;x.beginPath();x.moveTo(0,y);x.lineTo(i%5?26:46,y);x.stroke()}}),transparent:true,depthWrite:false}));marks.position.set(TX,(BTOP+BBOT)/2,0);grpT.add(marks);
  const tip=new T.Mesh(new T.CylinderGeometry(.06,.02,BBOT-TIPY-.12,10),gl);tip.position.set(TX,(BBOT+TIPY)/2-.06,0);grpT.add(tip);
- const barrel=new T.Mesh(new T.CylinderGeometry(.11,.11,.36,14),new T.MeshStandardMaterial({color:0xF4F7F8,roughness:.35}));barrel.rotation.z=Math.PI/2;barrel.position.set(TX,BBOT-.06,0);grpT.add(barrel)}
+ const barrel=new T.Mesh(new T.CylinderGeometry(.11,.11,.36,14),new T.MeshStandardMaterial({color:0xF4F7F8,roughness:.35}));barrel.rotation.z=Math.PI/2;barrel.position.set(TX,BBOT-.06,0);grpT.add(barrel);plainStand.push(tip,barrel)}
 const TAP=V(TX+.3,BBOT-.06,.12);
 const tap=new T.Mesh(new T.BoxGeometry(.5,.14,.1),new T.MeshStandardMaterial({color:0x2F6FD0,roughness:.4}));K.addItem('tap',tap,{name:'tap',r:.75,fixed:true,tab:'tit',liftZ:.12});
+let keyPivot,standRequested=false;
+function loadBenchStand(){
+ standRequested=true;
+ ModelKit.mount(T,'titration-stand',()=>grpT.parent!==null,parts=>{
+  // Align the jaws with the bore, the tap with the original outlet and the tip with the drops.
+  const stand=new T.Group(),valve=new T.Group();
+  stand.scale.set(1.35/.67,4.9/2.56,1.7);
+  stand.position.x=TX+.68*stand.scale.x;
+  valve.position.set(TX,BBOT-.06,0);
+  const blue=tap.material.clone();
+  keyPivot=new T.Group();
+  valve.add(keyPivot);
+  for(const [name,node] of Object.entries(parts)){
+   if(['key','barrel','backnut'].includes(name)){
+    const scaleY=name==='barrel'?(BBOT-.06-TIPY)/.31:1.4;
+    node.scale.set(1.65,scaleY,1.4);
+    node.position.set(.68*1.65,-1.39*scaleY,0);
+    if(name==='key')node.material=blue;
+    if(name==='barrel')node.material=K.glass(.28);
+    (name==='key'?keyPivot:valve).add(node);
+   }else if(name==='base'||name==='feet'){
+    // The porcelain tile needs the full footprint of the hands-on base.
+    node.scale.set(3.2/1.14,.14/.06,1.9/.7);
+    node.position.set(TX-.35+1.08*node.scale.x,0,-.1+.13*node.scale.z);
+    grpT.add(node);
+   }else stand.add(node);
+  }
+  keyPivot.rotation.z=tap.rotation.z;
+  grpT.add(stand,valve);
+  plainStand.forEach(mesh=>mesh.visible=false);
+  tap.material.visible=false; // HandKit still owns the original grab target.
+ });
+}
 const EPROF=[[0,0],[.92,0],[.97,.08],[.25,1.55],[.25,2.0],[.3,2.06]];
 const erl=K.vessel(TX,EPROF,{liq:0xDCEAF2,op:.4,y:.2});toT(erl.g);
 // indicator dropper bottle
@@ -158,6 +194,7 @@ const STEPS={dil:[['safe','Put on goggles, lab coat and gloves'],['pip','Fill th
 function stepState(k){return k==='safe'?K.safe():k==='pip'?D.filled:k==='sol'?D.sol>=V0-.05:k==='line'?Math.abs(D.vol-VF)<=.6&&D.sol>=V0-.05:k==='stop'?D.stop:k==='mix'?D.done:k==='ind'?Tt.ind:k==='run'?Tt.V>0.5:k==='end'?Tt.V>0&&pHof(Tt.V)>8.2&&Tt.V-Veq()<=.3:Tt.done}
 function steps(){let first=true;$('steps').innerHTML=STEPS[tab].map(([k,t])=>{const d=stepState(k),now=!d&&first;if(!d)first=false;return `<li class="${d?'done':''}${now?' now':''}"><i></i><span>${t}</span></li>`}).join('')}
 function setTab(t){tab=t;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));grpD.visible=t==='dil';grpT.visible=t==='tit';
+ if(grpT.visible&&!standRequested)loadBenchStand();
  for(const it of K.items){if(it.userData.gear)continue;const h=it.userData.tab!==t;it.userData.hidden=h;it.visible=!h}
  $('titCard').hidden=t!=='tit';$('task').innerHTML=t==='dil'?'Dilute the KMnO₄ stock (C₀ = 0.020 mol/L) <b>10 times</b>: 10.0 mL of stock made up to 100.0 mL.':'Find the concentration of the HCl in the flask (V<sub>a</sub> = 20.0 mL) with NaOH 0.10 mol/L from the burette.';
  say((K.safe()?'':'Safety first: put on the goggles, the lab coat and the gloves. Then: ')+(t==='dil'?'Pick up the pipette and dip its tip into the stock bottle.':'Pick up the indicator bottle and hold it over the flask.'));steps()}
@@ -225,6 +262,7 @@ function frame(dt,now){const h=K.held&&K.held.userData.id;
   drops.forEach(d=>d.visible=false)}
  else{stream.forEach(d=>d.visible=false);
   const open=h==='tap'&&Tt.ind&&Tt.V<50;tap.rotation.z+=((open?Math.PI/2:0)-tap.rotation.z)*.3;
+  if(keyPivot)keyPivot.rotation.z=tap.rotation.z;
   if(open){Tt.hold+=dt;const rate=Tt.hold<.6?.12:Math.min(1.1,.12+(Tt.hold-.6)*.5);const before=pHof(Tt.V)>8.2;Tt.V=Math.min(50,Tt.V+rate*dt);Tt.flash=1;if(!before&&pHof(Tt.V)>8.2){say('The pink colour now stays: this is the end point. Let go of the tap and check.');steps()}}
   Tt.flash=Math.max(0,Tt.flash-dt*1.4);
   const lvlTop=BTOP-.1-(Tt.V/50)*(BTOP-BBOT-.5);burLiq.scale.y=Math.max(.01,lvlTop-BBOT);burLiq.position.set(TX,(lvlTop+BBOT)/2,0);
