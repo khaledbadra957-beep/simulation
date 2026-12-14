@@ -24,7 +24,7 @@ const uiHex=p=>ramp(UI,clamp(p,0,14));
 /* Indicators: colour, how see-through, colour name. Ranges are the usual textbook ranges (check against the book's indicator figure). */
 const IND=[
  {en:'Universal indicator',ar:'الكاشف العام',band:[0,14],col:p=>[uiHex(p),.82,p<3?['red','أحمر']:p<4.5?['orange','برتقالي']:p<6.5?['yellow','أصفر']:p<7.5?['green','أخضر']:p<10?['blue','أزرق']:p<12?['dark blue','أزرق داكن']:['violet','بنفسجي']]},
- {en:'Litmus',ar:'تباع الشمس',band:[5,8],col:p=>[ramp([[5,'#C8243A'],[6.5,'#7A3E9A'],[8,'#2F5FC4']],p),.8,p<5?['red','أحمر']:p<=8?['purple','بنفسجي']:['blue','أزرق']]},
+ {en:'Litmus',ar:'عبّاد الشمس',band:[5,8],col:p=>[ramp([[5,'#C8243A'],[6.5,'#7A3E9A'],[8,'#2F5FC4']],p),.8,p<5?['red','أحمر']:p<=8?['purple','بنفسجي']:['blue','أزرق']]},
  {en:'Methyl orange',ar:'الميثيل البرتقالي',band:[3.1,4.4],col:p=>[ramp([[3.1,'#D6332A'],[3.75,'#F08A24'],[4.4,'#F2C230']],p),.8,p<3.1?['red','أحمر']:p<=4.4?['orange','برتقالي']:['yellow','أصفر']]},
  {en:'Bromothymol blue',ar:'أزرق البروموثيمول',band:[6,7.6],col:p=>[ramp([[6,'#E8C72E'],[6.8,'#3BAA5C'],[7.6,'#2F6DC4']],p),.8,p<6?['yellow','أصفر']:p<=7.6?['green','أخضر']:['blue','أزرق']]},
  {en:'Phenolphthalein',ar:'الفينولفثالين',band:[8.2,10],col:p=>p<=8.2?['#D8ECF2',.28,['colourless','عديم اللون']]:[ramp([[8.2,'#F6C6DE'],[10,'#D6258A']],p),.82,p<9.3?['pale pink','وردي فاتح']:['pink','وردي']]}];
