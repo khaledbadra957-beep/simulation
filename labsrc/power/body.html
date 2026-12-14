@@ -1,0 +1,25 @@
+<main class="screens">
+ <section class="screen" id="p-power" data-screens="power" role="tabpanel" aria-label="Power" data-no-num="1"></section>
+ <section class="screen" id="p-series" data-screens="series" role="tabpanel" aria-label="Series" data-no-num="1" hidden></section>
+ <section class="screen" id="p-parallel" data-screens="parallel" role="tabpanel" aria-label="Parallel" data-no-num="1" hidden></section>
+ <section class="screen" id="p-domestic" data-screens="domestic" role="tabpanel" aria-label="Home" data-no-num="1" hidden></section>
+ <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden aria-label="Challenge">
+  <div class="solo-in" id="chalBox">
+   <div class="benchhead"><h2 id="chalH2"></h2><span class="mono" id="score"></span><button class="btn" id="qLang" type="button"></button></div>
+   <progress max="10" value="0" id="progress" aria-labelledby="chalH2"></progress>
+   <p class="q" id="qText" tabindex="-1"></p>
+   <div class="opts" id="qOpts"></div>
+   <p id="qStatus" role="status"></p>
+   <div class="transport"><button class="btn primary" id="qNext" type="button"></button></div>
+  </div>
+ </section>
+</main>
+<script>
+window.LAB = {
+ screens: [{"id":"power","name":"Power","tab":"power"},{"id":"series","name":"Series","tab":"series"},{"id":"parallel","name":"Parallel","tab":"parallel"},{"id":"domestic","name":"Home","tab":"domestic"},{"id":"chal","name":"Challenge","tab":"chal"}],
+ tour: [
+  {el:'.screen:not([hidden]) .presets',title:'Book examples',text:'Choose a circuit to investigate.'},
+  {el:'.screen:not([hidden]) .panel',title:'Try it',text:'Change one value. Watch the circuit.'}
+ ]
+};
+</script>
