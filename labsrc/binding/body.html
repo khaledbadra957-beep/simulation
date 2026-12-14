@@ -1,0 +1,25 @@
+<main class="screens">
+ <section class="screen" id="p-defect" data-screens="defect" role="tabpanel" aria-label="Mass defect" data-no-num="1"></section>
+ <section class="screen" id="p-curve" data-screens="curve" role="tabpanel" aria-label="Curve" data-no-num="1" hidden></section>
+ <section class="screen" id="p-react" data-screens="react" role="tabpanel" aria-label="Reactions" data-no-num="1" hidden></section>
+ <section class="screen" id="p-quarks" data-screens="quarks" role="tabpanel" aria-label="Quarks" data-no-num="1" hidden></section>
+ <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden aria-label="Challenge">
+  <div class="solo-in" id="chalBox">
+   <div class="benchhead"><h2 id="chalH2"></h2><span class="mono" id="score"></span><button class="btn" id="qLang" type="button"></button></div>
+   <progress max="10" value="0" id="progress" aria-labelledby="chalH2"></progress>
+   <p class="q" id="qText" tabindex="-1"></p>
+   <div class="opts" id="qOpts"></div>
+   <p id="qStatus" role="status"></p>
+   <div class="transport"><button class="btn primary" id="qNext" type="button"></button></div>
+  </div>
+ </section>
+</main>
+<script>
+window.LAB = {
+ screens: [{"id":"defect","name":"Mass defect","tab":"defect"},{"id":"curve","name":"Curve","tab":"curve"},{"id":"react","name":"Reactions","tab":"react"},{"id":"quarks","name":"Quarks","tab":"quarks"},{"id":"chal","name":"Challenge","tab":"chal"}],
+ tour: [
+  {el:'.screen:not([hidden]) .presets',title:'Guided scenes',text:'Choose a starting point.'},
+  {el:'.screen:not([hidden]) .panel',title:'Try it',text:'Change one value. Watch the diagram.'}
+ ]
+};
+</script>

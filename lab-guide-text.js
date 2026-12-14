@@ -434,6 +434,15 @@
       mis: [["A heavier ion bends more.", "At equal charge and voltage, it bends less."], ["Higher frequency means longer waves.", "At fixed speed, wavelength decreases."]],
       qs: ["When does the electron beam stay straight?", "Why is the detector distance twice the radius?", "How are the wave fields oriented?"]
     },
+    'binding-energy-lab.html': {
+      big: "Binding a nucleus releases energy.",
+      tryThis: ["Compare the two balance pans.", "Look for the peak near iron.", "Insert the control rods. Watch the neutrons.", "Change a down quark into an up quark."],
+      words: [["Nucleon", "A proton or a neutron."], ["Mass defect", "Separate mass minus bound mass."], ["Binding energy", "Energy needed to separate all nucleons."], ["Antiparticle", "The positron is the electron’s antiparticle."]],
+      goals: ["Find the mass defect in atomic mass units.", "Compare binding energy per nucleon.", "Relate quark composition to electric charge."],
+      flow: [["4 min", "Mass defect", "Compare helium and carbon."], ["3 min", "Curve", "Trace light and heavy nuclei toward iron."], ["4 min", "Reactions", "Compare a reactor with the Sun."], ["3 min", "Quarks", "Build a proton and a neutron."]],
+      mis: [["Binding adds mass.", "Bound nuclei have less mass."], ["Fusion always releases energy.", "Iron lies near the curve’s peak."]],
+      qs: ["What does the balance show?", "Why divide binding energy by mass number?", "How does a neutron become a proton?"]
+    },
     'electrons-lab.html': {
       big: 'Electrons fill orbitals from the lowest energy up (aufbau), two per orbital with opposite spins (Pauli), one per orbital before pairing (Hund). The outer electrons explain where an element sits in the table and its trends.',
       tryThis: [
@@ -636,6 +645,7 @@
     'power-circuits-lab.html': ["Energy and cost increase. Power stays constant.", "The voltage across each branch.", "More current increases the series wire drop."],
     'quantum-lab.html': ["Toward shorter wavelengths.", "Planck’s constant in compatible units.", "Hydrogen levels three through six to level two."],
     'charged-waves-lab.html': ["The electric and magnetic forces cancel.", "The ion travels around a semicircle.", "Both fields are perpendicular to travel and each other."],
+    'binding-energy-lab.html': ["Free nucleons outweigh the bound nucleus.", "It compares binding per nucleon across different nuclei.", "The weak interaction changes a down quark into an up quark."],
     'electrons-lab.html': ['4s is lower in energy than 3d, so the aufbau principle fills it first.', 'Oxygen’s fourth 2p electron has to pair up in an orbital that already has one electron. The two repel, so it is easier to remove.', '410 nm: a shorter wavelength means a higher frequency, and E = hν, so more energy (about 4.85 × 10⁻¹⁹ J against 3.03 × 10⁻¹⁹ J).'],
     'kinetics-lab.html': ['The reagents are used up, so collisions become rarer and the rate (the slope) falls to zero when the limiting reagent is gone.', 'If H₂O₂ is the limiting reagent, n(I₂)max doubles. If iodide is limiting, it stays the same.', 'Cold water slows the reaction almost to a stop, so the amount you measure is the amount at that moment.'],
     'organic-naming-lab.html': ['Same formula, C₄H₁₀, but a different shape. The straight chain has more surface contact and stronger London forces, so butane boils higher (about −1 °C, against about −12 °C).', 'Tollens’ reagent (silver mirror) or Fehling’s solution (red precipitate): positive with an aldehyde, negative with a ketone.'],
