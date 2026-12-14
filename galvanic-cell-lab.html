@@ -776,8 +776,8 @@ function drawCell(){const c=$('#cv');const {x,w,h}=fit(c);const s=Math.min(w/VW,
     if(tr){x.fillStyle=`rgba(255,226,90,${flow?.22/tr:0})`;x.beginPath();x.arc(px,py,5-tr,0,7);x.fill();continue}
     const g=x.createRadialGradient(px,py,0,px,py,10);g.addColorStop(0,'rgba(255,240,150,.85)');g.addColorStop(1,'rgba(255,220,80,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,10,0,7);x.fill();
     x.fillStyle=C.elec;x.beginPath();x.arc(px,py,5.5,0,7);x.fill();x.fillStyle='#10202A';x.font='700 9px "IBM Plex Mono",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText('−',px,py+.5);x.textBaseline='alphabetic'}}
-  if(lab){const dir=cell.an==='L'?1:-1;x.font=font(14,700);x.textAlign='center';tag(x,dir>0?'e⁻ →':'← e⁻',dir>0?236:764,30,C.elec)}}
- if(SU('wires')&&show&&$('#cI').checked){const dir=cell.an==='L'?-1:1,y=30,xc=dir<0?764:236,xa=xc-dir*45,xb=xc+dir*45;x.strokeStyle=C.rose;x.fillStyle=C.rose;x.lineWidth=3;
+  if(lab&&cell.closed&&flow){const dir=cell.an==='L'?1:-1;x.font=font(14,700);x.textAlign='center';tag(x,dir>0?'e⁻ →':'← e⁻',dir>0?236:764,30,C.elec)}}
+ if(SU('wires')&&show&&cell.closed&&flow&&$('#cI').checked){const dir=cell.an==='L'?-1:1,y=30,xc=dir<0?764:236,xa=xc-dir*45,xb=xc+dir*45;x.strokeStyle=C.rose;x.fillStyle=C.rose;x.lineWidth=3;
   x.beginPath();x.moveTo(xa,y+22);x.lineTo(xb,y+22);x.stroke();x.beginPath();x.moveTo(xb,y+22);x.lineTo(xb-dir*12,y+15);x.lineTo(xb-dir*12,y+29);x.closePath();x.fill();x.font=font(13,700);x.textAlign='center';x.fillText('I',xc,y+16)}
  // labels
  if(lab)for(const side of ['L','R']){const m=side==='L'?cell.L:cell.R,isA=!cell.noCell&&side===cell.an,cx=EX[side];
