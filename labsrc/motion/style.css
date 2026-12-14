@@ -1,3 +1,19 @@
 :root{--hot:#D9534F}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hot:#FF7B73}}
 :root[data-theme="dark"]{--hot:#FF7B73}
+/* The kit renders a two-column definition list. Keep explanations full width. */
+#p-fall .readouts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#p-fall .readouts dt{font-size:13px}
+#p-fall .readouts div:has(.ff-wide){grid-column:1/-1}
+#p-fall .readouts .ff-wide{font-weight:700;color:var(--accent)}
+#p-fall .readouts dd:has(>span){font:inherit;font-size:15px;line-height:1.45}
+#p-fall .readouts dd>span{display:block;text-align:start}
+#p-fall [lang=ar] .readouts{line-height:1.65}
+#p-fall [lang=ar] .readouts dd>span{line-height:1.65}
+#p-fall .readouts div:has(.ff-marker){border-inline-start:3px solid var(--accent)}
+#p-fall .ff-hit{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px;padding-block:4px}
+#p-fall .ff-hit bdi{font:600 14px var(--data);white-space:nowrap}
+#p-fall .readouts div:has(.ff-note){background:none;border:none;padding:0}
+#p-fall .readouts div:has(.ff-note) dd{font-size:14px;color:var(--muted)}
+#p-fall .field[hidden]{display:none}
+#p-fall #sk-fall-marker:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
