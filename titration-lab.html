@@ -1197,12 +1197,15 @@ titGuide = GuidedLayout.mount($('#p-tit'), {
    if (step === 1) return {step,preset,action:tr('Record this trial','سجّل هذه المحاولة'),disabled:tt.Vb<=0,
      note:tr('Watch the indicator. Close the tap at the end point and record your trial.','راقب الكاشف. أغلق الصنبور عند نقطة النهاية وسجّل المحاولة.'),
      equation:`ΔV = ${fx(tt.init+tt.Vb,2)} − ${fx(tt.init,2)} = ${fx(tt.Vb,2)} mL`};
+   if (Math.abs(trial.over) > 0.3) return {step,preset,action:tr('Measure another trial','أجرِ محاولة أخرى'),
+     note:tr('This trial missed the end point. Repeat it before estimating the concentration.','لم تتوقّف هذه المحاولة عند نقطة النهاية. كرّرها قبل تقدير التركيز.'),
+     equation:tr('No concentration estimate','لا تقدير للتركيز')};
    const factor = r.type === 'rx' ? 5 : 1 / r.z;
    const value = factor * r.Cb * trial.v / r.Va;
    const ratio = r.type === 'rx' ? '5 × ' : '';
    const denominator = r.z === 2 ? '(2 × '+r.Va+')' : r.Va;
    return {step,preset,action:tr('Measure another trial','أجرِ محاولة أخرى'),
-     note:Math.abs(trial.over) > 0.3 ? tr('This trial missed the end point. Repeat it before using the estimate.','لم تتوقّف هذه المحاولة عند نقطة النهاية. كرّرها قبل اعتماد التقدير.') : tr('This estimate uses your last titre. Repeat and compare the trials.','يستند هذا التقدير إلى الحجم المستهلَك في محاولتك الأخيرة. كرّر التجربة وقارن النتائج.'),
+     note:tr('This estimate uses your last titre. Repeat and compare the trials.','يستند هذا التقدير إلى الحجم المستهلَك في محاولتك الأخيرة. كرّر التجربة وقارن النتائج.'),
      equation:`C(${r.acid}) ≈ ${ratio}${r.Cb} × ${fx(trial.v,2)} / ${denominator} = ${value.toPrecision(3)} mol/L`};
  }
 });
