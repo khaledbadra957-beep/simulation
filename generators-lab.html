@@ -289,6 +289,7 @@ html body .sk-wrap .panel .group:has(.sk-cap){order:0}
   </div>
  </section>
 </main>
+<script src="model-kit.js"></script>
 <script src="sim-kit.js"></script>
 <script>
 window.LAB = {
@@ -549,7 +550,7 @@ function workshop(T,scene){
    cylinder(parent,'carbon',.22,.18,u,y-.35,v);
   }
  }
- return {group,mesh,box,cylinder,cable,arc,mark,arrow,board};
+ return {group,mesh,box,cylinder,cable,arc,mark,arrow,board,surface};
 }
 function generator(T,g,parent){
  const {box,cylinder,group,cable,mesh,mark,board}=g;
@@ -567,6 +568,7 @@ function generator(T,g,parent){
  for(const y of [0,1.13])cylinder(rotor,'steel',.16,.22,-4,y,0,'x');
  cylinder(rotor,'edge',.17,1.04,-4.6,1.13,0,'x');
  cylinder(rotor,'brass',.18,.12,-4.16,1.13,0,'x');
+ const plain=[];
  // Two concave pole faces around the rotating loop.
  for(const sign of [1,-1]){
   const key=sign===1?'north':'south',pole=group(parent,-.47,0,0);
@@ -576,7 +578,7 @@ function generator(T,g,parent){
   shape.lineTo(-1.75,1.07);shape.quadraticCurveTo(-2.78,0,-1.75,-1.07);shape.closePath();
   const m=mesh(pole,new T.ExtrudeGeometry(shape,{depth:1.62,bevelThickness:.035,bevelSize:.035,bevelSegments:3}),key,-.81*sign,0,0);
   m.rotation.y=sign*Math.PI/2;
-  box(pole,key,1.65,.94,.48,0,-1.51,sign*1.57);
+  plain.push(m,box(pole,key,1.65,.94,.48,0,-1.51,sign*1.57));
   box(pole,'steel',1.98,.11,.94,0,-1.94,sign*1.58);
   mark(pole,sign===1?'N':'S',0,1.42,sign*1.62,.69);
  }
@@ -587,16 +589,35 @@ function generator(T,g,parent){
  const rings=group(parent), brushes=[];
  for(const [x,sign] of [[2.65,1],[3.46,-1]]){
   cylinder(rotor,'carbon',.32,.36,x,0,0,'x');
-  cylinder(rotor,'copper',.4,.275,x,0,0,'x');
+  plain.push(cylinder(rotor,'copper',.4,.275,x,0,0,'x'));
   box(rotor,'brass',.08,.05,.055,x,.4,0);
   const brush=group(rings,x,0,0);brushes.push(brush);
-  box(brush,'carbon',.2,.22,.68,0,0,sign*.74);
-  box(brush,'brass',.33,.33,.28,0,0,sign*1.01);
+  plain.push(box(brush,'carbon',.2,.22,.68,0,0,sign*.74),
+             box(brush,'brass',.33,.33,.28,0,0,sign*1.01));
   box(brush,'iron',.16,1.92,.18,0,-1,sign*1.01);
   box(brush,'brass',.42,.11,.46,0,-1.94,sign*1.01);
   const u=2.58+sign*.32;
   cable(parent,sign===1?'north':'carbon',[[x,0,sign*1.06],[x,-.24,sign*1.35],[x,-1.78,sign*1.35],[x,-1.89,sign*1.4],[4.05,-1.89,sign*1.4],[4.05,-1.89,sign===1?1.7:2.25],[u,-1.89,sign===1?1.7:2.25],[u,-1.8,1.95]],.047);
  }
+ plain.push(...coil.children);
+ ModelKit.mount(T,'ac-generator',()=>!!parent.parent,parts=>{
+  for(const key of ['north','south']){
+   parts[key].material=g.surface(key);
+   parent.add(parts[key]);
+  }
+  for(const key of ['armature','ringA','ringB'])parts[key].material=g.surface('copper');
+  coil.add(parts.armature);
+  rotor.add(parts.ringA,parts.ringB);
+  brushes.forEach((pivot,i)=>{
+   for(const key of ['brush','holder']){
+    const contact=parts[key].clone();
+    contact.material=g.surface(key==='brush'?'carbon':'brass');
+    contact.rotation.y=i*Math.PI;
+    pivot.add(contact);
+   }
+  });
+  plain.forEach(mesh=>mesh.visible=false);
+ });
  const lamp=group(parent,2.58,-2,1.95);
  cylinder(lamp,'ceramic',.5,.22,0,.12,0);
  cylinder(lamp,'brass',.27,.38,0,.4,0);
@@ -697,6 +718,26 @@ function transformer(T,g,parent){
   const loops=Array.from({length:30},()=>arc(coil,key,.81,.067,0,0,0));
   for(const n of [-1,1])cable(coil,key,[[sign*.8,n*1.32,0],[sign*1.06,n*1.32,0],[sign*1.06,n*1.32,1.08]],.065);
   return loops;
+ });
+ ModelKit.mount(T,'transformer',()=>!!parent.parent,parts=>{
+  const plain=core.children.slice();
+  parts.core.material=g.surface('iron');
+  parts.straps.material=g.surface('steel');
+  const lower=parts.straps.clone();
+  lower.rotation.x=Math.PI;
+  core.add(parts.core,parts.straps,lower);
+  // Reuse each named turn at the heights set by the existing turns controls.
+  windings.forEach((loops,i)=>{
+   const turn=i?parts.secondary:parts.primary;
+   for(const loop of loops){
+    loop.geometry.dispose();
+    loop.geometry=turn.geometry;
+    loop.name=turn.name;
+    loop.rotation.set(0,0,0);
+    loop.userData.keepShape=true;
+   }
+  });
+  plain.forEach(mesh=>mesh.visible=false);
  });
  const flux=arrow(parent,'brass',[1,0,0],1.6,-.8,1.97,.64);
  return (s,p,hi)=>{

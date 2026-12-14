@@ -386,6 +386,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 (function(){ var a = document.getElementById('swBtn'), b = document.getElementById('swBtn2');
   b.onclick = function(){ a.click(); };
   var sync = function(){ b.textContent = a.textContent; }; new MutationObserver(sync).observe(a, { childList: true, characterData: true, subtree: true }); sync(); })();</script>
+<script src="model-kit.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="look3d.js"></script>
 <script>
@@ -886,7 +887,7 @@ $$('#p-cell .checks input').forEach(i=>i.addEventListener('change',drawAll));
    TAB 2 — 3-D view (three.js, no add-ons)
    ========================================================= */
 const T3={ready:false,side:'anode',play:true,rot:true,rep:'sf',labels:true,
- init(){if(this.ready){this.resize();return}const host=$('#three');const no3d=()=>{host.innerHTML='<p class="note" style="padding:20px;margin:0"><b>The 3D view can\u2019t show here.</b> 3D can\u2019t run on this device or browser. Turn on <i>hardware acceleration</i> in the browser settings (Edge or Chrome: Settings \u2192 System), update the browser, or try another device. The other tabs work as normal.</p>'};if(!window.THREE)return no3d();
+ init(){if(this.ready){this.resize();if(this.overview)this.syncCell();return}const host=$('#three');const no3d=()=>{host.innerHTML='<p class="note" style="padding:20px;margin:0"><b>The 3D view can\u2019t show here.</b> 3D can\u2019t run on this device or browser. Turn on <i>hardware acceleration</i> in the browser settings (Edge or Chrome: Settings \u2192 System), update the browser, or try another device. The other tabs work as normal.</p>'};if(!window.THREE)return no3d();
   const THREE=window.THREE;this.T=THREE;let r;try{r=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){return no3d()}r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(r.domElement);this.r=r;this.fps=[];
   this.scene=new THREE.Scene();try{const pm=new THREE.PMREMGenerator(r),es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.BoxGeometry(40,40,40),new THREE.MeshBasicMaterial({color:0x5d6d7a,side:THREE.BackSide})));const pane=(w,h,px,py,pz,c)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));q.position.set(px,py,pz);q.lookAt(0,0,0);es.add(q)};pane(16,7,0,18,2,0xffffff);pane(9,12,-18,5,6,0xdde8ff);pane(8,9,17,5,-9,0xfff0d6);pane(34,5,0,-7,-19,0x24303a);pane(30,3,0,2,19,0xbfd2df);this.scene.environment=pm.fromScene(es,.03).texture;pm.dispose()}catch(e){}this.cam=new THREE.PerspectiveCamera(40,1,.1,200);this.target=new THREE.Vector3(0,2.2,0);this.th=.75;this.ph=1.05;this.dist=17;
   this.scene.add(new THREE.HemisphereLight(0xffffff,0x445566,.45));const dl=window.Look3D?Look3D.sun(THREE,{pos:[6,14,8],at:[0,0,0],half:8.5,size:1024,intensity:.85,far:40,normalBias:.02}):new THREE.DirectionalLight(0xffffff,.85);dl.position.set(6,14,8);this.scene.add(dl,dl.target);const dl2=new THREE.DirectionalLight(0xffffff,.3);dl2.position.set(-8,4,-6);this.scene.add(dl2);
@@ -901,7 +902,89 @@ const T3={ready:false,side:'anode',play:true,rot:true,rep:'sf',labels:true,
   el.addEventListener('touchstart',e=>{if(e.touches.length===2){pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);drag=null}},{passive:true});
   el.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinch){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);this.dist=Math.max(7,Math.min(34,this.dist*pinch/d));pinch=d}},{passive:true});
   el.addEventListener('touchend',()=>{pinch=null},{passive:true});
-  this.ready=true;this.rebuild();this.resize();this.theme()},
+  this.ready=true;this.rebuild();this.resize();this.theme();
+  const scene=this.scene;
+  ModelKit.mount(THREE,'galvanic-cell',()=>this.scene===scene,parts=>this.addCell(parts))},
+ addCell(parts){
+  // Keep the molecular cutaway as the default. Reuse the same renderer and orbit controls.
+  const T=this.T,group=new T.Group();
+  group.visible=false;
+  group.add(parts.case,parts.face,parts.bridge,parts.cotton);
+  this.halves={};
+  for(const side of ['L','R']){
+   const sign=side==='L'?-1:1;
+   const vessel=parts.beaker.clone(),lip=parts.rim.clone(),solution=parts.liquid.clone();
+   const plate=parts.electrode.clone(),clip=parts.clip.clone();
+   const lead=parts.lead.clone(),jack=parts.terminal.clone();
+   for(const item of [vessel,lip,solution]){
+    item.position.x=sign*2.1;
+    item.material=item.material.clone();
+    item.material.depthWrite=false;
+   }
+   vessel.renderOrder=3;
+   solution.renderOrder=2;
+   plate.position.x=clip.position.x=sign*2.74;
+   plate.material=plate.material.clone();
+   lead.scale.x=-sign;
+   jack.position.x=sign*.65;
+   lead.material=jack.material=lead.material.clone();
+   group.add(vessel,lip,plate,clip,solution,lead,jack);
+   this.halves[side]={plate,solution,lead};
+  }
+  parts.bridge.material.depthWrite=false;
+  const display=document.createElement('canvas');
+  display.width=256;display.height=80;
+  this.screen=new T.CanvasTexture(display);
+  this.cellInfo=document.createElement('pre');
+  this.cellInfo.className='sol';
+  this.cellInfo.hidden=true;
+  $('#t3Eq').after(this.cellInfo);
+  const lcd=new T.Mesh(new T.PlaneGeometry(1.7,.53),new T.MeshBasicMaterial({map:this.screen}));
+  lcd.position.set(0,.94,1.97);
+  group.add(lcd);
+  this.overview=group;
+  this.bridge=[parts.bridge,parts.cotton];
+  this.scene.add(group);
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=$('[data-tab="cell"]').textContent;
+  button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{segPick(button);this.showCell(true)};
+  $('[data-side="cathode"]').after(button);
+  this.syncCell();
+ },
+ syncCell(){
+  for(const side of ['L','R']){
+   const {plate,solution,lead}=this.halves[side],m=cell[side];
+   plate.material.color.set(m.metal);
+   solution.material.color.set(m.ion);
+   solution.material.opacity=liqAlpha(m,cell.c[side]);
+   lead.material.color.setHex(side===cell.an?0x16191c:0xc62828);
+  }
+  this.bridge.forEach(node=>node.visible=cell.bridge);
+  const ctx=this.screen.image.getContext('2d');
+  ctx.fillStyle='#c8d9b7';ctx.fillRect(0,0,256,80);
+  ctx.fillStyle='#17210f';ctx.font='bold 50px monospace';ctx.textAlign='center';
+  // Use the settled reading. The 2D display's easing stops while this tab is open.
+  const voltage=cell.dev==='volt'&&!cell.closed?cell.E:cell.V;
+  ctx.fillText(fx(voltage,2)+' V',128,58);
+  this.cellInfo.textContent=$('#notation').textContent+'\n'+$('#halfEq').textContent;
+  this.screen.needsUpdate=true;
+ },
+ showCell(full){
+  if(!this.overview)return;
+  if(full&&!this.overview.visible){
+   this.savedView=[this.th,this.ph,this.dist];
+   this.th=.12;this.ph=1.26;this.dist=14;
+  }else if(!full&&this.overview.visible){
+   [this.th,this.ph,this.dist]=this.savedView;
+  }
+  this.overview.visible=full;
+  this.world.visible=!full;
+  this.cellInfo.hidden=!full;
+  for(const el of [$('#legend3'),$('#t3Eq'),$('#t3Steps').parentElement,$('[data-rep]').closest('.group')])el.hidden=full;
+  if(full)this.syncCell();
+ },
  theme(){if(!this.ready)return;const bg=new this.T.Color(C.stage||'#ffffff');this.r.setClearColor(bg,1);this.scene.fog=new this.T.Fog(bg,20,44)},
  resize(){if(!this.ready)return;const host=$('#three');const w=host.clientWidth,h=host.clientHeight;this.r.setSize(w,h,false);this.r.domElement.style.width='100%';this.r.domElement.style.height='100%';this.cam.aspect=w/Math.max(1,h);this.cam.updateProjectionMatrix()},
  metalMat(m){const c=new this.T.Color(m.metal);c.offsetHSL(0,.12,.06);return new this.T.MeshStandardMaterial({color:c,metalness:.7,roughness:.26,envMapIntensity:1})},
@@ -913,7 +996,7 @@ const T3={ready:false,side:'anode',play:true,rot:true,rep:'sf',labels:true,
   for(const s of [-1,1]){const h=new T.Mesh(this.g.H,this.mat.H);const hp=bs?new T.Vector3(.36*s,0,.36):new T.Vector3(.24*s,0,.24);h.position.copy(hp);if(bs){h.scale.setScalar(.7);this.bond(g,new T.Vector3(),hp)}g.add(h)}return this.shade(g)},
  label(text){const T=this.T;const c=document.createElement('canvas');c.width=192;c.height=96;const x=c.getContext('2d');x.fillStyle='rgba(16,32,42,.78)';x.beginPath();x.roundRect?x.roundRect(20,14,152,68,18):x.rect(20,14,152,68);x.fill();
   x.fillStyle='#FFFFFF';x.font='700 44px "IBM Plex Mono",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(text,96,50);const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(1.3,.65,1);sp.renderOrder=9;return sp},
- rebuild(){if(!this.ready)return;const T=this.T;if(this.world)this.scene.remove(this.world);const W=new T.Group();this.world=W;this.scene.add(W);
+ rebuild(){if(!this.ready)return;const T=this.T;if(this.world)this.scene.remove(this.world);const W=new T.Group();this.world=W;W.visible=!this.overview?.visible;this.scene.add(W);
   const m=this.side==='anode'?(cell.same?cell.L:cell.A):(cell.same?cell.R:cell.K);this.m=m;this.mm=this.metalMat(m);this.im=this.ionMat(m);
   {const sol=new T.Mesh(new T.BoxGeometry(9.2,7.2,9.2),new T.MeshStandardMaterial({color:new T.Color(m.ionA>.2?m.ion:'#9CC7DA'),transparent:true,opacity:m.ionA>.2?.13:.06,roughness:.1,depthWrite:false,side:T.BackSide}));sol.position.set(0,3.7,0);sol.renderOrder=-1;W.add(sol);const surf=new T.Mesh(new T.PlaneGeometry(9.2,9.2,36,36),new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.16,roughness:.04,metalness:.3,envMapIntensity:1.6,depthWrite:false,side:T.DoubleSide}));surf.rotation.x=-Math.PI/2;surf.position.y=7.3;W.add(surf);this.surf=surf}
   // slab 7×7×3, top layer y = 0
@@ -941,10 +1024,10 @@ const T3={ready:false,side:'anode',play:true,rot:true,rep:'sf',labels:true,
   $('#t3Steps').innerHTML=an?`<li>A ${m.name} atom on the surface gives ${m.z===1?'one electron':m.z+' electrons'} (yellow) to the metal. The electrons travel through the electrode into the wire.</li><li>The atom is now a ${ionOf(m)} ion. Water molecules turn their O side (red, slightly negative) towards it and pull it into the solution.</li><li>The anode loses atoms, so it gets thinner and lighter.</li>`
    :`<li>A ${ionOf(m)} ion arrives surrounded by water molecules (O side towards the ion).</li><li>At the surface it sheds its water and takes ${m.z===1?'one electron':m.z+' electrons'} (yellow) that came through the wire from the anode.</li><li>It becomes a ${m.name} atom stuck to the lattice: the cathode gets heavier and the solution loses ${ionOf(m)} ions${m.s==='Cu'?' (the blue colour fades)':''}.</li>`},
  step(dt){if(!this.ready)return;const T=this.T;
-  if(this.surf&&this.play&&!this.lite){const ps=this.surf.geometry.attributes.position,t=performance.now()/1000;for(let i=0;i<ps.count;i++){const x=ps.getX(i),y=ps.getY(i);ps.setZ(i,.05*Math.sin(x*1.3+t*1.6)+.04*Math.sin(y*1.7-t*1.2))}ps.needsUpdate=true;this.surf.geometry.computeVertexNormals()}
+  if(!this.overview?.visible&&this.surf&&this.play&&!this.lite){const ps=this.surf.geometry.attributes.position,t=performance.now()/1000;for(let i=0;i<ps.count;i++){const x=ps.getX(i),y=ps.getY(i);ps.setZ(i,.05*Math.sin(x*1.3+t*1.6)+.04*Math.sin(y*1.7-t*1.2))}ps.needsUpdate=true;this.surf.geometry.computeVertexNormals()}
   this.guard(dt);
   if(this.rot)this.th+=dt*.18;const c=this.cam;c.position.set(this.target.x+this.dist*Math.sin(this.ph)*Math.sin(this.th),this.target.y+this.dist*Math.cos(this.ph),this.target.z+this.dist*Math.sin(this.ph)*Math.cos(this.th));c.lookAt(this.target);
-  if(this.play){for(const w of this.waters){w.position.addScaledVector(w.userData.v,dt);w.rotation.x+=dt*.6;w.rotation.y+=dt*.4;if(Math.abs(w.position.x)>4.2)w.userData.v.x*=-1;if(Math.abs(w.position.z)>4.2)w.userData.v.z*=-1;if(w.position.y<1.1||w.position.y>6)w.userData.v.y*=-1}
+  if(this.play&&!this.overview?.visible){for(const w of this.waters){w.position.addScaledVector(w.userData.v,dt);w.rotation.x+=dt*.6;w.rotation.y+=dt*.4;if(Math.abs(w.position.x)>4.2)w.userData.v.x*=-1;if(Math.abs(w.position.z)>4.2)w.userData.v.z*=-1;if(w.position.y<1.1||w.position.y>6)w.userData.v.y*=-1}
    for(const a of this.anions){a.rotation.y+=dt*.5;a.position.x+=Math.sin(performance.now()/1500+a.id)*.003}
    for(const h of this.ions){if(h.userData.busy)continue;h.rotation.y+=dt*.4;h.position.y+=Math.sin(performance.now()/1200+h.id)*.004}
    this.evT+=dt;if(!this.ev&&this.evT>.6)this.startEv();if(this.ev)this.runEv(dt)}
@@ -969,10 +1052,13 @@ const T3={ready:false,side:'anode',play:true,rot:true,rep:'sf',labels:true,
    ev.es.forEach((e,k)=>{const eu=Math.min(1,ev.t/2.4);e.position.y=-1.8+eu*(ev.tgt.y+1.8);e.visible=eu<1});
    if(ev.t>2.4){ev.h.userData.core.material=this.mm;ev.h.userData.lab.visible=false}
    if(ev.t>3){ev.es.forEach(e=>this.world.remove(e));const a=new T.Mesh(this.g.atom,this.mm);a.position.copy(ev.tgt);a.castShadow=a.receiveShadow=true;this.world.add(a);this.world.remove(ev.h);this.ions=this.ions.filter(q=>q!==ev.h);this.ev=null}}}};
-$$('[data-side]').forEach(b=>b.onclick=()=>{segPick(b);T3.side=b.dataset.side;T3.rebuild()});
+$$('[data-side]').forEach(b=>b.onclick=()=>{segPick(b);T3.showCell(false);T3.side=b.dataset.side;T3.rebuild()});
 $('#t3Play').onclick=()=>{T3.play=!T3.play;$('#t3Play').textContent=T3.play?'Pause':'Play'};
 $('#t3Rot').onclick=()=>{T3.rot=!T3.rot;$('#t3Rot').textContent='Auto-rotate: '+(T3.rot?'on':'off')};
-$('#t3Reset').onclick=()=>{T3.th=.75;T3.ph=1.05;T3.dist=17};
+$('#t3Reset').onclick=()=>{
+ if(T3.overview?.visible){T3.th=.12;T3.ph=1.26;T3.dist=14}
+ else{T3.th=.75;T3.ph=1.05;T3.dist=17}
+};
 $$('[data-rep]').forEach(b=>b.onclick=()=>{segPick(b);T3.rep=b.dataset.rep;T3.rebuild()});
 $('#c3Lab').onchange=e=>{T3.labels=e.target.checked;if(T3.ready)T3.world.traverse(o=>{if(o.parent&&o.parent.userData&&o.parent.userData.lab===o)o.visible=T3.labels&&!o.parent.userData.busy})};
 

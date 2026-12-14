@@ -197,17 +197,64 @@ TRK.three={fov:()=>40,
   const tbl=new TH.Mesh(new TH.BoxGeometry(3.6,.05,.7),new TH.MeshStandardMaterial({color:0x8a6a4a,roughness:.8}));tbl.position.y=-.045;sc.add(tbl);
   [-1.7,1.7].forEach(x=>[-.3,.3].forEach(z=>{const l=new TH.Mesh(new TH.BoxGeometry(.05,.7,.05),new TH.MeshStandardMaterial({color:0x5a4430}));l.position.set(x,-.4,z);sc.add(l)}));
   const beam=new TH.Mesh(new TH.BoxGeometry(2*TE,.03,.1),new TH.MeshStandardMaterial({color:0xc9ced2,metalness:.5,roughness:.3}));beam.position.y=.005;sc.add(beam);
-  [-TE,TE].forEach(x=>{const s=new TH.Mesh(new TH.BoxGeometry(.03,.1,.14),new TH.MeshStandardMaterial({color:0x333333}));s.position.set(x,.05,0);sc.add(s)});
+  const plain=[beam];
+  [-TE,TE].forEach(x=>{const s=new TH.Mesh(new TH.BoxGeometry(.03,.1,.14),new TH.MeshStandardMaterial({color:0x333333}));s.position.set(x,.05,0);sc.add(s);plain.push(s)});
   for(let i=-3;i<=3;i++){const s=label3(TH,(i/2).toFixed(1)+' m','#13232b',.05);s.position.set(i/2,.03,.12);sc.add(s)}
   g.c1=cartMesh(TH,0x2f6fd0);g.c2=cartMesh(TH,0x1e8a55);sc.add(g.c1,g.c2);
   g.sp=new TH.Mesh(new TH.CylinderGeometry(.015,.015,.05,10),new TH.MeshStandardMaterial({color:0xb0b0b0,metalness:.7}));g.sp.rotation.z=Math.PI/2;sc.add(g.sp);
   g.vel=new TH.Mesh(new TH.BoxGeometry(.012,.05,.1),new TH.MeshStandardMaterial({color:0x7a5a3a}));sc.add(g.vel);
+  const carts=[g.c1,g.c2];
+  g.wheels=[];
+  ModelKit.mount(TH,'collision-track',()=>beam.parent===sc,parts=>{
+   sc.add(parts.track,parts.rails,parts.stops,parts.caps);
+   carts.forEach((cart,index)=>{
+    const body=parts.chassis.clone();
+    body.material=cart.userData.mat;
+    if(index===1){
+     // Leave room for the coil behind the contact face.
+     body.scale.x=.244/.274;
+     body.position.x=.015;
+    }
+    plain.push(cart.children[0]);
+    cart.add(body);
+    for(const sign of [-1,1]){
+     if(index===1&&sign===-1)continue; // This end receives the live coupling.
+     const bumper=parts.bumper.clone();
+     bumper.rotation.y=sign<0?Math.PI:0;
+     cart.add(bumper);
+    }
+    for(const x of [-.094,.094])for(const z of [-.04,.04]){
+     const axle=new TH.Group();
+     axle.position.set(x,.021,z);
+     axle.add(parts.wheel.clone(),parts.hub.clone(),parts.spoke.clone());
+     cart.add(axle);
+     g.wheels.push(axle);
+    }
+   });
+   // Keep both visibility controls, with the faces at the contact plane.
+   const spring=new TH.Group(),pad=new TH.Group();
+   spring.add(parts.spring,parts.plunger);
+   parts.velcro.scale.x=.044/.012;
+   pad.add(parts.velcro,parts.ribs);
+   spring.visible=g.sp.visible;
+   pad.visible=g.vel.visible;
+   plain.push(g.sp,g.vel);
+   spring.position.set(g.c2.position.x-TL/2,.06,0);
+   pad.position.copy(spring.position);
+   g.sp=spring;g.vel=pad;
+   sc.add(spring,pad);
+   plain.forEach(mesh=>mesh.visible=false);
+  });
   const A3=c=>{const a=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),.2,c,.04,.03);a.visible=false;sc.add(a);return a};g.a1=A3(0x2f6fd0);g.a2=A3(0x1e8a55);
   g.l1=label3(TH,'1 kg','#13232b',.05);g.l2=label3(TH,'1 kg','#13232b',.05);sc.add(g.l1,g.l2)},
  update(TH,S,P,C,hi,cm){const g=GT,K=cK(P),q=tAt(S,P),ink=C.dark?'#e8eef0':'#13232b';g.floor.material.color.set(C.dark?'#4a463f':'#bdb4a0');
   g.c1.position.set(q.x1,.02,0);g.c2.position.set(q.x2,.02,0);[[g.c1,K.m1],[g.c2,K.m2]].forEach(([c,m])=>{const s=Math.cbrt(m/1);c.userData.blk.scale.set(s,s,s);c.userData.blk.position.y=.08+.03*s});
   g.c1.userData.mat.emissive.setHex(hi==='carts'?0x222200:0);g.c2.userData.mat.emissive.setHex(hi==='carts'?0x222200:0);
   const elas=P.e>.001&&!K.push;g.sp.visible=elas||K.push;g.sp.position.set(q.x2-TL/2-.02,.06,0);g.vel.visible=!elas&&!K.push;g.vel.position.set(q.x2-TL/2-.006,.06,0);
+  if(g.wheels.length){
+   for(const axle of g.wheels)axle.rotation.z=-axle.parent.position.x/.021;
+   g.sp.position.x=g.vel.position.x=q.x2-TL/2;
+  }
   const k=.1;if(Math.abs(q.v1)>.01)setArrow(TH,g.a1,q.x1,.22,0,Math.sign(q.v1),0,Math.abs(q.v1)*k);else g.a1.visible=false;if(Math.abs(q.v2)>.01)setArrow(TH,g.a2,q.x2,.27,0,Math.sign(q.v2),0,Math.abs(q.v2)*k);else g.a2.visible=false;
   relabel(g.l1,nf(K.m1,1)+' kg',ink);relabel(g.l2,nf(K.m2,1)+' kg',ink);g.l1.position.set(q.x1,.2,.09);g.l2.position.set(q.x2,.25,.09)},
  observer(S,P){return clear({pos:[0,1.15,3.7],look:[0,0,0]},.8)},

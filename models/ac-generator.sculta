@@ -1,0 +1,15 @@
+# Rebuild: npx -y sculta-3d eval --scene --out models/ac-generator.glb models/ac-generator.sculta
+# Z up. Three (x, y, z) maps to (x, -z, y).
+# The open ends of the same turn terminate on separate, continuous rings.
+armature = tube([(2.65,0,0.35),(2.49,0,0.2),(1.29,0,0.2),(1.29,0,1.23),(1.25,0,1.32),(1.16,0,1.36),(-2.01,0,1.36),(-2.1,0,1.32),(-2.14,0,1.23),(-2.14,0,-1.23),(-2.1,0,-1.32),(-2.01,0,-1.36),(1.16,0,-1.36),(1.25,0,-1.32),(1.29,0,-1.23),(1.29,0,-0.2),(3.28,0,-0.2),(3.46,0,-0.35)], r=0.085, segs=12) | mat("enamel", color=(0.9,0.49,0.22))
+_ring = revolve([(0.31,-0.138),(0.383,-0.138),(0.4,-0.12),(0.4,0.12),(0.383,0.138),(0.31,0.138)], segs=40) | rot(0,90,0)
+ringA = _ring | move(2.65,0,0) | mat("copper",color=(0.9,0.49,0.22),metallic=0.4)
+ringB = ringA | move(0.81,0,0)
+# Brush and holder are local to each moving contact.
+brush = box(0.20,0.68,0.22,at=(0,-0.74,0)) | bevel(all,0.019) | mat("graphite",color=(0.14,0.19,0.22))
+holder = box(0.33,0.28,0.33,at=(0,-1.01,0)) | bevel(all,0.026) | cut(box(0.204,0.56,0.224,at=(0,-1.01,0))) | mat("brass",color=(0.91,0.72,0.32))
+# Curved pole shoes with an air gap around the axle.
+_shoe = extrude2d([(-1.27,-1.07),(-1.49,-0.8),(-1.65,-0.54),(-1.75,-0.27),(-1.785,0),(-1.75,0.27),(-1.65,0.54),(-1.49,0.8),(-1.27,1.07),(-1.75,1.07),(-1.97,0.8),(-2.13,0.54),(-2.23,0.27),(-2.265,0),(-2.23,-0.27),(-2.13,-0.54),(-1.97,-0.8),(-1.75,-1.07)],-0.81,0.81) | rot(90,0,0) | rot(0,0,90) | move(-0.47,0,0)
+_foot = box(1.65,0.48,0.97,at=(-0.47,-1.57,-1.505)) | bevel(vertical,0.06,segs=3)
+north = _shoe | add(_foot) | mat("north",color=(0.83,0.21,0.24))
+south = north | rot(0,0,180) | move(-0.94,0,0) | mat("south",color=(0.13,0.4,0.74))
