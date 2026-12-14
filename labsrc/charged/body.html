@@ -1,0 +1,26 @@
+<main class="screens">
+ <section class="screen" id="p-thomson" data-screens="thomson" role="tabpanel" aria-label="Thomson" data-no-num="1"></section>
+ <section class="screen" id="p-circle" data-screens="circle" role="tabpanel" aria-label="Circle" data-no-num="1" hidden></section>
+ <section class="screen" id="p-mass" data-screens="mass" role="tabpanel" aria-label="Spectrometer" data-no-num="1" hidden></section>
+ <section class="screen" id="p-waves" data-screens="waves" role="tabpanel" aria-label="Waves" data-no-num="1" hidden></section>
+ <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden aria-label="Challenge">
+  <div class="solo-in" id="chalBox">
+   <div class="benchhead"><h2 id="chalH2"></h2><span class="mono" id="score"></span><button class="btn" id="qLang" type="button"></button></div>
+   <progress max="10" value="0" id="progress" aria-labelledby="chalH2"></progress>
+   <p class="q" id="qText" tabindex="-1"></p>
+   <div class="opts" id="qOpts"></div>
+   <p id="qStatus" role="status"></p>
+   <div class="transport"><button class="btn primary" id="qNext" type="button"></button></div>
+  </div>
+ </section>
+</main>
+<script src="vendor/three.min.js" defer></script>
+<script>
+window.LAB = {
+ screens: [{"id":"thomson","name":"Thomson","tab":"thomson"},{"id":"circle","name":"Circle","tab":"circle"},{"id":"mass","name":"Spectrometer","tab":"mass"},{"id":"waves","name":"Waves","tab":"waves"},{"id":"chal","name":"Challenge","tab":"chal"}],
+ tour: [
+  {el:'.screen:not([hidden]) .presets',title:'Guided scenes',text:'Choose a starting point.'},
+  {el:'.screen:not([hidden]) .panel',title:'Try it',text:'Change one value. Watch the diagram.'}
+ ]
+};
+</script>

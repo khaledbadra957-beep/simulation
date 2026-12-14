@@ -410,6 +410,15 @@
       mis: [["Both currents increase together.", "Higher voltage means lower current here."]],
       qs: ["When does EMF reach zero?", "Which ring jumps?", "Which winding has higher voltage?"]
     },
+    'charged-waves-lab.html': {
+      big: "Fields can steer a charged beam.",
+      tryThis: ["Balance both forces. Switch off the electric field.", "Compare the radius with the dashed track.", "Select isotopes. Compare where they land.", "Turn the wave to see both fields."],
+      words: [["Cathode ray", "A beam of electrons."], ["Radius", "Distance from the centre to the track."], ["Isotopes", "Atoms of one element with different masses."], ["Wavelength", "Distance between neighbouring crests."]],
+      goals: ["Balance electric and magnetic forces.", "Infer ion mass from a curved track.", "Relate wavelength to frequency in a vacuum."],
+      flow: [["4 min", "Thomson", "Straighten the beam. Find its speed."], ["3 min", "Circle", "Change speed. Compare the radii."], ["4 min", "Spectrometer", "Compare isotope landing positions."], ["3 min", "Waves", "Compare green light and microwaves."]],
+      mis: [["A heavier ion bends more.", "At equal charge and voltage, it bends less."], ["Higher frequency means longer waves.", "At fixed speed, wavelength decreases."]],
+      qs: ["When does the electron beam stay straight?", "Why is the detector distance twice the radius?", "How are the wave fields oriented?"]
+    },
     'electrons-lab.html': {
       big: 'Electrons fill orbitals from the lowest energy up (aufbau), two per orbital with opposite spins (Pauli), one per orbital before pairing (Hund). The outer electrons explain where an element sits in the table and its trends.',
       tryThis: [
@@ -613,6 +622,7 @@
     'shm-lab.html': ["The slope ΔF/Δx equals the spring constant k (in N/m), and the triangular area under the line (½ × base × height = ½ x × kx) equals the elastic potential energy PE = ½kx² (in J).", "The period doubles, because T = 2π√(m/k) and √4 = 2.", "Human reaction-time error at start and stop is spread across 10 periods instead of 1, dividing the timing uncertainty in T by 10."],
     'sound-lab.html': ["Because the positive direction is from the source to the detector, moving away makes vs negative (vs < 0), so the denominator (v − vs) is larger than v and fd is lower than fs.", "Open at both ends: L = λ/2, so λ = 2 × 0.39 m = 0.78 m. Closed at one end: L = λ/4, so λ = 4 × 0.39 m = 1.56 m (one octave lower).", "The pressure node / displacement antinode forms slightly above the open rim of the tube. Subtracting L₂ − L₁ cancels that end offset and gives an exact half-wavelength λ/2."],
     'generators-lab.html': ["When the loop is perpendicular to the field.", "The continuous aluminium ring jumps.", "The winding with more turns."],
+    'charged-waves-lab.html': ["The electric and magnetic forces cancel.", "The ion travels around a semicircle.", "Both fields are perpendicular to travel and each other."],
     'electrons-lab.html': ['4s is lower in energy than 3d, so the aufbau principle fills it first.', 'Oxygen’s fourth 2p electron has to pair up in an orbital that already has one electron. The two repel, so it is easier to remove.', '410 nm: a shorter wavelength means a higher frequency, and E = hν, so more energy (about 4.85 × 10⁻¹⁹ J against 3.03 × 10⁻¹⁹ J).'],
     'kinetics-lab.html': ['The reagents are used up, so collisions become rarer and the rate (the slope) falls to zero when the limiting reagent is gone.', 'If H₂O₂ is the limiting reagent, n(I₂)max doubles. If iodide is limiting, it stays the same.', 'Cold water slows the reaction almost to a stop, so the amount you measure is the amount at that moment.'],
     'organic-naming-lab.html': ['Same formula, C₄H₁₀, but a different shape. The straight chain has more surface contact and stronger London forces, so butane boils higher (about −1 °C, against about −12 °C).', 'Tollens’ reagent (silver mirror) or Fehling’s solution (red precipitate): positive with an aldehyde, negative with a ketone.'],
@@ -811,6 +821,7 @@
     'shm-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'sound-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'generators-lab.html': {"hide": [], "start": ".sk-nav .primary"},
+    'charged-waves-lab.html': {"hide": []},
     'electrons-lab.html': { hide: ['#undoE', '#specClr'], start: '#nextE' },
     'kinetics-lab.html': { hide: ['.seg:has([data-spd])', '.field:has([data-every])', '.seg:has([data-view])', 'label:has(#cMax)'], start: '#runBtn' },
     'galvanic-cell-lab.html': { hide: ['#p-cell > .checks', '.seg:has([data-rep])', 'label:has(#c3Lab)', '#t3Reset'], start: '#swBtn' },
@@ -1024,6 +1035,7 @@
     'shm-lab.html': {"intro": "[data-tab=\"hooke\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"pend\"]"},
     'sound-lab.html': {"intro": "[data-tab=\"speed\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"tube\"]"},
     'generators-lab.html': {"intro": "[data-tab=\"wire\"]", "game": "[data-tab=\"chal\"]"},
+    'charged-waves-lab.html': {"intro": "[data-tab=\"thomson\"]", "game": "[data-tab=\"chal\"]"},
     'electrons-lab.html': { intro: '[data-tab="cfg"]', game: '[data-tab="chal"]', ex: '[data-tab="ex"]' },
     'kinetics-lab.html': { intro: '[data-tab="lab"]', game: '[data-tab="chal"]' },
     'organic-naming-lab.html': { intro: '#t-build', game: '#t-quiz', gameName: 'Name challenge' },
