@@ -309,6 +309,33 @@ html body .screens .controls .presets{gap:4px}
 
 .standing{animation:standing 2s ease-in-out infinite alternate}
 @keyframes standing{to{d:var(--opposite)}}
+
+/* Keep the original SVG and readouts when switching views. */
+html body .scene .exp-stage{display:flex;align-items:stretch;direction:ltr;width:100%;flex:1 1 0;min-height:0;margin:4px 0}
+html body .scene .exp-stage .apparatus{flex:1 1 0;height:100%;width:0;min-width:0;margin:0;max-height:none;overflow:hidden}
+.exp-model{flex:1 1 0;min-width:0;position:relative;background:radial-gradient(ellipse at 50% 38%,var(--accent-soft),transparent 75%);border-radius:var(--r-card)}
+html body .exp-model canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y pinch-zoom;cursor:grab;user-select:none}
+html body .exp-model canvas:active{cursor:grabbing}
+html body .exp-model canvas:focus-visible{outline-offset:-3px}
+.exp-tools{display:flex;gap:5px;align-items:center}
+html body .screens .exp-tools .btn{padding-inline:8px;white-space:nowrap}
+html body .screens :is(.exp-tools,.exp-tools .btn,.exp-model,.exp-hint)[hidden]{display:none}
+html body .controls .exp-hint{padding-top:8px;line-height:1.65;border-top:1px solid var(--line);color:var(--muted)}
+html body .transport .related{flex:1;gap:4px 12px}
+html body .transport .related a{font-size:13px;line-height:1.25;min-height:44px;text-align:center}
+@media(max-width:860px),(max-height:560px){
+ html body .scene .exp-stage{flex:none;height:min(60vw,27vh)}
+ html body .screens .exp-tools{flex-basis:100%;justify-content:center}
+ html body .screens .exp-tools .btn{flex:1 1 auto;padding-inline:4px;font-size:13px}
+ html body .transport .related{flex-basis:100%}
+ html body .scene .exp-stage.with-graph .apparatus{flex:1.07}
+}
+
+@media(max-width:560px){
+ html body #p-atom .scene .exp-stage.with-graph{flex-direction:column;align-items:center}
+ html body #p-atom .exp-model{width:100%}
+ html body #p-atom .scene .exp-stage.with-graph .apparatus{width:100%;flex:0 0 48px}
+}
 </style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
 
 <header class="topbar">
@@ -327,6 +354,8 @@ html body .screens .controls .presets{gap:4px}
  <button class="tab" role="tab" aria-selected="false" data-tab="atom" aria-controls="p-atom">Atom</button>
  <button class="tab" role="tab" aria-selected="false" data-tab="chal" aria-controls="p-chal">Challenge</button>
 </div>
+<script src="vendor/three.min.js"></script>
+<script src="experiment-view.js"></script>
 <main class="screens">
  <section class="screen" id="p-glow" data-screens="glow" role="tabpanel" aria-label="Glow" data-no-num="1"></section>
  <section class="screen" id="p-photons" data-screens="photons" role="tabpanel" aria-label="Photons" data-no-num="1" hidden></section>
@@ -489,10 +518,128 @@ function value(key,text){
  input.previousElementSibling.querySelector('output').textContent=text;
  input.setAttribute('aria-valuetext',text);
 }
+
+// All sizes and animation times below are illustrative. The existing solvers
+// supply the emissions, spectrum, de Broglie ratio and transition energies.
+function quantumModel({T,V,world,mesh,put,group,box,ball,rod,arrow,tube,line,tag,lite,tr},id,v){
+ const navy=0x142c40,steel=0x8cabbc,gold=0xf5af36,aqua=0x10a6b2;
+ const glass=new T.MeshPhongMaterial({color:0x96e4fa,transparent:true,opacity:.15,depthWrite:false,shininess:100});
+ function shade(nm){
+  const h=light(nm).match(/hsl\(([\d.]+)/);
+  return h?new T.Color().setHSL(+h[1]/360,.98,.57):new T.Color(0x9295cd);
+ }
+ function rim(r,y,c){
+  const o=mesh(new T.TorusGeometry(r,.04,7,64),c,[0,y,0]);o.rotation.x=Math.PI/2;
+ }
+ function base(y){
+  rod(navy,[0,y,0],[0,y+.28,0],2.9);rod(steel,[0,y+.28,0],[0,y+.36,0],2.85);
+ }
+ if(id==='glow'){
+  const {u,temp}=v;
+  base(-3.48);
+  for(let i=0;i<5;i++)rod(i%2?navy:steel,[0,-3.1+i*.17,0],[0,-2.93+i*.17,0],i%2?.83:.95);
+  const profile=[[.82,-2.25],[.85,-1.94],[1.05,-1.59],[1.61,-1.02],[1.91,-.31],[1.96,.42],[1.76,1.26],[1.31,1.94],[.71,2.32],[.01,2.46]];
+  mesh(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),lite?24:60),glass);
+  rim(.85,-2.2,steel);
+  for(const sign of [-1,1]){
+   rod(steel,[sign*.4,-2.25,0],[sign*.4,-.72,0],.055);
+   rod(steel,[sign*.4,-.72,0],[sign*1.23,.36,0],.05);
+  }
+  const color=new T.Color().setHSL((8+34*u)/360,1,.38+.59*u);
+  const spiral=Array.from({length:201},(_,i)=>[-1.23+i*2.46/200,.36+.2*Math.sin(i*Math.PI/8),.20*Math.cos(i*Math.PI/8)]);
+  tube(new T.MeshBasicMaterial({color}),spiral,.07);
+  tube(new T.MeshBasicMaterial({color,transparent:true,opacity:.14+.18*u,depthWrite:false}),spiral,.14);
+  put(new T.PointLight(color,1.3+3*u,5),[0,.15,.1]);
+  tag(temp+' K',[0,-2.85,1.8],.66);
+  return {width:6.7,height:7.5,pitch:.14,graph:'216 0 404 385',hint:tr('Rotate the filament. Compare its colour with the moving peak.','دوّر الفتيلة وقارن لونها بموضع قمّة المنحنى.')};
+ }
+ if(id==='photons'){
+  const {status,nm,count,active,emits,transit,bias}=v;
+  base(-2.4);
+  rod(glass,[-2.4,0,0],[2.4,0,0],1.51);
+  for(const sign of [-1,1]){
+   const x=sign*2.35;
+   rod(navy,[x-.16,0,0],[x+.16,0,0],1.58);
+   rod(sign<0?gold:steel,[x-.18-sign*.2,0,0],[x+.18-sign*.2,0,0],1.35);
+   box(steel,[x,-1.64,0],[.36,.88,.86]);
+   if(bias)tag(sign<0?'+':'−',[x,-.7,1.67],.57);
+  }
+  const beam=shade(nm);
+  rod(new T.MeshBasicMaterial({color:beam,transparent:true,opacity:.28}),[.5,2.62,0],[-1.97,0,0],.15);
+  const ray=Array.from({length:count},()=>ball(new T.MeshBasicMaterial({color:beam}),[0,0,0],.125));
+  const electrons=emits?Array.from({length:count},(_,i)=>ball(aqua,[0,(i-(count-1)/2)*.4,0],.163)):[];
+  tag(status,[0,-2,1.7],.66);tag(sig(nm)+' nm',[1.5,2.32,0],.52);
+  return {width:6.9,height:6.65,yaw:-.17,pitch:.15,graph:'241 0 379 385',
+   hint:tr('Blue dots are electrons. Invisible light is shown in grey.','النقاط الزرقاء إلكترونات. نمثّل الضوء غير المرئي بالرمادي.'),
+   animate(t){
+    ray.forEach((o,i)=>{const a=(t*.53+i/count)%1;o.position.set(.5-2.47*a,2.62*(1-a),0)});
+    electrons.forEach((o,i)=>{
+     const a=(t*.31+i/count+.18)%1;
+     o.position.x=-1.82+3.64*(active?a:4*a*(1-a)*transit/144);
+    });
+   }};
+ }
+ if(id==='waves'){
+  const {electron,ratio,speed}=v;
+  const g=group();arrow(steel,[-4,-1.48,0],[4,-1.48,0],.058);
+  if(electron){
+   ball(aqua,[0,0,0],.38,g);tag('e⁻',[0,.78,0],.56,g);
+   const span=2.55*ratio;
+   tube(aqua,Array.from({length:341},(_,i)=>{const x=i/340*8-4;return [x,.46*Math.sin(2*Math.PI*x/span),0]}),.042);
+  }else{
+   ball(0xf4eada,[0,0,0],.97,g);
+   for(const sign of [-1,1]){
+    const seam=a=>{const v=.49+.18*Math.cos(a*2),r=Math.sqrt(1-v*v);return [sign*v,r*Math.cos(a),r*Math.sin(a)]};
+    tube(0xbb3525,Array.from({length:100},(_,i)=>seam(i*2*Math.PI/99)),.026,g);
+    if(!lite)for(let i=0;i<22;i++){
+     const a=i*Math.PI/11,p=seam(a),q=seam(a+.09);p[0]-=.07;q[0]+=.07;rod(0xc34031,p,q,.022,g);
+    }
+   }
+  }
+  return {width:9,height:6,pitch:.19,yaw:.08,graph:'313 0 307 385',
+   hint:tr('Motion is slowed. Wavelength and object size use different scales.','الحركة مبطّأة. يختلف مقياس الطول الموجي عن مقياس حجم الجسم.'),
+   animate:t=>{const a=(t*(electron?speed/25:speed/190)+.5)%1;g.position.x=6*(a-.5);g.rotation.x=t*.7}};
+ }
+ const {from,to,nm,orbit,delta}=v;
+ const atomGraph=innerWidth<=560?'0 280 620 105':'0 0 620 385';
+ ball(0xd74638,[0,0,0],.3);
+ const radius=n=>.61+.45*n;
+ if(orbit){
+  const pts=Array.from({length:145},(_,i)=>i*Math.PI/72);
+  const wave=line(aqua,pts.map(a=>[2.4*Math.cos(a),0,2.4*Math.sin(a)]));
+  for(let i=0;i<2*to;i++){
+   const a=(i+.5)*Math.PI/to;ball(gold,[2.4*Math.cos(a),0,2.4*Math.sin(a)],.126);
+  }
+  tag('2πr = '+to+'λ',[0,-.35,3.05],.58);
+  return {width:7,height:6.6,pitch:.89,graph:atomGraph,
+   hint:tr('Gold nodes stay fixed. This standing wave is a model.','تبقى العُقَد الذهبية ثابتة. هذه الموجة الواقفة نموذج توضيحي.'),
+   animate:t=>{const attr=wave.geometry.attributes.position;
+    pts.forEach((a,i)=>attr.setY(i,.68*Math.cos(to*a)*Math.cos(t*2)));
+    attr.needsUpdate=true}};
+ }
+ for(let n=1;n<=6;n++)rim(radius(n),0,n===from?gold:n===to?aqua:steel);
+ const e=group();ball(aqua,[0,0,0],.19,e);
+ const photon=group();ball(new T.MeshBasicMaterial({color:shade(nm)}),[0,0,0],.17,photon);
+ tag('n = '+from,[-radius(from),0,.18],.43);tag('n = '+to,[0,0,-radius(to)],.43);
+ const absorption=delta>0;
+ return {width:7.8,height:7.2,pitch:.86,graph:atomGraph,
+  hint:tr('Bohr model. Rings show allowed levels, not measured paths. Grey marks invisible light.','نموذج بور. تمثّل الحلقات مستويات الطاقة المسموحة وليست مسارات مرصودة. يُمثَّل الضوء غير المرئي بالرمادي.'),
+  animate(t){
+   const a=(t%6)/6,before=a<.5;
+   e.position.x=radius(before?from:to);
+   photon.visible=absorption?before:!before;
+   const q=Math.abs(a-.5)*2;
+   photon.position.set(radius(absorption?from:to)-q,3.9*q,1.3*q);
+  }};
+}
+
+let modelData;
+const experiment=window.ExperimentView(quantumModel,tr,()=>paused||reduced.matches);
 function result(question,picture,meters,equation,reason,detail){
  const area=host(),svg=area.querySelector('.apparatus');
  area.querySelector('.scene h2').textContent=question;
  svg.innerHTML=picture;
+ experiment.sync(modelData,question);
 
  area.querySelector('.meters').innerHTML=meters;
  area.querySelector('.equation').innerHTML=equation;
@@ -505,6 +652,7 @@ function result(question,picture,meters,equation,reason,detail){
 // Wavelength is relative. Choose the scale so the exponent is 1/(x t).
 function drawGlow(s){
  const t=s.temp/1400,u=(s.temp-1400)/3400;
+ modelData={u,temp:s.temp};
  const color=`hsl(${8+34*u} 100% ${38+59*u}%)`;
  const spectrum=x=>1/(x**5*Math.expm1(1/(x*t)));
  const samples=Array.from({length:301},(_,i)=>spectrum((i+1)/500));
@@ -564,6 +712,7 @@ function drawPhotons(s){
  const color=light(nm);
  const transit=active?144:Math.min(139,144*ke/(s.bias||1));
  const count=Math.ceil(s.brightness/20);
+ modelData={status,nm,count,active,emits,transit,bias:s.bias};
  let tube=`<rect x="10" y="85" width="228" height="200" rx="54" fill="var(--sunk)" stroke="var(--border-strong)" stroke-width="3"/>
   ${label(121,30,band(nm))}${label(121,64,sig(nm)+' nm','reading')}
   ${line('M42 130V245M206 130V245','','var(--muted)',14)}
@@ -618,6 +767,7 @@ function drawWaves(s){
  const mass=electron?sig(s.mass,2)+' mₑ':sig(s.mass)+' kg';
  const speed=sciText(v)+' m/s',wave=sciText(lambda)+' m';
  const fixed=electron&&s.mass===1&&s.speed===5.1;
+ modelData={electron,ratio,speed:s.speed};
  value('mass',mass);value('speed',speed);
  let pic=`${label(158,40,electron?tr('Electron','إلكترون'):tr('Baseball','كرة بيسبول'))}
   ${label(446,40,tr('Diffraction','الحيود'))}
@@ -701,6 +851,7 @@ function levels(s,nm){
 function drawAtom(s){
  const delta=level(s.to)-level(s.from),nm=wavelength(s.from,s.to);
  const action=delta>0?tr('Absorbed','امتصاص'):tr('Emitted','انبعاث');
+ modelData={...s,nm,delta};
  const pic=(s.orbit?orbit(s.to):levels(s,nm))+spectrum(s);
  const explain=s.orbit?tr('The gold dots are stationary nodes.','النقاط الذهبية عُقَد ثابتة.'):s.absorb?tr('Continuous light loses specific wavelengths. Dark lines remain.','يمتصّ الهيدروجين أطوالًا موجية محدّدة من الطيف المتصل فتظهر خطوط داكنة.'):
   tr('Visible emissions end at level two.','تنتهي انتقالات الانبعاث المرئي عند المستوى الثاني.');
@@ -715,6 +866,7 @@ function drawAtom(s){
 
 const painters={glow:drawGlow,photons:drawPhotons,waves:drawWaves,atom:drawAtom};
 function drawAll(){
+ experiment.detach();
  if(tab==='chal'){renderQuiz();return}
  const s=state[tab],area=host();
  area.dir=lang==='ar'?'rtl':'ltr';
@@ -728,7 +880,7 @@ function drawAll(){
   </div>
   <div class="summary group"><div class="equation"></div><div class="reason" role="status"></div></div>
   <div class="transport">
-   ${(reduced.matches||tab==='glow'||tab==='waves')?'':button('pause',paused?tr('Play','تشغيل'):tr('Pause','إيقاف مؤقت'))}
+   ${(reduced.matches||tab==='glow')?'':button('pause',paused?tr('Play','تشغيل'):tr('Pause','إيقاف مؤقت'))}
    <div class="related">
     <a href="hands-on-photoelectric.html">${tr('See also: Photoelectric camera lab','انظر أيضًا: مختبر التأثير الكهروضوئي بالكاميرا')}</a>
     <a href="electrons-lab.html#light">${tr('See also: Electrons lab','انظر أيضًا: مختبر الإلكترونات')}</a>
@@ -744,6 +896,7 @@ function drawAll(){
   <section class="group controls"><h2>${tr('Controls','أدوات التحكّم')}</h2>${controls(s)}</section>
   <dl class="group values"></dl>
  </aside>`;
+ experiment.mount(area,tab);
  if(help)area.querySelector('.panel').prepend(help);
  painters[tab](s);
 }
@@ -763,7 +916,7 @@ $('.screens').addEventListener('click',e=>{
  if(!target)return;
  const a=target.dataset.action,i=Number(a.at(-1)),s=state[tab];
  if(a==='pause'){
-  paused=!paused;root.classList.toggle('paused',paused);
+  paused=!paused;experiment.invalidate();root.classList.toggle('paused',paused);
 
   target.textContent=paused?tr('Play','تشغيل'):tr('Pause','إيقاف مؤقت');
   return;
@@ -771,7 +924,7 @@ $('.screens').addEventListener('click',e=>{
  const panel=host().querySelector('.panel'),scroll=panel.scrollTop;
  if(a==='language')language(tr('ar','en'));
  else{
-  if(a.startsWith('preset'))preset(tab,i);
+  if(a.startsWith('preset')){preset(tab,i);experiment.replay()}
   else if(a.startsWith('metal')){
    if(i!==s.metal){s.metal=i;s.points=[];s.adjusted=true}
   }else if(a==='record')s.points.push(s.f);
@@ -781,7 +934,7 @@ $('.screens').addEventListener('click',e=>{
   else if(a.startsWith('from')||a.startsWith('to')){
    const key=a.slice(0,-1),other=key==='from'?'to':'from';
    if(s[other]===i)s[other]=s[key];
-   s[key]=i;s.absorb=s.to>s.from;s.adjusted=true;
+   experiment.replay();s[key]=i;s.absorb=s.to>s.from;s.adjusted=true;
   }
   drawAll();
  }
@@ -925,6 +1078,7 @@ function language(value){
  drawAll();
 }
 LAB.reset=()=>{
+ experiment.reset();experiment.replay();
  if(tab==='chal')restartQuiz();
  else{
   preset(tab,0);drawAll();
