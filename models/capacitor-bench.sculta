@@ -1,0 +1,17 @@
+# Rebuild: npx -y sculta-3d eval --scene --out models/capacitor-bench.glb models/capacitor-bench.sculta
+# Z up. Three (x, y, z) maps to (x, -z, y).
+# Plate assembly, local to the moving carriage. The page resizes the plates.
+foot = box(0.42,0.72,0.16,at=(0,0,0.15)) | bevel(vertical,0.045,segs=3) | bevel(top_rim,0.015) | mat("base",color=(0.12,0.18,0.23))
+insulator = revolve([(0,0),(0.106,0),(0.106,0.08),(0.079,0.115),(0.079,0.22),(0.108,0.245),(0.108,0.28),(0.079,0.31),(0.079,0.42),(0.104,0.45),(0.104,0.5),(0,0.5)],segs=24) | mat("porcelain",color=(0.86,0.92,0.94))
+fasteners = cyl(0.038,0.028,segs=6,at=[(0,0.267,0.242),(0,-0.267,0.242)]) | mat("steel",color=(0.7,0.74,0.76),metallic=0.6)
+# Battery enclosure and two recessed sockets for the existing variable DC source.
+battery = box(1.75,1.15,1.15,at=(0,0,0.58)) | bevel(vertical,0.09,segs=4) | bevel(top_rim,0.045,segs=2) | mat("case",color=(0.11,0.17,0.21))
+lid = box(1.74,1.14,0.065,at=(0,0,1.135)) | bevel(vertical,0.095,segs=3) | mat("lid",color=(0.22,0.29,0.33))
+socket = pipe(0.108,0.054,0.125,segs=24,axis=y,at=(0,-0.63,0.22)) | mat("socket",color=(0.73,0.15,0.12))
+liner = pipe(0.054,0.035,0.11,segs=20,axis=y,at=(0,-0.63,0.22)) | mat("liner",color=(0.73,0.67,0.42),metallic=0.55)
+# Changeover switch. The lever rotates about the existing local pivot.
+switchBase = box(1.4,0.9,0.16,at=(0,0,0.08)) | bevel(vertical,0.07,segs=3) | bevel(top_rim,0.02) | mat("ceramic",color=(0.15,0.2,0.24))
+contacts = cyl(0.084,0.09,segs=20,at=[(-0.31,0.34,0.2),(0.31,0.34,0.2),(0,-0.2,0.2)]) | mat("brass",color=(0.86,0.65,0.25),metallic=0.45)
+blade = box(0.102,0.82,0.065,at=(0,0.35,0)) | bevel(all,0.014) | mat("lever",color=(0.93,0.55,0.23))
+pin = cyl(0.05,0.065,segs=12,at=(0,0,0.048)) | mat("pin",color=(0.76,0.78,0.79),metallic=0.55)
+handle = revolve([(0,0),(0.069,0),(0.075,0.05),(0.102,0.068),(0.107,0.12),(0.094,0.15),(0,0.15)],segs=24) | move(0,0.755,-0.02) | mat("grip",color=(0.73,0.14,0.12))

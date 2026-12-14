@@ -200,7 +200,7 @@
     },
     'solid-state-lab.html': {
       big: "Moving charges make devices work.",
-      tryThis: ["Narrow the energy gap.", "Replace silicon with arsenic.", "Reverse the battery.", "Change the base current."],
+      tryThis: ["Narrow the energy gap.", "Add arsenic to silicon.", "Reverse the battery.", "Change the base current."],
       words: [["Hole", "An empty electron state in the valence band."], ["Bias", "Voltage applied across a junction."]],
       goals: ["Compare materials using energy bands.", "Control a lamp with current."],
       flow: [["3 min", "Bands", "Raise the temperature."], ["3 min", "Doping", "Count both charge signs."], ["5 min", "Diode", "Find the threshold."], ["3 min", "Switch", "Watch the lamp."]],
@@ -409,6 +409,33 @@
       flow: [["3 min", "Predict", "What happens when motion reverses?"], ["5 min", "Explore", "Compare the loop with its graph."], ["4 min", "Explain", "Test the ring and the brake."], ["3 min", "Apply", "Solve the transformer example."]],
       mis: [["Both currents increase together.", "Higher voltage means lower current here."]],
       qs: ["When does EMF reach zero?", "Which ring jumps?", "Which winding has higher voltage?"]
+    },
+    'power-circuits-lab.html': {
+      big: "Power tells how fast energy transfers.",
+      tryThis: ["Double the heating time. Compare costs.", "Measure the output across the second resistor.", "Open a parallel branch. Watch the total.", "Switch on all three appliances."],
+      words: [["Power", "Energy transferred per unit time."], ["Kilowatt-hour", "Energy used by one kilowatt in one hour."], ["Junction", "A point where branches meet."], ["Voltage divider", "Series resistors share the supply voltage."]],
+      goals: ["Distinguish power from energy.", "Apply the loop and junction rules.", "Explain why protection opens a circuit."],
+      flow: [["3 min", "Power", "Compare 10.0 s and 30.0 min."], ["4 min", "Series", "Find the 5 V output."], ["3 min", "Parallel", "Compare the three branch currents."], ["4 min", "Home", "Predict which appliance trips the breaker."]],
+      mis: [["Each series resistor gets the full voltage.", "The two drops share the supply."], ["A higher resistance always raises power.", "At fixed voltage, power falls."]],
+      qs: ["Which quantity changes with heating time?", "What stays equal across parallel branches?", "Why does the lamp dim?"]
+    },
+    'quantum-lab.html': {
+      big: "Energy moves in discrete amounts.",
+      tryThis: ["Heat the filament. Follow the peak.", "Try red light. Raise the brightness.", "Record three points for one metal.", "Compare jumps ending on levels one and two."],
+      words: [["Quantum", "One packet of energy."], ["Work function", "Minimum energy to release an electron."], ["Threshold frequency", "Lowest frequency that can release electrons."], ["Ground state", "Lowest energy state."]],
+      goals: ["Connect light frequency with photon energy.", "Compare wavelengths for different particles.", "Explain the lines in hydrogen’s spectrum."],
+      flow: [["2 min", "Glow", "Heat the filament and track the peak."], ["5 min", "Photons", "Plot kinetic energy against frequency."], ["3 min", "Waves", "Compare an electron and a baseball."], ["4 min", "Atom", "Compare emission and absorption lines."]],
+      mis: [["Brighter light always frees electrons.", "Each photon needs enough energy."], ["Higher levels have lower energy.", "Their energies approach zero from below."]],
+      qs: ["Where does the peak move during heating?", "What does the graph slope represent?", "Which visible jumps does this model show?"]
+    },
+    'charged-waves-lab.html': {
+      big: "Fields can steer a charged beam.",
+      tryThis: ["Balance both forces. Switch off the electric field.", "Compare the radius with the dashed track.", "Select isotopes. Compare where they land.", "Turn the wave to see both fields."],
+      words: [["Cathode ray", "A beam of electrons."], ["Radius", "Distance from the centre to the track."], ["Isotopes", "Atoms of one element with different masses."], ["Wavelength", "Distance between neighbouring crests."]],
+      goals: ["Balance electric and magnetic forces.", "Infer ion mass from a curved track.", "Relate wavelength to frequency in a vacuum."],
+      flow: [["4 min", "Thomson", "Straighten the beam. Find its speed."], ["3 min", "Circle", "Change speed. Compare the radii."], ["4 min", "Spectrometer", "Compare isotope landing positions."], ["3 min", "Waves", "Compare green light and microwaves."]],
+      mis: [["A heavier ion bends more.", "At equal charge and voltage, it bends less."], ["Higher frequency means longer waves.", "At fixed speed, wavelength decreases."]],
+      qs: ["When does the electron beam stay straight?", "Why is the detector distance twice the radius?", "How are the wave fields oriented?"]
     },
     'binding-energy-lab.html': {
       big: "Binding a nucleus releases energy.",
@@ -622,6 +649,9 @@
     'shm-lab.html': ["The slope ΔF/Δx equals the spring constant k (in N/m), and the triangular area under the line (½ × base × height = ½ x × kx) equals the elastic potential energy PE = ½kx² (in J).", "The period doubles, because T = 2π√(m/k) and √4 = 2.", "Human reaction-time error at start and stop is spread across 10 periods instead of 1, dividing the timing uncertainty in T by 10."],
     'sound-lab.html': ["Because the positive direction is from the source to the detector, moving away makes vs negative (vs < 0), so the denominator (v − vs) is larger than v and fd is lower than fs.", "Open at both ends: L = λ/2, so λ = 2 × 0.39 m = 0.78 m. Closed at one end: L = λ/4, so λ = 4 × 0.39 m = 1.56 m (one octave lower).", "The pressure node / displacement antinode forms slightly above the open rim of the tube. Subtracting L₂ − L₁ cancels that end offset and gives an exact half-wavelength λ/2."],
     'generators-lab.html': ["When the loop is perpendicular to the field.", "The continuous aluminium ring jumps.", "The winding with more turns."],
+    'power-circuits-lab.html': ["Energy and cost increase. Power stays constant.", "The voltage across each branch.", "More current increases the series wire drop."],
+    'quantum-lab.html': ["Toward shorter wavelengths.", "Planck’s constant in compatible units.", "Hydrogen levels three through six to level two."],
+    'charged-waves-lab.html': ["The electric and magnetic forces cancel.", "The ion travels around a semicircle.", "Both fields are perpendicular to travel and each other."],
     'binding-energy-lab.html': ["Free nucleons outweigh the bound nucleus.", "It compares binding per nucleon across different nuclei.", "The weak interaction changes a down quark into an up quark."],
     'electrons-lab.html': ['4s is lower in energy than 3d, so the aufbau principle fills it first.', 'Oxygen’s fourth 2p electron has to pair up in an orbital that already has one electron. The two repel, so it is easier to remove.', '410 nm: a shorter wavelength means a higher frequency, and E = hν, so more energy (about 4.85 × 10⁻¹⁹ J against 3.03 × 10⁻¹⁹ J).'],
     'kinetics-lab.html': ['The reagents are used up, so collisions become rarer and the rate (the slope) falls to zero when the limiting reagent is gone.', 'If H₂O₂ is the limiting reagent, n(I₂)max doubles. If iodide is limiting, it stays the same.', 'Cold water slows the reaction almost to a stop, so the amount you measure is the amount at that moment.'],
@@ -821,6 +851,9 @@
     'shm-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'sound-lab.html': {"hide": [], "start": ".sk-wrap .transport .btn.primary"},
     'generators-lab.html': {"hide": [], "start": ".sk-nav .primary"},
+    'power-circuits-lab.html': {"hide": []},
+    'quantum-lab.html': {"hide": []},
+    'charged-waves-lab.html': {"hide": []},
     'binding-energy-lab.html': {"hide": []},
     'electrons-lab.html': { hide: ['#undoE', '#specClr'], start: '#nextE' },
     'kinetics-lab.html': { hide: ['.seg:has([data-spd])', '.field:has([data-every])', '.seg:has([data-view])', 'label:has(#cMax)'], start: '#runBtn' },
@@ -1035,6 +1068,9 @@
     'shm-lab.html': {"intro": "[data-tab=\"hooke\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"pend\"]"},
     'sound-lab.html': {"intro": "[data-tab=\"speed\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"tube\"]"},
     'generators-lab.html': {"intro": "[data-tab=\"wire\"]", "game": "[data-tab=\"chal\"]"},
+    'power-circuits-lab.html': {"intro": "[data-tab=\"power\"]", "game": "[data-tab=\"chal\"]"},
+    'quantum-lab.html': {"intro": "[data-tab=\"glow\"]", "game": "[data-tab=\"chal\"]"},
+    'charged-waves-lab.html': {"intro": "[data-tab=\"thomson\"]", "game": "[data-tab=\"chal\"]"},
     'binding-energy-lab.html': {"intro": "[data-tab=\"defect\"]", "game": "[data-tab=\"chal\"]"},
     'electrons-lab.html': { intro: '[data-tab="cfg"]', game: '[data-tab="chal"]', ex: '[data-tab="ex"]' },
     'kinetics-lab.html': { intro: '[data-tab="lab"]', game: '[data-tab="chal"]' },
