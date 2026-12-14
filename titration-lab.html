@@ -1212,6 +1212,7 @@ titGuide = GuidedLayout.mount($('#p-tit'), {
 
 </script>
 <script src="look3d.js" data-auto></script>
+<script src="model-kit.js"></script>
 <script src="sim-kit.js"></script>
 <script src="hand-input.js"></script>
 <script>
@@ -1436,15 +1437,6 @@ let models, flaskFluid, liquidProfile, buretteFluid, waste, rinsate, flask, stre
 /* Detailed stand, boss head, burette clamp and stopcock: models/titration-stand.glb, built with Sculta from
    models/titration-stand.sculta. It loads after the scene opens; until then, and if it cannot load
    (for example a page saved and opened from the computer), the simple shapes in build() stay. */
-let standModel=null;
-function loadStand(TH){
- if(!standModel)standModel=new Promise((ok,fail)=>{
-  const go=()=>new TH.GLTFLoader().load('models/titration-stand.glb',ok,undefined,fail);
-  if(TH.GLTFLoader)return go();
-  const s=document.createElement('script');s.src='vendor/GLTFLoader.js';s.onload=()=>TH.GLTFLoader?go():fail();s.onerror=fail;document.head.appendChild(s);
- });
- return standModel;
-}
 function build(TH,scene){
  models={};
  const mat=(c,alpha=1,metal=0)=>new TH.MeshStandardMaterial({color:c,roughness:.38,metalness:metal,transparent:alpha<1,opacity:alpha,depthWrite:alpha===1,side:TH.DoubleSide});
@@ -1486,12 +1478,10 @@ function build(TH,scene){
  stream=cyl(.012,.012,.94,blue,station,.68,.03);
  dropMesh=mesh(new TH.SphereGeometry(.043,16,12),blue,station,1,.035);
  const mine=models;
- loadStand(TH).then(g=>{
-  if(models!==mine)return;   // the scene was built again while the file loaded
+ ModelKit.mount(TH,'titration-stand',()=>models===mine,parts=>{
   const onTube={barrel:1,backnut:1},paint={jaws:teal,neck:teal,barrel:glass};
-  for(const node of g.scene.children.slice()){
-   const o=node.clone(true),name=node.name;
-   o.traverse(m=>{if(m.isMesh){m.userData.keepShape=true;if(paint[name])m.material=paint[name]}});
+  for(const [name,o] of Object.entries(parts)){
+   if(paint[name])o.traverse(m=>{if(m.isMesh)m.material=paint[name]});
    if(name==='key'){   // the tap's key turns about its own axis, like the old lever
     tapMat=teal.clone();o.traverse(m=>{if(m.isMesh)m.material=tapMat});
     const pivot=group(tube);pivot.position.set(0,1.39,0);o.position.x-=station;o.position.y-=1.39;pivot.add(o);
@@ -1500,7 +1490,7 @@ function build(TH,scene){
    else scene.add(o);
   }
   plain.forEach(o=>o.visible=false);
- }).catch(()=>{});
+ });
 }
 function update3d(TH){
  for(const id of Object.keys(models)){
