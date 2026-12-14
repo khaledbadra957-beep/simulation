@@ -1,0 +1,82 @@
+// node --test labsrc/optics/mirrors.test.cjs
+// Mr Khaled's curved-mirror reference sheet. Use the same model as the generated lab.
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const src=fs.readFileSync(path.join(__dirname,'lab.js'),'utf8');
+const start=src.indexOf(' const cases=',src.indexOf('const mirrorLesson='));
+const end=src.indexOf(' function drawing()',start);
+assert.ok(start>0 && end>start);
+const model=vm.runInNewContext(src.slice(start,end)+
+ '\n({cases,solve,principal,reflectBeam,bounce,doubleMirror,fullBody})');
+const {cases,solve,principal,reflectBeam,bounce,doubleMirror,fullBody}=model;
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' ≠ '+b);
+
+test('1. Angles from the normal and the surface',()=>{
+ const r=bounce(30);
+ near(r.out,30);near(r.fromSurface,60);
+});
+test('2. Two plane mirrors',()=>{
+ const {first,second}=doubleMirror();
+ near(first.fromNormal,60);near(second.fromNormal,70);near(second.fromSurface,20);
+});
+test('3. Specular reflection',()=>{
+ near(bounce(45).out,45);
+ for(const tilt of [-10,0,8]){
+  const r=bounce(45,tilt);near(r.out+tilt,r.fromNormal);
+ }
+});
+test('4. Full body in a plane mirror',()=>{
+ /* OWN NUMBERS */
+ for(const d of [60,150,280]){
+  const p=fullBody(170,155,d);
+  near(p.di,-d);near(p.hi,170);near(p.top-p.bottom,85);
+ }
+});
+function checkIntersection(p){
+ const img=solve(p);
+ for(let id=0;id<4;id++){
+  const r=principal(p,id);
+  if(r)near(r.hit-img.di*r.slope,img.hi);
+ }
+}
+test('5. All five concave zones and parallel illumination',()=>{
+ const f=10,h=5;
+ for(const [d,di,m] of [[30,15,-.5],[20,20,-1],[15,30,-2],[5,-10,2]]){
+  const p={d,f,h},img=solve(p);
+  near(img.di,di);near(img.m,m);checkIntersection(p);
+ }
+ assert.equal(solve({f,d:f,h}),null);
+ near(solve({f,far:true}).di,f);
+});
+test('6. Convex images lie behind the mirror between V and F',()=>{
+ for(const f of [-4,-6,-10])for(let d=1;d<=45;d++){
+  const p={f,d,h:3},{di,m}=solve(p);
+  assert.ok(f<di&&di<0&&m>0&&m<1);checkIntersection(p);
+ }
+});
+test('7. Marginal spherical rays cross closer to V, parabolic rays meet at F',()=>{
+ const f=10;
+ let last=f;
+ for(const y of [1,4,8,12]){
+  const s=reflectBeam(f,y,false);
+  near(Math.hypot(s.nx,s.ny),1);near(Math.hypot(s.dx,s.dy),1);
+  assert.ok(s.nx<0&&s.dx<0&&-s.focus<last&&s.focus<0);
+  last=-s.focus;
+  for(const h of [y,-y])near(reflectBeam(f,h,true).focus,-f);
+ }
+});
+const expected=[[30,-2,-10],[-10,2,8],[12,-.5,-2],null,[-2,2/3],[6,-.5,-1.5],[-3,.25,.75]];
+expected.forEach((target,i)=>test((i+8)+'. Worked example',()=>{
+ const [f,d,h=4]=cases[i],p={f,d,h},img=solve(p);
+ if(!target){
+  assert.equal(img,null);assert.equal(solve({...p,d:f*1.0005}),null);
+  near(principal(p,0).slope,principal(p,1).slope);
+  assert.equal(principal(p,2),null);return;
+ }
+ near(img.di,target[0]);near(img.m,target[1]);
+ if(target.length>2)near(img.hi,target[2]);
+ checkIntersection(p);
+}));
