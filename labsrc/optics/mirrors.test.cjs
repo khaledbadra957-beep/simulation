@@ -110,3 +110,35 @@ test('The projection distinguishes actual light from virtual extensions',()=>{
  }
  assert.equal(projection(solve({f:10,far:true}),true),'point');
 });
+
+// Optical bench. Use the same presets, projection and labels as the running lab.
+const benchModel=vm.runInNewContext(
+ src.slice(src.indexOf('const qn='),src.indexOf('function alpha2('))+
+ src.slice(src.indexOf('const word='),src.indexOf('function turnMirror('))+
+ src.slice(src.indexOf('function mirrorPlot('),src.indexOf('function mirrorSymbols('))+
+ '\n({imageBench,mirrorPlot})'
+);
+test('The security mirror keeps the forklift, image, F and C in the graph',()=>{
+ const m=benchModel.imageBench({mode:3,distance:40},true);
+ assert.deepEqual(Array.from(m.rows,r=>r[1]),['2.0 m','−0.50 m','−0.40 m','0.200','0.40 m','1.00 m']);
+ const {map,marks}=benchModel.mirrorPlot({w:486,h:467},m);
+ const forklift=m.items.find(o=>o.kind==='forklift');
+ const image=m.items.find(o=>o.kind==='forkliftImage');
+ assert.ok(map([0,0])[1]-map([0,forklift.size])[1]>150);
+ const [f,c]=marks.map(p=>map([p.x,0])[0]);
+ assert.ok(map([0,0])[0]<map([image.x,0])[0]&&map([image.x,0])[0]<f&&f<c);
+});
+test('The bench keeps the same scale on both axes throughout the distance slider',()=>{
+ for(const mode of [0,2,3])for(let distance=10;distance<=200;distance+=.5){
+  const m=benchModel.imageBench({mode,distance},true);
+  for(const [w,h] of [[353,268],[486,467],[690,695]]){
+   const {map,marks}=benchModel.mirrorPlot({w,h},m);
+   near(map([1,0])[0]-map([0,0])[0],map([0,0])[1]-map([0,1])[1]);
+   const points=m.rays.flatMap(r=>r.points.slice(0,2)).concat(m.extensions.map(e=>e.b),marks.map(p=>[p.x,0]));
+   for(const point of points){
+    const [x,y]=map(point);
+    assert.ok(x>=0&&x<=w&&y>=0&&y<=h-40);
+   }
+  }
+ }
+});

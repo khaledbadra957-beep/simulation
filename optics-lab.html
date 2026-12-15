@@ -281,6 +281,57 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 
 /* The SVG stays mounted when the object arrow is redrawn during a drag. */
 #p-mirrors .mr-board svg{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+
+/* Optical bench only. Graphs off returns the whole stage to the apparatus. */
+/* The mirror toolbar already has a language switch above both views. */
+#p-mirrors .transport>button[lang]{display:none}
+.mb-split{position:relative;display:flex;gap:10px;flex:1;min-width:0;min-height:0;direction:ltr}
+#p-mirrors .mb-split .scene{min-width:0;flex:1}
+.mb-card{display:flex;flex-direction:column;min-width:0;flex:0 0 45%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
+#p-mirrors.sk-nohud .mb-card,#p-mirrors .scene .sk-hud{display:none}
+.mb-head{display:flex;align-items:center;gap:6px;padding:6px}
+.mb-head .seg{display:flex;flex:1;min-width:0}
+#p-mirrors .mb-head .seg button{flex:1;min-height:44px;white-space:nowrap;font-size:clamp(13px,1.12vw,17px);padding-inline:5px}
+#p-mirrors .mb-head .mb-expand{width:44px;min-width:44px;padding:0;display:grid;place-items:center}
+.mb-pages{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.mb-pages::-webkit-scrollbar{display:none}
+.mb-pages>div{flex:none;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative}
+#mb-plot{background-color:#122632;background-image:linear-gradient(#89cad00d 1px,transparent 1px),linear-gradient(90deg,#89cad00d 1px,transparent 1px);background-size:32px 32px}
+#mb-plot canvas{display:block;position:absolute;inset:0;width:100%;height:100%;direction:ltr;user-select:none}
+#mb-work{overflow-y:auto;padding:clamp(10px,1.25vw,22px);font-size:clamp(15px,1.14vw,20px)}
+#mb-work:focus-visible{outline-offset:-4px}
+.mb-laws{padding:10px 12px;background:var(--accent-soft);color:var(--accent);border-radius:10px;font:700 clamp(17px,1.48vw,26px)/1.6 var(--data);text-align:center}
+#mb-work dl{margin:10px 0 0}
+#mb-work dl>div{padding:9px 0;display:flex;gap:4px 10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+#mb-work dd{margin:0;font:700 1.08em var(--data);unicode-bidi:isolate}
+#mb-work dt{line-height:1.5;flex:1 1 min-content}
+.mb-dialog{width:94vw;height:92dvh;max-width:none;max-height:none;padding:0;border:0;background:none;border-radius:var(--r-card)}
+.mb-dialog::backdrop{background:rgb(5 20 29 / 76%)}
+.mb-dialog .mb-card{height:100%}
+.mb-dialog #mb-work{padding-inline:max(16px,calc((100% - 600px)/2))}
+@media(max-height:830px){
+ #mb-work{padding:8px 12px}
+ #mb-work dl>div{padding:5px 0}
+ #mb-work dl{margin:6px 0 0}
+ .mb-laws{padding:5px}
+}
+@media(max-width:1150px) and (min-width:861px){
+ .mb-card{flex-basis:49%}
+ #mb-work dl>div{padding:3px 0}
+ #p-mirrors .mb-head .seg button{white-space:normal;line-height:1.22}
+}
+@media(max-width:860px){
+ .mb-split{flex:none;flex-direction:column}
+ #p-mirrors .mb-split .scene{flex:none;width:100%}
+ #p-mirrors .mb-split .scene:has(.sk-hint:not([hidden])){margin-bottom:0;overflow:hidden}
+ #p-mirrors .mb-split .sk-hint{display:none}
+ .mb-card{flex:none;height:clamp(336px,65vw,500px)}
+ #p-mirrors .mb-head .seg button{white-space:normal;line-height:1.25;font-size:15px}
+ #mb-work{padding:7px 10px}
+ #mb-work dl{margin-top:4px}
+ #mb-work dl>div{padding:3px 0}
+ .mb-laws{font-size:17px;padding:6px 8px;line-height:1.4}
+}
 </style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
 
 <header class="topbar">
@@ -377,6 +428,7 @@ function setArrow(TH,A,x,y,z,dx,dy,L,dz){if(!(L>.02)){A.visible=false;return}A.v
 /* keep the action clear of the panels: panels sit on the right (wide) or on top (narrow) */
 function sceneEl(){return document.querySelector('#p-'+tab+' .scene')}
 function clear(c,f){const e=sceneEl(),w=e?e.clientWidth:1200,d=Math.hypot(c.pos[0]-c.look[0],c.pos[1]-c.look[1],c.pos[2]-c.look[2]),k=f==null?1:f;
+ if(tab==='mirrors')return c;
  if(w>=640){const s=d*.24*k;c.pos[0]+=s;c.look[0]+=s}else{const s=d*.1*k;c.pos[1]+=s;c.look[1]+=s}return c}
 
 function dashLine(TH,col,n){const g=new TH.BufferGeometry();g.setAttribute('position',new TH.BufferAttribute(new Float32Array(n*3),3));const l=new TH.Line(g,new TH.LineBasicMaterial({color:col}));l.frustumCulled=false;return l}
@@ -668,13 +720,198 @@ function project2(V,m){
  const k=Math.min((V.w-30)/(2*m.width),(V.h-40)/(2*m.height));
  return p=>[V.w/2+p[0]*k,V.h/2-p[1]*k];
 }
-function diagram(x,V,S,detail){
- const m=S.model,map=project2(V,m),k=map([1,0])[0]-map([0,0])[0];
+// Fit the drawing to the optical elements, including the mirror aperture and
+// focal marks. Keep a single scale on both axes so the ray angles stay true.
+function mirrorPlot(V,m){
+ // The 3D detector may be far along a diverging ray. Fit the construction,
+ // then let those rays continue to the edge of this viewport.
+ const pts=m.rays.flatMap(ray=>m.extensions.length?ray.points.slice(0,2):ray.points).concat(m.extensions.map(e=>e.b));
+ for(const o of m.items){
+  if(['viewer','detector','screen'].includes(o.kind))continue;
+  const a=o.angle||0;
+  if(o.kind==='mirror'){
+   for(const s of [-1,1])pts.push([o.x-s*o.size*Math.sin(a),o.y+s*o.size*Math.cos(a)]);
+  }else pts.push([o.x,o.y],[o.x,o.y+o.size]);
+ }
+ const marks=m.labels.filter(p=>['F','C'].includes(p.name.en));
+ marks.forEach(p=>pts.push([p.x,0]));
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ const left=Math.min(...xs),right=Math.max(...xs),top=Math.max(...ys),bottom=Math.min(...ys);
+ const pad=Math.min(30,V.w*.08),foot=m.axis?56:18;
+ const headroom=m.items.some(o=>o.kind==='forklift')?Math.max(35,V.h*.14):18;
+ const k=Math.max(.01,Math.min((V.w-2*pad)/(right-left),(V.h-foot-headroom)/(top-bottom)));
+ const map=([a,b])=>[V.w/2+(a-(left+right)/2)*k,(V.h-foot+headroom)/2-(b-(top+bottom)/2)*k];
+ return {map,marks};
+}
+
+// Principal rays meet at the vertex plane in the paraxial construction.
+// Show the curved edge behind that plane and redraw arrows above the rays.
+function mirrorSymbols(x,S,plot){
+ const {model:m}=S,{map}=plot;
+ if(!m.axis)return;
+ const mirror=m.items.find(o=>o.kind==='mirror');
+ const [vx,vy]=map([0,0]),h=map([0,-mirror.size])[1]-vy;
+ x.lineWidth=3;x.strokeStyle='#92e2eb';x.fillStyle='#73c1d539';
+ x.beginPath();x.moveTo(vx,vy-h);x.lineTo(vx,vy+h);
+ if(mirror.curve)x.quadraticCurveTo(vx+mirror.curve*Math.min(23,h*.23),vy,vx,vy-h);
+ x.fill();x.stroke();
+ for(const o of m.items){
+  if(!['candle','forklift','image','virtual','forkliftImage'].includes(o.kind)||(o.wait&&S.travel<o.wait))continue;
+  const [a,b]=map([o.x,0]),y=map([o.x,o.size])[1];
+  const sign=Math.sign(o.size),height=Math.abs(y-b);
+  const head=Math.min(12,height*.75),width=Math.min(6,Math.max(2,head*.55));
+  x.fillStyle=x.strokeStyle=o.wait?'#dfb5ff':'#ffcb75';
+  x.lineWidth=4;x.beginPath();x.moveTo(a,b);x.lineTo(a,y+sign*head*.8);x.stroke();
+  x.beginPath();x.moveTo(a,y);x.lineTo(a-width,y+sign*head);x.lineTo(a+width,y+sign*head);x.fill();
+ }
+
+}
+
+function mirrorLabels(x,V,m,plot,L){
+ if(!m.axis)return;
+ const {map,marks}=plot,axis=map([0,0])[1];
+ x.textBaseline='middle';x.textAlign='center';
+ x.font='700 '+(V.w<340?14:V.w>850?20:16)+'px system-ui';
+ const positions=marks.map(p=>map([p.x,0])[0]);
+ for(let i=0;i<marks.length;i++){
+  const a=positions[i],dir=Math.sign(positions[1]-positions[0])||1;
+  const shift=Math.max(0,(34-Math.abs(positions[1]-positions[0]))/2);
+  const b=Math.max(15,Math.min(V.w-15,a+dir*(i?shift:-shift)));
+  const y=axis+Math.min(38,(V.h-40-axis)*.7);
+  x.beginPath();x.strokeStyle='#c0d9df';x.lineWidth=1.4;
+  x.moveTo(a,axis);x.lineTo(b,y-10);x.stroke();
+  x.beginPath();x.arc(a,axis,3.6,0,Math.PI*2);x.fillStyle='#effaff';x.fill();
+  x.fillStyle='#122632';x.beginPath();x.roundRect(b-12,y-11,24,22,5);x.fill();
+  x.fillStyle='#f2fbff';x.fillText(marks[i].name.en,b,y);
+ }
+ // Use a separate key for object and image. At C both have the same x.
+ const object=m.items.find(o=>o.kind==='forklift'||o.kind==='candle');
+ const image=m.items.find(o=>o.wait&&['image','virtual','forkliftImage'].includes(o.kind));
+ const keys=[[object.kind==='forklift'?tr(L,'Forklift','الرافعة'):tr(L,'Object','الجسم'),'#ffcb75']];
+ if(image)keys.push([m.extensions.length?tr(L,'Virtual image','صورة وهمية'):tr(L,'Real image','صورة حقيقية'),'#dfb5ff']);
+ x.direction=ar(L)?'rtl':'ltr';x.font='bold '+(V.w<340?13:V.w>850?20:16)+'px system-ui';
+ keys.forEach(([label,c],i)=>{
+  const width=V.w/keys.length,mid=width*((ar(L)?keys.length-i-1:i)+.5);
+  const half=Math.min(width-30,x.measureText(label).width)/2;
+  const px=mid+(ar(L)?1:-1)*(half+5),y=V.h-21;
+  const sign=i&&image.size<0?-1:1;
+  arrow(x,px,y+9*sign,px,y-9*sign,c,3);
+  x.fillStyle=c;x.fillText(label,mid+(ar(L)?-7:7),y,width-30);
+ });
+}
+
+// The bench shares the existing Graphs switch and simulation clock. Only
+// the two pages scroll, leaving the apparatus and its controls in place.
+function mountMirrorPages(host){
+ const scene=host.querySelector('.scene');
+ const split=document.createElement('div');split.className='mb-split';
+ scene.before(split);split.append(scene);
+ const card=document.createElement('section');card.className='mb-card';
+ card.innerHTML='<div class="mb-head"><div class="seg"><button type="button" aria-controls="mb-plot"></button><button type="button" aria-controls="mb-work"></button></div>'+
+  '<button type="button" class="btn mb-expand"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6"/></svg></button></div>'+
+  '<div class="mb-pages"><div id="mb-plot"><canvas role="img"></canvas></div><div id="mb-work" tabindex="0"></div></div>';
+ split.append(card);
+ const [graph,calc,expand]=card.querySelectorAll('button');
+ const dialog=document.createElement('dialog');
+ dialog.className='mb-dialog';host.append(dialog);
+ const pages=card.querySelector('.mb-pages'),work=pages.lastElementChild,canvas=card.querySelector('canvas');
+ const ctx=canvas.getContext('2d'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+ let current=0,language,model,travel,dirty=true,locked=0;
+ function select(index){
+  if(!index&&current)dirty=true;
+  current=index;
+  graph.setAttribute('aria-pressed',String(!index));calc.setAttribute('aria-pressed',String(!!index));
+  work.tabIndex=index?0:-1;
+ }
+ function go(index,instant=false){
+  select(index);
+  pages.scrollTo({left:(ar(language)?-1:1)*index*pages.clientWidth,behavior:instant||motion.matches?'instant':'smooth'});
+ }
+ pages.addEventListener('scroll',()=>{
+  if(!pages.clientWidth)return;
+  const index=Number(Math.abs(pages.scrollLeft)>pages.clientWidth/2);
+  if(index!==current)select(index);
+ });
+ graph.onclick=()=>go(0);calc.onclick=()=>go(1);
+ card.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||e.target===expand)return;
+  if(e.target===work&&['Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const next=e.key==='Home'?0:e.key==='End'?1:Number((e.key==='ArrowRight')!==ar(language));
+  go(next);[graph,calc][next].focus({preventScroll:true});
+ });
+ pages.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+  const down=e.deltaY>0;
+  if(current&&(down?work.scrollTop+work.clientHeight<work.scrollHeight-1:work.scrollTop>1))return;
+  if(performance.now()<locked){e.preventDefault();return}
+  if(Number(down)===current)return;
+  e.preventDefault();locked=performance.now()+400;go(Number(down));
+ },{passive:false});
+ function size(big){
+  if(big&&!dialog.open){dialog.append(card);dialog.showModal();expand.focus()}
+  else if(!big&&dialog.open)dialog.close();
+  if(!big&&card.parentNode===dialog){split.append(card);expand.focus({preventScroll:true})}
+  expand.setAttribute('aria-pressed',String(big));
+  expand.title=big?tr(language,'Show bench','إظهار المنضدة'):tr(language,'Enlarge','تكبير');
+  expand.setAttribute('aria-label',expand.title);
+  expand.querySelector('path').setAttribute('d',big?'M10 4v6H4M14 4v6h6M20 14h-6v6M4 14h6v6':'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6');
+ }
+ expand.onclick=()=>size(!dialog.open);
+ dialog.addEventListener('close',()=>size(false));
+ new ResizeObserver(()=>{
+  if(!pages.clientWidth)return;
+  go(current,true);dirty=true;
+ }).observe(pages);
+ new MutationObserver(()=>{
+  if(dialog.open&&(host.classList.contains('sk-nohud')||host.hasAttribute('data-rays')))size(false);
+ }).observe(host,{attributeFilter:['class','data-rays']});
+ function update(S,L){
+  const m=S.model;
+  if(model!==m||language!==L){
+   if(language!==L){
+    language=L;card.dir=ar(L)?'rtl':'ltr';card.lang=L;
+    graph.textContent=tr(L,'Ray diagram','مخطط الأشعة');
+    calc.textContent=tr(L,'Calculations','الحسابات');
+    card.setAttribute('aria-label',tr(L,'Mirror analysis','تحليل المرآة'));
+    dialog.setAttribute('aria-label',card.getAttribute('aria-label'));
+    size(dialog.open);go(current,true);
+   }
+   const equations=[m.law];
+   if(m.law===laws.image)equations.push('m = −xᵢ/xₒ = hᵢ/hₒ');
+   work.innerHTML='<div class="mb-laws" dir="ltr">'+equations.map(eq=>'<div>'+eq+'</div>').join('')+'</div><dl>'+
+    m.rows.map(([key,value])=>'<div><dt>'+key[L]+'</dt><dd dir="ltr">'+value+'</dd></div>').join('')+'</dl>';
+   canvas.setAttribute('aria-label',graph.textContent+' · '+(m.result?.[L]||m.law));
+   model=m;dirty=true;
+  }
+  if(!dirty&&(travel===S.travel||current===1))return;
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!w||!h)return;
+  const ratio=Math.min(2,devicePixelRatio||1);
+  if(dirty){
+   if(canvas.width!==Math.round(w*ratio))canvas.width=Math.round(w*ratio);
+   if(canvas.height!==Math.round(h*ratio))canvas.height=Math.round(h*ratio);
+   ctx.setTransform(ratio,0,0,ratio,0,0);
+  }
+  ctx.clearRect(0,0,w,h);
+  diagram(ctx,{w,h},S,true,L);
+  travel=S.travel;dirty=false;
+ }
+ return update;
+}
+let updateMirrorPages;
+
+function diagram(x,V,S,detail,mirrorLang){
+ const m=S.model,plot=mirrorLang&&mirrorPlot(V,m),map=plot?plot.map:project2(V,m),k=map([1,0])[0]-map([0,0])[0];
  function stroke(points,c,width=1,dash=[]){x.beginPath();x.strokeStyle=c;x.lineWidth=width;x.setLineDash(dash);points.forEach((p,i)=>i?x.lineTo(...map(p)):x.moveTo(...map(p)));x.stroke();x.setLineDash([])}
  x.save();x.direction='ltr';
- if(m.axis)stroke([[-m.width,0],[m.width,0]],'#698895',1,[4,4]);
+ if(plot&&m.axis){
+  const y=map([0,0])[1];x.strokeStyle='#9ab8c3';x.setLineDash([5,5]);x.lineWidth=1.5;
+  x.beginPath();x.moveTo(10,y);x.lineTo(V.w-10,y);x.stroke();x.setLineDash([]);
+ }else if(m.axis)stroke([[-m.width,0],[m.width,0]],'#698895',1,[4,4]);
  (m.guides||[]).forEach(g=>stroke(g,'#819ba7',1,[4,4]));
  for(const o of m.items){
+  if(plot&&m.axis)continue;
   if(o.wait&&S.travel<o.wait)continue;
   const [cx,cy]=map([o.x,o.y]),h=o.size*k;
   x.save();x.translate(cx,cy);x.rotate(-(o.angle||0));x.strokeStyle='#79c9d6';x.fillStyle='#73c1d535';x.lineWidth=2;
@@ -693,8 +930,9 @@ function diagram(x,V,S,detail){
  }
  for(const mark of m.depthMarks||[])if(S.travel>=mark.wait)arrow(x,...map([mark.x,mark.y]),...map([mark.x+mark.dx,mark.y]),'#e3ab67',2);
  m.rays.forEach(r=>{const points=litPoints(r,S.travel);for(let j=1;j<points.length;j++)stroke([points[j-1],points[j]],m.spectral&&(j===1||m.prism&&j===2)?'#fff0d4':r.color,detail?2.4:1.8);const p=map(points.at(-1));x.fillStyle=r.color;x.beginPath();x.arc(...p,2.5,0,2*Math.PI);x.fill()});
- m.extensions.forEach(e=>{if(S.travel>=e.start)stroke([e.a,e.b],'#cbade0',1.4,[4,4])});
- x.fillStyle='#e1eef2';x.textAlign='center';x.font='bold 12px system-ui';for(const p of m.labels){x.fillText(p.name[S.lang||'en'],...map([p.x,p.y]))}
+ m.extensions.forEach(e=>{if(S.travel>=e.start)stroke([e.a,e.b],'#cbade0',plot?2:1.4,[4,4])});
+ if(plot){mirrorSymbols(x,S,plot);mirrorLabels(x,V,m,plot,mirrorLang)}
+ else {x.fillStyle='#e1eef2';x.textAlign='center';x.font='bold 12px system-ui';for(const p of m.labels){x.fillText(p.name[S.lang||'en'],...map([p.x,p.y]))}}
  x.restore();
 }
 
@@ -758,9 +996,14 @@ function makeSpec(id,title,params,beats){
   readout(S,P,L){return S.model.rows.map(([k,v])=>[k[L],typeof v==='string'?v:v[L]])},
   badge(S,P,L){return S.travel<S.model.end?tr(L,'Light travelling · slowed','انتشار الضوء · عرض بطيء'):S.model.result?.[L]||tr(L,'Light reached receiver','وصل الضوء إلى المستقبل')},
   draw2d(x,V,C,S){x.fillStyle='#132934';x.fillRect(0,0,V.w,V.h);
+   if(id==='mirrors'){diagram(x,V,S,true,opticsLang);return}
    const wide=V.w>=640;x.save();if(!wide)x.translate(0,65);
    diagram(x,{w:wide?V.w*.65:V.w,h:wide?V.h:V.h-75},S,true);x.restore()},
   hud(x,V,C,S,P,L){
+   if(id==='mirrors'){
+    if(opticsLang!==L&&tab===id)changeLanguage(L,id);
+    updateMirrorPages?.(S,L);return;
+   }
    const m=S.model,A=ar(L),wide=V.w>=640,B=col2(V);
    x.save();x.direction='ltr';
    if(wide){panel(x,B[0],C,false,tr(L,'Ray diagram','مخطط الأشعة'),A);
@@ -787,7 +1030,8 @@ function makeSpec(id,title,params,beats){
    x.restore();
    if(opticsLang!==L&&tab===id)changeLanguage(L,id);
   },three:opticalStage(id)};
- return {id,title,lang:opticsLang,params,beats,module:mod,cam:'observer',alt:word('Light travelling on an optical bench','ضوء ينتشر على منضدة بصرية'),
+ // On phones the graph or calculations can stay visible below the 3D scene.
+ return {id,title,lang:opticsLang,params,beats,module:mod,observePlay:id==='mirrors',cam:'observer',alt:word('Light travelling on an optical bench','ضوء ينتشر على منضدة بصرية'),
   ui:{en:{observer:'Observer',zoom:'Ray view',ride:'At receiver'},ar:{observer:'المراقب',zoom:'منظر الأشعة',ride:'عند المستقبل'}},
   elements:[{id:'path',label:word('Light path','مسار الضوء'),note:word('Solid lines show light. Dashes trace virtual rays backward. Travel is slowed so you can follow it.','تمثّل الخطوط المتصلة مسار الضوء. توضح الخطوط المتقطعة امتدادات الأشعة الوهمية إلى الخلف. أُبطئ العرض لتتبع الضوء.')},
   ...(id==='refraction'?[]:[{id:'construction',label:word('Principal rays','الأشعة الرئيسية'),note:id==='mirrors'
@@ -1390,7 +1634,7 @@ function drawAll(){if(!C.ink)readColors();
   if(tab===id&&!opticsKits[id]){
    const host=$('#p-'+id);opticsKits[id]=SimKit.mount(host,spec);
    const key=document.createElement('div');key.className='opt-key';host.querySelector('.scene').after(key);keyText(key,opticsLang);
-   if(id==='mirrors')mirrorLesson.mount(host);
+   if(id==='mirrors'){updateMirrorPages=mountMirrorPages(host);mirrorLesson.mount(host)}
   }
   if(opticsKits[id])opticsKits[id].setActive((id!=='mirrors'||!mirrorLesson.active())&&tab===id);
  }
