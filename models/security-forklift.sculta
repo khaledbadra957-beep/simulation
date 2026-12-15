@@ -1,0 +1,33 @@
+# Rebuild: npx -y sculta-3d@0.4.7 eval --scene --out models/security-forklift.glb models/security-forklift.sculta
+# Z up. Three (x,y,z) maps to Sculta (x,-z,y). Tyres rest at z=0.
+# Local height 1, roof at the object tip. Image uses the same mesh at the calculated height.
+_yellow = (0.99,0.67,0.13)
+_ink = (0.13,0.21,0.26)
+_chrome = (0.66,0.74,0.78)
+chassis = box(0.86,0.474,0.175,at=(-0.213,0,0.24)) | bevel(vertical,0.052,segs=4) | bevel(top_rim,0.017) | mat("paint",color=_yellow)
+weight = box(0.342,0.505,0.205,at=(-0.50,0,0.395)) | bevel(vertical,0.062,segs=4) | bevel(top_rim,0.024,segs=2) | mat("weight",color=_yellow)
+grille = box(0.02,0.3,0.112,at=(-0.675,0,0.399)) | bevel(all,0.008) | mat("grille",color=_ink)
+vents = box(0.168,0.514,0.016,at=[(-0.526,0,0.366),(-0.526,0,0.399),(-0.526,0,0.432)]) | mat("vent",color=_ink)
+step = box(0.225,0.556,0.029,at=(-0.16,0,0.258)) | bevel(vertical,0.01) | mat("step",color=_ink)
+# Paired tyres and inset wheel hubs. Larger wheels behind the mast.
+frontTyres = cyl(0.161,0.112,segs=32,axis=y,at=[(0.098,0.217,0.161),(0.098,-0.217,0.161)]) | bevel(all,0.01) | mat("rubber",color=(0.095,0.123,0.139),roughness=0.8)
+rearTyres = cyl(0.135,0.112,segs=32,axis=y,at=[(-0.491,0.217,0.135),(-0.491,-0.217,0.135)]) | bevel(all,0.01) | mat("rubber",color=(0.095,0.123,0.139),roughness=0.8)
+rims = cyl(0.083,0.025,segs=20,axis=y,at=[(0.098,0.274,0.161),(0.098,-0.274,0.161),(-0.491,0.274,0.135),(-0.491,-0.274,0.135)]) | mat("metal",color=_chrome,metallic=0.45)
+hubs = cyl(0.047,0.023,segs=12,axis=y,at=[(0.098,0.289,0.161),(0.098,-0.289,0.161),(-0.491,0.289,0.135),(-0.491,-0.289,0.135)]) | mat("hub",color=_yellow)
+# Safety cage and open cab.
+roof = box(0.61,0.514,0.055,at=(-0.183,0,0.9725)) | bevel(vertical,0.035,segs=4) | bevel(top_rim,0.01) | mat("roof",color=_yellow)
+posts = box(0.038,0.038,0.64,at=[(-0.434,0.211,0.636),(-0.434,-0.211,0.636),(0.079,0.211,0.636),(0.079,-0.211,0.636)]) | bevel(vertical,0.005) | mat("cage",color=_ink)
+rails = box(0.565,0.038,0.034,at=[(-0.179,0.211,0.933),(-0.179,-0.211,0.933)]) | mat("rails",color=_ink)
+seat = box(0.237,0.296,0.074,at=(-0.241,0,0.438)) | bevel(all,0.02,segs=2) | mat("seat",color=(0.22,0.27,0.30))
+seatBase = box(0.168,0.24,0.087,at=(-0.236,0,0.365)) | mat("seatBase",color=_ink)
+back = box(0.069,0.30,0.261) | bevel(all,0.022,segs=2) | rot(0,-9,0) | move(-0.36,0,0.562) | mat("seatBack",color=(0.22,0.27,0.30))
+column = cyl(0.024,0.304,segs=12) | rot(0,-20,0) | move(0.046,0,0.467) | mat("column",color=_ink)
+steering = pipe(0.093,0.074,0.023,segs=20) | rot(0,-20,0) | move(-0.006,0,0.61) | mat("steering",color=_ink)
+spoke = box(0.018,0.157,0.015,at=(-0.006,0,0.61)) | mat("spoke",color=_ink)
+# Lift channels with inset guides, carriage and two tapered fork tines.
+mast = box(0.069,0.062,0.833,at=[(0.236,0.164,0.539),(0.236,-0.164,0.539)]) | bevel(vertical,0.007) | mat("mast",color=_ink)
+guides = box(0.028,0.016,0.789,at=[(0.239,0.197,0.537),(0.239,-0.197,0.537)]) | mat("guides",color=_chrome,metallic=0.5)
+bar = box(0.065,0.36,0.051,at=(0.236,0,0.919)) | mat("cap",color=_ink)
+carriage = box(0.069,0.429,0.098,at=(0.29,0,0.338)) | bevel(all,0.009) | mat("carriage",color=(0.24,0.34,0.39))
+_tine = extrude2d([(0.298,0.119),(0.7,0.119),(0.70,0.139),(0.333,0.165),(0.333,0.379),(0.298,0.379)],-0.031,0.031) | rot(90,0,0)
+forks = (_tine | move(0,0.144,0)) | add(_tine | move(0,-0.144,0)) | mat("tines",color=(0.44,0.55,0.61),metallic=0.46)

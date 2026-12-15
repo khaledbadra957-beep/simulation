@@ -251,7 +251,10 @@ function buildApparatus(T,g,o,floor){
   const h=s;box(h*.95,h*.36,h*.52,0xe5a52c,-h*.2,h*.34);box(h*.1,h*.85,h*.1,hardware.foot,h*.25,h*.55);
   box(h*.5,h*.07,h*.08,hardware.steel,h*.45,h*.16);box(h*.63,h*.06,h*.5,0xf9b648,-h*.2,h*.97);
   for(const dx of [-.46,.08]){box(h*.05,h*.47,h*.05,hardware.foot,h*dx,h*.72);for(const z of [-.25,.25])ball(0x23303a,h*dx,h*.14,h*z,h*.14)}
-  stand(-.05);
+  if(o.kind==='forklift'){
+   const start=a.children.length;
+   stand(-.05);a.children.slice(start).forEach(mesh=>mesh.userData.objectSupport=true);
+  }
  }else if(o.kind==='mirror'||o.kind==='lens'){
   const pts=[];for(let j=0;j<=24;j++){
    const r=j/24,curve=o.curve||0,bulge=(1-r*r)*s*.14;
@@ -259,7 +262,14 @@ function buildApparatus(T,g,o,floor){
   }
   for(let j=24;j>=0;j--){const p=pts[j];pts.push(new T.Vector2(p.x,o.kind==='mirror'?p.y+.065:-p.y))}
   const glass=mesh3(T,a,new T.LatheGeometry(pts,48),o.kind==='mirror'?0x9abcc4:hardware.glass,0,0,0,o.kind==='mirror'?.70:.33);
-  glass.rotation.z=-Math.PI/2;const ring=mesh3(T,a,new T.TorusGeometry(s,.035,8,64),hardware.brass,0,0,0);ring.rotation.y=Math.PI/2;stand(-s);
+  glass.rotation.z=-Math.PI/2;const ring=mesh3(T,a,new T.TorusGeometry(s,.035,8,64),hardware.brass,0,0,0);ring.rotation.y=Math.PI/2;
+  if(o.kind==='mirror'&&o.angle!=null){
+   const start=a.children.length;
+   stand(0);
+   // The simple fallback also keeps its post upright.
+   const post=new T.Group();
+   post.add(...a.children.slice(start));post.rotation.z=-o.angle;post.position.z=-.32;a.add(post);
+  }else stand(-s);
  }else if(o.kind==='screen'||o.kind==='detector'){
   box(.055,2*s,.96,hardware.paper,.03,0,0,.32);box(.09,.045,1.05,hardware.brass,0,-s);box(.09,.045,1.05,hardware.brass,0,s);stand(-s);
  }else if(o.kind==='box'){box(.62,s*1.5,.48,hardware.foot,-.34);box(.12,s*1.3,.40,hardware.brass,-.07);box(.035,s*.32,.16,0xffe6a3); }
@@ -271,18 +281,168 @@ function buildApparatus(T,g,o,floor){
  else if(o.kind==='eye'){const globe=ball(0xcadbd6,.87,0,0,1.13,.17);globe.scale.y=.92;box(.055,1.7,.65,0xce8b71,2,0,0,.4)}
  return a;
 }
+// Detailed apparatus uses the same local origins as the simple bench. The
+// optical model owns the aperture, image height, ray timing and pivot angle.
+function mountMirrorModels(T,bench,m,floor,items,base,current){
+ if(!window.ModelKit)return;
+ // The GLTF geometry belongs to ModelKit. Each instance owns its material
+ // so it can be tinted or disposed without modifying a later experiment.
+ function part(parent,parts,key,x=0,y=0,z=0){
+  const mesh=parts[key].clone();
+  mesh.material=mesh.material.clone();
+  mesh.position.set(x,y,z);
+  // This r128 stage outputs linear colour. Match the lab's existing palette.
+  mesh.material.color.convertLinearToSRGB();
+  mesh.material.metalness*=.53;
+  mesh.material.envMapIntensity=.48;
+  parent.add(mesh);
+  return mesh;
+ }
+ function group(parent,x=0,y=0,z=0){
+  const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;
+ }
+ function replace(node,detail){
+  for(const child of node.children)if(!child.userData.objectSupport)child.visible=false;
+  node.add(detail);
+ }
+ function stand(parts,parent,top,bottom,z=0){
+  const length=top-bottom;
+  if(length<=0)return;
+  const g=group(parent,0,bottom,z);
+  const compact=Math.min(1,length/.52);
+  const foot=group(g);foot.scale.y=compact;
+  for(const name of ['shoe','runners','screws','socket','lock'])part(foot,parts,name);
+  const start=.28*compact;
+  part(g,parts,'stem',0,start).scale.y=length-start;
+  part(g,parts,'saddle',0,length).scale.y=compact;
+ }
+ ModelKit.mount(T,'mirror-bench',current,parts=>{
+  const rail=new T.Group(),mid=(m.right+m.left)/2;
+  part(rail,parts,'plinth',mid,floor).scale.x=m.right-m.left+.7;
+  part(rail,parts,'guides',mid,floor).scale.x=m.right-m.left+.48;
+  part(rail,parts,'inlay',mid,floor).scale.x=m.right-m.left+.59;
+  const swaps=[];
+  m.items.forEach((o,i)=>{
+   const node=items[i][0],detail=new T.Group(),s=o.size;
+   const bottom=floor-o.y+.07;
+   if(o.kind==='forklift'){
+    stand(parts,group(rail,o.x,o.y),-.025,bottom);
+    return;
+   }
+   if(o.kind==='mirror'){
+    const rim=group(detail);rim.scale.setScalar(s);
+    for(const key of ['bezel','band','lip'])part(rim,parts,key);
+    const glass=part(rim,parts,o.curve?'curved':'flat');
+    if(o.curve<0)glass.rotation.y=Math.PI;
+    Object.assign(glass.material,{transparent:true,opacity:.53,depthWrite:false,side:T.FrontSide});
+    if(!m.axis){
+     // The pivot stays on the rear edge while the face turns about Z.
+     const support=group(rail,o.x,o.y);
+     stand(parts,support,0,bottom,-.54);
+     part(support,parts,'pivot',0,0,-.54);
+     part(support,parts,'dial',0,0,-(s+.54)/2).scale.z=(s-.54+.15)/.29;
+     part(rim,parts,'pivot',0,0,1);
+     part(rim,parts,'dial',0,0,1);
+    }else stand(parts,detail,-s,bottom);
+   }else if(['candle','virtual','image'].includes(o.kind)){
+    const image=o.kind!=='candle';
+    if(!image){
+     stand(parts,detail,-.08,bottom);
+     part(detail,parts,'cup');
+    }
+    const candle=group(detail);
+    const width=Math.min(1,Math.abs(s)*2);
+    candle.scale.set(width,s,width);
+    for(const key of ['wax','wick','flame']){
+     const obj=part(candle,parts,key);
+     if(image){
+      obj.renderOrder=3;
+      obj.material.color.setHex(key==='flame'?0xdcc1ff:0xbaa6de);
+      Object.assign(obj.material,{transparent:true,opacity:.65,depthWrite:false});
+     }
+     if(key==='flame')obj.material.emissive.setHex(image?0x8458a3:0xe66c0e);
+    }
+   }else if(o.kind==='screen'||o.kind==='detector'){
+    // Preserve the translucent surface and the exact extent of the ray hits.
+    mesh3(T,detail,new T.BoxGeometry(.055,2*s,.96),hardware.paper,.03,0,0,.32);
+    for(const name of ['frameSides','frameEnds'])part(detail,parts,name,.03).scale.y=s;
+    stand(parts,detail,-s,bottom);
+   }else return;
+   swaps.push([node,detail]);
+  });
+  base.forEach(obj=>obj.visible=false);
+  for(const [node] of items)for(const obj of node.children)if(obj.userData.objectSupport)obj.visible=false;
+  bench.add(rail);
+  swaps.forEach(([node,detail])=>replace(node,detail));
+ });
+
+ if(!m.items.some(o=>o.kind==='forklift'))return;
+ ModelKit.mount(T,'security-forklift',current,parts=>{
+  m.items.forEach((o,i)=>{
+   if(o.kind!=='forklift'&&o.kind!=='forkliftImage')return;
+   const node=items[i][0],detail=new T.Group();
+   // At small distances keep the forks in front of the mirror. The roof
+   // remains at the exact object or image tip used by the rays.
+   const scale=Math.min(o.size,Math.abs(o.x)/.76);
+   detail.scale.set(scale,o.size,scale);
+   for(const name of Object.keys(parts)){
+    const mesh=part(detail,parts,name);
+    if(o.kind==='forkliftImage'){
+     // Draw the schematic image through the translucent mirror.
+     mesh.renderOrder=3;
+     mesh.material.color.lerp(new T.Color(0xd6b1fb),.59);
+     Object.assign(mesh.material,{transparent:true,opacity:.74,depthWrite:false});
+    }
+   }
+   replace(node,detail);
+  });
+ });
+}
+// Keep the bilingual tags legible when the camera moves far from a tall
+// apparatus. Stagger crowded tags vertically without moving their anchors.
+function sizeMirrorTags(T,sc,getTags){
+ const point=new T.Vector3(),placed=[];
+ sc.onBeforeRender=(renderer,scene,camera)=>{
+  const tags=getTags();
+  if(!tags?.length)return;
+  const {clientWidth:w,clientHeight:h}=renderer.domElement;
+  if(!w||!h)return;
+  const px=h<370?22:25,unit=2*px/(h*camera.projectionMatrix.elements[5]);
+  placed.length=0;
+  for(const sprite of tags){
+   point.copy(sprite.position).project(camera);
+   const ratio=sprite.userData.mark?1.18:2.67;
+   const x=(1+point.x)*w/2,y=(1-point.y)*h/2;
+   let dy=sprite.userData.offset||0;
+   for(let i=0;i<tags.length;i++){
+    const overlap=placed.some(p=>Math.abs(p.x-x)<(p.ratio+ratio)*px/2+2&&Math.abs(p.y-y-dy)<px);
+    if(!overlap)break;
+    dy+=px;
+   }
+   placed.push({x,y:y+dy,ratio});
+   sprite.center.y=.5+dy/px;
+   sprite.scale.set(ratio*unit,unit,1);
+   sprite.updateMatrixWorld();
+  }
+ };
+}
 function disposeGroup(group){
- group.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});
+ group.traverse(o=>{if(!o.userData.keepShape)o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});
 }
 function opticalStage(id){
- let root,rig,model,rayLines,segments,heads,delayed,extLines,sprites;
+ let loadDetails,root,rig,model,rayLines,segments,heads,delayed,extLines,sprites;
  function setup(T,m){
   if(rig){root.remove(rig);disposeGroup(rig)}
   rig=new T.Group();root.add(rig);model=m;const floor=-Math.max(1.1,...m.items.filter(o=>o.kind!=='medium').map(o=>-o.y+(o.kind==='mirror'||o.kind==='lens'||o.kind==='screen'?o.size:0)))-.42;
   mesh3(T,rig,new T.BoxGeometry(m.right-m.left+.7,.18,2.65),0x325260,(m.left+m.right)/2,floor-.12,0);
   for(const z of [-.63,.63])mesh3(T,rig,new T.BoxGeometry(m.right-m.left+.48,.12,.09),hardware.steel,(m.left+m.right)/2,floor+.02,z);
+  const base=rig.children.slice();
   for(let x=Math.ceil(m.left*2)/2;x<=m.right;x+=.5)mesh3(T,rig,new T.BoxGeometry(.018,.012,Number.isInteger(x)?.21:.10),0xcedbd6,x,floor-.019,1.10);
   delayed=m.items.map(o=>[buildApparatus(T,rig,o,floor),o.wait||0]);
+  if(id==='mirrors'){
+   const mine=rig;
+   loadDetails=()=>mountMirrorModels(T,mine,m,floor,delayed,base,()=>rig===mine&&mine.parent===root);
+  }
   for(const mark of m.depthMarks||[]){
    const a=new T.ArrowHelper(new T.Vector3(Math.sign(mark.dx),0,0),new T.Vector3(mark.x,mark.y,.14),Math.abs(mark.dx),0xe3ab67,.14,.09);
    rig.add(a);delayed.push([a,mark.wait]);
@@ -300,14 +460,54 @@ function opticalStage(id){
    const l=line(0xd1aee8,32),v=[];for(let i=0;i<16;i++){const p=t=>[e.a[0]+(e.b[0]-e.a[0])*t,e.a[1]+(e.b[1]-e.a[1])*t,.025];v.push(p(i/16),p((i+.5)/16))}
    const seg=new T.LineSegments(l.geometry,l.material);rig.remove(l);rig.add(seg);setLine(seg,v);return seg;
   });
-  sprites=m.labels.map(p=>{const s=label3(T,p.name.en,'#122631',.32);s.position.set(p.x,p.y,.16);rig.add(s);return s});
+  sprites=m.labels.map(p=>{
+   const s=label3(T,p.name.en,'#122631',.32);
+   s.position.set(p.x,p.y,.16);
+   if(id==='mirrors'){
+    const security=m.items.some(o=>o.kind==='forklift');
+    const mark=p.name.en==='C'||p.name.en==='F';
+    s.material.sizeAttenuation=false;s.userData.mark=mark;
+    if(security)s.userData.offset=p.name.en==='Virtual'?-10:p.name.en==='Forklift'?10:0;
+    if(mark){
+     // Use compact letter tags so F and C remain distinct from the image.
+     s.material.map.repeat.x=.45;s.material.map.offset.x=.275;
+     s.position.y=security?(p.name.en==='C'?-1.45:-.78):-.34;
+    }else{
+     if(security&&p.name.en==='Virtual'){
+      s.position.y=m.items.find(o=>o.kind==='forkliftImage').size+.46;
+      s.position.x+=.45;
+     }
+    }
+    s.material.depthTest=false;s.renderOrder=5;
+   }
+   rig.add(s);return s;
+  });
  }
  function camera(S,zoom){const m=S.model,e=sceneEl(),aspect=e?e.clientWidth/Math.max(1,e.clientHeight):1.5;
   const cx=(m.right+m.left)/2;
+  if(id==='mirrors'&&m.items.some(o=>o.kind==='forklift')){
+   // Centre the asymmetric security setup between the rail and the detector.
+   const target=m.items.find(o=>o.kind==='detector');
+   const top=target.y+target.size,base=-m.items.find(o=>o.kind==='mirror').size-.62;
+   const y=(base+top)*.5;
+   const d=Math.max((top-base)*1.41,(m.right-m.left+1.8)*1.47/Math.max(.65,aspect));
+   return {pos:[cx+(zoom?0:-d*.32),y+(zoom?0:d*.21),d*(zoom ? .93 : 1)],look:[cx,y,0]};
+  }
+  if(id==='mirrors'&&m.items.some(o=>o.kind==='virtual')&&m.labels.some(p=>p.name.en==='C')){
+   const left=Math.min(m.left,...m.labels.map(p=>p.x-.35)),middle=(m.right+left)/2;
+   const distance=Math.max(m.height*3.05,(m.right-left)*1.43/Math.max(.65,aspect));
+   return {pos:[middle+(zoom?0:-distance*.38),zoom ? .01 : distance*.22,distance],look:[middle,0,0]};
+  }
   const d=Math.max(m.height*3.05,(m.right-m.left)*2/Math.max(.65,aspect));
   return clear({pos:[cx+(zoom?0:-d*.38),zoom?.01:d*.22,d*(zoom?.93:1)],look:[cx,0,0]},.72)}
- return {build(T,sc){if(rig)disposeGroup(rig);sc.background=new T.Color(0x152b37);root=new T.Group();sc.add(root);rig=null;model=null;lights(T,sc)},
+ return {build(T,sc){if(rig)disposeGroup(rig);sc.background=new T.Color(0x152b37);root=new T.Group();sc.add(root);rig=null;model=null;lights(T,sc);
+   if(id==='mirrors')sizeMirrorTags(T,sc,()=>sprites);
+  },
   update(T,S){const m=S.model;if(model!==m)setup(T,m);
+   // Intro shares this kit. Wait until the student actually opens the bench.
+   if(loadDetails&&document.documentElement.dataset.screen==='mirrors'&&!document.getElementById('p-mirrors').hasAttribute('data-rays')){
+    loadDetails();loadDetails=null;
+   }
    m.rays.forEach((r,i)=>{const path=litPoints(r,S.travel),tip=path[path.length-1],prev=path[path.length-2]||tip;
     segments[i].forEach((tube,j)=>{tube.visible=j+1<path.length;if(!tube.visible)return;
      const a=path[j],b=path[j+1],len=dist(a,b);tube.visible=len>1e-6;if(!tube.visible)return;
