@@ -114,9 +114,10 @@ test('The projection distinguishes actual light from virtual extensions',()=>{
 // Optical bench. Use the same presets, projection and labels as the running lab.
 const benchModel=vm.runInNewContext(
  src.slice(src.indexOf('const qn='),src.indexOf('function alpha2('))+
- src.slice(src.indexOf('const word='),src.indexOf('function turnMirror('))+
+ src.slice(src.indexOf('const rad='),src.indexOf('const qn='))+
+ src.slice(src.indexOf('const word='),src.indexOf('function transmit('))+
  src.slice(src.indexOf('function mirrorPlot('),src.indexOf('function mirrorSymbols('))+
- '\n({imageBench,mirrorPlot})'
+ '\n({imageBench,mirrorPlot,turnMirror,mirrorBaseCm})'
 );
 test('The security mirror keeps the forklift, image, F and C in the graph',()=>{
  const m=benchModel.imageBench({mode:3,distance:40},true);
@@ -141,4 +142,32 @@ test('The bench keeps the same scale on both axes throughout the distance slider
    }
   }
  }
+});
+
+test('The turning mirror normal is perpendicular and bisects the actual rays',()=>{
+ for(let turn=-35;turn<=35;turn++){
+  const m=benchModel.turnMirror({turn}),{angle,turn:a}=m.reflection;
+  const t=m.items.find(o=>o.kind==='mirror').angle;
+  const nx=-Math.cos(a),ny=-Math.sin(a);
+  near(-nx*Math.sin(t)+ny*Math.cos(t),0);
+  const [source,,end]=m.rays[0].points;
+  for(const [x,y] of [source,end])near((nx*x+ny*y)/Math.hypot(x,y),Math.cos(angle));
+  near(angle*180/Math.PI,52-turn);
+  assert.equal(m.rows[1][1],'90°');
+  assert.equal(m.rows[2][1],m.rows[3][1]);
+  const {map}=benchModel.mirrorPlot({w:340,h:265},m);
+  near(map([1,0])[0]-map([0,0])[0],map([0,0])[1]-map([0,1])[1]);
+ }
+});
+test('Centimetres reach the concave focus and centre, and preserve security mirror metres',()=>{
+ function at(mode,cm){
+  const distance=Number((cm*100/benchModel.mirrorBaseCm(mode)).toPrecision(15));
+  return benchModel.imageBench({mode,distance},true);
+ }
+ assert.equal(at(2,10).rows[2][1],'∞');
+ assert.equal(at(2,20).rows[2][1],'20.0 cm');
+ assert.equal(at(2,12.5).rows[2][1],'50.0 cm');
+ assert.equal(at(0,15).rows[1][1],'−15.0 cm');
+ assert.equal(at(3,200).rows[0][1],'2.0 m');
+ assert.equal(at(3,200).rows[2][1],'−0.40 m');
 });

@@ -9,7 +9,8 @@
 @media(max-width:639px){.opt-key{gap:4px 9px}.sk-wrap .scene .sk-hint{display:none}}
 
 #p-mirrors:not([data-mode="1"]) .field:has(#sk-mirrors-turn),
-#p-mirrors[data-mode="1"] .field:has(#sk-mirrors-distance),
+#p-mirrors .field:has(#sk-mirrors-distance[data-mounted]),
+#p-mirrors[data-mode="1"] .mb-distance,
 #p-refraction:not([data-mode="0"]) .field:has(:is(#sk-refraction-angle,#sk-refraction-from,#sk-refraction-to)),
 #p-lenses:is([data-mode="2"],[data-mode="3"]) .field:has(#sk-lenses-distance),
 #p-lenses:is([data-mode="0"],[data-mode="1"]) .field:has(#sk-lenses-glasses){display:none}
@@ -147,3 +148,9 @@
  #mb-work dl>div{padding:3px 0}
  .mb-laws{font-size:17px;padding:6px 8px;line-height:1.4}
 }
+
+#p-mirrors .mb-guides{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#p-mirrors .mb-distance .seg{display:flex;margin-top:4px}
+#p-mirrors .mb-distance .seg button{flex:1;min-height:44px}
+#p-mirrors .mb-distance :is(input.nb,input[type=range]){min-height:44px}
+#p-mirrors .scene:not(:has([data-bench3d])) .mb-guides{display:none}

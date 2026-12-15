@@ -71,9 +71,12 @@ function litPoints(ray,travel){
  return pts;
 }
 function lensImage(f,xo){return xo===f?Infinity:f*xo/(xo-f)}
+function mirrorBaseCm(mode){return mode===3?500:30}
 function imageBench(P,mirror){
  const plane=mirror&&P.mode===0,security=mirror&&P.mode===3,negative=security||(!mirror&&P.mode===1);
- const base=security?5:mirror?30:32,xo=base*P.distance/100,ho=security?2:mirror?2:3;
+ // Normalise conversion noise so entering exactly f or 2f stays exact.
+ const distanceCm=mirror?+(mirrorBaseCm(P.mode)*P.distance/100).toFixed(10):32*P.distance/100;
+ const xo=security?distanceCm/100:distanceCm,ho=security?2:mirror?2:3;
  const f=plane?Infinity:(security?-.5:mirror?10:negative?-8:8);
  const xi=plane?-xo:lensImage(f,xo),mag=-xi/xo,hi=ho*mag,dir=mirror?-1:1,real=xi>0&&isFinite(xi);
  const unit=security?' m':' cm',m=bench(plane?laws.plane:laws.image);
@@ -124,9 +127,11 @@ function turnMirror(P){
  const m=bench(laws.mirror),a=rad(52),turn=rad(P.turn),source=mulP([Math.cos(a),Math.sin(a)],-4);
  const reflected=[-Math.cos(2*turn-a),-Math.sin(2*turn-a)],end=mulP(reflected,4);
  m.axis=false;item(m,'box',...source,.45,{angle:a});item(m,'mirror',0,0,1.5,{curve:0,angle:turn});
- m.guides=[[[-2.7,0],[2.7,0]],[[0,0],[-2.4*Math.cos(a),2.4*Math.sin(a)]],[mulP([Math.cos(turn),Math.sin(turn)],-3),mulP([Math.cos(turn),Math.sin(turn)],2)]];
+ m.reflection={turn,angle:a-turn};
  beam(m,[source,[0,0],end],rayColors[0]);item(m,'sensor',...end,.25);
- row(m,'Mirror turn','دوران المرآة',qn(P.turn,1)+'°');row(m,'Incidence = reflection','السقوط = الانعكاس',qn(52-P.turn,1)+'°');
+ row(m,'Mirror turn','دوران المرآة',qn(P.turn,1)+'°');row(m,'Normal to mirror','الزاوية بين العمود المقام والمرآة','90°');
+ row(m,'Angle of incidence','زاوية السقوط',qn(52-P.turn,1)+'°');
+ row(m,'Angle of reflection','زاوية الانعكاس',qn(52-P.turn,1)+'°');
  row(m,'Ray deflection from first reflection','تغيّر اتجاه الشعاع المنعكس',qn(Math.abs(2*P.turn),1)+'°');
  m.eye=end;return m;
 }
@@ -398,31 +403,132 @@ function mountMirrorModels(T,bench,m,floor,items,base,current){
   });
  });
 }
-// Keep the bilingual tags legible when the camera moves far from a tall
-// apparatus. Stagger crowded tags vertically without moving their anchors.
-function sizeMirrorTags(T,sc,getTags){
- const point=new T.Vector3(),placed=[];
+// Draw in the plane of the rays. The normal points towards the source.
+// Project the whole construction, including the square, when the camera turns.
+function reflectionGuides(x,V,m,map,L,stage,bench){
+ const {turn,angle}=m.reflection,normal=turn+Math.PI;
+ const polar=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r];
+ const origin=map([0,0]),at=(a,r)=>map(polar(a,r));
+ const small=V.h<370||V.w<400,fs=small?13:V.w>750?19:16;
+ const blue='#92e2eb',ink='#122632',gold=rayColors[0],rose=rayColors[2];
+ const k=dist(origin,at(normal,1));
+ if(!Number.isFinite(k)||k<2)return;
+ const radius=Math.min(1.65,Math.max(.55,Math.min(V.h,V.w)*.16/k));
+ function path(points,c,width,dash=[]){
+  x.beginPath();x.strokeStyle=c;x.lineWidth=width;x.setLineDash(dash);
+  points.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();x.setLineDash([]);
+ }
+ function tag([a,b],text,c){
+  x.direction=/[ء-ي]/.test(text)?'rtl':'ltr';
+  const w=x.measureText(text).width+10;
+  a=Math.max(w/2+3,Math.min(V.w-w/2-3,a));
+  x.fillStyle=ink;x.beginPath();x.roundRect(a-w/2,b-fs*.77,w,fs*1.54,5);x.fill();
+  x.fillStyle=c;x.fillText(text,a,b);
+ }
+ x.save();x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+ x.font='700 '+fs+'px system-ui';
+ const end=at(normal,bench?3.55:3.25),back=at(turn,1.12);
+ path([end,back],blue,2,[6,5]);
+ // Mark the right angle behind the mirror, clear of both rays.
+ const d=Math.min(.55,Math.max(.17,17/k)),tangent=turn+(turn>0?-1:1)*Math.PI/2;
+ const corner=addP(polar(turn,d),polar(tangent,d));
+ path([origin,at(turn,d),map(corner),at(tangent,d),origin],blue,2);
+ tag(map(mulP(corner,2.05)),'90°',blue);
+ const label=tr(L,'Normal','العمود المقام');
+ const offset=x.measureText(label).width*.43;
+ if(end[1]>0&&end[1]<V.h)tag([end[0]+Math.sign(end[0]-origin[0])*offset,end[1]],label,blue);
+ for(const side of [1,-1]){
+  if(stage<(side===1?1:2))continue;
+  const c=side===1?gold:rose;
+  const arc=Array.from({length:33},(_,i)=>at(normal+side*angle*i/32,radius));
+  path(arc,c,3);x.lineTo(...origin);x.closePath();x.fillStyle=alpha2(c,.12);x.fill();
+  // Direction stays visible when the animation stops.
+  const a=normal+side*angle;
+  const r=side===1?2.55:1.64,tip=at(a,r),tail=at(a,r+side*.24);
+  arrow(x,...tail,...tip,gold,2.2);
+ }
+ const value=qn(deg(angle),1)+'°';
+ const keys=[tr(L,'Incidence','السقوط'),tr(L,'Reflection','الانعكاس')];
+ keys.forEach((key,i)=>{
+  const pos=bench?[small?65:fs*4.7,(i+1)*fs*1.8-(small?4:0)]:[V.w*((ar(L)?1-i:i)+.5)/2,V.h-19];
+  tag(pos,key+' ⁦'+value+'⁩',i?rose:gold);
+ });
+ x.restore();
+}
+function guideStage(m,travel){
+ const hit=m.rays[0].stops[1];
+ return travel<hit?0:travel<hit+1.65?1:2;
+}
+
+// Screen-sized annotations stay readable when the bench is tilted or zoomed.
+// Cache the layer between camera movements and changes to the construction.
+function mirrorOverlay(T,sc,getState){
+ const scene=document.querySelector('#p-mirrors .scene');
+ let canvas=scene.querySelector('.mb-guides');
+ if(!canvas){
+  canvas=document.createElement('canvas');canvas.className='mb-guides';
+  canvas.setAttribute('aria-hidden','true');scene.querySelector('.sk-hint').before(canvas);
+ }
+ const ctx=canvas.getContext('2d'),point=new T.Vector3(),last=new T.Matrix4(),matrix=new T.Matrix4();
+ let previous,lang,phase;
  sc.onBeforeRender=(renderer,scene,camera)=>{
-  const tags=getTags();
-  if(!tags?.length)return;
+  const {model:m,travel,lang:L}=getState(),stage=m.reflection?guideStage(m,travel):0;
+  if(!renderer.domElement.hasAttribute('data-bench3d'))renderer.domElement.setAttribute('data-bench3d','');
   const {clientWidth:w,clientHeight:h}=renderer.domElement;
   if(!w||!h)return;
-  const px=h<370?22:25,unit=2*px/(h*camera.projectionMatrix.elements[5]);
-  placed.length=0;
-  for(const sprite of tags){
-   point.copy(sprite.position).project(camera);
-   const ratio=sprite.userData.mark?1.18:2.67;
-   const x=(1+point.x)*w/2,y=(1-point.y)*h/2;
-   let dy=sprite.userData.offset||0;
-   for(let i=0;i<tags.length;i++){
-    const overlap=placed.some(p=>Math.abs(p.x-x)<(p.ratio+ratio)*px/2+2&&Math.abs(p.y-y-dy)<px);
-    if(!overlap)break;
-    dy+=px;
+  const ratio=Math.min(2,devicePixelRatio||1),cw=Math.round(w*ratio),ch=Math.round(h*ratio);
+  matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+  if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
+  else if(previous===m&&lang===L&&phase===stage&&matrix.equals(last))return;
+  previous=m;lang=L;phase=stage;last.copy(matrix);
+  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
+  function project([a,b],z=0){
+   point.set(a,b,z).applyMatrix4(matrix);
+   return [(1+point.x)*w/2,(1-point.y)*h/2];
+  }
+  if(m.reflection){
+   project([0,0],.07);
+   if(point.z>1||point.z< -1)return;
+   reflectionGuides(ctx,{w,h},m,p=>project(p,.07),L,stage,true);return;
+  }
+  const placed=[],small=h<370||w<410;
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const p of m.labels){
+   const name=p.name.en,mark=name==='C'||name==='F';
+   const [a,b]=project([p.x,mark?0:p.y],mark?0:.16);
+   if(point.z>1||point.z< -1||a<0||b<0||a>w||b>h)continue;
+   const fs=mark?(small?18:w>750?25:21):(small?13:15);
+   const color=mark?(name==='F'?rayColors[0]:'#92e2eb'):'#edf4ed';
+   ctx.font='bold '+fs+'px system-ui';ctx.direction=ar(L)&&!mark?'rtl':'ltr';
+   const width=mark?fs+11:ctx.measureText(p.name[L]).width+12,height=fs+9;
+   // Fan out nearby marks without moving the dots off the principal axis.
+   let offset=0;
+   if(mark){
+    const other=m.labels.find(q=>q.name.en===(name==='C'?'F':'C'));
+    const dx=a-project([other.x,0])[0];
+    offset=Math.sign(dx)*Math.max(0,(width+10-Math.abs(dx))/2);
    }
-   placed.push({x,y:y+dy,ratio});
-   sprite.center.y=.5+dy/px;
-   sprite.scale.set(ratio*unit,unit,1);
-   sprite.updateMatrixWorld();
+   const x=Math.max(width/2+3,Math.min(w-width/2-3,a+offset));
+   let y=mark?b-(small?40:55):b+9;
+   if(mark&&y<height/2+6)y=b+(small?40:55);
+   const dy=y<b?-1:1;
+   for(let i=0;i<placed.length;i++){
+    const other=placed.find(t=>Math.abs(x-t.x)<(width+t.width)/2+4&&Math.abs(y-t.y)<(height+t.height)/2+3);
+    if(!other)break;
+    y=other.y+dy*((height+other.height)/2+4);
+   }
+   y=Math.max(height/2+2,Math.min(h-height/2-2,y));
+   placed.push({x,y,width,height});
+   if(mark){
+    ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(x,y);
+    ctx.lineWidth=4;ctx.strokeStyle='#122632';ctx.stroke();
+    ctx.lineWidth=2;ctx.strokeStyle=color;ctx.stroke();
+    ctx.beginPath();ctx.arc(a,b,small?4.5:6,0,2*Math.PI);
+    ctx.strokeStyle='#122632';ctx.stroke();ctx.fillStyle=color;ctx.fill();
+   }
+   ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x-width/2,y-height/2,width,height,6);
+   ctx.fill();ctx.strokeStyle='#122632';ctx.lineWidth=1.5;ctx.stroke();
+   ctx.fillStyle='#122632';ctx.fillText(p.name[L],x,y);
   }
  };
 }
@@ -430,7 +536,7 @@ function disposeGroup(group){
  group.traverse(o=>{if(!o.userData.keepShape)o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});
 }
 function opticalStage(id){
- let loadDetails,root,rig,model,rayLines,segments,heads,delayed,extLines,sprites;
+ let state,loadDetails,root,rig,model,rayLines,segments,heads,delayed,extLines,sprites;
  function setup(T,m){
   if(rig){root.remove(rig);disposeGroup(rig)}
   rig=new T.Group();root.add(rig);model=m;const floor=-Math.max(1.1,...m.items.filter(o=>o.kind!=='medium').map(o=>-o.y+(o.kind==='mirror'||o.kind==='lens'||o.kind==='screen'?o.size:0)))-.42;
@@ -449,7 +555,11 @@ function opticalStage(id){
   }
   function line(color,n){const l=dashLine(T,color,n);rig.add(l);return l}
   for(const [a,b] of m.guides||[])setLine(line(0x80a1aa,2),[[...a,-.04],[...b,-.04]]);
-  if(m.axis)setLine(line(0x65828d,2),[[-m.width,0,-.12],[m.width,0,-.12]]);
+  if(m.axis){
+   const z=id==='mirrors'?0:-.12;
+   const left=id==='mirrors'?Math.min(-m.width,...m.labels.map(p=>p.x-.35)):-m.width;
+   setLine(line(0x65828d,2),[[left,0,z],[m.width,0,z]]);
+  }
   rayLines=m.rays.map(r=>line(r.color,r.points.length));
   segments=m.rays.map(r=>r.points.slice(1).map((_,i)=>{
    const sharedLight=(m.spectral&&i===0)||(m.prism&&i===1);
@@ -460,31 +570,20 @@ function opticalStage(id){
    const l=line(0xd1aee8,32),v=[];for(let i=0;i<16;i++){const p=t=>[e.a[0]+(e.b[0]-e.a[0])*t,e.a[1]+(e.b[1]-e.a[1])*t,.025];v.push(p(i/16),p((i+.5)/16))}
    const seg=new T.LineSegments(l.geometry,l.material);rig.remove(l);rig.add(seg);setLine(seg,v);return seg;
   });
-  sprites=m.labels.map(p=>{
+  sprites=id==='mirrors'?[]:m.labels.map(p=>{
    const s=label3(T,p.name.en,'#122631',.32);
    s.position.set(p.x,p.y,.16);
-   if(id==='mirrors'){
-    const security=m.items.some(o=>o.kind==='forklift');
-    const mark=p.name.en==='C'||p.name.en==='F';
-    s.material.sizeAttenuation=false;s.userData.mark=mark;
-    if(security)s.userData.offset=p.name.en==='Virtual'?-10:p.name.en==='Forklift'?10:0;
-    if(mark){
-     // Use compact letter tags so F and C remain distinct from the image.
-     s.material.map.repeat.x=.45;s.material.map.offset.x=.275;
-     s.position.y=security?(p.name.en==='C'?-1.45:-.78):-.34;
-    }else{
-     if(security&&p.name.en==='Virtual'){
-      s.position.y=m.items.find(o=>o.kind==='forkliftImage').size+.46;
-      s.position.x+=.45;
-     }
-    }
-    s.material.depthTest=false;s.renderOrder=5;
-   }
    rig.add(s);return s;
   });
  }
  function camera(S,zoom){const m=S.model,e=sceneEl(),aspect=e?e.clientWidth/Math.max(1,e.clientHeight):1.5;
   const cx=(m.right+m.left)/2;
+  if(m.reflection&&zoom){
+   const top=Math.max(1.55,m.eye[1]),short=e&&e.clientHeight<370;
+   const y=(top-3.7)/2+(short?(top+3.7)*.10:0);
+   const d=Math.max((top+3.7)*(short?1.60:1.42),(m.right-m.left+1.4)*1.37/Math.max(.65,aspect));
+   return {pos:[cx,y,d],look:[cx,y,0]};
+  }
   if(id==='mirrors'&&m.items.some(o=>o.kind==='forklift')){
    // Centre the asymmetric security setup between the rail and the detector.
    const target=m.items.find(o=>o.kind==='detector');
@@ -493,7 +592,8 @@ function opticalStage(id){
    const d=Math.max((top-base)*1.41,(m.right-m.left+1.8)*1.47/Math.max(.65,aspect));
    return {pos:[cx+(zoom?0:-d*.32),y+(zoom?0:d*.21),d*(zoom ? .93 : 1)],look:[cx,y,0]};
   }
-  if(id==='mirrors'&&m.items.some(o=>o.kind==='virtual')&&m.labels.some(p=>p.name.en==='C')){
+  // At the focal distance the image is at infinity. C still belongs in view.
+  if(id==='mirrors'&&m.labels.some(p=>p.name.en==='C'&&p.x<m.left)){
    const left=Math.min(m.left,...m.labels.map(p=>p.x-.35)),middle=(m.right+left)/2;
    const distance=Math.max(m.height*3.05,(m.right-left)*1.43/Math.max(.65,aspect));
    return {pos:[middle+(zoom?0:-distance*.38),zoom ? .01 : distance*.22,distance],look:[middle,0,0]};
@@ -501,9 +601,9 @@ function opticalStage(id){
   const d=Math.max(m.height*3.05,(m.right-m.left)*2/Math.max(.65,aspect));
   return clear({pos:[cx+(zoom?0:-d*.38),zoom?.01:d*.22,d*(zoom?.93:1)],look:[cx,0,0]},.72)}
  return {build(T,sc){if(rig)disposeGroup(rig);sc.background=new T.Color(0x152b37);root=new T.Group();sc.add(root);rig=null;model=null;lights(T,sc);
-   if(id==='mirrors')sizeMirrorTags(T,sc,()=>sprites);
+   if(id==='mirrors')mirrorOverlay(T,sc,()=>state);
   },
-  update(T,S){const m=S.model;if(model!==m)setup(T,m);
+  update(T,S){state=S;const m=S.model;if(model!==m)setup(T,m);
    // Intro shares this kit. Wait until the student actually opens the bench.
    if(loadDetails&&document.documentElement.dataset.screen==='mirrors'&&!document.getElementById('p-mirrors').hasAttribute('data-rays')){
     loadDetails();loadDetails=null;
@@ -539,11 +639,15 @@ function mirrorPlot(V,m){
    for(const s of [-1,1])pts.push([o.x-s*o.size*Math.sin(a),o.y+s*o.size*Math.cos(a)]);
   }else pts.push([o.x,o.y],[o.x,o.y+o.size]);
  }
+ if(m.reflection){
+  const a=m.reflection.turn;
+  pts.push([-3.15*Math.cos(a),-3.15*Math.sin(a)],[1.38,0],[0,1.5],[0,-1.5]);
+ }
  const marks=m.labels.filter(p=>['F','C'].includes(p.name.en));
  marks.forEach(p=>pts.push([p.x,0]));
  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
  const left=Math.min(...xs),right=Math.max(...xs),top=Math.max(...ys),bottom=Math.min(...ys);
- const pad=Math.min(30,V.w*.08),foot=m.axis?56:18;
+ const pad=Math.min(30,V.w*.08),foot=m.axis?56:44;
  const headroom=m.items.some(o=>o.kind==='forklift')?Math.max(35,V.h*.14):18;
  const k=Math.max(.01,Math.min((V.w-2*pad)/(right-left),(V.h-foot-headroom)/(top-bottom)));
  const map=([a,b])=>[V.w/2+(a-(left+right)/2)*k,(V.h-foot+headroom)/2-(b-(top+bottom)/2)*k];
@@ -606,8 +710,63 @@ function mirrorLabels(x,V,m,plot,L){
  });
 }
 
-// The bench shares the existing Graphs switch and simulation clock. Only
-// the two pages scroll, leaving the apparatus and its controls in place.
+// SimKit stores the story's percentage. The visible range uses the selected
+// unit so keyboard steps and the site's editable number box agree.
+function mountMirrorDistance(host,kit){
+ let cm=true;
+ const panel=host.querySelector('.panel');
+ function install(){
+  const source=panel.querySelector('#sk-mirrors-distance');
+  if(!source||source.dataset.mounted)return;
+  source.dataset.mounted='true';source.step='any';
+  const field=source.closest('.field'),head=field.querySelector('.field-head');
+  field.dataset.noNum='';
+  const control=document.createElement('div');control.className='field mb-distance';
+  control.innerHTML='<div class="field-head"><label for="mb-distance"></label><output dir="ltr"></output></div>'+
+   '<input id="mb-distance" type="range"><div class="seg" role="group" dir="ltr">'+
+   '<button type="button">cm</button><button type="button">%</button></div>';
+  field.after(control);
+  const slider=control.querySelector('input'),out=control.querySelector('output');
+  const label=control.querySelector('label'),units=control.querySelector('.seg');
+  const L=panel.lang;
+  units.setAttribute('aria-label',tr(L,'Distance unit','وحدة المسافة'));
+  function sync(){
+   const {mode,distance}=kit.P,base=mirrorBaseCm(mode);
+   const value=cm?base*distance/100:distance;
+   label.textContent=cm?tr(L,'Object distance','بُعد الجسم'):tr(L,'Distance · % of preset','البُعد كنسبة من القيمة المرجعية');
+   slider.min=cm?base/10:10;slider.max=cm?base*2:200;
+   slider.step=cm?(mode===3?1:.1):.5;
+   slider.value=value;
+   out.textContent=+value.toFixed(4)+(cm?' cm':'%');
+   slider.setAttribute('aria-valuetext',out.textContent);
+   const box=control.querySelector('input.nb');
+   if(box){
+    box.setAttribute('aria-label',label.textContent+' ('+(cm?'cm':'%')+')');
+    box.title=tr(L,'Type a value and press Enter','اكتب قيمة ثم اضغط Enter');
+   }
+   units.firstChild.setAttribute('aria-pressed',String(cm));
+   units.lastChild.setAttribute('aria-pressed',String(!cm));
+  }
+  units.firstChild.onclick=()=>{cm=true;sync()};
+  units.lastChild.onclick=()=>{cm=false;sync()};
+  slider.oninput=()=>{
+   source.value=cm?+slider.value*100/mirrorBaseCm(kit.P.mode):slider.value;
+   source.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  source.addEventListener('input',sync);
+  panel.querySelector('#sk-mirrors-mode').addEventListener('input',sync);
+  // Story presets update the original output without firing an input event.
+  const observer=new MutationObserver(sync);
+  observer.observe(head.querySelector('output'),{childList:true});
+  observer.observe(control.querySelector('.field-head'),{childList:true});
+  sync();
+ }
+ install();
+ // SimKit rebuilds the panel when the language changes.
+ new MutationObserver(install).observe(panel,{childList:true});
+}
+
+// The two pages share the Graphs switch and simulation clock.
 function mountMirrorPages(host){
  const scene=host.querySelector('.scene');
  const split=document.createElement('div');split.className='mb-split';
@@ -687,7 +846,8 @@ function mountMirrorPages(host){
    if(m.law===laws.image)equations.push('m = −xᵢ/xₒ = hᵢ/hₒ');
    work.innerHTML='<div class="mb-laws" dir="ltr">'+equations.map(eq=>'<div>'+eq+'</div>').join('')+'</div><dl>'+
     m.rows.map(([key,value])=>'<div><dt>'+key[L]+'</dt><dd dir="ltr">'+value+'</dd></div>').join('')+'</dl>';
-   canvas.setAttribute('aria-label',graph.textContent+' · '+(m.result?.[L]||m.law));
+   const description=m.reflection?m.rows.slice(1,4).map(([name,value])=>name[L]+' ⁦'+value+'⁩').join(' · '):m.result?.[L]||m.law;
+   canvas.setAttribute('aria-label',graph.textContent+' · '+description);
    model=m;dirty=true;
   }
   if(!dirty&&(travel===S.travel||current===1))return;
@@ -725,7 +885,7 @@ function diagram(x,V,S,detail,mirrorLang){
   else if(o.kind==='prism'){x.beginPath();x.moveTo(-1.5*k,-2.598*k);x.lineTo(-1.5*k,1.6*k);x.lineTo(1.6*Math.tan(rad(30))*k,1.6*k);x.closePath();x.fill();x.stroke()}
   else if(o.kind==='drop'||o.kind==='eye'){x.beginPath();x.arc(o.kind==='eye'?k:0,0,h,0,2*Math.PI);x.fill();x.stroke()}
   else if(o.kind==='mirror'||o.kind==='lens'){
-   const c=o.curve||0,edge=c<0&&o.kind==='lens'?.18*h:.025*h,centre=c<0?.035*h:.25*h;
+   const c=o.curve||0,edge=m.reflection?0:c<0&&o.kind==='lens'?.18*h:.025*h,centre=c<0?.035*h:.25*h;
    x.beginPath();x.moveTo(-edge,-h);x.quadraticCurveTo(o.kind==='mirror'?c*.26*h:-2*centre+edge,0,-edge,h);
    if(o.kind==='lens'){x.lineTo(edge,h);x.quadraticCurveTo(2*centre-edge,0,edge,-h);x.closePath()}x.fill();x.stroke();
   }
@@ -737,6 +897,7 @@ function diagram(x,V,S,detail,mirrorLang){
  for(const mark of m.depthMarks||[])if(S.travel>=mark.wait)arrow(x,...map([mark.x,mark.y]),...map([mark.x+mark.dx,mark.y]),'#e3ab67',2);
  m.rays.forEach(r=>{const points=litPoints(r,S.travel);for(let j=1;j<points.length;j++)stroke([points[j-1],points[j]],m.spectral&&(j===1||m.prism&&j===2)?'#fff0d4':r.color,detail?2.4:1.8);const p=map(points.at(-1));x.fillStyle=r.color;x.beginPath();x.arc(...p,2.5,0,2*Math.PI);x.fill()});
  m.extensions.forEach(e=>{if(S.travel>=e.start)stroke([e.a,e.b],'#cbade0',plot?2:1.4,[4,4])});
+ if(m.reflection)reflectionGuides(x,V,m,map,mirrorLang||S.lang,guideStage(m,S.travel),false);
  if(plot){mirrorSymbols(x,S,plot);mirrorLabels(x,V,m,plot,mirrorLang)}
  else {x.fillStyle='#e1eef2';x.textAlign='center';x.font='bold 12px system-ui';for(const p of m.labels){x.fillText(p.name[S.lang||'en'],...map([p.x,p.y]))}}
  x.restore();
@@ -797,7 +958,14 @@ function keyText(el,L){
  el.replaceChildren(...[tr(L,'Light path','مسار الضوء'),tr(L,'Virtual extension','امتداد وهمي'),tr(L,'Travel shown in slow motion','انتشار الضوء بالحركة البطيئة')].map(t=>{const span=document.createElement('span');span.textContent=t;return span}));
 }
 function makeSpec(id,title,params,beats){
- const mod={init:P=>stateFor(id,P),onParam(key,v,S,P){Object.assign(S,stateFor(id,P))},
+ const mod={init:P=>stateFor(id,P),onParam(key,v,S,P){
+   const next=stateFor(id,P);
+   // A paused ray stays at the same point in its journey during adjustment.
+   if(id==='mirrors'&&key!=='mode'&&opticsKits.mirrors?.playing===false){
+    next.travel=S.travel/S.model.end*next.model.end;
+   }
+   Object.assign(S,next);
+  },
   step(dt,P,S){/* OWN NUMBERS */ S.travel=Math.min(S.model.end,S.travel+dt*2.9)},
   readout(S,P,L){return S.model.rows.map(([k,v])=>[k[L],typeof v==='string'?v:v[L]])},
   badge(S,P,L){return S.travel<S.model.end?tr(L,'Light travelling · slowed','انتشار الضوء · عرض بطيء'):S.model.result?.[L]||tr(L,'Light reached receiver','وصل الضوء إلى المستقبل')},
@@ -1440,7 +1608,7 @@ function drawAll(){if(!C.ink)readColors();
   if(tab===id&&!opticsKits[id]){
    const host=$('#p-'+id);opticsKits[id]=SimKit.mount(host,spec);
    const key=document.createElement('div');key.className='opt-key';host.querySelector('.scene').after(key);keyText(key,opticsLang);
-   if(id==='mirrors'){updateMirrorPages=mountMirrorPages(host);mirrorLesson.mount(host)}
+   if(id==='mirrors'){mountMirrorDistance(host,opticsKits[id]);updateMirrorPages=mountMirrorPages(host);mirrorLesson.mount(host)}
   }
   if(opticsKits[id])opticsKits[id].setActive((id!=='mirrors'||!mirrorLesson.active())&&tab===id);
  }
