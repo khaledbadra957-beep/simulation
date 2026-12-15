@@ -34,7 +34,7 @@ function setArrow(TH,A,x,y,z,dx,dy,L,dz){if(!(L>.02)){A.visible=false;return}A.v
 /* keep the action clear of the panels: panels sit on the right (wide) or on top (narrow) */
 function sceneEl(){return document.querySelector('#p-'+tab+' .scene')}
 function clear(c,f){const e=sceneEl(),w=e?e.clientWidth:1200,d=Math.hypot(c.pos[0]-c.look[0],c.pos[1]-c.look[1],c.pos[2]-c.look[2]),k=f==null?1:f;
- if(tab==='mirrors')return c;
+ if(tab==='mirrors'||e?.classList.contains('opt-large'))return c;
  if(w>=640){const s=d*.24*k;c.pos[0]+=s;c.look[0]+=s}else{const s=d*.1*k;c.pos[1]+=s;c.look[1]+=s}return c}
 
 function dashLine(TH,col,n){const g=new TH.BufferGeometry();g.setAttribute('position',new TH.BufferAttribute(new Float32Array(n*3),3));const l=new TH.Line(g,new TH.LineBasicMaterial({color:col}));l.frustumCulled=false;return l}
@@ -515,7 +515,6 @@ function benchOverlay(T,sc,getState,id){
  let previous,lang,phase;
  sc.onBeforeRender=(renderer,scene,camera)=>{
   const {model:m,travel,lang:L}=getState(),stage=m.reflection?guideStage(m,travel):0;
-  if(!renderer.domElement.hasAttribute('data-bench3d'))renderer.domElement.setAttribute('data-bench3d','');
   const {clientWidth:w,clientHeight:h}=renderer.domElement;
   if(!w||!h)return;
   const ratio=Math.min(2,devicePixelRatio||1),cw=Math.round(w*ratio),ch=Math.round(h*ratio);
@@ -643,7 +642,9 @@ function opticalStage(id){
   }
   const d=Math.max(m.height*3.05,(m.right-m.left)*2/Math.max(.65,aspect));
   return clear({pos:[cx+(zoom?0:-d*.38),zoom?.01:d*.22,d*(zoom?.93:1)],look:[cx,0,0]},.72)}
- return {build(T,sc){if(rig)disposeGroup(rig);sc.background=new T.Color(0x152b37);root=new T.Group();sc.add(root);rig=null;model=null;lights(T,sc);
+ return {build(T,sc,_state,_theme,renderer){
+  renderer.domElement.setAttribute('data-bench3d','');
+  if(rig)disposeGroup(rig);sc.background=new T.Color(0x152b37);root=new T.Group();sc.add(root);rig=null;model=null;lights(T,sc);
    if(id!=='refraction')benchOverlay(T,sc,()=>state,id);
   },
   update(T,S){state=S;const m=S.model;if(model!==m)setup(T,m);
@@ -753,6 +754,57 @@ function mirrorLabels(x,V,m,plot,L){
  });
 }
 
+// Enlarge the actual WebGL scene so orbit, zoom, play state and guides survive.
+// A viewport-sized dialog also works in browsers without element fullscreen.
+function mountSceneZoom(host,kit){
+ const scene=kit.el,dialog=document.createElement('dialog');
+ dialog.className='opt-dialog';host.append(dialog);
+ const home=document.createComment('3D scene');scene.before(home);
+ const toggle=document.createElement('button'),pause=document.createElement('button');
+ toggle.type=pause.type='button';
+ toggle.className='btn opt-zoom';pause.className='btn opt-pause';
+ toggle.innerHTML='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path/></svg><span></span>';
+ scene.append(toggle,pause);
+ for(const btn of [toggle,pause])btn.onpointerdown=e=>e.stopPropagation();
+ function label(){
+  const L=host.querySelector('.panel').lang,big=scene.classList.contains('opt-large');
+  const t=(en,ar)=>tr(L,en,ar);
+  toggle.lang=pause.lang=L;
+  toggle.title=big?t('Exit full screen','الخروج من ملء الشاشة'):t('Full screen 3D','عرض النموذج ثلاثي الأبعاد بملء الشاشة');
+  toggle.setAttribute('aria-label',toggle.title);
+  toggle.setAttribute('aria-pressed',String(big));
+  toggle.querySelector('span').textContent=big?t('Exit','خروج'):'3D';
+  toggle.querySelector('path').setAttribute('d',big?'M10 4v6H4M14 4v6h6M20 14h-6v6M4 14h6v6':'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6');
+  pause.textContent=kit.playing?t('Pause','إيقاف مؤقت'):t('Play','تشغيل');
+  dialog.setAttribute('aria-label',t('3D optical bench','المنضدة البصرية ثلاثية الأبعاد'));
+ }
+ function resize(){
+  const big=dialog.open||document.fullscreenElement===scene;
+  if(!big&&scene.parentNode===dialog)home.after(scene);
+  scene.classList.toggle('opt-large',big);label();
+  toggle.focus({preventScroll:true});
+  window.dispatchEvent(new Event('resize'));
+ }
+ scene.addEventListener('keydown',e=>{
+  if(e.key!=='Tab'||document.fullscreenElement!==scene)return;
+  if(e.shiftKey&&e.target===scene){e.preventDefault();pause.focus()}
+  if(!e.shiftKey&&e.target===pause){e.preventDefault();scene.focus()}
+ });
+ toggle.onclick=async()=>{
+  if(dialog.open){dialog.close();return}
+  if(document.fullscreenElement===scene){await document.exitFullscreen();return}
+  if(document.fullscreenEnabled&&scene.requestFullscreen){
+   try{await scene.requestFullscreen();return}catch{}
+  }
+  dialog.append(scene);dialog.showModal();resize();
+ };
+ pause.onclick=()=>{kit.play(!kit.playing);label()};
+ scene.addEventListener('fullscreenchange',resize);
+ dialog.addEventListener('close',resize);
+ new MutationObserver(label).observe(host.querySelector('.panel'),{attributeFilter:['lang']});
+ label();
+}
+
 // SimKit stores the story's percentage. The visible range uses the selected
 // unit so keyboard steps and the site's editable number box agree.
 function mountBenchInputs(host,kit,id){
@@ -760,7 +812,12 @@ function mountBenchInputs(host,kit,id){
  const prefix='sk-'+id+'-',rangeId=mirror?'mb-distance':'lb-distance';
  let unit='cm';
  const scale=document.createElement('div');scale.className='bench-scale';scale.hidden=true;
- host.querySelector('.opt-key').after(scale);
+ const narrow=matchMedia('(max-width:860px)');
+ function placeScale(){
+  const anchor=host.querySelector(narrow.matches?'.bench-help':'.opt-key');
+  if(anchor)anchor.after(scale);
+ }
+ narrow.addEventListener('change',placeScale);
  function install(){
   const source=panel.querySelector('#'+prefix+'distance');
   if(!source||source.dataset.mounted)return;
@@ -774,20 +831,33 @@ function mountBenchInputs(host,kit,id){
    f:t('Focal length','البعد البؤري')+' ⁦f⁩',radius:t('Radius','نصف القطر')+' ⁦|R|⁩'};
   const input=key=>'<label>'+names[key]+'<input class="nb" type="number" step="any" inputmode="decimal" dir="ltr" data-value="'+key+'"></label>';
   control.innerHTML='<div class="seg" role="group" dir="ltr" aria-label="'+t('Distance input','طريقة إدخال البُعد')+'">'+
-   '<button type="button" data-unit="cm">cm</button><button type="button" data-unit="percent">%</button>'+
-   '<button type="button" data-unit="ruler">'+t('Ruler','المسطرة')+'</button></div>'+
+   '<button type="button" data-unit="cm">'+t('Distance','البُعد')+' ⁦(cm)⁩</button><button type="button" data-unit="percent" aria-label="'+t('Percent of preset','نسبة من القيمة المرجعية')+'">%</button>'+
+   '<button type="button" data-unit="ruler">'+t('Ruler marks','المسطرة')+'</button></div>'+
    '<div class="bench-range field"><div class="field-head"><label for="'+rangeId+'"></label><span class="nb-wrap" dir="ltr"><input class="nb" type="number" step="any" inputmode="decimal"><span class="nb-u"></span></span></div>'+
    '<input id="'+rangeId+'" type="range"></div>'+
+   '<p class="bench-help"></p>'+
    '<fieldset class="bench-values"><legend></legend><div>'+['object','v','focus','twice','f','radius'].map(input).join('')+'</div></fieldset>'+
-   '<p class="bench-error" role="alert" hidden></p><div class="bench-answer"></div>';
-  field.after(control);
+   '<p class="bench-link"></p><p class="bench-error" role="alert" hidden></p><div class="bench-answer" aria-live="polite"></div>';
+  field.after(control);placeScale();
+  const values=control.querySelector('fieldset'),help=control.querySelector('.bench-help'),link=control.querySelector('.bench-link');
+  help.id=prefix+'marks';link.id=prefix+'link';
+  values.addEventListener('focusin',e=>{
+   const key=e.target.dataset.value;
+   for(const mark of scale.querySelectorAll('[data-mark]'))mark.classList.toggle('marked',mark.dataset.mark===key);
+  });
+  values.addEventListener('focusout',()=>{
+   for(const mark of scale.querySelectorAll('.marked'))mark.classList.remove('marked');
+  });
   const slider=control.querySelector('input[type=range]'),box=control.querySelector('.bench-range .nb');
-  const label=control.querySelector('.field-head label'),values=control.querySelector('fieldset');
+  const label=control.querySelector('.field-head label');
   const answer=control.querySelector('.bench-answer'),error=control.querySelector('.bench-error');
   const num=n=>Number.isFinite(n)?String(+n.toFixed(4)):'∞';
   const buttons=control.querySelectorAll('[data-unit]');
   function sync(){
    const {mode,distance}=kit.P;
+   if(mirror)for(const btn of host.querySelectorAll('[data-surface]')){
+    btn.setAttribute('aria-pressed',String(+btn.dataset.surface===mode));
+   }
    const off=mirror?mode===1:mode>=2;
    const ruler=unit==='ruler',cm=unit==='cm';
    control.hidden=off;scale.hidden=off||!ruler;
@@ -806,16 +876,28 @@ function mountBenchInputs(host,kit,id){
    box.dataset.value=unit;box.nextElementSibling.textContent=suffix;
    if(document.activeElement!==box)box.value=num(value);
    values.hidden=!ruler&&(!cm||plane);
-   values.querySelector('legend').textContent=(ruler?t('Ruler marks','قراءات المسطرة'):t('Distances','المسافات'))+' ⁦(cm)⁩';
+   values.querySelector('legend').textContent=(ruler?t('Positions','المواضع'):t('Distances','المسافات'))+' ⁦(cm)⁩';
    const keys=ruler?(plane?['object','v']:['object','v','focus','twice']):mirror?['f','radius']:['f'];
    for(const el of values.querySelectorAll('input')){
     const key=el.dataset.value;
     el.parentElement.hidden=!keys.includes(key);
+    if(ruler)el.setAttribute('aria-describedby',help.id+(['focus','twice'].includes(key)?' '+link.id:''));
+    else el.removeAttribute('aria-describedby');
     if(!el.parentElement.hidden&&document.activeElement!==el)el.value=num(key==='radius'?2*Math.abs(b.f):b[key]);
    }
+   help.hidden=!ruler;link.hidden=!ruler||plane;
    answer.hidden=!ruler;
    if(!ruler)return;
-   answer.innerHTML=t('Image position','موضع الصورة')+' <bdi dir="ltr">'+num(b.image)+(Number.isFinite(b.image)?' cm':'')+'</bdi>';
+   help.textContent=t('Enter each position on the ruler. Marks left of zero are negative.',
+    'أدخل قراءة المسطرة عند كل نقطة. القراءات يسار الصفر سالبة.');
+   if(!plane)link.textContent=mirror
+    ?t('Set F or C. F is halfway between the mirror and C.','غيّر ⁦F⁩ أو ⁦C⁩. تقع ⁦F⁩ في منتصف المسافة بين المرآة و⁦C⁩.')
+    :t('Set F or 2F. The other mark follows.','غيّر ⁦F⁩ أو ⁦2F⁩ فتتغيّر القراءة الأخرى تلقائيًا.');
+   const term=v=>num(v).replace('-','−'),operand=v=>v<0?'('+term(v)+')':term(v);
+   const imageMark=Number.isFinite(b.image)
+    ?term(b.v)+(mirror?' − ':' + ')+operand(b.di)+' = '+term(b.image)+' cm':'∞';
+   answer.innerHTML='<div>'+t('Object distance','بُعد الجسم')+' <bdi dir="ltr">'+term(b.v)+' − '+operand(b.object)+' = '+term(b.d)+' cm</bdi></div>'+
+    '<div>'+t('Image position','موضع الصورة')+' <bdi dir="ltr">'+imageMark+'</bdi></div>';
    // Sorted captions have space even when points coincide. Each line ends
    // on the true coordinate of its point on the ruler.
    const marks=keys.slice();
@@ -823,17 +905,26 @@ function mountBenchInputs(host,kit,id){
    marks.sort((a,c)=>b[a]-b[c]);
    const first=b[marks[0]],span=b[marks.at(-1)]-first;
    const captions=[],lines=[];
+   // Use equal intervals, even when several captions share one point.
+   const interval=10**Math.floor(Math.log10(span/5));
+   const step=interval*(span/interval>25?5:span/interval>12?2:1);
+   for(let i=Math.ceil(first/step);i<=Math.floor((first+span)/step);i++){
+    const x=4+92*(i*step-first)/span;
+    lines.push('<line class="bench-tick" x1="'+x+'%" y1="14" x2="'+x+'%" y2="'+(i?20:25)+'"/>');
+   }
    for(const [i,key] of marks.entries()){
     const x=4+92*(b[key]-first)/span,mid=100*(i+.5)/marks.length;
     const title=key==='focus'?'F':key==='twice'?(mirror?'C':'2F'):names[key];
-    captions.push('<span>'+title+' <bdi dir="ltr">'+num(+b[key].toFixed(2))+' cm</bdi></span>');
-    lines.push('<line x1="'+mid+'%" y1="0" x2="'+x+'%" y2="14"/><circle cx="'+x+'%" cy="14" r="3"/>');
+    captions.push('<span data-mark="'+key+'">'+title+' <bdi dir="ltr">'+term(b[key])+' cm</bdi></span>');
+    lines.push('<g data-mark="'+key+'"><line x1="'+mid+'%" y1="0" x2="'+x+'%" y2="14"/><circle cx="'+x+'%" cy="14" r="3"/></g>');
    }
    scale.style.gridTemplateColumns='repeat('+marks.length+',minmax(0,1fr))';
-   scale.innerHTML=captions.join('')+'<svg width="100%" height="19" aria-hidden="true"><line x1="2%" y1="14" x2="98%" y2="14"/>'+lines.join('')+'</svg>';
+   scale.innerHTML=captions.join('')+'<svg width="100%" height="26" aria-hidden="true"><line x1="2%" y1="14" x2="98%" y2="14"/>'+lines.join('')+'</svg>';
    scale.setAttribute('aria-label',t('Ruler in centimetres','المسطرة بالسنتيمتر'));
   }
   function change(percent){
+   // A custom exercise no longer matches the story's fixed measurements.
+   if(panel.querySelector('.sk-dots [aria-current=true]'))panel.querySelector('.sk-nav button:last-child').click();
    error.hidden=true;source.value=percent;
    source.dispatchEvent(new Event('input',{bubbles:true}));
   }
@@ -1483,6 +1574,32 @@ const mirrorLesson=(()=>{
   const dir=ar(opticsLang)?'rtl':'ltr';
   bar.dir=pane.dir=stage.dir=dir;
   bar.innerHTML=pair('view',t('Ray diagram','مخطط الأشعة'),t('Optical bench','المنضدة البصرية'),!view)+button('lang',t('العربية','English'));
+  // Show the profiles as seen from the object on the left. Turning is
+  // a separate ray experiment, not a fourth mirror shape.
+  const type=document.createElement('div');
+  type.className='mb-types';type.setAttribute('role','group');
+  type.setAttribute('aria-label',t('Choose a mirror','اختر مرآة'));
+  const choices=[
+   [0,t('Plane','مستوية'),'M16 2V26'],
+   [2,t('Concave','مقعّرة'),'M11 2Q25 14 11 26'],
+   [3,t('Convex','محدّبة'),'M19 2Q5 14 19 26'],
+   [1,t('Turn mirror','أدر المرآة'),'M12 3L20 25M4 16A10 10 0 0 1 23 9M23 3V9H17']
+  ];
+  type.innerHTML=choices.map(([mode,name,path])=>'<button type="button" class="btn" data-surface="'+mode+'" aria-pressed="'+(opticsKits.mirrors.P.mode===mode)+'" aria-label="'+surfaceOptions[mode][opticsLang]+'">'+
+   '<svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+
+   (mode===1?'':'<path d="M1 14H8M5 11L8 14L5 17" stroke-width="1.6"/>')+'<path d="'+path+'"/></svg>'+name+'</button>').join('');
+  get('lang').before(type);
+  type.onclick=e=>{
+   const btn=e.target.closest('[data-surface]');if(!btn)return;
+   const mode=+btn.dataset.surface,kit=opticsKits.mirrors;
+   if(mode===kit.P.mode)return;
+   if(host.querySelector('.sk-dots [aria-current=true]')){
+    kit.goBeat(mirrors.findIndex(beat=>beat.set.mode===mode));
+   }else{
+    const input=host.querySelector('#sk-mirrors-mode');
+    input.value=mode;input.dispatchEvent(new Event('input',{bubbles:true}));
+   }
+  };
   let html='<label class="mr-select">'+t('Explore','استكشف')+menu('activity',activities.map((v,i)=>[v,
    [t('Curved mirrors','المرايا الكروية'),t('Spherical vs parabolic','الكروية والقطع المكافئ'),t('Law of reflection','قانون الانعكاس'),t('Plane mirror','المرآة المستوية')][i]]),s.activity)+'</label>';
   if(image){
@@ -1730,7 +1847,7 @@ const mirrorLesson=(()=>{
  }
  function active(){
   const show=tab==='mirrors'&&document.documentElement.dataset.screen==='mirrors';
-  bar.hidden=!show;
+  bar.hidden=tab!=='mirrors';
   host.toggleAttribute('data-rays',show&&view);
   if(show&&view)update();else pauseTrace();
   return show&&view;
@@ -1745,6 +1862,7 @@ function drawAll(){if(!C.ink)readColors();
    const key=document.createElement('div');key.className='opt-key';host.querySelector('.scene').after(key);keyText(key,opticsLang);
    if(id==='mirrors'||id==='lenses')mountBenchInputs(host,opticsKits[id],id);
    if(id==='mirrors'){updateMirrorPages=mountMirrorPages(host);mirrorLesson.mount(host)}
+   mountSceneZoom(host,opticsKits[id]);
   }
   if(opticsKits[id])opticsKits[id].setActive((id!=='mirrors'||!mirrorLesson.active())&&tab===id);
  }
