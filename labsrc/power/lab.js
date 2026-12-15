@@ -1048,7 +1048,11 @@ $('#qNext').onclick=()=>{
 $('#qLang').onclick=()=>language(tr('ar','en'));
 
 
+function revealCurrentTab(){
+ $('.lg-nav .scr .ph[aria-current=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
 function language(value){
+ requestAnimationFrame(revealCurrentTab);
  lang=value;
  const direction=lang==='ar'?'rtl':'ltr';
  try{localStorage.setItem('site-lang',lang)}catch{}
@@ -1089,6 +1093,7 @@ LAB.reset=()=>{
  }
 };
 LAB.onScreen=()=>{
+ requestAnimationFrame(revealCurrentTab);
  if(innerWidth<=860)window.scrollTo(0,0);
  window.Tour?.dismissOffer();
  const panel=host().querySelector('.panel');
@@ -1096,6 +1101,9 @@ LAB.onScreen=()=>{
 };
 addEventListener('DOMContentLoaded',()=>{
  language(lang);
+ $('.lg-nav .scr').addEventListener('focusin',e=>{
+  if(e.target.matches(':focus-visible'))e.target.scrollIntoView({block:'nearest',inline:'nearest'});
+ });
  $('.lg-nav .home').addEventListener('click',()=>queueMicrotask(()=>language(lang)));
 });
 reduced.addEventListener('change',()=>{

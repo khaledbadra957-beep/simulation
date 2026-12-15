@@ -698,7 +698,11 @@ function localize(id){
  }
  meter(id,kit.state,kit.P);
 }
+function revealCurrentTab(){
+ $('.lg-nav .scr .ph[aria-current=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
 function setLanguage(value){
+ requestAnimationFrame(revealCurrentTab);
  lang=value;
  Object.keys(kits).forEach(localize);
  for(const screen of LAB.screens){
@@ -802,6 +806,7 @@ LAB.reset=()=>{
  else {kits[tab].setCam('observer');kits[tab].goBeat(0);}
 };
 LAB.onScreen=()=>{
+ requestAnimationFrame(revealCurrentTab);
  if(innerWidth<=860)window.scrollTo(0,0);
  const panel=$('#p-'+tab+' .panel');
  if(panel)panel.scrollTop=0;
@@ -812,6 +817,9 @@ function drawAll(){
 }
 addEventListener('DOMContentLoaded',()=>{
  setLanguage(lang);
+ $('.lg-nav .scr').addEventListener('focusin',e=>{
+  if(e.target.matches(':focus-visible'))e.target.scrollIntoView({block:'nearest',inline:'nearest'});
+ });
  $('.lg-nav .home').addEventListener('click',()=>queueMicrotask(()=>setLanguage(lang)));
 });
 addEventListener('resize',drawAll);
