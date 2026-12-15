@@ -116,8 +116,10 @@ const benchModel=vm.runInNewContext(
  src.slice(src.indexOf('const qn='),src.indexOf('function alpha2('))+
  src.slice(src.indexOf('const rad='),src.indexOf('const qn='))+
  src.slice(src.indexOf('const word='),src.indexOf('function transmit('))+
- src.slice(src.indexOf('function mirrorPlot('),src.indexOf('function mirrorSymbols('))+
- '\n({imageBench,mirrorPlot,turnMirror,mirrorBaseCm,benchReadings,editBench})'
+ src.slice(src.indexOf('function makeModel('),src.indexOf('/* OWN NUMBERS */ // Visual design: rail'))+
+ src.slice(src.indexOf('function project2('),src.indexOf('function mirrorSymbols('))+
+ src.slice(src.indexOf('function lensLabels('),src.indexOf('function diagram('))+
+ '\n({imageBench,mirrorPlot,project2,lensLabels,makeModel,turnMirror,mirrorBaseCm,benchReadings,editBench})'
 );
 test('The security mirror keeps the forklift, image, F and C in the graph',()=>{
  const m=benchModel.imageBench({mode:3,distance:40},true);
@@ -214,4 +216,19 @@ test('Lens readings work on either side. Moving the lens keeps its focal length'
 test('A plane mirror has no finite focal mark and its image is behind the mirror',()=>{
  const b=exercise(0);b.enter('v',25);b.enter('object',5);
  assert.equal(b.read().f,Infinity);near(b.read().image,45);
+});
+
+test('The lens inset separates an object at 2F from the 2F label',()=>{
+ const {makeModel,project2,lensLabels}=benchModel;
+ // The object and its image are each 30 cm from a 15 cm lens. /* OWN NUMBERS */
+ const m=makeModel('lenses',{mode:0,distance:93.75,bench:{v:50,f:15,side:-1}});
+ for(const lang of ['en','ar']){
+  const labels=[],V={w:322,h:206};
+  const ctx={measureText:text=>({width:text.length*8}),beginPath(){},moveTo(){},lineTo(){},stroke(){},arc(){},fill(){},strokeText(){},
+   fillText(text,x,y){labels.push({text,x,y})}};
+  lensLabels(ctx,V,m,project2(V,m),lang);
+  assert.equal(labels.filter(p=>p.text==='2F').length,2);
+  const object=labels.find(p=>p.text===(lang==='ar'?'الجسم':'Object'));
+  for(const mark of labels.filter(p=>p.text==='2F'))assert.ok(Math.abs(mark.y-object.y)>=18);
+ }
 });

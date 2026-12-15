@@ -976,6 +976,30 @@ function mountMirrorPages(host){
 }
 let updateMirrorPages;
 
+// Keep the actual point on the axis even when the object is exactly at 2F.
+// The lens inset and the flat fallback share this projection.
+function lensLabels(x,V,m,map,L){
+ const axis=map([0,0])[1],placed=[];
+ x.textAlign='center';x.textBaseline='middle';x.font='bold 13px system-ui';
+ for(const p of m.labels){
+  const mark=p.name.en==='F'||p.name.en==='2F',name=p.name[L||'en'];
+  const a=map([p.x,0])[0];
+  if(a<0||a>V.w)continue;
+  const half=x.measureText(name).width/2+3;
+  const cx=Math.max(half,Math.min(V.w-half,a));
+  let cy=axis+(mark?18:38);
+  while(placed.some(q=>Math.abs(q.cx-cx)<q.half+half&&Math.abs(q.cy-cy)<18))cy+=18;
+  placed.push({cx,cy,half});
+  const color=mark?(name==='F'?rayColors[0]:'#92e2eb'):'#e1eef2';
+  if(mark){
+   x.fillStyle=x.strokeStyle=color;x.lineWidth=1;
+   x.beginPath();x.moveTo(a,axis);x.lineTo(cx,cy-8);x.stroke();
+   x.beginPath();x.arc(a,axis,2.5,0,2*Math.PI);x.fill();
+  }
+  x.lineWidth=3;x.strokeStyle='#172d36';x.strokeText(name,cx,cy);
+  x.fillStyle=color;x.fillText(name,cx,cy);
+ }
+}
 function diagram(x,V,S,detail,mirrorLang){
  const m=S.model,plot=mirrorLang&&mirrorPlot(V,m),map=plot?plot.map:project2(V,m),k=map([1,0])[0]-map([0,0])[0];
  function stroke(points,c,width=1,dash=[]){x.beginPath();x.strokeStyle=c;x.lineWidth=width;x.setLineDash(dash);points.forEach((p,i)=>i?x.lineTo(...map(p)):x.moveTo(...map(p)));x.stroke();x.setLineDash([])}
@@ -1008,6 +1032,7 @@ function diagram(x,V,S,detail,mirrorLang){
  m.extensions.forEach(e=>{if(S.travel>=e.start)stroke([e.a,e.b],'#cbade0',plot?2:1.4,[4,4])});
  if(m.reflection)reflectionGuides(x,V,m,map,mirrorLang||S.lang,guideStage(m,S.travel),false);
  if(plot){mirrorSymbols(x,S,plot);mirrorLabels(x,V,m,plot,mirrorLang)}
+ else if(m.readings)lensLabels(x,V,m,map,S.lang);
  else {x.fillStyle='#e1eef2';x.textAlign='center';x.font='bold 12px system-ui';for(const p of m.labels){x.fillText(p.name[S.lang||'en'],...map([p.x,p.y]))}}
  x.restore();
 }
