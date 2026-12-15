@@ -144,3 +144,34 @@ html body .screens .values .note{margin:0;font-size:14px}
 .apparatus.still .incoming{display:none}
 @media(prefers-reduced-motion:reduce){.incoming{display:none}}
 #p-quarks .controls .presets{direction:ltr}
+
+/* Keep the original SVG and readouts when switching views. */
+html body .scene .exp-stage{display:flex;align-items:stretch;direction:ltr;width:100%;flex:1 1 0;min-height:0;margin:4px 0}
+html body .scene .exp-stage .apparatus{flex:1 1 0;height:100%;width:0;min-width:0;margin:0;max-height:none;overflow:hidden}
+.exp-model{flex:1 1 0;min-width:0;position:relative;background:radial-gradient(ellipse at 50% 38%,var(--accent-soft),transparent 75%);border-radius:var(--r-card)}
+html body .exp-model canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y pinch-zoom;cursor:grab;user-select:none}
+html body .exp-model canvas:active{cursor:grabbing}
+html body .exp-model canvas:focus-visible{outline-offset:-3px}
+.exp-tools{display:flex;gap:5px;align-items:center}
+html body .screens .exp-tools .btn{padding-inline:8px;white-space:nowrap}
+html body .screens :is(.exp-tools,.exp-tools .btn,.exp-model,.exp-hint)[hidden]{display:none}
+html body .controls .exp-hint{padding-top:8px;line-height:1.65;border-top:1px solid var(--line);color:var(--muted)}
+html body .transport .related{flex:1;gap:4px 12px}
+html body .transport .related a{font-size:13px;line-height:1.25;min-height:44px;text-align:center}
+@media(max-width:860px),(max-height:560px){
+ html body .scene .exp-stage{flex:none;height:min(60vw,27vh)}
+ html body .screens .exp-tools{flex-basis:100%;justify-content:center}
+ html body .screens .exp-tools .btn{flex:1 1 auto;padding-inline:4px;font-size:13px}
+ html body .transport .related{flex-basis:100%}
+ html body .scene .exp-stage.with-graph .apparatus{flex:1.07}
+}
+
+
+@media(max-width:560px){
+ html body .scene .exp-stage.with-graph{height:clamp(310px,40vh,350px);flex-direction:column;align-items:center}
+ html body .scene .exp-stage.with-graph .exp-model{width:100%;flex:0 0 38%}
+ html body .scene .exp-stage.with-graph .apparatus{width:100%;flex:1 1 0}
+}
+@media(max-width:560px) and (max-height:800px){
+ html body .screens #p-curve .scene{position:relative;top:auto}
+}
