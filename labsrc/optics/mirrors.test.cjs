@@ -117,7 +117,7 @@ const benchModel=vm.runInNewContext(
  src.slice(src.indexOf('const rad='),src.indexOf('const qn='))+
  src.slice(src.indexOf('const word='),src.indexOf('function transmit('))+
  src.slice(src.indexOf('function mirrorPlot('),src.indexOf('function mirrorSymbols('))+
- '\n({imageBench,mirrorPlot,turnMirror,mirrorBaseCm})'
+ '\n({imageBench,mirrorPlot,turnMirror,mirrorBaseCm,benchReadings,editBench})'
 );
 test('The security mirror keeps the forklift, image, F and C in the graph',()=>{
  const m=benchModel.imageBench({mode:3,distance:40},true);
@@ -170,4 +170,48 @@ test('Centimetres reach the concave focus and centre, and preserve security mirr
  assert.equal(at(0,15).rows[1][1],'−15.0 cm');
  assert.equal(at(3,200).rows[0][1],'2.0 m');
  assert.equal(at(3,200).rows[2][1],'−0.40 m');
+});
+
+// Ruler origins are illustrative. /* OWN NUMBERS */
+function exercise(mode,mirror=true){
+ let params={mode,distance:100};
+ return {
+  read(){return benchModel.imageBench(params,mirror).readings},
+  enter(key,n){
+   const edit=benchModel.editBench(this.read(),mirror,key,n);
+   if(edit.error)return edit.error;
+   params={...params,...edit};
+  }
+ };
+}
+test('Example 8 on a ruler: C sets F and an image distance is not a ruler mark',()=>{
+ const b=exercise(2);
+ b.enter('v',40);b.enter('object',25);b.enter('twice',20);
+ const r=b.read();
+ near(r.d,15);near(r.focus,30);near(r.f,10);near(r.di,30);near(r.image,10);
+ b.enter('focus',32);near(b.read().twice,24);
+ b.enter('object',32);assert.equal(b.read().image,Infinity);
+ b.enter('object',36);near(b.read().image,48);
+});
+test('The mirror type fixes the side of C. Invalid edits preserve the construction',()=>{
+ const b=exercise(3);
+ b.enter('radius',12);b.enter('cm',3);
+ const r=b.read();near(r.f,-6);near(r.di,-2);near(r.image,r.v+2);
+ assert.equal(b.enter('twice',r.v-12),'side');
+ assert.equal(b.enter('object',r.v),'object');
+ assert.equal(b.enter('f',6),'sign');near(b.read().f,-6);
+ b.enter('twice',r.v+16);near(b.read().focus,r.v+8);
+});
+test('Lens readings work on either side. Moving the lens keeps its focal length',()=>{
+ const b=exercise(0,false);
+ b.enter('v',50);b.enter('object',20);b.enter('focus',35);
+ near(b.read().image,80);near(b.read().twice,20);
+ b.enter('twice',80);near(b.read().focus,65);near(b.read().image,80);
+ b.enter('v',60);near(b.read().object,20);near(b.read().f,15);near(b.read().image,84);
+ const negative=exercise(1,false);negative.enter('focus',24);
+ near(negative.read().di,-6.4);near(negative.read().image,25.6);
+});
+test('A plane mirror has no finite focal mark and its image is behind the mirror',()=>{
+ const b=exercise(0);b.enter('v',25);b.enter('object',5);
+ assert.equal(b.read().f,Infinity);near(b.read().image,45);
 });
