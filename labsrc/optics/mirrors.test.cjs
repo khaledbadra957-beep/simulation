@@ -114,9 +114,12 @@ test('The projection distinguishes actual light from virtual extensions',()=>{
 // Optical bench. Use the same presets, projection and labels as the running lab.
 const benchModel=vm.runInNewContext(
  src.slice(src.indexOf('const qn='),src.indexOf('function alpha2('))+
- src.slice(src.indexOf('const word='),src.indexOf('function turnMirror('))+
- src.slice(src.indexOf('function mirrorPlot('),src.indexOf('function mirrorSymbols('))+
- '\n({imageBench,mirrorPlot})'
+ src.slice(src.indexOf('const rad='),src.indexOf('const qn='))+
+ src.slice(src.indexOf('const word='),src.indexOf('function transmit('))+
+ src.slice(src.indexOf('function makeModel('),src.indexOf('/* OWN NUMBERS */ // Visual design: rail'))+
+ src.slice(src.indexOf('function project2('),src.indexOf('function mirrorSymbols('))+
+ src.slice(src.indexOf('function lensLabels('),src.indexOf('function diagram('))+
+ '\n({imageBench,mirrorPlot,project2,lensLabels,makeModel,turnMirror,mirrorBaseCm,benchReadings,editBench})'
 );
 test('The security mirror keeps the forklift, image, F and C in the graph',()=>{
  const m=benchModel.imageBench({mode:3,distance:40},true);
@@ -140,5 +143,92 @@ test('The bench keeps the same scale on both axes throughout the distance slider
     assert.ok(x>=0&&x<=w&&y>=0&&y<=h-40);
    }
   }
+ }
+});
+
+test('The turning mirror normal is perpendicular and bisects the actual rays',()=>{
+ for(let turn=-35;turn<=35;turn++){
+  const m=benchModel.turnMirror({turn}),{angle,turn:a}=m.reflection;
+  const t=m.items.find(o=>o.kind==='mirror').angle;
+  const nx=-Math.cos(a),ny=-Math.sin(a);
+  near(-nx*Math.sin(t)+ny*Math.cos(t),0);
+  const [source,,end]=m.rays[0].points;
+  for(const [x,y] of [source,end])near((nx*x+ny*y)/Math.hypot(x,y),Math.cos(angle));
+  near(angle*180/Math.PI,52-turn);
+  assert.equal(m.rows[1][1],'90°');
+  assert.equal(m.rows[2][1],m.rows[3][1]);
+  const {map}=benchModel.mirrorPlot({w:340,h:265},m);
+  near(map([1,0])[0]-map([0,0])[0],map([0,0])[1]-map([0,1])[1]);
+ }
+});
+test('Centimetres reach the concave focus and centre, and preserve security mirror metres',()=>{
+ function at(mode,cm){
+  const distance=Number((cm*100/benchModel.mirrorBaseCm(mode)).toPrecision(15));
+  return benchModel.imageBench({mode,distance},true);
+ }
+ assert.equal(at(2,10).rows[2][1],'∞');
+ assert.equal(at(2,20).rows[2][1],'20.0 cm');
+ assert.equal(at(2,12.5).rows[2][1],'50.0 cm');
+ assert.equal(at(0,15).rows[1][1],'−15.0 cm');
+ assert.equal(at(3,200).rows[0][1],'2.0 m');
+ assert.equal(at(3,200).rows[2][1],'−0.40 m');
+});
+
+// Ruler origins are illustrative. /* OWN NUMBERS */
+function exercise(mode,mirror=true){
+ let params={mode,distance:100};
+ return {
+  read(){return benchModel.imageBench(params,mirror).readings},
+  enter(key,n){
+   const edit=benchModel.editBench(this.read(),mirror,key,n);
+   if(edit.error)return edit.error;
+   params={...params,...edit};
+  }
+ };
+}
+test('Example 8 on a ruler: C sets F and an image distance is not a ruler mark',()=>{
+ const b=exercise(2);
+ b.enter('v',40);b.enter('object',25);b.enter('twice',20);
+ const r=b.read();
+ near(r.d,15);near(r.focus,30);near(r.f,10);near(r.di,30);near(r.image,10);
+ b.enter('focus',32);near(b.read().twice,24);
+ b.enter('object',32);assert.equal(b.read().image,Infinity);
+ b.enter('object',36);near(b.read().image,48);
+});
+test('The mirror type fixes the side of C. Invalid edits preserve the construction',()=>{
+ const b=exercise(3);
+ b.enter('radius',12);b.enter('cm',3);
+ const r=b.read();near(r.f,-6);near(r.di,-2);near(r.image,r.v+2);
+ assert.equal(b.enter('twice',r.v-12),'side');
+ assert.equal(b.enter('object',r.v),'object');
+ assert.equal(b.enter('f',6),'sign');near(b.read().f,-6);
+ b.enter('twice',r.v+16);near(b.read().focus,r.v+8);
+});
+test('Lens readings work on either side. Moving the lens keeps its focal length',()=>{
+ const b=exercise(0,false);
+ b.enter('v',50);b.enter('object',20);b.enter('focus',35);
+ near(b.read().image,80);near(b.read().twice,20);
+ b.enter('twice',80);near(b.read().focus,65);near(b.read().image,80);
+ b.enter('v',60);near(b.read().object,20);near(b.read().f,15);near(b.read().image,84);
+ const negative=exercise(1,false);negative.enter('focus',24);
+ near(negative.read().di,-6.4);near(negative.read().image,25.6);
+});
+test('A plane mirror has no finite focal mark and its image is behind the mirror',()=>{
+ const b=exercise(0);b.enter('v',25);b.enter('object',5);
+ assert.equal(b.read().f,Infinity);near(b.read().image,45);
+});
+
+test('The lens inset separates an object at 2F from the 2F label',()=>{
+ const {makeModel,project2,lensLabels}=benchModel;
+ // The object and its image are each 30 cm from a 15 cm lens. /* OWN NUMBERS */
+ const m=makeModel('lenses',{mode:0,distance:93.75,bench:{v:50,f:15,side:-1}});
+ for(const lang of ['en','ar']){
+  const labels=[],V={w:322,h:206};
+  const ctx={measureText:text=>({width:text.length*8}),beginPath(){},moveTo(){},lineTo(){},stroke(){},arc(){},fill(){},strokeText(){},
+   fillText(text,x,y){labels.push({text,x,y})}};
+  lensLabels(ctx,V,m,project2(V,m),lang);
+  assert.equal(labels.filter(p=>p.text==='2F').length,2);
+  const object=labels.find(p=>p.text===(lang==='ar'?'الجسم':'Object'));
+  for(const mark of labels.filter(p=>p.text==='2F'))assert.ok(Math.abs(mark.y-object.y)>=18);
  }
 });
