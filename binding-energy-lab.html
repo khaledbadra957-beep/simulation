@@ -183,16 +183,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 
 
 /* ---------- this lab ---------- */
-/* Local stage controls. Text tabs work before the thumbnail pass. */
-html body .lg-nav .ph:not(.home) .th,html body .lg-home .card .pic{display:none}
-html body .lg-home .cards{counter-reset:chapter;gap:12px;max-width:820px}
-html body .lg-home .cards .card{padding:16px;min-height:88px;align-items:flex-start;gap:10px}
-html body .lg-home .card::before{counter-increment:chapter;content:counter(chapter,decimal-leading-zero);color:var(--accent);font:600 16px var(--data)}
-html body .lg-nav{justify-content:center}
-html body .lg-nav .scr{justify-content:center;flex-wrap:wrap;overflow:visible}
-html body .lg-nav button.ph:not(.home){padding:8px;min-height:44px;font-size:15px;border-radius:var(--r-ctl)}
-html body .lg-nav button.ph[aria-current=true]{background:var(--accent-soft);color:var(--accent)}
-html body .lg-nav .sp{flex:none}
+html body .lg-home .cards{max-width:820px}
 html body .tour-offer{bottom:auto!important;top:64px!important}
 html body .lg-home .lang-btn{margin-block:0 16px}
 html body .screens .btn,html body .lg-home .btn,html body .screens input{min-height:44px;min-width:44px}
@@ -233,11 +224,6 @@ html body #p-chal .opts button{scroll-margin:72px 0 124px}
 #chalBox .opts button.wrong{border:2px solid var(--bad-fg);color:var(--bad-fg);opacity:1}
 #qStatus{min-height:32px;font-weight:700}
 @media(max-width:860px){
- html.stage-ui{--bar-h:116px}
- html.stage-ui body .screens{padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))}
- html body .lg-nav{height:auto;min-height:98px;gap:2px;padding:4px}
- html body .lg-nav button.ph:not(.home){font-size:13px;padding:2px;white-space:normal;overflow-wrap:anywhere}
- html body .lg-nav .scr{gap:2px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;flex:1;mask-image:none}
  html body .screens .scene{aspect-ratio:auto;min-height:340px;max-height:none;padding:8px 4px}
  .apparatus{flex-basis:auto;height:60vw;max-height:330px}
  .meter dt{font-size:13px}
@@ -256,7 +242,6 @@ html body .screens .panel .group{padding-block:12px}
 html body .screens .panel .controls{gap:4px}
 html body .screens .panel .field{margin-block:2px}
 html body .screens .panel .controls .btn{margin-top:4px;padding-inline:5px}
-html body .lg-nav .scr button.ph:not(.home){display:flex;justify-content:center;align-items:center}
 html body .controls .field-head{gap:3px}
 html body .controls h3{font-size:15px;margin:10px 0 0}
 .related{display:flex;gap:0 16px;align-items:center;justify-content:center;flex-wrap:wrap}
@@ -304,9 +289,7 @@ html body .screens .controls .presets .btn{width:auto;flex:1;padding-inline:6px}
 #p-curve .panel .presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 html body .screens .values{overflow-wrap:anywhere}
 html body .screens .values bdi{font:600 15px/1.5 var(--data)}
-html body .lg-nav .scr button.ph[aria-current=true]{font-weight:700}
 @media(max-width:860px){
- html body .lg-nav .scr{grid-template-columns:1fr 1.15fr 1fr}
  html body .topbar h1{font-size:14px;line-height:1.2}
  html body .screens .apparatus text:not(.index,.element,.symbol){font-size:24px}
  html body .screens .meter dd{font-size:15px}
@@ -1219,7 +1202,11 @@ $('#qNext').onclick=()=>{
 $('#qLang').onclick=()=>language(tr('ar','en'));
 
 
+function revealCurrentTab(){
+ $('.lg-nav .scr .ph[aria-current=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
 function language(value){
+ requestAnimationFrame(revealCurrentTab);
  lang=value;
  const direction=lang==='ar'?'rtl':'ltr';
  try{localStorage.setItem('site-lang',lang)}catch{}
@@ -1259,6 +1246,7 @@ LAB.reset=()=>{
  }
 };
 LAB.onScreen=()=>{
+ requestAnimationFrame(revealCurrentTab);
  if(innerWidth<=860)window.scrollTo(0,0);
  window.Tour?.dismissOffer();
  const panel=host().querySelector('.panel');
@@ -1266,6 +1254,9 @@ LAB.onScreen=()=>{
 };
 addEventListener('DOMContentLoaded',()=>{
  language(lang);
+ $('.lg-nav .scr').addEventListener('focusin',e=>{
+  if(e.target.matches(':focus-visible'))e.target.scrollIntoView({block:'nearest',inline:'nearest'});
+ });
  $('.lg-nav .home').addEventListener('click',()=>queueMicrotask(()=>language(lang)));
 });
 reduced.addEventListener('change',()=>{paused=reduced.matches;root.classList.toggle('paused',paused);drawAll()});
