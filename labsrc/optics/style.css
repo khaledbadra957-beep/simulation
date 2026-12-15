@@ -96,3 +96,54 @@
 
 /* The SVG stays mounted when the object arrow is redrawn during a drag. */
 #p-mirrors .mr-board svg{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+
+/* Optical bench only. Graphs off returns the whole stage to the apparatus. */
+/* The mirror toolbar already has a language switch above both views. */
+#p-mirrors .transport>button[lang]{display:none}
+.mb-split{position:relative;display:flex;gap:10px;flex:1;min-width:0;min-height:0;direction:ltr}
+#p-mirrors .mb-split .scene{min-width:0;flex:1}
+.mb-card{display:flex;flex-direction:column;min-width:0;flex:0 0 45%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
+#p-mirrors.sk-nohud .mb-card,#p-mirrors .scene .sk-hud{display:none}
+.mb-head{display:flex;align-items:center;gap:6px;padding:6px}
+.mb-head .seg{display:flex;flex:1;min-width:0}
+#p-mirrors .mb-head .seg button{flex:1;min-height:44px;white-space:nowrap;font-size:clamp(13px,1.12vw,17px);padding-inline:5px}
+#p-mirrors .mb-head .mb-expand{width:44px;min-width:44px;padding:0;display:grid;place-items:center}
+.mb-pages{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.mb-pages::-webkit-scrollbar{display:none}
+.mb-pages>div{flex:none;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative}
+#mb-plot{background-color:#122632;background-image:linear-gradient(#89cad00d 1px,transparent 1px),linear-gradient(90deg,#89cad00d 1px,transparent 1px);background-size:32px 32px}
+#mb-plot canvas{display:block;position:absolute;inset:0;width:100%;height:100%;direction:ltr;user-select:none}
+#mb-work{overflow-y:auto;padding:clamp(10px,1.25vw,22px);font-size:clamp(15px,1.14vw,20px)}
+#mb-work:focus-visible{outline-offset:-4px}
+.mb-laws{padding:10px 12px;background:var(--accent-soft);color:var(--accent);border-radius:10px;font:700 clamp(17px,1.48vw,26px)/1.6 var(--data);text-align:center}
+#mb-work dl{margin:10px 0 0}
+#mb-work dl>div{padding:9px 0;display:flex;gap:4px 10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+#mb-work dd{margin:0;font:700 1.08em var(--data);unicode-bidi:isolate}
+#mb-work dt{line-height:1.5;flex:1 1 min-content}
+.mb-dialog{width:94vw;height:92dvh;max-width:none;max-height:none;padding:0;border:0;background:none;border-radius:var(--r-card)}
+.mb-dialog::backdrop{background:rgb(5 20 29 / 76%)}
+.mb-dialog .mb-card{height:100%}
+.mb-dialog #mb-work{padding-inline:max(16px,calc((100% - 600px)/2))}
+@media(max-height:830px){
+ #mb-work{padding:8px 12px}
+ #mb-work dl>div{padding:5px 0}
+ #mb-work dl{margin:6px 0 0}
+ .mb-laws{padding:5px}
+}
+@media(max-width:1150px) and (min-width:861px){
+ .mb-card{flex-basis:49%}
+ #mb-work dl>div{padding:3px 0}
+ #p-mirrors .mb-head .seg button{white-space:normal;line-height:1.22}
+}
+@media(max-width:860px){
+ .mb-split{flex:none;flex-direction:column}
+ #p-mirrors .mb-split .scene{flex:none;width:100%}
+ #p-mirrors .mb-split .scene:has(.sk-hint:not([hidden])){margin-bottom:0;overflow:hidden}
+ #p-mirrors .mb-split .sk-hint{display:none}
+ .mb-card{flex:none;height:clamp(336px,65vw,500px)}
+ #p-mirrors .mb-head .seg button{white-space:normal;line-height:1.25;font-size:15px}
+ #mb-work{padding:7px 10px}
+ #mb-work dl{margin-top:4px}
+ #mb-work dl>div{padding:3px 0}
+ .mb-laws{font-size:17px;padding:6px 8px;line-height:1.4}
+}
