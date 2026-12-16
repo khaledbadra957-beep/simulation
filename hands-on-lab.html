@@ -72,6 +72,7 @@
 <script src="hand-model.js"></script>
 <script src="hand-kit.js"></script>
 <script src="parts.js"></script>
+<script src="model-kit.js"></script>
 <script>
 (function(){
 'use strict';
@@ -100,12 +101,16 @@ const chrome=K.metal(0xC9D1D6);
  for(const s of [-1,1]){const post=new T.Mesh(new T.CylinderGeometry(.06,.06,4.9,12),chrome);post.position.set(s*3.65,2.45,-.25);post.castShadow=true;scene.add(post);
   const foot=new T.Mesh(new T.BoxGeometry(.9,.1,.7),new T.MeshStandardMaterial({color:0x2D363B,roughness:.6}));foot.position.set(s*3.65,.05,-.25);scene.add(foot)}}
 const brass=new T.MeshStandardMaterial({color:0xD8B45A,metalness:.6,roughness:.3});
+// Sculta models: hide the simple meshes once a model loads, and paint its parts with the lab's own materials.
+function dress(name,g,hide,paint){ModelKit.mount(T,name,()=>!!g.parent,parts=>{for(const k in parts){const p=parts[k];p.traverse(m=>{if(!m.isMesh)return;if(paint[k])m.material=paint[k];m.castShadow=true});g.add(p)}
+ hide.forEach(m=>{m.geometry.dispose();m.geometry=new T.BufferGeometry()})})}
 {// knife switch (closed)
  const g=new T.Group();g.position.set(-2.35,4.96,0);const base=new T.Mesh(new T.BoxGeometry(1.35,.14,.5),new T.MeshStandardMaterial({color:0xF4F3EE,roughness:.4}));base.position.y=.07;g.add(base);
  for(const s of [-1,1]){const p=new T.Mesh(new T.BoxGeometry(.12,.26,.14),brass);p.position.set(s*.42,.27,0);g.add(p);const sc=new T.Mesh(new T.SphereGeometry(.06,10,8),brass);sc.position.set(s*.58,.16,.12);g.add(sc)}
  const blade=new T.Mesh(new T.BoxGeometry(.95,.06,.1),new T.MeshStandardMaterial({color:0xC27740,metalness:.6,roughness:.35}));blade.position.set(0,.36,0);g.add(blade);
  const knob=new T.Mesh(new T.SphereGeometry(.11,14,10),new T.MeshStandardMaterial({color:0x16191C,roughness:.5}));knob.scale.set(1.4,1,1);knob.position.set(.6,.37,0);g.add(knob);
- g.traverse(m=>{if(m.isMesh)m.castShadow=true});scene.add(g)}
+ g.traverse(m=>{if(m.isMesh)m.castShadow=true});scene.add(g);
+ dress('knife-switch',g,g.children.slice(),{base:base.material,posts:brass,terminals:brass,blade:blade.material,handle:knob.material})}
 // yellow multimeter with a live screen
 let lcdTex,lcdText='';
 {const g=new T.Group();g.position.set(0,4.96,0);const body=new T.Mesh(new T.BoxGeometry(1.5,1.15,.34),new T.MeshStandardMaterial({color:0xF2B41F,roughness:.55}));body.position.y=.575;g.add(body);
@@ -114,7 +119,8 @@ let lcdTex,lcdText='';
  const lcd=new T.Mesh(new T.PlaneGeometry(1.08,.47),new T.MeshBasicMaterial({map:lcdTex}));lcd.position.set(0,.74,.176);g.add(lcd);
  const dial=new T.Mesh(new T.CylinderGeometry(.13,.13,.05,20),new T.MeshStandardMaterial({color:0x16191C}));dial.rotation.x=Math.PI/2;dial.position.set(0,.3,.19);g.add(dial);
  for(const [s,col] of [[-1,0x16191C],[1,0xC62828]]){const j=new T.Mesh(new T.CylinderGeometry(.06,.06,.05,14),new T.MeshStandardMaterial({color:col}));j.rotation.x=Math.PI/2;j.position.set(s*.45,.2,.19);g.add(j)}
- g.traverse(m=>{if(m.isMesh)m.castShadow=true});scene.add(g)}
+ g.traverse(m=>{if(m.isMesh)m.castShadow=true});scene.add(g);
+ dress('bench-meter',g,[body,dial],{case:body.material,dial:dial.material})}
 function lcd(v,i){const s=v+'|'+i;if(s===lcdText)return;lcdText=s;const c=lcdTex.userData.c,x=c.getContext('2d');const gr=x.createLinearGradient(0,0,0,112);gr.addColorStop(0,'#D3DEC2');gr.addColorStop(1,'#AFBE98');x.fillStyle=gr;x.fillRect(0,0,256,112);
  x.fillStyle='#17210F';x.textAlign='right';x.font='700 44px "IBM Plex Mono",monospace';x.fillText(v,176,48);x.fillText(i,176,98);x.textAlign='left';x.font='700 26px "IBM Plex Mono",monospace';x.fillText('V',186,48);x.fillText('mA',186,98);lcdTex.needsUpdate=true}
 
@@ -135,6 +141,7 @@ const lamp=new T.Group();let bulbMat,filMat;{const board=new T.Mesh(new T.BoxGeo
  filMat=new T.MeshStandardMaterial({color:0x666666,emissive:0xFFB040,emissiveIntensity:0});const fil=new T.Mesh(new T.TorusGeometry(.1,.02,8,16),filMat);fil.position.y=.64;lamp.add(fil);
  for(const s of [-1,1]){const t=new T.Mesh(new T.SphereGeometry(.07,10,8),brass);t.position.set(s*.47,.12,.05);lamp.add(t)}}
 K.addItem('lamp',lamp,{name:'bulb',kind:'lamp'});
+dress('lamp-board',lamp,lamp.children.filter(m=>m.material!==bulbMat&&m.material!==filMat),{board:lamp.children[0].material,terminals:brass});
 cards=[['anode','ANODE (−)','oxidation','#C0392B'],['cathode','CATHODE (+)','reduction','#2F6FD0'],['saltb','SALT BRIDGE','ions move','#1E1A10']].map(([id,t,s,c])=>K.addItem(id,K.card(t,s,c),{name:'',kind:'card',r:.95}));
 const glow=new T.PointLight(0xFFC060,0,9);scene.add(glow);
 const halo=new T.Sprite(new T.SpriteMaterial({map:K.canvasTex(128,128,(x)=>{const gr=x.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,'rgba(255,225,150,1)');gr.addColorStop(.3,'rgba(255,180,70,.6)');gr.addColorStop(1,'rgba(255,160,50,0)');x.fillStyle=gr;x.fillRect(0,0,128,128)}),transparent:true,opacity:0,depthWrite:false}));halo.scale.set(2.6,2.6,1);scene.add(halo);
