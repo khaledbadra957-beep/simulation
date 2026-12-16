@@ -344,6 +344,18 @@ html body :is(.lg-btn,.lg-help,.lg-panel button,.lh-x):focus-visible{outline-col
 </nav>
 <footer class="footer">Designed and built by Mr Khaled</footer>
 
+<script src="lab-fullscreen.js"></script>
+<script>
+ (()=>{
+  const shell=document.getElementById('shell'),side=shell.querySelector('.side'),stage=shell.querySelector('.stage');
+  const extras=[...stage.querySelectorAll('.guide,.book,.scope-wrap')];
+  new MutationObserver(()=>{
+   const parent=shell.classList.contains('lab-wide')?side:stage;
+   if(extras[0].parentNode!==parent){parent.append(...extras);window.dispatchEvent(new Event('resize'))}
+  }).observe(shell,{attributeFilter:['class']});
+  window.LabFullscreen?.(shell,shell.querySelector('.sacts'),side);
+ })();
+</script>
 <script src="model-kit.js"></script>
 <script src="vendor/three.min.js"></script>
 <script>

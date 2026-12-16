@@ -55,6 +55,52 @@
     '.sk-wrap .readouts div{background:var(--stage);border:1px solid var(--line);border-radius:8px;padding:6px 8px}' +
     '.sk-wrap .readouts dt{font-size:12px;color:var(--muted)}.sk-wrap .readouts dd{margin:2px 0 0;font:700 15px var(--data);color:var(--ink)}';
 
+  CSS += `
+/* Keep the original scene, transport and panel mounted in both fullscreen modes. */
+.sk-fs-dialog{inset:0;margin:0;border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--bg);color:var(--ink);overflow:hidden}
+.sk-fs-dialog::backdrop{background:var(--bg)}
+html:has(.sk-fs-dialog[open]){overflow:hidden}
+.sk-wrap .sk-fs-tools,.sk-wrap .sk-expand[hidden]{display:none!important}
+html body .sk-wrap .scene .sk-expand{position:absolute;z-index:4;top:8px;left:8px;display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:7px 10px;background:var(--surface);color:var(--accent);border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 5px #0001;cursor:pointer}
+.sk-wrap .scene:has(.sk-expand:not([hidden])) .sk-badge{max-width:calc(100% - 106px)}
+html body .screen.sk-wrap.sk-expanded{
+ display:grid!important;grid-template-columns:minmax(0,1fr) clamp(320px,26vw,380px);grid-template-rows:auto minmax(0,1fr);
+ grid-template-areas:"tools tools" "lab panel";gap:8px;box-sizing:border-box;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;
+ padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+ background:var(--bg);color:var(--ink);overflow:hidden;direction:ltr}
+html body .screen.sk-expanded>.sk-fs-tools{grid-area:tools;display:flex!important;align-items:center;gap:8px;min-width:0}
+.sk-fs-tools .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;white-space:nowrap}
+.sk-fs-tools .sk-fs-toggle{margin-inline-start:auto}
+.sk-fs-tools .sk-fs-reset{color:var(--ink);border-color:var(--reset)}
+.sk-fs-tools svg,.sk-expand svg{width:20px;height:20px;flex:none}
+html body .screen.sk-expanded>.play{grid-area:lab;display:flex;flex-direction:column;min-height:0;min-width:0;width:auto;height:auto;overflow:hidden;gap:8px;margin:0}
+html body .screen.sk-expanded>.play>.scene,html body .screen.sk-expanded>.play>.mb-split,html body .screen.sk-expanded .mb-split>.scene{
+ flex:1 1 0!important;width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;margin:0!important}
+html body .screen.sk-expanded>.panel:not(.mr-pane){grid-area:panel;width:auto;height:auto;max-height:none;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;margin:0}
+html body .screen.sk-expanded>.panel>.lg-help,html body .screen.sk-expanded .sk-expand,
+html body .screen.sk-expanded .sk-quality-card,html body .screen.sk-expanded .transport>.sk-fs-play,
+html body .screen.sk-expanded.sk-clean>.panel,html body .screen.sk-expanded.sk-clean>.play>:not(.scene,.mb-split),
+html body .screen.sk-expanded.sk-clean .sk-hint{display:none!important}
+html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-template-areas:"tools" "lab"}
+.sk-expanded .transport{flex:none;max-width:100%;overflow:auto;overscroll-behavior:contain}
+.sk-expanded .panel :is(input[type=range],.btn,.sk-parts button),.sk-expanded .transport button{min-height:44px}
+.sk-wrap .sk-expand:focus-visible,.sk-fs-tools .btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(max-width:760px) and (orientation:portrait){
+ html body .screen.sk-wrap.sk-expanded:not(.sk-clean){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"tools" "lab" "panel"}
+}
+@media(max-width:760px),(max-height:560px){
+ html body .screen.sk-expanded>.sk-fs-tools{gap:5px}
+ html body .screen.sk-expanded .sk-fs-tools .btn{font-size:14px;min-width:44px;padding-inline:9px;gap:5px}
+ html body .screen.sk-expanded .sk-fs-tools .sk-fs-exit span{display:none}
+ html body .screen.sk-expanded .transport{display:flex;flex-flow:row nowrap;gap:5px;max-height:58px;overflow-x:auto;overflow-y:hidden;align-items:center;padding:2px 0}
+ html body .screen.sk-expanded .transport>*{flex:none;width:auto}
+ html body .screen.sk-expanded .transport button{width:auto;min-width:44px;padding-inline:8px;white-space:nowrap;font-size:14px}
+}
+@media(max-width:760px) and (orientation:landscape){html body .screen.sk-wrap.sk-expanded:not(.sk-clean){grid-template-columns:minmax(0,1fr) min(43vw,310px)}}
+@media(max-width:355px){.sk-fs-tools .sk-fs-toggle svg{display:none}}
+
+`;
+
   function el(tag, attrs, html) { var e = document.createElement(tag); if (attrs) for (var k in attrs) { if (k === 'class') e.className = attrs[k]; else e.setAttribute(k, attrs[k]); } if (html != null) e.innerHTML = html; return e; }
   function T(o, L) { return o == null ? '' : typeof o === 'string' ? o : (o[L] || o.en || ''); }
   function themeColors() { var s = getComputedStyle(document.documentElement), C = {};
@@ -132,6 +178,7 @@
     ['pointerdown', 'pointerup', 'click', 'wheel', 'keydown'].forEach(function (event) {
       card.addEventListener(event, function (e) { e.stopPropagation(); });
     });
+    bGr.classList.add('sk-graphs');
     bar.append(bPlay, bRe, grow, camSeg); if (M.hud) bar.append(bGr); bar.append(bQuality, bReturn, bSnd, bLang);
     bReturn.onclick = function () { viewChoice = ''; preference(viewKey, ''); want3d(); label(); };
     bQuality.onclick = function () {
@@ -162,6 +209,93 @@
     bGr.onclick = function () { hudOn = !hudOn; bGr.setAttribute('aria-pressed', String(hudOn)); host.classList.toggle('sk-nohud', !hudOn); label(); draw(); };
     bSnd.onclick = function () { snd.set(!snd.on); bSnd.setAttribute('aria-pressed', String(snd.on)); label(); };
     bLang.onclick = function () { L = L === 'en' ? 'ar' : 'en'; renderPanel(); label(); };
+
+    // Fullscreen the active lab so its existing controls and canvas share one state.
+    function mountFullscreen() {
+      const icon = path => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="'+path+'"/></svg>';
+      const expand = el('button',{type:'button',class:'btn sk-expand'},icon('M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6')+'3D');
+      const tools = el('div',{class:'sk-fs-tools'}), dialog = el('dialog',{class:'sk-fs-dialog'});
+      const exit = el('button',{type:'button',class:'btn sk-fs-exit'},icon('M10 4v6H4M14 4v6h6M20 14h-6v6M4 14h6v6')+'<span></span>');
+      const pause = el('button',{type:'button',class:'btn primary sk-fs-pause'});
+      const reset = el('button',{type:'button',class:'btn sk-fs-reset'});
+      const toggle = el('button',{type:'button',class:'btn sk-fs-toggle'},icon('M3 7h5m4 0h9M3 17h9m4 0h5M8 4v6h4V4zM12 14v6h4v-6z')+'<span></span>');
+      let open = false, clean = false, scroll = 0, marker;
+      tools.append(exit,pause,reset,toggle);
+      host.prepend(tools); scene.append(expand); bPlay.classList.add('sk-fs-play');
+      if (!panel.id) panel.id = host.id+'-controls';
+      toggle.setAttribute('aria-controls',panel.id);
+      function labels() {
+        const ar=L==='ar';
+        tools.lang=L; tools.dir=ar?'rtl':'ltr';
+        expand.hidden=!use3d;
+        expand.title=ar?'ملء الشاشة ثلاثي الأبعاد':'Full screen 3D';
+        expand.setAttribute('aria-label',expand.title);
+        dialog.setAttribute('aria-label',T(SPEC.title,L)||expand.title);
+        exit.title=ar?'الخروج من ملء الشاشة':'Exit full screen';
+        exit.setAttribute('aria-label',exit.title);
+        exit.lastChild.textContent=ar?'خروج':'Exit';
+        pause.textContent=playing?UI[L].pause:UI[L].play;
+        reset.textContent=ar?'إعادة الضبط':'Reset';
+        toggle.lastChild.textContent=ar?'التحكم':'Controls';
+        toggle.setAttribute('aria-expanded',String(!clean));
+        toggle.classList.toggle('primary',!clean);
+      }
+      function resize() {
+        window.dispatchEvent(new Event('resize'));
+        draw(0);
+      }
+      function sync() {
+        const next = document.fullscreenElement===host || dialog.open;
+        if (next===open) return;
+        open=next; clean=false;
+        if (open) {
+          scroll=panel.scrollTop;
+          card.hidden=true;
+        } else if (marker) {
+          marker.replaceWith(host); marker=null; dialog.remove();
+        }
+        host.classList.toggle('sk-expanded',open);
+        host.classList.remove('sk-clean');
+        labels();
+        panel.scrollTop=open?0:scroll;
+        (open?exit:expand).focus({preventScroll:true});
+        resize();
+      }
+      expand.onpointerdown=e=>e.stopPropagation();
+      expand.onkeydown=e=>e.stopPropagation();
+      expand.onclick=async()=>{
+        if (open || !use3d) return;
+        if (document.fullscreenEnabled && host.requestFullscreen) {
+          try { await host.requestFullscreen(); sync(); return; } catch (_) { /* Try the modal view. */ }
+        }
+        marker=document.createComment('Lab position');
+        host.before(marker,dialog); dialog.append(host); dialog.showModal(); sync();
+      };
+      exit.onclick=()=>{ if (dialog.open) dialog.close(); else if(document.fullscreenElement===host) document.exitFullscreen(); };
+      toggle.onclick=()=>{
+        clean=!clean;host.classList.toggle('sk-clean',clean);labels();resize();
+      };
+      pause.onclick=()=>bPlay.click();
+      reset.onclick=()=>{
+        if (window.LAB && typeof LAB.reset==='function') LAB.reset();
+        else if (SPEC.beats?.length) goBeat(0);
+        else bRe.click();
+        cam.az=.6; cam.el=.35; cam.dist=1; cam.yaw=cam.pitch=0;
+        panel.scrollTop=0; draw(0);
+      };
+      dialog.addEventListener('close',sync);
+      host.addEventListener('fullscreenchange',sync);
+      host.addEventListener('keydown',e=>{
+        if (!open || e.key!=='Tab' || dialog.open) return;
+        const items=[...host.querySelectorAll('button,input,select,summary,a[href],[tabindex]')].filter(b=>!b.disabled && b.tabIndex>=0 && b.getClientRects().length);
+        if (e.shiftKey && e.target===items[0]) {e.preventDefault();items.at(-1).focus();}
+        else if (!e.shiftKey && e.target===items.at(-1)) {e.preventDefault();items[0].focus();}
+      });
+      labels();
+      return labels;
+    }
+    const updateFullscreen = has3d && !SPEC.no3d && host.classList.contains("screen") ? mountFullscreen() : null;
+
 
     /* panel */
     var gStory, gCtl, gNow, gParts, capEl, captEl, dotsEl, bBack, bNext, bFree, nowEl, partsEl, pnote, sliders = {};
@@ -208,7 +342,7 @@
       hi = b.focus || null; partsUI(); if (b.cam && use3d) setCam(b.cam, false); storyUI(); draw(); }
     function readout() { var r = M.readout(state, P, L) || [], h = ''; r.forEach(function (x) { h += '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; });
       if (nowEl.__h !== h) { nowEl.innerHTML = h; nowEl.__h = h; } }
-    function label() { bPlay.textContent = playing ? UI[L].pause : UI[L].play; bRe.textContent = UI[L].restart; bSnd.textContent = UI[L].sound + ': ' + (snd.on ? UI[L].on : UI[L].off); bGr.textContent = UI[L].graphs + ': ' + (hudOn ? UI[L].on : UI[L].off);
+    function label() { if (updateFullscreen) updateFullscreen(); bPlay.textContent = playing ? UI[L].pause : UI[L].play; bRe.textContent = UI[L].restart; bSnd.textContent = UI[L].sound + ': ' + (snd.on ? UI[L].on : UI[L].off); bGr.textContent = UI[L].graphs + ': ' + (hudOn ? UI[L].on : UI[L].off);
       bLang.textContent = UI[L].lang; bLang.setAttribute('lang', L === 'en' ? 'ar' : 'en'); camSeg.setAttribute('aria-label', UI[L].camera);
       var arabic = L === 'ar', names = arabic ? {auto:'تلقائي',simple:'بسيط',full:'كامل'} : {auto:'Auto',simple:'Simple',full:'Full'};
       bQuality.textContent = (arabic ? 'الرسومات: ' : 'Graphics: ') + names[graphicsMode];
@@ -297,7 +431,7 @@
       frameId = 0; if (!visible()) return;
       var ms = last ? t - last : 0, dt = Math.min(.05, ms / 1000); last = t;
       if (playing) {
-        if (graphicsMode !== 'full' && (!simple || (use3d && viewChoice !== '3d' && card.hidden))) meter.add(ms);
+        if (!host.classList.contains('sk-expanded') && graphicsMode !== 'full' && (!simple || (use3d && viewChoice !== '3d' && card.hidden))) meter.add(ms);
         M.step(dt, P, state, snd);
       } else meter.reset();
       if (M.sync) M.sync(state, P, function (k, v) { P[k] = v; if (sliders[k]) { sliders[k].inp.value = v; sliders[k].out.textContent = fmt(sliders[k].p); } });

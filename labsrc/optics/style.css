@@ -206,12 +206,26 @@ html[lang="ar"][data-screen="intro"] #p-mirrors .mr-bar::before{content:"الم�
 .mb-distance .bench-scale bdi{display:block;white-space:normal}
 .mb-distance .bench-scale span{font-size:13px}
 .mb-distance .bench-scale svg{max-width:100%}
-.opt-dialog{margin:0;padding:0;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;overflow:hidden}
-.opt-dialog::backdrop{background:#122632}
-#p-mirrors .scene.opt-large,#p-lenses .scene.opt-large,#p-refraction .scene.opt-large{width:100%;height:100%;max-height:none;min-height:0;aspect-ratio:auto;margin:0;overflow:hidden;border:0;border-radius:0}
-html body .scene .opt-zoom,html body .scene .opt-pause{position:absolute;z-index:3;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));background:var(--surface);color:var(--accent);border:1px solid var(--line);padding:5px 10px;min-height:44px;display:flex;gap:6px;align-items:center;justify-content:center;font-size:14px;cursor:pointer}
-html body .scene .opt-pause{top:auto;left:auto;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom))}
-html body .scene:not(.opt-large) .opt-pause,html body .scene.opt-large .sk-hud,
-html body .scene:not(:has(.stage[data-bench3d])) .opt-zoom{display:none}
-.sk-wrap .scene .opt-zoom:focus-visible,.sk-wrap .scene .opt-pause:focus-visible{outline:3px solid #ffce69;outline-offset:2px}
-.sk-wrap .scene .sk-badge{max-width:calc(100% - 106px)}
+/* Keep the 3D model, its controls and its own labels in the expanded view. */
+:is(#p-mirrors,#p-lenses,#p-refraction).sk-expanded :is(.sk-hud,.opt-key,.mb-card,.mr-bar>.seg),
+#p-mirrors.sk-expanded .mr-bar::before,
+:is(#p-mirrors,#p-lenses,#p-refraction).sk-expanded .transport .sk-graphs{display:none!important}
+#p-mirrors.sk-expanded .mr-bar{flex:none;justify-content:center}
+#p-mirrors.sk-expanded .mr-bar .mb-types{order:0}
+#p-mirrors.sk-expanded .mr-bar .mb-types .btn{flex-direction:row;min-height:44px}
+#p-mirrors.sk-expanded .mr-bar #mr-lang{display:none}
+#p-mirrors.sk-expanded .transport>button[lang]{display:inline-flex}
+:is(#p-mirrors,#p-lenses,#p-refraction).sk-expanded .panel>.group:has(.sk-nav){order:5}
+.bench-display[hidden]{display:none!important}
+.bench-display .nb{min-height:44px}
+.bench-display fieldset{border:0;padding:0;margin:8px 0 0;min-width:0}
+.bench-display legend{font-size:15px;font-weight:700;margin-bottom:6px}
+.bench-display fieldset>div{display:flex;gap:6px}
+.bench-display .btn{flex:1;display:flex;gap:6px;justify-content:center;align-items:center;min-height:44px;padding:4px;white-space:nowrap}
+.bench-display i{width:13px;height:13px;border-radius:50%;border:1px solid #0005}
+.bench-display .btn[aria-pressed=false] i{background:transparent!important;border-color:currentColor}
+.bench-display .btn[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+@media(max-width:500px),(max-height:480px){
+ #p-mirrors.sk-expanded .mr-bar .mb-types .btn{font-size:13px;padding-inline:2px;white-space:normal}
+ #p-mirrors.sk-expanded .mr-bar .mb-types svg{display:none}
+}

@@ -391,15 +391,29 @@ html[lang="ar"][data-screen="intro"] #p-mirrors .mr-bar::before{content:"الم�
 .mb-distance .bench-scale bdi{display:block;white-space:normal}
 .mb-distance .bench-scale span{font-size:13px}
 .mb-distance .bench-scale svg{max-width:100%}
-.opt-dialog{margin:0;padding:0;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;overflow:hidden}
-.opt-dialog::backdrop{background:#122632}
-#p-mirrors .scene.opt-large,#p-lenses .scene.opt-large,#p-refraction .scene.opt-large{width:100%;height:100%;max-height:none;min-height:0;aspect-ratio:auto;margin:0;overflow:hidden;border:0;border-radius:0}
-html body .scene .opt-zoom,html body .scene .opt-pause{position:absolute;z-index:3;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));background:var(--surface);color:var(--accent);border:1px solid var(--line);padding:5px 10px;min-height:44px;display:flex;gap:6px;align-items:center;justify-content:center;font-size:14px;cursor:pointer}
-html body .scene .opt-pause{top:auto;left:auto;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom))}
-html body .scene:not(.opt-large) .opt-pause,html body .scene.opt-large .sk-hud,
-html body .scene:not(:has(.stage[data-bench3d])) .opt-zoom{display:none}
-.sk-wrap .scene .opt-zoom:focus-visible,.sk-wrap .scene .opt-pause:focus-visible{outline:3px solid #ffce69;outline-offset:2px}
-.sk-wrap .scene .sk-badge{max-width:calc(100% - 106px)}
+/* Keep the 3D model, its controls and its own labels in the expanded view. */
+:is(#p-mirrors,#p-lenses,#p-refraction).sk-expanded :is(.sk-hud,.opt-key,.mb-card,.mr-bar>.seg),
+#p-mirrors.sk-expanded .mr-bar::before,
+:is(#p-mirrors,#p-lenses,#p-refraction).sk-expanded .transport .sk-graphs{display:none!important}
+#p-mirrors.sk-expanded .mr-bar{flex:none;justify-content:center}
+#p-mirrors.sk-expanded .mr-bar .mb-types{order:0}
+#p-mirrors.sk-expanded .mr-bar .mb-types .btn{flex-direction:row;min-height:44px}
+#p-mirrors.sk-expanded .mr-bar #mr-lang{display:none}
+#p-mirrors.sk-expanded .transport>button[lang]{display:inline-flex}
+:is(#p-mirrors,#p-lenses,#p-refraction).sk-expanded .panel>.group:has(.sk-nav){order:5}
+.bench-display[hidden]{display:none!important}
+.bench-display .nb{min-height:44px}
+.bench-display fieldset{border:0;padding:0;margin:8px 0 0;min-width:0}
+.bench-display legend{font-size:15px;font-weight:700;margin-bottom:6px}
+.bench-display fieldset>div{display:flex;gap:6px}
+.bench-display .btn{flex:1;display:flex;gap:6px;justify-content:center;align-items:center;min-height:44px;padding:4px;white-space:nowrap}
+.bench-display i{width:13px;height:13px;border-radius:50%;border:1px solid #0005}
+.bench-display .btn[aria-pressed=false] i{background:transparent!important;border-color:currentColor}
+.bench-display .btn[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+@media(max-width:500px),(max-height:480px){
+ #p-mirrors.sk-expanded .mr-bar .mb-types .btn{font-size:13px;padding-inline:2px;white-space:normal}
+ #p-mirrors.sk-expanded .mr-bar .mb-types svg{display:none}
+}
 </style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
 
 <header class="topbar">
@@ -497,7 +511,7 @@ function setArrow(TH,A,x,y,z,dx,dy,L,dz){if(!(L>.02)){A.visible=false;return}A.v
 /* keep the action clear of the panels: panels sit on the right (wide) or on top (narrow) */
 function sceneEl(){return document.querySelector('#p-'+tab+' .scene')}
 function clear(c,f){const e=sceneEl(),w=e?e.clientWidth:1200,d=Math.hypot(c.pos[0]-c.look[0],c.pos[1]-c.look[1],c.pos[2]-c.look[2]),k=f==null?1:f;
- if(tab==='mirrors'||e?.classList.contains('opt-large'))return c;
+ if(tab==='mirrors'||e?.closest('.sk-expanded'))return c;
  if(w>=640){const s=d*.24*k;c.pos[0]+=s;c.look[0]+=s}else{const s=d*.1*k;c.pos[1]+=s;c.look[1]+=s}return c}
 
 function dashLine(TH,col,n){const g=new TH.BufferGeometry();g.setAttribute('position',new TH.BufferAttribute(new Float32Array(n*3),3));const l=new TH.Line(g,new TH.LineBasicMaterial({color:col}));l.frustumCulled=false;return l}
@@ -581,7 +595,7 @@ function editBench(b,mirror,key,value){
 function imageBench(P,mirror){
  const plane=mirror&&P.mode===0,security=mirror&&P.mode===3,negative=security||(!mirror&&P.mode===1);
  const readings=benchReadings(P,mirror);
- const xo=security?readings.d/100:readings.d,ho=security?2:mirror?2:3;
+ const xo=security?readings.d/100:readings.d,ho=P.objectHeight??(mirror?2:3);
  const f=security?readings.f/100:readings.f;
  const xi=security?readings.di/100:readings.di,mag=-xi/xo,hi=ho*mag,dir=mirror?-1:1,real=xi>0&&isFinite(xi);
  const unit=security?' m':' cm',m=bench(plane?laws.plane:laws.image);
@@ -626,6 +640,7 @@ function imageBench(P,mirror){
  if(!real)item(m,'viewer',endX,ends[1],.65);
  if(mirror&&!plane)row(m,'Curvature radius |r|','مقدار نصف قطر التكور',qn(Math.abs(2*f),security?2:1)+unit);
  if(plane){m.depthMarks=[{x:X,y:-.14,dx:.42,wait:0},{x:I,y:-.14,dx:-.42,wait:m.end}]}
+ m.hiddenRays=P.hiddenRays||0;
  m.readings=readings;m.eye=[endX,ends[1]];return m;
 }
 function turnMirror(P){
@@ -1083,6 +1098,12 @@ function opticalStage(id){
  }
  function camera(S,zoom){const m=S.model,e=sceneEl(),aspect=e?e.clientWidth/Math.max(1,e.clientHeight):1.5;
   const cx=(m.right+m.left)/2;
+  if(m.readings&&e?.closest('.sk-expanded')&&!m.items.some(o=>o.kind==='forklift')){
+   // Fit the rail and both conjugate points, leaving room for labels at either end.
+   const left=Math.min(m.left,...m.labels.map(p=>p.x-.35)),right=Math.max(m.right,...m.labels.map(p=>p.x+.35));
+   const mid=(left+right)/2,d=Math.max(m.height*2.7,(right-left+1.65)*1.37/Math.max(.3,aspect));
+   return {pos:[mid+(zoom?0:-d*.28),zoom?0:d*.17,d],look:[mid,0,0]};
+  }
   if(m.reflection&&zoom){
    const top=Math.max(1.55,m.eye[1]),short=e&&e.clientHeight<370;
    const y=(top-3.7)/2+(short?(top+3.7)*.10:0);
@@ -1115,7 +1136,10 @@ function opticalStage(id){
    if(loadDetails&&document.documentElement.dataset.screen==='mirrors'&&!document.getElementById('p-mirrors').hasAttribute('data-rays')){
     loadDetails();loadDetails=null;
    }
-   m.rays.forEach((r,i)=>{const path=litPoints(r,S.travel),tip=path[path.length-1],prev=path[path.length-2]||tip;
+   m.rays.forEach((r,i)=>{
+    rayLines[i].visible=!(m.hiddenRays & (1<<i));
+    if(!rayLines[i].visible){heads[i].visible=false;segments[i].forEach(tube=>tube.visible=false);return}
+    const path=litPoints(r,S.travel),tip=path[path.length-1],prev=path[path.length-2]||tip;
     segments[i].forEach((tube,j)=>{tube.visible=j+1<path.length;if(!tube.visible)return;
      const a=path[j],b=path[j+1],len=dist(a,b);tube.visible=len>1e-6;if(!tube.visible)return;
      tube.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,.07+i*.003);
@@ -1123,7 +1147,7 @@ function opticalStage(id){
     });
     setLine(rayLines[i],path.map(p=>[...p,.07+i*.003]));
     setArrow(T,heads[i],tip[0]-(tip[0]-prev[0])*.1,tip[1]-(tip[1]-prev[1])*.1,.09,tip[0]-prev[0],tip[1]-prev[1],Math.min(.25,dist(prev,tip)*.1));});
-   extLines.forEach((line,i)=>line.visible=S.travel>=m.extensions[i].start);
+   extLines.forEach((line,i)=>line.visible=!(m.hiddenRays & (1<<i))&&S.travel>=m.extensions[i].start);
    delayed.forEach(([obj,wait])=>obj.visible=S.travel>=wait);
    sprites.forEach((s,i)=>relabel(s,m.labels[i].name[S.lang||'en'],'#122631','#edf4ed'));
   },observer:S=>camera(S,false),zoom:S=>camera(S,true),ride(S){const m=S.model,p=m.eye||[4,0];return clear({pos:[p[0]*1.15,p[1]+.6,2.4],look:[0,0,0]},.26)}
@@ -1217,57 +1241,6 @@ function mirrorLabels(x,V,m,plot,L){
  });
 }
 
-// Enlarge the actual WebGL scene so orbit, zoom, play state and guides survive.
-// A viewport-sized dialog also works in browsers without element fullscreen.
-function mountSceneZoom(host,kit){
- const scene=kit.el,dialog=document.createElement('dialog');
- dialog.className='opt-dialog';host.append(dialog);
- const home=document.createComment('3D scene');scene.before(home);
- const toggle=document.createElement('button'),pause=document.createElement('button');
- toggle.type=pause.type='button';
- toggle.className='btn opt-zoom';pause.className='btn opt-pause';
- toggle.innerHTML='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path/></svg><span></span>';
- scene.append(toggle,pause);
- for(const btn of [toggle,pause])btn.onpointerdown=e=>e.stopPropagation();
- function label(){
-  const L=host.querySelector('.panel').lang,big=scene.classList.contains('opt-large');
-  const t=(en,ar)=>tr(L,en,ar);
-  toggle.lang=pause.lang=L;
-  toggle.title=big?t('Exit full screen','الخروج من ملء الشاشة'):t('Full screen 3D','عرض النموذج ثلاثي الأبعاد بملء الشاشة');
-  toggle.setAttribute('aria-label',toggle.title);
-  toggle.setAttribute('aria-pressed',String(big));
-  toggle.querySelector('span').textContent=big?t('Exit','خروج'):'3D';
-  toggle.querySelector('path').setAttribute('d',big?'M10 4v6H4M14 4v6h6M20 14h-6v6M4 14h6v6':'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6');
-  pause.textContent=kit.playing?t('Pause','إيقاف مؤقت'):t('Play','تشغيل');
-  dialog.setAttribute('aria-label',t('3D optical bench','المنضدة البصرية ثلاثية الأبعاد'));
- }
- function resize(){
-  const big=dialog.open||document.fullscreenElement===scene;
-  if(!big&&scene.parentNode===dialog)home.after(scene);
-  scene.classList.toggle('opt-large',big);label();
-  toggle.focus({preventScroll:true});
-  window.dispatchEvent(new Event('resize'));
- }
- scene.addEventListener('keydown',e=>{
-  if(e.key!=='Tab'||document.fullscreenElement!==scene)return;
-  if(e.shiftKey&&e.target===scene){e.preventDefault();pause.focus()}
-  if(!e.shiftKey&&e.target===pause){e.preventDefault();scene.focus()}
- });
- toggle.onclick=async()=>{
-  if(dialog.open){dialog.close();return}
-  if(document.fullscreenElement===scene){await document.exitFullscreen();return}
-  if(document.fullscreenEnabled&&scene.requestFullscreen){
-   try{await scene.requestFullscreen();return}catch{}
-  }
-  dialog.append(scene);dialog.showModal();resize();
- };
- pause.onclick=()=>{kit.play(!kit.playing);label()};
- scene.addEventListener('fullscreenchange',resize);
- dialog.addEventListener('close',resize);
- new MutationObserver(label).observe(host.querySelector('.panel'),{attributeFilter:['lang']});
- label();
-}
-
 // SimKit stores the story's percentage. The visible range uses the selected
 // unit so keyboard steps and the site's editable number box agree.
 function mountBenchInputs(host,kit,id){
@@ -1277,10 +1250,11 @@ function mountBenchInputs(host,kit,id){
  const scale=document.createElement('div');scale.className='bench-scale';scale.hidden=true;
  const narrow=matchMedia('(max-width:860px)');
  function placeScale(){
-  const anchor=host.querySelector(narrow.matches?'.bench-help':'.opt-key');
+  const anchor=host.querySelector((narrow.matches||host.classList.contains('sk-expanded'))?'.bench-help':'.opt-key');
   if(anchor)anchor.after(scale);
  }
  narrow.addEventListener('change',placeScale);
+ new MutationObserver(placeScale).observe(host,{attributeFilter:['class']});
  function install(){
   const source=panel.querySelector('#'+prefix+'distance');
   if(!source||source.dataset.mounted)return;
@@ -1302,6 +1276,41 @@ function mountBenchInputs(host,kit,id){
    '<fieldset class="bench-values"><legend></legend><div>'+['object','v','focus','twice','f','radius'].map(input).join('')+'</div></fieldset>'+
    '<p class="bench-link"></p><p class="bench-error" role="alert" hidden></p><div class="bench-answer" aria-live="polite"></div>';
   field.after(control);placeScale();
+  // Use the bench's normal update path for both the regular and enlarged views.
+  const settings=document.createElement('div');
+  settings.className='bench-display';settings.dataset.noNum='';
+  const heightName=t('Object height','ارتفاع الجسم');
+  settings.innerHTML='<div class="field"><div class="field-head"><label for="'+prefix+'height">'+heightName+'</label>'+
+   '<span class="nb-wrap" dir="ltr"><input class="nb" type="number" min="0.5" max="6" step="0.1"><span class="nb-u"></span></span></div>'+
+   '<input type="range" id="'+prefix+'height" min="0.5" max="6" step="0.1"></div>'+
+   '<fieldset><legend>'+t('Show rays','إظهار الأشعة')+'</legend><div>'+rayColors.map((color,i)=>
+    '<button class="btn" type="button" data-ray="'+i+'"><i style="background:'+color+'"></i>'+t('Ray ','شعاع ')+(i+1)+'</button>').join('')+'</div></fieldset>';
+  control.after(settings);
+  const height=settings.querySelector('[type=range]'),number=settings.querySelector('[type=number]');
+  function setHeight(value){
+   height.value=value;
+   kit.P.objectHeight=+height.value;
+   change(kit.P.distance);
+   number.value=height.value;
+  }
+  height.oninput=()=>setHeight(height.value);
+  number.onchange=()=>{if(number.validity.valid&&number.value) setHeight(number.value);else number.value=height.value};
+  number.onkeydown=e=>{if(e.key==='Enter')number.blur();if(e.key==='Escape'){number.value=height.value;number.blur()}};
+  const rays=settings.querySelectorAll('[data-ray]');
+  rays.forEach((button,i)=>button.onclick=()=>{
+   kit.P.hiddenRays=(kit.P.hiddenRays||0)^(1<<i);
+   change(kit.P.distance);
+  });
+  function syncDisplay(mode){
+   const unit=mirror&&mode===3?'m':'cm';
+   height.value=kit.P.objectHeight??(mirror?2:3);
+   height.setAttribute('aria-valuetext',height.value+' '+unit);
+   number.value=height.value;
+   number.setAttribute('aria-label',heightName+' ('+unit+')');
+   number.nextElementSibling.textContent=unit;
+   rays.forEach((button,i)=>button.setAttribute('aria-pressed',String(!(kit.P.hiddenRays & (1<<i)))));
+  }
+
   const values=control.querySelector('fieldset'),help=control.querySelector('.bench-help'),link=control.querySelector('.bench-link');
   help.id=prefix+'marks';link.id=prefix+'link';
   values.addEventListener('focusin',e=>{
@@ -1323,7 +1332,8 @@ function mountBenchInputs(host,kit,id){
    }
    const off=mirror?mode===1:mode>=2;
    const ruler=unit==='ruler',cm=unit==='cm';
-   control.hidden=off;scale.hidden=off||!ruler;
+   control.hidden=settings.hidden=off;scale.hidden=off||!ruler;
+   if(!off)syncDisplay(mode);
    if(off)return;
    const b=kit.state.model.readings,plane=!Number.isFinite(b.f);
    buttons.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.unit===unit)));
@@ -1582,8 +1592,8 @@ function diagram(x,V,S,detail,mirrorLang){
   x.restore();
  }
  for(const mark of m.depthMarks||[])if(S.travel>=mark.wait)arrow(x,...map([mark.x,mark.y]),...map([mark.x+mark.dx,mark.y]),'#e3ab67',2);
- m.rays.forEach(r=>{const points=litPoints(r,S.travel);for(let j=1;j<points.length;j++)stroke([points[j-1],points[j]],m.spectral&&(j===1||m.prism&&j===2)?'#fff0d4':r.color,detail?2.4:1.8);const p=map(points.at(-1));x.fillStyle=r.color;x.beginPath();x.arc(...p,2.5,0,2*Math.PI);x.fill()});
- m.extensions.forEach(e=>{if(S.travel>=e.start)stroke([e.a,e.b],'#cbade0',plot?2:1.4,[4,4])});
+ m.rays.forEach((r,i)=>{if(m.hiddenRays & (1<<i))return;const points=litPoints(r,S.travel);for(let j=1;j<points.length;j++)stroke([points[j-1],points[j]],m.spectral&&(j===1||m.prism&&j===2)?'#fff0d4':r.color,detail?2.4:1.8);const p=map(points.at(-1));x.fillStyle=r.color;x.beginPath();x.arc(...p,2.5,0,2*Math.PI);x.fill()});
+ m.extensions.forEach((e,i)=>{if(!(m.hiddenRays & (1<<i))&&S.travel>=e.start)stroke([e.a,e.b],'#cbade0',plot?2:1.4,[4,4])});
  if(m.reflection)reflectionGuides(x,V,m,map,mirrorLang||S.lang,guideStage(m,S.travel),false);
  if(plot){mirrorSymbols(x,S,plot);mirrorLabels(x,V,m,plot,mirrorLang)}
  else if(m.readings)lensLabels(x,V,m,map,S.lang);
@@ -1647,9 +1657,10 @@ function keyText(el,L){
 }
 function makeSpec(id,title,params,beats){
  const mod={init:P=>stateFor(id,P),onParam(key,v,S,P){
-   if(key==='mode')delete P.bench;
+   if(key==='mode'){delete P.bench;delete P.objectHeight;delete P.hiddenRays}
    const next=stateFor(id,P);
    // A paused ray stays at the same point in its journey during adjustment.
+   if(key==='mode'&&opticsKits[id]?.playing===false)next.travel=next.model.end;
    if(id!=='refraction'&&key!=='mode'&&opticsKits[id]?.playing===false){
     next.travel=S.travel/S.model.end*next.model.end;
    }
@@ -2057,7 +2068,9 @@ const mirrorLesson=(()=>{
    const mode=+btn.dataset.surface,kit=opticsKits.mirrors;
    if(mode===kit.P.mode)return;
    if(host.querySelector('.sk-dots [aria-current=true]')){
+    const paused=!kit.playing;
     kit.goBeat(mirrors.findIndex(beat=>beat.set.mode===mode));
+    if(paused){kit.play(false);kit.state.travel=kit.state.model.end}
    }else{
     const input=host.querySelector('#sk-mirrors-mode');
     input.value=mode;input.dispatchEvent(new Event('input',{bubbles:true}));
@@ -2325,7 +2338,6 @@ function drawAll(){if(!C.ink)readColors();
    const key=document.createElement('div');key.className='opt-key';host.querySelector('.scene').after(key);keyText(key,opticsLang);
    if(id==='mirrors'||id==='lenses')mountBenchInputs(host,opticsKits[id],id);
    if(id==='mirrors'){updateMirrorPages=mountMirrorPages(host);mirrorLesson.mount(host)}
-   mountSceneZoom(host,opticsKits[id]);
   }
   if(opticsKits[id])opticsKits[id].setActive((id!=='mirrors'||!mirrorLesson.active())&&tab===id);
  }

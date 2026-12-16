@@ -33,6 +33,12 @@ body.touch #joy{display:block}
 #near .prog{height:4px;border-radius:2px;background:var(--hot);width:0;margin-top:6px}
 [dir=rtl] #joy{left:auto;right:18px}
 @media (max-width:560px){.title small{display:none}.btn{padding:8px 9px;font-size:13px}#near{bottom:150px}}
+.bar{flex-wrap:wrap}
+.bar .btn{min-height:44px}
+.bar #roomControls[aria-expanded=true]{background:var(--accent);color:white}
+.bar.room-clean>:not(#roomFull,#roomControls){display:none}
+.bar.room-clean{justify-content:space-between}
+@media(max-width:920px){.bar .title{display:none}.bar{gap:4px;padding:6px}.bar .btn{font-size:13px;padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -43,6 +49,8 @@ body.touch #joy{display:block}
  <button class="btn" id="view" type="button" data-en="View: behind" data-ar="المنظر: من الخلف">View: behind</button>
  <button class="btn" id="hand" type="button" data-en="✋ Use my hand" data-ar="✋ استخدم يدي">✋ Use my hand</button>
  <button class="btn" id="lang" type="button" lang="ar">عربي</button>
+ <button class="btn" id="roomFull" type="button">Full screen</button>
+ <button class="btn" id="roomControls" type="button" aria-expanded="true" hidden>Controls</button>
  <button class="btn" id="helpBtn" type="button" aria-label="Help">?</button>
 </div>
 <div id="near" role="status" aria-live="polite"><div><div class="t" id="nearT"></div><div class="s" id="nearS"></div><div class="prog" id="prog"></div></div><a class="btn primary" id="open" href="#" data-en="Open lab ↵" data-ar="افتح المختبر ↵">Open lab ↵</a></div>
@@ -268,6 +276,34 @@ var vb=document.getElementById('view'),VN={behind:['View: behind','المنظر:
 function setMode(m){mode=m;vb.setAttribute('data-en',VN[m][0]);vb.setAttribute('data-ar',VN[m][1]);vb.textContent=VN[m][L==='ar'?1:0];camYaw=0;fpPitch=0}
 vb.onclick=function(){setMode(mode==='behind'?'eyes':mode==='eyes'?'top':'behind')};
 try{var sl=localStorage.getItem('labroom.lang');if(sl==='ar'||new URLSearchParams(location.search).get('lang')==='ar')setLang('ar')}catch(e){}
+// The room is already a viewport canvas. Keep the joystick and exit available.
+const roomBar=document.querySelector('.bar'),full=document.getElementById('roomFull'),controls=document.getElementById('roomControls');
+function roomLabels(){
+ const active=roomBar.classList.contains('room-wide');
+ full.textContent=L==='ar'?(active?'خروج':'ملء الشاشة'):(active?'Exit':'Full screen');
+ controls.textContent=L==='ar'?'التحكم':'Controls';
+ controls.hidden=!active;
+ controls.setAttribute('aria-expanded',String(!roomBar.classList.contains('room-clean')));
+}
+function roomWide(on){
+ roomBar.classList.toggle('room-wide',on);
+ roomBar.classList.remove('room-clean');
+ roomLabels();
+}
+full.onclick=async()=>{
+ if(roomBar.classList.contains('room-wide')){
+  roomWide(false);
+  if(document.fullscreenElement===document.documentElement)await document.exitFullscreen();
+  return;
+ }
+ roomWide(true);
+ try{await document.documentElement.requestFullscreen?.()}catch{/* Keep the in-page view. */}
+};
+controls.onclick=()=>{roomBar.classList.toggle('room-clean');roomLabels()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)roomWide(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement)roomWide(false)});
+new MutationObserver(roomLabels).observe(document.documentElement,{attributeFilter:['lang']});
+roomLabels();
 /* ---------- loop ---------- */
 function resize(){var w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 var driving=false,tmpV=new TH.Vector3(),camPos=new TH.Vector3(),camLook=new TH.Vector3(),last=performance.now(),first=true,tt=0;

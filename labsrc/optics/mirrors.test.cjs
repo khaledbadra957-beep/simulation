@@ -232,3 +232,28 @@ test('The lens inset separates an object at 2F from the 2F label',()=>{
   for(const mark of labels.filter(p=>p.text==='2F'))assert.ok(Math.abs(mark.y-object.y)>=18);
  }
 });
+
+test('Changing candle height scales the image without moving its focus',()=>{
+ const p={mode:2,distance:100,objectHeight:4};
+ const m=benchModel.imageBench(p,true);
+ near(m.readings.f,10);
+ near(m.readings.di,15);
+ assert.equal(m.rows.find(([k])=>k.en==='Image height')[1],'−2.0 cm');
+ const object=m.items.find(o=>o.kind==='candle'),image=m.items.find(o=>o.kind==='image');
+ near(image.size/object.size,-.5);
+});
+
+test('Ray visibility keeps the optical construction and virtual image unchanged',()=>{
+ for(const [mode,mirror] of [[0,true],[2,true],[3,true],[0,false],[1,false]]){
+  const params={mode,distance:100,objectHeight:1.5};
+  const base=benchModel.imageBench(params,mirror);
+  for(const hiddenRays of [1,2,4,7]){
+   const m=benchModel.imageBench({...params,hiddenRays},mirror);
+   assert.equal(m.hiddenRays,hiddenRays);
+   assert.deepEqual(m.rays,base.rays);
+   assert.deepEqual(m.extensions,base.extensions);
+   assert.deepEqual(m.rows,base.rows);
+   near(m.end,base.end);
+  }
+ }
+});
