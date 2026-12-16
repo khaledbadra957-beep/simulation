@@ -128,27 +128,120 @@ function tEnd(P){return P.pair?Math.max(landT(P),featherT(P)):landT(P)}
 function objs(t,P){if(P.pair){const th=Math.min(t,landT(P)),tf=Math.min(t,featherT(P)),h=ball0(th,P),f=feather(tf,P);return [{y:Math.max(0,h.y),v:t>=landT(P)?0:h.v,land:t>=landT(P)},{y:Math.max(0,f.y),v:t>=featherT(P)?0:f.v,land:t>=featherT(P)}]}
  const te=landT(P),b=ball(Math.min(t,te),P);return [{y:Math.max(0,b.y),v:t>=te?0:b.v,land:t>=te}]}
 function topH(P){return P.pair?P.h0:P.h0+(P.v0>0?P.v0*P.v0/(2*g_(P)):0)}
+// Read the whole path from the clock, including the return trip.
+function fallPath(t,P,b){
+ const dy=b.y-P.h0, peak=topH(P);
+ const d=P.v0<=0 ? -dy : t<=P.v0/g_(P) ? dy : (peak-P.h0)+(peak-b.y);
+ return {dy,d:Math.max(0,d)};
+}
+function atTop(t,P){return P.v0>0&&Math.abs(t-P.v0/g_(P))<.08}
+function fallMotion(t,P,b,A){
+ if(b.land)return A?'هبطت الكرة':'Landed';
+ if(atTop(t,P)||b.v===0){
+  const a='<bdi dir="ltr">−'+g_(P).toFixed(1)+' m/s²</bdi>';
+  return A?'تتوقف لحظة. يبقى التسارع '+a+'.':'Stopped for an instant. a is still '+a+'.';
+ }
+ return b.v>0
+  ? (A?'تتباطأ الكرة. إشارتا v وa مختلفتان.':'Slowing down. v and a have opposite signs.')
+  : (A?'تزداد سرعة الكرة. إشارتا v وa متماثلتان.':'Speeding up. v and a have the same sign.');
+}
+function markerCrossings(P){
+ if(!P.marker||P.pair)return [];
+ const g=g_(P), disc=P.v0*P.v0-2*g*(P.marker-P.h0);
+ if(disc < -1e-9)return [];
+ const speed=Math.sqrt(Math.max(0,disc)), end=landT(P);
+ // At the peak the two roots coincide. Include a crossing at release.
+ return (speed<1e-6?[0]:[speed,-speed]).map(v=>({t:(P.v0-v)/g,v}))
+  .filter(q=>q.t>=0&&q.t<=end);
+}
+const signedFall=v=>(v>=.05?'+':'')+n1(v);
+function markerReading(P,A){
+ const hits=markerCrossings(P);
+ if(!hits.length)return A?'لا تصل الكرة إلى هذا الارتفاع.':'The ball never reaches this height.';
+ const title=hits.length===2?(A?'تمرّ الكرة بهذا الارتفاع مرتين.':'Passes this height twice.'):(A?'تبلغ الكرة هذا الارتفاع مرة واحدة.':'Reaches this height once.');
+ return title+hits.map(({t,v})=>{
+  const dir=v>0?(A?'صعودًا':'Up'):v<0?(A?'نزولًا':'Down'):(A?'القمة':'Top');
+  return '<span class="ff-hit">'+dir+' <bdi dir="ltr">'+t.toFixed(2)+' s</bdi> <bdi dir="ltr">v = '+signedFall(v)+' m/s</bdi></span>';
+ }).join('')+(hits.length===2?(A?'السرعة القياسية في المرتين ':'Same speed both ways '):(A?'السرعة القياسية ':'Speed '))+
+  '<bdi dir="ltr">'+n1(Math.abs(hits[0].v))+' m/s</bdi>.';
+}
+// SimKit suspends its scene (and readouts) when a phone scrolls down.
+// Refresh just this list if an input change did not trigger a frame.
+let fallRefresh=false;
+function requestFallReadout(S,P){
+ if(fallRefresh)return;
+ fallRefresh=true;
+ queueMicrotask(()=>{
+  if(!fallRefresh)return;
+  fallRefresh=false;
+  const list=document.querySelector('#p-fall .readouts');
+  if(!list)return;
+  const rows=FF.readout(S,P,list.closest('.panel').lang);
+  list.innerHTML=rows.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('');
+ });
+}
+function syncMarker(P,A){
+ fallRefresh=false;
+ // SimKit rebuilds the controls on a language change.
+ const slider=document.getElementById('sk-fall-marker');
+ if(!slider)return;
+ const field=slider.closest('.field');
+ if(!field.hasAttribute('data-no-num'))field.setAttribute('data-no-num','');
+ if(slider.disabled!==!!P.pair){slider.disabled=!!P.pair;field.hidden=!!P.pair}
+ const value=P.marker?P.marker+' m':(A?'متوقفة':'Off');
+ if(slider.getAttribute('aria-valuetext')!==value){
+  slider.setAttribute('aria-valuetext',value);
+  slider.value=P.marker;
+  field.querySelector('output').textContent=value;
+ }
+}
 const FF={
  init(P){return {t:0,done:false}},
- onParam(id,v,S,P){S.t=0;S.done=false},
+ onParam(id,v,S,P){
+  requestFallReadout(S,P);
+  if(id==='marker')return;
+  if(id==='pair'&&v)P.marker=0;
+  S.t=0;S.done=false},
  step(dt,P,S,snd){if(S.done)return;const te=tEnd(P),was=objs(S.t,P);S.t=Math.min(te,S.t+dt*P.slow);if(S.t>=te-1e-9){S.t=te;S.done=true}
   if(snd){const now=objs(S.t,P);now.forEach((o,i)=>{if(o.land&&!was[i].land)snd.blip(140+i*60,.08,.05)})}},
  readout(S,P,L){const A=ar(L),g=g_(P),o=objs(S.t,P),G=(A?'−':'−')+g.toFixed(1)+' m/s²';
+  syncMarker(P,A);
   if(P.pair)return [[A?'الزمن':'Time',S.t.toFixed(2)+' s'],[A?'ارتفاع المطرقة':'Hammer height',o[0].y.toFixed(2)+' m'],[A?'ارتفاع الريشة':'Feather height',o[1].y.toFixed(2)+' m'],[A?'سرعة المطرقة':'Hammer speed',Math.abs(o[0].v).toFixed(2)+' m/s'],[A?'سرعة الريشة':'Feather speed',Math.abs(o[1].v).toFixed(2)+' m/s'],[A?'الهواء':'Air',air(P)?(A?'نعم (الريشة تتباطأ)':'yes (slows the feather)'):(A?'لا يوجد':'none')]];
-  const b=o[0];return [[A?'الزمن':'Time',S.t.toFixed(2)+' s'],[A?'الارتفاع y':'Height y',b.y.toFixed(1)+' m'],[A?'السرعة v (+ للأعلى)':'Velocity v (+ up)',n1(b.v)+' m/s'],[A?'التسارع a':'Acceleration a',b.land?'0 m/s²':G],
-   [A?'أقصى ارتفاع':'Highest point',topH(P).toFixed(1)+' m'],[A?'زمن الوصول للقمة':'Time to the top',(P.v0>0?P.v0/g:0).toFixed(2)+' s']]},
- badge(S,P,L){const A=ar(L);if(!P.pair&&P.v0>0){const tt=P.v0/g_(P);if(Math.abs(S.t-tt)<.08)return A?'في القمة: v = 0 لكن a = −g':'At the top: v = 0 but a = −g'}return S.done?(A?'وصل إلى الأرض · اضغط إعادة':'Landed · press Restart'):''},
+  const b=o[0],rows=[[A?'الزمن':'Time',S.t.toFixed(2)+' s'],[A?'الارتفاع y':'Height y',b.y.toFixed(1)+' m'],[A?'السرعة v (+ للأعلى)':'Velocity v (+ up)',n1(b.v)+' m/s'],[A?'التسارع a':'Acceleration a',b.land?'0 m/s²':G],
+   [A?'أقصى ارتفاع':'Highest point',topH(P).toFixed(1)+' m'],[A?'زمن الوصول للقمة':'Time to the top',(P.v0>0?P.v0/g:0).toFixed(2)+' s']];
+  const {dy,d}=fallPath(S.t,P,b);
+  const wide=(label,text,cls='')=>['<span class="ff-wide '+cls+'">'+label+'</span>','<span dir="'+(A?'rtl':'ltr')+'">'+text+'</span>'];
+  rows.push(wide(A?'الحركة':'Motion',fallMotion(S.t,P,b,A)));
+  if(P.marker)rows.push(wide((A?'علامة الارتفاع':'Height marker')+' · <bdi dir="ltr">'+P.marker+' m</bdi>',markerReading(P,A),'ff-marker'));
+  rows.push([A?'الإزاحة dy':'Displacement dy',signedFall(dy)+' m'],
+   [A?'المسافة d':'Distance d',n1(d)+' m'],
+   [A?'متوسط السرعة المتجهة':'Average velocity',S.t?signedFall(dy/S.t)+' m/s':'—'],
+   [A?'متوسط السرعة القياسية':'Average speed',S.t?n1(d/S.t)+' m/s':'—'],
+   wide(A?'تذكّر':'Remember',A?'للإزاحة والسرعة المتجهة إشارة، أما المسافة والسرعة القياسية فلا إشارة لهما.':'Displacement and velocity have a sign. Distance and speed do not.','ff-note'));
+  return rows},
+ badge(S,P,L){const A=ar(L);if(!P.pair&&atTop(S.t,P))return A?'في القمة: v = 0 لكن a = −g':'At the top: v = 0 but a = −g';return S.done?(A?'وصل إلى الأرض · اضغط إعادة':'Landed · press Restart'):''},
  hud(x,V,C,S,P,L,hi){const A=ar(L),te=Math.max(tEnd(P),.5),N=90,tr=niceT(te),cols=[C.a||'#2F6FD0',C.brass||'#B8913A'];
   const series=[];const nO=P.pair?2:1;for(let j=0;j<nO;j++)series.push([]);for(let i=0;i<=N;i++){const t=S.t*i/N,o=objs(t,P);o.forEach((q,j)=>series[j].push([t,q]))}
   const fullY=[],fullV=[];for(let i=0;i<=40;i++){objs(te*i/40,P).forEach(q=>{fullY.push(q.y);fullV.push(q.v)})}fullV.push(P.pair?0:P.v0);
-  const B=boxes(V,3),g=g_(P);
-  graph(x,B[0],C,{title:A?'y (m) الارتفاع':'Height y (m)',short:'y (m)',arf:A,tr,tstep:tr/5,yr:range(fullY.concat([topH(P)]),true),hi:hi==='yt',lines:series.map((s,j)=>({c:cols[j],dash:j?[5,4]:[],pts:s.map(([t,q])=>[t,q.y])}))});
+  const B=boxes(V,3),g=g_(P),marker=P.pair?0:P.marker;
+  // On a phone the original top row of graphs covers the upper pole.
+  if(marker&&V.w<640&&window.__mg2?.is3d){
+   const w=Math.min(140,V.w*.33),h=(V.h-64)/3;
+   B.forEach((b,i)=>Object.assign(b,{x:V.w-w-6,y:28+i*(h+4),w,h}));
+  }
+  const heights=series.map((s,j)=>({c:cols[j],dash:j?[5,4]:[],pts:s.map(([t,q])=>[t,q.y])}));
+  if(marker)heights.unshift({c:C.accent,dash:[5,4],pts:[[0,marker],[tr,marker]]});
+  graph(x,B[0],C,{title:A?'y (m) الارتفاع':'Height y (m)',short:'y (m)',arf:A,tr,tstep:tr/5,yr:range(fullY.concat([topH(P),marker]),true),hi:hi==='yt',lines:heights});
   graph(x,B[1],C,{title:A?'v (m/s) السرعة':'Velocity v (m/s)',short:'v (m/s)',arf:A,tr,tstep:tr/5,yr:range(fullV,true),hi:hi==='vt',lines:series.map((s,j)=>({c:j?cols[1]:(C.ok||'#1E8A55'),dash:j?[5,4]:[],pts:s.map(([t,q])=>[t,q.v])})),note:!P.pair&&hi==='vt'?(A?'':'slope = ')+'a = −'+g.toFixed(1):'',noteS:'a = −'+g.toFixed(1)});
   graph(x,B[2],C,{title:A?'a (m/s²) التسارع':'Acceleration a (m/s²)',short:'a (m/s²)',arf:A,tr,tstep:tr/5,yr:[-g*1.25,g*.25],hi:hi==='at',lines:series.slice(0,1).map(s=>({c:C.hot||'#D9534F',pts:s.map(([t,q])=>[t,q.land?0:-g])}))});
   x.save();x.font='700 15px "IBM Plex Mono",monospace';x.fillStyle=C.ink;x.textAlign='left';if(V.w>=640){x.fillText('t = '+S.t.toFixed(2)+' s',12,22);x.font='600 12px '+(A?'system-ui':'"IBM Plex Mono",monospace');x.fillStyle=C.muted;x.fillText(A?'g = '+g.toFixed(1)+' m/s² · '+WORLDS[P.world][2]:WORLDS[P.world][1]+': g = '+g.toFixed(1)+' m/s²',12,40)}x.restore()},
- draw2d(x,V,C,S,P,hi){const wide=V.w>=640,H=Math.max(2,topH(P))*1.12+.5,top=wide?40:44+Math.min(92,V.h*.3),bot=V.h-30,sc=(bot-top)/H,cx=wide?(V.w-Math.min(330,V.w*.36))*.45:V.w*.5,Y=v=>bot-v*sc;
+ draw2d(x,V,C,S,P,hi){const wide=V.w>=640,marker=P.pair?0:P.marker,H=Math.max(2,topH(P),marker)*1.12+.5,top=wide?40:44+Math.min(92,V.h*.3),bot=V.h-30,sc=(bot-top)/H,cx=wide?(V.w-Math.min(330,V.w*.36))*.45:V.w*.5,Y=v=>bot-v*sc;
   x.fillStyle=alpha2(C.ink,.1);x.fillRect(0,bot,V.w,V.h-bot);x.strokeStyle=C.muted;x.fillStyle=C.muted;x.lineWidth=1.5;x.beginPath();x.moveTo(cx-60,Y(0));x.lineTo(cx-60,Y(H));x.stroke();x.font='600 10px "IBM Plex Mono",monospace';x.textAlign='right';
   const st=H>40?10:H>12?5:1;for(let v=0;v<=H;v+=st){x.beginPath();x.moveTo(cx-66,Y(v));x.lineTo(cx-60,Y(v));x.stroke();x.fillText(v+' m',cx-70,Y(v)+3)}
+  if(marker){
+   x.save();x.strokeStyle=C.accent;x.lineWidth=2;x.setLineDash([6,4]);x.beginPath();
+   x.moveTo(cx-60,Y(marker));x.lineTo(cx+75,Y(marker));x.stroke();x.restore();
+  }
   const dt=STROBE[P.strobe],te=tEnd(P),r=Math.max(4,Math.min(10,sc*.35));
   for(let t=0;t<=Math.min(S.t,te)+1e-9;t+=dt){objs(t,P).forEach((q,j)=>{const down=!P.pair&&t>P.v0/g_(P)&&P.v0>0;x.fillStyle=alpha2(j?C.brass:C.a||'#2F6FD0',hi==='dots'?.55:.28);x.beginPath();x.arc(cx+(P.pair?j*40:0)+(down?r*2.2:0),Y(q.y)-r,r,0,6.3);x.fill()})}
   objs(S.t,P).forEach((q,j)=>{const px=cx+(P.pair?j*40:0);x.fillStyle=j?(C.brass||'#B8913A'):(hi==='ball'?C.brass:C.accent);x.beginPath();x.arc(px,Y(q.y)-r,r,0,6.3);x.fill();
@@ -168,6 +261,10 @@ FF.three={fov:m=>m==='ride'?72:42,
   const st=new TH.Mesh(new TH.CylinderGeometry(.05,.05,.8,8),new TH.MeshStandardMaterial({color:0x8a5a2b}));st.position.y=.5;ham.add(st);GF.ham=ham;sc.add(ham);
   const fe=new TH.Mesh(new TH.SphereGeometry(.4,16,8),new TH.MeshStandardMaterial({color:0xf5f5f5,roughness:.9}));fe.scale.set(.25,1,.08);GF.fea=fe;sc.add(fe);
   GF.varr=new TH.ArrowHelper(new TH.Vector3(0,1,0),new TH.Vector3(),1,0x1e8a55,.5,.35);sc.add(GF.varr);GF.aarr=new TH.ArrowHelper(new TH.Vector3(0,-1,0),new TH.Vector3(),1,0xd9534f,.5,.35);sc.add(GF.aarr);
+  // A single instanced row of dashes stays visible from all three cameras.
+  GF.marker=new TH.InstancedMesh(new TH.BoxGeometry(.29,1,.045),new TH.MeshBasicMaterial({color:C.accent}),12);
+  for(let i=0;i<12;i++)GF.marker.setMatrixAt(i,new TH.Matrix4().makeTranslation(-2.28+i*.43,0,.12));
+  sc.add(GF.marker);
   GF.pole=null;GF.poleH=-1},
  update(TH,S,P,C,hi,cm){const sc=GF.ball.parent,H=Math.max(5,Math.ceil(topH(P)+1));
   if(GF.poleH!==H){if(GF.pole){sc.remove(GF.pole)}const g=new TH.Group(),pm=new TH.MeshStandardMaterial({color:0xffffff});const p=new TH.Mesh(new TH.BoxGeometry(.18,H,.18),pm);p.position.y=H/2;g.add(p);
@@ -176,6 +273,13 @@ FF.three={fov:m=>m==='ride'?72:42,
    g.position.set(-2.4,0,0);sc.add(g);GF.pole=g;GF.poleH=H}
   GF.ground.material.color.set(C.dark?'#3c4a3a':(P.world===1?'#b9b6ae':'#a9c495'));
   const o=objs(S.t,P),pair=P.pair;GF.ball.visible=!pair&&cm!=='ride';GF.ham.visible=pair;GF.fea.visible=pair;
+  GF.narrow=window.__mg2?.el.clientWidth<640;
+  GF.marker.visible=!pair&&P.marker>0;
+  if(GF.marker.visible){
+   GF.marker.position.y=P.marker;
+   GF.marker.scale.y=cm==='observer'?Math.max(.09,Math.max(H,P.marker)*(GF.narrow?.012:.006)):.04;
+   GF.marker.material.color.set(C.accent);
+  }
   if(!pair){GF.ball.position.set(0,o[0].y+.35,0);GF.ball.material.color.set(hi==='ball'?(C.brass||'#B8913A'):'#E07A2E')}
   else{GF.ham.position.set(-.6,o[0].y+.15,0);GF.fea.position.set(.8,o[1].y+.4,0);GF.fea.rotation.z=air(P)&&!o[1].land?Math.sin(S.t*5)*.5:0}
   const dt=STROBE[P.strobe],m4=new TH.Matrix4(),te=tEnd(P);let k=0,k2=0;
@@ -184,7 +288,9 @@ FF.three={fov:m=>m==='ride'?72:42,
   GF.ghost.count=k;GF.ghost2.count=k2;GF.ghost.instanceMatrix.needsUpdate=true;GF.ghost2.instanceMatrix.needsUpdate=true;GF.ghost.material.opacity=hi==='dots'?.6:.3;GF.ghost.material.color.set(pair?'#6F7A80':'#E07A2E');
   const b=o[0],bx=pair?-.6:0;if(!pair&&Math.abs(b.v)>.05){GF.varr.visible=true;GF.varr.position.set(bx+.7,b.y+.35,0);GF.varr.setDirection(new TH.Vector3(0,Math.sign(b.v),0));const L=Math.max(.6,Math.abs(b.v)*.15);GF.varr.setLength(L,Math.min(.5,L*.4),.35)}else GF.varr.visible=false;
   if(!pair&&!b.land){GF.aarr.visible=true;GF.aarr.position.set(bx-.7,b.y+.35,0);const L=.5+g_(P)*.08;GF.aarr.setLength(L,.4,.3)}else GF.aarr.visible=false},
- observer(S,P){const H=Math.max(4,topH(P));return {pos:[H*.55+5,H*.5+2,H*1.25+8],look:[1.5,H*.48,0]}},
+ observer(S,P){const H=Math.max(4,topH(P),P.pair?0:P.marker);
+  const offset=GF.narrow&&!P.pair&&P.marker?H*.19:0;
+  return {pos:[H*.55+5+offset,H*.5+2,H*1.25+8],look:[1.5+offset,H*.48,0]}},
  zoom(S,P){const o=objs(S.t,P)[0];return {pos:[4.6,o.y+1.6,8.5],look:[P.pair?.1:0,o.y+.4,0]}},
  ride(S,P){const o=objs(S.t,P)[0];return {pos:[P.pair?-.6:0,o.y+.6,1.2],look:[-2.4,o.y+.2,0]}}};
 
@@ -195,6 +301,7 @@ const FF_SPEC={id:'fall',lang:'en',cam:'observer',title:{en:'Free fall',ar:'ال
   {id:'h0',label:{en:'Start height',ar:'ارتفاع البداية'},min:0,max:30,step:1,value:0,unit:'m'},
   {id:'world',label:{en:'Where',ar:'المكان'},min:0,max:2,step:1,value:0,fmt:(v,L)=>(L==='ar'?WORLDS[v][2]:WORLDS[v][1])+' (g = '+WORLDS[v][0]+')'},
   {id:'pair',label:{en:'Objects',ar:'الأجسام'},min:0,max:1,step:1,value:0,fmt:(v,L)=>v?(L==='ar'?'مطرقة وريشة':'hammer + feather'):(L==='ar'?'كرة واحدة':'one ball')},
+  {id:'marker',label:{en:'Height marker',ar:'علامة الارتفاع'},min:0,max:40,step:1,value:0,fmt:(v,L)=>v?v+' m':(ar(L)?'متوقفة':'Off')},
   {id:'strobe',label:{en:'Strobe: one image every',ar:'صورة متتابعة كل'},min:0,max:3,step:1,value:1,fmt:v=>STROBE[v]+' s'},
   {id:'slow',label:{en:'Speed of time',ar:'سرعة الزمن'},min:.25,max:1,step:.25,value:1,fmt:(v,L)=>v===1?(L==='ar'?'حقيقي':'real'):'× '+v}],
  elements:[{id:'ball',label:{en:'Ball',ar:'الكرة'},note:{en:'Up is positive. Gravity pulls it down at g = 9.8 m/s² on the way up, at the top and on the way down.',ar:'الأعلى موجب. الجاذبية تشده للأسفل بتسارع g = 9.8 m/s² أثناء الصعود وفي القمة وأثناء النزول.'}},
@@ -203,19 +310,32 @@ const FF_SPEC={id:'fall',lang:'en',cam:'observer',title:{en:'Free fall',ar:'ال
   {id:'vt',label:{en:'v–t graph',ar:'منحنى السرعة والزمن'},note:{en:'A straight line with slope −9.8 m/s². It crosses zero at the top and keeps going.',ar:'خط مستقيم ميله −9.8 m/s². يمر بالصفر عند القمة ويستمر.'}},
   {id:'at',label:{en:'a–t graph',ar:'منحنى التسارع والزمن'},note:{en:'Flat at −9.8 m/s² the whole flight, even at the top.',ar:'ثابت عند −9.8 m/s² طوال الطيران، حتى في القمة.'}}],
  beats:[
-  {label:{en:'Dropped: strobe every 0.06 s',ar:'كرة تُترك: صورة كل 0.06 s'},cam:'observer',reset:true,set:{v0:0,h0:10,world:0,pair:0,strobe:0,slow:.25},play:true,focus:'dots',
+  {label:{en:'Dropped: strobe every 0.06 s',ar:'كرة تُترك: صورة كل 0.06 s'},cam:'observer',reset:true,set:{v0:0,h0:10,world:0,pair:0,marker:0,strobe:0,slow:.25},play:true,focus:'dots',
    caption:{en:'Like the book\'s strobe photo: one image every 0.06 s. The gaps grow because the ball speeds up by 9.8 m/s every second. Time runs at a quarter of real speed.',ar:'مثل الصورة المتتابعة في الكتاب: صورة كل 0.06 s. تتزايد المسافات لأن سرعة الكرة تزداد 9.8 m/s كل ثانية. الزمن يجري بربع سرعته الحقيقية.'}},
-  {label:{en:'Thrown up at 20 m/s',ar:'قذف للأعلى بسرعة 20 m/s'},cam:'observer',reset:true,set:{v0:20,h0:0,world:0,pair:0,strobe:2,slow:1},play:true,focus:'vt',
+  {label:{en:'Thrown up at 20 m/s',ar:'قذف للأعلى بسرعة 20 m/s'},cam:'observer',reset:true,set:{v0:20,h0:0,world:0,pair:0,marker:0,strobe:2,slow:1},play:true,focus:'vt',
    caption:{en:'Up is positive and a = −9.8 m/s². After 1 s: v = 20 − 9.8 = +10.2 m/s, still going up but slower. The v–t graph is a straight line with slope −9.8 m/s².',ar:'الأعلى موجب و a = −9.8 m/s². بعد 1 s: v = 20 − 9.8 = +10.2 m/s، ما زالت تصعد لكن أبطأ. منحنى v–t خط مستقيم ميله −9.8 m/s².'}},
-  {label:{en:'At the top: v = 0, a = −9.8',ar:'في القمة: v = 0 و a = −9.8'},cam:'zoom',reset:true,set:{v0:20,h0:0,world:0,pair:0,strobe:2,slow:.5},play:true,focus:'at',
+  {label:{en:'At the top: v = 0, a = −9.8',ar:'في القمة: v = 0 و a = −9.8'},cam:'zoom',reset:true,set:{v0:20,h0:0,world:0,pair:0,marker:0,strobe:2,slow:.5},play:true,focus:'at',
    caption:{en:'The ball stops for an instant at t = 20 ÷ 9.8 = 2.04 s, 20.4 m up. Its velocity is zero, but its acceleration is still −9.8 m/s² (red arrow): gravity never switches off.',ar:'تتوقف الكرة لحظة عند t = 20 ÷ 9.8 = 2.04 s على ارتفاع 20.4 m. سرعتها صفر، لكن تسارعها ما زال −9.8 m/s² (السهم الأحمر): الجاذبية لا تتوقف أبدًا.'}},
-  {label:{en:'Coming down: a parabola',ar:'النزول: قطع مكافئ'},cam:'ride',reset:true,set:{v0:20,h0:0,world:0,pair:0,strobe:2,slow:1},play:true,focus:'yt',
+  {label:{en:'Coming down: a parabola',ar:'النزول: قطع مكافئ'},cam:'ride',reset:true,set:{v0:20,h0:0,world:0,pair:0,marker:0,strobe:2,slow:1},play:true,focus:'yt',
    caption:{en:'Ride with the ball. The y–t graph is a parabola, symmetric about the top. It lands after 4.08 s, moving at 20 m/s downward: v = −20 m/s.',ar:'رافِق الكرة. منحنى y–t قطع مكافئ متماثل حول القمة. تهبط بعد 4.08 s بسرعة 20 m/s للأسفل: v = −20 m/s.'}},
-  {label:{en:'Hammer and feather on the Moon',ar:'المطرقة والريشة على القمر'},cam:'zoom',reset:true,set:{v0:0,h0:2,world:1,pair:1,strobe:1,slow:1},play:true,
+  {label:{en:'Height marker · 15 m',ar:'علامة الارتفاع · 15 m'},cam:'observer',reset:true,set:{v0:20,h0:0,world:0,pair:0,marker:15,strobe:2,slow:.5},play:true,focus:'yt',
+   caption:{en:'Same height, twice. The quadratic gives two times. Both are real.',ar:'تبلغ الكرة الارتفاع نفسه مرتين. تعطينا المعادلة التربيعية زمنين حقيقيين، أحدهما للصعود والآخر للنزول.'}},
+  {label:{en:'Hammer and feather on the Moon',ar:'المطرقة والريشة على القمر'},cam:'zoom',reset:true,set:{v0:0,h0:2,world:1,pair:1,marker:0,strobe:1,slow:1},play:true,
    caption:{en:'Like Apollo 15: on the Moon there is no air, so the hammer and the feather fall together (g = 1.6 m/s²) and land after 1.6 s. Now set Where to Earth: air slows the feather.',ar:'مثل رحلة أبولو 15: لا يوجد هواء على القمر، فتسقط المطرقة والريشة معًا (g = 1.6 m/s²) وتصلان بعد 1.6 s. غيّر المكان إلى الأرض: الهواء يبطئ الريشة.'}}],
  module:FF};
 
 /* ---------- challenge (book examples, M2–M3) ---------- */
+// The new questions use Earth gravity. The original challenge shuffles each set.
+// Determine base direction from the question, including mixed Arabic and SI text.
+$('#qText').dir='auto';
+const fallArabic=()=>(document.querySelector('#p-fall .panel')?.lang||document.documentElement.lang)==='ar';
+const fallUnit=(x,u)=>'⁦'+x+' '+u+'⁩';
+const fallPair=([v,d])=>fallUnit(n1(v),'m/s')+' · '+fallUnit(n1(d),'m');
+const impactPair=([t,v])=>fallUnit(t.toFixed(2),'s')+' · '+fallUnit(n1(v),'m/s');
+function cliffThrow(vi,t){
+ const a=-WORLDS[0][0];
+ return {vf:vi+a*t,dy:vi*t+.5*a*t*t};
+}
 const GEN=[
  ()=>{const v=pick([5,12,15]),t=pick([3.0,4.0,2.5]);return [`A motorcyclist moves at a constant ${v} m/s east for ${t.toFixed(1)} s, starting at x = 0. Where is the motorcyclist at the end (east positive)?`,uniq(v*t,[v/t,v+t,v*t*2],' m'),0,`x = v̄t + xᵢ = ${v} × ${t.toFixed(1)} + 0 = ${sf(v*t)} m.`]},
  ()=>{const d=pick([25,40,100]),t=pick([5.0,8.0,10.0]),v=d/t;return [`A runner's position–time graph is a straight line from 0 m at 0 s to ${d} m at ${t.toFixed(1)} s. What is the runner's velocity?`,uniq(v,[d*t,t/d,v*2],' m/s'),0,`Velocity = slope = Δx/Δt = ${d} m ÷ ${t.toFixed(1)} s = ${sf(v)} m/s.`]},
@@ -228,7 +348,29 @@ const GEN=[
  ()=>['A ball thrown straight up is at its highest point. Which is true?',['v = 0 and a = 9.8 m/s² downward','v = 0 and a = 0','v = 9.8 m/s and a = 0','v is greatest and a = 0'],0,'At the top the ball stops for an instant, but gravity still pulls it down, so a = −9.8 m/s².'],
  ()=>['On a velocity–time graph, what does the area between the line and the time axis give?',['The displacement','The acceleration','The velocity','The time'],0,'Area = velocity × time = displacement. The slope gives the acceleration.'],
  ()=>['A car moves in the negative direction and its acceleration is positive. What is happening?',['It is slowing down','It is speeding up','It is at rest','It moves at constant velocity'],0,'When v and a have opposite signs the object slows down.'],
- ()=>['On the Moon an astronaut drops a hammer and a feather together. Which lands first?',['They land together','The hammer','The feather','It depends on the height'],0,'There is no air on the Moon, so both fall with the same acceleration (about 1.6 m/s²).']];
+ ()=>['On the Moon an astronaut drops a hammer and a feather together. Which lands first?',['They land together','The hammer','The feather','It depends on the height'],0,'There is no air on the Moon, so both fall with the same acceleration (about 1.6 m/s²).'],
+ ()=>{const A=fallArabic(),t=pick([3,4,5]),{vf,dy}=cliffThrow(0,t),s=-vf,d=-dy;
+  return [A?'تُركت كرة تسقط من السكون. بعد '+fallUnit(t,'s')+'، ما سرعتها القياسية والمسافة التي قطعتها؟':`A ball drops from rest. After ${t} s, find speed and distance.`,
+   uniq([s,d],[[vf,dy],[s,2*d],[s/2,d]],'',fallPair),0,'⁦gt = '+n1(s)+' m/s, ½gt² = '+n1(d)+' m⁩.']},
+ ()=>{const A=fallArabic(),vi=pick([-15,-20,-24]),t=pick([4,5,7]),{vf,dy}=cliffThrow(vi,t);
+  return [A?'قُذفت كرة إلى أسفل من جرف. السرعة الابتدائية '+fallUnit(n1(vi),'m/s')+'، والأعلى موجب. أوجد ⁦vf⁩ و⁦dy⁩ بعد '+fallUnit(t,'s')+'.':`Throw a ball down from a cliff. Up is positive. vi = ${n1(vi)} m/s. Find vf and dy after ${t} s.`,
+   uniq([vf,dy],[[-vf,dy],[2*vi-vf,2*vi*t-dy],[vf,-dy]],'',fallPair),0,'⁦vf = vi + at, dy = vi·t + ½at², a = −9.8 m/s²⁩.']},
+ ()=>{const A=fallArabic(),v=pick([15,20,24]),t=pick([4,5,7]),h=-cliffThrow(-v,t).dy;
+  return [A?'قُذف حجر إلى أسفل بسرعة '+fallUnit(v,'m/s')+' من جرف. وصل إلى الأرض بعد '+fallUnit(t,'s')+'. ما ارتفاع الجرف؟':`Throw a stone straight down. Its speed leaving the cliff is ${v} m/s. It lands after ${t} s. How high is the cliff?`,
+   uniq(h,[h-v*t,v*t,2*h-v*t],' m',n1),0,'⁦h = −dy = '+v+' × '+t+' + ½ × 9.8 × '+t+'² = '+n1(h)+' m⁩.']},
+ ()=>{const A=fallArabic(),h=pick([300,500,700]),g=WORLDS[0][0],t=Math.sqrt(2*h/g),v=-g*t;
+  return [A?'سقط حجر من السكون من ارتفاع '+fallUnit(h,'m')+'. الأعلى موجب. أوجد زمن السقوط والسرعة المتجهة لحظة الاصطدام.':`Drop a rock from a ${h} m building. Up is positive. Find fall time and impact velocity.`,
+   uniq([t,v],[[t,-v],[t/Math.SQRT2,v/Math.SQRT2],[2*t,2*v]],'',impactPair),0,'⁦t = √(2h/g) = '+t.toFixed(2)+' s, vf = −gt = '+n1(v)+' m/s⁩.']},
+ ()=>{const A=fallArabic(),v=pick([10,15,20]);
+  return A?['قُذفت كرة إلى أعلى بسرعة '+fallUnit(v,'m/s')+' وأُمسكت عند ارتفاع البداية. أيّ كميتين تساويان صفرًا للرحلة كاملة؟',
+   ['الإزاحة ومتوسط السرعة المتجهة','المسافة ومتوسط السرعة القياسية','الإزاحة ومتوسط السرعة القياسية','المسافة ومتوسط السرعة المتجهة'],0,'عادت الكرة إلى ارتفاع البداية، فالإزاحة صفر والمسافة موجبة.']:
+   [`Throw a ball straight up at ${v} m/s. Catch it at its starting height. Which two quantities equal zero overall?`,
+   ['Displacement and average velocity','Distance and average speed','Displacement and average speed','Distance and average velocity'],0,'It returns to its starting height. The path length is positive.']},
+ ()=>{const A=fallArabic(),v=pick([10,15,20]);
+  return A?['تمرّ كرة بنافذة صعودًا بسرعة '+fallUnit(v,'m/s')+' ثم تعود نزولًا. أهمل مقاومة الهواء. كم مرة تمرّ بالنافذة؟ وكيف تتغير سرعتها المتجهة؟',
+   ['مرتين، بالمقدار نفسه وإشارتين متعاكستين','مرتين، بالمقدار والإشارة نفسيهما','مرة واحدة، وسرعتها صفر','مرتين، بسرعة أكبر نزولًا'],0,'عند الارتفاع نفسه يتساوى مقدار السرعة وينعكس اتجاهها.']:
+   [`A ball passes a window rising at ${v} m/s. It falls back past it. Ignore air resistance. How many passes? Compare the velocities.`,
+   ['Twice, equal speeds and opposite signs','Twice, equal speeds and identical signs','Once, with zero velocity','Twice, faster on the way down'],0,`Upward velocity is +${v} m/s. Downward velocity is −${v} m/s.`]}];
 
 /* ---------- draw, start ---------- */
 function drawAll(){if(!C.ink)readColors();
