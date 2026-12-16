@@ -1,0 +1,8 @@
+# C-shaped magnet for the generators lab "Moving wire" bench.
+# Sculta z is up (three.js y). The poles keep the old boxes' size: 4.6 long, 2.65 deep, 0.57 thick, centred at z = +/-1.53.
+north = box(4.6, 2.65, 0.57, at=(0, 0, 1.53)) | bevel(all, 0.07, segs=3) | mat("mag_north", color=(0.83, 0.21, 0.24), roughness=0.4)
+south = box(4.6, 2.65, 0.57, at=(0, 0, -1.53)) | bevel(all, 0.07, segs=3) | mat("mag_south", color=(0.13, 0.4, 0.74), roughness=0.4)
+_c = [(-2.95, -1.93), (-2.80, -2.08), (-2.24, -2.08), (-2.24, -1.30), (-2.50, -1.30), (-2.50, 1.30), (-2.24, 1.30), (-2.24, 1.80), (-2.80, 1.80), (-2.95, 1.65)]
+yoke = extrude2d(_c, -0.75, 0.75) | rot(90, 0, 0) | mat("mag_iron", color=(0.21, 0.29, 0.32), metallic=0.45, roughness=0.4)
+shoes = box(4.4, 2.45, 0.05, at=[(0, 0, 1.225), (0, 0, -1.225)]) | mat("mag_shoe", color=(0.62, 0.66, 0.69), metallic=0.7, roughness=0.3)
+bolts = cyl(0.07, 0.06, axis=y, at=[(-2.72, -0.76, 1.55), (-2.72, -0.76, 0.6), (-2.72, -0.76, -0.6), (-2.72, -0.76, -1.55), (-2.72, 0.76, 1.55), (-2.72, 0.76, -1.55)]) | mat("mag_bolt", color=(0.8, 0.82, 0.84), metallic=0.85, roughness=0.25)
