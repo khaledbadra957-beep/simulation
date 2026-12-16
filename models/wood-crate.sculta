@@ -1,0 +1,9 @@
+# Rebuild: npx -y sculta-3d eval --strict --scene --out models/wood-crate.glb models/wood-crate.sculta
+# Z up. Three (x, y, z) maps to (x, -z, y). Wooden crate for the ramp lab: a 1 m cube centred on the origin, like the old box.
+# "boards" takes the lab's own crate material (so its colour and highlight stay the same); "frame" and "core" are darker wood.
+core = box(0.9,0.9,0.9) | mat("crate_gap",color=(0.25,0.17,0.09),roughness=0.95)
+_sz = [(-1,-0.3),(-1,0),(-1,0.3),(1,-0.3),(1,0),(1,0.3)]
+_c4 = [(-1,-1),(-1,1),(1,-1),(1,1)]
+boards = box(0.82,0.04,0.27,at=[(0,s*0.45,z) for (s,z) in _sz]) | add(box(0.04,0.82,0.27,at=[(s*0.45,0,z) for (s,z) in _sz])) | add(box(0.82,0.27,0.04,at=[(0,z,s*0.45) for (s,z) in _sz])) | mat("crate_board",color=(0.63,0.44,0.23),roughness=0.8)
+frame = box(0.1,0.1,1.0,at=[(a*0.45,b*0.45,0) for (a,b) in _c4]) | add(box(0.8,0.1,0.1,at=[(0,a*0.45,b*0.45) for (a,b) in _c4])) | add(box(0.1,0.8,0.1,at=[(a*0.45,0,b*0.45) for (a,b) in _c4])) | mat("crate_frame",color=(0.45,0.3,0.15),roughness=0.85)
+nails = cyl(0.018,0.02,segs=10,axis=y,at=[(-0.45,s*0.505,z) for (s,z) in _sz] + [(0.45,s*0.505,z) for (s,z) in _sz]) | mat("crate_nail",color=(0.55,0.57,0.6),metallic=0.7,roughness=0.4)
