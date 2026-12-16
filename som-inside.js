@@ -105,6 +105,18 @@
     G.bondPos = new Float32Array(G.nb.length * 6); var bgm = new TH.BufferGeometry(); bgm.setAttribute('position', new TH.BufferAttribute(G.bondPos, 3));
     G.bonds = new TH.LineSegments(bgm, new TH.LineDashedMaterial({ color: 0xE0B040, dashSize: .12, gapSize: .08 })); scene.add(G.bonds);
     G.floor = new TH.Mesh(new TH.CircleGeometry(16, 48), new TH.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .05 })); G.floor.rotation.x = -Math.PI / 2; G.floor.position.y = -.56; scene.add(G.floor);
+    /* Sculta hot plate and thermometer, in the same places. The coil uses the heater material, so it still glows with the
+       heater power; the red bulb and liquid column stay the lab's own. The simple shapes stay if the model cannot load. */
+    G.heatModel = null; G.glass3 = null;
+    if (window.ModelKit) { var here = G.inst;
+      ModelKit.mount(TH, 'som-heater', function () { return G.inst === here && !!here.parent; }, function (parts) {
+        var hg = new TH.Group(); hg.position.y = -.3;
+        ['housing', 'plate', 'coil', 'knob', 'lamp', 'feet'].forEach(function (n) { var p = parts[n]; if (!p) return; p.position.y += .3; hg.add(p); });
+        if (parts.coil) parts.coil.traverse(function (m) { if (m.isMesh) m.material = G.heat.material; });
+        scene.add(hg); G.heatModel = hg; G.heat.visible = false;
+        ['board', 'ticks', 'glass', 'clip', 'stand'].forEach(function (n) { if (parts[n]) scene.add(parts[n]); });
+        if (parts.glass) parts.glass.traverse(function (m) { if (m.isMesh) { G.glass3 = m.material; m.renderOrder = 2; } });
+        G.tube.visible = false; }); }
   }
   function update(TH, S, P, C, hi, cm) { if (!G.inst) return; var a = S.ph || at(P.q), col = { s: C.solid || '#3D7BE0', l: C.liq || '#0A8A7A', g: C.gas || '#C2571A' };
     var rs = cm === 'ride' ? .5 : 1;
@@ -120,7 +132,7 @@
     var fr = (a.T + 20) / 150, hh = .3 + (BY - 2.6) * fr; G.merc.scale.y = hh; G.merc.position.set(BX + 1.4, 1.2 + hh / 2, 0);
     var accent = new TH.Color(C.accent || '#0A6A88');
     G.box.material.color.set(hi === 'box' ? accent : new TH.Color(C.dark ? '#5d7078' : '#9fb2b8')); G.tube.material.color.set(hi === 'thermo' ? accent : new TH.Color('#8aa0a8'));
-    G.heat.scale.y = hi === 'heater' ? 1.6 : 1; G.floor.material.color.set(C.dark ? '#ffffff' : '#000000'); }
+    G.heat.scale.y = hi === 'heater' ? 1.6 : 1; if (G.heatModel) G.heatModel.scale.y = G.heat.scale.y; if (G.glass3) G.glass3.color.set(hi === 'thermo' ? accent : new TH.Color('#a9c3cc')); G.floor.material.color.set(C.dark ? '#ffffff' : '#000000'); }
   var THREE3 = { build: build, update: update, fov: function (m) { return m === 'ride' ? 72 : 50; }, observer: { pos: [12, 11, 16], look: [0, 4.5, 0] },
     zoom: function (S) { var y = S.p[S.you].x; return { pos: [y[0] + 1.6, y[1] + 1.4, y[2] + 3.2], look: y.slice() }; },
     ride: function (S) { var r = S.ride || S.p[S.you].x, near = Math.abs(r[0]) + Math.abs(r[2]) < .3;
