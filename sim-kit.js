@@ -115,10 +115,14 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
       blip: function (f, d, v) { if (!on || !ctx) return; var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f || 440;
         g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v || .05, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + (d || .08)); o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + (d || .08) + .02); } }; }
 
+  var threeWaiting = null;
   function loadThree(cb) { if (window.THREE) return cb(window.THREE);
     var c = document.createElement('canvas'), ok = false; try { ok = !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) {}
     if (!ok) return cb(null);
-    var s = document.createElement('script'); s.src = 'vendor/three.min.js'; s.onload = function () { cb(window.THREE || null); }; s.onerror = function () { cb(null); }; document.head.appendChild(s); }
+    // Several screens can ask at once; load three.js only once so every screen and the GLTF loader share one THREE.
+    if (threeWaiting) return threeWaiting.push(cb); threeWaiting = [cb];
+    var done = function (T) { var w = threeWaiting; threeWaiting = null; w.forEach(function (f) { f(T); }); };
+    var s = document.createElement('script'); s.src = 'vendor/three.min.js'; s.onload = function () { done(window.THREE || null); }; s.onerror = function () { done(null); }; document.head.appendChild(s); }
 
   function preference(key, value) {
     try {
