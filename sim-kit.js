@@ -308,7 +308,7 @@
     if (beat === 0) goBeat(0);
     if (window.IntersectionObserver) new IntersectionObserver(function (entries) {
       inView = entries[entries.length - 1].isIntersecting; schedule();
-    }).observe(scene);
+    }).observe(SPEC.observePlay ? host.querySelector('.play') : scene);
     document.addEventListener('visibilitychange', schedule); schedule();
     addEventListener('resize', function () { draw(0); });
     return { setActive: function (v) { active = v; schedule(); }, goBeat: goBeat, get state() { return state; }, get P() { return P; },

@@ -34,6 +34,7 @@ function setArrow(TH,A,x,y,z,dx,dy,L,dz){if(!(L>.02)){A.visible=false;return}A.v
 /* keep the action clear of the panels: panels sit on the right (wide) or on top (narrow) */
 function sceneEl(){return document.querySelector('#p-'+tab+' .scene')}
 function clear(c,f){const e=sceneEl(),w=e?e.clientWidth:1200,d=Math.hypot(c.pos[0]-c.look[0],c.pos[1]-c.look[1],c.pos[2]-c.look[2]),k=f==null?1:f;
+ if(tab==='mirrors')return c;
  if(w>=640){const s=d*.24*k;c.pos[0]+=s;c.look[0]+=s}else{const s=d*.1*k;c.pos[1]+=s;c.look[1]+=s}return c}
 
 function dashLine(TH,col,n){const g=new TH.BufferGeometry();g.setAttribute('position',new TH.BufferAttribute(new Float32Array(n*3),3));const l=new TH.Line(g,new TH.LineBasicMaterial({color:col}));l.frustumCulled=false;return l}
@@ -70,16 +71,61 @@ function litPoints(ray,travel){
  return pts;
 }
 function lensImage(f,xo){return xo===f?Infinity:f*xo/(xo-f)}
+function mirrorBaseCm(mode){return mode===3?500:30}
+// Bench coordinates increase to the right. Store cm independently of the
+// display units used by the book (the security example uses metres).
+function benchReadings(P,mirror){
+ const base=mirror?mirrorBaseCm(P.mode):32;
+ const plane=mirror&&P.mode===0,security=mirror&&P.mode===3;
+ const preset=mirror?(security?-50:10):(P.mode===1?-8:8);
+ const d=+(base*P.distance/100).toFixed(9);
+ const v=P.bench?.v??base;
+ const f=plane?Infinity:P.bench?.f??preset;
+ const offset=mirror?-f:(P.bench?.side??-1)*Math.abs(f);
+ const image=plane?-d:lensImage(f,d);
+ return {base,d,v,f,di:image,object:v-d,focus:v+offset,twice:v+2*offset,
+  image:Number.isFinite(image)?v+(mirror?-image:image):Infinity};
+}
+// A lens has a focus on each side. For mirrors the selected surface fixes
+// which side contains F and C. Neither C nor 2F is a second free parameter.
+function editBench(b,mirror,key,value){
+ if(!Number.isFinite(value)||Math.abs(value)>1e6)return {error:'number'};
+ let {v,d,f}=b,side=Math.sign(b.focus-v);
+ if(key==='v'){v=value;d=v-b.object}
+ if(key==='object')d=v-value;
+ if(key==='cm')d=value;
+ if(key==='percent')d=b.base*value/100;
+ if(key==='focus'||key==='twice'){
+  const offset=(value-v)/(key==='twice'?2:1);
+  if(mirror&&Math.sign(offset)!==side)return {error:'side'};
+  side=Math.sign(offset);
+  f=Math.sign(f)*Math.abs(offset);
+ }
+ if(key==='f'||key==='radius'){
+  if(key==='f'&&Math.sign(value)!==Math.sign(f))return {error:'sign'};
+  f=key==='f'?value:Math.sign(f)*value/2;
+  if(key==='radius'&&value<=0)return {error:'focus'};
+ }
+ d=+d.toFixed(9);
+ if(d<=0)return {error:'object'};
+ if(Number.isFinite(f))f=+f.toFixed(9);
+ if(!f)return {error:'focus'};
+ // Keep invalid input out of the ray and camera calculations.
+ /* OWN NUMBERS */ // Classroom control limits in cm, not textbook values.
+ if(d<.1||d>1000||Number.isFinite(f)&&(Math.abs(f)<.1||Math.abs(f)>1000))return {error:'range'};
+ return {bench:{v,f,side},distance:d*100/b.base};
+}
 function imageBench(P,mirror){
  const plane=mirror&&P.mode===0,security=mirror&&P.mode===3,negative=security||(!mirror&&P.mode===1);
- const base=security?5:mirror?30:32,xo=base*P.distance/100,ho=security?2:mirror?2:3;
- const f=plane?Infinity:(security?-.5:mirror?10:negative?-8:8);
- const xi=plane?-xo:lensImage(f,xo),mag=-xi/xo,hi=ho*mag,dir=mirror?-1:1,real=xi>0&&isFinite(xi);
+ const readings=benchReadings(P,mirror);
+ const xo=security?readings.d/100:readings.d,ho=security?2:mirror?2:3;
+ const f=security?readings.f/100:readings.f;
+ const xi=security?readings.di/100:readings.di,mag=-xi/xo,hi=ho*mag,dir=mirror?-1:1,real=xi>0&&isFinite(xi);
  const unit=security?' m':' cm',m=bench(plane?laws.plane:laws.image);
  /* OWN NUMBERS */ // Physical quantities use native cm or m; this converts the entire diagram uniformly to stage units.
  const scale=5/Math.max(xo,Number.isFinite(xi)?Math.abs(xi):xo,ho*2);
  const X=-xo*scale,H=ho*scale,F=f*scale,I=xi*scale*dir;
- const endX=real?I:dir*Math.max(2,Math.min(5,Math.abs(X)*.82));
+ const endX=real?I:security?-Math.min(Math.abs(X)*.82,Math.abs(F)*1.4):dir*Math.max(2,Math.min(5,Math.abs(X)*.82));
  item(m,security?'forklift':'candle',X,0,H);
  const finite=Number.isFinite(xi);
  const hits=plane?[H*.4,H*.8,H*1.15]:[H,0,Math.abs(xo-f)>1e-8?Math.max(-2.2,Math.min(2.2,H*f/(f-xo))):-H*.6];
@@ -105,7 +151,7 @@ function imageBench(P,mirror){
   item(m,'detector',endX,(Math.min(...ends)+Math.max(...ends))/2,Math.max(.35,(Math.max(...ends)-Math.min(...ends))/2+.12));
   if(finite)item(m,security?'forkliftImage':'virtual',I,0,hi*scale,{wait:m.end});
  }
- row(m,'Object distance','بعد الجسم',qn(xo,1)+unit);
+ row(m,'Object distance','بعد الجسم',qn(xo,security&&P.bench?2:1)+unit);
  if(!plane)row(m,'Focal length','البعد البؤري',qn(f,security?2:1)+unit);
  row(m,'Image distance','بعد الصورة',finite?qn(xi,security?2:1)+unit:'∞');
  row(m,'Magnification','التكبير',finite?qn(mag,security?3:2):'—');
@@ -117,15 +163,17 @@ function imageBench(P,mirror){
  if(!real)item(m,'viewer',endX,ends[1],.65);
  if(mirror&&!plane)row(m,'Curvature radius |r|','مقدار نصف قطر التكور',qn(Math.abs(2*f),security?2:1)+unit);
  if(plane){m.depthMarks=[{x:X,y:-.14,dx:.42,wait:0},{x:I,y:-.14,dx:-.42,wait:m.end}]}
- m.eye=[endX,ends[1]];return m;
+ m.readings=readings;m.eye=[endX,ends[1]];return m;
 }
 function turnMirror(P){
  const m=bench(laws.mirror),a=rad(52),turn=rad(P.turn),source=mulP([Math.cos(a),Math.sin(a)],-4);
  const reflected=[-Math.cos(2*turn-a),-Math.sin(2*turn-a)],end=mulP(reflected,4);
  m.axis=false;item(m,'box',...source,.45,{angle:a});item(m,'mirror',0,0,1.5,{curve:0,angle:turn});
- m.guides=[[[-2.7,0],[2.7,0]],[[0,0],[-2.4*Math.cos(a),2.4*Math.sin(a)]],[mulP([Math.cos(turn),Math.sin(turn)],-3),mulP([Math.cos(turn),Math.sin(turn)],2)]];
+ m.reflection={turn,angle:a-turn};
  beam(m,[source,[0,0],end],rayColors[0]);item(m,'sensor',...end,.25);
- row(m,'Mirror turn','دوران المرآة',qn(P.turn,1)+'°');row(m,'Incidence = reflection','السقوط = الانعكاس',qn(52-P.turn,1)+'°');
+ row(m,'Mirror turn','دوران المرآة',qn(P.turn,1)+'°');row(m,'Normal to mirror','الزاوية بين العمود المقام والمرآة','90°');
+ row(m,'Angle of incidence','زاوية السقوط',qn(52-P.turn,1)+'°');
+ row(m,'Angle of reflection','زاوية الانعكاس',qn(52-P.turn,1)+'°');
  row(m,'Ray deflection from first reflection','تغيّر اتجاه الشعاع المنعكس',qn(Math.abs(2*P.turn),1)+'°');
  m.eye=end;return m;
 }
@@ -250,7 +298,10 @@ function buildApparatus(T,g,o,floor){
   const h=s;box(h*.95,h*.36,h*.52,0xe5a52c,-h*.2,h*.34);box(h*.1,h*.85,h*.1,hardware.foot,h*.25,h*.55);
   box(h*.5,h*.07,h*.08,hardware.steel,h*.45,h*.16);box(h*.63,h*.06,h*.5,0xf9b648,-h*.2,h*.97);
   for(const dx of [-.46,.08]){box(h*.05,h*.47,h*.05,hardware.foot,h*dx,h*.72);for(const z of [-.25,.25])ball(0x23303a,h*dx,h*.14,h*z,h*.14)}
-  stand(-.05);
+  if(o.kind==='forklift'){
+   const start=a.children.length;
+   stand(-.05);a.children.slice(start).forEach(mesh=>mesh.userData.objectSupport=true);
+  }
  }else if(o.kind==='mirror'||o.kind==='lens'){
   const pts=[];for(let j=0;j<=24;j++){
    const r=j/24,curve=o.curve||0,bulge=(1-r*r)*s*.14;
@@ -258,7 +309,14 @@ function buildApparatus(T,g,o,floor){
   }
   for(let j=24;j>=0;j--){const p=pts[j];pts.push(new T.Vector2(p.x,o.kind==='mirror'?p.y+.065:-p.y))}
   const glass=mesh3(T,a,new T.LatheGeometry(pts,48),o.kind==='mirror'?0x9abcc4:hardware.glass,0,0,0,o.kind==='mirror'?.70:.33);
-  glass.rotation.z=-Math.PI/2;const ring=mesh3(T,a,new T.TorusGeometry(s,.035,8,64),hardware.brass,0,0,0);ring.rotation.y=Math.PI/2;stand(-s);
+  glass.rotation.z=-Math.PI/2;const ring=mesh3(T,a,new T.TorusGeometry(s,.035,8,64),hardware.brass,0,0,0);ring.rotation.y=Math.PI/2;
+  if(o.kind==='mirror'&&o.angle!=null){
+   const start=a.children.length;
+   stand(0);
+   // The simple fallback also keeps its post upright.
+   const post=new T.Group();
+   post.add(...a.children.slice(start));post.rotation.z=-o.angle;post.position.z=-.32;a.add(post);
+  }else stand(-s);
  }else if(o.kind==='screen'||o.kind==='detector'){
   box(.055,2*s,.96,hardware.paper,.03,0,0,.32);box(.09,.045,1.05,hardware.brass,0,-s);box(.09,.045,1.05,hardware.brass,0,s);stand(-s);
  }else if(o.kind==='box'){box(.62,s*1.5,.48,hardware.foot,-.34);box(.12,s*1.3,.40,hardware.brass,-.07);box(.035,s*.32,.16,0xffe6a3); }
@@ -270,25 +328,281 @@ function buildApparatus(T,g,o,floor){
  else if(o.kind==='eye'){const globe=ball(0xcadbd6,.87,0,0,1.13,.17);globe.scale.y=.92;box(.055,1.7,.65,0xce8b71,2,0,0,.4)}
  return a;
 }
+// Detailed apparatus uses the same local origins as the simple bench. The
+// optical model owns the aperture, image height, ray timing and pivot angle.
+function mountMirrorModels(T,bench,m,floor,items,base,current){
+ if(!window.ModelKit)return;
+ // The GLTF geometry belongs to ModelKit. Each instance owns its material
+ // so it can be tinted or disposed without modifying a later experiment.
+ function part(parent,parts,key,x=0,y=0,z=0){
+  const mesh=parts[key].clone();
+  mesh.material=mesh.material.clone();
+  mesh.position.set(x,y,z);
+  // This r128 stage outputs linear colour. Match the lab's existing palette.
+  mesh.material.color.convertLinearToSRGB();
+  mesh.material.metalness*=.53;
+  mesh.material.envMapIntensity=.48;
+  parent.add(mesh);
+  return mesh;
+ }
+ function group(parent,x=0,y=0,z=0){
+  const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;
+ }
+ function replace(node,detail){
+  for(const child of node.children)if(!child.userData.objectSupport)child.visible=false;
+  node.add(detail);
+ }
+ function stand(parts,parent,top,bottom,z=0){
+  const length=top-bottom;
+  if(length<=0)return;
+  const g=group(parent,0,bottom,z);
+  const compact=Math.min(1,length/.52);
+  const foot=group(g);foot.scale.y=compact;
+  for(const name of ['shoe','runners','screws','socket','lock'])part(foot,parts,name);
+  const start=.28*compact;
+  part(g,parts,'stem',0,start).scale.y=length-start;
+  part(g,parts,'saddle',0,length).scale.y=compact;
+ }
+ ModelKit.mount(T,'mirror-bench',current,parts=>{
+  const rail=new T.Group(),mid=(m.right+m.left)/2;
+  part(rail,parts,'plinth',mid,floor).scale.x=m.right-m.left+.7;
+  part(rail,parts,'guides',mid,floor).scale.x=m.right-m.left+.48;
+  part(rail,parts,'inlay',mid,floor).scale.x=m.right-m.left+.59;
+  const swaps=[];
+  m.items.forEach((o,i)=>{
+   const node=items[i][0],detail=new T.Group(),s=o.size;
+   const bottom=floor-o.y+.07;
+   if(o.kind==='forklift'){
+    stand(parts,group(rail,o.x,o.y),-.025,bottom);
+    return;
+   }
+   if(o.kind==='mirror'){
+    const rim=group(detail);rim.scale.setScalar(s);
+    for(const key of ['bezel','band','lip'])part(rim,parts,key);
+    const glass=part(rim,parts,o.curve?'curved':'flat');
+    if(o.curve<0)glass.rotation.y=Math.PI;
+    Object.assign(glass.material,{transparent:true,opacity:.53,depthWrite:false,side:T.FrontSide});
+    if(!m.axis){
+     // The pivot stays on the rear edge while the face turns about Z.
+     const support=group(rail,o.x,o.y);
+     stand(parts,support,0,bottom,-.54);
+     part(support,parts,'pivot',0,0,-.54);
+     part(support,parts,'dial',0,0,-(s+.54)/2).scale.z=(s-.54+.15)/.29;
+     part(rim,parts,'pivot',0,0,1);
+     part(rim,parts,'dial',0,0,1);
+    }else stand(parts,detail,-s,bottom);
+   }else if(['candle','virtual','image'].includes(o.kind)){
+    const image=o.kind!=='candle';
+    if(!image){
+     stand(parts,detail,-.08,bottom);
+     part(detail,parts,'cup');
+    }
+    const candle=group(detail);
+    const width=Math.min(1,Math.abs(s)*2);
+    candle.scale.set(width,s,width);
+    for(const key of ['wax','wick','flame']){
+     const obj=part(candle,parts,key);
+     if(image){
+      obj.renderOrder=3;
+      obj.material.color.setHex(key==='flame'?0xdcc1ff:0xbaa6de);
+      Object.assign(obj.material,{transparent:true,opacity:.65,depthWrite:false});
+     }
+     if(key==='flame')obj.material.emissive.setHex(image?0x8458a3:0xe66c0e);
+    }
+   }else if(o.kind==='screen'||o.kind==='detector'){
+    // Preserve the translucent surface and the exact extent of the ray hits.
+    mesh3(T,detail,new T.BoxGeometry(.055,2*s,.96),hardware.paper,.03,0,0,.32);
+    for(const name of ['frameSides','frameEnds'])part(detail,parts,name,.03).scale.y=s;
+    stand(parts,detail,-s,bottom);
+   }else return;
+   swaps.push([node,detail]);
+  });
+  base.forEach(obj=>obj.visible=false);
+  for(const [node] of items)for(const obj of node.children)if(obj.userData.objectSupport)obj.visible=false;
+  bench.add(rail);
+  swaps.forEach(([node,detail])=>replace(node,detail));
+ });
+
+ if(!m.items.some(o=>o.kind==='forklift'))return;
+ ModelKit.mount(T,'security-forklift',current,parts=>{
+  m.items.forEach((o,i)=>{
+   if(o.kind!=='forklift'&&o.kind!=='forkliftImage')return;
+   const node=items[i][0],detail=new T.Group();
+   // At small distances keep the forks in front of the mirror. The roof
+   // remains at the exact object or image tip used by the rays.
+   const scale=Math.min(o.size,Math.abs(o.x)/.76);
+   detail.scale.set(scale,o.size,scale);
+   for(const name of Object.keys(parts)){
+    const mesh=part(detail,parts,name);
+    if(o.kind==='forkliftImage'){
+     // Draw the schematic image through the translucent mirror.
+     mesh.renderOrder=3;
+     mesh.material.color.lerp(new T.Color(0xd6b1fb),.59);
+     Object.assign(mesh.material,{transparent:true,opacity:.74,depthWrite:false});
+    }
+   }
+   replace(node,detail);
+  });
+ });
+}
+// Draw in the plane of the rays. The normal points towards the source.
+// Project the whole construction, including the square, when the camera turns.
+function reflectionGuides(x,V,m,map,L,stage,bench){
+ const {turn,angle}=m.reflection,normal=turn+Math.PI;
+ const polar=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r];
+ const origin=map([0,0]),at=(a,r)=>map(polar(a,r));
+ const small=V.h<370||V.w<400,fs=small?13:V.w>750?19:16;
+ const blue='#92e2eb',ink='#122632',gold=rayColors[0],rose=rayColors[2];
+ const k=dist(origin,at(normal,1));
+ if(!Number.isFinite(k)||k<2)return;
+ const radius=Math.min(1.65,Math.max(.55,Math.min(V.h,V.w)*.16/k));
+ function path(points,c,width,dash=[]){
+  x.beginPath();x.strokeStyle=c;x.lineWidth=width;x.setLineDash(dash);
+  points.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();x.setLineDash([]);
+ }
+ function tag([a,b],text,c){
+  x.direction=/[ء-ي]/.test(text)?'rtl':'ltr';
+  const w=x.measureText(text).width+10;
+  a=Math.max(w/2+3,Math.min(V.w-w/2-3,a));
+  x.fillStyle=ink;x.beginPath();x.roundRect(a-w/2,b-fs*.77,w,fs*1.54,5);x.fill();
+  x.fillStyle=c;x.fillText(text,a,b);
+ }
+ x.save();x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+ x.font='700 '+fs+'px system-ui';
+ const end=at(normal,bench?3.55:3.25),back=at(turn,1.12);
+ path([end,back],blue,2,[6,5]);
+ // Mark the right angle behind the mirror, clear of both rays.
+ const d=Math.min(.55,Math.max(.17,17/k)),tangent=turn+(turn>0?-1:1)*Math.PI/2;
+ const corner=addP(polar(turn,d),polar(tangent,d));
+ path([origin,at(turn,d),map(corner),at(tangent,d),origin],blue,2);
+ tag(map(mulP(corner,2.05)),'90°',blue);
+ const label=tr(L,'Normal','العمود المقام');
+ const offset=x.measureText(label).width*.43;
+ if(end[1]>0&&end[1]<V.h)tag([end[0]+Math.sign(end[0]-origin[0])*offset,end[1]],label,blue);
+ for(const side of [1,-1]){
+  if(stage<(side===1?1:2))continue;
+  const c=side===1?gold:rose;
+  const arc=Array.from({length:33},(_,i)=>at(normal+side*angle*i/32,radius));
+  path(arc,c,3);x.lineTo(...origin);x.closePath();x.fillStyle=alpha2(c,.12);x.fill();
+  // Direction stays visible when the animation stops.
+  const a=normal+side*angle;
+  const r=side===1?2.55:1.64,tip=at(a,r),tail=at(a,r+side*.24);
+  arrow(x,...tail,...tip,gold,2.2);
+ }
+ const value=qn(deg(angle),1)+'°';
+ const keys=[tr(L,'Incidence','السقوط'),tr(L,'Reflection','الانعكاس')];
+ keys.forEach((key,i)=>{
+  const pos=bench?[small?65:fs*4.7,(i+1)*fs*1.8-(small?4:0)]:[V.w*((ar(L)?1-i:i)+.5)/2,V.h-19];
+  tag(pos,key+' ⁦'+value+'⁩',i?rose:gold);
+ });
+ x.restore();
+}
+function guideStage(m,travel){
+ const hit=m.rays[0].stops[1];
+ return travel<hit?0:travel<hit+1.65?1:2;
+}
+
+// Screen-sized annotations stay readable when the bench is tilted or zoomed.
+// Cache the layer between camera movements and changes to the construction.
+function benchOverlay(T,sc,getState,id){
+ const scene=document.querySelector('#p-'+id+' .scene');
+ let canvas=scene.querySelector('.mb-guides');
+ if(!canvas){
+  canvas=document.createElement('canvas');canvas.className='mb-guides';
+  canvas.setAttribute('aria-hidden','true');scene.querySelector('.sk-hint').before(canvas);
+ }
+ const ctx=canvas.getContext('2d'),point=new T.Vector3(),last=new T.Matrix4(),matrix=new T.Matrix4();
+ let previous,lang,phase;
+ sc.onBeforeRender=(renderer,scene,camera)=>{
+  const {model:m,travel,lang:L}=getState(),stage=m.reflection?guideStage(m,travel):0;
+  if(!renderer.domElement.hasAttribute('data-bench3d'))renderer.domElement.setAttribute('data-bench3d','');
+  const {clientWidth:w,clientHeight:h}=renderer.domElement;
+  if(!w||!h)return;
+  const ratio=Math.min(2,devicePixelRatio||1),cw=Math.round(w*ratio),ch=Math.round(h*ratio);
+  matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+  if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
+  else if(previous===m&&lang===L&&phase===stage&&matrix.equals(last))return;
+  previous=m;lang=L;phase=stage;last.copy(matrix);
+  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
+  function project([a,b],z=0){
+   point.set(a,b,z).applyMatrix4(matrix);
+   return [(1+point.x)*w/2,(1-point.y)*h/2];
+  }
+  if(m.reflection){
+   project([0,0],.07);
+   if(point.z>1||point.z< -1)return;
+   reflectionGuides(ctx,{w,h},m,p=>project(p,.07),L,stage,true);return;
+  }
+  if(id==='lenses'&&!m.readings)return;
+  const placed=[],small=h<370||w<410;
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const p of m.labels){
+   const name=p.name.en,mark=name==='C'||name==='F'||name==='2F';
+   const [a,b]=project([p.x,mark?0:p.y],mark?0:.16);
+   if(point.z>1||point.z< -1||a<0||b<0||a>w||b>h)continue;
+   const fs=mark?(small?18:w>750?25:21):(small?13:15);
+   const color=mark?(name==='F'?rayColors[0]:'#92e2eb'):'#edf4ed';
+   ctx.font='bold '+fs+'px system-ui';ctx.direction=ar(L)&&!mark?'rtl':'ltr';
+   const width=Math.max(fs+11,ctx.measureText(p.name[L]).width+12),height=fs+9;
+   // Fan out nearby marks without moving the dots off the principal axis.
+   let offset=0;
+   if(mark&&id==='mirrors'){
+    const other=m.labels.find(q=>q.name.en===(name==='C'?'F':'C'));
+    const dx=a-project([other.x,0])[0];
+    offset=Math.sign(dx)*Math.max(0,(width+10-Math.abs(dx))/2);
+   }
+   const x=Math.max(width/2+3,Math.min(w-width/2-3,a+offset));
+   let y=mark?b-(small?40:55):b+9;
+   if(mark&&y<height/2+6)y=b+(small?40:55);
+   const dy=y<b?-1:1;
+   for(let i=0;i<placed.length;i++){
+    const other=placed.find(t=>Math.abs(x-t.x)<(width+t.width)/2+4&&Math.abs(y-t.y)<(height+t.height)/2+3);
+    if(!other)break;
+    y=other.y+dy*((height+other.height)/2+4);
+   }
+   y=Math.max(height/2+2,Math.min(h-height/2-2,y));
+   placed.push({x,y,width,height});
+   if(mark){
+    ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(x,y);
+    ctx.lineWidth=4;ctx.strokeStyle='#122632';ctx.stroke();
+    ctx.lineWidth=2;ctx.strokeStyle=color;ctx.stroke();
+    ctx.beginPath();ctx.arc(a,b,small?4.5:6,0,2*Math.PI);
+    ctx.strokeStyle='#122632';ctx.stroke();ctx.fillStyle=color;ctx.fill();
+   }
+   ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x-width/2,y-height/2,width,height,6);
+   ctx.fill();ctx.strokeStyle='#122632';ctx.lineWidth=1.5;ctx.stroke();
+   ctx.fillStyle='#122632';ctx.fillText(p.name[L],x,y);
+  }
+ };
+}
 function disposeGroup(group){
- group.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});
+ group.traverse(o=>{if(!o.userData.keepShape)o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});
 }
 function opticalStage(id){
- let root,rig,model,rayLines,segments,heads,delayed,extLines,sprites;
+ let state,loadDetails,root,rig,model,rayLines,segments,heads,delayed,extLines,sprites;
  function setup(T,m){
   if(rig){root.remove(rig);disposeGroup(rig)}
   rig=new T.Group();root.add(rig);model=m;const floor=-Math.max(1.1,...m.items.filter(o=>o.kind!=='medium').map(o=>-o.y+(o.kind==='mirror'||o.kind==='lens'||o.kind==='screen'?o.size:0)))-.42;
   mesh3(T,rig,new T.BoxGeometry(m.right-m.left+.7,.18,2.65),0x325260,(m.left+m.right)/2,floor-.12,0);
   for(const z of [-.63,.63])mesh3(T,rig,new T.BoxGeometry(m.right-m.left+.48,.12,.09),hardware.steel,(m.left+m.right)/2,floor+.02,z);
+  const base=rig.children.slice();
   for(let x=Math.ceil(m.left*2)/2;x<=m.right;x+=.5)mesh3(T,rig,new T.BoxGeometry(.018,.012,Number.isInteger(x)?.21:.10),0xcedbd6,x,floor-.019,1.10);
   delayed=m.items.map(o=>[buildApparatus(T,rig,o,floor),o.wait||0]);
+  if(id==='mirrors'){
+   const mine=rig;
+   loadDetails=()=>mountMirrorModels(T,mine,m,floor,delayed,base,()=>rig===mine&&mine.parent===root);
+  }
   for(const mark of m.depthMarks||[]){
    const a=new T.ArrowHelper(new T.Vector3(Math.sign(mark.dx),0,0),new T.Vector3(mark.x,mark.y,.14),Math.abs(mark.dx),0xe3ab67,.14,.09);
    rig.add(a);delayed.push([a,mark.wait]);
   }
   function line(color,n){const l=dashLine(T,color,n);rig.add(l);return l}
   for(const [a,b] of m.guides||[])setLine(line(0x80a1aa,2),[[...a,-.04],[...b,-.04]]);
-  if(m.axis)setLine(line(0x65828d,2),[[-m.width,0,-.12],[m.width,0,-.12]]);
+  if(m.axis){
+   const z=m.readings?0:-.12;
+   const left=id==='mirrors'?Math.min(-m.width,...m.labels.map(p=>p.x-.35)):-m.width;
+   setLine(line(0x65828d,2),[[left,0,z],[m.width,0,z]]);
+  }
   rayLines=m.rays.map(r=>line(r.color,r.points.length));
   segments=m.rays.map(r=>r.points.slice(1).map((_,i)=>{
    const sharedLight=(m.spectral&&i===0)||(m.prism&&i===1);
@@ -299,14 +613,44 @@ function opticalStage(id){
    const l=line(0xd1aee8,32),v=[];for(let i=0;i<16;i++){const p=t=>[e.a[0]+(e.b[0]-e.a[0])*t,e.a[1]+(e.b[1]-e.a[1])*t,.025];v.push(p(i/16),p((i+.5)/16))}
    const seg=new T.LineSegments(l.geometry,l.material);rig.remove(l);rig.add(seg);setLine(seg,v);return seg;
   });
-  sprites=m.labels.map(p=>{const s=label3(T,p.name.en,'#122631',.32);s.position.set(p.x,p.y,.16);rig.add(s);return s});
+  sprites=m.readings?[]:m.labels.map(p=>{
+   const s=label3(T,p.name.en,'#122631',.32);
+   s.position.set(p.x,p.y,.16);
+   rig.add(s);return s;
+  });
  }
  function camera(S,zoom){const m=S.model,e=sceneEl(),aspect=e?e.clientWidth/Math.max(1,e.clientHeight):1.5;
   const cx=(m.right+m.left)/2;
+  if(m.reflection&&zoom){
+   const top=Math.max(1.55,m.eye[1]),short=e&&e.clientHeight<370;
+   const y=(top-3.7)/2+(short?(top+3.7)*.10:0);
+   const d=Math.max((top+3.7)*(short?1.60:1.42),(m.right-m.left+1.4)*1.37/Math.max(.65,aspect));
+   return {pos:[cx,y,d],look:[cx,y,0]};
+  }
+  if(id==='mirrors'&&m.items.some(o=>o.kind==='forklift')){
+   // Centre the asymmetric security setup between the rail and the detector.
+   const target=m.items.find(o=>o.kind==='detector');
+   const top=target.y+target.size,base=-m.items.find(o=>o.kind==='mirror').size-.62;
+   const y=(base+top)*.5;
+   const d=Math.max((top-base)*1.41,(m.right-m.left+1.8)*1.47/Math.max(.65,aspect));
+   return {pos:[cx+(zoom?0:-d*.32),y+(zoom?0:d*.21),d*(zoom ? .93 : 1)],look:[cx,y,0]};
+  }
+  // At the focal distance the image is at infinity. C still belongs in view.
+  if(id==='mirrors'&&m.labels.some(p=>p.name.en==='C'&&p.x<m.left)){
+   const left=Math.min(m.left,...m.labels.map(p=>p.x-.35)),middle=(m.right+left)/2;
+   const distance=Math.max(m.height*3.05,(m.right-left)*1.43/Math.max(.65,aspect));
+   return {pos:[middle+(zoom?0:-distance*.38),zoom ? .01 : distance*.22,distance],look:[middle,0,0]};
+  }
   const d=Math.max(m.height*3.05,(m.right-m.left)*2/Math.max(.65,aspect));
   return clear({pos:[cx+(zoom?0:-d*.38),zoom?.01:d*.22,d*(zoom?.93:1)],look:[cx,0,0]},.72)}
- return {build(T,sc){if(rig)disposeGroup(rig);sc.background=new T.Color(0x152b37);root=new T.Group();sc.add(root);rig=null;model=null;lights(T,sc)},
-  update(T,S){const m=S.model;if(model!==m)setup(T,m);
+ return {build(T,sc){if(rig)disposeGroup(rig);sc.background=new T.Color(0x152b37);root=new T.Group();sc.add(root);rig=null;model=null;lights(T,sc);
+   if(id!=='refraction')benchOverlay(T,sc,()=>state,id);
+  },
+  update(T,S){state=S;const m=S.model;if(model!==m)setup(T,m);
+   // Intro shares this kit. Wait until the student actually opens the bench.
+   if(loadDetails&&document.documentElement.dataset.screen==='mirrors'&&!document.getElementById('p-mirrors').hasAttribute('data-rays')){
+    loadDetails();loadDetails=null;
+   }
    m.rays.forEach((r,i)=>{const path=litPoints(r,S.travel),tip=path[path.length-1],prev=path[path.length-2]||tip;
     segments[i].forEach((tube,j)=>{tube.visible=j+1<path.length;if(!tube.visible)return;
      const a=path[j],b=path[j+1],len=dist(a,b);tube.visible=len>1e-6;if(!tube.visible)return;
@@ -325,13 +669,348 @@ function project2(V,m){
  const k=Math.min((V.w-30)/(2*m.width),(V.h-40)/(2*m.height));
  return p=>[V.w/2+p[0]*k,V.h/2-p[1]*k];
 }
-function diagram(x,V,S,detail){
- const m=S.model,map=project2(V,m),k=map([1,0])[0]-map([0,0])[0];
+// Fit the drawing to the optical elements, including the mirror aperture and
+// focal marks. Keep a single scale on both axes so the ray angles stay true.
+function mirrorPlot(V,m){
+ // The 3D detector may be far along a diverging ray. Fit the construction,
+ // then let those rays continue to the edge of this viewport.
+ const pts=m.rays.flatMap(ray=>m.extensions.length?ray.points.slice(0,2):ray.points).concat(m.extensions.map(e=>e.b));
+ for(const o of m.items){
+  if(['viewer','detector','screen'].includes(o.kind))continue;
+  const a=o.angle||0;
+  if(o.kind==='mirror'){
+   for(const s of [-1,1])pts.push([o.x-s*o.size*Math.sin(a),o.y+s*o.size*Math.cos(a)]);
+  }else pts.push([o.x,o.y],[o.x,o.y+o.size]);
+ }
+ if(m.reflection){
+  const a=m.reflection.turn;
+  pts.push([-3.15*Math.cos(a),-3.15*Math.sin(a)],[1.38,0],[0,1.5],[0,-1.5]);
+ }
+ const marks=m.labels.filter(p=>['F','C'].includes(p.name.en));
+ marks.forEach(p=>pts.push([p.x,0]));
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ const left=Math.min(...xs),right=Math.max(...xs),top=Math.max(...ys),bottom=Math.min(...ys);
+ const pad=Math.min(30,V.w*.08),foot=m.axis?56:44;
+ const headroom=m.items.some(o=>o.kind==='forklift')?Math.max(35,V.h*.14):18;
+ const k=Math.max(.01,Math.min((V.w-2*pad)/(right-left),(V.h-foot-headroom)/(top-bottom)));
+ const map=([a,b])=>[V.w/2+(a-(left+right)/2)*k,(V.h-foot+headroom)/2-(b-(top+bottom)/2)*k];
+ return {map,marks};
+}
+
+// Principal rays meet at the vertex plane in the paraxial construction.
+// Show the curved edge behind that plane and redraw arrows above the rays.
+function mirrorSymbols(x,S,plot){
+ const {model:m}=S,{map}=plot;
+ if(!m.axis)return;
+ const mirror=m.items.find(o=>o.kind==='mirror');
+ const [vx,vy]=map([0,0]),h=map([0,-mirror.size])[1]-vy;
+ x.lineWidth=3;x.strokeStyle='#92e2eb';x.fillStyle='#73c1d539';
+ x.beginPath();x.moveTo(vx,vy-h);x.lineTo(vx,vy+h);
+ if(mirror.curve)x.quadraticCurveTo(vx+mirror.curve*Math.min(23,h*.23),vy,vx,vy-h);
+ x.fill();x.stroke();
+ for(const o of m.items){
+  if(!['candle','forklift','image','virtual','forkliftImage'].includes(o.kind)||(o.wait&&S.travel<o.wait))continue;
+  const [a,b]=map([o.x,0]),y=map([o.x,o.size])[1];
+  const sign=Math.sign(o.size),height=Math.abs(y-b);
+  const head=Math.min(12,height*.75),width=Math.min(6,Math.max(2,head*.55));
+  x.fillStyle=x.strokeStyle=o.wait?'#dfb5ff':'#ffcb75';
+  x.lineWidth=4;x.beginPath();x.moveTo(a,b);x.lineTo(a,y+sign*head*.8);x.stroke();
+  x.beginPath();x.moveTo(a,y);x.lineTo(a-width,y+sign*head);x.lineTo(a+width,y+sign*head);x.fill();
+ }
+
+}
+
+function mirrorLabels(x,V,m,plot,L){
+ if(!m.axis)return;
+ const {map,marks}=plot,axis=map([0,0])[1];
+ x.textBaseline='middle';x.textAlign='center';
+ x.font='700 '+(V.w<340?14:V.w>850?20:16)+'px system-ui';
+ const positions=marks.map(p=>map([p.x,0])[0]);
+ for(let i=0;i<marks.length;i++){
+  const a=positions[i],dir=Math.sign(positions[1]-positions[0])||1;
+  const shift=Math.max(0,(34-Math.abs(positions[1]-positions[0]))/2);
+  const b=Math.max(15,Math.min(V.w-15,a+dir*(i?shift:-shift)));
+  const y=axis+Math.min(38,(V.h-40-axis)*.7);
+  x.beginPath();x.strokeStyle='#c0d9df';x.lineWidth=1.4;
+  x.moveTo(a,axis);x.lineTo(b,y-10);x.stroke();
+  x.beginPath();x.arc(a,axis,3.6,0,Math.PI*2);x.fillStyle='#effaff';x.fill();
+  x.fillStyle='#122632';x.beginPath();x.roundRect(b-12,y-11,24,22,5);x.fill();
+  x.fillStyle='#f2fbff';x.fillText(marks[i].name.en,b,y);
+ }
+ // Use a separate key for object and image. At C both have the same x.
+ const object=m.items.find(o=>o.kind==='forklift'||o.kind==='candle');
+ const image=m.items.find(o=>o.wait&&['image','virtual','forkliftImage'].includes(o.kind));
+ const keys=[[object.kind==='forklift'?tr(L,'Forklift','الرافعة'):tr(L,'Object','الجسم'),'#ffcb75']];
+ if(image)keys.push([m.extensions.length?tr(L,'Virtual image','صورة وهمية'):tr(L,'Real image','صورة حقيقية'),'#dfb5ff']);
+ x.direction=ar(L)?'rtl':'ltr';x.font='bold '+(V.w<340?13:V.w>850?20:16)+'px system-ui';
+ keys.forEach(([label,c],i)=>{
+  const width=V.w/keys.length,mid=width*((ar(L)?keys.length-i-1:i)+.5);
+  const half=Math.min(width-30,x.measureText(label).width)/2;
+  const px=mid+(ar(L)?1:-1)*(half+5),y=V.h-21;
+  const sign=i&&image.size<0?-1:1;
+  arrow(x,px,y+9*sign,px,y-9*sign,c,3);
+  x.fillStyle=c;x.fillText(label,mid+(ar(L)?-7:7),y,width-30);
+ });
+}
+
+// SimKit stores the story's percentage. The visible range uses the selected
+// unit so keyboard steps and the site's editable number box agree.
+function mountBenchInputs(host,kit,id){
+ const mirror=id==='mirrors',panel=host.querySelector('.panel');
+ const prefix='sk-'+id+'-',rangeId=mirror?'mb-distance':'lb-distance';
+ let unit='cm';
+ const scale=document.createElement('div');scale.className='bench-scale';scale.hidden=true;
+ host.querySelector('.opt-key').after(scale);
+ function install(){
+  const source=panel.querySelector('#'+prefix+'distance');
+  if(!source||source.dataset.mounted)return;
+  source.dataset.mounted='true';source.step='any';source.min=0;source.max=10000;
+  const field=source.closest('.field'),head=field.querySelector('.field-head');
+  field.dataset.noNum='';
+  const L=panel.lang,t=(en,ar)=>tr(L,en,ar);
+  const control=document.createElement('div');control.className='field mb-distance';control.dataset.noNum='';
+  const names={image:t('Image','الصورة'),object:t('Object','الجسم'),v:mirror?t('Mirror','المرآة'):t('Lens','العدسة'),
+   focus:t('Focus','البؤرة')+' ⁦F⁩',twice:mirror?t('Centre','مركز التكور')+' ⁦C⁩':'2F',
+   f:t('Focal length','البعد البؤري')+' ⁦f⁩',radius:t('Radius','نصف القطر')+' ⁦|R|⁩'};
+  const input=key=>'<label>'+names[key]+'<input class="nb" type="number" step="any" inputmode="decimal" dir="ltr" data-value="'+key+'"></label>';
+  control.innerHTML='<div class="seg" role="group" dir="ltr" aria-label="'+t('Distance input','طريقة إدخال البُعد')+'">'+
+   '<button type="button" data-unit="cm">cm</button><button type="button" data-unit="percent">%</button>'+
+   '<button type="button" data-unit="ruler">'+t('Ruler','المسطرة')+'</button></div>'+
+   '<div class="bench-range field"><div class="field-head"><label for="'+rangeId+'"></label><span class="nb-wrap" dir="ltr"><input class="nb" type="number" step="any" inputmode="decimal"><span class="nb-u"></span></span></div>'+
+   '<input id="'+rangeId+'" type="range"></div>'+
+   '<fieldset class="bench-values"><legend></legend><div>'+['object','v','focus','twice','f','radius'].map(input).join('')+'</div></fieldset>'+
+   '<p class="bench-error" role="alert" hidden></p><div class="bench-answer"></div>';
+  field.after(control);
+  const slider=control.querySelector('input[type=range]'),box=control.querySelector('.bench-range .nb');
+  const label=control.querySelector('.field-head label'),values=control.querySelector('fieldset');
+  const answer=control.querySelector('.bench-answer'),error=control.querySelector('.bench-error');
+  const num=n=>Number.isFinite(n)?String(+n.toFixed(4)):'∞';
+  const buttons=control.querySelectorAll('[data-unit]');
+  function sync(){
+   const {mode,distance}=kit.P;
+   const off=mirror?mode===1:mode>=2;
+   const ruler=unit==='ruler',cm=unit==='cm';
+   control.hidden=off;scale.hidden=off||!ruler;
+   if(off)return;
+   const b=kit.state.model.readings,plane=!Number.isFinite(b.f);
+   buttons.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.unit===unit)));
+   control.querySelector('.bench-range').hidden=ruler;
+   label.textContent=cm?t('Object distance','بُعد الجسم'):t('Distance · % of preset','البُعد كنسبة من القيمة المرجعية');
+   const value=cm?b.d:distance;
+   slider.min=Math.min(cm?b.base/10:10,value);slider.max=Math.max(cm?b.base*2:200,value);
+   slider.step=cm?(mirror&&mode===3?1:.1):.5;
+   slider.value=value;
+   const suffix=cm?'cm':'%';
+   slider.setAttribute('aria-valuetext',num(value)+' '+suffix);
+   box.setAttribute('aria-label',label.textContent+' ('+suffix+')');
+   box.dataset.value=unit;box.nextElementSibling.textContent=suffix;
+   if(document.activeElement!==box)box.value=num(value);
+   values.hidden=!ruler&&(!cm||plane);
+   values.querySelector('legend').textContent=(ruler?t('Ruler marks','قراءات المسطرة'):t('Distances','المسافات'))+' ⁦(cm)⁩';
+   const keys=ruler?(plane?['object','v']:['object','v','focus','twice']):mirror?['f','radius']:['f'];
+   for(const el of values.querySelectorAll('input')){
+    const key=el.dataset.value;
+    el.parentElement.hidden=!keys.includes(key);
+    if(!el.parentElement.hidden&&document.activeElement!==el)el.value=num(key==='radius'?2*Math.abs(b.f):b[key]);
+   }
+   answer.hidden=!ruler;
+   if(!ruler)return;
+   answer.innerHTML=t('Image position','موضع الصورة')+' <bdi dir="ltr">'+num(b.image)+(Number.isFinite(b.image)?' cm':'')+'</bdi>';
+   // Sorted captions have space even when points coincide. Each line ends
+   // on the true coordinate of its point on the ruler.
+   const marks=keys.slice();
+   if(Number.isFinite(b.image))marks.push('image');
+   marks.sort((a,c)=>b[a]-b[c]);
+   const first=b[marks[0]],span=b[marks.at(-1)]-first;
+   const captions=[],lines=[];
+   for(const [i,key] of marks.entries()){
+    const x=4+92*(b[key]-first)/span,mid=100*(i+.5)/marks.length;
+    const title=key==='focus'?'F':key==='twice'?(mirror?'C':'2F'):names[key];
+    captions.push('<span>'+title+' <bdi dir="ltr">'+num(+b[key].toFixed(2))+' cm</bdi></span>');
+    lines.push('<line x1="'+mid+'%" y1="0" x2="'+x+'%" y2="14"/><circle cx="'+x+'%" cy="14" r="3"/>');
+   }
+   scale.style.gridTemplateColumns='repeat('+marks.length+',minmax(0,1fr))';
+   scale.innerHTML=captions.join('')+'<svg width="100%" height="19" aria-hidden="true"><line x1="2%" y1="14" x2="98%" y2="14"/>'+lines.join('')+'</svg>';
+   scale.setAttribute('aria-label',t('Ruler in centimetres','المسطرة بالسنتيمتر'));
+  }
+  function change(percent){
+   error.hidden=true;source.value=percent;
+   source.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  for(const btn of buttons)btn.onclick=()=>{unit=btn.dataset.unit;error.hidden=true;sync()};
+  slider.oninput=()=>change(unit==='cm'?+slider.value*100/kit.state.model.readings.base:slider.value);
+  for(const el of control.querySelectorAll('input.nb')){
+   el.onkeydown=e=>{
+    if(e.key==='Enter'){e.preventDefault();el.blur()}
+    if(e.key==='Escape'){el.value=el.defaultValue;el.blur();sync()}
+   };
+   el.onfocus=()=>{el.defaultValue=el.value;el.select()};
+   el.onchange=commit;
+  }
+  function commit(){
+   const el=this,b=kit.state.model.readings;
+   const result=editBench(b,mirror,el.dataset.value,el.valueAsNumber);
+   if(result.error){
+    const messages={
+     object:t('Place the object to the left.','ضع الجسم إلى اليسار.'),
+     focus:t('Use a nonzero focal length.','أدخل بعدًا بؤريًا غير صفري.'),
+     range:t('Use distances from 0.1 to 1000 cm.','اختر مسافات من ⁦0.1⁩ إلى ⁦1000 cm⁩.'),
+     sign:b.f>0?t('Use a positive focal length.','أدخل بعدًا بؤريًا موجبًا.'):t('Use a negative focal length.','أدخل بعدًا بؤريًا سالبًا.'),
+     side:b.f>0?t('F and C go left of this mirror.','تقع البؤرة ومركز التكور يسار هذه المرآة.'):t('F and C go right of this mirror.','تقع البؤرة ومركز التكور يمين هذه المرآة.'),
+     number:t('Enter a number.','أدخل رقمًا.')
+    };
+    error.textContent=messages[result.error];error.hidden=false;el.value=el.defaultValue;return;
+   }
+   kit.P.bench=result.bench;change(result.distance);
+  }
+
+  // Story presets update the original output without firing an input event.
+  const observer=new MutationObserver(()=>{error.hidden=true;sync()});
+  observer.observe(head.querySelector('output'),{childList:true});
+  panel.querySelector('#'+prefix+'mode').addEventListener('input',()=>{error.hidden=true;sync()});
+  sync();
+ }
+ install();
+ // SimKit rebuilds the panel when the language changes.
+ new MutationObserver(install).observe(panel,{childList:true});
+}
+
+// The two pages share the Graphs switch and simulation clock.
+function mountMirrorPages(host){
+ const scene=host.querySelector('.scene');
+ const split=document.createElement('div');split.className='mb-split';
+ scene.before(split);split.append(scene);
+ const card=document.createElement('section');card.className='mb-card';
+ card.innerHTML='<div class="mb-head"><div class="seg"><button type="button" aria-controls="mb-plot"></button><button type="button" aria-controls="mb-work"></button></div>'+
+  '<button type="button" class="btn mb-expand"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6"/></svg></button></div>'+
+  '<div class="mb-pages"><div id="mb-plot"><canvas role="img"></canvas></div><div id="mb-work" tabindex="0"></div></div>';
+ split.append(card);
+ const [graph,calc,expand]=card.querySelectorAll('button');
+ const dialog=document.createElement('dialog');
+ dialog.className='mb-dialog';host.append(dialog);
+ const pages=card.querySelector('.mb-pages'),work=pages.lastElementChild,canvas=card.querySelector('canvas');
+ const ctx=canvas.getContext('2d'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+ let current=0,language,model,travel,dirty=true,locked=0;
+ function select(index){
+  if(!index&&current)dirty=true;
+  current=index;
+  graph.setAttribute('aria-pressed',String(!index));calc.setAttribute('aria-pressed',String(!!index));
+  work.tabIndex=index?0:-1;
+ }
+ function go(index,instant=false){
+  select(index);
+  pages.scrollTo({left:(ar(language)?-1:1)*index*pages.clientWidth,behavior:instant||motion.matches?'instant':'smooth'});
+ }
+ pages.addEventListener('scroll',()=>{
+  if(!pages.clientWidth)return;
+  const index=Number(Math.abs(pages.scrollLeft)>pages.clientWidth/2);
+  if(index!==current)select(index);
+ });
+ graph.onclick=()=>go(0);calc.onclick=()=>go(1);
+ card.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||e.target===expand)return;
+  if(e.target===work&&['Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const next=e.key==='Home'?0:e.key==='End'?1:Number((e.key==='ArrowRight')!==ar(language));
+  go(next);[graph,calc][next].focus({preventScroll:true});
+ });
+ pages.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+  const down=e.deltaY>0;
+  if(current&&(down?work.scrollTop+work.clientHeight<work.scrollHeight-1:work.scrollTop>1))return;
+  if(performance.now()<locked){e.preventDefault();return}
+  if(Number(down)===current)return;
+  e.preventDefault();locked=performance.now()+400;go(Number(down));
+ },{passive:false});
+ function size(big){
+  if(big&&!dialog.open){dialog.append(card);dialog.showModal();expand.focus()}
+  else if(!big&&dialog.open)dialog.close();
+  if(!big&&card.parentNode===dialog){split.append(card);expand.focus({preventScroll:true})}
+  expand.setAttribute('aria-pressed',String(big));
+  expand.title=big?tr(language,'Show bench','إظهار المنضدة'):tr(language,'Enlarge','تكبير');
+  expand.setAttribute('aria-label',expand.title);
+  expand.querySelector('path').setAttribute('d',big?'M10 4v6H4M14 4v6h6M20 14h-6v6M4 14h6v6':'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6');
+ }
+ expand.onclick=()=>size(!dialog.open);
+ dialog.addEventListener('close',()=>size(false));
+ new ResizeObserver(()=>{
+  if(!pages.clientWidth)return;
+  go(current,true);dirty=true;
+ }).observe(pages);
+ new MutationObserver(()=>{
+  if(dialog.open&&(host.classList.contains('sk-nohud')||host.hasAttribute('data-rays')))size(false);
+ }).observe(host,{attributeFilter:['class','data-rays']});
+ function update(S,L){
+  const m=S.model;
+  if(model!==m||language!==L){
+   if(language!==L){
+    language=L;card.dir=ar(L)?'rtl':'ltr';card.lang=L;
+    graph.textContent=tr(L,'Ray diagram','مخطط الأشعة');
+    calc.textContent=tr(L,'Calculations','الحسابات');
+    card.setAttribute('aria-label',tr(L,'Mirror analysis','تحليل المرآة'));
+    dialog.setAttribute('aria-label',card.getAttribute('aria-label'));
+    size(dialog.open);go(current,true);
+   }
+   const equations=[m.law];
+   if(m.law===laws.image)equations.push('m = −xᵢ/xₒ = hᵢ/hₒ');
+   work.innerHTML='<div class="mb-laws" dir="ltr">'+equations.map(eq=>'<div>'+eq+'</div>').join('')+'</div><dl>'+
+    m.rows.map(([key,value])=>'<div><dt>'+key[L]+'</dt><dd dir="ltr">'+value+'</dd></div>').join('')+'</dl>';
+   const description=m.reflection?m.rows.slice(1,4).map(([name,value])=>name[L]+' ⁦'+value+'⁩').join(' · '):m.result?.[L]||m.law;
+   canvas.setAttribute('aria-label',graph.textContent+' · '+description);
+   model=m;dirty=true;
+  }
+  if(!dirty&&(travel===S.travel||current===1))return;
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!w||!h)return;
+  const ratio=Math.min(2,devicePixelRatio||1);
+  if(dirty){
+   if(canvas.width!==Math.round(w*ratio))canvas.width=Math.round(w*ratio);
+   if(canvas.height!==Math.round(h*ratio))canvas.height=Math.round(h*ratio);
+   ctx.setTransform(ratio,0,0,ratio,0,0);
+  }
+  ctx.clearRect(0,0,w,h);
+  diagram(ctx,{w,h},S,true,L);
+  travel=S.travel;dirty=false;
+ }
+ return update;
+}
+let updateMirrorPages;
+
+// Keep the actual point on the axis even when the object is exactly at 2F.
+// The lens inset and the flat fallback share this projection.
+function lensLabels(x,V,m,map,L){
+ const axis=map([0,0])[1],placed=[];
+ x.textAlign='center';x.textBaseline='middle';x.font='bold 13px system-ui';
+ for(const p of m.labels){
+  const mark=p.name.en==='F'||p.name.en==='2F',name=p.name[L||'en'];
+  const a=map([p.x,0])[0];
+  if(a<0||a>V.w)continue;
+  const half=x.measureText(name).width/2+3;
+  const cx=Math.max(half,Math.min(V.w-half,a));
+  let cy=axis+(mark?18:38);
+  while(placed.some(q=>Math.abs(q.cx-cx)<q.half+half&&Math.abs(q.cy-cy)<18))cy+=18;
+  placed.push({cx,cy,half});
+  const color=mark?(name==='F'?rayColors[0]:'#92e2eb'):'#e1eef2';
+  if(mark){
+   x.fillStyle=x.strokeStyle=color;x.lineWidth=1;
+   x.beginPath();x.moveTo(a,axis);x.lineTo(cx,cy-8);x.stroke();
+   x.beginPath();x.arc(a,axis,2.5,0,2*Math.PI);x.fill();
+  }
+  x.lineWidth=3;x.strokeStyle='#172d36';x.strokeText(name,cx,cy);
+  x.fillStyle=color;x.fillText(name,cx,cy);
+ }
+}
+function diagram(x,V,S,detail,mirrorLang){
+ const m=S.model,plot=mirrorLang&&mirrorPlot(V,m),map=plot?plot.map:project2(V,m),k=map([1,0])[0]-map([0,0])[0];
  function stroke(points,c,width=1,dash=[]){x.beginPath();x.strokeStyle=c;x.lineWidth=width;x.setLineDash(dash);points.forEach((p,i)=>i?x.lineTo(...map(p)):x.moveTo(...map(p)));x.stroke();x.setLineDash([])}
  x.save();x.direction='ltr';
- if(m.axis)stroke([[-m.width,0],[m.width,0]],'#698895',1,[4,4]);
+ if(plot&&m.axis){
+  const y=map([0,0])[1];x.strokeStyle='#9ab8c3';x.setLineDash([5,5]);x.lineWidth=1.5;
+  x.beginPath();x.moveTo(10,y);x.lineTo(V.w-10,y);x.stroke();x.setLineDash([]);
+ }else if(m.axis)stroke([[-m.width,0],[m.width,0]],'#698895',1,[4,4]);
  (m.guides||[]).forEach(g=>stroke(g,'#819ba7',1,[4,4]));
  for(const o of m.items){
+  if(plot&&m.axis)continue;
   if(o.wait&&S.travel<o.wait)continue;
   const [cx,cy]=map([o.x,o.y]),h=o.size*k;
   x.save();x.translate(cx,cy);x.rotate(-(o.angle||0));x.strokeStyle='#79c9d6';x.fillStyle='#73c1d535';x.lineWidth=2;
@@ -339,7 +1018,7 @@ function diagram(x,V,S,detail){
   else if(o.kind==='prism'){x.beginPath();x.moveTo(-1.5*k,-2.598*k);x.lineTo(-1.5*k,1.6*k);x.lineTo(1.6*Math.tan(rad(30))*k,1.6*k);x.closePath();x.fill();x.stroke()}
   else if(o.kind==='drop'||o.kind==='eye'){x.beginPath();x.arc(o.kind==='eye'?k:0,0,h,0,2*Math.PI);x.fill();x.stroke()}
   else if(o.kind==='mirror'||o.kind==='lens'){
-   const c=o.curve||0,edge=c<0&&o.kind==='lens'?.18*h:.025*h,centre=c<0?.035*h:.25*h;
+   const c=o.curve||0,edge=m.reflection?0:c<0&&o.kind==='lens'?.18*h:.025*h,centre=c<0?.035*h:.25*h;
    x.beginPath();x.moveTo(-edge,-h);x.quadraticCurveTo(o.kind==='mirror'?c*.26*h:-2*centre+edge,0,-edge,h);
    if(o.kind==='lens'){x.lineTo(edge,h);x.quadraticCurveTo(2*centre-edge,0,edge,-h);x.closePath()}x.fill();x.stroke();
   }
@@ -350,8 +1029,11 @@ function diagram(x,V,S,detail){
  }
  for(const mark of m.depthMarks||[])if(S.travel>=mark.wait)arrow(x,...map([mark.x,mark.y]),...map([mark.x+mark.dx,mark.y]),'#e3ab67',2);
  m.rays.forEach(r=>{const points=litPoints(r,S.travel);for(let j=1;j<points.length;j++)stroke([points[j-1],points[j]],m.spectral&&(j===1||m.prism&&j===2)?'#fff0d4':r.color,detail?2.4:1.8);const p=map(points.at(-1));x.fillStyle=r.color;x.beginPath();x.arc(...p,2.5,0,2*Math.PI);x.fill()});
- m.extensions.forEach(e=>{if(S.travel>=e.start)stroke([e.a,e.b],'#cbade0',1.4,[4,4])});
- x.fillStyle='#e1eef2';x.textAlign='center';x.font='bold 12px system-ui';for(const p of m.labels){x.fillText(p.name[S.lang||'en'],...map([p.x,p.y]))}
+ m.extensions.forEach(e=>{if(S.travel>=e.start)stroke([e.a,e.b],'#cbade0',plot?2:1.4,[4,4])});
+ if(m.reflection)reflectionGuides(x,V,m,map,mirrorLang||S.lang,guideStage(m,S.travel),false);
+ if(plot){mirrorSymbols(x,S,plot);mirrorLabels(x,V,m,plot,mirrorLang)}
+ else if(m.readings)lensLabels(x,V,m,map,S.lang);
+ else {x.fillStyle='#e1eef2';x.textAlign='center';x.font='bold 12px system-ui';for(const p of m.labels){x.fillText(p.name[S.lang||'en'],...map([p.x,p.y]))}}
  x.restore();
 }
 
@@ -410,14 +1092,27 @@ function keyText(el,L){
  el.replaceChildren(...[tr(L,'Light path','مسار الضوء'),tr(L,'Virtual extension','امتداد وهمي'),tr(L,'Travel shown in slow motion','انتشار الضوء بالحركة البطيئة')].map(t=>{const span=document.createElement('span');span.textContent=t;return span}));
 }
 function makeSpec(id,title,params,beats){
- const mod={init:P=>stateFor(id,P),onParam(key,v,S,P){Object.assign(S,stateFor(id,P))},
+ const mod={init:P=>stateFor(id,P),onParam(key,v,S,P){
+   if(key==='mode')delete P.bench;
+   const next=stateFor(id,P);
+   // A paused ray stays at the same point in its journey during adjustment.
+   if(id!=='refraction'&&key!=='mode'&&opticsKits[id]?.playing===false){
+    next.travel=S.travel/S.model.end*next.model.end;
+   }
+   Object.assign(S,next);
+  },
   step(dt,P,S){/* OWN NUMBERS */ S.travel=Math.min(S.model.end,S.travel+dt*2.9)},
   readout(S,P,L){return S.model.rows.map(([k,v])=>[k[L],typeof v==='string'?v:v[L]])},
   badge(S,P,L){return S.travel<S.model.end?tr(L,'Light travelling · slowed','انتشار الضوء · عرض بطيء'):S.model.result?.[L]||tr(L,'Light reached receiver','وصل الضوء إلى المستقبل')},
   draw2d(x,V,C,S){x.fillStyle='#132934';x.fillRect(0,0,V.w,V.h);
+   if(id==='mirrors'){diagram(x,V,S,true,opticsLang);return}
    const wide=V.w>=640;x.save();if(!wide)x.translate(0,65);
    diagram(x,{w:wide?V.w*.65:V.w,h:wide?V.h:V.h-75},S,true);x.restore()},
   hud(x,V,C,S,P,L){
+   if(id==='mirrors'){
+    if(opticsLang!==L&&tab===id)changeLanguage(L,id);
+    updateMirrorPages?.(S,L);return;
+   }
    const m=S.model,A=ar(L),wide=V.w>=640,B=col2(V);
    x.save();x.direction='ltr';
    if(wide){panel(x,B[0],C,false,tr(L,'Ray diagram','مخطط الأشعة'),A);
@@ -444,7 +1139,8 @@ function makeSpec(id,title,params,beats){
    x.restore();
    if(opticsLang!==L&&tab===id)changeLanguage(L,id);
   },three:opticalStage(id)};
- return {id,title,lang:opticsLang,params,beats,module:mod,cam:'observer',alt:word('Light travelling on an optical bench','ضوء ينتشر على منضدة بصرية'),
+ // On phones the graph or calculations can stay visible below the 3D scene.
+ return {id,title,lang:opticsLang,params,beats,module:mod,observePlay:id==='mirrors',cam:'observer',alt:word('Light travelling on an optical bench','ضوء ينتشر على منضدة بصرية'),
   ui:{en:{observer:'Observer',zoom:'Ray view',ride:'At receiver'},ar:{observer:'المراقب',zoom:'منظر الأشعة',ride:'عند المستقبل'}},
   elements:[{id:'path',label:word('Light path','مسار الضوء'),note:word('Solid lines show light. Dashes trace virtual rays backward. Travel is slowed so you can follow it.','تمثّل الخطوط المتصلة مسار الضوء. توضح الخطوط المتقطعة امتدادات الأشعة الوهمية إلى الخلف. أُبطئ العرض لتتبع الضوء.')},
   ...(id==='refraction'?[]:[{id:'construction',label:word('Principal rays','الأشعة الرئيسية'),note:id==='mirrors'
@@ -465,6 +1161,7 @@ function changeLanguage(L,origin){
  Object.entries(opticsKits).forEach(([id,kit])=>{kit.state.lang=L;if(id!==origin)kit.setLang(L)});
  for(const spec of Object.values(specs))spec.lang=L;
  document.documentElement.lang=L;
+ mirrorLesson.language();
  document.querySelectorAll('.opt-key').forEach(el=>keyText(el,L));
  document.querySelector('.tb-tag').textContent=tr(L,'Physics · G11','الفيزياء · الصف الحادي عشر');
  const toolLabels={'fs':word('Full screen','ملء الشاشة'),'theme':isDark()?word('Light','فاتح'):word('Dark','داكن')};
@@ -477,13 +1174,579 @@ function changeLanguage(L,origin){
  document.querySelectorAll('.lg-nav .ph').forEach(b=>{const key=b.dataset.screen||b.dataset.ph;const t=titles[key];if(t&&b.lastChild?.nodeType===3)b.lastChild.nodeValue=t[L]});
  document.querySelector('#p-chal .solo-in').dir=ar(L)?'rtl':'ltr';renderQuiz();
 }
+
+/* Curved mirrors • the teacher's reference sheet, examples 8–14 (cm).
+   Missing heights in 11 and 12 keep the current object height. */
+const mirrorLesson=(()=>{
+ const cases=[[10,15,5],[10,5,4],[8,24,4],[8,8],[-6,3],[4,12,3],[-4,12,3]];
+ const initial=()=>({activity:'image',f:10,d:15,h:5,far:false,cover:false,screen:false,
+   rays:[true,true,true,false],example:'8',parabola:false,normals:true,rough:false,
+   /* OWN NUMBERS */ aperture:58,angle:30,double:false,stand:150});
+ let s=initial(),host,pane,bar,stage,svg,drag,frame,view=true,step=0,motion=null;
+ const t=(en,ar)=>tr(opticsLang,en,ar),get=id=>host.querySelector('#mr-'+id);
+ const fmt=v=>String(+v.toFixed(3)).replace('-','−'),signed=v=>(v>0?'+':'')+fmt(v);
+ const bdi=v=>'<bdi dir="ltr">'+v+'</bdi>';
+ function solve({f,d,h,far}){
+  if(far)return {di:f,hi:0,m:0};
+  if(Math.abs(d-f)<.001*Math.abs(f))return null;
+  const di=d*f/(d-f),m=-di/d;
+  return {di,m,hi:m*h};
+ }
+ // Exact front surface. For an axial beam the incident unit vector is (1,0).
+ function reflectBeam(f,y,parabola){
+  const R=2*f,q=Math.sqrt(R*R-y*y);
+  const x=parabola?-y*y/(4*f):q-R;
+  const a=parabola?R:q,len=Math.hypot(a,y),nx=-a/len,ny=-y/len;
+  const dx=1-2*nx*nx,dy=-2*nx*ny;
+  return {x,nx,ny,dx,dy,focus:dy?x-y*dx/dy:-f};
+ }
+ // Textbook rays use the tangent at V. Coordinates are in cm, +y upwards.
+ function principal({d,f,h},id){
+  if(id===2&&Math.abs(d-f)<.001*Math.abs(f)||id===3&&d===2*f)return null;
+  const hit=id===0?h:id===1?0:id===2?h*f/(f-d):2*h*f/(2*f-d);
+  return {hit,slope:(h-hit)/d+hit/f};
+ }
+ const cyan='#62e1f2',gold='#ffd373',pink='#ff9a99',green='#88edba',violet='#dfb5ff',white='#ebf6fd';
+ const colors=[cyan,pink,green,gold];
+ function bounce(normalAngle,tilt=0){
+  return {fromNormal:normalAngle-tilt,fromSurface:90-(normalAngle-tilt),out:normalAngle-2*tilt};
+ }
+ function doubleMirror(){
+  const first=bounce(90-30),second=bounce(90-(180-130-first.fromSurface));
+  return {first,second};
+ }
+ function fullBody(H,e,d){
+  return {bottom:e/2,top:(e+H)/2,di:-d,hi:H};
+ }
+ // Reserve the space behind the mirror before the object crosses F.
+ // Fit the image vertically whenever its base is in view. Only a genuinely
+ // distant image gets an edge indicator, so the object stays easy to drag.
+ function imageLayout(w,h,{d,f,h:H,far},img,drag){
+  const A=Math.abs(f),pad=w<500?24:47;
+  const left=Math.max(far?0:d,(f<0 ? .75 : 3.6)*A);
+  const right=(far ? .2 : 2.25)*A;
+  const k=drag?.k||(w-2*pad)/(left+right),V=drag?.V||pad+left*k;
+  const I=V-(img?.di||0)*k,off=I<13||I>w-13;
+  // Keep the vertical scale continuous through the singularity at F.
+  const zoom=far?0:A/Math.max(.25*A,Math.abs(d-f));
+  const height=far ? .58*A : Math.max(.58*A,H,5,zoom*H);
+  const u=(h/2-31)/(off?height:Math.max(height,Math.abs(img?.hi||0)));
+  return {k,V,I,off,u};
+ }
+ function projection(img,far){
+  if(!img)return 'unfocused';
+  if(img.di<0)return 'dark';
+  return far?'point':'inverted';
+ }
+ function drawing(){
+  const w=svg.clientWidth,h=svg.clientHeight,small=w<500;
+  let out='';
+  function line(x,y,X,Y,color,width=2,dash='',opacity=1){
+   out+='<path d="M'+x+' '+y+'L'+X+' '+Y+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" opacity="'+opacity+'" stroke-dasharray="'+(dash||'none')+'"/>';
+  }
+  function ray(x,y,X,Y,col,part=.5,animate=false){
+   if(animate)out+='<g class="mr-leg">';
+   line(x,y,X,Y,col,small?1.8:2.3);
+   const a=Math.atan2(Y-y,X-x),l=Math.min(small?9:12,Math.hypot(Y-y,X-x)*.28);
+   out+='<path transform="translate('+(x+(X-x)*part)+' '+(y+(Y-y)*part)+') rotate('+deg(a)+')" fill="'+col+'" d="M'+l*.6+' 0L-'+l*.5+' '+l*.45+'V-'+l*.45+'Z"/>';
+   if(animate){dot(x,y,4,col);out+='</g>';}
+  }
+  function label(x,y,str,col=white){
+   out+='<text x="'+x+'" y="'+y+'" fill="'+col+'">'+str+'</text>';
+  }
+  function dot(x,y,r,col){
+   out+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+col+'"/>';
+  }
+  function arrowAt(x,y,Y,col,ghost=false,object=false,dim=false){
+   const len=Math.abs(Y-y),a=Math.sign(Y-y)*Math.min(small?12:17,len*.5);
+   out+='<g class="'+(object?(s.activity==='image'?'mr-object':'mr-person'):'mr-image')+'" opacity="'+(object?1:(ghost?.81:1)*(dim?.52:1))+'">';
+   line(x,y,x,Y-a*.66,col,small?4:6,ghost?'6 4':'');
+   out+='<path fill="'+col+'" d="M'+x+' '+Y+'l'+a*.54+' '+(-a)+'h'+(-a*1.08)+'Z"/>';
+   if(object&&s.activity==='image')out+='<rect x="'+(x-22)+'" y="'+(Y-16)+'" width="44" height="'+Math.max(44,len+28)+'" fill="transparent"/>';
+   out+='</g>';
+  }
+  function axis(y,marks){
+   line(8,y,w-8,y,'#9cb7c6',1.5,'7 4');
+   for(const [name,x] of marks){
+    dot(x,y,4,white);
+    label(x,y+23,name);
+   }
+  }
+  function finish(){
+   svg.innerHTML=out;
+  }
+  function guides(draw){
+   out+='<g class="mr-guides">';draw();out+='</g>';
+  }
+  return {w,h,small,line,ray,label,dot,arrowAt,axis,finish,guides};
+ }
+ function imageView(g){
+  const {w,h,small,line,ray,label,dot,arrowAt,axis}=g;
+  const {f,d,h:H,far,cover,screen}=s,convex=f<0,img=solve(s);
+  const virtual=img&&img.di<0,di=img?.di||0,hi=img?.hi||0;
+  const {k,V,I,off,u}=imageLayout(w,h,s,img,drag);
+  const O=V-k*d,F=V-k*f,C=V-2*k*f,Y=h/2,T=Y-H*u;
+  const limit=(Y-18)/u,X=x=>V+x*k,B=y=>Y-y*u;
+  frame={V,k};
+  const sag=(convex?1:-1)*(small?10:17);
+  // Shallow circular outline, with a thin tangent through all construction hits.
+  const radius=((Y-13)**2+sag*sag)/(2*Math.abs(sag));
+  const arc='M'+(V+sag)+' 13 A'+radius+' '+radius+' 0 0 '+(convex?0:1)+' '+(V+sag)+' '+(h-13);
+
+  line(V,14,V,h-14,'#adcfde',1.5);
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d',arc);path.setAttribute('fill','none');path.setAttribute('stroke','#a3d8ee');
+  path.setAttribute('stroke-width',small?5:8);path.setAttribute('stroke-linecap','round');
+  const caught=screen&&img&&!virtual&&!off;
+  if(caught)line(I,Y-13,I,B(hi)+14,'#eaf7ff',small?11:17,'',.4);
+  let omitted=false;
+  function trace(height,hit,slope,id,base=false){
+   if(Math.abs(hit)>limit){omitted=true;return}
+   const col=base?'#b6cdd9':colors[id];
+   const end=Math.max((9-V)/k,slope>0?(-limit-hit)/slope:slope<0?(limit-hit)/slope:-Infinity);
+   const x=caught?-di:end;
+   const moving=motion&&id===step-1;
+   ray(far?8:O,B(height),V,B(hit),col,id===3?.35:.5,moving);
+   ray(V,B(hit),X(x),B(hit+slope*x),col,id===3?.22:.53,moving);
+   // Extensions are construction lines. They never carry a moving light marker.
+   if(virtual){
+    const extension=()=>line(V,B(hit),I,B(hi*height/H),col,2,'6 5');
+    if(moving)g.guides(extension);else extension();
+   }
+   if(!far&&!base&&!cover){
+    const target=id===2?F:id===3?C:null;
+    if(target!==null&&target>V)line(V,B(hit),target,Y,col,1.5,'3 5',.85);
+    if(target!==null&&target<O)line(O,T,target,Y,col,1.5,'3 5',.85);
+   }
+  }
+  if(far){
+   for(const i of [-3,-2,-1,1,2,3]){
+    const hit=i*limit*.27;
+    if(!cover||hit<0)trace(hit,hit,hit/f,0);
+   }
+  }else if(cover){
+   for(const height of [0,H])for(const hit of [-.28*limit,-.7*limit])
+    trace(height,hit,(height-hit)/d+hit/f,hit>-.5*limit?0:1,height===0);
+  }else{
+   s.rays.forEach((on,i)=>{
+    if(step?i>=step:!on)return;
+    const r=principal(s,i);
+    if(r)trace(H,r.hit,r.slope,i);
+    else if(i===3&&d!==2*f)omitted=true;
+   });
+  }
+  if(cover)line(V,12,V,Y,'#7e8990',small?16:25);
+  const reveal=!motion&&step!==1;
+  showScreen(screen&&reveal?projection(img,far):null,cover);
+  if(img&&reveal){
+   if(far)dot(F,Y,cover?6:8,gold);
+   else if(off)label(virtual?w-74:73,virtual?23:h-14,virtual?t('Virtual image →','صورة وهمية →'):t('← Real image','← صورة حقيقية'),violet);
+   else arrowAt(I,Y,B(hi),violet,virtual,false,cover);
+  }
+  if(!far)arrowAt(O,Y,T,gold,false,true);
+  axis(Y,[['C',C],['F',F],['V',V]]);
+  g.finish();svg.prepend(path);
+  if(motion)prepareTrace();
+  const title=!img?t('No finite image','لا تتكوّن صورة على بُعد محدود'):
+   far?t('Real point at F','نقطة حقيقية عند البؤرة'):
+   [virtual?t('Virtual','وهمية'):t('Real','حقيقية'),virtual?t('upright','معتدلة'):t('inverted','مقلوبة'),
+    Math.abs(img.m)===1?t('same size','مساوية للجسم'):Math.abs(img.m)>1?t('enlarged','مكبّرة'):t('reduced','مصغّرة')].join(' · ');
+  const where=!img?t('Reflected rays are parallel.','الأشعة المنعكسة متوازية.'):
+   far?t('Parallel rays meet at the focus.','تلتقي الأشعة المتوازية عند البؤرة.'):
+   convex?t('Behind the mirror, between V and F.','خلف المرآة بين القطب والبؤرة.'):
+   virtual?t('Only the extensions meet, behind the mirror.','تلتقي امتدادات الأشعة فقط خلف المرآة.'):
+   d===2*f?t('At C, directly below the object.','عند مركز التكور أسفل الجسم مباشرةً.'):
+   d>2*f?t('Between F and C.','بين البؤرة ومركز التكور.'):t('Beyond C, in front of the mirror.','أبعد من مركز التكور أمام المرآة.');
+  let note=where;
+  if(!far&&!cover&&!step&&!screen&&!omitted&&img)note+=' '+t('Drag the yellow arrow.','اسحب السهم الأصفر.');
+  if(step===1)note=t('One ray is not enough. Add the ray to V.','لا يكفي شعاع واحد. أضف الشعاع المتجه إلى القطب.');
+  if(cover)note+=' '+(!img?'':t('The whole image remains, but dimmer.','تبقى الصورة كاملة وتقلّ إضاءتها.'));
+  if(screen&&reveal&&virtual)note+=' '+t('No light reaches a screen behind the mirror.','لا يصل الضوء إلى شاشة خلف المرآة.');
+  if(!img&&!cover)note+=' '+t('The object is at F.','الجسم عند البؤرة.');
+  if(omitted)note+=' '+t('A selected ray misses the mirror.','أحد الأشعة المختارة لا يصل إلى المرآة.');
+  const values='dᵢ = '+(img?signed(di)+' cm':'∞')+'    m = '+(img?signed(img.m):'—')+'    hᵢ = '+(img?signed(hi)+' cm':'—');
+  if(motion)note=step===1?
+   (convex?t('The reflected ray appears to come from F.','يبدو الشعاع المنعكس كأنه صادر من البؤرة.'):t('The parallel ray reflects through F.','ينعكس الشعاع الموازي مارًّا بالبؤرة.')):
+   t('At V the angles to the axis are equal.','عند القطب تتساوى زاويتا السقوط والانعكاس مع المحور.');
+  const rayTitle=step===1?t('Parallel ray','الشعاع الموازي'):t('Vertex ray','شعاع القطب');
+  result(reveal?title:rayTitle,reveal?values:'dₒ = '+fmt(d)+' cm    f = '+signed(f)+' cm',note);
+ }
+
+ function beamView(g){
+  const {w,h,line,ray,axis,dot}=g;
+  const f=Math.abs(s.f),R=2*f,a=s.aperture*R/100;
+  const k=Math.min((h-42)/(1.32*R),(w-55)/R),V=w-26,Y=h/2;
+  const X=x=>V+k*x,B=y=>Y-k*y;
+  let prev;
+  for(let i=-64;i<=64;i++){
+   const y=R*.66*i/64,x=reflectBeam(f,y,s.parabola).x;
+   if(prev)line(...prev,X(x),B(y),Math.abs(y)<=a?'#c0e1ef':'#567180',6);
+   prev=[X(x),B(y)];
+  }
+  for(let i=-4;i<=4;i++){
+   if(!i)continue;
+   const y=a*i/4,{x,nx,ny,focus}=reflectBeam(f,y,s.parabola);
+   const col=Math.abs(i)===4?gold:cyan;
+   if(s.normals)line(X(x),B(y),X(x+nx*R*.44),B(y+ny*R*.44),white,1.5,'4 4');
+   ray(9,B(y),X(x),B(y),col);
+   ray(X(x),B(y),X(focus+.22*(focus-x)),B(-.22*y),col);
+   dot(X(focus),Y,4,col);
+  }
+  axis(Y,[['C',X(-R)],['F',X(-f)],['V',V]]);
+  const edge=-reflectBeam(f,a,s.parabola).focus;
+  result(s.parabola?t('One focus','بؤرة واحدة'):t('Spherical aberration','الزيغ الكروي'),
+    'f = '+fmt(f)+' cm    '+t('Edge','الحافة')+'  ⁦= '+fmt(edge)+' cm⁩',
+    s.parabola?t('All parallel rays meet at F.','تلتقي جميع الأشعة الموازية للمحور عند البؤرة.'):
+    t('Outer rays cross closer to V. Narrow the beam to bring them nearer F.','تتقاطع الأشعة الطرفية أقرب إلى القطب. ضيّق الحزمة ليقترب التقاطع من البؤرة.'));
+  g.finish();
+ }
+ function reflectionView(g){
+  const {w,h,line,ray,label}=g;
+  if(s.double){
+   const {first,second}=doubleMirror(),Y=h*.83;
+   const u=Math.min(w/4.8,h/2.6),x=w/2-u*.22;
+   const P=x-u,Q=x+u*Math.tan(rad(30))/(Math.tan(rad(50))-Math.tan(rad(30)));
+   const R=Y-(Q-x)*Math.tan(rad(50));
+   line(P-1.1*u,Y,x,Y,white,5);line(x,Y,Q+.25*u,R-.25*u*Math.tan(rad(50)),white,5);
+   if(s.normals){
+    line(P,Y,P,Y-u,white,1.5,'5 4');
+    line(Q,R,Q-u*Math.sin(rad(50)),R-u*Math.cos(rad(50)),white,1.5,'5 4');
+   }
+   ray(P-u,Y-u*Math.tan(rad(30)),P,Y,cyan);ray(P,Y,Q,R,gold);
+   const exit=rad(50+second.fromSurface);
+   ray(Q,R,Q+u*Math.cos(exit),R-u*Math.sin(exit),pink);
+   label(P,Y+23,'30°');label(x,Y+23,'130°');label(Q+.43*u,R-.37*u,'20°');
+   result(t('Two reflections','انعكاسان'),'θ₁ = '+first.fromNormal+'°    θ₂ = '+second.fromNormal+'°    x = '+second.fromSurface+'°',
+     t('The second ray meets the surface at 180° − 130° − 30° = 20°.','يصنع الشعاع مع سطح المرآة الثانية زاوية مقدارها ⁦180° − 130° − 30° = 20°⁩.'));
+   g.finish();return;
+  }
+  const a=rad(s.angle),Y=.8*h,X=w/2,span=Math.min(w*.095,h*.15);
+  for(let i=-2;i<=2;i++){
+   const tilt=s.rough?rad([8,-10,0,6,-7][i+2]):0,x=X+2*i*span;
+   const dy=span*Math.tan(tilt),b=rad(bounce(s.angle,deg(tilt)).out);
+   const length=z=>Math.min((Y-25)/Math.cos(z),(w/2-8-2*span)/Math.max(.01,Math.abs(Math.sin(z))));
+   const l=length(a),r=length(b);
+   line(x-span,Y+dy,x+span,Y-dy,'#b1cbd6',6);
+   if(s.normals)line(x,Y,x-.58*Y*Math.sin(tilt),Y-.58*Y*Math.cos(tilt),white,1.5,'5 5');
+   ray(x-l*Math.sin(a),Y-l*Math.cos(a),x,Y,cyan);
+   ray(x,Y,x+r*Math.sin(b),Y-r*Math.cos(b),gold);
+  }
+  label(X,Y+32,'θᵢ = θᵣ = '+s.angle+'°');
+  result(s.rough?t('Diffuse reflection','انعكاس غير منتظم'):t('Specular reflection','انعكاس منتظم'),
+   'θᵢ = θᵣ = '+s.angle+'°    '+t('Surface','السطح')+'  ⁦= '+(90-s.angle)+'°⁩',
+   t('Measure both angles from the central normal. Each facet has its own normal.','قِس الزاويتين عند المنتصف من العمود المقام. لكل جزء من السطح عمود خاص به.'));
+  g.finish();
+ }
+ function planeView(g){
+  const {w,h,line,ray,arrowAt,small,label}=g;
+  /* OWN NUMBERS */ const H=170,e=155,d=s.stand,V=w/2,k=Math.min((w-44)/(2*d),(h-58)/H);
+  const B=y=>h-24-y*k,O=V-d*k,I=V+d*k;
+  const person=fullBody(H,e,d);
+  line(V,B(person.bottom),V,B(person.top),white,9);
+  for(const y of [0,H]){
+   const mid=B((e+y)/2);
+   ray(O,B(y),V,mid,cyan);ray(V,mid,O,B(e),gold);line(V,mid,I,B(y),violet,2,'6 5');
+  }
+  arrowAt(O,B(0),B(H),gold,false,true);arrowAt(I,B(0),B(person.hi),violet,true);
+  label(V+(small?38:62),B((e+H/2)/2),'H/2');
+  g.dot(O,B(e),5,white);
+  result(t('Mirror height = half your height','يكفي نصف طولك لرؤيتك كاملًا'),
+   'H = '+H+' cm    H/2 = '+H/2+' cm    m = +1',
+   t('Light from the head and feet reaches the eye. Step back. The minimum height stays the same. The mirror reverses front and back.','يصل ضوء الرأس والقدمين إلى العين. ابتعد عن المرآة ولاحظ ثبات الحد الأدنى لطولها. تعكس المرآة اتجاه الأمام والخلف.'));
+  g.finish();
+ }
+ function result(title,values,note){
+  if(get('type').textContent!==title)get('type').textContent=title;
+  get('values').textContent=values;
+  if(get('note').textContent!==note)get('note').textContent=note;
+  svg.setAttribute('aria-label',title+'. '+note+' '+values);
+ }
+ const activities=['image','beam','reflection','plane'];
+ function menu(id,items,selected){
+  return '<select id="mr-'+id+'">'+items.map(([v,name])=>'<option value="'+v+'"'+(String(v)===selected?' selected':'')+'>'+name+'</option>').join('')+'</select>';
+ }
+ function button(id,name,on){
+  return '<button type="button" class="btn" id="mr-'+id+'"'+(on==null?'':' aria-pressed="'+on+'"')+'>'+name+'</button>';
+ }
+ function pair(id,left,right,on){
+  return '<div class="seg">'+button(id+'0',left,!on)+button(id+'1',right,on)+'</div>';
+ }
+ function slider(id,name,min,max,inc=1){
+  return '<div class="field"><div class="field-head"><label for="mr-'+id+'">'+name+'</label><output dir="ltr" for="mr-'+id+'" id="mr-out-'+id+'"></output></div>'+
+   '<input id="mr-'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+inc+'"></div>';
+ }
+ function check(id,name,on){
+  return '<label class="mr-check"><input type="checkbox" id="mr-'+id+'"'+(on?' checked':'')+'>'+name+'</label>';
+ }
+ function controls(){
+  const image=s.activity==='image',beam=s.activity==='beam',angle=s.activity==='reflection';
+  const dir=ar(opticsLang)?'rtl':'ltr';
+  bar.dir=pane.dir=stage.dir=dir;
+  bar.innerHTML=pair('view',t('Ray diagram','مخطط الأشعة'),t('Optical bench','المنضدة البصرية'),!view)+button('lang',t('العربية','English'));
+  let html='<label class="mr-select">'+t('Explore','استكشف')+menu('activity',activities.map((v,i)=>[v,
+   [t('Curved mirrors','المرايا الكروية'),t('Spherical vs parabolic','الكروية والقطع المكافئ'),t('Law of reflection','قانون الانعكاس'),t('Plane mirror','المرآة المستوية')][i]]),s.activity)+'</label>';
+  if(image){
+   html+=pair('sign',t('Concave','مقعّرة'),t('Convex','محدّبة'),s.f<0);
+   html+=slider('d',t('Object distance','بُعد الجسم')+' '+bdi('dₒ'),1,45,.1);
+   html+='<div class="mr-zones" dir="ltr">'+[t('Distant','بعيد جدًا'),'dₒ > 2f','C','F–C','F','dₒ < f'].map((name,i)=>button('zone'+i,name,false)).join('')+'</div>';
+  }
+  if(image||beam)html+=slider('f',t('Focal length','البعد البؤري')+' '+bdi('f'),3,15);
+  if(image){
+   html+=slider('h',t('Object height','طول الجسم')+' '+bdi('hₒ'),1,7,.5);
+   html+='<div class="mr-options">'+check('cover',t('Cover half','غطِّ نصف المرآة'),s.cover)+check('screen',t('Test screen','جرّب الشاشة'),s.screen)+'</div>';
+   html+='<label class="mr-select">'+t('Worked examples','أمثلة محلولة')+menu('examples',[['',t('Custom','إعداد حر')],...cases.map(([f,d],i)=>[i+8,'⁦'+(i+8)+'  ·  f = '+signed(f)+' cm,  dₒ = '+d+' cm⁩'])],s.example)+'</label>';
+   html+='<details id="mr-rays"><summary>'+t('Choose rays','اختر الأشعة')+'</summary>'+
+    [t('Parallel to axis','موازٍ للمحور'),t('Vertex V','القطب V'),t('Focus F','البؤرة F'),t('Centre C','مركز التكور C')].map((name,i)=>check('ray'+i,'<i style="background:'+colors[i]+'"></i>'+name,s.rays[i])).join('')+'</details>';
+   html+='<details><summary>'+t('How to calculate','طريقة الحساب')+'</summary><div id="mr-work"></div></details>';
+  }
+  if(beam)html+=pair('shape',t('Spherical','كروية'),t('Parabolic','قطع مكافئ'),s.parabola)+slider('aperture',t('Half-aperture / radius','نصف الفتحة ÷ نصف القطر'),8,66);
+  if(angle)html+=check('double',t('Two mirrors','مرآتان'),s.double);
+  if(angle&&!s.double)html+=pair('surface',t('Smooth','أملس'),t('Rough','خشن'),s.rough)+slider('angle',t('Angle from normal','الزاوية مع العمود المقام'),0,70);
+  if(beam||angle)html+=check('normals',t('Show normals','أظهر الأعمدة المقامة'),s.normals);
+  if(s.activity==='plane')html+=slider('stand',t('Distance to mirror','البُعد عن المرآة'),60,280,5);
+  pane.querySelector('.mr-group')?.remove();
+  pane.insertAdjacentHTML('beforeend','<div class="group mr-group">'+html+'</div>');
+  get('legend').innerHTML=image||s.activity==='plane'?
+    '<span>'+t('Object','الجسم')+'</span><span>'+t('Image','الصورة')+'</span><span>'+t('Extension','امتداد')+'</span>':'';
+  get('steps').innerHTML=image?button('play',t('Play','تشغيل'))+button('step',t('Step','خطوة'))+button('all',t('Show all','أظهر الكل')):'';
+  get('steps').hidden=!image;
+  get('projection').hidden=true;
+  update();
+ }
+
+ // Frame time is for the slowed classroom demonstration only. Each ray
+ // takes the same teaching time, split by length at the point of incidence.
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const travelMs=3000,holdMs=650;
+ function prepareTrace(){
+  let total=0;
+  motion.legs=Array.from(svg.querySelectorAll('.mr-leg'),group=>{
+   const [path,head,spot]=group.children;
+   const length=path.getTotalLength(),start=total;
+   total+=length;
+   path.style.strokeDasharray=length+' '+length;
+   return {path,head,spot,start,length};
+  });
+  motion.length=total;
+  motion.guides=svg.querySelector('.mr-guides');
+  paintTrace();
+ }
+ function paintTrace(){
+  const distance=motion.length*Math.min(1,motion.elapsed/travelMs);
+  for(const {path,head,spot,start,length} of motion.legs){
+   const shown=Math.min(length,Math.max(0,distance-start));
+   path.style.strokeDashoffset=length-shown;
+   head.style.visibility=shown>=length/2?'visible':'hidden';
+   spot.style.visibility=shown>0&&shown<length?'visible':'hidden';
+   if(shown>0&&shown<length){
+    const p=path.getPointAtLength(shown);
+    spot.setAttribute('cx',p.x);spot.setAttribute('cy',p.y);
+   }
+  }
+  if(motion.guides)motion.guides.style.visibility=motion.elapsed>=travelMs?'visible':'hidden';
+ }
+ function endTrace(){
+  if(motion)cancelAnimationFrame(motion.raf);
+  motion=null;
+ }
+ function tick(now){
+  if(!motion||motion.paused)return;
+  if(motion.last!=null)motion.elapsed+=now-motion.last;
+  motion.last=now;
+  if(motion.elapsed>=travelMs+holdMs){
+   if(step===2){endTrace();update();return}
+   step=2;motion.elapsed=0;update();
+  }else paintTrace();
+  motion.raf=requestAnimationFrame(tick);
+ }
+ function pauseTrace(){
+  if(!motion||motion.paused)return;
+  cancelAnimationFrame(motion.raf);
+  motion.paused=true;
+  get('play').textContent=t('Resume','متابعة');
+ }
+ function playTrace(){
+  if(motion&&!motion.paused){pauseTrace();return}
+  if(!motion){step=1;motion={elapsed:0}}
+  motion.last=null;motion.paused=false;
+  update();motion.raf=requestAnimationFrame(tick);
+ }
+ // The test screen shows what a student would see looking directly at it.
+ // Keep it separate from the virtual construction behind the mirror.
+ function showScreen(kind,dim){
+  const panel=get('projection');
+  if(panel.hidden!==!kind)panel.hidden=!kind;
+  if(!kind)return;
+  panel.dataset.kind=kind;
+  panel.classList.toggle('mr-dim',dim);
+  const labels={
+   dark:t('Screen stays dark','الشاشة مظلمة'),
+   unfocused:t('No sharp image','لا صورة واضحة'),
+   point:t('Point on screen','نقطة على الشاشة'),
+   inverted:t('Image on screen','صورة على الشاشة')
+  };
+  if(panel.lastElementChild.textContent!==labels[kind])panel.lastElementChild.textContent=labels[kind];
+ }
+
+ function update(){
+  if(!host.hasAttribute('data-rays'))return;
+  // Measure once before updating any text or controls during a drag.
+  const g=drawing();
+  if(!g.w||!g.h)return;
+  const {d,f,h,far,cover}=s,A=Math.abs(f),image=s.activity==='image';
+  for(const el of pane.querySelectorAll('input[type=range]')){
+   const id=el.id.slice(3),v=id==='f'&& !image?A:s[id];
+   if(+el.value!==Math.abs(v))el.value=Math.abs(v);
+   const text=id==='angle'?v+'°':id==='aperture'?v+'%':id==='d'&&far?'∞':(id==='f'?signed(v):fmt(v))+' cm';
+   if(el.getAttribute('aria-valuetext')!==text){
+    get('out-'+id).textContent=text;el.setAttribute('aria-valuetext',text);
+   }
+  }
+  if(image){
+   const zone=far?0:d>2*A?1:d===2*A?2:d>A?3:d===A?4:5;
+   const zones=pane.querySelector('.mr-zones');
+   if(zones.hidden!==(f<0))zones.hidden=f<0;
+   const press=(key,v)=>{if(get(key).ariaPressed!==String(v))get(key).setAttribute('aria-pressed',v)};
+   for(let i=0;i<6;i++)press('zone'+i,zone===i);
+   for(let i=0;i<2;i++)press('sign'+i,i===+(f<0));
+   if(get('examples').value!==s.example)get('examples').value=s.example;
+   if(get('h').disabled!==far)get('h').disabled=far;
+   for(const field of [get('rays'),get('steps')]){
+    if(field.hidden!==(cover||far))field.hidden=cover||far;
+   }
+   const play=get('play');
+   if(play.hidden!==reduced.matches)play.hidden=reduced.matches;
+   const label=motion?(motion.paused?t('Resume','متابعة'):t('Pause','إيقاف مؤقت')):step===2?t('Replay','إعادة العرض'):t('Play','تشغيل');
+   if(play.textContent!==label)play.textContent=label;
+   for(let i=0;i<4;i++){
+    const check=get('ray'+i),on=step?i<step:s.rays[i];
+    if(check.checked!==on)check.checked=on;
+   }
+   const next=step===1?t('Next ray','الشعاع التالي'):step===2?t('First ray','الشعاع الأول'):t('Step','خطوة');
+   if(get('step').textContent!==next)get('step').textContent=next;
+   const all=!step&&s.rays.every(Boolean);
+   if(get('all').disabled!==all)get('all').disabled=all;
+   const img=solve(s);
+   const lines=['f = R/2 = ('+signed(2*f)+' cm)/2','1/f = 1/dₒ + 1/dᵢ'];
+   if(far)lines.push('1/dₒ → 0','dᵢ → f');
+   else if(!img)lines.push('1/dᵢ = 0','|dᵢ| → ∞');
+   else lines.push('dᵢ = dₒ f / (dₒ − f)','= '+fmt(d)+' × ('+signed(f)+') / ('+fmt(d)+' − ('+signed(f)+')) cm',
+    '= '+signed(img.di)+' cm','m = −dᵢ/dₒ = hᵢ/hₒ ≈ '+signed(img.m),'hᵢ = m hₒ ≈ '+signed(img.hi)+' cm');
+   if(get('work').parentElement.open)get('work').innerHTML='<div dir="ltr">'+lines.join('<br>')+'</div>'+
+    t('Similar triangles at V give the height ratio. Positive image distance means in front. Negative height means inverted.',
+      'من تشابه المثلثات عند القطب نحصل على نسبة الطولين. بُعد الصورة الموجب يعني أنها أمام المرآة، والطول السالب يعني أنها مقلوبة.')+
+    '<p>'+t('F is the focus, C the centre of curvature and V the vertex. This construction uses the tangent at V for rays near the axis.',
+    'F البؤرة، وC مركز التكور، وV القطب. نستخدم المماس عند القطب في رسم الأشعة القريبة من المحور.')+'</p>';
+  }
+  ({image:imageView,beam:beamView,reflection:reflectionView,plane:planeView})[s.activity](g);
+ }
+ function setDistance(d){
+  s.far=false;s.example='';s.d=Math.max(1,Math.min(45,Math.round(d*10)/10));
+ }
+ function handleClick(event){
+  const id=event.target.closest('button')?.id;
+  if(!id?.startsWith('mr-'))return;
+  const key=id.slice(3);
+  if(key==='lang'){changeLanguage(ar(opticsLang)?'en':'ar');get('lang').focus();return}
+  if(key.startsWith('view')){
+   view=key==='view0';drawAll();if(!view)window.dispatchEvent(new Event('resize'));
+   get('view0').setAttribute('aria-pressed',view);get('view1').setAttribute('aria-pressed',!view);
+   return;
+  }
+  if(key==='play'){playTrace();return}
+  const previous=step;endTrace();step=0;
+  if(key.startsWith('sign')){
+   s.f=(key==='sign1'?-1:1)*Math.abs(s.f);s.far=false;s.example='';
+  }else if(key.startsWith('zone')){
+   const i=+key.slice(-1);
+   setDistance([3,3,2,1.5,1,.5][i]*s.f);s.far=i===0;
+  }else if(key==='step'||key==='all'){
+   step=key==='step'?(previous===1?2:1):0;
+   if(!step)s.rays.fill(true);
+  }else{
+   if(key.startsWith('shape'))s.parabola=key==='shape1';
+   if(key.startsWith('surface'))s.rough=key==='surface1';
+   controls();get(key).focus();return;
+  }
+  update();
+ }
+ function handleInput(event){
+  const el=event.target,key=el.id.slice(3);
+  if(step&&key.startsWith('ray'))s.rays=s.rays.map((_,i)=>i<step);
+  endTrace();step=0;
+  if(key==='activity'){s.activity=el.value;controls();get('activity').focus();return}
+  if(key==='examples'){
+   s.example=el.value;
+   if(s.example){
+    const [f,d,h=s.h]=cases[+s.example-8];Object.assign(s,{f,d,h});
+   }
+   s.far=s.cover=s.screen=false;s.rays=[true,true,true,false];
+   controls();get('examples').focus();return;
+  }
+  if(key.startsWith('ray'))s.rays[+key.slice(-1)]=el.checked;
+  else if(el.type==='checkbox'){
+   s[key]=el.checked;
+   if(key==='double'){controls();get(key).focus();return}
+  }
+  else{
+   if(key==='f'||key==='d'||key==='h')s.example='';
+   if(key==='d')setDistance(+el.value);
+   else s[key]=+el.value*(key==='f'?Math.sign(s.f):1);
+  }
+  update();
+ }
+ function mount(el){
+  host=el;
+  bar=document.createElement('div');bar.className='mr-bar';
+  stage=document.createElement('div');stage.className='mr-stage';
+  stage.innerHTML='<div class="mr-board"><svg dir="ltr" role="img"></svg><div id="mr-legend"></div></div>'+
+    '<div class="mr-readout"><div aria-live="polite"><strong id="mr-type"></strong><div dir="ltr" id="mr-values"></div></div>'+
+    '<div id="mr-steps"></div></div><div class="mr-observation"><div id="mr-note"></div>'+
+    '<div id="mr-projection" hidden><i aria-hidden="true"></i><strong></strong></div></div>';
+  svg=stage.querySelector('svg');
+  pane=document.createElement('aside');pane.className='panel mr-pane';pane.setAttribute('data-no-num','');
+  const play=host.querySelector('.play');
+  play.prepend(bar,stage);host.append(pane);
+  host.addEventListener('click',handleClick);
+  pane.addEventListener('input',handleInput);
+  pane.addEventListener('toggle',update,true);
+  svg.onpointerdown=e=>{
+   if(s.activity!=='image'||s.far||!e.target.closest('.mr-object'))return;
+   drag={...frame,start:e.clientX,d:s.d};svg.setPointerCapture(e.pointerId);
+   if(step){endTrace();step=0;update()}
+  };
+  svg.onpointermove=e=>{
+   if(!drag)return;
+   const d=drag.d-(e.clientX-drag.start)/drag.k;
+   const snap=[s.f,2*s.f].find(v=>v>0&&Math.abs(v-d)*drag.k<6);
+   setDistance(snap||Math.min(d,(drag.V-14)/drag.k));update();
+  };
+  svg.onlostpointercapture=()=>{drag=null;update()};
+  new ResizeObserver(update).observe(svg);
+  new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)pauseTrace()}).observe(svg);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseTrace()});
+  reduced.addEventListener('change',()=>{endTrace();step=0;update()});
+  controls();
+ }
+ function active(){
+  const show=tab==='mirrors'&&document.documentElement.dataset.screen==='mirrors';
+  bar.hidden=!show;
+  host.toggleAttribute('data-rays',show&&view);
+  if(show&&view)update();else pauseTrace();
+  return show&&view;
+ }
+ return {mount,active,language(){if(host)controls()},reset(){endTrace();s=initial();step=0;controls()}};
+})();
+
 function drawAll(){if(!C.ink)readColors();
  for(const [id,spec] of Object.entries(specs)){
   if(tab===id&&!opticsKits[id]){
    const host=$('#p-'+id);opticsKits[id]=SimKit.mount(host,spec);
    const key=document.createElement('div');key.className='opt-key';host.querySelector('.scene').after(key);keyText(key,opticsLang);
+   if(id==='mirrors'||id==='lenses')mountBenchInputs(host,opticsKits[id],id);
+   if(id==='mirrors'){updateMirrorPages=mountMirrorPages(host);mirrorLesson.mount(host)}
   }
-  if(opticsKits[id])opticsKits[id].setActive(tab===id);
+  if(opticsKits[id])opticsKits[id].setActive((id!=='mirrors'||!mirrorLesson.active())&&tab===id);
  }
 }
 
@@ -519,5 +1782,5 @@ function renderQuiz(){
  }));const s=$('#qStatus');s.hidden=chosen===null;s.textContent=(chosen===correct?tr(L,'Correct. ','صحيح. '):tr(L,'Check the result. ','راجع النتيجة. '))+ex;
 }
 $('#qNext').onclick=nextQ;$('#quizLang').onclick=()=>changeLanguage(ar(opticsLang)?'en':'ar','chal');
-LAB.reset=()=>{if(tab==='chal'){attempts=pointsScored=0;nextQ()}else opticsKits[tab]?.goBeat(0)};
+LAB.reset=()=>{if(tab==='mirrors'&&mirrorLesson.active())mirrorLesson.reset();else if(tab==='chal'){attempts=pointsScored=0;nextQ()}else opticsKits[tab]?.goBeat(0)};
 addEventListener('resize',drawAll);readColors();nextQ();themeLabel();drawAll();

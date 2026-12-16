@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Register a lab: index card, lab-guide entries, thumbs PREP. usage: addlab.py <dir> (meta.json has card, guide, answers, cfg, ph, prep)"""
+"""Register a lab: index card, lab-guide entries (lab-guide.js and lab-guide-text.js), thumbs PREP. usage: addlab.py <dir> (meta.json has card, guide, answers, cfg, ph, prep)"""
 import json, os, re, sys
 from home_catalog import static_catalog
 D = sys.argv[1]; S = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -17,32 +17,32 @@ if 'groups' in m:
         if "['%s'," % g not in s:
             s = s.replace("['atoms', 'Light and the nucleus'],", "['atoms', 'Light and the nucleus'], ['%s', '%s']," % (g, name), 1)
 open(p, 'w', encoding='utf-8').write(static_catalog(s))
-# lab guide
-p = os.path.join(S, 'lab-guide.js'); s = open(p, encoding='utf-8').read()
-def put(anchor, entry):
-    global s
-    s = re.sub(r"\n    '%s': .*?(?=\n    '[a-z0-9-]+\.html': |\n  \};)" % re.escape(f), '', s, count=1, flags=re.S) if False else s
-    k = s.index(anchor); s = s[:k] + entry + s[k:]
+# lab guide: the text goes in lab-guide-text.js, the screens and the HAS list in lab-guide.js
 G = m['guide']
 gtxt = "    '%s': {\n" % f + ',\n'.join('      %s: %s' % (k, J(v)) for k, v in G.items()) + '\n    },\n'
-for name, anchor, entry in [
-    ('GUIDES', "    'electrons-lab.html': {\n      big:", gtxt),
-    ('ANSWERS', "    'electrons-lab.html': ['4s", "    '%s': %s,\n" % (f, J(m['answers']))),
-    ('CFG', "    'electrons-lab.html': { hide:", "    '%s': %s,\n" % (f, J(m['cfg']))),
-    ('PH', "    'electrons-lab.html': { intro:", "    '%s': %s,\n" % (f, J(m['ph'])))]:
-    k = s.index(anchor)
-    # remove an old entry of this file right before the anchor region
-    old = entry.split('\n')[0]
-    if old in s:
-        a = s.index(old)
-        if name == 'GUIDES':
-            b = s.index('\n    },\n', a) + 8
-        else:
-            b = s.index('\n', a) + 1
-        s = s[:a] + s[b:]
+for fname, items in [
+    ('lab-guide-text.js', [
+        ('GUIDES', "    'electrons-lab.html': {\n      big:", gtxt),
+        ('ANSWERS', "    'electrons-lab.html': ['4s", "    '%s': %s,\n" % (f, J(m['answers'])))]),
+    ('lab-guide.js', [
+        ('HAS', "    'electrons-lab.html',\n", "    '%s',\n" % f),
+        ('CFG', "    'electrons-lab.html': { hide:", "    '%s': %s,\n" % (f, J(m['cfg']))),
+        ('PH', "    'electrons-lab.html': { intro:", "    '%s': %s,\n" % (f, J(m['ph'])))])]:
+    p = os.path.join(S, fname); s = open(p, encoding='utf-8').read()
+    for name, anchor, entry in items:
         k = s.index(anchor)
-    s = s[:k] + entry + s[k:]
-open(p, 'w', encoding='utf-8').write(s)
+        # remove an old entry of this file right before the anchor region
+        old = entry.split('\n')[0]
+        if old + ('\n' if name == 'HAS' else '') in s:
+            a = s.index(old)
+            if name == 'GUIDES':
+                b = s.index('\n    },\n', a) + 8
+            else:
+                b = s.index('\n', a) + 1
+            s = s[:a] + s[b:]
+            k = s.index(anchor)
+        s = s[:k] + entry + s[k:]
+    open(p, 'w', encoding='utf-8').write(s)
 # thumbs prep
 p = os.path.join(S, 'tools/thumbs.py'); s = open(p, encoding='utf-8').read()
 s = re.sub(r"  '%s': \".*\",\n" % re.escape(stem), '', s)

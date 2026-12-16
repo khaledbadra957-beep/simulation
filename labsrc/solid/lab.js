@@ -521,7 +521,11 @@ function localize(id){
   '<a href="hands-on-circuits.html">'+tr('Circuit Builder','بناء الدوائر الكهربائية')+'</a>';
  refresh(id,kit.P);
 }
+function revealCurrentTab(){
+ $('.lg-nav .scr .ph[aria-current=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
 function language(value){
+ requestAnimationFrame(revealCurrentTab);
  lang=value;Object.keys(kits).forEach(localize);
  for(const item of LAB.screens){
   item.name=names[item.id][lang];
@@ -542,6 +546,7 @@ function language(value){
 }
 LAB.reset=()=>{if(tab==='chal')restartQuiz();else kits[tab].goBeat(0);};
 LAB.onScreen=()=>{
+ requestAnimationFrame(revealCurrentTab);
  if(innerWidth<=860)window.scrollTo(0,0);
  window.Tour?.dismissOffer();
  const panel=$('#p-'+tab+' .panel');if(panel)panel.scrollTop=0;
@@ -552,6 +557,9 @@ function drawAll(){
 }
 addEventListener('DOMContentLoaded',()=>{
  language(lang);
+ $('.lg-nav .scr').addEventListener('focusin',e=>{
+  if(e.target.matches(':focus-visible'))e.target.scrollIntoView({block:'nearest',inline:'nearest'});
+ });
  $('.lg-nav .home').addEventListener('click',()=>queueMicrotask(()=>language(lang)));
 });
 addEventListener('resize',drawAll);

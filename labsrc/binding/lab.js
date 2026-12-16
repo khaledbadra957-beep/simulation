@@ -47,10 +47,212 @@ function value(key,text){
  input.previousElementSibling.querySelector('output').textContent=text;
  input.setAttribute('aria-valuetext',text);
 }
+// Schematic models. Counts and masses come from the same state as the diagram.
+function bindingModel({T,V,put,group,box,ball,rod,arrow,tube,tag,lite,tr},id,d){
+ const proton=0xd95436,neutron=0x009e9c,unknown=0x8696bf,gold=0xe49919,steel=0x536f87;
+ const view={width:12.9,height:7.75,yaw:-.2,pitch:.23};
+ const u=(t,start=0,length=2.8)=>Math.min(1,Math.max(0,(t-start)/length));
+ const smooth=x=>x*x*(3-2*x);
+ const stationary=paused||reduced.matches;
+ const progress=(t,delay,duration)=>stationary?1:smooth(u(t,delay,duration));
+ const legend=tr('Red protons, teal neutrons. Drag to rotate.','البروتونات حمراء والنيوترونات فيروزية. اسحب للتدوير.');
+ // A close-packed lattice, trimmed to a ball. It illustrates the count, not fixed nuclear positions.
+ function pack(a,z,r,p,g){
+  const cluster=group(p,g);
+  let cells=[];
+  if(a<=4)cells=[[1,1,1],[-1,-1,1],[1,-1,-1],[-1,1,-1]].slice(0,a).map(v=>v.map(x=>x/2));
+  else{
+   const n=Math.ceil(Math.cbrt(a));
+   for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)for(let k=-n;k<=n;k++)
+    if((i+j+k)%2===0)cells.push([i,j,k]);
+   const sq=v=>v[0]**2+v[1]**2+v[2]**2;
+   cells.sort((v,w)=>sq(v)-sq(w));cells.length=a;
+  }
+  const mean=[0,1,2].map(k=>cells.reduce((sum,v)=>sum+v[k],0)/a);
+  const mesh=put(new T.InstancedMesh(new T.SphereGeometry(r,lite?10:22,lite?7:15),
+   new T.MeshStandardMaterial({roughness:.42}),a),[0,0,0],cluster);
+  mesh.frustumCulled=false;
+  const mat=new T.Matrix4(),tint=new T.Color();
+  cells.forEach((v,i)=>{
+   const xyz=v.map((x,k)=>(x-mean[k])*r*1.43);
+   mesh.setMatrixAt(i,mat.makeTranslation(...xyz));
+   mesh.setColorAt(i,tint.setHex(z==null?unknown:Math.floor((i+1)*z/a)>Math.floor(i*z/a)?proton:neutron));
+  });
+  return cluster;
+ }
+ if(id==='defect'){
+  const a=d.z+d.n;
+  // Equal arm balance. Tilt highlights only the sign of the difference.
+  rod(steel,[0,-2.57,0],[0,-.65,0],.38,undefined,.18);
+  rod(steel,[0,-2.8,0],[0,-2.54,0],1.03);
+  rod(gold,[0,-.62,-.41],[0,-.62,.41],.23);
+  const beam=group([0,-.62,0]);
+  box(steel,[0,0,0],[7.42,.16,.32],beam);
+  const pans=[-1,1].map(dir=>{
+   const g=group([dir*3.45,0,0],beam);
+   rod(steel,[0,0,0],[0,.15,0],2.12,g,1.04);
+   rod(gold,[0,.15,0],[0,.21,0],2.21,g);
+   tag((dir===1?d.bound:d.free)+' u',[0,-.81,.25],.64,g);
+   return g;
+  });
+  const cols=Math.ceil(Math.sqrt(a)),rows=Math.ceil(a/cols),step=3.05/Math.max(2,cols);
+  for(let i=0;i<a;i++){
+   const col=i%cols,row=Math.floor(i/cols),isP=Math.floor((i+1)*d.z/a)>Math.floor(i*d.z/a);
+   const x=(col-(Math.min(cols,a-row*cols)-1)/2)*step;
+   ball(isP?proton:neutron,[x,.27+step*.36+(rows-1-row)*.67*step,(row-(rows-1)/2)*step],.305*step,pans[0]);
+  }
+  const radius=1.02/Math.cbrt(a);
+  const nucleus=pack(a,d.z,radius,[0,1.55,0],pans[1]);
+  tag(d.ca?tr('H atoms + n','ذرّات هيدروجين ونيوترونات'):tr('Separate','منفصلة'),[-3.45,3.24,0],.55);
+  tag(d.ca?'C-12':symbols[d.z]+'-'+a,[3.45,3.24,0],.55);
+  tag('Z = '+d.z+'    N = '+d.n+'    A = '+a,[0,-3.22,0],.51);
+  return {...view,height:8.6,pitch:.18,yaw:-.1,hint:legend+' '+tr('Tilt is exaggerated.','ميل الميزان مبالغ فيه للتوضيح.'),
+   animate(t){
+    beam.rotation.z=d.valid ? .155*progress(t,.4,2.8):0;
+    pans.forEach(g=>g.rotation.z=-beam.rotation.z);
+    nucleus.rotation.y=t*.24;
+   }};
+ }
+ if(id==='curve'){
+  const nucleus=pack(d.a,d.item?.[1],1.99/Math.cbrt(d.a),[0,0,0]);
+  tag(d.item?d.item[2]+'-'+d.a:'A = '+d.a,[0,-3.14,0],.66);
+  return {...view,width:7.5,height:8.3,graph:'0 0 620 385',
+   hint:d.item?legend:tr('A gives the total count. The proton count is unspecified.','يحدّد العدد الكتلي مجموع النيوكليونات فقط. عدد البروتونات غير محدّد.'),
+   animate(t){nucleus.rotation.y=t*.22}};
+ }
+ if(id==='react'&&!d.index){
+  // Symbols for the classroom sequence, not individual nucleon counts.
+  const first=group([-2.8,0,0]);
+  const node=(g,split)=>{
+   if(!split){ball(neutron,[0,0,0],.91,g);tag('U-235',[0,0,0],.5,g);return}
+   ball(0x9265cf,[-.52,.43,.19],.58,g);ball(proton,[.52,-.43,-.19],.52,g);
+  };
+  node(first,d.step>0);
+  const gate=group([.52,0,0]);
+  for(const z of [-.64,0,.64])rod(steel,[0,2.52,z],[0,-2.52,z],.27,gate);
+  box(gold,[0,2.62,0],[.88,.18,2.16],gate);
+  const incoming=ball(gold,[-5.4,0,0],.19);incoming.visible=!d.step;
+  const ends=[-1,1].map(dir=>{
+   const target=group([3.62,dir*1.64,0]),products=group([3.62,dir*1.64,0]);
+   node(target,false);node(products,true);
+   return {dir,target,products,n:ball(gold,[0,0,0],.18),secondary:ball(gold,[0,0,0],.18)};
+  });
+  tag(d.rods?tr('Absorption','امتصاص النيوترونات'):tr('Control rods','قضبان التحكّم'),[.52,3.19,0],.54);
+  return {...view,yaw:-.24,pitch:.12,height:8.1,
+   hint:tr('The small gold spheres represent neutrons. Follow one step at a time.','تمثّل الكرات الذهبية الصغيرة النيوترونات. تتبّع التفاعل خطوة بخطوة.'),
+   animate(t){
+    gate.position.y=d.rods?0:2.26;
+    gate.scale.y=d.rods ? 1 : .18;
+    incoming.position.x=-5.4+1.56*progress(t,.2,2.8);
+    const split=d.step===2&&!d.rods;
+    const f=progress(t,.15,2.95);
+    for(const {dir,target,products,n,secondary} of ends){
+     const k=d.rods ? .475*f : d.step===1 ? .37*f : .37+.49*f;
+     n.position.set(-2.8+6.42*k,dir*1.64*k,0);
+     // Rods inserted after the second split stop later neutrons, not the prior split.
+     const late=d.rods&&d.step===2;
+     if(late)n.position.set(3.62-2.82*f,dir*1.64,0);
+     n.visible=d.step>0&&!(f===1&&(split||d.rods));
+     products.visible=late||split&&f===1;target.visible=!products.visible;
+     secondary.visible=split&&products.visible;
+     const out=progress(t,3.1,1.85);
+     secondary.position.set(4.12+1.37*out,dir*(1.64+.75*out),0);
+    }
+    return t<5.15;
+   }};
+ }
+ if(id==='react'){
+  const h=[[-3,1.55,-.52],[3,1.55,.52],[-3,-1.55,.52],[3,-1.55,-.52]].map(p=>{
+   const g=group(p);
+   ball(proton,[0,0,0],.57,g);tag('p⁺',[0,0,0],.48,g);
+   return {g,p};
+  });
+  const he=pack(4,2,.78,[0,0,0]);
+  he.visible=d.step===2;
+  tag(he.visible?'He-4':'4 H-1',[0,3.12,0],.59);
+  const rays=Array.from({length:10},(_,i)=>{
+   const a=i*Math.PI/5,g=group();
+   arrow(gold,[1.97,0,0],[3.02,0,0],.056,g);g.rotation.z=a;g.visible=he.visible;return g;
+  });
+  return {...view,hint:tr('Net change in the Sun. Gold arrows show energy released.','المحصّلة في الشمس. تمثّل الأسهم الذهبية الطاقة المنطلقة.'),
+   animate(t){
+    for(const {g,p} of h){g.visible=!he.visible;g.position.set(...p).multiplyScalar(d.step===1?1-.57*progress(t,.2,3):1)}
+    he.rotation.y=t*.24;
+    for(const ray of rays)ray.scale.setScalar(.94+.22*progress(t,0,2.7));
+    return he.visible||d.step===1&&t<3.3;
+   }};
+ }
+ if(d.index===2){
+  const sides=[-1,1].map(dir=>{
+   const particle=group(),wave=group();
+   ball(dir<0?neutron:proton,[0,0,0],.67,particle);
+   tag(dir<0?'e⁻':'e⁺',[0,0,0],.6,particle);
+   tube(gold,Array.from({length:72},(_,i)=>[dir*i/34,.31*Math.sin(i*.28),0]),.075,wave);
+   tag('γ',[dir,1,0],.6,wave);
+   return {dir,particle,wave};
+  });
+  return {...view,hint:tr('Two photons move in opposite directions.','يتحرّك الفوتونان في اتجاهين متعاكسين.'),
+   animate(t){
+    const incoming=progress(t,0,2.35),out=progress(t,2.35,2.65);
+    const initial=!d.light&&!d.reversed;
+    for(const {dir,particle,wave} of sides){
+     particle.visible=initial||(d.light?incoming<1:incoming===1);
+     wave.visible=!particle.visible;
+     particle.position.x=dir*(initial?3.3:.66+2.64*(d.light?1-incoming:out));
+     wave.position.x=dir*(.12+3.28*(d.light?out:1-incoming));
+    }
+    return !initial&&t<5.1;
+   }};
+ }
+ // The three valence quarks are selectable symbols. The shell is schematic.
+ const shell=group();
+ const parts=[...d.parts].map((kind,i)=>{
+  const p=[[0,1.56,-.43],[-1.54,-.85,.7],[1.54,-.85,.19]][i];
+  const g=group(p,shell),up=kind==='u';
+  const sphere=ball(up?neutron:proton,[0,0,0],1.04,g);
+  tag(up?'u +⅔':'d −⅓',[0,0,0],.56,g);
+  if(d.beta&&d.changed===i)g.scale.setScalar(1.13);
+  return sphere;
+ });
+ ball(new T.MeshPhongMaterial({color:0x66a2c2,transparent:true,opacity:.14,depthWrite:false}),[0,0,0],2.94,shell);
+ tag(d.name,[0,-3.3,0],.53);
+ if(d.beta){
+  arrow(gold,[2.16,.27,0],[4.48,1.36,.52],.065);
+  arrow(gold,[2.27,-.11,0],[4.48,-1.58,-.52],.065);
+  tag('e⁻',[5.03,1.5,.52],.59);tag('ν̅ₑ',[5.03,-1.69,-.52],.59);
+ }
+ let cam;
+ parts[0].onBeforeRender=(_r,_s,camera)=>{cam=camera};
+ d.pick=(x,y)=>{
+  if(!cam)return;
+  const ray=new T.Raycaster();ray.setFromCamera({x,y},cam);
+  const hit=ray.intersectObjects(parts)[0];
+  if(hit)action('slot'+parts.indexOf(hit.object)).click();
+ };
+ return {...view,yaw:-.21,pitch:.08,height:8.2,
+  hint:tr('Tap a quark or use the buttons. The arrangement is schematic.','اضغط على كوارك أو استخدم الأزرار. ترتيب الكواركات توضيحي.'),
+  animate(t){shell.rotation.y=.21*Math.sin(t*.7)}};
+}
+let press;
+$('.screens').addEventListener('pointerdown',e=>{
+ press=e.isPrimary&&e.target.matches('.exp-model canvas')?[e.clientX,e.clientY]:null;
+});
+$('.screens').addEventListener('pointerup',e=>{
+ if(!press||!e.isPrimary||!e.target.matches('.exp-model canvas'))return;
+ if(Math.hypot(e.clientX-press[0],e.clientY-press[1])<6){
+  const r=e.target.getBoundingClientRect();
+  modelData?.pick?.(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height);
+ }
+ press=null;
+});
+
+let modelData;
+const experiment=window.ExperimentView(bindingModel,tr,()=>paused||reduced.matches);
 function result(question,picture,meters,equation,reason,detail){
  const area=host(),svg=area.querySelector('.apparatus');
  area.querySelector('.scene h2').textContent=question;
  svg.innerHTML=picture;
+ experiment.sync(modelData,question);
  svg.classList.toggle('still',paused);
  area.querySelector('.meters').innerHTML=meters;
  area.querySelector('.equation').innerHTML=equation;
@@ -151,6 +353,7 @@ function drawDefect(s){
   action(key+'plus').disabled=A>=60;
   action(key+'minus').disabled=s[key]<=(key==='z'?1:0);
  }
+ modelData={...s,ca,valid,free:ca?(6*(mH+mn)).toFixed(5):free.toFixed(5),bound:valid?(ca?'12.00000':bound.toFixed(5)):'?'};
  const left=valid?221:194,right=388-left;
  const pan=(x,y)=>line(`M${x-105} ${y}Q${x} ${y+45} ${x+105} ${y}`,'','var(--muted)',6)+
   line(`M${x-107} ${y}h214`,'','var(--ink)',4);
@@ -206,6 +409,7 @@ function drawCurve(s){
   }
   return guide.getPointAtLength(high).y;
  }
+ modelData={a,item};
  const h=height(a);
  let pic=`<rect x="54" y="43" width="${peak-54}" height="264" rx="6" fill="${teal}" opacity=".10"/>
   <rect x="${peak}" y="43" width="${594-peak}" height="264" rx="6" fill="${gold}" opacity=".11"/>`+
@@ -318,6 +522,7 @@ function fusion(s){
   reading(tr('Energy','الطاقة'),sciText(delta*J,3)+' J'));
 }
 function drawReact(s){
+ modelData={...s};
  action('back').disabled=s.step===0||!!s.rods;
  action('next').disabled=!!s.rods;
  action('next').textContent=s.step===2?tr('Replay','أعِد العرض'):s.index?tr('Next','التالي'):s.step?tr('Start chain','ابدأ التسلسل'):tr('Split nucleus','اشطر النواة');
@@ -350,6 +555,7 @@ function antimatter(s){
   note(tr('The two photons travel in opposite directions. The reverse uses two incoming photons.','ينطلق الفوتونان في اتجاهين متعاكسين. وفي العملية العكسية يتقابل فوتونان.')));
 }
 function drawQuarks(s){
+ modelData={...s};
  if(s.index===2)return antimatter(s);
  const up=[...s.parts].filter(p=>p==='u').length;
  const proton=up===2,neutron=up===1;
@@ -357,6 +563,7 @@ function drawQuarks(s){
  const slots=[[310,104],[226,244],[394,244]];
  const charge=up-1;
  const total=charge>0?'+'+charge+'e':charge<0?'−1e':'0';
+ modelData.name=name;
  action('beta').disabled=!neutron;
  let pic=`<circle cx="310" cy="191" r="166" class="chamber"/>`;
  let terms=[];
@@ -380,6 +587,7 @@ function drawQuarks(s){
 
 const painters={defect:drawDefect,curve:drawCurve,react:drawReact,quarks:drawQuarks};
 function drawAll(){
+ experiment.detach();
  if(tab==='chal'){renderQuiz();return}
  const s=state[tab],area=host();
  area.dir=lang==='ar'?'rtl':'ltr';
@@ -393,7 +601,7 @@ function drawAll(){
   </div>
   <div class="summary group"><div class="equation"></div><div class="reason" role="status"></div></div>
   <div class="transport">
-   ${(reduced.matches||tab==='curve'||tab==='defect')?'':button('pause',paused?tr('Play','تشغيل'):tr('Pause','إيقاف مؤقت'))}
+   ${reduced.matches?'':button('pause',paused?tr('Play','تشغيل'):tr('Pause','إيقاف مؤقت'))}
    <div class="related">
     <a href="hands-on-radioactivity.html">${tr('See also: Radioactivity camera lab','انظر أيضًا: مختبر النشاط الإشعاعي بالكاميرا')}</a>
     <a href="nuclear-lab.html">${tr('See also: Nuclear Chemistry lab','انظر أيضًا: مختبر الكيمياء النووية')}</a>
@@ -409,6 +617,7 @@ function drawAll(){
   <section class="group controls"><h2>${tr('Controls','أدوات التحكّم')}</h2>${controls(s)}</section>
   <dl class="group values"></dl>
  </aside>`;
+ experiment.mount(area,tab);
  if(help)area.querySelector('.panel').prepend(help);
  painters[tab](s);
 }
@@ -428,7 +637,7 @@ $('.screens').addEventListener('click',e=>{
  if(!target)return;
  const a=target.dataset.action,i=Number(a.at(-1)),s=state[tab];
  if(a==='pause'){
-  paused=!paused;root.classList.toggle('paused',paused);
+  paused=!paused;experiment.invalidate();root.classList.toggle('paused',paused);
   if(!paused)host().querySelector('.apparatus').classList.remove('still');
   target.textContent=paused?tr('Play','تشغيل'):tr('Pause','إيقاف مؤقت');
   return;
@@ -436,17 +645,20 @@ $('.screens').addEventListener('click',e=>{
  const scroll=host().querySelector('.panel').scrollTop;
  if(a==='language')language(tr('ar','en'));
  else{
-  if(a.startsWith('preset'))preset(tab,i);
+  if(a.startsWith('preset')){preset(tab,i);experiment.replay()}
   else if(tab==='defect'){
+   experiment.replay();
    s[a[0]]+=a.endsWith('plus')?1:-1;
    s.mass='';
    s.index=s.z===2&&s.n===2?0:s.z===6&&s.n===6?1:-1;
   }else if(tab==='react'){
+   experiment.replay();
    if(a==='rods'){
     s.rods=!s.rods;
     if(s.rods&&s.step===0)s.step=1;
    }else s.step=a==='back'?s.step-1:(s.step+1)%3;
   }else if(tab==='quarks'){
+   experiment.replay();
    if(a==='pair'){s.light=!s.light;s.reversed=!s.light}
    else{
     const k=a==='beta'?s.parts.indexOf('d'):i;
@@ -569,7 +781,11 @@ $('#qNext').onclick=()=>{
 $('#qLang').onclick=()=>language(tr('ar','en'));
 
 
+function revealCurrentTab(){
+ $('.lg-nav .scr .ph[aria-current=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
 function language(value){
+ requestAnimationFrame(revealCurrentTab);
  lang=value;
  const direction=lang==='ar'?'rtl':'ltr';
  try{localStorage.setItem('site-lang',lang)}catch{}
@@ -602,12 +818,14 @@ function language(value){
  drawAll();
 }
 LAB.reset=()=>{
+ experiment.reset();experiment.replay();
  if(tab==='chal')restartQuiz();
  else{
   preset(tab,tab==='curve'?4:0);drawAll();
  }
 };
 LAB.onScreen=()=>{
+ requestAnimationFrame(revealCurrentTab);
  if(innerWidth<=860)window.scrollTo(0,0);
  window.Tour?.dismissOffer();
  const panel=host().querySelector('.panel');
@@ -615,6 +833,9 @@ LAB.onScreen=()=>{
 };
 addEventListener('DOMContentLoaded',()=>{
  language(lang);
+ $('.lg-nav .scr').addEventListener('focusin',e=>{
+  if(e.target.matches(':focus-visible'))e.target.scrollIntoView({block:'nearest',inline:'nearest'});
+ });
  $('.lg-nav .home').addEventListener('click',()=>queueMicrotask(()=>language(lang)));
 });
 reduced.addEventListener('change',()=>{paused=reduced.matches;root.classList.toggle('paused',paused);drawAll()});

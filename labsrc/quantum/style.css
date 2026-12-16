@@ -1,13 +1,4 @@
-/* Local stage controls. Text tabs work before the thumbnail pass. */
-html body .lg-nav .ph:not(.home) .th,html body .lg-home .card .pic{display:none}
-html body .lg-home .cards{counter-reset:chapter;gap:12px;max-width:820px}
-html body .lg-home .cards .card{padding:16px;min-height:88px;align-items:flex-start;gap:10px}
-html body .lg-home .card::before{counter-increment:chapter;content:counter(chapter,decimal-leading-zero);color:var(--accent);font:600 16px var(--data)}
-html body .lg-nav{justify-content:center}
-html body .lg-nav .scr{justify-content:center;flex-wrap:wrap;overflow:visible}
-html body .lg-nav button.ph:not(.home){padding:8px;min-height:44px;font-size:15px;border-radius:var(--r-ctl)}
-html body .lg-nav button.ph[aria-current=true]{background:var(--accent-soft);color:var(--accent)}
-html body .lg-nav .sp{flex:none}
+html body .lg-home .cards{max-width:820px}
 html body .tour-offer{bottom:auto!important;top:64px!important}
 html body .lg-home .lang-btn{margin-block:0 16px}
 html body .screens .btn,html body .lg-home .btn,html body .screens input{min-height:44px;min-width:44px}
@@ -48,11 +39,6 @@ html body #p-chal .opts button{scroll-margin:72px 0 124px}
 #chalBox .opts button.wrong{border:2px solid var(--bad-fg);color:var(--bad-fg);opacity:1}
 #qStatus{min-height:32px;font-weight:700}
 @media(max-width:860px){
- html.stage-ui{--bar-h:116px}
- html.stage-ui body .screens{padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))}
- html body .lg-nav{height:auto;min-height:98px;gap:2px;padding:4px}
- html body .lg-nav button.ph:not(.home){font-size:13px;padding:3px;white-space:normal}
- html body .lg-nav .scr{gap:2px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;flex:1;mask-image:none}
  html body .screens .scene{aspect-ratio:auto;min-height:340px;max-height:none;padding:8px 4px}
  .apparatus{flex-basis:auto;height:60vw;max-height:330px}
  .meter dt{font-size:13px}
@@ -90,7 +76,6 @@ html body .screens .panel .group{padding-block:12px}
 html body .screens .panel .controls{gap:4px}
 html body .screens .panel .field{margin-block:2px}
 html body .screens .panel .controls .btn{margin-top:4px;padding-inline:5px}
-html body .lg-nav .scr button.ph:not(.home){display:flex;justify-content:center;align-items:center}
 html body .controls .field-head{gap:3px}
 html body .controls h3{font-size:15px;margin:10px 0 0}
 .metals,.levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
@@ -124,3 +109,30 @@ html body .screens .controls .presets{gap:4px}
 
 .standing{animation:standing 2s ease-in-out infinite alternate}
 @keyframes standing{to{d:var(--opposite)}}
+
+/* Keep the original SVG and readouts when switching views. */
+html body .scene .exp-stage{display:flex;align-items:stretch;direction:ltr;width:100%;flex:1 1 0;min-height:0;margin:4px 0}
+html body .scene .exp-stage .apparatus{flex:1 1 0;height:100%;width:0;min-width:0;margin:0;max-height:none;overflow:hidden}
+.exp-model{flex:1 1 0;min-width:0;position:relative;background:radial-gradient(ellipse at 50% 38%,var(--accent-soft),transparent 75%);border-radius:var(--r-card)}
+html body .exp-model canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y pinch-zoom;cursor:grab;user-select:none}
+html body .exp-model canvas:active{cursor:grabbing}
+html body .exp-model canvas:focus-visible{outline-offset:-3px}
+.exp-tools{display:flex;gap:5px;align-items:center}
+html body .screens .exp-tools .btn{padding-inline:8px;white-space:nowrap}
+html body .screens :is(.exp-tools,.exp-tools .btn,.exp-model,.exp-hint)[hidden]{display:none}
+html body .controls .exp-hint{padding-top:8px;line-height:1.65;border-top:1px solid var(--line);color:var(--muted)}
+html body .transport .related{flex:1;gap:4px 12px}
+html body .transport .related a{font-size:13px;line-height:1.25;min-height:44px;text-align:center}
+@media(max-width:860px),(max-height:560px){
+ html body .scene .exp-stage{flex:none;height:min(60vw,27vh)}
+ html body .screens .exp-tools{flex-basis:100%;justify-content:center}
+ html body .screens .exp-tools .btn{flex:1 1 auto;padding-inline:4px;font-size:13px}
+ html body .transport .related{flex-basis:100%}
+ html body .scene .exp-stage.with-graph .apparatus{flex:1.07}
+}
+
+@media(max-width:560px){
+ html body #p-atom .scene .exp-stage.with-graph{flex-direction:column;align-items:center}
+ html body #p-atom .exp-model{width:100%}
+ html body #p-atom .scene .exp-stage.with-graph .apparatus{width:100%;flex:0 0 48px}
+}
