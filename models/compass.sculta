@@ -1,0 +1,10 @@
+# Rebuild: npx -y sculta-3d eval --scene --out models/compass.glb models/compass.sculta
+# Z up. Three (x, y, z) maps to (x, -z, y). Sized for the magnetism lab's plotting compass (rim radius 0.36).
+case = cyl(0.36,0.085,segs=48,z0=0) | bevel(top_rim,0.012,segs=2) | bevel(bottom_rim,0.006) | cut(cyl(0.33,0.2,segs=48,z0=0.04)) | mat("brass",color=(0.79,0.61,0.24),metallic=0.75,roughness=0.28)
+dial = cyl(0.332,0.012,segs=48,z0=0.036) | mat("dial",color=(0.97,0.97,0.95),roughness=0.55)
+ticks = [box(0.03,0.006,0.004,at=(0.3*cos(i*pi/18),0.3*sin(i*pi/18),0.05),rot=(0,0,i*10)) for i in range(36)] + [box(0.06,0.012,0.005,at=(0.285*cos(i*pi/2),0.285*sin(i*pi/2),0.05),rot=(0,0,i*90)) for i in range(4)] | mat("ink",color=(0.2,0.24,0.3))
+pivot = cyl(0.012,0.05,segs=12,z0=0.04) | mat("pin",color=(0.6,0.64,0.68),metallic=0.8,roughness=0.3)
+# Needle parts are local to the needle group (centre at 0); north points to +x.
+needle_n = cone(0.05,0.0,0.27,segs=4) | rot(0,90,0) | rot(45,0,0) | scale(1,1,0.42) | move(0.135,0,0) | mat("north",color=(0.86,0.15,0.15),roughness=0.32)
+needle_s = cone(0.05,0.0,0.27,segs=4) | rot(0,-90,0) | rot(45,0,0) | scale(1,1,0.42) | move(-0.135,0,0) | mat("south",color=(0.39,0.45,0.55),roughness=0.4)
+cap = cyl(0.022,0.03,segs=20,at=(0,0,0)) | bevel(top_rim,0.008) | mat("cap",color=(0.82,0.66,0.3),metallic=0.8,roughness=0.25)

@@ -384,6 +384,15 @@ FLD.three={fov:()=>44,
   const sTip=new TH.Mesh(new TH.ConeGeometry(.06,.27,8),new TH.MeshStandardMaterial({color:0x64748b,roughness:.4}));
   sTip.rotation.z=Math.PI/2;sTip.position.x=-.135;g.needle.add(sTip);
   g.comp.add(g.needle);g.comp.userData.rim=rim;sc.add(g.comp);
+  /* Sculta compass: brass case, dial with ticks, diamond needle. The needle group still turns. */
+  const comp=g.comp,needle=g.needle;
+  ModelKit.mount(TH,'compass',()=>!!comp.parent,parts=>{
+   [rim,dial,nTip,sTip].forEach(m=>m.visible=false);
+   parts.case.material=parts.case.material.clone();
+   comp.add(parts.case,parts.dial,parts.ticks,parts.pivot);
+   needle.add(parts.needle_n,parts.needle_s,parts.cap);
+   comp.userData.rim=parts.case;
+  });
  },
  update(TH,S,P,C,hi){
   const g=GF,dark=C.dark;
@@ -732,6 +741,16 @@ WIR.three={fov:()=>44,
   const nH=new TH.Mesh(new TH.ConeGeometry(.10,.64,10),new TH.MeshStandardMaterial({color:0xdc2626}));nH.rotation.x=-Math.PI/2;nH.position.z=-.32;g.s0Need.add(nH);
   const sH=new TH.Mesh(new TH.ConeGeometry(.10,.64,10),new TH.MeshStandardMaterial({color:0x64748b}));sH.rotation.x=Math.PI/2;sH.position.z=.32;g.s0Need.add(sH);
   g.s0.add(g.s0Need);sc.add(g.s0);
+  /* Same Sculta compass, scaled up under the wire. North of the needle points to -z, as before. */
+  const s0=g.s0,s0Need=g.s0Need;
+  ModelKit.mount(TH,'compass',()=>!!s0.parent,parts=>{
+   [cRim,cDial,nH,sH].forEach(m=>m.visible=false);
+   const body=new TH.Group();body.position.y=-.58;body.scale.set(2.3,1.7,2.3);
+   body.add(parts.case,parts.dial,parts.ticks,parts.pivot);s0.add(body);
+   const nd=new TH.Group();nd.rotation.y=Math.PI/2;nd.scale.set(2.37,1.7,2.37);
+   nd.add(parts.needle_n,parts.needle_s,parts.cap);s0Need.add(nd);
+   s0Need.position.y=-.41;
+  });
 
   /* Scene 1: Vertical wire + acrylic plane + 1, 2, 3 cm rings & probes */
   g.s1=new TH.Group();
@@ -1304,6 +1323,13 @@ MOT.three={fov:()=>43,
   });
   const bat=new TH.Mesh(new TH.BoxGeometry(1.24,.38,.36),new TH.MeshStandardMaterial({color:0x334155,roughness:.5}));
   bat.position.set(0,-1.02,1.34);sc.add(bat);
+  /* Sculta motor parts: curved pole pieces on steel feet, brushes in brass holders, two cells in a tray. */
+  const rotor=g.rotor,plainM=[nPole,sPole,bat];
+  sc.children.forEach(m=>{if(m.isMesh&&m.material===brM)plainM.push(m)});
+  ModelKit.mount(TH,'dc-motor',()=>!!rotor.parent,parts=>{
+   sc.add(parts.north,parts.south,parts.mounts,parts.bolts,parts.bearing,parts.brushes,parts.holders,parts.tray,parts.cells,parts.bands,parts.nubs);
+   plainM.forEach(m=>m.visible=false);
+  });
   const batLbl=label3(TH,'+  DC  −','#fbbf24',.26);batLbl.position.set(0,-1.02,1.56);sc.add(batLbl);
 
   /* World-space force arrows & current arrows on Side A and Side B */

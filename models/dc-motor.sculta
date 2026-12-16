@@ -1,0 +1,19 @@
+# Rebuild: npx -y sculta-3d eval --scene --out models/dc-motor.glb models/dc-motor.sculta
+# Z up. Three (x, y, z) maps to (x, -z, y). Same places as the magnetism lab's simple DC motor.
+# Pole pieces keep the lab's N red and S blue. Their inner faces curve around the turning loop.
+_gap = cyl(1.85,3.0,segs=96,axis=y)
+north = box(0.85,2.2,1.8,at=(-2.15,0.1,0)) | bevel(all,0.05,segs=2) | cut(_gap) | mat("north_pole",color=(0.84,0.23,0.19),roughness=0.4)
+south = box(0.85,2.2,1.8,at=(2.15,0.1,0)) | bevel(all,0.05,segs=2) | cut(_gap) | mat("south_pole",color=(0.15,0.39,0.92),roughness=0.4)
+# Steel feet bolt each magnet to the base board (base top at Three y = -1.34).
+mounts = box(1.25,2.3,0.5,at=[(-2.25,0.1,-1.12),(2.25,0.1,-1.12)]) | bevel(vertical,0.06,segs=2) | bevel(top_rim,0.02) | mat("mount",color=(0.42,0.47,0.53),metallic=0.6,roughness=0.38)
+bolts = cyl(0.06,0.06,segs=16,at=[(-2.76,-0.75,-0.84),(-2.76,0.95,-0.84),(2.76,-0.75,-0.84),(2.76,0.95,-0.84)]) | bevel(top_rim,0.02) | mat("bolt",color=(0.72,0.75,0.78),metallic=0.85,roughness=0.25)
+# Back bearing for the shaft (shaft axis is Three z, at y = 0).
+bearing = box(0.34,0.24,1.32,at=(0,1.5,-0.67)) | bevel(vertical,0.05) | add(cyl(0.17,0.24,segs=32,axis=y,at=(0,1.5,0))) | cut(cyl(0.05,0.5,segs=20,axis=y,at=(0,1.5,0))) | mat("bearing",color=(0.42,0.47,0.53),metallic=0.6,roughness=0.38)
+# Carbon brushes press on the split ring at Three z = 1.34, held in brass holders.
+brushes = box(0.2,0.3,0.15,at=[(-0.47,-1.34,0),(0.47,-1.34,0)]) | bevel(all,0.025,segs=2) | mat("carbon",color=(0.13,0.14,0.16),roughness=0.85)
+holders = box(0.18,0.36,0.23,at=[(-0.66,-1.34,0),(0.66,-1.34,0)]) | bevel(all,0.02) | add(cyl(0.045,0.08,segs=16,at=[(-0.66,-1.34,0.14),(0.66,-1.34,0.14)])) | mat("brass",color=(0.8,0.63,0.27),metallic=0.8,roughness=0.28)
+# Two cells in a tray: + end on the left, as the "+ DC -" label says.
+tray = box(1.36,0.42,0.1,at=(0,-1.34,-1.29)) | add(box(0.08,0.42,0.34,at=[(-0.68,-1.34,-1.13),(0.68,-1.34,-1.13)])) | mat("tray",color=(0.12,0.14,0.17),roughness=0.6)
+cells = cyl(0.155,0.56,segs=32,axis=x,at=[(-0.3,-1.34,-1.02),(0.3,-1.34,-1.02)]) | bevel(sharp,0.02,segs=2) | mat("cell",color=(0.2,0.25,0.33),roughness=0.45)
+bands = pipe(0.158,0.12,0.1,segs=32) | rot(0,90,0) | move(-0.53,-1.34,-1.02) | add(pipe(0.158,0.12,0.1,segs=32) | rot(0,90,0) | move(0.07,-1.34,-1.02)) | mat("cell_band",color=(0.8,0.63,0.27),metallic=0.6,roughness=0.3)
+nubs = cyl(0.05,0.05,segs=16,axis=x,at=[(-0.6,-1.34,-1.02),(0.0,-1.34,-1.02)]) | mat("terminal",color=(0.75,0.78,0.8),metallic=0.9,roughness=0.2)

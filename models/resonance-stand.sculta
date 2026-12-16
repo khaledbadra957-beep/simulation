@@ -1,0 +1,12 @@
+# Rebuild: npx -y sculta-3d eval --scene --out models/resonance-stand.glb models/resonance-stand.sculta
+# Z up. Three (x, y, z) maps to (x, -z, y). Same places as the sound lab's resonance-tube stand and fork.
+base = box(2.8,1.3,0.12,at=(-0.85,0,-1.9)) | bevel(vertical,0.1,segs=3) | bevel(top_rim,0.025,segs=2) | add(cyl(0.12,0.08,segs=32,at=(-2.1,0,-1.8))) | mat("iron",color=(0.2,0.25,0.33),metallic=0.5,roughness=0.45)
+feet = cyl(0.09,0.05,segs=20,at=[(-2.1,-0.52,-1.98),(-2.1,0.52,-1.98),(0.4,-0.52,-1.98),(0.4,0.52,-1.98)]) | mat("rubber",color=(0.09,0.1,0.11),roughness=0.9)
+rod = cyl(0.055,4.1,segs=24,at=(-2.1,0,0.17)) | bevel(top_rim,0.02) | mat("chrome",color=(0.75,0.78,0.82),metallic=0.9,roughness=0.18)
+# Boss head on the rod, arm out to the fork clamp.
+boss = box(0.24,0.22,0.22,at=(-2.1,0,1.98)) | bevel(all,0.03,segs=2) | add(box(0.16,0.16,0.18,at=(0,0,1.98))) | bevel(sharp,0.02) | mat("boss",color=(0.2,0.25,0.33),metallic=0.5,roughness=0.4)
+arm = cyl(0.035,2.02,segs=20,axis=x,at=(-1.06,0,1.98)) | mat("chrome2",color=(0.75,0.78,0.82),metallic=0.9,roughness=0.18)
+screws = cyl(0.025,0.12,segs=12,axis=y,at=[(-2.1,-0.16,1.98),(0,-0.14,1.98)]) | add(cyl(0.06,0.04,segs=20,axis=y,at=[(-2.1,-0.24,1.98),(0,-0.22,1.98)])) | mat("knob",color=(0.12,0.13,0.15),roughness=0.6)
+# Tuning fork: handle and bend stay still; the two prongs are separate (centred here) so the lab can vibrate them.
+fork = cyl(0.033,0.36,segs=20,at=(0,0,1.96)) | add(sphere(0.042,segs=20,at=(0,0,2.14))) | add(tube([(0.11*cos(i*pi/10),0,1.74+0.05*sin(i*pi/10)) for i in range(11)],r=0.026)) | mat("fork",color=(0.66,0.7,0.76),metallic=0.88,roughness=0.18)
+tine = box(0.04,0.06,0.32) | bevel(vertical,0.012,segs=2) | bevel(bottom_rim,0.012,segs=2) | mat("prong",color=(0.66,0.7,0.76),metallic=0.88,roughness=0.18)
