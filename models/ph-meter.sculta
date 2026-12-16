@@ -1,0 +1,8 @@
+# Rebuild: npx -y sculta-3d eval --strict --scene --out models/ph-meter.glb models/ph-meter.sculta
+# Z up. Three (x, y, z) maps to (x, -z, y). Bench pH meter for the pH lab, in the meter's own frame: 7.4 wide, 4.6 tall, 3.2 deep, centred.
+# Front is Three +z (Sculta -y). The lab keeps its LCD label at Three (0, 0.7, 1.61) and its three buttons.
+shell = box(7.4,3.2,4.6) | bevel(vertical,0.55,segs=4) | bevel(top_rim,0.25,segs=2) | bevel(bottom_rim,0.15) | mat("meter",color=(0.17,0.2,0.22),roughness=0.45)
+frame = box(6.0,0.06,2.8,at=(0,-1.63,0.7)) | cut(box(5.4,1,2.2,at=(0,-1.63,0.7))) | mat("frame",color=(0.55,0.6,0.64),metallic=0.5,roughness=0.35)
+pad = box(6.4,0.05,1.0,at=(0,-1.61,-1.35)) | bevel(vertical,0.02) | mat("pad",color=(0.24,0.27,0.3),roughness=0.6)
+feet = box(1.0,2.6,0.25,at=[(-2.9,0,-2.38),(2.9,0,-2.38)]) | bevel(vertical,0.1) | mat("feet",color=(0.09,0.1,0.11),roughness=0.9)
+socket = cyl(0.32,0.5,segs=24,at=(-2.6,0.6,2.5)) | add(cyl(0.18,0.6,segs=20,at=(-2.6,0.6,2.6))) | mat("socket",color=(0.72,0.74,0.76),metallic=0.75,roughness=0.3)

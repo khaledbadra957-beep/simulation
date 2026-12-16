@@ -1,0 +1,6 @@
+# Rebuild: npx -y sculta-3d eval --strict --scene --out models/dropper-bottle.glb models/dropper-bottle.sculta
+# Z up. Indicator dropper bottle for the pH lab: radius 1.05, base at 0, body to 3.4, rubber bulb to about 5.45, as before.
+# The lab keeps its own coloured liquid inside and its own see-through glass colour.
+glass = revolve([(0,0),(0.98,0),(1.05,0.08),(1.05,3.2),(0.9,3.55),(0.55,3.8),(0,3.8)],segs=40) | mat("glass",color=(0.95,0.96,0.94,0.6),alpha=0.6,roughness=0.1)
+collar = revolve([(0,3.7),(0.62,3.7),(0.66,3.76),(0.66,4.25),(0.58,4.32),(0,4.32)],segs=36) | mat("collar",color=(0.12,0.16,0.19),roughness=0.55)
+bulb = revolve([(0,4.25),(0.5,4.25),(0.56,4.45),(0.72,4.75),(0.76,5.0),(0.66,5.3),(0.4,5.45),(0,5.48)],segs=36) | mat("bulb",color=(0.14,0.16,0.18),roughness=0.85)
