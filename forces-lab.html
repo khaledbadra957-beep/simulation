@@ -217,6 +217,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 <link rel="stylesheet" href="mechanics-bench.css">
 <script src="look3d.js" data-auto></script>
 <script src="sim-kit.js"></script>
+<script src="model-kit.js"></script>
 <script src="mechanics-bench.js"></script>
 <script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'push', simple: true }, { id: 'push', name: 'Pushing a cart', tab: 'push' }, { id: 'lift', name: 'Elevator', tab: 'lift' }, { id: 'fall', name: 'Falling and drag', tab: 'fall' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the forces scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or ride along.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
 
@@ -386,6 +387,11 @@ PU.three={fov:m=>m==='ride'?70:45,
   const cart=new TH.Group();GP.body=new TH.Mesh(new TH.BoxGeometry(1.6,.6,1.0),new TH.MeshStandardMaterial({color:0x0a6a88,roughness:.45}));GP.body.position.y=.6;cart.add(GP.body);
   const wg=new TH.CylinderGeometry(.2,.2,.12,16),wm=new TH.MeshStandardMaterial({color:0x222222});GP.wheels=[];[[-.55,.45],[.55,.45],[-.55,-.45],[.55,-.45]].forEach(([a,b])=>{const w=new TH.Mesh(wg,wm);w.rotation.x=Math.PI/2;w.position.set(a,.2,b);cart.add(w);GP.wheels.push(w)});
   GP.mass=label3(TH,'50 kg','#13232b',.4);GP.mass.position.set(0,1.15,0);cart.add(GP.mass);GP.cart=cart;sc.add(cart);
+  {const body=GP.body,wheels=GP.wheels.slice();ModelKit.mount(TH,'push-cart',()=>GP.body===body&&!!body.parent,parts=>{
+   // Sculta cart: the bin keeps the lab's own material, so its colour and highlight stay the same. Each spinning wheel gets a copy of the model wheel.
+   parts.bin.traverse(m=>{if(m.isMesh)m.material=body.material});body.geometry.dispose();body.geometry=new TH.BufferGeometry();
+   ['bin','rim','chassis','bumpers'].forEach(n=>parts[n]&&cart.add(parts[n]));
+   wheels.forEach(w=>{w.geometry=new TH.BufferGeometry();['wheel','hub','spokes'].forEach(n=>parts[n]&&w.add(parts[n].clone(true)))})})}
   GP.pa=person(TH,0x2f6fd0);GP.pb=person(TH,0xb8913a);sc.add(GP.pa);sc.add(GP.pb);
   const ar3=c=>{const a=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),1,c,.3,.2);sc.add(a);return a};
   GP.fa=ar3(0x2f6fd0);GP.fb=ar3(0xb8913a);GP.net=ar3(0xd9534f);GP.ra=ar3(0xc2185b);GP.rb=ar3(0xc2185b)},
