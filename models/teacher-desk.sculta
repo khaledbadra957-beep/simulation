@@ -1,0 +1,8 @@
+# Teacher's desk for the virtual lab room. Origin is the desk centre on the floor.
+# Old shapes: top 2.4 x 1.0 x .08 at height .82, body 2.3 x .9 x .8. Drawers face -y (the front wall), the plain panel faces +y. Z up.
+top = box(2.4, 1.0, 0.07, at=(0, 0, 0.825)) | bevel(vertical, 0.05, segs=3) | bevel(top_rim, 0.02, segs=2) | mat("desk_top", color=(0.54, 0.42, 0.29), roughness=0.5)
+_peds = union([box(0.62, 0.86, 0.77, at=(0.82*cos(pi*i), 0, 0.405)) | bevel(vertical, 0.02) for i in range(2)])
+_panel = box(1.02, 0.04, 0.55, at=(0, 0.38, 0.515))
+_drawers = union([box(0.56, 0.03, 0.22, at=(0.82*cos(pi*(i//3)), -0.44, 0.13 + 0.25*(i%3))) | bevel(all, 0.012) for i in range(6)])
+body = _peds | add(_panel) | add(_drawers) | mat("desk_body", color=(0.44, 0.32, 0.22), roughness=0.6)
+pulls = union([box(0.16, 0.03, 0.025, at=(0.82*cos(pi*(i//3)), -0.465, 0.17 + 0.25*(i%3))) | bevel(all, 0.008) for i in range(6)]) | mat("pulls", color=(0.7, 0.72, 0.72), metallic=0.8, roughness=0.25)
