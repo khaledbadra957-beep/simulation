@@ -1,0 +1,11 @@
+# Rebuild: npx -y sculta-3d eval --strict --scene --out models/rowing-boat.glb models/rowing-boat.sculta
+# Z up. Three (x, y, z) maps to (x, -z, y). Rowing boat for the river crossing: 1.5 wide, keel at -0.075, gunwale at 0.475.
+# Stern at Three z 1.7, bow at Three z -2.75 (Sculta y 2.75). Built as a loft along z, then turned so z becomes +y.
+def _sec(w,k,top) = [(-w,-top),(-0.9*w,-0.2),(-0.55*w,-k),(0,-k+0.075),(0.55*w,-k),(0.9*w,-0.2),(w,-top)]
+_outer = loft([(-1.7,_sec(0.62,0.0,0.475)),(-1.0,_sec(0.74,0.0,0.475)),(0,_sec(0.75,0.0,0.475)),(1.0,_sec(0.68,0.0,0.48)),(1.9,_sec(0.45,0.0,0.5)),(2.5,_sec(0.2,-0.08,0.53)),(2.75,_sec(0.04,-0.15,0.55))],segs=24)
+_inner = loft([(-1.64,_sec(0.56,-0.06,0.8)),(-1.0,_sec(0.68,-0.06,0.8)),(0,_sec(0.69,-0.06,0.8)),(1.0,_sec(0.62,-0.06,0.8)),(1.9,_sec(0.39,-0.06,0.8)),(2.45,_sec(0.15,-0.12,0.8))],segs=24)
+hull = _outer | cut(_inner) | rot(-90,0,0) | mat("hull",color=(0.83,0.33,0.0),roughness=0.6)
+gunwale = tube([(-0.62,-1.7,0.48),(-0.74,-1.0,0.48),(-0.75,0,0.48),(-0.68,1.0,0.485),(-0.45,1.9,0.505),(-0.2,2.5,0.535),(0,2.76,0.555),(0.2,2.5,0.535),(0.45,1.9,0.505),(0.68,1.0,0.485),(0.75,0,0.48),(0.74,-1.0,0.48),(0.62,-1.7,0.48)],r=0.035) | mat("gunwale",color=(0.52,0.38,0.24),roughness=0.7)
+thwarts = box(1.42,0.34,0.06,at=[(0,-0.4,0.42),(0,1.2,0.42)]) | add(box(1.2,0.3,0.06,at=(0,-1.45,0.42))) | mat("thwart",color=(0.6,0.45,0.3),roughness=0.75)
+boards = box(0.7,3.0,0.04,at=(0,0.3,0.03)) | mat("boards",color=(0.55,0.41,0.27),roughness=0.85)
+oars = union([tube([(-0.55,-0.4,0.56),(-1.65,-0.65,0.12)],r=0.03), tube([(0.55,-0.4,0.56),(1.65,-0.65,0.12)],r=0.03)]) | add(box(0.5,0.05,0.16,at=[(-1.82,-0.69,0.06),(1.82,-0.69,0.06)])) | mat("oars",color=(0.78,0.65,0.45),roughness=0.7)

@@ -1,0 +1,15 @@
+# Rebuild: npx -y sculta-3d eval --strict --scene --out models/school-bus.glb models/school-bus.sculta
+# Z up. Three (x, y, z) maps to (x, -z, y). Bus for the relative-velocity scene: 12 long, 2.6 wide, floor top at 1.0, roof at 3.38.
+# Front at +x. The lab keeps its own see-through window planes so the walker stays visible.
+_arch = cyl(0.58,3.0,segs=40,axis=y)
+body = box(12,2.62,0.75,at=(0,0,0.625)) | bevel(vertical,0.25,segs=3) | cut(_arch,at=[(-4,0,0.48),(4,0,0.48)]) | mat("yellow",color=(0.95,0.76,0.19),roughness=0.5)
+roof = box(12.04,2.66,0.18,at=(0,0,3.31)) | bevel(vertical,0.25,segs=3) | bevel(top_rim,0.07,segs=2) | mat("roof",color=(0.96,0.8,0.25),roughness=0.45)
+pillars = box(0.14,0.1,2.3,at=[(-5.88,-1.25,2.1),(-5.88,1.25,2.1),(-2.94,-1.25,2.1),(-2.94,1.25,2.1),(0,-1.25,2.1),(0,1.25,2.1),(2.94,-1.25,2.1),(2.94,1.25,2.1),(5.88,-1.25,2.1),(5.88,1.25,2.1)]) | mat("pillar",color=(0.93,0.74,0.17),roughness=0.5)
+corners = box(0.14,0.14,2.3,at=[(5.95,-1.25,2.1),(5.95,1.25,2.1),(-5.95,-1.25,2.1),(-5.95,1.25,2.1)]) | mat("corner",color=(0.93,0.74,0.17),roughness=0.5)
+stripes = box(12.04,2.66,0.07,at=[(0,0,0.62),(0,0,0.9)]) | bevel(vertical,0.25,segs=3) | cut(_arch,at=[(-4,0,0.48),(4,0,0.48)]) | mat("black",color=(0.12,0.13,0.14),roughness=0.6)
+bumpers = box(0.18,2.7,0.24,at=[(6.06,0,0.42),(-6.06,0,0.42)]) | bevel(vertical,0.06) | mat("bumper",color=(0.15,0.16,0.17),roughness=0.5)
+tyres = cyl(0.48,0.3,segs=40,axis=y,at=[(-4,-1.13,0.48),(-4,1.13,0.48),(4,-1.13,0.48),(4,1.13,0.48)]) | bevel(sharp,0.05,segs=2) | mat("tyre",color=(0.13,0.14,0.15),roughness=0.9)
+hubs = cyl(0.22,0.34,segs=32,axis=y,at=[(-4,-1.13,0.48),(-4,1.13,0.48),(4,-1.13,0.48),(4,1.13,0.48)]) | mat("hub",color=(0.72,0.74,0.76),metallic=0.7,roughness=0.3)
+heads = cyl(0.11,0.06,segs=24,axis=x,at=[(6.02,-0.95,0.7),(6.02,0.95,0.7)]) | mat("headlight",color=(1,0.97,0.82),emissive=(1,0.95,0.7),emissive_strength=0.6)
+tails = box(0.05,0.22,0.16,at=[(-6.02,-1.0,0.75),(-6.02,1.0,0.75)]) | mat("taillight",color=(0.8,0.1,0.1),emissive=(0.8,0.05,0.05),emissive_strength=0.5)
+sign = box(0.08,1.8,0.3,at=(6.02,0,3.0)) | mat("sign",color=(0.13,0.14,0.15),roughness=0.4)
