@@ -273,6 +273,8 @@ RKM.three={fov:m=>m==='ride'?32:40,
   const hd=new TH.Mesh(new TH.CylinderGeometry(.5,.5,6,12),new TH.MeshStandardMaterial({color:0x2f6fd0}));hd.rotation.x=Math.PI/2;hd.position.z=-2.6;tr.add(hd);GK.trowel=tr;sc.add(tr);
   const bal=new TH.Mesh(new TH.BoxGeometry(16,3,14),new TH.MeshStandardMaterial({color:0x2b3238,roughness:.5}));bal.position.set(0,1.5,0);sc.add(bal);
   GK.pan=new TH.Mesh(new TH.CylinderGeometry(6,6,.5,32),new TH.MeshStandardMaterial({color:0xc8ced3,metalness:.8,roughness:.3}));GK.pan.position.set(0,3.25,0);sc.add(GK.pan);
+  /* Sculta balance: rounded body, display panel, keys, feet and a steel dish pan. */
+  {const bench=GK.bench,oldPan=GK.pan;ModelKit.mount(TH,'balance',()=>!!bench.parent,parts=>{bal.visible=oldPan.visible=false;sc.add(parts.body,parts.console,parts.lcd,parts.keys,parts.feet,parts.ring,parts.pan);if(GK.pan===oldPan)GK.pan=parts.pan})}
   GK.disp=rkLabel(TH,1.9);GK.disp.position.set(0,1.7,8.6);sc.add(GK.disp);
   const base=new TH.Mesh(new TH.CylinderGeometry(4.2,4.6,.8,6),new TH.MeshStandardMaterial({color:0x5aa8e8,roughness:.6}));base.position.set(RK_CX,.4,0);sc.add(base);
   GK.tube=new TH.Mesh(new TH.CylinderGeometry(1.62,1.62,19.4,40,1,true),new TH.MeshStandardMaterial({color:0xe6f6fc,transparent:true,opacity:.22,side:TH.DoubleSide,depthWrite:false,roughness:.1}));GK.tube.position.set(RK_CX,.8+9.7,0);sc.add(GK.tube);

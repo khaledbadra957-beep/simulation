@@ -1206,6 +1206,16 @@ TUB.three={fov:()=>44,
   const yoke=new TH.Mesh(new TH.BoxGeometry(.26,.05,.06),forkM);yoke.position.set(0,1.78,0);sc.add(yoke);
   g.tineL=new TH.Mesh(new TH.BoxGeometry(.04,.32,.06),forkM);g.tineL.position.set(-.11,1.61,0);sc.add(g.tineL);
   g.tineR=new TH.Mesh(new TH.BoxGeometry(.04,.32,.06),forkM);g.tineR.position.set(.11,1.61,0);sc.add(g.tineR);
+  /* Sculta stand and tuning fork. The two prongs keep their meshes, so they still vibrate. */
+  const tines=[g.tineL,g.tineR];
+  ModelKit.mount(TH,'resonance-stand',()=>!!tines[0].parent,parts=>{
+   [base,rod,clamp,stem,yoke].forEach(m=>m.visible=false);
+   // This lab has no environment light, so keep the lab's own materials (metal would render black).
+   const chromeM=new TH.MeshStandardMaterial({color:0x8b98a8,metalness:.45,roughness:.32});
+   const knobM=new TH.MeshStandardMaterial({color:0x1f2937,roughness:.6});
+   [['base',standM],['feet',knobM],['rod',chromeM],['boss',standM],['arm',chromeM],['screws',knobM],['fork',forkM]].forEach(([k,m])=>{parts[k].material=m;sc.add(parts[k])});
+   tines.forEach(t=>{t.geometry=parts.tine.geometry;t.userData.keepShape=true});
+  });
   /* Glass resonance cylinder: yRim = 1.42 down to yBot = -1.81 (3.23 world units = 85 cm -> 0.038 u/cm) */
   const glassM=new TH.MeshStandardMaterial({color:0xbae6fd,transparent:true,opacity:.24,roughness:.15,side:TH.DoubleSide});
   g.tube=new TH.Mesh(new TH.CylinderGeometry(.34,.34,3.23,26,1,true),glassM);
