@@ -214,6 +214,8 @@ function stage(id){
   [sensor,screenTex]=imagePlane(s.maps.screen,3.2,1.06,3.3,.69,0);sensor.rotation.y=-Math.PI/2;
   source=box(-3.47,.26,0,.49,.46,.62,0x467783);const barrel=cyl(-3.19,.26,0,.16,.26,0x172a33);barrel.rotation.z=Math.PI/2;
   source.userData.barrel=barrel;
+  // Sculta laser: the old box and barrel keep their places and motion but draw nothing once the model loads.
+  const laser=source;ModelKit.mount(T,'laser',()=>meshes.includes(laser),parts=>{laser.geometry.dispose();laser.geometry=new T.BufferGeometry();barrel.geometry.dispose();barrel.geometry=new T.BufferGeometry();Object.values(parts).forEach(p=>laser.add(p))});
   slot=[];for(let i=0;i<3;i++)slot.push(box(-1.72,.39,0,.075,.78,.8,0x839596));
   disk=mesh(new T.RingGeometry(.12,.88,80),0,1.72,.92,0,new T.MeshStandardMaterial({color:0xabc9dc,side:T.DoubleSide,metalness:.64,roughness:.27}));disk.rotation.y=-Math.PI/2;
   opticGroup=[];for(const face of [1.70,1.74])for(const r of [.18,.41,.62,.81]){const ring=mesh(new T.TorusGeometry(r,.006,5,64),0xb2cbd4,face,.92,0);ring.rotation.y=Math.PI/2;opticGroup.push(ring)}
@@ -224,8 +226,13 @@ function stage(id){
    gratingParts.push(box(-1.72,.94,0,.12,.09,1.91,0x708c95));
    const tube=cyl(-2.7,.36,0,.24,.83,0x486571);tube.rotation.z=Math.PI/2;gratingParts.push(tube);
    const lens=cyl(-2.27,.36,0,.215,.04,0x9fd4de);lens.rotation.z=Math.PI/2;gratingParts.push(lens);
+   // Sculta telescope and collimator, in the same tubes' local frames.
+   const scope=telescope;ModelKit.mount(T,'spectrometer',()=>meshes.includes(scope),parts=>{for(const m of [scope,tube]){m.geometry.dispose();m.geometry=new T.BufferGeometry()}
+    ['telescope','hood','eyepiece','rings','rings2'].forEach(n=>parts[n]&&scope.add(parts[n]));['collimator','colends','slitcap'].forEach(n=>parts[n]&&tube.add(parts[n]))});
   }
   sensor.userData.frame=box(3.34,.69,0,.08,1.20,3.33,0x64818a);
+  // Sculta detector frame with feet; the screen picture stays the lab's own.
+  const frame=sensor.userData.frame;ModelKit.mount(T,'detector-screen',()=>meshes.includes(frame),parts=>{frame.geometry.dispose();frame.geometry=new T.BufferGeometry();Object.values(parts).forEach(p=>frame.add(p));frame.userData.feet=parts.feet;last=null});
  }
  function update(T,s,P){
   opticalMaps(s.maps,s,P);const stamp=s.maps.stamp;
@@ -234,7 +241,8 @@ function stage(id){
   fieldTex.image=s.maps.field;screenTex.image=s.maps.screen;fieldTex.needsUpdate=true;screenTex.needsUpdate=true;
   const dvd=id==='grating'&&!P.mode,film=id==='film';
   sensor.position.x=dvd?-3.34:3.33;sensor.rotation.y=dvd?Math.PI/2:-Math.PI/2;
-  sensor.userData.frame.position.x=sensor.position.x+(dvd?-.055:.055);
+  sensor.userData.frame.position.x=sensor.position.x+(dvd?-.055:.055);sensor.userData.frame.rotation.y=dvd?Math.PI:0;
+  if(sensor.userData.frame.userData.feet)sensor.userData.frame.userData.feet.visible=!film;
   if(film){sensor.position.set(0,1.03,-1.59);sensor.rotation.y=0;sensor.userData.frame.position.set(0,1.03,-1.66);sensor.userData.frame.rotation.y=Math.PI/2}
   disk.visible=dvd;opticGroup.forEach(o=>o.visible=dvd);
   gratingParts.forEach(o=>o.visible=!dvd);
