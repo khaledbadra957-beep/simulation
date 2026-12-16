@@ -1,0 +1,7 @@
+# Knife switch, closed. Origin is the bottom centre of the old base (1.35 x .5 x .14). Z up; front is -y.
+_brass = (0.85, 0.71, 0.35)
+base = box(1.35, 0.5, 0.14, z0=0) | bevel(vertical, 0.05, segs=3) | bevel(top_rim, 0.02, segs=2) | cut(cyl(0.035, 0.4, segs=16), at=[(-0.6, -0.17, 0), (-0.6, 0.17, 0), (0.6, -0.17, 0), (0.6, 0.17, 0)]) | mat("porcelain", color=(0.96, 0.95, 0.93), roughness=0.4)
+posts = box(0.13, 0.022, 0.25, z0=0.135, at=[(-0.42, -0.04, 0), (-0.42, 0.04, 0), (0.42, -0.04, 0), (0.42, 0.04, 0)]) | add(box(0.18, 0.12, 0.03, z0=0.135, at=[(-0.42, 0, 0), (0.42, 0, 0)])) | add(cyl(0.02, 0.13, segs=14, axis=y, at=(-0.42, 0, 0.35))) | add(box(0.3, 0.06, 0.012, z0=0.135, at=[(-0.52, -0.09, 0), (0.52, -0.09, 0)])) | mat("brass", color=_brass, metallic=0.6, roughness=0.3)
+blade = box(0.98, 0.028, 0.085, at=(0.06, 0, 0.36)) | bevel(sharp, 0.008) | mat("copper", color=(0.76, 0.47, 0.25), metallic=0.6, roughness=0.35)
+handle = cyl(0.025, 0.12, segs=14, axis=x, at=(0.58, 0, 0.37)) | add(sphere(0.1, segs=24, rings=16) | scale(1.35, 1, 1) | move(0.66, 0, 0.37)) | mat("handle", color=(0.09, 0.1, 0.11), roughness=0.5)
+terminals = union([cyl(0.06, 0.05, segs=20, z0=0.135, at=(0.58*cos(pi*i), -0.12, 0)) | bevel(top_rim, 0.012) | cut(box(0.14, 0.018, 0.04, at=(0.58*cos(pi*i), -0.12, 0.19))) for i in range(2)]) | mat("terminal", color=_brass, metallic=0.7, roughness=0.28)
