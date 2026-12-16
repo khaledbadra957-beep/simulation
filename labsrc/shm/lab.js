@@ -280,6 +280,12 @@ const HOO={
  },
  three:null
 };
+/* Sculta models: swap a simple mesh for a model, keeping the old mesh as the fallback and its material on the painted part. */
+function swapModel(TH,name,mesh,live,paint,host){ModelKit.mount(TH,name,live,parts=>{for(const k in parts){if(paint[k])parts[k].traverse(m=>{if(m.isMesh)m.material=paint[k].material})}(Array.isArray(mesh)?mesh:[mesh]).forEach(o=>{o.geometry.dispose();o.geometry=new TH.BufferGeometry()});for(const k in parts)(host||mesh).add(parts[k])})}
+function mountStand(TH,sc,mat,live,foot,footRot,boss,bossRot){ModelKit.mount(TH,'lab-stand',live,p=>{const f=new TH.Group(),b=new TH.Group();
+ ['base','socket','feet'].forEach(n=>p[n]&&f.add(p[n]));['boss','screws'].forEach(n=>p[n]&&b.add(p[n]));
+ [p.base,p.boss].forEach(o=>o&&o.traverse(m=>{if(m.isMesh)m.material=mat}));
+ f.position.set(...foot);f.rotation.y=footRot;b.position.set(...boss);b.rotation.y=bossRot;sc.add(f,b)})}
 const GH={};
 HOO.three={fov:()=>43,
  build(TH,sc){
@@ -289,6 +295,7 @@ HOO.three={fov:()=>43,
   g.floor.position.y=-2.05;sc.add(g.floor);
   const post=new TH.Mesh(new TH.CylinderGeometry(.07,.07,4.3,16),standM);post.position.set(-1.62,.1,0);sc.add(post);
   const arm=new TH.Mesh(new TH.BoxGeometry(1.95,.11,.14),standM);arm.position.set(-.72,2.22,0);sc.add(arm);
+  {const fl=g.floor;mountStand(TH,sc,standM,()=>GH.floor===fl&&!!fl.parent,[-1.62,-1.96,0],0,[-1.62,2.22,0],0)}
   /* Vertical graduated ruler bar next to spring (offset left so ruler labels never touch x arrow label) */
   const rul=new TH.Mesh(new TH.BoxGeometry(.22,2.7,.04),new TH.MeshStandardMaterial({color:0xfef3c7,roughness:.7}));
   rul.position.set(-1.05,.20,0);sc.add(rul);
@@ -307,6 +314,7 @@ HOO.three={fov:()=>43,
   sc.add(g.brass);
   g.sack=new TH.Mesh(new TH.SphereGeometry(.38,20,16),new TH.MeshStandardMaterial({color:0xb47b44,roughness:.88}));
   g.sack.scale.set(1,1.18,.88);sc.add(g.sack);
+  {const b=g.brass,k=g.sack;swapModel(TH,'slotted-mass',b,()=>GH.brass===b&&!!b.parent,{discs:b});swapModel(TH,'burlap-sack',k,()=>GH.sack===k&&!!k.parent,{sack:k})}
   /* Force & stretch arrows */
   g.aUp=new TH.ArrowHelper(new TH.Vector3(0,1,0),new TH.Vector3(),1,0x1e8a55,.24,.16);
   g.aDn=new TH.ArrowHelper(new TH.Vector3(0,-1,0),new TH.Vector3(),1,0xd9534f,.24,.16);
@@ -596,6 +604,7 @@ SPR.three={fov:()=>43,
   /* Sliding mass block */
   g.block=new TH.Mesh(new TH.BoxGeometry(.64,.60,.64),new TH.MeshStandardMaterial({color:0x2563eb,roughness:.32,metalness:.2}));
   sc.add(g.block);
+  {const b=g.block;swapModel(TH,'glider-block',b,()=>GS.block===b&&!!b.parent,{body:b})}
   /* Markers at -A, x = 0, +A */
   g.mEq=dashLine(TH,0x2563eb,2);setLine(g.mEq,[[0,-.33,-.65],[0,-.33,.65]]);sc.add(g.mEq);
   g.mL=dashLine(TH,0x64748b,2);g.mR=dashLine(TH,0x64748b,2);sc.add(g.mL,g.mR);
@@ -849,6 +858,7 @@ PEN.three={fov:()=>43,
   g.base.position.y=-1.95;sc.add(g.base);
   const post=new TH.Mesh(new TH.CylinderGeometry(.07,.07,4.2,16),stM);post.position.set(0,.15,-.42);sc.add(post);
   const arm=new TH.Mesh(new TH.BoxGeometry(.24,.10,.56),stM);arm.position.set(0,2.22,-.18);sc.add(arm);
+  {const bs=g.base;mountStand(TH,sc,stM,()=>GP.base===bs&&!!bs.parent,[0,-1.86,-.42],-Math.PI/2,[0,2.22,-.42],Math.PI/2)}
   /* Vertical equilibrium reference line + arc */
   g.eqLine=dashLine(TH,0x2563eb,2);sc.add(g.eqLine);
   g.arc=dashLine(TH,0x64748b,36);sc.add(g.arc);
@@ -1098,6 +1108,7 @@ RES.three={fov:()=>44,
   const head=new TH.Mesh(new TH.SphereGeometry(.14,16,14),new TH.MeshStandardMaterial({color:0xf59e0b,roughness:.4}));
   head.position.y=.64;
   g.seatGrp.add(seat,rider,head);
+  {const sg=g.seatGrp;swapModel(TH,'swing-rider',[seat,rider,head],()=>GR.seatGrp===sg&&!!sg.parent,{seat,shirt:rider,skin:head},sg)}
   g.swing.add(g.ropeF,g.ropeB,g.seatGrp);sc.add(g.swing);
   /* Periodic pusher post + oscillating piston + push force arrow */
   const pPost=new TH.Mesh(new TH.BoxGeometry(.22,1.6,.26),frameM);pPost.position.set(-1.95,-1.08,0);sc.add(pPost);

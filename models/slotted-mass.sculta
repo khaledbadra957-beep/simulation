@@ -1,0 +1,5 @@
+# Slotted brass mass on a hanger. Three cylinder r .28, h .44, centred. Z up.
+_brass = (0.80, 0.61, 0.24)
+def _disc(z, a) = cyl(0.28, 0.078, segs=48, z0=z) | bevel(outer_rim, 0.012, segs=2) | cut(cyl(0.045, 0.3, segs=24, at=(0,0,z))) | cut(box(0.34, 0.07, 0.3, at=(0.17*cos(a), 0.17*sin(a), z), rot=(0,0,a*180/pi)))
+discs = union([_disc(-0.168 + i*0.087, -pi/2 + 0.45*cos(pi*i)) for i in range(4)]) | mat("brass", color=_brass, metallic=0.65, roughness=0.3)
+hanger = cyl(0.27, 0.045, segs=48, z0=-0.22) | bevel(outer_rim, 0.01, segs=2) | add(cyl(0.028, 0.44, segs=20, z0=-0.2)) | add(arc_tube(center=(0, 0, 0.268), rx=0.045, rz=0.045, start=-90, end=200, r=0.012)) | mat("hanger_steel", color=(0.36, 0.40, 0.45), metallic=0.8, roughness=0.3)
