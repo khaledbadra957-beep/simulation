@@ -56,7 +56,12 @@ function carMesh(TH,col){const g=new TH.Group(),b=new TH.MeshStandardMaterial({c
  const body=new TH.Mesh(new TH.BoxGeometry(4.4,.7,1.8),b);body.position.y=.65;g.add(body);const cab=new TH.Mesh(new TH.BoxGeometry(2.2,.6,1.6),gl);cab.position.set(-.3,1.3,0);g.add(cab);
  const roof=new TH.Mesh(new TH.BoxGeometry(2.0,.08,1.62),b);roof.position.set(-.3,1.62,0);g.add(roof);
  [-1.4,1.4].forEach(x=>[-.85,.85].forEach(z=>{const w=new TH.Mesh(new TH.CylinderGeometry(.36,.36,.25,18),dk);w.rotation.x=Math.PI/2;w.position.set(x,.36,z);g.add(w)}));
- g.userData.body=body;g.userData.mat=b;return g}
+ g.userData.body=body;g.userData.mat=b;
+ // Sculta car: the lab's paint colour stays on the body and roof; the crush squashes everything but the wheels.
+ const plain=g.children.slice();ModelKit.mount(TH,'car',()=>!!g.parent,parts=>{const crush=new TH.Group();
+  ['body','cabin','roof','pillars','bumpers','grille','heads','tails'].forEach(n=>{const p=parts[n];if(!p)return;if(n==='body'||n==='roof')p.traverse(m=>{if(m.isMesh)m.material=b});crush.add(p)});
+  crush.scale.copy(body.scale);crush.position.copy(body.position).setY(0);plain.forEach(m=>m.visible=false);g.add(crush,parts.tyres,parts.rims);g.userData.body=crush});
+ return g}
 
 /* ======================= IMPULSE ======================= */
 /* Book Example 1: 2200 kg car at 26 m/s stopped in 21 s, 3.8 s or 0.22 s (a wall).
