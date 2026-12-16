@@ -378,6 +378,19 @@
     };
     k.takeOff = function () { ['gog', 'coat', 'gloves'].forEach(function (n) { k.setWear(n, false); var it = gearItems[n]; if (it) { it.userData.locked = false; it.userData.hidden = false; it.visible = true; k.home(it); } }); if (gearOpt && gearOpt.onWear) gearOpt.onWear(null, false); };
     k.wearAll = function () { (gearOpt ? gearOpt.list : ['gog', 'coat']).forEach(function (n) { k.putOn(n, true); }); if (gearOpt && gearOpt.onWear) gearOpt.onWear(null, true); };
+    function dressGear(name, g, paint, hide) {
+      hide = hide || g.children.slice();
+      var go = function () {
+        window.ModelKit.mount(T, name, function () { return !!g.parent; }, function (p) {
+          for (var n in p) (function (o, m) { o.traverse(function (x) { if (x.isMesh) { if (m) x.material = m; x.castShadow = true; } }); g.add(o); })(p[n], paint[n]);
+          hide.forEach(function (x) { x.geometry.dispose(); x.geometry = new T.BufferGeometry(); });
+        });
+      };
+      if (window.ModelKit) return go();
+      var s = document.querySelector('script[src="model-kit.js"]');
+      if (!s) { s = document.createElement('script'); s.src = 'model-kit.js'; document.head.appendChild(s); }
+      s.addEventListener('load', function () { if (window.ModelKit) go(); }, { once: true });
+    }
     /* gear on hooks at the top of the bench. opt: { list, say(text), why, ready, worn: { kind: text }, onWear(kind, allOn), x0(k) } */
     k.gear = function (opt) {
       gearOpt = opt; opt.list = opt.list || ['gog', 'coat', 'gloves'];
@@ -390,6 +403,10 @@
       var box = new T.Group(), bx = new T.Mesh(new T.BoxGeometry(.95, .55, .5), new T.MeshStandardMaterial({ color: 0x2E7FBF, roughness: .7 })); box.add(bx);
       var lb = new T.Mesh(new T.PlaneGeometry(.8, .4), new T.MeshBasicMaterial({ map: k.canvasTex(256, 128, function (x) { x.fillStyle = '#F4F8FB'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#17486E'; x.textAlign = 'center'; x.font = '800 50px "Bricolage Grotesque",sans-serif'; x.fillText('GLOVES', 128, 62); x.font = '600 28px "IBM Plex Mono",monospace'; x.fillText('nitrile · M', 128, 104); }) })); lb.position.z = .255; box.add(lb);
       var tng = new T.Mesh(new T.BoxGeometry(.3, .26, .05), new T.MeshStandardMaterial({ color: 0x4A9BD6, roughness: .45 })); tng.position.set(.1, .36, 0); tng.rotation.z = -.25; box.add(tng);
+      /* Sculta models for the gear; the shapes above stay as the fallback */
+      dressGear('safety-goggles', gog, { frame: rim, lens: lens, strap: blue });
+      dressGear('lab-coat', coat, { coat: wm, lapels: gm });
+      dressGear('glove-box', box, { box: bx.material, glove: tng.material }, [bx, tng]);
       var all = { gog: [gog, 'safety goggles', .7], coat: [coat, 'lab coat', .95], gloves: [box, 'gloves', .6] };
       opt.list.forEach(function (n) { gearItems[n] = k.addItem(n, all[n][0], { gname: all[n][1], gear: n, managed: true, firm: true, r: .95, scale: .85, tagY: all[n][2] }); });
       k.gearHome = function () { var x = opt.x0 ? opt.x0(k) : -k.halfW + 1.35, row = { gog: [0, 5.9], coat: [1.55, 5.65], gloves: [3.0, 5.85] }; opt.list.forEach(function (n) { gearItems[n].userData.home.set(x + row[n][0], row[n][1], 0); }); };
