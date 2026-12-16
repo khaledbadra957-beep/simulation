@@ -721,6 +721,7 @@ const circuitBench=(()=>{
    controls.lastChild.title=tr('Simplified graphics','رسومات مخففة للأجهزة البطيئة');
    if(diagram)stop();
   }
+  window.LabFullscreen?.(area,holder);
   display();
  }
  return {mount,detach,sync,refresh,overview};

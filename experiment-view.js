@@ -195,6 +195,7 @@ window.ExperimentView=function(make,translate,stopped){
    if(k==='lite')lite=!lite;
    display();
   };
+  window.LabFullscreen?.(area,container);
   display();
  }
  function sync(values,title,restart=false){

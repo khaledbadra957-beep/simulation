@@ -1996,7 +1996,23 @@ $('exEg').addEventListener('click', function(){ $('exIn').value = 'CH3CH(CH3)CH(
 
 <script src="vendor/three.min.js"></script>
 <script src="look3d.js"></script>
+<script src="lab-fullscreen.js"></script>
 <script src="organic-3d.js"></script>
+<script>
+(()=>{
+ const card=document.querySelector('.o3d'),wrap=card.querySelector('.o3dwrap');
+ const head=card.querySelector('.o3dhead'),res=card.querySelector('#o3dRes'),info=card.querySelector('#o3dInfo');
+ const panel=document.createElement('aside');panel.className='o3d-controls';
+ new MutationObserver(()=>{
+  if(card.classList.contains('lab-wide')){
+   if(!panel.isConnected){card.append(panel);panel.append(head,res,info)}
+  }else if(panel.isConnected){
+   wrap.before(head);panel.replaceWith(res,info);
+  }
+ }).observe(card,{attributeFilter:['class']});
+ window.LabFullscreen?.(card,wrap,panel);
+})();
+</script>
 <script>if (window.Organic3D) window.Organic3D.update(build.st);</script>
 <script src="parts.js"></script>
 <script>

@@ -1216,6 +1216,7 @@ titGuide = GuidedLayout.mount($('#p-tit'), {
 </script>
 <script src="look3d.js" data-auto></script>
 <script src="model-kit.js"></script>
+<script src="lab-fullscreen.js"></script>
 <script src="sim-kit.js"></script>
 <script src="hand-input.js"></script>
 <script>
@@ -1714,6 +1715,23 @@ function mount(){
   }});
  installDrag();installHands();render();
  const panel=host.querySelector('.panel');
+ const work=document.createElement('div');work.className='pr-work';
+ new MutationObserver(()=>{
+  if(rootPanel.classList.contains('lab-wide')){
+   if(!work.isConnected){rootPanel.append(work);work.append(desk,status,sheet)}
+  }else if(work.isConnected){
+   work.replaceWith(desk,sheet,status);
+  }
+ }).observe(rootPanel,{attributeFilter:['class']});
+ const scene=host.querySelector('.scene');
+ window.LabFullscreen?.(rootPanel,scene,desk);
+ const expand=scene.querySelector('.lf-enter');
+ if(expand){
+  // SimKit swaps the stage canvas when the user changes graphics mode.
+  const syncGraphics=()=>{expand.hidden=!kit.is3d};
+  new MutationObserver(syncGraphics).observe(scene,{childList:true});
+  syncGraphics();
+ }
  new MutationObserver(()=>{const l=panel.lang;if(l!==lang){lang=l;render()}}).observe(panel,{attributes:true,attributeFilter:['lang']})
 }
 function activate(){

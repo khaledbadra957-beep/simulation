@@ -387,6 +387,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
   b.onclick = function(){ a.click(); };
   var sync = function(){ b.textContent = a.textContent; }; new MutationObserver(sync).observe(a, { childList: true, characterData: true, subtree: true }); sync(); })();</script>
 <script src="model-kit.js"></script>
+<script src="lab-fullscreen.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="look3d.js"></script>
 <script>
@@ -903,6 +904,7 @@ const T3={ready:false,side:'anode',play:true,rot:true,rep:'sf',labels:true,
   el.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinch){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);this.dist=Math.max(7,Math.min(34,this.dist*pinch/d));pinch=d}},{passive:true});
   el.addEventListener('touchend',()=>{pinch=null},{passive:true});
   this.ready=true;this.rebuild();this.resize();this.theme();
+  window.LabFullscreen?.(document.getElementById('p-three'),host);
   const scene=this.scene;
   ModelKit.mount(THREE,'galvanic-cell',()=>this.scene===scene,parts=>this.addCell(parts))},
  addCell(parts){

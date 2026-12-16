@@ -743,3 +743,122 @@ html body .panel input[type=range] { touch-action:pan-y; }
   html body #p-tit .gl-stage [data-gl=controls] { inset-inline-end:auto; left:8px; right:auto; }
   html body .lg-nav .btn-reset { width:44px; height:44px; }
 }
+
+/* Fullscreen views for labs with their own experiment layouts. */
+.lf-dialog{margin:0;inset:0;padding:0;border:0;max-width:none;max-height:none;width:100vw;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink)}
+.lf-dialog::backdrop{background:var(--bg)}
+html:has(.lf-dialog[open]){overflow:hidden}
+html body .lf-tools,html body .lab-wide .lf-enter{display:none!important}
+html body :is(.lf-enter,.lf-tools .btn,.fs-controls){
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:6px 12px;
+ border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer;font:700 15px/1.3 var(--body,system-ui)}
+html body .lf-enter{position:absolute;z-index:4;top:8px;inset-inline-start:8px;color:var(--accent);box-shadow:var(--sh-card)}
+html body .lf-tools .lf-controls{margin-inline-start:auto}
+html body :is(.lf-tools .lf-controls,.fs-controls)[aria-expanded=true]{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}
+html body :is(.lf-enter,.lf-tools .btn,.fs-controls):focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}
+html body .lab-wide:not([hidden]){
+ display:grid!important;grid-template-columns:minmax(0,1fr) clamp(310px,26vw,380px);grid-template-rows:auto minmax(0,1fr);
+ grid-template-areas:"bar bar" "stage controls";gap:8px;align-items:stretch;
+ box-sizing:border-box;margin:0;border:0;border-radius:0;width:100%;height:100dvh;max-height:none;max-width:none;min-height:0;
+ padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+ background:var(--bg);color:var(--ink);overflow:hidden}
+html body .lab-wide>.lf-tools{grid-area:bar;display:flex!important;align-items:center;gap:8px}
+html body .lab-wide>:is(.play,.stage,#pr-kit,.o3dwrap){
+ grid-area:stage;display:flex;flex-direction:column;position:relative;top:auto;width:auto;min-width:0;min-height:0;height:auto;gap:8px;margin:0;overflow:hidden}
+html body .lab-wide>:is(.panel,.side,.o3d-controls,#pr-desk){
+ grid-area:controls;display:flex;flex-direction:column;gap:10px;align-self:stretch;min-width:0;width:auto;min-height:0;
+ max-height:none;height:auto;margin:0;overflow:auto;overscroll-behavior:contain}
+html body .lab-wide :is(.panel,.side,.o3d-controls,#pr-desk)>*{flex-shrink:0}
+html body .lab-wide :is(.play,.scene,.exp-stage,.bench3d,#vp,#o3dHost){
+ position:relative;top:auto;flex:1 1 0;min-width:0;min-height:0;height:auto;max-height:none;width:100%;aspect-ratio:auto;margin:0}
+html body .lab-wide .transport{display:flex;flex-flow:row wrap;flex:none;align-items:center;gap:6px;margin:0;max-height:22dvh;overflow:auto}
+html body .lab-wide .transport :is(.related,a),html body .lab-wide .panel>.lg-help{display:none}
+html body .lab-wide:not([hidden]).lf-clean{grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "stage"}
+html body .lab-wide.lf-clean :is(.panel,.side,.summary,.meters,.transport,.o3d-controls,.o3dkey,.book,.scope-wrap,.stage-top,.hint3,.legend3,.guided,#pr-desk,#pr-status,#pr-sheet,.scene h2,.exp-stage>.apparatus){display:none!important}
+html body .lab-wide.lf-clean .exp-stage .exp-model{flex:1 1 auto;width:100%}
+html body .lab-wide .transport button,html body .lab-wide .panel :is(button,input[type=range]){min-height:44px}
+@media(max-width:760px) and (orientation:portrait){
+ html body .lab-wide:not([hidden],.lf-clean){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"bar" "stage" "controls"}
+}
+@media(max-height:560px),(max-width:760px){
+ html body .lab-wide .transport{flex-wrap:nowrap;min-width:0;max-height:none;overflow-x:auto;overflow-y:hidden;padding-block:2px}
+ html body .lab-wide .transport>*{width:auto;flex:none}
+ html body .lab-wide .transport :is(.exp-tools,.bench-tools){flex-basis:auto;justify-content:flex-start}
+ html body .lab-wide .transport button{width:auto;white-space:nowrap;font-size:14px;padding-inline:8px}
+ html body .lab-wide .scene{padding:4px;box-shadow:none}
+ html body .lab-wide .play>.summary{display:none}
+ html body .lab-wide .scene .meters{max-height:72px;overflow-y:auto}
+ html body .lab-wide .scene h2{font-size:15px}
+ html body .lab-wide .scene .exp-stage.with-graph{flex-direction:row;align-items:stretch}
+ html body .lab-wide .scene .exp-stage.with-graph :is(.exp-model,.apparatus){width:0;flex:1 1 0}
+}
+@media(max-width:760px) and (orientation:landscape){
+ html body .lab-wide:not([hidden],.lf-clean){grid-template-columns:minmax(0,1fr) min(43vw,310px)}
+}
+
+/* Panels which live outside the standard story layout. */
+html body #p-three.lab-wide .scene>#three{position:absolute;inset:0;width:100%;height:100%}
+.o3dwrap{position:relative}
+html body #shell .sacts .lf-enter{position:static}
+html body #shell:has(.vp.s2d) .lf-enter,html body .o3dwrap:not(:has(#o3dHost canvas)) .lf-enter,html body .lf-enter[hidden]{display:none!important}
+html body #shell.lab-wide>.stage{display:flex;flex-direction:column}
+html body #shell.lab-wide>.stage>.vp{flex:1 1 auto;margin:0}
+
+html body #shell.lab-wide>.side>:is(.guide,.book,.scope-wrap){flex-shrink:0;background:var(--surface);border-radius:10px}
+html body #shell.lab-wide>.side .scope-wrap canvas{max-width:100%}
+html body #shell.lab-wide>.side .g-top{flex-wrap:wrap}
+html body #shell.lab-wide>.side>.card,html body .lab-wide .o3d-controls{padding:12px}
+html body .lab-wide .o3d-controls{border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+html body .lab-wide .o3dhead{align-items:stretch;flex-direction:column}
+html body .lab-wide .o3d-controls :is(button,label){min-height:44px}
+html body .lab-wide #o3dHost{flex:1}
+html body #p-practical.lab-wide:not([hidden]){display:grid;align-items:stretch;max-width:none;grid-template-columns:minmax(0,1fr) min(35vw,395px);grid-template-rows:auto minmax(0,1fr)}
+html body #p-practical.lab-wide #pr-kit .play{display:flex;flex-direction:column}
+html body #p-practical.lab-wide #pr-kit .scene{flex:1;height:auto;min-height:0;padding:0}
+html body #p-practical.lab-wide #pr-kit .transport{margin:0}
+html body #p-practical.lab-wide .lf-enter{display:none!important}
+html body #p-practical.lab-wide #pr-desk{display:flex;flex-direction:column;align-items:stretch;padding:8px;overflow-wrap:anywhere}
+html body #p-practical.lab-wide #pr-desk :is(input,select,canvas){max-width:100%;min-width:0}
+html body #p-practical.lab-wide #pr-desk canvas{height:auto}
+html body #p-practical.lab-wide .pr-work{grid-area:controls;min-width:0;overflow:auto;overscroll-behavior:contain}
+html body #p-practical.lab-wide #pr-sheet{margin-top:12px}
+html body #p-practical.lab-wide #pr-status{margin-block:6px}
+html body #p-practical.lab-wide.lf-clean{grid-template-columns:minmax(0,1fr)}
+html body #p-practical.lab-wide.lf-clean .pr-work{display:none}
+@media(max-width:760px) and (orientation:portrait){
+ html body #p-practical.lab-wide:not([hidden],.lf-clean){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1.25fr) minmax(0,1fr)}
+ html body #shell.lab-wide>.stage .caption{display:none}
+ html body #shell.lab-wide>.stage .stage-top{padding:4px;justify-content:center}
+
+}
+
+/* Keep the hands-on bench at the aspect ratio used for pointer mapping. */
+.grid>.fs-tools{display:none}
+html body .grid.fs-on{
+ --fs-height:calc(100dvh - 84px);
+ --fsh:min(var(--fs-height),calc((100vw - 340px) / var(--ar,1.7778)));
+ grid-template-rows:auto minmax(0,1fr);grid-template-areas:"tools tools" "bench controls";overflow:hidden}
+.grid.fs-on>.fs-tools{grid-area:tools;display:flex;align-items:center;justify-content:space-between}
+.grid.fs-on>.fs-tools button{min-height:44px;min-width:64px}
+.grid.fs-on>:is(.stage,.lp-hcol){grid-area:bench;align-self:center}
+.grid.fs-on>.lp-hcol{max-height:100%;overflow:auto}
+.grid.fs-on>.lp-hcol>.stage{margin-inline:auto;width:min(100%,calc((var(--fs-height) - 56px) * var(--ar,1.7778)))}
+.grid.fs-on.fs-clean>.lp-hcol>.stage{width:min(100%,calc(var(--fs-height) * var(--ar,1.7778)))}
+.grid.fs-on.fs-clean>.lp-hcol>.lp-hbar{display:none}
+.grid.fs-on.fs-clean>.lp-hcol{align-self:center}
+html body .grid.fs-on>aside{grid-area:controls;max-height:var(--fs-height);min-height:0;overscroll-behavior:contain}
+html body .grid.fs-on.fs-clean{
+ --fsh:min(var(--fs-height),calc((100vw - 20px) / var(--ar,1.7778)));
+ grid-template-columns:minmax(0,1fr);grid-template-areas:"tools" "bench"}
+.grid.fs-on.fs-clean>aside{display:none}
+@media(max-width:900px){
+ html body .grid.fs-on:not(.fs-clean){
+  --fsh:min(calc(var(--fs-height) * .56),calc((100vw - 20px) / var(--ar,1.7778)));
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"tools" "bench" "controls"}
+ html body .grid.fs-on>aside{height:100%;max-height:none}
+}
+@media(max-width:900px) and (orientation:landscape){
+ html body .grid.fs-on:not(.fs-clean){
+  --fsh:min(var(--fs-height),calc((100vw - 302px) / var(--ar,1.7778)));
+  grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"tools tools" "bench controls"}
+}

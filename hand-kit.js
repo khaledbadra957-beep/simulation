@@ -568,11 +568,29 @@
       var grid = stage.parentElement, row = document.querySelector('header .row');
       if (!grid || !grid.classList.contains('grid') || !row) return;
       var b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = 'Full screen'; row.insertBefore(b, row.firstChild);
-      var x = document.createElement('button'); x.className = 'fs-x'; x.type = 'button'; x.textContent = '✕ Exit full screen'; stage.appendChild(x);
+      var tools = document.createElement('div'); tools.className = 'fs-tools';
+      var x = document.createElement('button'); x.className = 'btn fs-exit'; x.type = 'button';
+      var controls = document.createElement('button'); controls.className = 'btn fs-controls'; controls.type = 'button';
+      var panel = grid.querySelector('aside');
+      if (!panel.id) panel.id = 'hand-controls';
+      controls.setAttribute('aria-controls',panel.id);
+      tools.append(x,controls); grid.prepend(tools);
+      function labels() {
+        var ar = root.lang === 'ar', on = grid.classList.contains('fs-on');
+        x.textContent = ar ? 'خروج' : 'Exit';
+        b.textContent = ar ? (on ? 'خروج' : 'ملء الشاشة') : (on ? 'Exit full screen' : 'Full screen');
+        controls.textContent = ar ? 'التحكم' : 'Controls';
+        controls.setAttribute('aria-expanded', String(!grid.classList.contains('fs-clean')));
+      }
+      labels();
+      controls.onclick = function () {
+        grid.classList.toggle('fs-clean');
+        labels();
+      };
       var hint = document.createElement('p'); hint.className = 'rot-hint';
       hint.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M8 4h5a4 4 0 0 1 4 4" /><path d="M15 6l2 2-2 2"/></svg>Turn your phone sideways and tap Full screen for a bigger bench.';
       grid.parentNode.insertBefore(hint, grid);
-      var set = function (on) { grid.classList.toggle('fs-on', on); root.classList.toggle('fs-lock', on); b.textContent = on ? 'Exit full screen' : 'Full screen'; if (on) x.focus(); else b.focus(); };
+      var set = function (on) { grid.classList.toggle('fs-on', on); root.classList.toggle('fs-lock', on); grid.classList.remove('fs-clean'); labels(); if (on) x.focus(); else b.focus({preventScroll:true}); };
       var toggle = function () {
         var on = !grid.classList.contains('fs-on'); set(on);
         try { if (on && root.requestFullscreen) root.requestFullscreen().catch(function () { }); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(function () { }); } catch (e) { }
