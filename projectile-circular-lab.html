@@ -217,6 +217,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 </main>
 <p class="vh">Projectile motion, uniform circular motion and relative velocity. Inspire Physics Grade 10, Module 6.</p>
 <script src="look3d.js" data-auto></script>
+<script src="model-kit.js"></script>
 <script src="sim-kit.js"></script>
 <script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'launch', simple: true }, { id: 'launch', name: 'Projectiles', tab: 'launch' }, { id: 'circle', name: 'Circular motion', tab: 'circle' }, { id: 'relative', name: 'Relative velocity', tab: 'relative' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the lab scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or follow the motion where available.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
 
@@ -381,6 +382,7 @@ PROJ.three={fov:m=>m==='zoom'?40:45,
   const tape=new TH.Mesh(new TH.PlaneGeometry(6.05,.1),new TH.MeshBasicMaterial({color:0xf3e3a8}));tape.rotation.x=-Math.PI/2;tape.position.set(3,.001,.45);sc.add(tape);
   for(let i=1;i<=12;i++){const s=label3(TH,(i/2).toFixed(1)+' m','#13232b',.09);s.position.set(i/2,.05,.58);sc.add(s)}
   g.cnt=new TH.Group();g.cBody=new TH.Mesh(new TH.BoxGeometry(1.2,1,.7),new TH.MeshStandardMaterial({color:0x8a6a4a,roughness:.8}));g.cTop=new TH.Mesh(new TH.BoxGeometry(1.24,.04,.74),new TH.MeshStandardMaterial({color:0xeeeae2,roughness:.4}));g.cnt.add(g.cBody,g.cTop);sc.add(g.cnt);
+  {const cnt=g.cnt,oldB=g.cBody,oldT=g.cTop;ModelKit.mount(TH,'kitchen-counter',()=>g.cnt===cnt&&!!cnt.parent,parts=>{const cab=new TH.Group();['carcass','plinth','doors','panels','handles'].forEach(n=>parts[n]&&cab.add(parts[n]));cab.scale.copy(oldB.scale);cab.position.copy(oldB.position);cab.visible=oldB.visible;parts.top.position.copy(oldT.position);cnt.remove(oldB,oldT);cnt.add(cab,parts.top);g.cBody=cab;g.cTop=parts.top})}
   g.hLab=label3(TH,'1.05 m','#13232b',.11);sc.add(g.hLab);g.hLine=dashLine(TH,0x13232b,2);sc.add(g.hLine);
   g.lch=[0,1,2].map(()=>{const l=launcher(TH);sc.add(l);return l});
   g.balls=[0,1,2].map(()=>{const b=new TH.Mesh(new TH.SphereGeometry(PR,22,16),new TH.MeshStandardMaterial({color:0xffffff,roughness:.45}));sc.add(b);return b});
@@ -625,6 +627,8 @@ RELV.three={fov:m=>m==='zoom'?50:48,
   g.bus=rlBus(TH);sc.add(g.bus);g.walker=person(TH,0xf4f4f4,true);g.walker.scale.setScalar(.95);sc.add(g.walker);
   g.ferry=rlFerry(TH);sc.add(g.ferry);g.marble=new TH.Mesh(new TH.SphereGeometry(.2,20,14),new TH.MeshStandardMaterial({color:0x2f6fd0,roughness:.2,metalness:.2}));sc.add(g.marble);
   g.boat=rlBoat(TH);sc.add(g.boat);
+  // Sculta vehicles: hide the plain solid meshes once each model loads; keep window planes, deck marking and the people.
+  [['bus','school-bus'],['ferry','ferry'],['boat','rowing-boat']].forEach(([k,name])=>{const v=g[k];ModelKit.mount(TH,name,()=>g[k]===v&&!!v.parent,parts=>{v.children.forEach(c=>{if(c.isMesh&&!c.material.transparent&&!c.material.isMeshBasicMaterial)c.visible=false});Object.values(parts).forEach(p=>v.add(p))})});
   g.trW=dashLine(TH,0xe07b00,121);sc.add(g.trW);g.trL=dashLine(TH,0x1e8a55,2);sc.add(g.trL);
   const A3=c=>{const a=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),1,c,.6,.4);a.visible=false;sc.add(a);return a};g.aF=A3(0x2f6fd0);g.aU=A3(0x1e8a55);g.aR=A3(0xe07b00)},
  update(TH,S,P,C,hi,cm){const g=GRv,f=P.frame,K=rlK(P),o=rlObj(S,P),F=RLF[f],k=F.k;

@@ -1,0 +1,14 @@
+# Rebuild: npx -y sculta-3d eval --strict --scene --out models/ferry.glb models/ferry.sculta
+# Z up. Three (x, y, z) maps to (x, -z, y). Car ferry for the relative-velocity scene: about 14 long, 6.8 wide.
+# Hull from -0.6 to 1.0, deck top at 1.06 (the marble rolls on it). Bow at +x.
+_plan = [(-7,-3.4),(4.2,-3.4),(6.2,-2.3),(7.2,0),(6.2,2.3),(4.2,3.4),(-7,3.4)]
+hull = extrude2d(_plan,-0.6,1.0) | bevel(vertical,0.3,segs=3) | mat("hull",color=(0.95,0.95,0.95),roughness=0.6)
+band = extrude2d([(-7.04,-3.44),(4.2,-3.44),(6.24,-2.32),(7.25,0),(6.24,2.32),(4.2,3.44),(-7.04,3.44)],-0.48,-0.22) | bevel(vertical,0.3,segs=3) | mat("band",color=(0.12,0.37,0.55),roughness=0.5)
+deck = extrude2d([(-6.85,-3.25),(4.1,-3.25),(6.0,-2.2),(6.95,0),(6.0,2.2),(4.1,3.25),(-6.85,3.25)],0.98,1.06) | mat("deck",color=(0.6,0.48,0.33),roughness=0.8)
+rail = tube([(-6.7,-3.28,1.6),(4.1,-3.28,1.6),(5.95,-2.22,1.6),(6.85,0,1.6),(5.95,2.22,1.6),(4.1,3.28,1.6),(-6.7,3.28,1.6)],r=0.035) | add(cyl(0.025,0.56,segs=10,at=[(-6.7,-3.28,1.33),(-6.7,3.28,1.33),(-5.3,-3.28,1.33),(-5.3,3.28,1.33),(-3.9,-3.28,1.33),(-3.9,3.28,1.33),(-2.5,-3.28,1.33),(-2.5,3.28,1.33),(-1.1,-3.28,1.33),(-1.1,3.28,1.33),(0.3,-3.28,1.33),(0.3,3.28,1.33),(1.7,-3.28,1.33),(1.7,3.28,1.33),(3.1,-3.28,1.33),(3.1,3.28,1.33)])) | mat("rail",color=(0.37,0.42,0.45),metallic=0.5,roughness=0.4)
+cabin = box(2.6,2.4,1.7,at=(-5.2,0,1.9)) | bevel(vertical,0.15,segs=2) | mat("cabin",color=(0.87,0.9,0.92),roughness=0.5)
+windows = box(2.64,2.44,0.4,at=(-5.2,0,2.35)) | bevel(vertical,0.15,segs=2) | mat("windows",color=(0.12,0.22,0.3),roughness=0.15,metallic=0.3)
+cabin_roof = box(3.0,2.8,0.12,at=(-5.2,0,2.81)) | bevel(vertical,0.2,segs=2) | mat("cabin_roof",color=(0.12,0.37,0.55),roughness=0.5)
+funnel = cyl(0.32,0.9,segs=28,at=(-5.9,0,3.3)) | mat("funnel",color=(0.95,0.95,0.95),roughness=0.5)
+funnel_top = cyl(0.33,0.22,segs=28,at=(-5.9,0,3.8)) | mat("funnel_top",color=(0.75,0.15,0.12),roughness=0.5)
+rings = union([torus(0.2,0.05,segs=24,rings=10) | rot(90,0,0) | move(-1.8,-3.33,1.35), torus(0.2,0.05,segs=24,rings=10) | rot(90,0,0) | move(2.4,3.33,1.35)]) | mat("lifering",color=(0.95,0.45,0.1),roughness=0.6)
