@@ -1,0 +1,13 @@
+# Hair straightener for the power lab Home scene. Coordinates are one arm's group (three.js), sculta z = three y.
+# paddle and tip are added to each arm; plate is added twice and moved up or down; hinge and cord sit in the appliance group.
+_prof = [(-0.08, -0.17), (0.4, -0.2), (1.5, -0.24), (1.95, -0.24), (2.05, -0.22), (2.1, -0.17), (2.1, 0.17), (2.05, 0.22), (1.95, 0.24), (1.5, 0.24), (0.4, 0.2), (-0.08, 0.17)]
+paddle = extrude2d(_prof, -0.1, 0.1) | bevel(all, 0.03, segs=2) | mat("st_paddle", color=(0.4, 0.22, 0.31), roughness=0.4)
+_grip = box(0.05, 0.36, 0.02)
+grips = _grip | pattern_linear(6, step=(0.1, 0, 0)) | move(0.25, 0, 0.105) | mat("st_grip", color=(0.25, 0.13, 0.2), roughness=0.6)
+tip = box(0.2, 0.44, 0.24, at=(2.02, 0, 0)) | bevel(all, 0.06, segs=2) | mat("st_tip", color=(0.09, 0.13, 0.17), roughness=0.55)
+plate = box(1.09, 0.39, 0.07, at=(1.43, 0, 0)) | bevel(vertical, 0.04, segs=2) | mat("st_plate", color=(0.9, 0.68, 0.29), metallic=0.65, roughness=0.3)
+_stripe = box(0.95, 0.025, 0.02)
+lines = _stripe | pattern_linear(5, step=(0, 0.07, 0)) | move(1.43, -0.14, 0.04) | mat("st_lines", color=(0.98, 0.84, 0.5), metallic=0.5, roughness=0.25)
+hinge = cyl(0.15, 0.56, axis=y, segs=32, at=(-0.9, 0, 0.25)) | mat("st_hinge", color=(0.64, 0.7, 0.76), metallic=0.7, roughness=0.3)
+caps = cyl(0.17, 0.05, axis=y, segs=32, at=[(-0.9, 0.3, 0.25), (-0.9, -0.3, 0.25)]) | mat("st_cap", color=(0.09, 0.13, 0.17), roughness=0.5)
+cord = tube([(-1.04, 0, 0.22), (-1.35, 0, 0.16), (-1.6, 0.1, 0.06)], r=0.05) | mat("st_cord", color=(0.09, 0.13, 0.17), roughness=0.6)

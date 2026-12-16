@@ -317,6 +317,7 @@ html body .screens .controls .bench-hint[hidden]{display:none}
 </main>
 <script src="vendor/three.min.js"></script>
 <script src="look3d.js"></script>
+<script src="model-kit.js"></script>
 <script>
 window.LAB = {
  screens: [{"id":"power","name":"Power","tab":"power"},{"id":"series","name":"Series","tab":"series"},{"id":"parallel","name":"Parallel","tab":"parallel"},{"id":"domestic","name":"Home","tab":"domestic"},{"id":"chal","name":"Challenge","tab":"chal"}],
@@ -810,15 +811,27 @@ const circuitBench=(()=>{
     updates.push(v=>{sw(v.enabled[n]);r(v.resistances[n].toFixed(1)+' Ω');meter(amps(v.currents[n]))});
    }
   }
+  // Optional Sculta model for an appliance. The plain meshes stay until it loads.
+  function sculta(name,attach){
+   const here=scene;
+   ModelKit.mount(T,name,()=>scene===here,parts=>{
+    for(const key in parts)parts[key].traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=!simple});
+    attach(parts);dirty=true;refresh();
+   });
+  }
   function dryer(x,z){
    const g=group(x,.64,z);
    const handle=block(g,ink,.29,-.11,.58,.46,.5,1.28,.12);handle.rotation.y=.23;
-   block(g,red,.24,.17,.58,.22,.1,.31,.04);
-   cylinder(g,0x057e89,0,0,0,.57,1.32,'x',.43);
-   cylinder(g,black,-.84,0,0,.4,.43,'x',.24);
-   cylinder(g,metal,.68,0,0,.54,.1,'x');
-   cylinder(g,ink,.735,0,0,.49,.018,'x');
-   cylinder(g,ink,-1.064,0,0,.2,.015,'x');
+   const plain=[handle,block(g,red,.24,.17,.58,.22,.1,.31,.04),
+    cylinder(g,0x057e89,0,0,0,.57,1.32,'x',.43),
+    cylinder(g,black,-.84,0,0,.4,.43,'x',.24),
+    cylinder(g,metal,.68,0,0,.54,.1,'x'),
+    cylinder(g,ink,.735,0,0,.49,.018,'x'),
+    cylinder(g,ink,-1.064,0,0,.2,.015,'x')];
+   sculta('dryer',parts=>{
+    plain.forEach(m=>m.visible=false);
+    for(const key of ['body','intake','grille','nozzle','backdisc','handle','button','cord'])if(parts[key])g.add(parts[key]);
+   });
    const fan=group(.75,0,0,g);
    for(let i=0;i<3;i++)block(fan,metal,0,0,0,.06,.94,.1).rotation.x=i*Math.PI/3;
    const light=cylinder(g,black,.15,.54,0,.09,.05);
@@ -830,22 +843,40 @@ const circuitBench=(()=>{
    if(i===2)return dryer(x,z);
    const g=group(x,0,z);
    if(i===0){
-    block(g,black,0,.16,.4,1.38,.18,.53,.06);
-    block(g,metal,0,.36,.32,.24,.54,.22);
+    const plain=[block(g,black,0,.16,.4,1.38,.18,.53,.06),block(g,metal,0,.36,.32,.24,.54,.22)];
     const tv=group(0,.76,0,g);tv.rotation.x=.53;
-    block(tv,black,0,0,0,2.12,.19,1.42,.1);
+    plain.push(block(tv,black,0,0,0,2.12,.19,1.42,.1));
     const panel=block(tv,ink,0,.114,0,1.94,.055,1.18);
+    // The lab keeps the screen panel and picture, which change when the TV is switched on.
+    sculta('tv',parts=>{
+     plain.forEach(m=>m.visible=false);
+     for(const key of ['base','neck'])if(parts[key])g.add(parts[key]);
+     for(const key of ['bezel','lip','back','logo'])if(parts[key])tv.add(parts[key]);
+    });
     const onScreen=group(0,.15,0,tv);
     for(let j=0;j<5;j++)block(onScreen,[0x57d6dc,0xffc855,0xf7f3e5,0xf39486,0x3c80b1][j],(j-2)*.33,0,0,.33,.02,.89);
     return on=>{onScreen.visible=on;panel.material=mat(on?0xa6e6f7:ink)};
    }
    g.rotation.y=-.45;
+   const arms=[],plain=[];
    for(let j=0;j<2;j++){
-    const arm=group(-1,.22,0,g);arm.rotation.z=.24*j;
-    block(arm,0x653950,1,0,0,2.16,.21,.48,.14);
-    block(arm,brass,1.43,j?-.12:.12,0,1.09,.07,.39);
+    const arm=group(-1,.22,0,g);arm.rotation.z=.24*j;arms.push(arm);
+    plain.push(block(arm,0x653950,1,0,0,2.16,.21,.48,.14));
+    plain.push(block(arm,brass,1.43,j?-.12:.12,0,1.09,.07,.39));
    }
-   cylinder(g,metal,-.9,.25,0,.14,.53,'z');
+   plain.push(cylinder(g,metal,-.9,.25,0,.14,.53,'z'));
+   sculta('straightener',parts=>{
+    if(!parts.paddle||!parts.plate)return;
+    plain.forEach(m=>m.visible=false);
+    arms.forEach((arm,j)=>{
+     for(const key of ['paddle','tip'])if(parts[key])arm.add(parts[key].clone());
+     if(parts.grips){const grips=parts.grips.clone();if(!j)grips.position.y=-.21;arm.add(grips)}
+     // Each hot plate faces the other arm.
+     const face=new T.Group();face.position.y=j?-.12:.12;if(j)face.rotation.x=Math.PI;arm.add(face);
+     face.add(parts.plate.clone());if(parts.lines)face.add(parts.lines.clone());
+    });
+    for(const key of ['hinge','caps','cord'])if(parts[key])g.add(parts[key]);
+   });
    const light=cylinder(g,ink,-.38,.49,0,.087,.04);
    return on=>{light.material=mat(on?0x8dffa7:ink)};
   }
