@@ -375,7 +375,7 @@ function plateDemo(T,g,parent){
   for(const key of ['north','south'])parts[key].material=g.surface(key);
   parts.post.material=g.surface('iron');parts.rod.material=g.surface('brass');
   fixed.forEach(m=>m.visible=false);
-  for(const key of ['north','south','shoes','clamps','post','foot','bearing','rod','caps'])if(parts[key])parent.add(parts[key]);
+  for(const key of ['north','south','shoes','yoke','post','foot','bearing','rod','caps'])if(parts[key])parent.add(parts[key]);
  });
  return (s,p)=>{arm.rotation.z=s.swing;solid.visible=!!p.closed;slots.visible=!p.closed;};
 }
