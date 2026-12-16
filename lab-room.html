@@ -6,6 +6,8 @@
 <title>Virtual Science Lab: walk to a bench, open a lab</title>
 <meta name="description" content="Walk around a 3D school science lab as a student and open any of the 3D simulations from its bench. English and Arabic.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="floating-lab.css">
+<script src="floating-lab.js"></script>
 <style>
 :root{--ink:#13232b;--muted:#5b6b73;--bg:#e9eef0;--card:#ffffffee;--accent:#1f7a8c;--hot:#e07b00;--chem:#9b4fb0;--phys:#2f6fd0;font-family:"IBM Plex Sans",system-ui,"Segoe UI",Tahoma,sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#cfd8dc;color:var(--ink)}
@@ -285,8 +287,17 @@ function roomLabels(){
  controls.hidden=!active;
  controls.setAttribute('aria-expanded',String(!roomBar.classList.contains('room-clean')));
 }
+window.FloatingLab?.(document.body,()=>{
+ const ar=L==='ar',t=(en,arabic)=>ar?arabic:en;
+ return {ar,t,view:false,panel:roomBar,fields:[],checks:[],readings:[],
+  choices:Object.keys(VN).map(key=>({label:VN[key][ar?1:0],on:mode===key,run:()=>setMode(key)})),
+  actions:[{label:t('Help','مساعدة'),run:()=>document.getElementById('helpBtn').click()}],
+  language:()=>document.getElementById('lang').click(),exit:()=>full.click()};
+});
+
 function roomWide(on){
  roomBar.classList.toggle('room-wide',on);
+ document.body.classList.toggle('fc-room',on);
  roomBar.classList.remove('room-clean');
  roomLabels();
 }
