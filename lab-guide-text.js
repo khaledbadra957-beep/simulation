@@ -445,12 +445,12 @@
     },
     'light-lab.html': {
       big: "Light spreads out. Filters select what reaches us.",
-      tryThis: ["Double the distance. Compare the lux readings.", "Mix two lights. Switch to paints and compare.", "Turn the second filter from 0° to 90°.", "Move the observed line to 491 nm."],
+      tryThis: ["Double the distance. Compare the lux readings.", "Mix two lights. Switch to paints and compare.", "Turn the second filter from 0° to 90°.", "Compare the 486 nm line at rest and at a recession speed of 6.55 × 10⁶ m/s."],
       words: [["Flux", "Visible light output in lumens."], ["Illuminance", "Luminous flux per square metre."], ["Polarizer", "A filter that selects a direction of vibration."], ["Red shift", "A spectral line moves to a longer wavelength."]],
       goals: ["Test the inverse-square law.", "Distinguish addition from absorption.", "Use Malus’s law and estimate radial speed."],
       mis: [["Twice as far means half as bright.", "The same flux spreads over four times the area."], ["A red shift turns a line red.", "The line moves toward longer wavelengths. It may still look blue."]],
       qs: ["How can you keep illuminance fixed at twice the distance?", "What do cyan and yellow paints reflect together?", "What fraction of polarized light passes at 60°?"],
-      flow: [["4 min", "Lamp", "Double the distance. Compare the lux readings."], ["4 min", "Colour", "Mix two lights. Switch to paints and compare."], ["4 min", "Polarizers", "Turn the second filter from 0° to 90°."], ["4 min", "Red shift", "Move the observed line to 491 nm."]]
+      flow: [["4 min", "Brightness", "Double the distance. Compare the lux readings."], ["4 min", "Colour mixing", "Mix two lights. Switch to paints and compare."], ["4 min", "Polarizers", "Turn the second filter from 0° to 90°."], ["4 min", "Red shift", "Compare the 486 nm line at rest and at a recession speed of 6.55 × 10⁶ m/s."]]
     },
     'electrons-lab.html': {
       big: 'Electrons fill orbitals from the lowest energy up (aufbau), two per orbital with opposite spins (Pauli), one per orbital before pairing (Hund). The outer electrons explain where an element sits in the table and its trends.',
