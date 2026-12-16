@@ -1,0 +1,6 @@
+# Box of nitrile gloves with one glove poking out of the top slot. Origin is the old box centre (.95 x .55 tall x .5 deep).
+# The printed label stays a plane in the lab. Front faces -y. Z up.
+box = box(0.95, 0.5, 0.55) | bevel(all, 0.025, segs=2) | cut(cyl(0.12, 0.2, segs=28, at=(0, 0, 0.28)) | scale(2.4, 1, 1)) | mat("glove_box", color=(0.18, 0.5, 0.75), roughness=0.7)
+_palm = box(0.22, 0.06, 0.2) | bevel(all, 0.025, segs=2)
+_fingers = union([cyl(0.025, 0.14, segs=12, at=(-0.075 + 0.05*i, 0, 0.16)) for i in range(4)] + [cyl(0.027, 0.11, segs=12, at=(0.14, 0, 0.0)) | rot(0, 50, 0)])
+glove = _palm | add(_fingers) | rot(0, 14, 0) | move(0.08, 0, 0.38) | mat("glove", color=(0.29, 0.61, 0.84), roughness=0.45)
