@@ -93,14 +93,22 @@ function cartModel(TH){const cart=new TH.Group(),paint=new TH.MeshStandardMateri
   const run=new TH.Mesh(wr,tyre);run.rotation.x=Math.PI/2;run.position.set(x,.33,z);cart.add(run);const h=new TH.Mesh(hub,chrome);h.rotation.x=Math.PI/2;h.position.set(x,.33,z);cart.add(h);   // running wheel on top
   const up=new TH.Mesh(wu,tyre);up.rotation.x=Math.PI/2;up.position.set(x,-.25,z);cart.add(up);                                         // up-stop wheel under the rail
   const side=new TH.Mesh(wu,tyre);side.position.set(x,0,z+.23*sd);cart.add(side)}));                                                  // side wheel outside the rail
- Look3D.cast(cart,true,true);return {cart,body}}
+ Look3D.cast(cart,true,true);
+ // Sculta cart: same size and wheel places; the body keeps the lab's paint material, so the highlight colour still works.
+ const plain=cart.children.slice();ModelKit.mount(TH,'coaster-cart',()=>true,parts=>{plain.forEach(m=>m.visible=false);
+  parts.body.traverse(m=>{if(m.isMesh)m.material=paint});['body','trim','seat','lapbar','bumpers','lamp','chassis','wheels','hubs'].forEach(n=>{if(parts[n])cart.add(Look3D.cast(parts[n],true,true))})});
+ return {cart,body}}
 function treeSet(TH){const pos=[],r=(s=>()=>(s=s*16807%2147483647)/2147483647)(11);
  for(let i=0;i<70;i++){const x=-60+r()*230,z=-16-r()*70;pos.push([x,z,.8+r()*.7])}
  for(let i=0;i<24;i++){const left=r()<.5,x=left?-20-r()*40:120+r()*40,z=-10+r()*60;pos.push([x,z,.8+r()*.6])}
  const trunk=new TH.CylinderGeometry(.22,.32,1.6,7);trunk.translate(0,.8,0);const c1=new TH.ConeGeometry(1.9,3.6,8);c1.translate(0,3,0);const c2=new TH.ConeGeometry(1.35,2.8,8);c2.translate(0,4.6,0);
  const tm=new TH.MeshStandardMaterial({color:0x5a4330,roughness:.9,envMapIntensity:.3}),lm=new TH.MeshStandardMaterial({color:0x4f7d45,roughness:.85,envMapIntensity:.3}),g=new TH.Group(),m4=new TH.Matrix4();
  [[trunk,tm],[c1,lm],[c2,lm]].forEach(([geo,mat])=>{const im=new TH.InstancedMesh(geo,mat,pos.length);pos.forEach((p,i)=>{m4.makeScale(p[2],p[2],p[2]);m4.setPosition(p[0],0,p[1]);im.setMatrixAt(i,m4)});im.castShadow=true;g.add(im)});
- g.userData.leaf=lm;return g}
+ g.userData.leaf=lm;
+ // Sculta pine: tiered crown on the same instances; the lab keeps its own trunk and leaf materials.
+ ModelKit.mount(TH,'pine-tree',()=>true,parts=>{const geo=n=>{let out=null;parts[n].updateMatrixWorld(true);parts[n].traverse(m=>{if(m.isMesh&&!out)out=m.geometry.clone().applyMatrix4(m.matrixWorld)});return out};
+  const t=geo('trunk'),l=geo('leaves');if(!t||!l)return;const ims=g.children;ims[0].geometry=t;ims[1].geometry=l;ims[2].visible=false});
+ return g}
 RC.three={fov:m=>m==='ride'?75:48,shadows:true,
  build(TH,scene,S,C,R){const L3=window.Look3D;G3.R=R;G3.envs=G3.envs||{};G3.trk=[];
   if(!G3.made){G3.made=true;   // made once; a reset only puts the same objects back in the scene
