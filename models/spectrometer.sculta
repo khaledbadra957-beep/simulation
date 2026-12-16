@@ -1,11 +1,11 @@
 # Grating telescope and collimator. Each tube lies along its own local axis (three.js y = sculta z), centred.
 # Telescope: -z end faces the grating, eyepiece at +z.
-telescope = cyl(0.115, 0.66, segs=40, at=(0, 0, 0.0)) | mat("spec_tube", color=(0.2, 0.42, 0.46), metallic=0.4, roughness=0.35)
+telescope = cyl(0.115, 0.66, segs=40, at=(0, 0, 0.0)) | mat("spec_tube", color=(0.36, 0.6, 0.65), metallic=0.15, roughness=0.35)
 hood = cyl(0.15, 0.2, segs=40, at=(0, 0, -0.42)) | shell(0.025, open_top=false) | mat("spec_dark", color=(0.07, 0.08, 0.1), metallic=0.5, roughness=0.4)
 eyepiece = cyl(0.065, 0.18, segs=32, at=(0, 0, 0.41)) | add(cyl(0.085, 0.05, segs=32, at=(0, 0, 0.5))) | mat("spec_eye", color=(0.08, 0.09, 0.1), metallic=0.4, roughness=0.5)
 rings = torus(0.12, 0.018, segs=40) | move(0, 0, 0.12) | mat("spec_ring", color=(0.78, 0.7, 0.45), metallic=0.9, roughness=0.25)
 rings2 = torus(0.12, 0.018, segs=40) | move(0, 0, -0.2) | mat("spec_ring2", color=(0.78, 0.7, 0.45), metallic=0.9, roughness=0.25)
 # Collimator: -z end holds the lens side, +z end is the slit cap.
-collimator = cyl(0.19, 0.7, segs=40, at=(0, 0, 0.0)) | mat("col_tube", color=(0.28, 0.4, 0.45), metallic=0.4, roughness=0.35)
+collimator = cyl(0.19, 0.7, segs=40, at=(0, 0, 0.0)) | mat("col_tube", color=(0.42, 0.58, 0.64), metallic=0.15, roughness=0.35)
 colends = cyl(0.235, 0.08, segs=40, at=[(0, 0, -0.37), (0, 0, 0.37)]) | mat("col_end", color=(0.08, 0.09, 0.1), metallic=0.5, roughness=0.4)
 slitcap = box(0.06, 0.3, 0.05, at=(0, 0, 0.43)) | add(cyl(0.03, 0.08, axis=x, at=(0.05, 0.1, 0.43))) | mat("col_slit", color=(0.75, 0.78, 0.8), metallic=0.9, roughness=0.25)
