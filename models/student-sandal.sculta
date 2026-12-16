@@ -1,0 +1,4 @@
+# One sandal of the walking student. Origin is the old foot box centre (.1 x .22 x .06); the toes point -y. Z up.
+sole = box(0.1, 0.22, 0.025, at=(0, 0, -0.0175)) | bevel(vertical, 0.04, segs=4) | mat("sole", color=(0.35, 0.27, 0.21), roughness=0.8)
+strap = union([box(0.11, 0.03, 0.03, at=(0, -0.05, 0.005)) | bevel(all, 0.01), box(0.11, 0.025, 0.025, at=(0, 0.03, 0.0)) | bevel(all, 0.008)]) | mat("strap", color=(0.25, 0.18, 0.13), roughness=0.7)
+foot = sphere(0.045, segs=18, rings=12) | scale(1, 2.2, 0.6) | move(0, -0.01, 0.01) | mat("foot", color=(0.78, 0.61, 0.43), roughness=0.5)
