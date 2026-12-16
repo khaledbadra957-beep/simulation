@@ -1,0 +1,26 @@
+<main class="screens">
+ <section class="screen" id="p-lamp" data-screens="lamp" role="tabpanel" aria-label="Lamp" data-no-num="1"></section>
+ <section class="screen" id="p-colour" data-screens="colour" role="tabpanel" aria-label="Colour" data-no-num="1" hidden></section>
+ <section class="screen" id="p-filters" data-screens="filters" role="tabpanel" aria-label="Polarizers" data-no-num="1" hidden></section>
+ <section class="screen" id="p-shift" data-screens="shift" role="tabpanel" aria-label="Red shift" data-no-num="1" hidden></section>
+ <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden aria-label="Challenge">
+  <div class="solo-in" id="chalBox">
+   <div class="benchhead"><h2 id="chalH2"></h2><span class="mono" id="score"></span><button class="btn" id="qLang" type="button"></button></div>
+   <progress max="10" value="0" id="progress" aria-labelledby="chalH2"></progress>
+   <p class="q" id="qText" tabindex="-1"></p>
+   <div class="opts" id="qOpts"></div>
+   <p id="qStatus" role="status"></p>
+   <div class="transport"><button class="btn primary" id="qNext" type="button"></button></div>
+  </div>
+ </section>
+</main>
+
+<script>
+window.LAB = {
+ screens: [{"id":"lamp","name":"Lamp","tab":"lamp"},{"id":"colour","name":"Colour","tab":"colour"},{"id":"filters","name":"Polarizers","tab":"filters"},{"id":"shift","name":"Red shift","tab":"shift"},{"id":"chal","name":"Challenge","tab":"chal"}],
+ tour: [
+  {el:'.screen:not([hidden]) .presets',title:'Guided scenes',text:'Choose a starting point.'},
+  {el:'.screen:not([hidden]) .panel',title:'Try it',text:'Change one value. Watch the diagram.'}
+ ]
+};
+</script>

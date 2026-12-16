@@ -1,0 +1,733 @@
+<!doctype html><html lang="en" class="stage-ui"><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Light</title>
+<meta name="description" content="Move a light sensor, mix lights and paints, turn polarizers and measure the shift of a hydrogen line. Inspire Physics Grade 11, Module 15.">
+<!-- og -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mr Khaled · Science Simulations">
+<meta property="og:title" content="Light · Mr Khaled">
+<meta property="og:description" content="Move a light sensor, mix lights and paints, turn polarizers and measure the shift of a hydrogen line. Inspire Physics Grade 11, Module 15.">
+<meta property="og:url" content="https://khaledbadra957-beep.github.io/simulation/light-lab.html">
+<meta property="og:image" content="https://khaledbadra957-beep.github.io/simulation/og/light-lab.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Light: a picture of the lab">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- /og -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
+<style>
+/* Same lab-bench layout as the other labs. */
+:root{
+  --bg:#EDF1F0; --surface:#F8FAF9; --stage:#FFFFFF;
+  --ink:#13232B; --muted:#52646C; --line:#C6D2D1; --grid:#E2E9E8;
+  --accent:#0A6A88; --accent-ink:#FFFFFF;
+  --a:#2F6FD0; --b:#D88A1C; --prod:#1E8A55; --rose:#C2185B;
+  --brass:#B8913A; --brass-soft:rgba(233,196,106,.45);
+  --ok:#1E8A55; --bad:#C0392B;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --data:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D161A; --surface:#142127; --stage:#0F1B20;
+  --ink:#E7EFF1; --muted:#94A7AE; --line:#2B3D44; --grid:#1C2B31;
+  --accent:#56C3DF; --accent-ink:#06222B;
+  --a:#7FB0FF; --b:#F2B45A; --prod:#4ACB8A; --rose:#FF6FA8;
+  --brass:#E0BC5E; --brass-soft:rgba(201,162,74,.32);
+  --ok:#4ACB8A; --bad:#FF8A7A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D161A; --surface:#142127; --stage:#0F1B20;
+  --ink:#E7EFF1; --muted:#94A7AE; --line:#2B3D44; --grid:#1C2B31;
+  --accent:#56C3DF; --accent-ink:#06222B;
+  --a:#7FB0FF; --b:#F2B45A; --prod:#4ACB8A; --rose:#FF6FA8;
+  --brass:#E0BC5E; --brass-soft:rgba(201,162,74,.32);
+  --ok:#4ACB8A; --bad:#FF8A7A; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1140px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:clamp(18px,3.5vw,40px);display:flex;flex-direction:column;gap:22px}
+@media (min-width:700px){.wrap{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}}
+header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.eyebrow{margin:0;font-family:var(--data);font-size:.8125rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+h1{margin:.15em 0 .2em;font-family:var(--display);font-weight:800;font-size:clamp(2rem,5vw,3.2rem);line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
+h2{margin:0;font-family:var(--display);font-weight:600;font-size:1.25rem;text-wrap:balance}
+h3{margin:0;font-size:1rem}
+.lede{margin:0;max-width:64ch;color:var(--muted);font-size:1.04rem}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+.btn{border:1.5px solid var(--line);background:var(--stage);border-radius:9px;padding:7px 13px;font-weight:700;line-height:1.25}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.small{font-size:.85rem;padding:5px 10px}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible,.tab:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1.5px solid var(--line)}
+.tab{border:0;background:none;color:var(--muted);padding:10px 14px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.bench{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:clamp(12px,2vw,20px);display:flex;flex-direction:column;gap:14px;min-width:0}
+.bench.fs{position:fixed;inset:0;z-index:50;border-radius:0;overflow:auto;padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 14px max(14px,env(safe-area-inset-left,0px))}
+.benchhead{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.note{color:var(--muted);font-size:.9rem;margin:0}
+.mono{font-family:var(--data)}
+canvas.stage{display:block;width:100%;background:var(--stage);border:1px solid var(--line);border-radius:10px;touch-action:manipulation}
+#beaker{height:clamp(300px,34vw,340px)}
+.mkey{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;font-size:.85rem;color:var(--muted)}.mkey i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#kg{height:260px}
+#eg{height:250px;cursor:crosshair}
+.pred{display:flex;gap:6px;flex-wrap:wrap}
+.pred button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:700}
+.pred button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.pred button:hover{border-color:var(--accent)}
+.ans select{max-width:100%}
+
+.transport{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.transport .sep{flex:1 1 auto}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:var(--stage);max-width:100%;align-self:flex-start}
+.seg button{border:0;border-right:1.5px solid var(--line);background:none;padding:6px 12px;font-weight:700;color:var(--muted)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px 26px}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.field{display:flex;flex-direction:column;gap:2px}
+.field-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.field-head label,.flabel{font-weight:700;font-size:.95rem}
+.field-head output{font-family:var(--data);font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{width:100%;height:26px;margin:0;accent-color:var(--accent)}
+.checks{display:flex;flex-wrap:wrap;gap:6px 16px}
+.checks label{display:flex;align-items:center;gap:7px;font-size:.95rem;cursor:pointer;font-weight:700}
+.checks input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.card{background:var(--stage);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.readouts{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.readouts dt{font-size:.82rem;color:var(--muted)}
+.readouts dd{margin:0;font-family:var(--data);font-weight:600;font-size:1.15rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.9rem;color:var(--muted);align-items:center}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ans input,.ans select,select.sel{max-width:100%;font:inherit;font-family:var(--data);padding:6px 9px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.ans input{width:8em}
+.status{font-weight:700;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--stage);margin:0}
+.status.ok{border-color:var(--ok);color:var(--ok)} .status.bad{border-color:var(--bad);color:var(--bad)}
+.tablewrap{overflow-x:auto;border:1.5px solid var(--line);border-radius:10px;background:var(--stage)}
+table{border-collapse:collapse;width:100%;font-family:var(--data);font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-family:var(--body);font-size:.8125rem;color:var(--muted);background:var(--surface)}
+th:first-child,td:first-child{text-align:left}
+tr.pick td{background:var(--brass-soft)}
+tbody tr{cursor:pointer}
+.empty td{text-align:left;color:var(--muted);font-family:var(--body);cursor:default}
+.q{font-size:1.12rem;font-weight:700;margin:0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:600px){.opts{grid-template-columns:1fr}}
+.opts button{text-align:left;border:1.5px solid var(--line);background:var(--stage);border-radius:10px;padding:10px 12px;font-weight:700}
+.opts button.right{border-color:var(--ok);color:var(--ok)} .opts button.wrong{border-color:var(--bad);color:var(--bad)}
+.sol{font-family:var(--data);white-space:pre-wrap;background:var(--stage);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:0;font-size:.92rem}
+.formula{border-left:4px solid var(--accent);padding:.3em 0 .3em 1em;display:flex;flex-direction:column;gap:3px}
+.formula .eq{font-family:var(--data);font-weight:600;font-size:1.15rem}
+.formula .live{font-family:var(--data);font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
+ol.steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+ol.steps li::marker{font-family:var(--data);font-weight:600;color:var(--accent)}
+.runs{display:flex;flex-wrap:wrap;gap:6px}
+.runs span{font-family:var(--data);font-size:.8125rem;border:1.5px solid currentColor;border-radius:999px;padding:2px 9px}
+footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+/* ---------- stage layout (DESIGN.md) ---------- */
+.stage-ui canvas.stage{border:0;border-radius:0}
+.stage-ui .sc-read{position:absolute;top:12px;right:12px;z-index:2;width:250px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stage-ui .chk.two{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+@media (max-width:1100px){.stage-ui .sc-read{width:200px}}
+@media (max-width:860px),(max-height:560px){.stage-ui .sc-read{top:auto;bottom:8px;right:8px;width:170px;padding:6px 8px}.stage-ui .sc-read .readouts{gap:2px 8px}.stage-ui .sc-read dt{font-size:11.5px}.stage-ui .sc-read dd{font-size:12.5px}.stage-ui .sc-read div[style]{display:none}}
+.stage-ui .panel input[type=range]{height:22px}
+.stage-ui .panel .field{gap:0}
+.stage-ui .sc-read dd{white-space:nowrap;font-size:.92rem}
+.stage-ui .sc-read{width:290px}
+.stage-ui .sc-read div[style] dd{white-space:normal;font-size:.85rem}
+.stage-ui #runs:empty{display:none}
+@media (max-width:860px),(max-height:560px){.stage-ui .sc-read{display:none}}
+.stage-ui .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.stage-ui #beaker,.stage-ui #kg{height:auto}
+.stage-ui .play > .extra.tall{height:clamp(170px,32vh,290px)}
+.stage-ui .sc-eq{position:absolute;top:12px;left:14px;z-index:2;font-weight:600;font-size:15px;background:var(--surface);border:1px solid var(--line);padding:6px 10px;border-radius:999px}
+.stage-ui .scene .mkey{position:absolute;left:14px;bottom:10px;z-index:2;font-size:12.5px;background:color-mix(in srgb,var(--surface) 85%,transparent);padding:4px 10px;border-radius:8px}
+.stage-ui .seg{width:100%;align-self:stretch}
+.stage-ui .transport .seg{width:auto}
+.stage-ui .gh .seg{width:auto}
+.stage-ui .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stage-ui .small{font-size:13px}
+.stage-ui .btn.small{min-height:34px;font-size:13.5px;padding:0 10px}
+.stage-ui .pred{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stage-ui .status{font-size:13.5px;padding:7px 10px}
+.stage-ui .readouts{gap:6px 14px}
+.stage-ui .readouts dd{font-size:1rem}
+.stage-ui .sol{font-size:12.5px;padding:8px 10px}
+.stage-ui .morein{display:flex;flex-direction:column;gap:10px;padding-top:8px}
+.stage-ui .flabel{font-size:14px}
+.stage-ui .solo-in > .benchhead{margin-top:4px}
+.stage-ui #eg{height:260px;border:1px solid var(--line);border-radius:10px}
+.stage-ui .solo-in{padding:8px 4px 20px}
+.stage-ui .solo-in .card{background:var(--surface)}
+.stage-ui #exSolve svg{flex:none}
+.stage-ui details.own summary{cursor:pointer;font-weight:700;list-style:none}.stage-ui details.own summary::-webkit-details-marker{display:none}.stage-ui details.own summary::before{content:"+ ";font-family:var(--data)}.stage-ui details.own[open] summary::before{content:"− "}
+.stage-ui .ownf{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 18px;margin:10px 0}
+.stage-ui .ownf label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}.stage-ui .ownf label.ck{flex-direction:row;align-items:center;gap:8px;align-self:end;min-height:38px}
+.stage-ui .ownf span{display:flex;align-items:center;gap:6px;font:600 14px var(--data);color:var(--muted)}
+.stage-ui .ownf input[type=number],.stage-ui .ownf select{width:7.5em;font:600 15px var(--data);padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--stage);color:var(--ink)}
+.stage-ui .ownf input[aria-invalid="true"]{border-color:var(--bad)}
+@media (max-width:860px),(max-height:560px){.stage-ui .play > .extra.tall{height:220px}.stage-ui .scene .mkey{display:none}.stage-ui .sc-eq{font-size:12.5px;top:8px;left:8px}}
+
+
+/* ---------- this lab ---------- */
+html body .lg-home .cards{max-width:820px}
+html body .tour-offer{bottom:auto!important;top:64px!important}
+html body .lg-home .lang-btn{margin-block:0 16px}
+html body .screens .btn,html body .lg-home .btn,html body .screens input{min-height:44px;min-width:44px}
+html body .screens :focus-visible,html body .lg-nav button:focus-visible,html body .lg-home button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+html body .screens .scene{display:flex;flex-direction:column;align-items:center;touch-action:pan-y;cursor:auto;background:linear-gradient(var(--stage),var(--sunk));padding:12px}
+html body .scene h2{margin:0;font-size:clamp(17px,1.6vw,25px);line-height:1.4;text-align:center;color:var(--ink)}
+.apparatus{display:block;width:100%;min-height:0;height:0;flex:1 1 0;margin-block:10px}
+.apparatus text{fill:var(--ink);font:600 22px var(--body);text-anchor:middle}
+.apparatus .reading{fill:var(--accent);font:600 22px var(--data)}
+.apparatus .hot{fill:var(--c-terra)}
+html body .meters{display:flex;width:100%;max-width:850px;gap:8px;margin:0}
+.meter{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-ctl);padding:9px 4px;text-align:center}
+.meter dt,.values dt{font-size:14px;color:var(--muted);font-weight:600}
+.meter dd,.values dd{margin:0;color:var(--accent);font-weight:700}
+.meter dd{font-size:clamp(18px,1.6vw,26px)}
+.meter bdi,.values bdi,.equation bdi,.reason bdi{font-family:var(--data);overflow-wrap:anywhere}
+html body .screens .summary{text-align:center;line-height:1.55;margin:0}
+.equation{font-size:clamp(16px,1.35vw,21px);font-weight:600;color:var(--accent)}
+.reason{font-size:16px;margin-top:4px}
+html body .play .transport{align-items:center;justify-content:space-between;gap:6px}
+.play a{color:var(--accent);font-weight:700;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;text-align:center}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+html body .screens .presets .btn{flex:1;white-space:normal;font-size:14px;padding:6px}
+html body .screens .btn[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+html body .controls .btn{display:flex;width:100%;align-items:center;gap:6px;margin-top:8px;white-space:normal;justify-content:center}
+
+html body .panel .field{margin-block:6px}
+html body .controls .note{margin:10px 0 0;font-size:14px}
+html body .panel .values{margin:0;display:grid;gap:10px}
+.values dd{font-size:16px}
+.screen:lang(ar),.screen:lang(ar) :is(h2,button,a,.note,label),.lg-nav :lang(ar),.lg-home:lang(ar),.lg-home:lang(ar) :is(b,h1),#chalBox[dir=rtl]{font-family:var(--arabic);line-height:1.65}
+html body #p-chal .opts button{scroll-margin:72px 0 124px}
+#chalBox .benchhead{gap:12px;flex-wrap:wrap}
+#chalH2{flex:1}
+#chalBox progress{width:100%;height:8px;accent-color:var(--accent)}
+#chalBox .opts button{min-height:56px;white-space:normal;text-align:start;overflow-wrap:anywhere}
+#chalBox .opts button.right{border:2px solid var(--ok-fg);color:var(--ok-fg);opacity:1}
+#chalBox .opts button.wrong{border:2px solid var(--bad-fg);color:var(--bad-fg);opacity:1}
+#qStatus{min-height:32px;font-weight:700}
+@media(max-width:860px){
+ html body .screens .scene{aspect-ratio:auto;min-height:340px;max-height:none;padding:8px 4px}
+ .apparatus{flex-basis:auto;height:52vw;max-height:330px}
+ .meter dt{font-size:13px}
+ .meter dd{font-size:15px}
+ html body .meters{gap:4px}
+ html body .play .transport{flex-wrap:wrap;font-size:13px}
+ html body .play .transport .btn{padding-inline:9px}
+ html body .screens .summary{padding:8px}
+ .equation,.reason{font-size:14px}
+}
+
+.apparatus,.apparatus text{direction:ltr;unicode-bidi:isolate}
+.paused .apparatus *{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.apparatus *{animation:none!important}}
+html body .screens .panel .group{padding-block:12px}
+html body .screens .panel .controls{gap:4px}
+html body .screens .panel .field{margin-block:2px}
+html body .screens .panel .controls .btn{margin-top:4px;padding-inline:5px}
+html body .controls .field-head{gap:3px}
+html body .controls h3{font-size:15px;margin:10px 0 0}
+.related{display:flex;gap:0 16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.related a{font-size:14px}
+@media(max-width:860px){
+ .related{flex:1;min-width:0}
+ .related a{font-size:13px;flex:1;justify-content:center}
+ .apparatus{margin-block:4px}
+ html body .screens .scene{min-height:0}
+ html body .meter{padding-block:5px}
+
+}
+@media(max-width:860px) and (min-height:740px){
+ html body .screens .play{display:contents}
+ html body .screens .scene{position:sticky;top:var(--tb-h);z-index:3;box-shadow:var(--sh-card)}
+ html body .screens .apparatus{height:min(52vw,27vh)}
+ html body .screens .panel :is(button,input),html body .screens .transport :is(button,a){scroll-margin:calc(var(--tb-h) + 27vh + 150px) 0 calc(var(--bar-h) + 14px)}
+}
+
+html body .screens .scene{overflow:hidden}
+html body .apparatus .small{font-size:19px}
+html body .apparatus .white{fill:white}
+html body .apparatus .num{fill:var(--accent);font:600 23px var(--data)}
+html body .screens .group summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;line-height:2.5;color:var(--accent)}
+.steps{font:500 15px/1.85 var(--data);overflow-wrap:anywhere}
+html body .screens .field-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+html body .screens .field-head output{font:600 16px var(--data);color:var(--accent)}
+html body .screens .field input{width:100%;accent-color:var(--accent)}
+html body .screens .panel .note{line-height:1.55;color:var(--ink);font-size:16px}
+html body .screens .scene .meter{overflow-wrap:anywhere}
+.apparatus:lang(ar) text{font-family:var(--arabic)}
+@media(max-width:860px){
+ html body .play .transport{flex-wrap:nowrap}
+ html body .screens .scene h2{font-size:16px}
+ html body .screens .meters .meter dd{font-size:14px}
+}
+@media(max-height:650px) and (min-width:861px){
+ html body .screens .play{overflow-y:auto}
+ html body .screens .scene{min-height:330px}
+}
+</style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
+
+<header class="topbar">
+ <a class="tb-back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+ <h1>Light</h1>
+ <span class="tb-tag">Physics · G11</span>
+ <span class="tb-space"></span>
+ <button class="tb-btn" type="button" data-tool="fs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Full screen</span></button>
+ <button class="tb-btn" type="button" data-tool="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span>Dark</span></button>
+</header>
+<button id="fsBtn" type="button" hidden></button><button id="themeBtn" type="button" hidden></button>
+<div class="tabs" role="tablist" hidden>
+ <button class="tab" role="tab" aria-selected="true" data-tab="lamp" aria-controls="p-lamp">Lamp</button>
+ <button class="tab" role="tab" aria-selected="false" data-tab="colour" aria-controls="p-colour">Colour</button>
+ <button class="tab" role="tab" aria-selected="false" data-tab="filters" aria-controls="p-filters">Polarizers</button>
+ <button class="tab" role="tab" aria-selected="false" data-tab="shift" aria-controls="p-shift">Red shift</button>
+ <button class="tab" role="tab" aria-selected="false" data-tab="chal" aria-controls="p-chal">Challenge</button>
+</div>
+<main class="screens">
+ <section class="screen" id="p-lamp" data-screens="lamp" role="tabpanel" aria-label="Lamp" data-no-num="1"></section>
+ <section class="screen" id="p-colour" data-screens="colour" role="tabpanel" aria-label="Colour" data-no-num="1" hidden></section>
+ <section class="screen" id="p-filters" data-screens="filters" role="tabpanel" aria-label="Polarizers" data-no-num="1" hidden></section>
+ <section class="screen" id="p-shift" data-screens="shift" role="tabpanel" aria-label="Red shift" data-no-num="1" hidden></section>
+ <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden aria-label="Challenge">
+  <div class="solo-in" id="chalBox">
+   <div class="benchhead"><h2 id="chalH2"></h2><span class="mono" id="score"></span><button class="btn" id="qLang" type="button"></button></div>
+   <progress max="10" value="0" id="progress" aria-labelledby="chalH2"></progress>
+   <p class="q" id="qText" tabindex="-1"></p>
+   <div class="opts" id="qOpts"></div>
+   <p id="qStatus" role="status"></p>
+   <div class="transport"><button class="btn primary" id="qNext" type="button"></button></div>
+  </div>
+ </section>
+</main>
+
+<script>
+window.LAB = {
+ screens: [{"id":"lamp","name":"Lamp","tab":"lamp"},{"id":"colour","name":"Colour","tab":"colour"},{"id":"filters","name":"Polarizers","tab":"filters"},{"id":"shift","name":"Red shift","tab":"shift"},{"id":"chal","name":"Challenge","tab":"chal"}],
+ tour: [
+  {el:'.screen:not([hidden]) .presets',title:'Guided scenes',text:'Choose a starting point.'},
+  {el:'.screen:not([hidden]) .panel',title:'Try it',text:'Change one value. Watch the diagram.'}
+ ]
+};
+</script>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fx=(x,d=2)=>Number(x).toFixed(d);
+const sup=e=>String(e).split('').map(ch=>ch==='-'?'⁻':ch==='+'?'⁺':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+ch]).join('');
+const sci=(v,d=2)=>{if(!isFinite(v))return '–';if(v===0)return '0';let e=Math.floor(Math.log10(Math.abs(v)));let m=v/Math.pow(10,e);if(Math.abs(+m.toFixed(d))>=10){m/=10;e++}return `${m.toFixed(d)} × 10${sup(e)}`};
+/* number input: 4.86e-7, 4.86×10^-7, 4.86x10-7, commas */
+function num(s){if(s==null)return NaN;s=String(s).trim().replace(/,/g,'.').replace(/−/g,'-').replace(/[()]/g,'').replace(/\s/g,'');s=s.replace(/[x×*·]10\^?(-?\d+)/i,'e$1');return s===''?NaN:Number(s)}
+
+/* ---------- theme, tabs, full screen ---------- */
+const root=document.documentElement;
+const isDark=()=>{const t=root.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+let C={};
+function readColors(){const s=getComputedStyle(root);['stage','surface','ink','muted','line','grid','accent','brass','rose','ok','bad','a','b','prod'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim())}
+const themeLabel=()=>{$('#themeBtn').textContent=isDark()?'Light mode':'Dark mode';readColors();drawAll()};
+try{const t=localStorage.getItem('site-theme');if(t)root.setAttribute('data-theme',t)}catch(e){}
+new MutationObserver(()=>themeLabel()).observe(root,{attributes:true,attributeFilter:['data-theme']});
+$('#themeBtn').onclick=()=>{const n=isDark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('site-theme',n)}catch(e){}themeLabel()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeLabel);
+let tab='lamp';
+const TABS=["lamp", "colour", "filters", "shift", "chal"];
+$$('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));TABS.forEach(t=>$('#p-'+t).hidden=t!==tab);drawAll()});
+$('#fsBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen?.()}catch(e){}$('#fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen';setTimeout(drawAll,60)};
+document.addEventListener('fullscreenchange',()=>{$('#fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen';setTimeout(drawAll,60)});
+function segPick(btn){btn.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===btn))}
+function fit(c){const r=c.getBoundingClientRect();const d=window.devicePixelRatio||1;const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w,h}}
+function txt(x,s,a,b,col,size=12,align='left',base='alphabetic',wt=500,fam='"IBM Plex Mono",monospace'){x.fillStyle=col;x.font=`${wt} ${size}px ${fam}`;x.textAlign=align;x.textBaseline=base;x.fillText(s,a,b)}
+const go=id=>{const b=document.querySelector('.lg-nav [data-ph="'+id+'"]');if(b&&root.getAttribute('data-screen')!==id)b.click();else{const t=LAB.screens.find(s=>s.id===id);if(t){const tb=document.querySelector('.tab[data-tab="'+t.tab+'"]');if(tb&&tab!==t.tab)tb.click()}}};
+
+
+const bi=(en,ar)=>({en,ar});
+let lang='en';
+try{if(localStorage.getItem('site-lang')==='ar')lang='ar'}catch{}
+const tr=(en,ar)=>lang==='ar'?ar:en;
+const isolate=text=>`\u2066${text}\u2069`;
+const math=text=>`<bdi dir="ltr">${text}</bdi>`;
+
+const names={
+ lamp:bi("Lamp","المصباح"),
+ colour:bi("Colour","الألوان"),
+ filters:bi("Polarizers","الاستقطاب"),
+ shift:bi("Red shift","الانزياح الأحمر"),
+ chal:bi("Challenge","تحدٍّ")
+};
+const related=()=>`<a href="optics-lab.html">${tr('Mirrors and lenses','المرايا والعدسات')} ↗</a>`;
+// Worked presets use older McGraw-Hill examples pending Saudi edition review.
+// OWN NUMBERS: comparison presets, ranges and challenge variations.
+const scenes={
+ lamp:{
+  presets:[['Example 1','مثال ١',{flux:1750,r:2.5}],['Twice as far','ضعف البعد',{flux:1750,r:5}],['Half as far','نصف البعد',{flux:1750,r:1.25}]],
+  fields:()=>[['flux','Luminous flux','التدفق الضوئي',0,4000,25,'lm'],['r','Distance','البعد',.5,5,.05,'m',2]],
+  tip:()=>tr('The point source shines equally in all directions. The sensor faces the lamp. Double the distance and watch the dot.','يشعّ المصدر النقطي بالتساوي في كل الاتجاهات. يواجه المستشعر المصباح. ضاعف البعد وراقب النقطة.'),
+  render:lamp
+ },
+ colour:{
+  modes:true,
+  presets:[['Lights','أضواء',{paint:false,a:100,b:100,c:100}],['Paints','أصباغ',{paint:true,a:100,b:100,c:100}]],
+  fields:s=>(s.paint?[['Cyan','سماوي'],['Magenta','أرجواني'],['Yellow','أصفر']]:[['Red','أحمر'],['Green','أخضر'],['Blue','أزرق']]).map(([en,ar],i)=>['abc'[i],en,ar,0,100,5,'%']),
+  tip:s=>s.paint?tr('Ideal paints on white paper absorb parts of white light. Set magenta to zero. Real pigments vary.','تمتص الأصباغ المثالية على ورق أبيض أجزاء من الضوء الأبيض. اجعل الأرجواني صفرًا. تختلف الأصباغ الحقيقية.'):tr('Each beam adds light to the dark screen. Turn blue down to zero and look at the centre.','تضيف كل حزمة ضوءًا إلى الشاشة الداكنة. اخفض الأزرق إلى الصفر وراقب المركز.'),
+  render:colour
+ },
+ filters:{
+  presets:[['Parallel','متوازيان',{angle:0}],['Half','النصف',{angle:45}],['Crossed','متعامدان',{angle:90}]],
+  fields:()=>[['angle','Angle between axes','الزاوية بين المحورين',0,180,1,'°']],
+  tip:()=>tr('Unpolarized light first passes an ideal polarizer. Use the intensity after it as I₁ in Malus’s law.','يمر ضوء غير مستقطب أولًا عبر مستقطب مثالي. استخدم الشدة بعده في قانون مالوس.'),
+  render:filters
+ },
+ shift:{
+  presets:[['Galaxy','المجرة',{wave:491}],['At rest','سكون',{wave:486}],['Approaching','اقتراب',{wave:481}]],
+  fields:()=>[['wave','Observed wavelength','الطول الموجي المرصود',476,496,.5,'nm',1]],
+  tip:()=>tr('Compare the same hydrogen line in both spectra. This Doppler estimate assumes radial motion much slower than light.','قارن خط الهيدروجين نفسه في الطيفين. يفترض تقريب دوبلر حركة شعاعية أبطأ بكثير من الضوء.'),
+  render:shift
+ }
+};
+function lamp({flux,r}){
+ const E=flux/(4*Math.PI*r*r),x=86+r*67,h=r*24;
+ const gx=d=>490+40*d,gy=d=>282-192*(flux/4000)*(.5/d)**2;
+ const glow=flux/4000;
+ const points=repeat(151,i=>(i?'L':'M')+gx(.5+.03*i)+' '+gy(.5+.03*i));
+ const svg=`<defs><radialGradient id="halo"><stop stop-color="${gold}"/><stop offset="1" stop-color="${gold}" stop-opacity="0"/></radialGradient></defs>
+ ${bar(12,26,441,310,soft,20)}
+ <g opacity="${glow**.4}">${disk(86,158,110,'url(#halo)')}
+ <path d="M86 158L${x} ${158-h}v${2*h}Z" fill="${gold}" opacity=".23"/>
+ ${repeat(5,i=>path(`M86 158L${x} ${158+h*(i-2)/2}`,gold,2))}</g>
+ ${bar(45,271,82,9,muted)}${bar(80,201,12,72,ink)}
+ ${disk(86,158,30,flux?'url(#halo)':paper,ink,3)}
+ ${path('M75 191L78 152L85 162L94 152L97 191',ink)}
+ ${bar(67,184,38,24,ink)}${path('M67 192h38M67 200h38',muted,3)}
+ ${bar(x,145-h,14,26+2*h,ink)}${bar(x-4,158-h,8,2*h,gold)}
+ ${path(`M86 292v12m0 -6H${x}m0 -6v12`,muted,2)}
+ ${label((86+x)/2+Math.max(0,30-15*r),326,r.toFixed(2)+' m','num')}
+ ${label(586,54,tr('Illuminance','الاستضاءة'))}
+ ${path('M490 77V282H704',muted,2)}
+ ${path(points,accent,4)}${path(`M${gx(r)} 282V${gy(r)}H490`,hot,2,dash)}
+ ${disk(gx(r),gy(r),8,hot,paper,3)}
+ ${[1,2,3,4,5].map(n=>label(gx(n),307,n,'small')).join('')}
+ ${label(594,338,tr('Distance (m)','المسافة (m)'),'small')}
+ ${label(608,125,'E ∝ 1/r²','num')}${label(567,80,'1273 lx','small')}`;
+ return {title:tr('How much light reaches the sensor?','كم من الضوء يصل إلى المستشعر؟'),svg,
+ meters:[[tr('Flux','التدفق'),flux+' lm'],[tr('Distance','البعد'),r.toFixed(2)+' m'],[tr('Illuminance','الاستضاءة'),sig(E)+' lx']],
+ eq:`E = P / (4πr²) = ${sig(E)} lx`,
+ why:tr('Twice the distance spreads the same light over four times the area.','عند مضاعفة البعد يتوزع الضوء نفسه على أربعة أمثال المساحة.'),
+ steps:[`A = 4π × ${r.toFixed(2)}² ≈ ${fmt(4*Math.PI*r*r)} m²`,`E = ${flux} / (4π × ${r.toFixed(2)}²)`,`E ≈ ${sig(E)} lm/m²`]};
+}
+function colour(s){
+ const p=s.paint,levels=[s.a,s.b,s.c],rgb=levels.map(n=>p?100-n:n);
+ const names=p?['C','M','Y']:['R','G','B'];
+ // Encode linear channel intensities for display on an sRGB screen.
+ const channel=n=>Math.round(255*(n<=.0031308?12.92*n:1.055*n**(1/2.4)-.055));
+ const fill=vals=>'rgb('+vals.map(v=>channel(v/100)).join(',')+')';
+ const centres=[[218,118],[157,223],[279,223]];
+ const svg=`<g style="isolation:isolate">${bar(10,5,416,350,p?'white':'black',22)}
+ ${centres.map(([x,y],i)=>`<g style="mix-blend-mode:${p?'multiply':'screen'}">${disk(x,y,109,fill(rgb.map((v,j)=>i===j?v:p?100:0)))}</g>`).join('')}</g>
+ ${centres.map(([x,y],i)=>disk(x+(i===0?0:i===1?-68:68),y+(i===0?-61:47),19,paper,muted)+label(x+(i===0?0:i===1?-68:68),y+(i===0?-54:54),names[i])).join('')}
+ ${label(574,49,tr('Centre mix','لون المركز'))}
+ ${disk(574,149,77,fill(rgb),muted,3)}
+ ${rgb.map((v,i)=>label(472,267+i*33,'RGB'[i])+bar(494,252+i*33,194,14,line)+bar(494,252+i*33,1.94*v,14,fill(rgb.map((_,j)=>i===j?100:0)))).join('')}`;
+ return {svg,title:p?tr('Mix paints on white paper','امزج الأصباغ على ورق أبيض'):tr('Overlap three beams of light','اجمع ثلاث حزم ضوئية'),
+ meters:rgb.map((v,i)=>[[tr('Red','أحمر'),tr('Green','أخضر'),tr('Blue','أزرق')][i],v+'%']),
+ eq:p?'R = 100% − C      G = 100% − M      B = 100% − Y':'R + G + B → '+tr('mixed light','ضوء مركب'),
+ why:p?tr('Cyan removes red. Magenta removes green. Yellow removes blue.','يمتص السماوي الأحمر والأرجواني الأخضر والأصفر الأزرق.'):tr('All three beams at full intensity make white. No light gives black.','ينتج الأبيض عند جمع الحزم الثلاث بكامل شدتها. وفي غياب الضوء نرى الأسود.'),
+ steps:rgb.map((v,i)=>'RGB'[i]+' = '+(p?'100% − '+levels[i]+'% = ':'')+v+'%')};
+}
+function filters({angle}){
+ const fraction=Math.cos(angle*deg)**2,percent=fmt(50*fraction,1);
+ function filter(x,turn){
+  return `<g transform="translate(${x} 158)">
+   ${bar(-8,89,16,66,muted)}${bar(-61,151,122,11,ink)}
+   ${disk(0,0,102,soft,ink,6)}
+   <g transform="rotate(${turn})">
+    ${repeat(11,i=>{const u=16*(i-5),v=Math.sqrt(91**2-u**2);return path(`M${u} ${-v}V${v}`,accent,3)})}
+    ${arrow(0,85,0,-173,ink)}${disk(0,-102,9,hot,paper,2)}
+   </g></g>`;
+ }
+ const svg=`${label(133,30,tr('Polarizer','المستقطب'))}${label(390,30,tr('Analyzer','المحلّل'))}
+ ${filter(133,0)}${filter(390,angle)}
+ ${arrow(243,158,37,0,accent)}${arrow(502,158,37,0,accent)}
+ ${label(624,30,tr('Output','الضوء النافذ'))}
+ ${disk(624,158,77,'black',muted,4)}
+ <g opacity="${Math.sqrt(fraction)}">${disk(624,158,74,'white')}</g>
+ ${label(624,270,percent+'%','num')}
+ ${label(133,348,'0°')}${label(390,348,angle+'°')}`;
+ return {svg,title:tr('Turn the second polarizer','أدر المستقطب الثاني'),
+ meters:[[tr('Incident','الساقط'),'100%'],[tr('After first','بعد الأول'),'50%'],[tr('After both','بعد الاثنين'),percent+'%']],
+ eq:`I₂ = I₁ cos²(${angle}°) = ${fmt(100*fraction,1)}% × I₁`,
+ why:tr('The output meter compares with the original unpolarized light.','يقارن مقياس الخرج الشدة بشدة الضوء الأصلي غير المستقطب.'),
+ steps:['I₁ = ½ I₀',`I₂ / I₁ = cos²(${angle}°) ≈ ${fmt(fraction,4)}`,`I₂ / I₀ ≈ ${percent}%`]};
+}
+function shift({wave}){
+ const delta=wave-486,z=delta/486,v=z*3e8;
+ const x=360+delta*26;
+ const motion=delta>0?tr('Receding','ابتعاد'):delta<0?tr('Approaching','اقتراب'):tr('No radial motion','لا حركة شعاعية');
+ const speed=v===0?'0 m/s':sci(Math.abs(v))+' m/s';
+ const strip=(y,pos,title,nm)=>label(185,y-15,title)+label(585,y-15,nm+' nm','num')+
+  bar(44,y,632,68,'url(#spectrum)')+bar(pos-5,y,10,68,'black',0)+path(`M${pos} ${y+68}v11`,ink);
+ const svg=`<defs><linearGradient id="spectrum"><stop stop-color="rgb(0,99,255)"/><stop offset=".5" stop-color="rgb(0,194,247)"/><stop offset="1" stop-color="rgb(0,228,182)"/></linearGradient></defs>
+ ${strip(50,360,tr('Hydrogen in the lab','الهيدروجين في المختبر'),486)}
+ ${path('M360 118V236',muted,2,dash)}${arrow(360,153,x-360,0,hot)}
+ ${strip(227,x,tr('Galaxy','المجرة'),wave)}
+ ${repeat(5,i=>label(100+130*i,330,476+5*i,'small'))}${label(663,330,'nm','small')}`;
+ return {svg,title:tr('Track the hydrogen line','تتبّع خط الهيدروجين'),
+ meters:[[tr('Shift','الانزياح'),(delta>0?'+':'')+fmt(delta)+' nm'],[tr('Motion','الحركة'),motion],[tr('Speed','السرعة'),speed]],
+ eq:`z = (λobs − λ₀) / λ₀ ≈ ${fmt(z,5)}`,
+ why:tr('Longer waves mean a red shift. The line can still be blue. Colours are approximate.','تعني زيادة الطول الموجي انزياحًا نحو الأحمر ولو بقي الخط أزرق. الألوان تقريبية.'),
+ steps:[`Δλ = ${wave} − 486 = ${fmt(delta)} nm`,`v ≈ c Δλ / λ₀`,`v ≈ 3.00 × 10⁸ × (${fmt(delta)} / 486)`,`v ≈ ${v<0?'−':''}${speed}`]};
+}
+
+
+const host=()=>$('#p-'+tab);
+const state={};
+
+const fmt=(n,d=2)=>Number(n.toFixed(d)).toString().replace('-','−');
+const sig=n=>n===0?'0':Math.abs(n).toPrecision(3).replace(/e\+(\d+)/,(_,e)=>' × 10'+sup(e));
+const deg=Math.PI/180;
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const label=(x,y,t,cls='')=>`<text x="${x}" y="${y}" class="${cls}">${t}</text>`;
+const path=(d,c='var(--ink)',width=3,more='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+const disk=(x,y,r,fill,edge='none',w=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${edge}" stroke-width="${w}"/>`;
+const ink='var(--ink)',paper='var(--stage)',soft='var(--accent-soft)',accent='var(--accent)',hot='var(--c-terra)',gold='var(--c-ochre)',line='var(--line)',muted='var(--muted)';
+const dash='stroke-dasharray="7 8"';
+const bar=(x,y,w,h,fill,r=6)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" rx="${r}"/>`;
+function arrow(x,y,u,v,c){
+ const len=Math.hypot(u,v),a=Math.atan2(v,u)/deg;
+ if(len<1)return '';
+ return `<g transform="translate(${x} ${y}) rotate(${a}) scale(${Math.min(len/20,1)})">${path('M0 0H'+(Math.max(len,20)-10),c,5)}<path transform="translate(${Math.max(len,20)} 0)" d="M0 0L-17 -8V8Z" fill="${c}"/></g>`;
+}
+function preset(id,i){
+ state[id]={...scenes[id].presets[i][2],selected:i};
+}
+for(const id in scenes)preset(id,0);
+function paint(){
+ const area=host(),s=state[tab],model=scenes[tab].render(s);
+ area.querySelector('.apparatus').innerHTML=model.svg;
+ area.querySelector('.apparatus').setAttribute('aria-label',model.title+' — '+model.why);
+ area.querySelector('h2').textContent=model.title;
+ area.querySelector('.meters').innerHTML=model.meters.map(([name,v])=>`<div class="meter"><dt>${name}</dt><dd><bdi>${v}</bdi></dd></div>`).join('');
+ area.querySelector('.equation').innerHTML=math(model.eq);
+ area.querySelector('.reason').textContent=model.why;
+ area.querySelector('.steps').innerHTML=model.steps.map(t=>`<div>${math(t)}</div>`).join('');
+ area.querySelectorAll('[data-key]').forEach(input=>{
+  const key=input.dataset.key;
+  const value=s[key].toFixed(+input.dataset.dp)+' '+input.dataset.unit;
+  input.value=s[key];input.setAttribute('aria-valuetext',value);
+  input.previousElementSibling.querySelector('output').value=value;
+ });
+ area.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.preset===s.selected));
+}
+function drawAll(){
+ if(tab==='chal'){renderQuiz();return}
+ const area=host(),scene=scenes[tab],s=state[tab];
+ area.lang=lang;area.dir=lang==='ar'?'rtl':'ltr';
+ const help=area.querySelector('.panel > .lg-help'),open=area.querySelector('details')?.open;
+ area.innerHTML=`<div class="play">
+  <div class="scene"><h2></h2>
+   <svg class="apparatus" viewBox="0 0 720 360" role="img" dir="ltr"></svg>
+   <dl class="meters"></dl>
+  </div>
+  <div class="summary group"><div class="equation"></div><div class="reason" role="status"></div></div>
+  <div class="transport">
+   <button class="btn" data-reset>${tr('Reset','إعادة')}</button>
+   <div class="related">${related()}</div>
+   <button class="btn" data-lang>${tr('العربية','English')}</button>
+  </div>
+ </div>
+ <aside class="panel">
+  <section class="group"><h2>${tr('Try it','جرّب')}</h2>
+   <div class="presets">${scene.presets.map(([en,ar],i)=>`<button class="btn" data-preset="${i}">${tr(en,ar)}</button>`).join('')}</div>
+  </section>
+  <section class="group controls">
+   ${scene.fields(s).map(([k,en,ar,min,max,step,unit,dp=0])=>{
+    const id=tab+'-'+k;
+    return `<div class="field"><div class="field-head"><label for="${id}">${tr(en,ar)}</label><output for="${id}" dir="ltr" class="val"></output></div>
+     <input type="range" id="${id}" dir="ltr" data-key="${k}" data-dp="${dp}" data-unit="${unit}" min="${min}" max="${max}" step="${step}"></div>`;
+   }).join('')}
+   <p class="note">${scene.tip(s)}</p>
+  </section>
+  <details class="group" ${open?'open':''}><summary>${tr('Show the steps','خطوات الحل')}</summary><div class="steps" dir="ltr"></div></details>
+ </aside>`;
+ if(help)area.querySelector('.panel').prepend(help);
+ paint();
+}
+$('.screens').addEventListener('input',e=>{
+ const k=e.target.dataset.key;
+ if(!k)return;
+ const s=state[tab];s[k]=+e.target.value;if(!scenes[tab].modes)s.selected=-1;paint();
+});
+$('.screens').addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!b||tab==='chal')return;
+ if(b.hasAttribute('data-lang')){language(tr('ar','en'));host().querySelector('[data-lang]').focus({preventScroll:true});return}
+ if(b.hasAttribute('data-reset')||b.hasAttribute('data-preset')){
+  const idx=+(b.dataset.preset||0);
+  preset(tab,idx);drawAll();
+  host().querySelector(`[data-preset="${idx}"]`).focus({preventScroll:true});
+ }
+});
+LAB.reset=()=>{if(tab==='chal')restartQuiz();else{preset(tab,0);drawAll()}};
+
+
+const GEN=[
+ [bi("Double the lamp distance. What fraction of the illuminance remains?","ضاعف بُعد المصباح. ما الكسر المتبقي من الاستضاءة؟"),
+  ["¼", "½", "2", "4"],
+  bi("The lit area grows by a factor of four.","تزداد المساحة المضاءة إلى أربعة أمثالها.")],
+ [bi("Which unit measures illuminance?","ما وحدة الاستضاءة؟"),
+  ["lx", "lm", "W", "nm"],
+  bi("One lux is one lumen per square metre.","اللوكس يساوي لومنًا لكل متر مربع.")],
+ [bi("A 1750 lm lamp is 2.50 m from a facing surface. Find the illuminance.","يبعد مصدر نقطي تدفقه 1750 lm عن سطح مواجه له مسافة 2.50 m. ما الاستضاءة؟"),
+  ["22.3 lx", "55.7 lx", "280 lx", "700 lx"],
+  "E = 1750 / (4π × 2.50²) ≈ 22.3 lx"],
+ [bi("Mix equal red and green light. What do you see?","ما ناتج مزج ضوء أحمر وآخر أخضر متساويين في الشدة؟"),
+  [bi("Yellow","أصفر"), bi("Cyan","سماوي"), bi("Blue","أزرق"), bi("White","أبيض")],
+  bi("Adding red and green light produces yellow.","ينتج الضوء الأصفر من جمع الأحمر والأخضر.")],
+ [bi("Mix ideal cyan and yellow paints in white light. Which colour remains?","امزج صبغتين مثاليتين سماوية وصفراء في ضوء أبيض. ما اللون المتبقي؟"),
+  [bi("Green","أخضر"), bi("Red","أحمر"), bi("White","أبيض"), bi("Blue","أزرق")],
+  bi("Cyan absorbs red. Yellow absorbs blue.","تمتص السماوية الأحمر وتمتص الصفراء الأزرق.")],
+ [bi("How much unpolarized light passes one ideal polarizer?","ما نسبة الضوء غير المستقطب التي تمر عبر مستقطب مثالي واحد؟"),
+  ["50%", "100%", "25%", "0%"],
+  bi("All vibration directions are equally likely. The average of cos² is one half.","جميع اتجاهات الاهتزاز متساوية الاحتمال ومتوسط مربع جيب التمام يساوي النصف.")],
+ [bi("Two polarizers cross at 90°. How much light passes both?","محورا مستقطبين مثاليين متعامدان. ما نسبة الضوء النافذ؟"),
+  ["0%", "50%", "100%", "25%"],
+  "cos²(90°) = 0"],
+ [bi("What fraction of aligned polarized light passes an analyzer at 60°?","ما نسبة الضوء المستقطب النافذ من محلل يميل محوره بزاوية 60° عن اتجاه الاستقطاب؟"),
+  ["25%", "50%", "75%", "100%"],
+  "cos²(60°) = 0.25"],
+ [bi("A 486 nm line appears at 491 nm. Find the wavelength change.","ظهر خط طوله الموجي 486 nm عند 491 nm. ما التغير في الطول الموجي؟"),
+  ["+5 nm", "−5 nm", "+491 nm", "+977 nm"],
+  "Δλ = 491 nm − 486 nm = +5 nm"],
+ [bi("A hydrogen line shifts to a shorter wavelength due to motion. Which way does the source move?","انزاح خط الهيدروجين إلى طول موجي أقصر بسبب الحركة. كيف يتحرك المصدر؟"),
+  [bi("Toward us","يقترب منا"), bi("Away from us","يبتعد عنا"), bi("At rest","ساكن"), bi("Only sideways","عرضيًا فقط")],
+  bi("An approaching source gives a blue shift.","يحدث انزياح نحو الأزرق عند اقتراب المصدر.")]
+];
+function bilingual(value){
+ if(typeof value==='string')return isolate(value);
+ return value[lang].replace(/\d+(?:\.\d+)?(?: × 10[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)? (?:m\/s|T|Hz|nm)/gu,isolate);
+}
+
+function shuffle(){
+ const list=[0,1,2,3];
+ for(let n=list.length-1;n>0;n--){
+  const j=Math.floor(Math.random()*(n+1));
+  [list[n],list[j]]=[list[j],list[n]];
+ }
+ return list;
+}
+let question=0,points=0,choice=null,order=shuffle();
+function renderQuiz(){
+ const box=$('#chalBox'),done=question===GEN.length,answered=choice!==null,next=$('#qNext');
+ box.dir=lang==='ar'?'rtl':'ltr';box.lang=lang;
+ $('#chalH2').textContent=names.chal[lang]+(done?'':' · '+isolate((question+1)+' / 10'));
+ $('#score').textContent=tr('Score ','النتيجة ')+isolate(points+' / 10');
+ $('#progress').value=question+Number(answered);
+ $('#qLang').textContent=tr('العربية','English');
+ next.disabled=!done&&!answered;
+ next.textContent=done?tr('Try again','أعد المحاولة'):question===9?tr('See score','اعرض النتيجة'):tr('Next question','السؤال التالي');
+ const opts=$('#qOpts');opts.replaceChildren();
+ $('#qStatus').textContent='';
+ if(done){$('#qText').textContent=tr('You finished all ten questions.','أكملت الأسئلة العشرة.');return;}
+ const [prompt,answers,why]=GEN[question];
+ $('#qText').textContent=bilingual(prompt);
+ for(const n of order){
+  const b=document.createElement('button');
+  b.type='button';b.disabled=answered;b.className='btn';
+  b.textContent=bilingual(answers[n]);
+  if(typeof answers[n]==='string')b.dir='ltr';
+  if(answered&&(n===0||n===choice)){
+   b.classList.add(n===0?'right':'wrong');b.textContent=(n===0?'✓ ':'✕ ')+b.textContent;
+  }
+  b.onclick=()=>{
+   if(choice!==null)return;
+   choice=n;if(n===0)points++;
+   renderQuiz();next.focus();
+  };
+  opts.appendChild(b);
+ }
+ if(answered)$('#qStatus').textContent=(choice===0?tr('Correct. ','إجابة صحيحة. '):tr('Check this. ','راجع إجابتك. '))+bilingual(why);
+}
+function restartQuiz(){question=points=0;choice=null;order=shuffle();renderQuiz();}
+$('#qNext').onclick=()=>{
+ if(question===GEN.length)restartQuiz();
+ else if(choice!==null){question++;order=shuffle();choice=null;renderQuiz();}
+ $('#qText').focus();
+};
+$('#qLang').onclick=()=>language(tr('ar','en'));
+
+
+function revealCurrentTab(){
+ $('.lg-nav .scr .ph[aria-current=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function language(value){
+ requestAnimationFrame(revealCurrentTab);
+ lang=value;
+ const direction=lang==='ar'?'rtl':'ltr';
+ try{localStorage.setItem('site-lang',lang)}catch{}
+ for(const item of LAB.screens){
+  item.name=names[item.id][lang];
+  $('#p-'+item.id).setAttribute('aria-label',item.name);
+  const nav=$(`.lg-nav [data-ph="${item.id}"]`);
+  if(nav){nav.lastChild.textContent=item.name;nav.lang=lang}
+ }
+ const home=$('.lg-nav .home'),picker=$('.lg-home');
+ if(home){
+  home.lastChild.textContent=tr('Menu','القائمة');
+  home.parentElement.dir=direction;
+ }
+ const title=tr('Light','الضوء');
+ $('.topbar h1').textContent=title;
+ if(picker){
+  picker.dir=direction;picker.lang=lang;
+  picker.querySelector('h1').textContent=title;
+  picker.querySelector('.back').textContent=tr('← All simulations','جميع المختبرات →');
+  picker.querySelectorAll('[data-ph]').forEach(b=>b.querySelector('b').textContent=names[b.dataset.ph][lang]);
+  let toggle=picker.querySelector('.lang-btn');
+  if(!toggle){
+   toggle=document.createElement('button');toggle.className='btn lang-btn';
+   toggle.onclick=()=>language(tr('ar','en'));
+   picker.querySelector('h1').after(toggle);
+  }
+  toggle.textContent=tr('العربية','English');
+ }
+ drawAll();
+}
+
+LAB.onScreen=()=>{
+ requestAnimationFrame(revealCurrentTab);
+ if(innerWidth<=860)window.scrollTo(0,0);
+ window.Tour?.dismissOffer();
+ const panel=host().querySelector('.panel');
+ if(panel)panel.scrollTop=0;
+};
+addEventListener('DOMContentLoaded',()=>{
+ language(lang);
+ $('.lg-nav .scr').addEventListener('focusin',e=>{
+  if(e.target.matches(':focus-visible'))e.target.scrollIntoView({block:'nearest',inline:'nearest'});
+ });
+ $('.lg-nav .home').addEventListener('click',()=>queueMicrotask(()=>language(lang)));
+});
+
+
+themeLabel();
+
+</script>
+<script src="tour.js" defer></script>
+<script src="lab-guide.js" defer></script>
+</body></html>

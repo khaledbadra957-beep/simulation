@@ -443,6 +443,15 @@
       mis: [["Binding adds mass.", "Bound nuclei have less mass."], ["Fusion always releases energy.", "Iron lies near the curve’s peak."]],
       qs: ["What does the balance show?", "Why divide binding energy by mass number?", "How does a neutron become a proton?"]
     },
+    'light-lab.html': {
+      big: "Light spreads out. Filters select what reaches us.",
+      tryThis: ["Double the distance. Compare the lux readings.", "Mix two lights. Switch to paints and compare.", "Turn the second filter from 0° to 90°.", "Move the observed line to 491 nm."],
+      words: [["Flux", "Visible light output in lumens."], ["Illuminance", "Luminous flux per square metre."], ["Polarizer", "A filter that selects a direction of vibration."], ["Red shift", "A spectral line moves to a longer wavelength."]],
+      goals: ["Test the inverse-square law.", "Distinguish addition from absorption.", "Use Malus’s law and estimate radial speed."],
+      mis: [["Twice as far means half as bright.", "The same flux spreads over four times the area."], ["A red shift turns a line red.", "The line moves toward longer wavelengths. It may still look blue."]],
+      qs: ["How can you keep illuminance fixed at twice the distance?", "What do cyan and yellow paints reflect together?", "What fraction of polarized light passes at 60°?"],
+      flow: [["4 min", "Lamp", "Double the distance. Compare the lux readings."], ["4 min", "Colour", "Mix two lights. Switch to paints and compare."], ["4 min", "Polarizers", "Turn the second filter from 0° to 90°."], ["4 min", "Red shift", "Move the observed line to 491 nm."]]
+    },
     'electrons-lab.html': {
       big: 'Electrons fill orbitals from the lowest energy up (aufbau), two per orbital with opposite spins (Pauli), one per orbital before pairing (Hund). The outer electrons explain where an element sits in the table and its trends.',
       tryThis: [
@@ -646,6 +655,7 @@
     'quantum-lab.html': ["Toward shorter wavelengths.", "Planck’s constant in compatible units.", "Hydrogen levels three through six to level two."],
     'charged-waves-lab.html': ["The electric and magnetic forces cancel.", "The ion travels around a semicircle.", "Both fields are perpendicular to travel and each other."],
     'binding-energy-lab.html': ["Free nucleons outweigh the bound nucleus.", "It compares binding per nucleon across different nuclei.", "The weak interaction changes a down quark into an up quark."],
+    'light-lab.html': ["Use four times the flux.", "Green in the ideal model.", "One quarter."],
     'electrons-lab.html': ['4s is lower in energy than 3d, so the aufbau principle fills it first.', 'Oxygen’s fourth 2p electron has to pair up in an orbital that already has one electron. The two repel, so it is easier to remove.', '410 nm: a shorter wavelength means a higher frequency, and E = hν, so more energy (about 4.85 × 10⁻¹⁹ J against 3.03 × 10⁻¹⁹ J).'],
     'kinetics-lab.html': ['The reagents are used up, so collisions become rarer and the rate (the slope) falls to zero when the limiting reagent is gone.', 'If H₂O₂ is the limiting reagent, n(I₂)max doubles. If iodide is limiting, it stays the same.', 'Cold water slows the reaction almost to a stop, so the amount you measure is the amount at that moment.'],
     'organic-naming-lab.html': ['Same formula, C₄H₁₀, but a different shape. The straight chain has more surface contact and stronger London forces, so butane boils higher (about −1 °C, against about −12 °C).', 'Tollens’ reagent (silver mirror) or Fehling’s solution (red precipitate): positive with an aldehyde, negative with a ketone.'],
