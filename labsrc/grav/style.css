@@ -1,0 +1,35 @@
+:root{--hot:#D9534F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hot:#FF7B73}}
+:root[data-theme="dark"]{--hot:#FF7B73}
+#p-chal .benchhead{gap:10px;flex-wrap:wrap}
+#p-chal .benchhead .grow{flex:1 1 auto}
+#chalBox[dir="rtl"] .status{padding:10px 42px 10px 12px}
+#chalBox[lang="ar"] .q,#chalBox[lang="ar"] .status,#chalBox[lang="ar"] .opts button{line-height:1.65}
+
+/* Story link to Kepler's Laws (Module 7 Lesson 1) */
+.grav-kepler{margin:8px 0 2px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.grav-kepler a{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:2px 8px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);color:var(--accent);font-weight:700;text-decoration:none}
+.grav-kepler a:hover{border-color:var(--accent)}
+.grav-kepler a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* Action & preset rows inside lab Controls */
+.grav-actions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+html.stage-ui body .grav-actions .btn{font-size:13px;padding:6px 10px;min-height:36px}
+html.stage-ui body .grav-actions .btn[aria-pressed="true"],
+html.stage-ui body .grav-actions .btn[aria-pressed="true"]:hover:not(:disabled){background:var(--accent-primary,var(--accent));border-color:var(--accent-primary,var(--accent));color:var(--accent-on-primary,var(--on-accent,#fff))}
+
+/* Arabic line-height & legibility inside guided panels */
+:is(#p-law,#p-cannon,#p-sat,#p-field) [lang="ar"] :is(.sk-capt,.sk-pnote,.grav-kepler){line-height:1.65}
+
+/* Accessible hit targets (>=24px desktop, >=44px mobile/coarse pointer) */
+:is(#p-law,#p-cannon,#p-sat,#p-field) .sk-dots{gap:16px;padding:6px 2px}
+:is(#p-law,#p-cannon,#p-sat,#p-field) .sk-dots button{position:relative}
+:is(#p-law,#p-cannon,#p-sat,#p-field) .sk-dots button::after{content:"";position:absolute;inset:-8px}
+:is(#p-law,#p-cannon,#p-sat,#p-field) input[type="range"]{min-height:32px;cursor:pointer}
+@media (max-width:860px),(any-pointer:coarse){
+ :is(#p-law,#p-cannon,#p-sat,#p-field) .sk-dots{gap:28px;padding:15px 8px}
+ :is(#p-law,#p-cannon,#p-sat,#p-field) .sk-dots button::after{inset:-15px}
+ :is(#p-law,#p-cannon,#p-sat,#p-field) .sk-parts button{min-height:44px;padding:0 14px}
+ :is(#p-law,#p-cannon,#p-sat,#p-field) input[type="range"]{min-height:44px;height:44px}
+ .grav-actions .btn,.grav-kepler a{min-height:44px;padding:8px 12px}
+}
