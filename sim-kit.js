@@ -263,6 +263,18 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
         labels();
         panel.scrollTop=open?0:scroll;
         (open?exit:expand).focus({preventScroll:true});
+        if(open){
+          const connect=()=>window.FloatingLab?.connect(host);
+          if(window.FloatingLab)connect();
+          else{
+            let script=document.querySelector('script[src="floating-lab.js"]');
+            if(!script){
+              script=document.createElement('script');script.src='floating-lab.js';
+              script.onerror=()=>script.remove();document.head.append(script);
+            }
+            script.addEventListener('load',connect,{once:true});
+          }
+        }
         resize();
       }
       expand.onpointerdown=e=>e.stopPropagation();
@@ -407,6 +419,16 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
           else { if (k === 'ArrowLeft') cam.az += s; if (k === 'ArrowRight') cam.az -= s; if (k === 'ArrowUp') cam.el += s; if (k === 'ArrowDown') cam.el -= s; } } }); }
     function draw3d(dt, colors) { var r = scene.getBoundingClientRect(), w = Math.max(10, r.width), h = Math.max(10, r.height);
       if (cv.__w !== w || cv.__h !== h) { R3.setSize(w, h, false); C3.aspect = w / h; C3.updateProjectionMatrix(); cv.__w = w; cv.__h = h; }
+      // Fit a landscape bench in a portrait viewport. The optics cameras already fit their own bounds.
+      const portrait = w < h && camMode === 'observer' && host.classList.contains('fc-live') &&
+        !cv.hasAttribute('data-bench3d') && !location.pathname.endsWith('waveoptics-lab.html');
+      if (portrait || C3.userData.fullscreenZoom != null) {
+        const previous = C3.userData.fullscreenZoom ?? C3.zoom;
+        if (portrait) C3.userData.fullscreenZoom = previous;
+        else delete C3.userData.fullscreenZoom;
+        const fit = portrait ? previous * w / h : previous;
+        if (C3.zoom !== fit) { C3.zoom = fit; C3.updateProjectionMatrix(); }
+      }
       var fv = M.three.fov ? M.three.fov(camMode) : 50; if (Math.abs(C3.fov - fv) > .1) { C3.fov += (fv - C3.fov) * Math.min(1, (dt || 1) * 2.5); C3.updateProjectionMatrix(); }
       M.three.update(three, state, P, colors, hi, camMode, simple);
       var tg = camTarget(camMode); if (cam.t < 1) { cam.t = Math.min(1, cam.t + dt / 1.8); var k = ease(cam.t), f = cam.from;

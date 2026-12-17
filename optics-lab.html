@@ -443,6 +443,7 @@ html[lang="ar"][data-screen="intro"] #p-mirrors .mr-bar::before{content:"الم�
 <script src="look3d.js" data-auto></script>
 <script src="model-kit.js"></script>
 <script src="sim-kit.js"></script>
+<script src="floating-lab.js"></script>
 <script>window.LAB={screens:[{id:'intro',name:'Intro',tab:'mirrors',simple:true},{id:'mirrors',name:'Mirrors',tab:'mirrors'},{id:'refraction',name:'Refraction',tab:'refraction'},{id:'lenses',name:'Lenses',tab:'lenses'},{id:'chal',name:'Challenge',tab:'chal'}],onScreen:function(){setTimeout(function(){window.dispatchEvent(new Event('resize'))},30)}};</script>
 
 <script>
@@ -1101,8 +1102,12 @@ function opticalStage(id){
   if(m.readings&&e?.closest('.sk-expanded')&&!m.items.some(o=>o.kind==='forklift')){
    // Fit the rail and both conjugate points, leaving room for labels at either end.
    const left=Math.min(m.left,...m.labels.map(p=>p.x-.35)),right=Math.max(m.right,...m.labels.map(p=>p.x+.35));
-   const mid=(left+right)/2,d=Math.max(m.height*2.7,(right-left+1.65)*1.37/Math.max(.3,aspect));
-   return {pos:[mid+(zoom?0:-d*.28),zoom?0:d*.17,d],look:[mid,0,0]};
+   const mid=(left+right)/2;
+   const floating=id==='mirrors'&&e.closest('.fc-live');
+   const d=floating?Math.max(m.height*2.75,(right-left+.65)*1.24/Math.max(.25,aspect))
+    :Math.max(m.height*2.7,(right-left+1.65)*1.37/Math.max(.3,aspect));
+   const y=floating&&!zoom?-.36:0;
+   return {pos:[mid+(zoom?0:-d*.28),zoom?0:y+d*.17,d],look:[mid,y,0]};
   }
   if(m.reflection&&zoom){
    const top=Math.max(1.55,m.eye[1]),short=e&&e.clientHeight<370;
@@ -1243,6 +1248,49 @@ function mirrorLabels(x,V,m,plot,L){
 
 // SimKit stores the story's percentage. The visible range uses the selected
 // unit so keyboard steps and the site's editable number box agree.
+// Fullscreen edits go through the same inputs and validation as the bench.
+function mirrorTools(area){
+ const kit=opticsKits.mirrors,mode=kit.P.mode;
+ const q=sel=>area.querySelector(sel),t=(en,ar)=>tr(q('.panel').lang,en,ar);
+ const click=sel=>()=>q(sel).click();
+ const fields=[],checks=[];
+ if(mode===1){
+  const turn=q('#sk-mirrors-turn');
+  fields.push(FloatingLab.range(t('Turn','الدوران'),turn,turn.value+'°'));
+ }else{
+  const b=kit.state.model.readings;
+  const cm=n=>Number(n.toFixed(3))+' cm';
+  const edit=(key,value)=>{
+   const next=editBench(kit.state.model.readings,true,key,+value);
+   if(next.error)return;
+   if(q('.sk-dots [aria-current=true]'))q('.sk-nav button:last-child').click();
+   kit.P.bench=next.bench;
+   const input=q('#sk-mirrors-distance');
+   input.value=next.distance;input.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  fields.push({label:t('Distance','البُعد'),value:cm(b.d),
+   source:{min:Math.min(b.d,b.base/10),max:Math.max(b.d,b.base*2),step:mode===3?1:.1,value:b.d},set:v=>edit('cm',v)});
+  if(Number.isFinite(b.f)){
+   const max=Math.max(mode===3?100:30,Math.abs(b.f));
+   fields.push({label:t('Focal length','البعد البؤري'),value:cm(b.f),
+    source:{min:b.f<0?-max:.1,max:b.f<0?-.1:max,step:.1,value:b.f},set:v=>edit('f',v)});
+  }
+  const height=q('#sk-mirrors-height');
+  fields.push(FloatingLab.range(t('Height','الارتفاع'),height,height.getAttribute('aria-valuetext')));
+  for(const [i,color] of rayColors.entries()){
+   checks.push({label:t('Ray ','شعاع ')+(i+1),color,on:!(kit.P.hiddenRays&(1<<i)),run:click('[data-ray="'+i+'"]')});
+  }
+ }
+ const choices=Array.from(area.querySelectorAll('.mb-types [data-surface]'),btn=>({
+  label:btn.textContent.trim(),on:+btn.dataset.surface===mode,run:()=>btn.click()
+ }));
+ const readings=Array.from(area.querySelectorAll('.readouts dt'),dt=>[dt.textContent,dt.nextElementSibling.textContent]);
+ return {ar:q('.panel').lang==='ar',t,fields,checks,choices,readings,
+  exit:click('.sk-fs-exit'),pause:click('.sk-fs-pause'),paused:!kit.playing,
+  pauseLabel:q('.sk-fs-pause').textContent,reset:click('.sk-fs-reset'),language:click('.transport button[lang]')};
+}
+
+
 function mountBenchInputs(host,kit,id){
  const mirror=id==='mirrors',panel=host.querySelector('.panel');
  const prefix='sk-'+id+'-',rangeId=mirror?'mb-distance':'lb-distance';
@@ -2337,7 +2385,7 @@ function drawAll(){if(!C.ink)readColors();
    const host=$('#p-'+id);opticsKits[id]=SimKit.mount(host,spec);
    const key=document.createElement('div');key.className='opt-key';host.querySelector('.scene').after(key);keyText(key,opticsLang);
    if(id==='mirrors'||id==='lenses')mountBenchInputs(host,opticsKits[id],id);
-   if(id==='mirrors'){updateMirrorPages=mountMirrorPages(host);mirrorLesson.mount(host)}
+   if(id==='mirrors'){updateMirrorPages=mountMirrorPages(host);mirrorLesson.mount(host);window.FloatingLab?.(host,mirrorTools)}
   }
   if(opticsKits[id])opticsKits[id].setActive((id!=='mirrors'||!mirrorLesson.active())&&tab===id);
  }

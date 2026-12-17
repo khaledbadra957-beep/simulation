@@ -607,7 +607,23 @@
       var hint = document.createElement('p'); hint.className = 'rot-hint';
       hint.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M8 4h5a4 4 0 0 1 4 4" /><path d="M15 6l2 2-2 2"/></svg>Turn your phone sideways and tap Full screen for a bigger bench.';
       grid.parentNode.insertBefore(hint, grid);
-      var set = function (on) { grid.classList.toggle('fs-on', on); root.classList.toggle('fs-lock', on); grid.classList.remove('fs-clean'); labels(); if (on) x.focus(); else b.focus({preventScroll:true}); };
+      var set = function (on) { grid.classList.toggle('fs-on', on); root.classList.toggle('fs-lock', on); grid.classList.remove('fs-clean'); labels(); if (!on) b.focus({preventScroll:true});
+        else {
+          x.focus();
+          {
+            const connect=()=>window.FloatingLab?.connect(grid);
+            if(window.FloatingLab)connect();
+            else{
+              let script=document.querySelector('script[src="floating-lab.js"]');
+              if(!script){
+                script=document.createElement('script');script.src='floating-lab.js';
+                script.onerror=()=>script.remove();document.head.append(script);
+              }
+              script.addEventListener('load',connect,{once:true});
+            }
+          }
+        }
+      };
       var toggle = function () {
         var on = !grid.classList.contains('fs-on'); set(on);
         try { if (on && root.requestFullscreen) root.requestFullscreen().catch(function () { }); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(function () { }); } catch (e) { }
