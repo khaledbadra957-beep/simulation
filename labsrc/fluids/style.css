@@ -69,3 +69,64 @@
 @media(max-width:639px){
  .fl-2d .scene{aspect-ratio:4/3;min-height:260px}
 }
+
+/* Full screen tap cards: stay visible above floating tools on desktop and dock cleanly below 3D scene on phone */
+html body .fc-live.sk-expanded .fl-below{display:none!important}
+html body .screen.sk-expanded .fl-card{z-index:40}
+html body .screen.sk-expanded .fl-card.tr,html body .screen.sk-expanded .fl-card.tl{top:64px}
+html body .fc-live.sk-expanded .play:has(.fl-card.dock:not([hidden]))>:is(.scene,.mb-split){flex:1 1 0!important;min-height:0!important;height:auto!important}
+html body .fc-live.sk-expanded .play>.fl-card.dock:not([hidden]){display:flex!important;margin:0;max-height:46vh;overflow:auto;z-index:40;flex:none}
+html body .fc-live:has(.fl-card:not([hidden])) .fc-ui :is(.fc-dot,.fc-bottom,.fc-checks){display:none!important}
+
+/* One page per topic: the bar and the home picker show one button per topic (the 3D id); the 2D twin is reached with the 2D/3D switch. */
+.lg-nav [data-ph="pressure"],.lg-nav [data-ph="lift"],.lg-nav [data-ph="buoyancy"],.lg-nav [data-ph="flow"],.lg-nav [data-ph="solids"],
+.lg-home [data-ph="pressure"],.lg-home [data-ph="lift"],.lg-home [data-ph="buoyancy"],.lg-home [data-ph="flow"],.lg-home [data-ph="solids"]{display:none!important}
+html[data-screen="pressure"] .lg-nav [data-ph="pressure3d"],html[data-screen="lift"] .lg-nav [data-ph="lift3d"],
+html[data-screen="buoyancy"] .lg-nav [data-ph="buoyancy3d"],html[data-screen="flow"] .lg-nav [data-ph="flow3d"],
+html[data-screen="solids"] .lg-nav [data-ph="solids3d"]{color:var(--accent)}
+html[data-screen="pressure"] .lg-nav [data-ph="pressure3d"] .th,html[data-screen="lift"] .lg-nav [data-ph="lift3d"] .th,
+html[data-screen="buoyancy"] .lg-nav [data-ph="buoyancy3d"] .th,html[data-screen="flow"] .lg-nav [data-ph="flow3d"] .th,
+html[data-screen="solids"] .lg-nav [data-ph="solids3d"] .th{border-color:var(--accent)}
+
+/* The 2D/3D switch */
+.fl-view{position:absolute;z-index:6;top:8px;left:60px;display:inline-flex;padding:3px;gap:2px;border-radius:999px;
+ background:var(--surface,#fff);border:1px solid var(--line,#c9d6dc);box-shadow:0 2px 8px #0002;direction:ltr}
+.fl-view button{min-width:52px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--ink,#123);font:800 15px/1 var(--body,system-ui);cursor:pointer}
+.fl-view button[aria-pressed="true"]{background:var(--accent,#0a6a88);color:#fff}
+.fl-view button:focus-visible{outline:3px solid var(--accent,#0a6a88);outline-offset:2px}
+
+/* Full-screen buttons: icon-only on both 3D and 2D normal views */
+.fl-3d .scene .sk-expand{font-size:0;gap:0;min-width:44px;width:44px;padding:0;justify-content:center}
+.fl-3d .scene .sk-expand svg{width:20px;height:20px}
+.fl-full-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:44px;min-height:44px;padding:0;border-radius:10px;
+ border:1px solid var(--line,#c9d6dc);background:var(--surface,#fff);color:var(--ink,#123);font:700 14px/1 var(--body,system-ui);cursor:pointer}
+.fl-full-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fl-full-btn span{display:none}
+.fl-full-btn:focus-visible{outline:3px solid var(--accent,#0a6a88);outline-offset:2px}
+
+/* The 2D switch row sits just above the 2D drawing, never on it */
+.fl-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 6px;min-height:44px}
+.fl-bar>.fl-view,.fl-bar>.fl-full-btn{position:static;transform:none;top:auto;left:auto;right:auto;box-shadow:none}
+
+/* Full screen on the 2D drawing */
+.fl-2d .play.fl-full-on{position:fixed!important;inset:0;z-index:90;margin:0!important;padding:10px 12px 12px!important;background:var(--bg,#f6f8f9);
+ display:flex!important;flex-direction:column!important;max-width:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;overflow:auto;box-sizing:border-box}
+.fl-2d .play.fl-full-on>.fl-bar{justify-content:center;position:relative;flex:none;margin:0 0 8px}
+.fl-2d .play.fl-full-on>.fl-bar>.fl-full-btn{position:absolute;left:0;width:auto;padding:0 12px}
+.fl-2d .play.fl-full-on>.fl-bar>.fl-full-btn span{display:inline}
+.fl-2d .play.fl-full-on>.scene{flex:1 1 0!important;min-height:0!important;height:auto!important;width:100%!important;max-height:none!important;aspect-ratio:auto!important}
+.fl-2d .play.fl-full-on>.scene canvas{width:100%!important;height:100%!important}
+.fl-2d .play.fl-full-on>.fl-below,.fl-2d .play.fl-full-on>.transport{display:none!important}
+.fl-2d .play.fl-full-on>.fl-card.dock:not([hidden]){flex:none;max-height:44vh;overflow:auto;margin:8px 0 0}
+.fl-2d .play:fullscreen{background:var(--bg,#f6f8f9)}
+html.fl-full .lg-nav{z-index:1}
+
+/* In 3D full screen the floating tools use the top row; the switch sits centered under it, above the tools layer. */
+.screen.sk-expanded .fl-view,.screen:fullscreen .fl-view{z-index:30;top:62px;left:50%;transform:translateX(-50%)}
+
+@media (max-width:560px){
+ .fl-view button{min-width:46px;padding:0 10px}
+ .screen.sk-expanded .fl-view,.screen:fullscreen .fl-view{top:10px}
+ .fl-2d .play.fl-full-on>.fl-bar>.fl-full-btn{width:44px;padding:0}
+ .fl-2d .play.fl-full-on>.fl-bar>.fl-full-btn span{display:none}
+}

@@ -20,11 +20,11 @@ const clamp01=v=>Math.max(0,Math.min(1,v));
 const labNames={pressure:word('Pressure','الضغط'),lift:word('Hydraulic lift','الرافعة الهيدروليكية'),buoyancy:word('Buoyancy','الطفو'),flow:word('Flow','الجريان'),solids:word('Solids','المواد الصلبة')};
 const tabTitles={
  home:word('Home','الرئيسية'),intro:word('Intro','مقدمة'),
- pressure3d:word('Pressure 3D','الضغط ثلاثي الأبعاد'),pressure:word('Pressure 2D','الضغط ثنائي الأبعاد'),
- lift3d:word('Hydraulic lift 3D','الرافعة الهيدروليكية ثلاثي الأبعاد'),lift:word('Hydraulic lift 2D','الرافعة الهيدروليكية ثنائي الأبعاد'),
- buoyancy3d:word('Buoyancy 3D','الطفو ثلاثي الأبعاد'),buoyancy:word('Buoyancy 2D','الطفو ثنائي الأبعاد'),
- flow3d:word('Flow 3D','الجريان ثلاثي الأبعاد'),flow:word('Flow 2D','الجريان ثنائي الأبعاد'),
- solids3d:word('Solids 3D','المواد الصلبة ثلاثي الأبعاد'),solids:word('Solids 2D','المواد الصلبة ثنائي الأبعاد'),
+ pressure3d:word('Pressure','الضغط'),pressure:word('Pressure','الضغط'),
+ lift3d:word('Hydraulic lift','الرافعة الهيدروليكية'),lift:word('Hydraulic lift','الرافعة الهيدروليكية'),
+ buoyancy3d:word('Buoyancy','الطفو'),buoyancy:word('Buoyancy','الطفو'),
+ flow3d:word('Flow','الجريان'),flow:word('Flow','الجريان'),
+ solids3d:word('Solids','المواد الصلبة'),solids:word('Solids','المواد الصلبة'),
  chal:word('Challenge','التحدي')
 };
 const options={
@@ -635,7 +635,8 @@ function stage(baseId,specId,tapCb){
  }
  function camera(factor){
   const e=sceneEl(specId),aspect=e?e.clientWidth/Math.max(1,e.clientHeight):1.5;
-  const d=Math.max(6.1,5.9/Math.max(.5,aspect))*factor;
+  const effAspect=(e&&e.closest('.fc-live')&&aspect<1)?1.35:aspect;
+  const d=Math.max(6.1,5.9/Math.max(.5,effAspect))*factor*(e&&e.closest('.fc-live')&&aspect<1?.76:1);
   return {pos:[.18*d,1.35+.30*d,d],look:[0,1.15,0]};
  }
  const ride={
@@ -1152,7 +1153,9 @@ function syncChromeLang(L){
   const t=tabTitles[key];
   if(t&&b.lastChild&&b.lastChild.nodeType===3)b.lastChild.nodeValue=t[L];
  });
+ if(window.LAB&&LAB.screens){LAB.screens.forEach(entry=>{if(tabTitles[entry.id])entry.name=tabTitles[entry.id][L]})}
  document.querySelector('#p-chal .solo-in').dir=ar(L)?'rtl':'ltr';
+ if(viewSwitch)viewSwitch.label();
 }
 function changeLanguage(L,origin){
  fluidLang=L;
@@ -1187,6 +1190,7 @@ window.__flScreen=function(id){
  if(id&&id!=='chal')tab=id==='intro'?'pressure3d':id;
  else if(id==='chal')tab='chal';
  drawAll();
+ if(viewSwitch)viewSwitch.mount();
 };
 
 /* OWN NUMBERS */ // All 12 book Challenge questions preserved unchanged.
@@ -1222,3 +1226,103 @@ function renderQuiz(){
 $('#qNext').onclick=nextQ;$('#quizLang').onclick=()=>changeLanguage(ar(fluidLang)?'en':'ar','chal');
 LAB.reset=()=>{if(tab==='chal'){attempts=pointsScored=0;nextQ()}else{const id=tab==='intro'?'pressure3d':tab;fluidKits[id]?.goBeat(0)}};
 addEventListener('resize',drawAll);readColors();nextQ();themeLabel();drawAll();
+
+/* VIEW SWITCH (Mr Khaled, Dec 19): one page per topic. Each topic shows ONE view at a time, 2D or 3D,
+   with a 2D/3D switch on the view and in full screen. The lab still has a screen for each view
+   (so old links like #pressure keep working), but the bar shows one button per topic. */
+var viewSwitch=(()=>{
+ const to2={pressure3d:'pressure',lift3d:'lift',buoyancy3d:'buoyancy',flow3d:'flow',solids3d:'solids'};
+ const to3={pressure:'pressure3d',lift:'lift3d',buoyancy:'buoyancy3d',flow:'flow3d',solids:'solids3d'};
+ const KEY='fluids:view',root=document.documentElement,t=(en,arb)=>tr(fluidLang,en,arb);
+ let mode='3d';try{mode=localStorage.getItem(KEY)==='2d'?'2d':'3d'}catch(e){}
+ const screen=()=>root.dataset.screen||'';
+ const save=v=>{mode=v;try{localStorage.setItem(KEY,v)}catch(e){}};
+ const isFull=()=>!!(document.fullscreenElement||document.querySelector('.screen.sk-expanded')||root.classList.contains('fl-full'));
+ function fireResize(){
+  requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+  setTimeout(()=>window.dispatchEvent(new Event('resize')),120);
+ }
+ function pill(){
+  const g=document.createElement('div');g.className='fl-view';g.setAttribute('role','group');
+  g.innerHTML='<button type="button" data-view="2d">2D</button><button type="button" data-view="3d">3D</button>';
+  g.addEventListener('pointerdown',e=>e.stopPropagation());
+  g.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)go(b.dataset.view)});
+  return g;
+ }
+ function fullButton(){
+  const b=document.createElement('button');b.type='button';b.className='fl-full-btn';
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span></span>';
+  b.addEventListener('pointerdown',e=>e.stopPropagation());
+  b.onclick=()=>{if(isFull())leave();else enter2d()};
+  return b;
+ }
+ function stage(){return document.querySelector('.screen.fl-2d:not([hidden]) .play')}
+ function enter2d(){
+  const st=stage();if(!st)return;
+  root.classList.add('fl-full');st.classList.add('fl-full-on');
+  if(document.fullscreenEnabled&&st.requestFullscreen)st.requestFullscreen().catch(()=>{});
+  label();fireResize();
+ }
+ async function leave(){
+  if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}
+  document.querySelectorAll('dialog[open]').forEach(d=>{if(d.querySelector('.screen.sk-expanded'))d.close()});
+  root.classList.remove('fl-full');document.querySelectorAll('.fl-full-on').forEach(e=>e.classList.remove('fl-full-on'));
+  label();fireResize();
+ }
+ async function go(v){
+  const cur=screen(),base=cur==='intro'?'pressure3d':cur;
+  const next=v==='2d'?to2[base]||(to3[base]&&base):to3[base]||(to2[base]&&base);
+  save(v);if(!next||next===cur){label();return}
+  const full=isFull();
+  if(full)await leave();
+  if(location.hash.slice(1)!==next)location.hash=next;
+  await new Promise(r=>setTimeout(r,100));
+  mount();
+  if(full){
+   if(v==='3d')document.querySelector('.screen:not([hidden]) .sk-expand')?.click();
+   else enter2d();
+  }
+  label();
+ }
+ function label(){
+  const cur=screen();
+  if(cur==='intro'||to2[cur])save('3d');else if(to3[cur])save('2d');
+  document.querySelectorAll('.fl-view').forEach(g=>{
+   g.setAttribute('aria-label',t('View','العرض'));
+   g.querySelectorAll('[data-view]').forEach(b=>{
+    const on=b.dataset.view===mode;b.setAttribute('aria-pressed',String(on));
+    b.title=b.dataset.view==='2d'?t('Flat drawing','رسم مسطّح'):t('3D model','نموذج ثلاثي الأبعاد');
+   });
+  });
+  const full=root.classList.contains('fl-full');
+  document.querySelectorAll('.fl-full-btn').forEach(b=>{
+   const s=full?t('Exit full screen','الخروج من ملء الشاشة'):t('Full screen','ملء الشاشة');
+   const sp=b.querySelector('span');if(sp)sp.textContent=s;
+   const path=b.querySelector('path');
+   if(path)path.setAttribute('d',full?'M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
+   b.setAttribute('aria-label',s);b.title=s;
+  });
+ }
+ function mount(){
+  document.querySelectorAll('.screen.fl-3d .scene').forEach(sc=>{if(!sc.querySelector('.fl-view'))sc.append(pill())});
+  document.querySelectorAll('.screen.fl-2d .scene').forEach(sc=>{
+   if(sc.previousElementSibling?.classList.contains('fl-bar'))return;
+   const row=document.createElement('div');row.className='fl-bar';row.append(pill(),fullButton());sc.before(row);
+  });
+  label();
+ }
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('.lg-nav [data-ph],.lg-home [data-ph]');if(!b)return;
+  const id=b.dataset.ph,want=mode==='2d'?to2[id]:to3[id];
+  if(want&&want!==id){e.preventDefault();e.stopPropagation();document.querySelector('.lg-home')?.remove();location.hash=want}
+ },true);
+ document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement&&root.classList.contains('fl-full')){
+   root.classList.remove('fl-full');document.querySelectorAll('.fl-full-on').forEach(e=>e.classList.remove('fl-full-on'));label();fireResize();
+  }
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('fl-full')&&!document.fullscreenElement)leave()});
+ new MutationObserver(()=>{mount()}).observe(root,{attributes:true,attributeFilter:['data-screen','lang']});
+ return {mount,label};
+})();
+setTimeout(viewSwitch.mount,0);
