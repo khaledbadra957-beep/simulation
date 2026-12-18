@@ -147,8 +147,8 @@
  .mb-laws{font-size:17px;padding:6px 8px;line-height:1.4}
 }
 
-:is(#p-mirrors,#p-lenses) .mb-guides{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-:is(#p-mirrors,#p-lenses) .scene:not(:has([data-bench3d])) .mb-guides{display:none}
+:is(#p-mirrors,#p-lenses,#p-refraction) .mb-guides{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+:is(#p-mirrors,#p-lenses,#p-refraction) .scene:not(:has([data-bench3d])) .mb-guides{display:none}
 
 /* The ruler is an alternate entry method on the image-forming benches. */
 :is(#p-mirrors,#p-lenses) .field:has(>input[data-mounted]),
@@ -229,3 +229,259 @@ html[lang="ar"][data-screen="intro"] #p-mirrors .mr-bar::before{content:"الم�
  #p-mirrors.sk-expanded .mr-bar .mb-types .btn{font-size:13px;padding-inline:2px;white-space:normal}
  #p-mirrors.sk-expanded .mr-bar .mb-types svg{display:none}
 }
+
+/* One page, one view. 3D bench: the model alone. Ray diagram: two controls, the rest under More. */
+html[data-screen="intro"] #p-mirrors :is(.mb-card,.transport .sk-graphs,.transport .sk-quality,.mr-title){display:none!important}
+.mr-title{font-size:17px}
+.mr-lead{font-weight:700;margin-bottom:-2px}
+#p-mirrors .mr-more{border-top:1px solid var(--line);padding-top:6px}
+#p-mirrors .mr-more>summary{font-weight:700;cursor:pointer}
+#p-mirrors .mr-more[open]>summary{margin-bottom:8px}
+#p-mirrors .mr-more>*+*{margin-top:10px}
+#p-mirrors .mr-other{margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+#mr-key{margin:0;padding:0 6px;font-size:14px;line-height:1.5;color:var(--muted)}
+#mr-key[hidden]{display:none}
+#mr-key b{color:var(--ink);font-family:var(--data);margin-inline:12px 4px}
+#mr-key b:first-child{margin-inline-start:0}
+
+.mr-knob{cursor:ns-resize;touch-action:none;outline:none}
+.mr-knob[data-knob="f"]{cursor:ew-resize}
+.mr-knob:focus-visible .ring{stroke:#fff;stroke-width:4}
+
+/* The 3D pages use the whole bench. Retain SimKit's controls and flat fallback. */
+html:is([data-screen="refraction3d"],[data-screen="lenses3d"]) :is(#p-lenses,#p-refraction) :is(.sk-hud,.mb-card,.sk-graphs,.sk-quality){display:none!important}
+html body :is(.lg-home,.lg-nav) [data-ph="refraction3d"] :is(.th,.pic){background-image:url("thumbs/optics-lab-refraction.jpg")!important}
+html body :is(.lg-home,.lg-nav) [data-ph="lenses3d"] :is(.th,.pic){background-image:url("thumbs/optics-lab-lenses.jpg")!important}
+html body .lg-nav .scr[dir=rtl] .ph{line-height:1.3}
+html body .lg-home{justify-content:safe center}
+html body .lg-home .cards{flex-shrink:0}
+.flat-optics .mr-board svg{user-select:none;touch-action:pan-y pinch-zoom}
+.flat-optics .mr-knob:is([data-knob="d"],[data-knob="angle"]){cursor:grab}
+.flat-optics .mr-board [data-knob]:active{cursor:grabbing}
+.flat-optics .mr-board .mr-knob:focus-visible{outline:none}
+.flat-optics .mr-bar bdi,.flat-work{font:600 15px/1.6 var(--data)}
+.flat-work{overflow-wrap:anywhere}
+.flat-optics .mr-pane .mr-group{gap:14px}
+.flat-optics .mr-more{border-top:1px solid var(--line);padding-top:8px}
+.flat-optics .mr-more>*+*{margin-block:8px}
+.flat-optics .mr-more summary{cursor:pointer;font-weight:700;line-height:44px}
+.flat-optics .mr-more .field{margin-block:8px}
+.flat-optics :is(button,select,input[type=range],.mr-check,summary){min-height:44px;min-width:44px}
+.flat-optics :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.flat-optics .mr-group button[aria-pressed=true],.flat-optics [data-act=play]{background:var(--accent)!important;color:var(--on-accent)!important}
+.flat-optics .mr-zones{grid-template-columns:repeat(2,minmax(0,1fr))}
+.flat-optics .mr-zones button{white-space:normal}
+.flat-optics .mr-zones button:nth-child(3){grid-column:1/-1}
+.flat-optics .mr-readout{gap:6px}
+.flat-steps,.flat-values,.flat-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.flat-title{font-size:clamp(16px,1.6vw,22px)}
+.flat-values,.flat-key{padding-inline:6px;line-height:1.55}
+.flat-values{font-size:15px;column-gap:18px}
+.flat-values:empty{display:none}
+.flat-values bdi{font-family:var(--data);font-weight:700;white-space:nowrap}
+.flat-note{padding:8px 12px;background:var(--surface);border-inline-start:4px solid var(--accent);line-height:1.5}
+.flat-key{font-size:14px;color:var(--muted)}
+.flat-key b{color:var(--ink)}
+.flat-legend{position:absolute;bottom:8px;inset-inline:0;justify-content:center;gap:18px;font-size:14px;color:#ebf6fd}
+.flat-legend span:before{content:"";display:inline-block;width:16px;border-top:4px solid #ffd373;margin-inline-end:6px;vertical-align:middle}
+.flat-legend span+span:before{border-color:#dfb5ff}
+.flat-legend .exit-ray:before{border-color:#62e1f2}
+.flat-optics[dir=rtl]{line-height:1.65}
+.flat-optics .mr-board svg{direction:ltr}
+.flat-optics .flat-steps [hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){
+ .flat-trace{animation:trace-in 1.25s linear both}
+ @keyframes trace-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+}
+@media(max-width:860px),(max-height:560px){
+ .flat-optics .mr-board{height:clamp(314px,76vw,420px)}
+ .flat-optics .mr-readout,.flat-steps{justify-content:center}
+ .flat-optics .flat-steps button{font-size:14px;padding-inline:9px}
+ .flat-optics .flat-values{gap:3px 14px;font-size:14px}
+ .flat-optics .flat-key,.flat-optics .flat-note{font-size:14px}
+ .flat-optics .mr-bar bdi{font-size:13px}
+ .flat-optics .mr-bar .btn{width:auto}
+ .flat-optics .mr-bar{flex-wrap:nowrap}
+}
+
+html body .flat-optics .mr-bar bdi{white-space:nowrap;font-size:clamp(12px,2.9vw,15px)}
+html body .flat-optics .mr-bar .btn{min-width:62px}
+html body .flat-optics .mr-group :is(.seg button,summary){min-height:44px}
+html body .flat-optics .mr-board svg text{direction:ltr;unicode-bidi:isolate}
+html body .flat-optics[lang=ar] .mr-board text{font-family:var(--arabic)}
+html body .flat-optics .mr-board .mr-knob{touch-action:none}
+@media(max-width:560px){
+ html body .flat-optics .mr-bar .mr-title{font-size:15px}
+ html body .lg-nav .scr[dir=rtl]{mask-image:linear-gradient(270deg,#000 85%,transparent);padding-inline:0 18px}
+}
+
+@media(max-width:639px){
+ html body :is(#p-refraction,#p-lenses).sk-wrap .scene:has(.sk-hint:not([hidden])){margin-bottom:0;overflow:hidden}
+}
+@media(max-width:860px) and (min-height:720px){
+ html body .flat-optics .play,html body .flat-optics .mr-stage{display:contents}
+ html body .flat-optics .mr-board{position:sticky;top:var(--tb-h);z-index:4;box-shadow:var(--sh-card);height:clamp(290px,37vh,350px)}
+ html body .flat-optics :is(.mr-pane,.flat-steps) :is(button,select,input,summary){scroll-margin-block:calc(var(--tb-h) + 38vh + 14px) calc(var(--bar-h) + 12px)}
+}
+html body .flat-optics .mr-more .mr-check{display:flex;margin-block:0}
+html body .flat-optics .mr-more .mr-check:has(:disabled){opacity:.65}
+html body .flat-optics .mr-more .field-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+html body .flat-optics .mr-more input[type=range]{width:100%}
+html body .flat-optics .mr-more .btn{line-height:1.45}
+html body .lg-home .card b{line-height:1.4}
+html body .lg-nav .scr:has(.ph[aria-current=true]){scroll-padding-inline:20px}
+
+html body .flat-optics .mr-group button{transition:none}
+html body .flat-optics .mr-board .mr-image{opacity:1}
+html body .flat-optics .mr-board .mr-image path{stroke:#dfb5ff;stroke-width:1px}
+
+/* Distinguish the flat drawings from their adjacent bench thumbnails. */
+html body :is(.lg-home,.lg-nav) [data-ph="mirrors"] :is(.th,.pic){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 64'%3E%3Crect width='100' height='64' fill='%23122632'/%3E%3Cg fill='none' stroke-width='2.5'%3E%3Cpath d='M81 6Q95 32 81 58' stroke='%23adcfde' stroke-width='4'/%3E%3Cpath d='M14 17H88L24 47' stroke='%2362e1f2'/%3E%3Cpath d='M14 17L88 47H24' stroke='%23ff9a99'/%3E%3Cpath d='M14 32V15M24 32V47' stroke='%23ffd373' stroke-width='4'/%3E%3C/g%3E%3C/svg%3E")!important}
+html body :is(.lg-home,.lg-nav) [data-ph="refraction"] :is(.th,.pic){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 64'%3E%3Crect width='100' height='64' fill='%23122632'/%3E%3Cg fill='none' stroke-width='2.5'%3E%3Cpath d='M0 32H100V64H0Z' fill='%2322555f' stroke='none'/%3E%3Cpath d='M0 32H100M50 0V64' stroke='%23adcfde' stroke-dasharray='4 3'/%3E%3Cpath d='M20 6L50 32' stroke='%23ffd373' stroke-width='4'/%3E%3Cpath d='M50 32L68 60' stroke='%2362e1f2' stroke-width='4'/%3E%3C/g%3E%3C/svg%3E")!important}
+html body :is(.lg-home,.lg-nav) [data-ph="lenses"] :is(.th,.pic){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 64'%3E%3Crect width='100' height='64' fill='%23122632'/%3E%3Cg fill='none' stroke-width='2.5'%3E%3Cpath d='M50 4Q36 32 50 60Q64 32 50 4Z' stroke='%23adcfde' fill='%2322555f'/%3E%3Cpath d='M8 14H50L94 55' stroke='%2362e1f2'/%3E%3Cpath d='M8 14L94 51' stroke='%23ff9a99'/%3E%3Cpath d='M8 14L50 48H94' stroke='%2388edba'/%3E%3C/g%3E%3C/svg%3E")!important}
+/* Frame only the apparatus in the existing wide preview images. */
+html body :is(.lg-nav,.lg-home) :is([data-ph="intro"],[data-ph="lenses3d"],[data-ph="refraction3d"]) :is(.th,.pic){
+ background-position:left center;background-size:165% auto;background-repeat:no-repeat
+}
+html body .lg-home[dir=rtl] .card{text-align:start}
+/* Tap a part of the ray diagram: a small card with its meaning and its own values */
+.mr-pick{fill:transparent;cursor:pointer;outline:none}
+rect.mr-pick[data-pick="C"],rect.mr-pick[data-pick="F"],rect.mr-pick[data-pick="V"]{fill:#ffffff00}
+rect.mr-pick[data-pick="C"]:hover,rect.mr-pick[data-pick="F"]:hover,rect.mr-pick[data-pick="V"]:hover{fill:#ffffff1f}
+.mr-pick[data-pick="mirror"]:hover{fill:#a3d8ee1a}
+.mr-pick:focus-visible,.mr-image[data-pick]:focus-visible,.mr-object:focus-visible{outline:none;stroke:#fff;stroke-width:2;stroke-dasharray:4 3}
+.mr-image[data-pick]{cursor:pointer}
+.mr-tip{margin:0;display:flex;gap:8px;align-items:flex-start;font-weight:600;line-height:1.5}
+.mr-card{position:absolute;z-index:5;width:min(290px,calc(100% - 16px));padding:10px 12px 12px;border-radius:12px;
+ background:#0b1b26f2;color:#eaf6fd;border:1px solid #6fb7d4;box-shadow:0 10px 28px #0008;font-size:15px;line-height:1.45}
+.mr-card[hidden]{display:none}
+.mr-card.mr-card-dock{position:static;width:auto;margin:6px 0 0}
+.mr-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mr-card-head strong{font-size:17px}
+.mr-card-x{min-width:44px;min-height:44px;margin:-8px -8px -8px 0;background:none;border:0;color:inherit;font-size:24px;cursor:pointer;border-radius:8px}
+.mr-card-x:hover,.mr-card-x:focus-visible{background:#ffffff1a}
+.mr-card p{margin:2px 0 8px}
+.mr-card-means{color:#c3dbe7}
+.mr-card-kind{font-weight:700}
+.mr-card-num{font-family:var(--data);font-size:14px;white-space:pre-wrap}
+.mr-card .seg{display:flex;gap:6px;margin-bottom:8px}
+.mr-card .seg .btn{flex:1;min-height:44px}
+.mr-stepper{display:grid;grid-template-columns:1fr 44px 76px 44px;align-items:center;gap:4px;margin-top:6px}
+.mr-stepper span{font-weight:600}
+.mr-stepper button{min-height:44px;border-radius:10px;border:1px solid #6fb7d4;background:#173447;color:#fff;font-size:22px;cursor:pointer}
+.mr-stepper button:hover:not(:disabled){background:#21495f}
+.mr-stepper button:disabled{opacity:.35;cursor:default}
+.mr-stepper output{text-align:center;font-family:var(--data);font-weight:700}
+/* Lines, dots and labels never catch a tap; only the tappable parts and handles do. */
+.mr-board svg *{pointer-events:none}
+.mr-board svg :is([data-pick],[data-knob],[data-ray]),.mr-board svg :is([data-pick],[data-knob],[data-ray]) *{pointer-events:auto}
+
+.mr-board svg [data-ray]{cursor:pointer}
+.mr-card select{display:block;width:100%;min-height:44px;margin-top:4px;padding-inline:8px;border-radius:8px;color:var(--ink);background:var(--surface)}
+.mr-card{max-height:calc(100% - 52px);overflow:auto}
+.mr-card.mr-card-dock{max-height:none;flex:none}
+.mr-card .seg .btn[aria-pressed=true]{background:var(--accent)!important;color:var(--on-accent)!important}
+.mr-card .seg .btn[aria-pressed=false]{background:var(--surface);color:var(--ink)}
+.mr-card .mr-stepper{grid-template-columns:minmax(0,1fr) 44px 76px 44px}
+.mr-stepper span{overflow-wrap:anywhere}
+.mr-board{scroll-margin-top:calc(var(--tb-h) + 6px)}
+.mr-board svg .mr-pick:focus-visible{outline:2px dashed white;outline-offset:-3px;stroke:none}
+.mr-board svg path.mr-pick:focus-visible{stroke:transparent}
+.mr-board svg [data-pick]{-webkit-tap-highlight-color:transparent}
+
+/* Keep the native material menu over its label, even when the SVG redraws. */
+#p-bend .mr-board{container-type:inline-size}
+.medium-choice,.ray-menu{
+ position:absolute;left:16px;display:flex;align-items:center;gap:12px;
+ min-height:46px;padding:6px 14px;border:1.5px solid var(--accent-primary-hover);border-radius:12px;
+ background:var(--bg-surface);color:var(--text-primary);font-size:16px;line-height:1.2;
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-primary-hover) 25%,transparent),var(--sh-card);
+}
+.medium-choice[data-side=from]{top:14px}
+.medium-choice[data-side=to]{bottom:50px}
+.medium-choice bdi{font:600 14px var(--data);color:var(--accent-primary);white-space:nowrap}
+.medium-choice::after,.ray-menu::after{
+ content:"";width:8px;height:8px;border:solid var(--accent-primary);border-width:0 2.5px 2.5px 0;
+ transform:translateY(-2px) rotate(45deg);margin-inline:3px;justify-self:center;
+}
+html body :is(#p-bend .medium-choice,.mr-bar .ray-menu) select{
+ position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:16px;
+}
+:is(.medium-choice,.ray-menu):is(:hover,:focus-within){outline:2px solid white;outline-offset:2px;background:var(--accent-soft)}
+@container (max-width:640px){
+ .medium-choice{left:8px;display:grid;grid-template-columns:1fr auto;gap:1px 4px;width:116px;height:46px;padding:3px 7px;font-size:14px;line-height:1.15}
+ .medium-choice[data-side=from]{top:8px}
+ .medium-choice[data-side=to]{bottom:44px}
+ .medium-choice::after{grid-column:2;grid-row:1 / span 2;margin-inline:1px}
+ #p-bend[lang=ar] .medium-choice{width:122px;font-size:13px}
+ .medium-choice strong,.medium-choice bdi{grid-column:1;text-align:center;white-space:nowrap}
+ .medium-choice bdi{font-size:13px}
+ .medium-choice:has(bdi[hidden]) strong{grid-row:1 / span 2}
+}
+
+/* Shape and focus stay outside the path of the moving rays. */
+#p-mirrors:not([data-rays]) .ray-menus{display:none}
+.ray-menus{display:flex;gap:10px;min-width:0;align-items:center}
+.mr-bar .ray-menu{position:relative;left:auto;gap:9px;white-space:nowrap;cursor:pointer;padding:5px 12px}
+.mr-bar .ray-menu:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.ray-menu svg{width:24px;height:26px;fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.2;stroke-linecap:round}
+.ray-menus[data-negative=true] path:first-child,.ray-menus[data-negative=false] path:last-child{display:none}
+.mr-bar .ray-menu span{font-weight:600}
+html body .mr-bar .ray-menu bdi{color:var(--accent);font:700 15px var(--data)}
+.mr-stage .mr-board:has([data-inspect]){--legend-height:58px;min-height:260px}
+.mr-board:has([data-inspect])>svg{height:calc(100% - var(--legend-height));bottom:var(--legend-height)}
+.mr-board .ray-letter{fill:#102c3c;stroke:#89b6c8;stroke-width:1.2}
+.mr-board .ray-letter+text{stroke:none}
+.mr-board [data-pick]:is([data-pick="O"],[data-pick="2F"]):hover{fill:#ffffff1f}
+.mr-board :is(#mr-legend,.flat-legend):has([data-inspect]){gap:10px;bottom:7px;align-items:center}
+.mr-board [data-inspect]{
+ display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:5px 13px;
+ font:700 15px var(--body);color:#ebf6fd;background:#102c3c;border:1px solid #89b6c8;border-radius:11px;cursor:pointer;
+}
+.mr-board [data-inspect]::before{content:"";width:16px;border-top:4px solid #ffd373;border-radius:2px}
+.mr-board [data-inspect=image]::before{border-color:#dfb5ff}
+.mr-board [data-inspect] svg{position:static;inset:auto;width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.mr-board [data-inspect]:enabled:is(:hover,:focus-visible){background:#20495f;border-color:#fff;box-shadow:0 0 0 2px #89b6c8}
+.mr-board [data-inspect]:disabled{opacity:.55;cursor:default;border-color:transparent}
+.mr-board [data-inspect]:disabled svg{display:none}
+@media(max-width:860px){
+ .mr-bar .ray-menu{padding:4px 8px;font-size:14px;gap:5px}
+ .ray-menus{gap:7px}
+ .mr-bar .ray-focal{display:grid;grid-template-columns:auto auto;gap:1px 5px;text-align:center;font-size:13px}
+ .ray-focal::after{grid-column:2;grid-row:1 / span 2}
+ html body .mr-bar .ray-menu bdi{font-size:13px}
+ .mr-bar .ray-menu svg{width:19px}
+ .mr-board :is(#mr-legend,.flat-legend):has([data-inspect]){gap:8px}
+ .mr-board [data-inspect]{gap:6px;padding:5px 9px;font-size:14px}
+ .mr-stage .mr-board:has([data-inspect]){min-height:304px}
+}
+@media(max-width:420px){
+ .mr-bar .ray-menu{padding-inline:6px;gap:3px;font-size:13px}
+ .mr-bar .ray-menu::after{margin-inline:3px}
+ .mr-bar .ray-focal{row-gap:1px}
+}
+@media(max-width:370px){
+ .mr-bar .ray-menu svg{display:none}
+ .mr-board [data-inspect]{padding-inline:6px}
+}
+
+/* Keep editing close to the experiment. The original kit inputs remain
+   available for keyboard entry, precise values and the flat fallback. */
+html.stage-ui .screen:is(.sk-wrap,.flat-optics){--panel-w:296px}
+html.stage-ui .screen:is(.sk-wrap,.flat-optics) .panel .group{padding:12px;gap:8px}
+html.stage-ui .sk-wrap .panel :is(.sk-nav,.sk-parts) button{min-height:44px;padding:5px 9px}
+html.stage-ui .sk-wrap .panel .readouts>div{padding:7px}
+.bench-settings{order:4}
+.bench-settings summary{cursor:pointer;font-weight:700;min-height:44px;padding:10px 12px;color:var(--accent)}
+.bench-settings summary:hover{background:var(--stage)}
+.sk-wrap .scene{scroll-margin-top:calc(var(--tb-h) + 6px)}
+.sk-wrap .bench-card{z-index:8;cursor:auto;touch-action:auto}
+.sk-wrap .bench-card [data-set]{padding-inline:4px;font-size:14px}
+html.stage-ui .sk-wrap .sk-dots{max-width:100%}
+html.stage-ui .sk-wrap .sk-dots:has(button:nth-child(7)){display:none}
+html.stage-ui .sk-wrap .sk-dots:not(:has([aria-current=true])),
+html.stage-ui .sk-wrap .sk-nav:has(button:disabled+button:disabled) button:disabled{display:none}
+html body .fc-live.sk-expanded .play:has(.bench-card.mr-card-dock:not([hidden]))>:is(.scene,.mb-split){flex:1 1 0!important;min-height:0!important;height:auto!important}
+html body .fc-live.sk-expanded .play>.bench-card.mr-card-dock:not([hidden]){display:block!important;margin:0;max-height:48vh;overflow:auto}
+html body .fc-live:has(.bench-card:not([hidden])) .fc-ui :is(.fc-dot,.fc-bottom,.fc-checks){display:none!important}
+:is(#p-mirrors,#p-lenses:is([data-mode="0"],[data-mode="1"]),#p-refraction[data-mode="0"]) .play:has([data-bench3d]) .opt-key::before{content:attr(data-tip);font-weight:700;color:var(--accent)}

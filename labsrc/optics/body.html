@@ -1,7 +1,9 @@
 <main class="screens">
  <section class="screen" id="p-mirrors" data-screens="intro mirrors" role="tabpanel" aria-label="Mirrors / المرايا"></section>
- <section class="screen" id="p-refraction" data-screens="refraction" role="tabpanel" hidden aria-label="Refraction / الانكسار"></section>
- <section class="screen" id="p-lenses" data-screens="lenses" role="tabpanel" hidden aria-label="Lenses / العدسات"></section>
+ <section class="screen" id="p-refraction" data-screens="refraction3d" role="tabpanel" hidden aria-label="Refraction / الانكسار"></section>
+ <section class="screen" id="p-lenses" data-screens="lenses3d" role="tabpanel" hidden aria-label="Lenses / العدسات"></section>
+ <section class="screen flat-optics" id="p-bend" data-screens="refraction" role="tabpanel" hidden data-no-num="1"></section>
+ <section class="screen flat-optics" id="p-focus" data-screens="lenses" role="tabpanel" hidden data-no-num="1"></section>
  <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden><div class="solo-in">
  <div class="benchhead"><h2 id="quizHeading">Challenge</h2><button class="btn" id="quizLang" type="button">العربية</button><span id="score" class="mono"></span></div>
  <p id="qText" class="q"></p><div class="opts" id="qOpts"></div><p class="status" id="qStatus" aria-live="polite" hidden></p>
@@ -11,4 +13,12 @@
 <script src="model-kit.js"></script>
 <script src="sim-kit.js"></script>
 <script src="floating-lab.js"></script>
-<script>window.LAB={screens:[{id:'intro',name:'Intro',tab:'mirrors',simple:true},{id:'mirrors',name:'Mirrors',tab:'mirrors'},{id:'refraction',name:'Refraction',tab:'refraction'},{id:'lenses',name:'Lenses',tab:'lenses'},{id:'chal',name:'Challenge',tab:'chal'}],onScreen:function(){setTimeout(function(){window.dispatchEvent(new Event('resize'))},30)}};</script>
+<script>window.LAB={screens:[
+ {id:'intro',name:'Mirrors 3D',tab:'mirrors',simple:true},
+ {id:'mirrors',name:'Mirrors 2D',tab:'mirrors'},
+ {id:'refraction3d',name:'Refraction 3D',tab:'refraction'},
+ {id:'refraction',name:'Refraction 2D',tab:'bend'},
+ {id:'lenses3d',name:'Lenses 3D',tab:'lenses'},
+ {id:'lenses',name:'Lenses 2D',tab:'focus'},
+ {id:'chal',name:'Challenge',tab:'chal'}
+],onScreen:function(){setTimeout(function(){window.dispatchEvent(new Event('resize'))},30)}};</script>
