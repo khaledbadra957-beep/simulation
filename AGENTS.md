@@ -104,7 +104,7 @@ The newest labs (`labsrc/coaster`, `labsrc/motion`, the 3D tab in `labsrc/som`) 
 - `beats`: the guided scenes, each with a caption in English and Arabic and the exact slider values.
 - `module`: physics (`step`), readouts, 2D drawing, the 3D scene (`three.build`, `three.update`) and cameras.
 
-- **Tap a 3D part** (sim-kit, Dec 18): set `mesh.userData.part = 'id'` on a mesh or group in `three.build`, and give `three.tap(id, state, P, info)`. A tap (less than 5 px movement) on that part calls it with the id; a tap on empty space calls it with `null` (close your card). `info` has `x`, `y` (screen point), `point`, `host`, `lang`. Dragging still turns the camera. Open the same tap card as the 2D screens, placed near `info.x, info.y`.
+- **Tap a 3D part** (sim-kit, Dec 18): set `mesh.userData.part = 'id'` on a mesh or group in `three.build`, and give `three.tap(id, state, P, info)`. A tap (less than 5 px movement) on that part calls it with the id; a tap on empty space calls it with `null` (close your card). `info` has `x`, `y` (screen point), `point`, `host`, `lang`. Dragging still turns the camera. Lines, points and sprites never catch a tap; for a thin part (an orbit ring, a path, a distance line) add a transparent or invisible mesh with its own `userData.part` as the tap area. Open the same tap card as the 2D screens, placed near `info.x, info.y`.
 
 Every lab must still work with WebGL off (2D drawing) and in Arabic.
 

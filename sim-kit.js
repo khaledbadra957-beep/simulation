@@ -410,11 +410,15 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
     /* Tap a 3D part: a lab marks meshes with userData.part = 'id' and gives M.three.tap(id, state, P, info).
        A tap is a press and release that moves less than 5 px; a drag still turns the camera.
        id is null when the tap misses every part, so the lab can close its card. */
-    var ray = null, hoverAt = 0;
+    var ray = null, hoverAt = 0, hoverLate = 0;
     function partAt(e) { if (!use3d || !S3 || !C3 || !three) return null; var TH = three, r = scene.getBoundingClientRect(); if (!r.width || !r.height) return null;
       ray = ray || new TH.Raycaster(); ray.setFromCamera(new TH.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), C3);
       var hits = ray.intersectObjects(S3.children, true);
-      for (var i = 0; i < hits.length; i++) { var o = hits[i].object; if (!o.visible) continue;
+      for (var i = 0; i < hits.length; i++) { var o = hits[i].object;
+        // Thin lines and points catch taps far away from them, so they never count. Give a thin part an
+        // invisible hit mesh with its own userData.part instead (an invisible mesh counts only then).
+        if (o.isLine || o.isPoints || o.isSprite || (!o.visible && !(o.userData && o.userData.part))) continue;
+        var up = o.parent, shown = true; while (up) { if (!up.visible) { shown = false; break; } up = up.parent; } if (!shown) continue;
         while (o && !(o.userData && o.userData.part)) o = o.parent; if (o) return { id: o.userData.part, object: o, point: hits[i].point }; }
       return null; }
     function bindDrag() { var down = null, start = null;
@@ -426,7 +430,9 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
         M.three.tap(hit ? hit.id : null, state, P, { x: e.clientX, y: e.clientY, point: hit && hit.point, object: hit && hit.object, host: host, scene: scene, lang: L });
         draw(); });
       scene.addEventListener('pointermove', function (e) {
-        if (!down && M.three && M.three.tap && e.pointerType === 'mouse') { var now = performance.now(); if (now - hoverAt > 90) { hoverAt = now; scene.classList.toggle('sk-tappable', !!partAt(e)); } }
+        if (!down && M.three && M.three.tap && e.pointerType === 'mouse') { var now = performance.now(), at = { clientX: e.clientX, clientY: e.clientY };
+          clearTimeout(hoverLate); if (now - hoverAt > 90) { hoverAt = now; scene.classList.toggle('sk-tappable', !!partAt(at)); }
+          else hoverLate = setTimeout(function () { scene.classList.toggle('sk-tappable', !!partAt(at)); }, 100); }
         if (!down) return; var dx = (e.clientX - down.x) / 200, dy = (e.clientY - down.y) / 200; down = { x: e.clientX, y: e.clientY };
         if (camMode === 'ride') { cam.yaw -= dx; cam.pitch -= dy; } else { cam.az -= dx; cam.el += dy; if (camMode === 'zoom') setCam('observer', true, true); } });
       ['pointerup', 'pointercancel'].forEach(function (k) { scene.addEventListener(k, function () { down = null; scene.classList.remove('sk-drag'); }); });
