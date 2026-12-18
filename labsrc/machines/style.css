@@ -127,3 +127,45 @@ html body .lesson-board.sk-wrap .scene:has(.sk-hint:not([hidden])){margin-bottom
 [data-ph^="power"]{--scene-icon:"P"}
 [data-ph^="machines"]{--scene-icon:"MA"}
 [data-ph^="bike"]{--scene-icon:"⚙"}
+
+/* One page per topic. Keep both drawing and model links in the guide. */
+:is(.lg-nav,.lg-home) :is([data-ph="work"],[data-ph="power"],[data-ph="machines"],[data-ph="bike"]){display:none!important}
+.opt-bar,.opt-view,.opt-full-btn{display:flex;align-items:center;gap:6px;direction:ltr}
+.opt-bar{justify-content:flex-end;flex:none}
+.opt-view,.opt-full-btn{background:var(--surface);border:1px solid var(--line);border-radius:24px;color:var(--ink)}
+.opt-view{padding:2px;gap:2px}
+.opt-view button{min-width:52px;min-height:44px;border:0;border-radius:22px;font:700 15px var(--body);background:transparent;color:inherit;cursor:pointer}
+.opt-view button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.opt-bar button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.opt-full-btn{width:44px;height:44px;justify-content:center;cursor:pointer;border-radius:10px}
+.opt-full-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+html body .lesson-board .scene .sk-expand{min-width:44px;width:44px;font-size:0;gap:0;padding:0}
+.scene>.opt-bar{position:absolute;top:5px;left:8px;z-index:6}
+.has-model .scene>.opt-bar{left:60px}
+.has-model .scene .opt-full-btn,.sk-expanded .scene .opt-full-btn{display:none}
+html body .lesson-board.sk-expanded .scene .sk-expand{display:none!important}
+html body .lesson-board.sk-expanded .opt-bar{left:50%;transform:translateX(-50%);top:62px;z-index:12}
+html body .lesson-board.sk-expanded .scene canvas.stage{height:100%!important;width:100%!important}
+html body .screens.view-full{position:fixed;inset:0;height:100dvh;width:100%;padding:0;z-index:9999;background:var(--stage);overflow:hidden}
+html:has(.view-full){overflow:hidden}
+.view-full .lesson-board:not(.sk-wrap):not([hidden]){display:block!important;height:100%;padding:0}
+.view-full .lesson-board:not(.sk-wrap) :is(.question,.panel,.gloss){display:none!important}
+html body .view-full .lesson-board:not(.sk-wrap)>.play{display:flex;flex-direction:column;height:100%;padding:6px;gap:6px}
+.view-full .play>.opt-bar{justify-content:center;position:relative}
+.view-full .play>.opt-bar .opt-full-btn{position:absolute;left:4px}
+html body .view-full .lesson-board>.play>.scene{flex:1 1 0!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important}
+html body .view-full .lesson-board>.play>.part-card.docked{flex:none;max-height:44dvh;margin:0;position:static;width:100%;overflow:auto}
+.view-full .lesson-board[data-detail] .key{display:none}
+.view-full .key{flex:none}
+.view-full .lesson-board .part-card:not(.docked){max-height:calc(100% - 100px)}
+html body .view-full .lesson-board.fc-live .play{display:flex!important;flex-direction:column;gap:0}
+html body .view-full .lesson-board.fc-live .play .scene{position:relative!important;inset:auto!important}
+.sk-wrap:not(.has-model) .diagram{top:60px}
+@media(max-width:560px){
+ .view-full .lesson-board.sk-expanded[data-detail] .scene{margin-top:0}
+ .opt-view button{min-width:46px}
+}
+html body .view-full .lesson-board:not(.sk-wrap) .scene{scroll-margin-top:0}
+html body .view-full .lesson-board.fc-live .play>.key{display:flex}
+html body .view-full .lesson-board.fc-live:has(.part-card) .play>.key{display:none!important}
+html body .view-full .lesson-board.fc-live[data-tool] .opt-bar{visibility:hidden}
