@@ -391,7 +391,7 @@ rect.mr-pick[data-pick="C"]:hover,rect.mr-pick[data-pick="F"]:hover,rect.mr-pick
 
 /* Keep the native material menu over its label, even when the SVG redraws. */
 #p-bend .mr-board{container-type:inline-size}
-.medium-choice{
+.medium-choice,.ray-menu{
  position:absolute;left:16px;display:flex;align-items:center;gap:12px;
  min-height:46px;padding:6px 14px;border:1.5px solid var(--accent-primary-hover);border-radius:12px;
  background:var(--bg-surface);color:var(--text-primary);font-size:16px;line-height:1.2;
@@ -400,14 +400,14 @@ rect.mr-pick[data-pick="C"]:hover,rect.mr-pick[data-pick="F"]:hover,rect.mr-pick
 .medium-choice[data-side=from]{top:14px}
 .medium-choice[data-side=to]{bottom:50px}
 .medium-choice bdi{font:600 14px var(--data);color:var(--accent-primary);white-space:nowrap}
-.medium-choice::after{
+.medium-choice::after,.ray-menu::after{
  content:"";width:8px;height:8px;border:solid var(--accent-primary);border-width:0 2.5px 2.5px 0;
  transform:translateY(-2px) rotate(45deg);margin-inline:3px;justify-self:center;
 }
-html body #p-bend .medium-choice select{
+html body :is(#p-bend .medium-choice,.mr-bar .ray-menu) select{
  position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:16px;
 }
-.medium-choice:is(:hover,:focus-within){outline:2px solid white;outline-offset:2px;background:var(--accent-soft)}
+:is(.medium-choice,.ray-menu):is(:hover,:focus-within){outline:2px solid white;outline-offset:2px;background:var(--accent-soft)}
 @container (max-width:640px){
  .medium-choice{left:8px;display:grid;grid-template-columns:1fr auto;gap:1px 4px;width:116px;height:46px;padding:3px 7px;font-size:14px;line-height:1.15}
  .medium-choice[data-side=from]{top:8px}
@@ -417,4 +417,50 @@ html body #p-bend .medium-choice select{
  .medium-choice strong,.medium-choice bdi{grid-column:1;text-align:center;white-space:nowrap}
  .medium-choice bdi{font-size:13px}
  .medium-choice:has(bdi[hidden]) strong{grid-row:1 / span 2}
+}
+
+/* Shape and focus stay outside the path of the moving rays. */
+#p-mirrors:not([data-rays]) .ray-menus{display:none}
+.ray-menus{display:flex;gap:10px;min-width:0;align-items:center}
+.mr-bar .ray-menu{position:relative;left:auto;gap:9px;white-space:nowrap;cursor:pointer;padding:5px 12px}
+.mr-bar .ray-menu:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.ray-menu svg{width:24px;height:26px;fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.2;stroke-linecap:round}
+.ray-menus[data-negative=true] path:first-child,.ray-menus[data-negative=false] path:last-child{display:none}
+.mr-bar .ray-menu span{font-weight:600}
+html body .mr-bar .ray-menu bdi{color:var(--accent);font:700 15px var(--data)}
+.mr-stage .mr-board:has([data-inspect]){--legend-height:58px;min-height:260px}
+.mr-board:has([data-inspect])>svg{height:calc(100% - var(--legend-height));bottom:var(--legend-height)}
+.mr-board .ray-letter{fill:#102c3c;stroke:#89b6c8;stroke-width:1.2}
+.mr-board .ray-letter+text{stroke:none}
+.mr-board [data-pick]:is([data-pick="O"],[data-pick="2F"]):hover{fill:#ffffff1f}
+.mr-board :is(#mr-legend,.flat-legend):has([data-inspect]){gap:10px;bottom:7px;align-items:center}
+.mr-board [data-inspect]{
+ display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:5px 13px;
+ font:700 15px var(--body);color:#ebf6fd;background:#102c3c;border:1px solid #89b6c8;border-radius:11px;cursor:pointer;
+}
+.mr-board [data-inspect]::before{content:"";width:16px;border-top:4px solid #ffd373;border-radius:2px}
+.mr-board [data-inspect=image]::before{border-color:#dfb5ff}
+.mr-board [data-inspect] svg{position:static;inset:auto;width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.mr-board [data-inspect]:enabled:is(:hover,:focus-visible){background:#20495f;border-color:#fff;box-shadow:0 0 0 2px #89b6c8}
+.mr-board [data-inspect]:disabled{opacity:.55;cursor:default;border-color:transparent}
+.mr-board [data-inspect]:disabled svg{display:none}
+@media(max-width:860px){
+ .mr-bar .ray-menu{padding:4px 8px;font-size:14px;gap:5px}
+ .ray-menus{gap:7px}
+ .mr-bar .ray-focal{display:grid;grid-template-columns:auto auto;gap:1px 5px;text-align:center;font-size:13px}
+ .ray-focal::after{grid-column:2;grid-row:1 / span 2}
+ html body .mr-bar .ray-menu bdi{font-size:13px}
+ .mr-bar .ray-menu svg{width:19px}
+ .mr-board :is(#mr-legend,.flat-legend):has([data-inspect]){gap:8px}
+ .mr-board [data-inspect]{gap:6px;padding:5px 9px;font-size:14px}
+ .mr-stage .mr-board:has([data-inspect]){min-height:304px}
+}
+@media(max-width:420px){
+ .mr-bar .ray-menu{padding-inline:6px;gap:3px;font-size:13px}
+ .mr-bar .ray-menu::after{margin-inline:3px}
+ .mr-bar .ray-focal{row-gap:1px}
+}
+@media(max-width:370px){
+ .mr-bar .ray-menu svg{display:none}
+ .mr-board [data-inspect]{padding-inline:6px}
 }

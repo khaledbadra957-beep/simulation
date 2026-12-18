@@ -1308,11 +1308,16 @@ function rayDrawing(svg,s){
    if(pickable)out+='<rect x="'+(x-22)+'" y="'+(Math.min(y,Y)-12)+'" width="44" height="'+Math.max(44,len+24)+'" fill="transparent"/>';
    out+='</g>';
   }
+  function markLabel(x,y,name){
+   const width=name==='2F'?32:24;
+   out+='<rect class="ray-letter" x="'+(x-width/2)+'" y="'+(y-12)+'" width="'+width+'" height="24" rx="7"/>';
+   label(x,y+5,name);
+  }
   function axis(y,marks){
    line(8,y,w-8,y,'#9cb7c6',1.5,'7 4');
-   for(const [name,x,dy=23] of marks){
+   for(const [name,x,dy] of marks){
     dot(x,y,4,white);
-    label(x,y+dy,name);
+    if(dy)markLabel(x,y+dy-5,name);else label(x,y+23,name);
    }
   }
   function finish(){
@@ -1321,7 +1326,7 @@ function rayDrawing(svg,s){
   function guides(draw){
    out+='<g class="mr-guides">';draw();out+='</g>';
   }
-  return {w,h,small,line,ray,label,dot,arrowAt,axis,finish,guides,add:m=>{out+=m}};
+  return {w,h,small,line,ray,label,dot,arrowAt,axis,markLabel,finish,guides,add:m=>{out+=m}};
  }
 
 // These readouts round only the final value. Ray coordinates use unrounded cm.
@@ -1371,6 +1376,59 @@ document.addEventListener('click',event=>{
   if(tag)tag.textContent=document.querySelector('.tb-tag').textContent;
   menu.querySelector('.back').textContent=tr(opticsLang,'← All simulations','جميع المحاكاة →');
 });
+// The diagram menus use the same values and sign convention as the part cards.
+function shapeMenus(mirror){
+ const t=(en,ar)=>tr(opticsLang,en,ar);
+ const shapes=mirror?[['concave',t('Concave mirror','مرآة مقعّرة')],['convex',t('Convex mirror','مرآة محدّبة')]]:
+  [['convex',t('Convex lens','عدسة محدّبة')],['concave',t('Concave lens','عدسة مقعّرة')]];
+ const paths=mirror?['M9 2Q21 13 9 24','M17 2Q5 13 17 24']:
+  ['M13 2Q1 13 13 24Q25 13 13 2Z','M6 2H20Q12 13 20 24H6Q14 13 6 2Z'];
+ return `<div class="ray-menus">
+  <label class="ray-menu">
+   <svg viewBox="0 0 26 26" aria-hidden="true">${paths.map(d=>`<path d="${d}"/>`).join('')}</svg>
+   <strong aria-hidden="true"></strong>
+   <select data-optic="shape" aria-label="${mirror?t('Mirror type','نوع المرآة'):t('Lens type','نوع العدسة')}">
+    ${shapes.map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}
+   </select>
+  </label>
+  <label class="ray-menu ray-focal">
+   <span aria-hidden="true">${t('Focal length','البعد البؤري')}</span><bdi dir="ltr" aria-hidden="true"></bdi>
+   <select data-optic="f" dir="ltr" aria-label="${t('Focal length','البعد البؤري')}"></select>
+  </label>
+ </div>`;
+}
+function arrowButtons(mirror){
+ const t=(en,ar)=>tr(opticsLang,en,ar);
+ return `<button type="button" data-inspect="object" aria-haspopup="dialog" aria-label="${t('Edit object distance and height','غيّر بُعد الجسم وطوله')}">
+  ${t('Object','الجسم')}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 13L14 2L18 6L7 17L2 18Z M11 5L15 9"/></svg>
+ </button>
+ <button type="button" data-inspect="image" aria-haspopup="dialog" aria-label="${t('See image details','اعرض تفاصيل الصورة')}">
+  ${t('Image','الصورة')}<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9V14M10 6V6.2"/></svg>
+ </button>${mirror?'<span>'+t('Extension','امتداد')+'</span>':''}`;
+}
+function diagramTip(){
+ return tr(opticsLang,'Choose a shape or focal length above. Tap Object to change its distance or height. Tap Image or a letter to learn more.',
+  'اختر الشكل أو البعد البؤري من الأعلى. انقر «الجسم» لتغيير بُعده أو طوله، أو «الصورة» أو أحد الحروف لمعرفة المزيد.');
+}
+function syncMenus(bar,board,f){
+ const menus=bar.querySelector('.ray-menus');
+ if(!menus)return;
+ const negative=f<0,shape=menus.querySelector('[data-optic=shape]'),focus=menus.querySelector('[data-optic=f]');
+ if(menus.dataset.negative!==String(negative)){
+  menus.dataset.negative=negative;
+  shape.selectedIndex=Number(negative);
+  menus.querySelector('strong').textContent=shape.selectedOptions[0].textContent;
+  focus.innerHTML=Array.from({length:13},(_,i)=>`<option value="${i+3}">${negative?'−':'+'}${i+3} cm</option>`).join('');
+ }
+ const distance=String(Math.abs(f));
+ if(focus.value!==distance)focus.value=distance;
+ const shown=menus.querySelector('bdi');
+ if(shown.textContent!==focus.selectedOptions[0].textContent)shown.textContent=focus.selectedOptions[0].textContent;
+ for(const button of board.querySelectorAll('[data-inspect]')){
+  button.disabled=!board.querySelector('[data-pick="'+button.dataset.inspect+'"]');
+ }
+}
+
 function mediumOptions(){
  return media.map((m,i)=>`<option value="${i}">${m[opticsLang]} · ⁦n = ${indices[i].toFixed(2)}⁩</option>`).join('');
 }
@@ -1383,7 +1441,7 @@ function partCards(svg,mode,state,image,apply){
  card.className='mr-card';card.hidden=true;card.setAttribute('role','dialog');
  boardEl.append(card);
  let pick=null,press=null,source,anchor;
- const partOf=el=>el.dataset.ray||el.dataset.pick||({d:'object',h:'object',f:'F',angle:'incident'})[el.dataset.knob];
+ const partOf=el=>el.dataset.inspect||el.dataset.ray||el.dataset.pick||({d:'object',h:'object',f:'F',angle:'incident'})[el.dataset.knob];
  function title(key){
   const s=state();
   if(key==='from'||key==='to')return media[s[key]][opticsLang];
@@ -1480,7 +1538,7 @@ function partCards(svg,mode,state,image,apply){
   if(card.parentElement!==boardEl)boardEl.append(card);
   const x=anchor.x*board.width,y=anchor.y*board.height;
   // Use the corner that hides least of the object, the image and the tapped part.
-  const cw=card.offsetWidth,ch=card.offsetHeight,W=board.width,H=board.height-36;
+  const cw=card.offsetWidth,ch=card.offsetHeight,W=board.width,H=svg.clientHeight;
   const keep=[...boardEl.querySelectorAll('[data-pick=object],[data-pick=image],.medium-choice')].map(el=>el.getBoundingClientRect())
    .map(r=>({l:r.left-board.left,t:r.top-board.top,r:r.right-board.left,b:r.bottom-board.top,w:3}));
   keep.push({l:x-30,t:y-30,r:x+30,b:y+30,w:6});
@@ -1499,18 +1557,31 @@ function partCards(svg,mode,state,image,apply){
   document.removeEventListener('keydown',escape);
   document.removeEventListener('pointerdown',outside,true);
   pick=null;card.hidden=true;
-  if(restore)svg.querySelectorAll('[data-pick],[data-knob]')[source]?.focus({preventScroll:true});
+  if(restore){
+   const origin=typeof source==='number'?svg.querySelectorAll('[data-pick],[data-knob]')[source]:source;
+   origin?.focus({preventScroll:true});
+  }
  }
  function open(el,x,y,keyboard){
   const b=boardEl.getBoundingClientRect();
-  source=[...svg.querySelectorAll('[data-pick],[data-knob]')].indexOf(el.dataset.ray?svg.querySelector('[data-pick="'+el.dataset.ray+'"]'):el);
+  source=el.dataset.inspect?el:[...svg.querySelectorAll('[data-pick],[data-knob]')].indexOf(el.dataset.ray?svg.querySelector('[data-pick="'+el.dataset.ray+'"]'):el);
   anchor={x:(x-b.left)/b.width,y:(y-b.top)/b.height};
   document.addEventListener('keydown',escape);
   document.addEventListener('pointerdown',outside,true);
   pick=partOf(el);buildCard();card.hidden=false;refresh();
   if(keyboard)(card.querySelector('select,button:not([data-close]):enabled')||card.querySelector('[data-close]')).focus({preventScroll:true});
-  if(card.classList.contains('mr-card-dock'))boardEl.scrollIntoView({block:'start'});
+  if(card.classList.contains('mr-card-dock')){
+   const bottom=document.querySelector('.lg-nav')?.getBoundingClientRect().top||innerHeight;
+   const rect=card.getBoundingClientRect();
+   if(rect.bottom>bottom-6||rect.top<b.bottom)boardEl.scrollIntoView({block:'start'});
+  }
  }
+ boardEl.addEventListener('click',e=>{
+  const button=e.target.closest('[data-inspect]');
+  if(!button)return;
+  const r=button.getBoundingClientRect();
+  open(button,r.x+r.width/2,r.y+r.height/2,e.detail===0);
+ });
  card.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-close'))return close(true);
@@ -1549,7 +1620,12 @@ function partCards(svg,mode,state,image,apply){
   if(press?.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)<5)open(press.el,e.clientX,e.clientY,false);
   press=null;
  });
- return {close,refresh};
+ function menuChange(e){
+  const key=e.target.dataset.optic;
+  if(!key)return;
+  close();apply(key,key==='shape'?e.target.value:+e.target.value);
+ }
+ return {close,refresh,menuChange};
 }
 
 const flatLessons=new Map();
@@ -1592,7 +1668,7 @@ function flatLesson(id){
  function lensControls(){
   const zones=[t('Beyond 2F','أبعد من 2F'),t('At 2F','عند 2F'),t('Between F and 2F','بين F و2F'),t('At F','عند F'),t('Inside F','بين البؤرة والعدسة')];
   const rays=[t('Parallel ray','الشعاع الموازي'),t('Centre ray','شعاع المركز'),t('Focal ray','شعاع البؤرة')];
-  return `<p class="mr-tip">${t('Tap the lens, the yellow arrow, the image or a letter to change it or see what it means.','انقر العدسة أو السهم الأصفر أو الصورة أو أحد الحروف لتغييره أو لمعرفة معناه.')}</p>
+  return `<p class="mr-tip">${diagramTip()}</p>
    <details class="mr-more"><summary>${t('More settings','إعدادات أخرى')}</summary>
    <div class="mr-lead">${t('Lens','العدسة')}</div>
    <div class="seg">${button('convex',t('Convex','محدّبة'))}${button('concave',t('Concave','مقعّرة'))}</div>
@@ -1620,12 +1696,12 @@ function flatLesson(id){
   const open=find('.mr-more')?.open,math=find('.mr-more details')?.open;
   host.dir=ar(opticsLang)?'rtl':'ltr';host.lang=opticsLang;
   host.innerHTML=`<div class="play">
-   <div class="mr-bar"><strong class="mr-title">${lens?t('Ray diagram','مخطط الأشعة'):t('Refraction','الانكسار')}</strong>
+   <div class="mr-bar">${lens?shapeMenus(false):'<strong class="mr-title">'+t('Refraction','الانكسار')+'</strong>'}
     ${lens?'':bdi(laws.snell)}${button('lang',t('العربية','English'))}</div>
    <div class="mr-stage">
     <div class="mr-board"><svg dir="ltr" role="group"></svg>
      ${lens?'':mediumChoice('from')+mediumChoice('to')}
-     <div class="flat-legend">${lens?`<span>${t('Object','الجسم')}</span><span>${t('Image','الصورة')}</span>`:
+     <div class="flat-legend">${lens?arrowButtons(false):
       `<span>${t('Incident ray','الشعاع الساقط')}</span><span class="exit-ray"></span>`}</div>
     </div>
     <div class="mr-readout"><strong class="flat-title" role="status"></strong>
@@ -1640,13 +1716,14 @@ function flatLesson(id){
   if(help)find('.panel').prepend(help);
   if(open)find('.mr-more').open=true;
   if(math)find('.mr-more details').open=true;
-  svg=find('svg');resize.disconnect();resize.observe(svg);
+  svg=find('.mr-board>svg');resize.disconnect();resize.observe(svg);
   cards=partCards(svg,lens?'lens':'bend',()=>s,v=>thinLens(v.f,v.d,v.h).image,(key,value)=>{
    if(key==='shape'){stop();s.f=(value==='convex'?1:-1)*Math.abs(s.f)}
    else if(key==='from'||key==='to')s[key]=value;
    else return change(key,value);
    paint();
   });
+  if(lens)find('.mr-bar').addEventListener('change',cards.menuChange);
   svg.addEventListener('pointerdown',startDrag);
   svg.addEventListener('pointermove',moveDrag);
   svg.addEventListener('lostpointercapture',()=>{drag=null;paint()});
@@ -1805,7 +1882,7 @@ function flatLesson(id){
    dot(mark,y,3.5,white);
    const stagger=A*k<44&&Math.abs(i)===1?44:0;
    const name=['O','F','2F'][Math.abs(i)],cy=y+(i>0?-1:1)*(34+stagger);
-   label(mark,cy+5,name);
+   g.markLabel(mark,cy,name);
    g.add(`<rect ${target(name,name+' · '+t('Meaning','المعنى'))} x="${mark-22}" y="${cy-22}" width="44" height="44" rx="6"/>`);
   }
   knob(g,'d',obj,y);knob(g,'h',obj,Math.max(24,Math.min(top-20,y-49)));knob(g,'f',X(A),y);
@@ -1835,7 +1912,9 @@ function flatLesson(id){
   const focus=svg.contains(document.activeElement)?document.activeElement.dataset:null;
   const g=rayDrawing(svg,{activity:'image'});
   if(lens)drawLens(g);else drawBoundary(g);
-  g.finish();cards.refresh();
+  g.finish();
+  if(lens)syncMenus(find('.mr-bar'),svg.parentElement,s.f);
+  cards.refresh();
   if(focus?.knob)svg.querySelector('[data-knob="'+focus.knob+'"]')?.focus({preventScroll:true});
   else if(focus?.pick)svg.querySelector('[data-pick="'+focus.pick+'"]')?.focus({preventScroll:true});
   for(const input of host.querySelectorAll('input[type=range]')){
@@ -2226,7 +2305,7 @@ const mirrorLesson=(()=>{
   const image=s.activity==='image',beam=s.activity==='beam',angle=s.activity==='reflection';
   const dir=ar(opticsLang)?'rtl':'ltr';
   bar.dir=pane.dir=stage.dir=dir;
-  bar.innerHTML='<strong class="mr-title">'+t('Ray diagram','مخطط الأشعة')+'</strong>'+button('lang',t('العربية','English'));
+  bar.innerHTML=(image?shapeMenus(true):'<strong class="mr-title">'+t('Ray diagram','مخطط الأشعة')+'</strong>')+button('lang',t('العربية','English'));
   // Show the profiles as seen from the object on the left. Turning is
   // a separate ray experiment, not a fourth mirror shape.
   const type=document.createElement('div');
@@ -2259,7 +2338,7 @@ const mirrorLesson=(()=>{
    [t('Curved mirrors','المرايا الكروية'),t('Spherical vs parabolic','الكروية والقطع المكافئ'),t('Law of reflection','قانون الانعكاس'),t('Plane mirror','المرآة المستوية')][i]]),s.activity)+'</label>';
   let html='';
   if(image){
-   html+='<p class="mr-tip">'+t('Tap the mirror, the yellow arrow, the image or a letter to change it or see what it means.','انقر المرآة أو السهم الأصفر أو الصورة أو أحد الحروف لتغييره أو لمعرفة معناه.')+'</p>';
+   html+='<p class="mr-tip">'+diagramTip()+'</p>';
    html+='<details class="mr-more" id="mr-more"'+(s.more?' open':'')+'><summary>'+t('More settings','إعدادات أخرى')+'</summary>';
    html+='<div class="mr-lead">'+t('Mirror','المرآة')+'</div>'+pair('sign',t('Concave','مقعّرة'),t('Convex','محدّبة'),s.f<0);
    html+=slider('d',t('Object distance','بُعد الجسم')+' '+bdi('dₒ'),1,45,.1);
@@ -2287,7 +2366,7 @@ const mirrorLesson=(()=>{
   cards.close();
   get('key').innerHTML=image?'<b>C</b> '+t('centre of the mirror’s circle','مركز دائرة المرآة')+'<b>F</b> '+t('focal point: parallel rays meet here','البؤرة: تلتقي عندها الأشعة الموازية')+'<b>V</b> '+t('middle of the mirror','منتصف المرآة'):'';
   get('key').hidden=!image;
-  get('legend').innerHTML=image||s.activity==='plane'?
+  get('legend').innerHTML=image?arrowButtons(true):s.activity==='plane'?
     '<span>'+t('Object','الجسم')+'</span><span>'+t('Image','الصورة')+'</span><span>'+t('Extension','امتداد')+'</span>':'';
   get('steps').innerHTML=image?button('play',t('Play','تشغيل'))+button('step',t('Step','خطوة'))+button('all',t('Show all','أظهر الكل')):'';
   get('steps').hidden=!image;
@@ -2420,6 +2499,7 @@ const mirrorLesson=(()=>{
     'F البؤرة، وC مركز التكور، وV القطب. نستخدم المماس عند القطب في رسم الأشعة القريبة من المحور.')+'</p>';
   }
   ({image:imageView,beam:beamView,reflection:reflectionView,plane:planeView})[s.activity](g);
+  if(image)syncMenus(bar,svg.parentElement,f);
   cards.refresh();
  }
 
@@ -2502,6 +2582,7 @@ const mirrorLesson=(()=>{
   pane=document.createElement('aside');pane.className='panel mr-pane';pane.setAttribute('data-no-num','');
   const play=host.querySelector('.play');
   play.prepend(bar,stage);host.append(pane);
+  bar.addEventListener('change',cards.menuChange);
   host.addEventListener('click',handleClick);
   pane.addEventListener('input',handleInput);
   pane.addEventListener('toggle',update,true);
