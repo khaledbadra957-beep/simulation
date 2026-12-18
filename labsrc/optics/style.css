@@ -147,8 +147,8 @@
  .mb-laws{font-size:17px;padding:6px 8px;line-height:1.4}
 }
 
-:is(#p-mirrors,#p-lenses) .mb-guides{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-:is(#p-mirrors,#p-lenses) .scene:not(:has([data-bench3d])) .mb-guides{display:none}
+:is(#p-mirrors,#p-lenses,#p-refraction) .mb-guides{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+:is(#p-mirrors,#p-lenses,#p-refraction) .scene:not(:has([data-bench3d])) .mb-guides{display:none}
 
 /* The ruler is an alternate entry method on the image-forming benches. */
 :is(#p-mirrors,#p-lenses) .field:has(>input[data-mounted]),
@@ -464,3 +464,24 @@ html body .mr-bar .ray-menu bdi{color:var(--accent);font:700 15px var(--data)}
  .mr-bar .ray-menu svg{display:none}
  .mr-board [data-inspect]{padding-inline:6px}
 }
+
+/* Keep editing close to the experiment. The original kit inputs remain
+   available for keyboard entry, precise values and the flat fallback. */
+html.stage-ui .screen:is(.sk-wrap,.flat-optics){--panel-w:296px}
+html.stage-ui .screen:is(.sk-wrap,.flat-optics) .panel .group{padding:12px;gap:8px}
+html.stage-ui .sk-wrap .panel :is(.sk-nav,.sk-parts) button{min-height:44px;padding:5px 9px}
+html.stage-ui .sk-wrap .panel .readouts>div{padding:7px}
+.bench-settings{order:4}
+.bench-settings summary{cursor:pointer;font-weight:700;min-height:44px;padding:10px 12px;color:var(--accent)}
+.bench-settings summary:hover{background:var(--stage)}
+.sk-wrap .scene{scroll-margin-top:calc(var(--tb-h) + 6px)}
+.sk-wrap .bench-card{z-index:8;cursor:auto;touch-action:auto}
+.sk-wrap .bench-card [data-set]{padding-inline:4px;font-size:14px}
+html.stage-ui .sk-wrap .sk-dots{max-width:100%}
+html.stage-ui .sk-wrap .sk-dots:has(button:nth-child(7)){display:none}
+html.stage-ui .sk-wrap .sk-dots:not(:has([aria-current=true])),
+html.stage-ui .sk-wrap .sk-nav:has(button:disabled+button:disabled) button:disabled{display:none}
+html body .fc-live.sk-expanded .play:has(.bench-card.mr-card-dock:not([hidden]))>:is(.scene,.mb-split){flex:1 1 0!important;min-height:0!important;height:auto!important}
+html body .fc-live.sk-expanded .play>.bench-card.mr-card-dock:not([hidden]){display:block!important;margin:0;max-height:48vh;overflow:auto}
+html body .fc-live:has(.bench-card:not([hidden])) .fc-ui :is(.fc-dot,.fc-bottom,.fc-checks){display:none!important}
+:is(#p-mirrors,#p-lenses:is([data-mode="0"],[data-mode="1"]),#p-refraction[data-mode="0"]) .play:has([data-bench3d]) .opt-key::before{content:attr(data-tip);font-weight:700;color:var(--accent)}
