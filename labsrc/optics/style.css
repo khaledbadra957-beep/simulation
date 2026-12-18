@@ -485,3 +485,49 @@ html body .fc-live.sk-expanded .play:has(.bench-card.mr-card-dock:not([hidden]))
 html body .fc-live.sk-expanded .play>.bench-card.mr-card-dock:not([hidden]){display:block!important;margin:0;max-height:48vh;overflow:auto}
 html body .fc-live:has(.bench-card:not([hidden])) .fc-ui :is(.fc-dot,.fc-bottom,.fc-checks){display:none!important}
 :is(#p-mirrors,#p-lenses:is([data-mode="0"],[data-mode="1"]),#p-refraction[data-mode="0"]) .play:has([data-bench3d]) .opt-key::before{content:attr(data-tip);font-weight:700;color:var(--accent)}
+/* One page per topic: the bar and the home picker show one button per topic (the 3D id); the 2D twin is reached with the 2D/3D switch. */
+.lg-nav [data-ph="mirrors"],.lg-nav [data-ph="refraction"],.lg-nav [data-ph="lenses"],
+.lg-home [data-ph="mirrors"],.lg-home [data-ph="refraction"],.lg-home [data-ph="lenses"]{display:none!important}
+html[data-screen="mirrors"] .lg-nav [data-ph="intro"],html[data-screen="refraction"] .lg-nav [data-ph="refraction3d"],html[data-screen="lenses"] .lg-nav [data-ph="lenses3d"]{color:var(--accent)}
+html[data-screen="mirrors"] .lg-nav [data-ph="intro"] .th,html[data-screen="refraction"] .lg-nav [data-ph="refraction3d"] .th,html[data-screen="lenses"] .lg-nav [data-ph="lenses3d"] .th{border-color:var(--accent)}
+/* The 2D/3D switch */
+.opt-view{position:absolute;z-index:6;top:8px;left:50%;transform:translateX(-50%);display:inline-flex;padding:3px;gap:2px;border-radius:999px;
+ background:var(--surface,#fff);border:1px solid var(--line,#c9d6dc);box-shadow:0 2px 8px #0002;direction:ltr}
+.opt-view button{min-width:52px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--ink,#123);font:800 15px/1 var(--body,system-ui);cursor:pointer}
+.opt-view button[aria-pressed="true"]{background:var(--accent,#0a6a88);color:#fff}
+.opt-view button:focus-visible{outline:3px solid var(--accent,#0a6a88);outline-offset:2px}
+.mr-stage{position:relative}
+.mr-stage>.opt-view{top:8px}
+/* Full screen on the 2D drawing */
+.opt-full-btn{position:absolute;z-index:6;top:8px;left:8px;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;border-radius:10px;
+ border:1px solid var(--line,#c9d6dc);background:var(--surface,#fff);color:var(--ink,#123);font:700 14px/1 var(--body,system-ui);cursor:pointer;box-shadow:0 2px 8px #0002}
+.opt-full-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mr-stage.opt-full-on{position:fixed!important;inset:0;z-index:90;margin:0!important;padding:56px 12px 12px!important;background:var(--bg,#f6f8f9);display:flex;flex-direction:column;
+ max-width:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;overflow:auto}
+.mr-stage.opt-full-on>.mr-board{flex:1 1 auto;min-height:0}
+.mr-stage.opt-full-on>.mr-board>svg{width:100%!important;height:100%!important;max-height:none!important}
+.mr-stage:fullscreen{background:var(--bg,#f6f8f9)}
+html.opt-full .lg-nav{z-index:1}
+@media (max-width:560px){.opt-view button{min-width:46px;padding:0 10px}.opt-full-btn span{display:none}.opt-full-btn{padding:0 10px}}
+/* In 3D full screen the floating tools use the top row; the switch sits under it, above the tools layer. */
+.screen.sk-expanded .opt-view,.screen:fullscreen .opt-view{z-index:30;top:62px}
+/* Switch in the top-left corner, after the full-screen button; both full-screen buttons are icon-only so "3D" means only the view. */
+.mr-board{position:relative}
+.opt-view{top:8px;left:60px;transform:none}
+.opt-full-btn{width:44px;min-height:44px;padding:0;justify-content:center}
+.opt-full-btn span{display:none}
+#p-mirrors .scene .sk-expand,#p-refraction .scene .sk-expand,#p-lenses .scene .sk-expand{font-size:0;gap:0;min-width:44px;width:44px;padding:0;justify-content:center}
+#p-mirrors .scene .sk-expand svg,#p-refraction .scene .sk-expand svg,#p-lenses .scene .sk-expand svg{width:20px;height:20px}
+.mr-stage.opt-full-on .opt-full-btn{width:auto;padding:0 12px}
+.mr-stage.opt-full-on .opt-full-btn span{display:inline}
+.mr-stage.opt-full-on .opt-view,.screen.sk-expanded .opt-view,.screen:fullscreen .opt-view{left:50%;transform:translateX(-50%)}
+.mr-stage.opt-full-on .opt-view{top:8px}
+/* Refraction and Lenses keep their top-left corner (material menu, object), so their buttons sit top-right. */
+#p-bend .mr-board>.opt-full-btn,#p-focus .mr-board>.opt-full-btn{left:auto;right:8px}
+#p-bend .mr-board>.opt-view,#p-focus .mr-board>.opt-view{left:auto;right:60px}
+#p-bend .mr-stage.opt-full-on .mr-board>.opt-view,#p-focus .mr-stage.opt-full-on .mr-board>.opt-view{right:auto;left:50%}
+/* The 2D buttons sit in their own row above the drawing (never on it). */
+.opt-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 6px;min-height:44px}
+.opt-bar>.opt-view,.opt-bar>.opt-full-btn{position:static;transform:none;top:auto;left:auto;right:auto;box-shadow:none}
+.mr-stage.opt-full-on>.opt-bar{justify-content:center;position:relative}
+.mr-stage.opt-full-on>.opt-bar>.opt-full-btn{position:absolute;left:0}
