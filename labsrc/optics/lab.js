@@ -1303,7 +1303,7 @@ function changeLanguage(L,origin){
  for(const [tool,name] of Object.entries(toolLabels)){const span=document.querySelector('[data-tool="'+tool+'"] span');if(span)span.textContent=name[L]}
  const guide=document.querySelector('.lg-btn .gtxt');if(guide)guide.textContent=tr(L,'Guide','الدليل');
  const reset=document.querySelector('.lg-nav .btn-reset');if(reset){reset.title=tr(L,'Reset','إعادة الضبط');reset.setAttribute('aria-label',reset.title)}
- const titles={home:word('Home','الرئيسية'),intro:word('Intro','مقدمة'),mirrors:specs.mirrors.title,lenses:specs.lenses.title,refraction:specs.refraction.title,chal:word('Challenge','التحدي')};
+ const titles={home:word('Home','الرئيسية'),intro:word('3D bench','المنضدة ثلاثية الأبعاد'),mirrors:word('Ray diagram','مخطط الأشعة'),lenses:specs.lenses.title,refraction:specs.refraction.title,chal:word('Challenge','التحدي')};
  document.querySelector('.topbar h1').textContent=tr(L,'Mirrors, Lenses and Refraction','المرايا والعدسات والانكسار');
  document.querySelectorAll('[data-tab]').forEach(b=>{if(titles[b.dataset.tab])b.textContent=titles[b.dataset.tab][L]});
  document.querySelectorAll('.lg-nav .ph').forEach(b=>{const key=b.dataset.screen||b.dataset.ph;const t=titles[key];if(t&&b.lastChild?.nodeType===3)b.lastChild.nodeValue=t[L]});
@@ -1499,12 +1499,12 @@ const mirrorLesson=(()=>{
   if(screen&&reveal&&virtual)note+=' '+t('No light reaches a screen behind the mirror.','لا يصل الضوء إلى شاشة خلف المرآة.');
   if(!img&&!cover)note+=' '+t('The object is at F.','الجسم عند البؤرة.');
   if(omitted)note+=' '+t('A selected ray misses the mirror.','أحد الأشعة المختارة لا يصل إلى المرآة.');
-  const values='dᵢ = '+(img?signed(di)+' cm':'∞')+'    m = '+(img?signed(img.m):'—')+'    hᵢ = '+(img?signed(hi)+' cm':'—');
+  const values=t('image distance','بُعد الصورة')+' dᵢ = '+(img?signed(di)+' cm':'∞')+'    '+t('magnification','التكبير')+' m = '+(img?signed(img.m):'—')+'    '+t('image height','طول الصورة')+' hᵢ = '+(img?signed(hi)+' cm':'—');
   if(motion)note=step===1?
    (convex?t('The reflected ray appears to come from F.','يبدو الشعاع المنعكس كأنه صادر من البؤرة.'):t('The parallel ray reflects through F.','ينعكس الشعاع الموازي مارًّا بالبؤرة.')):
    t('At V the angles to the axis are equal.','عند القطب تتساوى زاويتا السقوط والانعكاس مع المحور.');
   const rayTitle=step===1?t('Parallel ray','الشعاع الموازي'):t('Vertex ray','شعاع القطب');
-  result(reveal?title:rayTitle,reveal?values:'dₒ = '+fmt(d)+' cm    f = '+signed(f)+' cm',note);
+  result(reveal?title:rayTitle,reveal?values:t('object distance','بُعد الجسم')+' dₒ = '+fmt(d)+' cm    '+t('focal length','البعد البؤري')+' f = '+signed(f)+' cm',note);
  }
 
  function beamView(g){
@@ -1617,7 +1617,7 @@ const mirrorLesson=(()=>{
   const image=s.activity==='image',beam=s.activity==='beam',angle=s.activity==='reflection';
   const dir=ar(opticsLang)?'rtl':'ltr';
   bar.dir=pane.dir=stage.dir=dir;
-  bar.innerHTML=pair('view',t('Ray diagram','مخطط الأشعة'),t('Optical bench','المنضدة البصرية'),!view)+button('lang',t('العربية','English'));
+  bar.innerHTML='<strong class="mr-title">'+t('Ray diagram','مخطط الأشعة')+'</strong>'+button('lang',t('العربية','English'));
   // Show the profiles as seen from the object on the left. Turning is
   // a separate ray experiment, not a fourth mirror shape.
   const type=document.createElement('div');
@@ -1646,15 +1646,18 @@ const mirrorLesson=(()=>{
     input.value=mode;input.dispatchEvent(new Event('input',{bubbles:true}));
    }
   };
-  let html='<label class="mr-select">'+t('Explore','استكشف')+menu('activity',activities.map((v,i)=>[v,
+  const other='<label class="mr-select mr-other">'+t('Other activities','أنشطة أخرى')+menu('activity',activities.map((v,i)=>[v,
    [t('Curved mirrors','المرايا الكروية'),t('Spherical vs parabolic','الكروية والقطع المكافئ'),t('Law of reflection','قانون الانعكاس'),t('Plane mirror','المرآة المستوية')][i]]),s.activity)+'</label>';
+  let html='';
   if(image){
-   html+=pair('sign',t('Concave','مقعّرة'),t('Convex','محدّبة'),s.f<0);
+   html+='<div class="mr-lead">'+t('Mirror','المرآة')+'</div>'+pair('sign',t('Concave','مقعّرة'),t('Convex','محدّبة'),s.f<0);
    html+=slider('d',t('Object distance','بُعد الجسم')+' '+bdi('dₒ'),1,45,.1);
+   html+='<details class="mr-more" id="mr-more"'+(s.more?' open':'')+'><summary>'+t('More settings','إعدادات أخرى')+'</summary>';
    html+='<div class="mr-zones" dir="ltr">'+[t('Distant','بعيد جدًا'),'dₒ > 2f','C','F–C','F','dₒ < f'].map((name,i)=>button('zone'+i,name,false)).join('')+'</div>';
   }
-  if(image||beam)html+=slider('f',t('Focal length','البعد البؤري')+' '+bdi('f'),3,15);
+  if(beam)html+=slider('f',t('Focal length','البعد البؤري')+' '+bdi('f'),3,15);
   if(image){
+   html+=slider('f',t('Focal length','البعد البؤري')+' '+bdi('f'),3,15);
    html+=slider('h',t('Object height','طول الجسم')+' '+bdi('hₒ'),1,7,.5);
    html+='<div class="mr-options">'+check('cover',t('Cover half','غطِّ نصف المرآة'),s.cover)+check('screen',t('Test screen','جرّب الشاشة'),s.screen)+'</div>';
    html+='<label class="mr-select">'+t('Worked examples','أمثلة محلولة')+menu('examples',[['',t('Custom','إعداد حر')],...cases.map(([f,d],i)=>[i+8,'⁦'+(i+8)+'  ·  f = '+signed(f)+' cm,  dₒ = '+d+' cm⁩'])],s.example)+'</label>';
@@ -1662,13 +1665,17 @@ const mirrorLesson=(()=>{
     [t('Parallel to axis','موازٍ للمحور'),t('Vertex V','القطب V'),t('Focus F','البؤرة F'),t('Centre C','مركز التكور C')].map((name,i)=>check('ray'+i,'<i style="background:'+colors[i]+'"></i>'+name,s.rays[i])).join('')+'</details>';
    html+='<details><summary>'+t('How to calculate','طريقة الحساب')+'</summary><div id="mr-work"></div></details>';
   }
+  if(image)html+='</details>';
   if(beam)html+=pair('shape',t('Spherical','كروية'),t('Parabolic','قطع مكافئ'),s.parabola)+slider('aperture',t('Half-aperture / radius','نصف الفتحة ÷ نصف القطر'),8,66);
   if(angle)html+=check('double',t('Two mirrors','مرآتان'),s.double);
   if(angle&&!s.double)html+=pair('surface',t('Smooth','أملس'),t('Rough','خشن'),s.rough)+slider('angle',t('Angle from normal','الزاوية مع العمود المقام'),0,70);
   if(beam||angle)html+=check('normals',t('Show normals','أظهر الأعمدة المقامة'),s.normals);
   if(s.activity==='plane')html+=slider('stand',t('Distance to mirror','البُعد عن المرآة'),60,280,5);
   pane.querySelector('.mr-group')?.remove();
-  pane.insertAdjacentHTML('beforeend','<div class="group mr-group">'+html+'</div>');
+  pane.insertAdjacentHTML('beforeend','<div class="group mr-group">'+html+other+'</div>');
+  get('more')?.addEventListener('toggle',e=>{s.more=e.target.open});
+  get('key').innerHTML=image?'<b>C</b> '+t('centre of the mirror’s circle','مركز دائرة المرآة')+'<b>F</b> '+t('focal point: parallel rays meet here','البؤرة: تلتقي عندها الأشعة الموازية')+'<b>V</b> '+t('middle of the mirror','منتصف المرآة'):'';
+  get('key').hidden=!image;
   get('legend').innerHTML=image||s.activity==='plane'?
     '<span>'+t('Object','الجسم')+'</span><span>'+t('Image','الصورة')+'</span><span>'+t('Extension','امتداد')+'</span>':'';
   get('steps').innerHTML=image?button('play',t('Play','تشغيل'))+button('step',t('Step','خطوة'))+button('all',t('Show all','أظهر الكل')):'';
@@ -1865,7 +1872,7 @@ const mirrorLesson=(()=>{
   stage.innerHTML='<div class="mr-board"><svg dir="ltr" role="img"></svg><div id="mr-legend"></div></div>'+
     '<div class="mr-readout"><div aria-live="polite"><strong id="mr-type"></strong><div dir="ltr" id="mr-values"></div></div>'+
     '<div id="mr-steps"></div></div><div class="mr-observation"><div id="mr-note"></div>'+
-    '<div id="mr-projection" hidden><i aria-hidden="true"></i><strong></strong></div></div>';
+    '<div id="mr-projection" hidden><i aria-hidden="true"></i><strong></strong></div></div><p id="mr-key" dir="auto"></p>';
   svg=stage.querySelector('svg');
   pane=document.createElement('aside');pane.className='panel mr-pane';pane.setAttribute('data-no-num','');
   const play=host.querySelector('.play');
