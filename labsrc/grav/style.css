@@ -1,35 +1,95 @@
 :root{--hot:#D9534F}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hot:#FF7B73}}
 :root[data-theme="dark"]{--hot:#FF7B73}
-#p-chal .benchhead{gap:10px;flex-wrap:wrap}
-#p-chal .benchhead .grow{flex:1 1 auto}
-#chalBox[dir="rtl"] .status{padding:10px 42px 10px 12px}
-#chalBox[lang="ar"] .q,#chalBox[lang="ar"] .status,#chalBox[lang="ar"] .opts button{line-height:1.65}
 
-/* Story link to Kepler's Laws (Module 7 Lesson 1) */
-.grav-kepler{margin:8px 0 2px;font-size:13.5px;line-height:1.5;color:var(--muted)}
-.grav-kepler a{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:2px 8px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);color:var(--accent);font-weight:700;text-decoration:none}
-.grav-kepler a:hover{border-color:var(--accent)}
-.grav-kepler a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+/* ---------- Separate 3D / 2D screens: calm transport & scene ---------- */
+.screen[data-mode] .transport :is(.sk-graphs,.sk-quality){display:none!important}
+.screen[data-mode] :is(.sk-badge,.sk-quality-card){display:none!important}
+.screen[data-mode="2d"] :is(.sk-expand,.sk-quality-card,.transport .seg){display:none!important}
+:is(#p-law,#p-field) .transport .btn.primary{display:none!important}
+:is(#p-sat3d,#p-sat,#p-field3d,#p-field) .transport button[aria-pressed]:not([data-cam]){display:none!important}
+.screen[data-mode="2d"] .scene{cursor:default}
 
-/* Action & preset rows inside lab Controls */
-.grav-actions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+/* ---------- Under-drawing calm note & letter key ---------- */
+.grav-below{display:flex;flex-direction:column;gap:4px;padding:2px 6px 0;min-width:0}
+.grav-note{margin:0;font-size:14.5px;line-height:1.45;color:var(--ink)}
+.grav-key{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.grav-key b{color:var(--ink);font-family:var(--data);font-weight:700;margin-inline:10px 3px}
+.grav-key b:first-child{margin-inline-start:0}
+.grav-below[lang="ar"] :is(.grav-note,.grav-key){line-height:1.65}
+
+/* ---------- Calm readout: words with symbol, max 3 values ---------- */
+.screen[data-mode] .sk-wrap .readouts,
+.screen[data-mode].sk-wrap .readouts{display:flex;flex-direction:column;gap:6px;margin:0}
+.screen[data-mode].sk-wrap .readouts>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;background:var(--stage);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.screen[data-mode].sk-wrap .readouts dt{font-size:14px;color:var(--ink);font-weight:600;margin:0}
+.screen[data-mode].sk-wrap .readouts dt bdi{font-family:var(--data);font-weight:700;color:var(--accent)}
+.screen[data-mode].sk-wrap .readouts dd{margin:0;font:700 15px var(--data);color:var(--ink);white-space:nowrap}
+.screen[data-mode].sk-wrap .readouts dd .grav-ar-val{font-family:var(--body);direction:rtl;unicode-bidi:isolate}
+.screen[data-mode].sk-wrap [dir="rtl"] .readouts dd{direction:ltr;unicode-bidi:isolate}
+
+/* ---------- Primary Fire button in Cannon panel ---------- */
+.grav-fire-row{display:flex;gap:8px;margin-top:8px}
+.grav-fire-row .btn{flex:1;min-height:42px;font-size:15px}
+
+/* ---------- More settings & How to calculate ---------- */
+.grav-more{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+.grav-more>summary{font-weight:700;font-size:15px;color:var(--ink);cursor:pointer;min-height:36px;display:flex;align-items:center;gap:6px;user-select:none}
+.grav-more[open]>summary{margin-bottom:10px}
+.grav-more>*+*{margin-top:10px}
+.grav-subhead{margin:4px 0 6px;font-size:13px;font-weight:700;color:var(--muted);text-transform:none}
+.grav-actions{display:flex;flex-wrap:wrap;gap:6px;margin:0}
 html.stage-ui body .grav-actions .btn{font-size:13px;padding:6px 10px;min-height:36px}
 html.stage-ui body .grav-actions .btn[aria-pressed="true"],
 html.stage-ui body .grav-actions .btn[aria-pressed="true"]:hover:not(:disabled){background:var(--accent-primary,var(--accent));border-color:var(--accent-primary,var(--accent));color:var(--accent-on-primary,var(--on-accent,#fff))}
 
-/* Arabic line-height & legibility inside guided panels */
-:is(#p-law,#p-cannon,#p-sat,#p-field) [lang="ar"] :is(.sk-capt,.sk-pnote,.grav-kepler){line-height:1.65}
+.grav-calc{border-top:1px solid var(--line);padding-top:8px}
+.grav-calc>summary{font-weight:700;font-size:14.5px;color:var(--ink);cursor:pointer;min-height:34px;display:flex;align-items:center;user-select:none}
+.grav-work{margin-top:6px;padding:9px 10px;border-radius:8px;background:var(--stage);border:1px solid var(--line);font-family:var(--data);font-size:13px;line-height:1.55;color:var(--ink);overflow-wrap:anywhere}
+.grav-work .gw-line{margin:0 0 4px}
+.grav-work .gw-line:last-child{margin-bottom:0}
+.grav-work .gw-note{font-family:var(--body);color:var(--muted);font-size:13.5px;margin:6px 0 0;line-height:1.5}
+.grav-more[lang="ar"] .grav-work .gw-note{line-height:1.65}
 
-/* Accessible hit targets (>=24px desktop, >=44px mobile/coarse pointer) */
-:is(#p-law,#p-cannon,#p-sat,#p-field) .sk-dots{gap:16px;padding:6px 2px}
-:is(#p-law,#p-cannon,#p-sat,#p-field) .sk-dots button{position:relative}
-:is(#p-law,#p-cannon,#p-sat,#p-field) .sk-dots button::after{content:"";position:absolute;inset:-8px}
-:is(#p-law,#p-cannon,#p-sat,#p-field) input[type="range"]{min-height:32px;cursor:pointer}
+.grav-trails-log{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.grav-trails-log li{display:flex;align-items:center;gap:7px;padding:4px 8px;border-radius:6px;background:var(--stage);border:1px solid var(--line);font-family:var(--data)}
+.grav-trails-log i{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+
+/* Story link to Kepler's Laws (Module 7 Lesson 1) */
+.grav-kepler{margin:8px 0 2px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.grav-kepler a{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:2px 8px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);color:var(--accent);font-weight:700;text-decoration:none}
+.grav-kepler a:hover{border-color:var(--accent)}
+.grav-kepler a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* ---------- Interactive 2D round handles (44px touch targets) ---------- */
+.grav-handles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:3}
+.grav-knob{pointer-events:all;touch-action:none;cursor:grab;outline:none}
+.grav-knob:active{cursor:grabbing}
+.grav-knob[data-axis="x"]{cursor:ew-resize}
+.grav-knob .ring{transition:stroke-width .12s ease}
+.grav-knob:hover .ring{stroke-width:3.5}
+.grav-knob:focus-visible .ring{stroke:var(--focus,#F59E5B);stroke-width:4}
+
+/* ---------- Challenge tab ---------- */
+#p-chal .benchhead{gap:10px;flex-wrap:wrap}
+#p-chal .benchhead .grow{flex:1 1 auto}
+#chalBox[dir="rtl"] .status{padding:10px 42px 10px 12px}
+#chalBox[dir="rtl"] .opts button{text-align:right}
+#chalBox[lang="ar"] .q,#chalBox[lang="ar"] .status,#chalBox[lang="ar"] .opts button{line-height:1.65}
+
+/* ---------- Arabic line-height & legibility ---------- */
+.screen[data-mode] [lang="ar"] :is(.sk-capt,.sk-pnote,.grav-kepler,.grav-note,.grav-key){line-height:1.65}
+
+/* ---------- Accessible hit targets (>=24px desktop, >=44px mobile/coarse) ---------- */
+.screen[data-mode] .sk-dots{gap:16px;padding:6px 2px}
+.screen[data-mode] .sk-dots button{position:relative}
+.screen[data-mode] .sk-dots button::after{content:"";position:absolute;inset:-8px}
+.screen[data-mode] input[type="range"]{min-height:32px;cursor:pointer}
+.screen[data-mode] summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
 @media (max-width:860px),(any-pointer:coarse){
- :is(#p-law,#p-cannon,#p-sat,#p-field) .sk-dots{gap:28px;padding:15px 8px}
- :is(#p-law,#p-cannon,#p-sat,#p-field) .sk-dots button::after{inset:-15px}
- :is(#p-law,#p-cannon,#p-sat,#p-field) .sk-parts button{min-height:44px;padding:0 14px}
- :is(#p-law,#p-cannon,#p-sat,#p-field) input[type="range"]{min-height:44px;height:44px}
- .grav-actions .btn,.grav-kepler a{min-height:44px;padding:8px 12px}
+ .screen[data-mode] .sk-dots{gap:28px;padding:15px 8px}
+ .screen[data-mode] .sk-dots button::after{inset:-15px}
+ .screen[data-mode] .sk-parts button{min-height:44px;padding:0 14px}
+ .screen[data-mode] input[type="range"]{min-height:44px;height:44px}
+ .grav-actions .btn,.grav-kepler a,.grav-fire-row .btn,.grav-more>summary,.grav-calc>summary{min-height:44px;padding:8px 12px}
 }

@@ -1,27 +1,47 @@
 /* =========================================================
    GRAVITATION: SATELLITES AND NEWTON'S CANNON
    Inspire Physics Grade 10, Module 7, Lessons 1–2
-   1. Universal gravitation: Fg = Gm₁m₂/r², G = 6.67 × 10⁻¹¹ N·m²/kg².
-      Cavendish 7.26 kg spheres at 0.30 m → Fg ≈ 3.9 × 10⁻⁸ N; weighing Earth;
-      equal & opposite forces; Double a mass (×2) & Double the distance (×¼); F vs r graph.
-      Links to keplers-laws.html at the start of the story (without repeating Kepler's 3 laws).
-   2. Newton's cannon: tall mountain & cannon on blue-and-green Earth, launch-speed slider,
-      persistent shot trails from near landing to circular and elliptical orbits.
-   3. Satellites: circular orbit v = √(GmE/r), T = 2π√(r³/(GmE)), r from Earth's centre.
-      Presets: Example 2 (225 km, r = 6.60 × 10⁶ m), Practice (r = 6.70 × 10³ km),
-      Landsat 8 (~14 orbits/day), Geosynchronous (24 h, stays over one spot as Earth turns),
-      plus astronauts in free fall.
-   4. Gravitational field: inward arrows around Earth, draggable probe outward with live
-      g = GmE/r² (g ≈ 9.8 N/kg at surface).
-   5. Challenge: 10 randomized bilingual GEN questions with real student-mistake distractors.
+   Separate 3D and 2D screens for each topic, plus Challenge:
+   - Gravitation 3D (#law3d) / Gravitation 2D (#law): Fg = Gm₁m₂/r²,
+     Cavendish 7.26 kg spheres at 0.30 m → 3.9 × 10⁻⁸ N, ×2 & ×¼,
+     Kepler's Laws link, draggable ball handle on 2D.
+   - Cannon 3D (#cannon3d) / Cannon 2D (#cannon): Newton's cannon on a
+     tall mountain, persistent shot trails, draggable speed handle on 2D.
+   - Satellites 3D (#sat3d) / Satellites 2D (#sat): v = √(GmE/r),
+     T = 2π√(r³/(GmE)), Example 2 (225 km, r = 6.60 × 10⁶ m, 7.77 × 10³ m/s,
+     5.34 × 10³ s ≈ 89 min), Practice (6.70 × 10³ km, 88.5 min from Moon),
+     Landsat 8 (~14/day), Geosynchronous (24 h, 4.22 × 10⁷ m), free fall,
+     draggable satellite handle on 2D.
+   - Field 3D (#field3d) / Field 2D (#field): g = GmE/r² (9.8 N/kg at
+     surface), inward arrows, draggable probe handle on 2D & 3D.
+   - Challenge (#chal): 10 randomized bilingual GEN questions.
    ========================================================= */
 const TAU=2*Math.PI, ar=L=>L==='ar', tr=(L,e,a)=>L==='ar'?a:e;
 const G_CONST=6.67e-11, RE=6.38e6, RE_KM=6380, ME=5.97e24, GM=G_CONST*ME, T_DAY=86400;
-const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const F_CAV=G_CONST*7.26*7.26/(0.30*0.30); /* 3.9062e-8 N ≈ 3.9 × 10⁻⁸ N */
+const R_MTN=7.00e6, V_CIRC_MTN=Math.sqrt(GM/R_MTN)/1e3; /* 7.5422 km/s */
+const TRAIL_COLS=['#d97706','#2563eb','#16a34a','#9333ea','#e11d48','#0891b2'];
+
 const LRI=s=>'\u2066'+String(s).replace(/ /g,'\u00a0')+'\u2069';
+const bdi=s=>'<bdi dir="ltr">'+String(s).replace(/ /g,'\u00a0')+'</bdi>';
+/* Matches sim-kit's iso() and extends it to all superscripts (⁰–⁹, ⁻, ⁺) & ₑ so powers of ten stay LTR in Arabic */
+function isoAr(t,L){
+ if((L||gravLang)!=='ar')return String(t);
+ return String(t).replace(/[A-Za-z0-9½¼⅑√(μΔθφΣπλ][A-Za-z0-9 .,=×÷–≈−+\-()√²³½¼⅑·\/%°μΔθφΣπλₖₛₑ⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃′]*[A-Za-z0-9)²³¹⁰⁴⁵⁶⁷⁸⁹%°μθφπλₖₛₑ₀₁₂₃′]|[A-Za-z0-9μθφπλ]/g,m=>LRI(m));
+}
 const qn=(n,d=2)=>(Math.abs(n)<.5*10**-d?0:n).toFixed(d).replace('-','−'), nf=(v,d)=>qn(v,d==null?2:d);
 const sciS=(v,d=2)=>mns(sci(v,d));
-function alpha2(c,a){const s=(c||'#888').trim().replace('#','');if(!/^[0-9a-f]{6}$/i.test(s))return c;const n=parseInt(s,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+function sig3(v){
+ if(!isFinite(v))return '–';
+ if(v===0)return '0';
+ const a=Math.abs(v);
+ if(a>=1e4||a<1e-2)return sciS(v,2);
+ const s=Number(v.toPrecision(3));
+ if(a>=100)return mns(Math.round(s).toString());
+ if(a>=10)return mns(s.toFixed(1));
+ if(a>=1)return mns(s.toFixed(2));
+ return mns(s.toFixed(3));
+}
 function sciCh(v,d=2){
  if(!isFinite(v))return '–';if(v===0)return '0';
  const a=Math.abs(v);
@@ -29,57 +49,71 @@ function sciCh(v,d=2){
  if(a>=100)return mns(Math.round(v).toString());
  return mns((+v.toPrecision(d+1)).toString());
 }
+function alpha2(c,a){
+ const s=(c||'#888').trim().replace('#','');
+ if(!/^[0-9a-f]{6}$/i.test(s))return c;
+ const n=parseInt(s,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;
+}
 
-/* ---------- shared 2D / HUD / 3D helpers ---------- */
-function boxes(V,n){
- if(V.w>=640){
-  const top=32,W=Math.min(332,V.w*.36),h=Math.min(n===1?245:142,(V.h-top-14-(n-1)*8)/n);
-  return Array.from({length:n},(_,i)=>({x:V.w-W-12,y:top+i*(h+8),w:W,h}));
- }
- /* On narrow phones (<640px), start below .sk-expand ("3D", y:8..52) and .sk-badge */
- const top=58,w=(V.w-20-(n-1)*6)/n;
- return Array.from({length:n},(_,i)=>({x:10+i*(w+6),y:top,w,h:Math.min(72,V.h*.22)}));
+/* ---------- Shared language & chrome synchronization ---------- */
+let gravLang='en', chalLang='en', syncingLang=false;
+const SCREEN_TITLES={
+ home:{en:'Home',ar:'الرئيسية'},
+ law3d:{en:'Gravitation 3D',ar:'الجذب ثلاثي الأبعاد'},
+ law:{en:'Gravitation 2D',ar:'الجذب ثنائي الأبعاد'},
+ cannon3d:{en:'Cannon 3D',ar:'المدفع ثلاثي الأبعاد'},
+ cannon:{en:'Cannon 2D',ar:'المدفع ثنائي الأبعاد'},
+ sat3d:{en:'Satellites 3D',ar:'الأقمار ثلاثي الأبعاد'},
+ sat:{en:'Satellites 2D',ar:'الأقمار ثنائي الأبعاد'},
+ field3d:{en:'Field 3D',ar:'المجال ثلاثي الأبعاد'},
+ field:{en:'Field 2D',ar:'المجال ثنائي الأبعاد'},
+ chal:{en:'Challenge',ar:'التحدي'}
+};
+const KITS={};
+const PANEL_OPEN={}; /* Remember More settings & How to calculate open state across re-renders */
+
+function syncChromeLang(L){
+ const A=ar(L);
+ document.documentElement.lang=L;
+ const h1=$('.topbar h1');
+ if(h1)h1.textContent=A?'الجاذبية: الأقمار الصناعية ومدفع نيوتن':"Gravitation: Satellites and Newton's Cannon";
+ const tag=$('.tb-tag');
+ if(tag)tag.textContent=A?'الفيزياء · الصف العاشر':'Physics · G10';
+ const toolMap={tour:A?'جولة':'Tour',fs:A?'ملء الشاشة':'Full screen',theme:isDark()?(A?'فاتح':'Light'):(A?'داكن':'Dark')};
+ Object.entries(toolMap).forEach(([k,txt])=>{const sp=$('[data-tool="'+k+'"] span');if(sp)sp.textContent=txt});
+ const guide=$('.lg-btn .gtxt');if(guide)guide.textContent=A?'الدليل':'Guide';
+ const reset=$('.lg-nav .btn-reset');
+ if(reset){reset.title=A?'إعادة الضبط':'Reset';reset.setAttribute('aria-label',reset.title)}
+ $$('[data-tab]').forEach(b=>{const t=SCREEN_TITLES[b.dataset.tab];if(t)b.textContent=t[L]});
+ $$('.lg-nav .ph').forEach(b=>{
+  const key=b.dataset.ph;const t=SCREEN_TITLES[key];
+  if(t&&b.lastChild&&b.lastChild.nodeType===3)b.lastChild.nodeValue=t[L];
+ });
+ $$('.lg-home .card').forEach(b=>{
+  const t=SCREEN_TITLES[b.dataset.ph],bold=b.querySelector('b');
+  if(t&&bold)bold.textContent=t[L];
+ });
 }
-function col2(V){
- if(V.w<640)return boxes(V,2);
- const W=Math.min(332,V.w*.36),av=V.h-32-14-8,h1=Math.min(220,av*.56),h2=Math.min(164,av-h1);
- return [{x:V.w-W-12,y:32,w:W,h:h1},{x:V.w-W-12,y:32+h1+8,w:W,h:h2}];
+function syncLanguage(L,origin){
+ if(syncingLang)return;
+ syncingLang=true;
+ gravLang=L;chalLang=L;
+ Object.entries(KITS).forEach(([id,kit])=>{
+  if(id!==origin&&kit)kit.setLang(L);
+ });
+ syncChromeLang(L);
+ syncChalUI();
+ lastG=-1;nextQ();chalRenderedLang=L;
+ syncingLang=false;
 }
-function panel(x,B,C,hi,title,arf){
- x.globalAlpha=.93;x.fillStyle=C.surface||'#fff';x.strokeStyle=hi?C.accent:C.line;x.lineWidth=hi?2.4:1;
- x.beginPath();x.roundRect?x.roundRect(B.x,B.y,B.w,B.h,8):x.rect(B.x,B.y,B.w,B.h);x.fill();x.stroke();x.globalAlpha=1;
- x.save();x.direction=arf?'rtl':'ltr';x.fillStyle=C.ink;const ff=arf?'system-ui':'"IBM Plex Mono",monospace';let tfs=B.w<200?10:11.5;
- x.font='700 '+tfs+'px '+ff;while(tfs>8&&x.measureText(title.replace(/[\u2066-\u2069]/g,'')).width>B.w-14){tfs-=.5;x.font='700 '+tfs+'px '+ff}
- x.textAlign=arf?'right':'left';x.fillText(title,arf?B.x+B.w-7:B.x+7,B.y+14);x.restore();
-}
+
+/* ---------- Shared 2D / 3D drawing helpers ---------- */
 function arrow(x,x0,y0,x1,y1,c,w){
  const L=Math.hypot(x1-x0,y1-y0);if(L<2)return;
  const a=Math.atan2(y1-y0,x1-x0),hd=Math.min(8.5,Math.max(4.5,L*.42));
  x.strokeStyle=c;x.fillStyle=c;x.lineWidth=w||2.5;
  x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();
  x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-hd*Math.cos(a-.46),y1-hd*Math.sin(a-.46));x.lineTo(x1-hd*Math.cos(a+.46),y1-hd*Math.sin(a+.46));x.closePath();x.fill();
-}
-function eqBox(x,V,C,title,rows,A,hi){
- const wide=V.w>=640,fs=wide?11.5:9.8,lh=fs+5,W3=wide?Math.min(332,V.w*.36):0;
- const w=wide?Math.min(510,Math.max(265,V.w-W3-28)):V.w-16;
- const h=rows.length*lh+(wide?25:20),bx=8,by=V.h-h-(wide?32:32);
- panel(x,{x:bx,y:by,w,h},C,hi,title,A);
- rows.forEach((r,i)=>{
-  const yy=by+(wide?23:19)+lh*(i+.65);let rfs=r.sm?Math.max(9.2,fs-1):fs;
-  const col=r.k===2?(C.brass||'#B8913A'):r.k===1?(C.accent||'#0A6A88'):r.k===3?C.muted:C.ink;
-  const plain=r.t.replace(/[\u2066-\u2069]/g,'');
-  x.save();x.fillStyle=col;
-  if(r.ar){
-   x.direction='rtl';x.textAlign='right';x.font='600 '+rfs+'px system-ui';
-   while(rfs>8.2&&x.measureText(plain).width>w-18){rfs-=.5;x.font='600 '+rfs+'px system-ui'}
-   x.fillText(r.t,bx+w-9,yy);
-  }else{
-   const wt=r.k===2?'700 ':'600 ';x.direction='ltr';x.textAlign='left';x.font=wt+rfs+'px "IBM Plex Mono",monospace';
-   while(rfs>8.2&&x.measureText(plain).width>w-18){rfs-=.5;x.font=wt+rfs+'px "IBM Plex Mono",monospace'}
-   x.fillText(r.t,bx+9,yy);
-  }
-  x.restore();
- });
 }
 function label3(TH,text,col,h){
  const c=document.createElement('canvas');c.width=320;c.height=96;
@@ -119,17 +153,6 @@ function setLine(l,pts){
  for(let i=0;i<n;i++)a.setXYZ(i,pts[i][0],pts[i][1],pts[i][2]||0);
  a.needsUpdate=true;l.geometry.setDrawRange(0,n);
 }
-function sceneEl(){
- const k={law:'__grLaw',cannon:'__grCannon',sat:'__grSat',field:'__grField'}[tab];
- return window[k]&&window[k].el;
-}
-function clear(c,f){
- const e=sceneEl();if(e&&e.closest&&e.closest('.sk-nohud'))return c;
- const w=e?e.clientWidth:1200,d=Math.hypot(c.pos[0]-c.look[0],c.pos[1]-c.look[1],c.pos[2]-c.look[2]),k=f==null?1:f;
- if(w>=640){const s=d*.22*k;c.pos[0]+=s;c.look[0]+=s}
- else{const s=-d*.05*k;c.pos[1]+=s;c.look[1]+=s}
- return c;
-}
 function setKitParams(hostSel,specId,kit,patch){
  if(!kit)return;
  const host=$(hostSel);
@@ -139,18 +162,25 @@ function setKitParams(hostSel,specId,kit,patch){
   if(inp){inp.value=v;if(inp.oninput)inp.oninput()}
  });
 }
+function roRow(wordsEn,wordsAr,sym,val,L){
+ const w=ar(L)?wordsAr:wordsEn;
+ if(sym)return [w,sym+' = '+val];
+ if(ar(L)&&/[\u0600-\u06FF]/.test(val))return [w,'<span class="grav-ar-val" dir="rtl">'+val+'</span>'];
+ return [w,val];
+}
+function keyHTML(items,L){
+ return items.map(([sym,en,arTxt])=>'<b>'+sym+'</b> '+isoAr(ar(L)?arTxt:en,L)).join(' · ');
+}
 
-/* ---------- Shared Blue-and-Green Earth (pure Three.js shapes, no photo texture) ---------- */
+/* ---------- Shared Blue-and-Green Earth (pure Three.js shapes) ---------- */
 const LAND_PATCHES=[
- /* [latDeg, lonDeg, sx, sy] — stylized continents around the blue globe */
  [14,16,.36,.34],[-14,24,.23,.31],[24,44,.22,.19],[48,18,.28,.21],
  [44,82,.48,.33],[22,104,.25,.22],[-24,134,.24,.19],
  [44,-98,.38,.33],[22,-100,.20,.20],[-7,-60,.28,.30],[-28,-63,.18,.27]
 ];
 function makeEarth3D(TH,R){
  const grp=new TH.Group();
- const oceanM=new TH.MeshStandardMaterial({color:0x1b6ca8,roughness:.52,metalness:.06});
- const ocean=new TH.Mesh(new TH.SphereGeometry(R,36,26),oceanM);
+ const ocean=new TH.Mesh(new TH.SphereGeometry(R,36,26),new TH.MeshStandardMaterial({color:0x1b6ca8,roughness:.52,metalness:.06}));
  ocean.userData.noShadow=true;grp.add(ocean);
  const landM=new TH.MeshStandardMaterial({color:0x2e9e5b,roughness:.78,metalness:.02});
  const unitSph=new TH.SphereGeometry(1,18,14);
@@ -183,18 +213,14 @@ function makeStars3D(TH,count,rad){
   pos[i*3]=r*s*Math.cos(ph);pos[i*3+1]=r*u;pos[i*3+2]=r*s*Math.sin(ph);
  }
  const g=new TH.BufferGeometry();g.setAttribute('position',new TH.BufferAttribute(pos,3));
- const pts=new TH.Points(g,new TH.PointsMaterial({color:0xcbd5e1,size:.16,transparent:true,opacity:.65}));
- return pts;
+ return new TH.Points(g,new TH.PointsMaterial({color:0xcbd5e1,size:.16,transparent:true,opacity:.65}));
 }
-/* 2D Blue-and-Green Earth helper (polar===true rotates continents around centre; else side view) */
 function drawEarth2D(x,cx,cy,R,rotAng,polar,dark){
  x.save();
- /* Soft atmosphere halo */
  const grd=x.createRadialGradient(cx,cy,R*.92,cx,cy,R*1.13);
  grd.addColorStop(0,dark?'rgba(56,189,248,.22)':'rgba(14,116,144,.16)');
  grd.addColorStop(1,'rgba(56,189,248,0)');
  x.fillStyle=grd;x.beginPath();x.arc(cx,cy,R*1.13,0,TAU);x.fill();
- /* Ocean disc + clip */
  x.beginPath();x.arc(cx,cy,R,0,TAU);
  const ogr=x.createRadialGradient(cx-R*.28,cy-R*.28,R*.1,cx,cy,R);
  ogr.addColorStop(0,'#2989cc');ogr.addColorStop(1,'#155788');
@@ -202,7 +228,6 @@ function drawEarth2D(x,cx,cy,R,rotAng,polar,dark){
  x.save();x.clip();
  x.fillStyle='#2f9e5b';
  if(polar){
-  /* North-pole top-down view: continents rotate by rotAng around (cx, cy) */
   [[0,.48,.34,.24],[1.1,.56,.38,.22],[2.15,.64,.24,.18],[-1.65,.52,.36,.24],[-1.05,.68,.26,.18],[3.0,.58,.22,.16]].forEach(([a0,rf,rx,ry])=>{
    const a=a0+(rotAng||0),px=cx+Math.cos(a)*R*rf,py=cy+Math.sin(a)*R*rf;
    x.save();x.translate(px,py);x.rotate(a+.4);
@@ -210,7 +235,6 @@ function drawEarth2D(x,cx,cy,R,rotAng,polar,dark){
   });
   x.fillStyle='#f1f5f9';x.beginPath();x.arc(cx,cy,R*.17,0,TAU);x.fill();
  }else{
-  /* Side globe view: continents shift slightly with rotAng */
   const sh=((rotAng||0)%TAU)/TAU;
   [[-.32,-.18,.30,.22,.3],[.24,-.26,.36,.22,-.2],[-.20,.26,.22,.28,.2],[.35,.22,.22,.18,.4],[-.78,-.10,.26,.22,0],[.82,-.12,.26,.22,0]].forEach(([ox,oy,rx,ry,rt])=>{
    let ux=ox+sh*1.6;while(ux>1.05)ux-=2.1;while(ux<-1.05)ux+=2.1;
@@ -236,358 +260,570 @@ function drawStars2D(x,V,dark){
  x.restore();
 }
 
-/* ======================= TAB 1: UNIVERSAL GRAVITATION ======================= */
-/* Fg = G m₁ m₂ / r², G = 6.67 × 10⁻¹¹ N·m²/kg².
-   Cavendish balance: two 7.26 kg balls 0.30 m apart attract with 3.9 × 10⁻⁸ N.
-   Equal and opposite force arrows, F vs r inverse-square graph, buttons:
-   Cavendish (7.26 kg, 0.30 m), Double a mass (×2), Double the distance (×¼).
-   Story links to keplers-laws.html at the start without repeating Kepler's 3 laws. */
-const F_CAV=G_CONST*7.26*7.26/(0.30*0.30); /* 3.9062e-8 N ≈ 3.9 × 10⁻⁸ N */
-let lawLang='en';
+/* ---------- Shared Calm UI Builder (under-drawing note/key + More settings + How to calculate) ---------- */
+function ensureBelow(host,L){
+ const play=host.querySelector('.play'),scene=host.querySelector('.scene');
+ if(!play||!scene)return null;
+ let box=play.querySelector('.grav-below');
+ if(!box){
+  box=document.createElement('div');box.className='grav-below';
+  box.innerHTML='<p class="grav-note"></p><p class="grav-key"></p>';
+  scene.after(box);
+ }
+ box.dir=ar(L)?'rtl':'ltr';box.lang=L;
+ return {note:box.querySelector('.grav-note'),key:box.querySelector('.grav-key')};
+}
+function ensureCalmPanel(host,specId,L,cfg){
+ const A=ar(L),panel=host.querySelector('.panel');if(!panel)return null;
+ const groups=[...panel.querySelectorAll(':scope > .group')];
+ const hasStory=!!panel.querySelector('.sk-nav');
+ const gStory=hasStory?groups[0]:null;
+ const gCtl=hasStory?groups[1]:groups[0];
+ const gParts=panel.querySelector('.sk-parts')?.closest('.group')||null;
+ if(!gCtl)return null;
+
+ const pKey=specId;
+ if(!PANEL_OPEN[pKey])PANEL_OPEN[pKey]={more:false,calc:false};
+
+ let more=gCtl.querySelector('.grav-more');
+ if(!more){
+  /* Optional primary action button right inside Controls (e.g. Cannon Fire) */
+  if(cfg.buildPrimary)cfg.buildPrimary(gCtl);
+
+  more=document.createElement('details');more.className='grav-more';more.open=PANEL_OPEN[pKey].more;
+  more.innerHTML='<summary></summary><div class="grav-more-body"></div><details class="grav-calc"><summary></summary><div class="grav-work"></div></details>';
+  const body=more.querySelector('.grav-more-body');
+  const calcDet=more.querySelector('.grav-calc');
+  calcDet.open=PANEL_OPEN[pKey].calc;
+  more.addEventListener('toggle',()=>{PANEL_OPEN[pKey].more=more.open});
+  calcDet.addEventListener('toggle',()=>{PANEL_OPEN[pKey].calc=calcDet.open});
+
+  /* Move any secondary sliders inside More settings so at most 3 controls stay visible */
+  (cfg.hideSliders||[]).forEach(pid=>{
+   const inp=gCtl.querySelector('#sk-'+specId+'-'+pid);
+   const fld=inp&&inp.closest('.field');
+   if(fld)body.appendChild(fld);
+  });
+
+  if(cfg.buildMore)cfg.buildMore(body);
+
+  /* Move Parts group inside More settings so it stays available without cluttering the main panel */
+  if(gParts){
+   const partsWrap=document.createElement('div');partsWrap.className='grav-parts-wrap';
+   const ph=document.createElement('p');ph.className='grav-subhead';
+   const oldH=gParts.querySelector('h2');if(oldH)ph.textContent=oldH.textContent;
+   partsWrap.appendChild(ph);
+   [...gParts.children].forEach(ch=>{if(ch.tagName!=='H2')partsWrap.appendChild(ch)});
+   body.appendChild(partsWrap);
+   gParts.remove();
+  }
+  gCtl.appendChild(more);
+ }
+
+ more.lang=L;more.dir=A?'rtl':'ltr';
+ more.querySelector(':scope > summary').textContent=A?'إعدادات أخرى':'More settings';
+ more.querySelector('.grav-calc > summary').textContent=A?'طريقة الحساب':'How to calculate';
+ const workEl=more.querySelector('.grav-work');
+ if(cfg.update)cfg.update({gStory,gCtl,more,workEl,L,A});
+ return {gStory,gCtl,more,workEl};
+}
+
+/* ---------- Reusable SVG Round Handle Overlay (mouse + touch + keyboard role="slider", 44px hit target) ---------- */
+const SVG_NS='http://www.w3.org/2000/svg';
+function svgEl(tag,attrs){
+ const e=document.createElementNS(SVG_NS,tag);
+ if(attrs)Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));
+ return e;
+}
+function ensureHandleOverlay(host,id,cfg){
+ const scene=host.querySelector('.scene');if(!scene)return null;
+ let svg=scene.querySelector('svg.grav-handles');
+ if(!svg){
+  svg=svgEl('svg',{class:'grav-handles','aria-hidden':'false'});
+  scene.appendChild(svg);
+ }
+ let g=svg.querySelector('[data-knob="'+id+'"]');
+ if(!g){
+  g=svgEl('g',{
+   class:'grav-knob',
+   'data-knob':id,
+   'data-axis':cfg.axis||'xy',
+   tabindex:'0',
+   role:'slider',
+   'aria-valuemin':cfg.min,
+   'aria-valuemax':cfg.max,
+   'aria-valuenow':cfg.min
+  });
+  const hit=svgEl('circle',{class:'hit',cx:0,cy:0,r:24,fill:'transparent'});
+  const ring=svgEl('circle',{class:'ring',cx:0,cy:0,r:11,fill:'#0f2233',stroke:cfg.color||'#0A6A88','stroke-width':2.5});
+  const glyph=svgEl('path',{class:'glyph',fill:cfg.color||'#0A6A88',d:'M-6.5 0l4 -3.6v7.2ZM6.5 0l-4 -3.6v7.2Z'});
+  g.append(hit,ring,glyph);
+  svg.appendChild(g);
+
+  let pid=null;
+  const startDrag=e=>{
+   e.preventDefault();e.stopPropagation();
+   pid=e.pointerId;
+   try{g.setPointerCapture(pid)}catch(_){}
+   if(cfg.onStart)cfg.onStart(e,scene.getBoundingClientRect());
+  };
+  g.addEventListener('pointerdown',startDrag);
+  g.addEventListener('pointermove',e=>{
+   if(pid==null||e.pointerId!==pid)return;
+   e.preventDefault();e.stopPropagation();
+   cfg.onDrag(e,scene.getBoundingClientRect());
+  });
+  const endDrag=e=>{
+   if(pid==null||(e&&e.pointerId!=null&&e.pointerId!==pid))return;
+   pid=null;
+   if(cfg.onEnd)cfg.onEnd();
+  };
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>g.addEventListener(ev,endDrag));
+  g.addEventListener('keydown',e=>{
+   const stepDir={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];
+   const pageDir={PageUp:5,PageDown:-5}[e.key];
+   if(e.key==='Home'||e.key==='End'){
+    e.preventDefault();cfg.onKey(e.key==='Home'?'min':'max',e.shiftKey);return;
+   }
+   const dir=stepDir||(pageDir||0);
+   if(!dir)return;
+   e.preventDefault();
+   cfg.onKey(dir,e.shiftKey);
+  });
+  /* Also allow dragging the target object directly on the 2D canvas */
+  if(cfg.hitCanvas){
+   let cpid=null;
+   scene.addEventListener('pointerdown',e=>{
+    if(e.target.closest&&e.target.closest('.grav-knob'))return;
+    const rect=scene.getBoundingClientRect();
+    if(!cfg.hitCanvas(e,rect))return;
+    e.preventDefault();cpid=e.pointerId;
+    try{scene.setPointerCapture(cpid)}catch(_){}
+    if(cfg.onStart)cfg.onStart(e,rect);
+    cfg.onDrag(e,rect);
+   });
+   scene.addEventListener('pointermove',e=>{
+    if(cpid==null||e.pointerId!==cpid)return;
+    e.preventDefault();cfg.onDrag(e,scene.getBoundingClientRect());
+   });
+   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>scene.addEventListener(ev,e=>{
+    if(cpid==null||(e&&e.pointerId!=null&&e.pointerId!==cpid))return;
+    cpid=null;if(cfg.onEnd)cfg.onEnd();
+   }));
+  }
+ }
+ return {
+  svg,g,
+  place(x,y,angDeg,val,valText,label,color){
+   const r=scene.getBoundingClientRect();
+   const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
+   if(svg.getAttribute('viewBox')!==`0 0 ${w} ${h}`)svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+   const cx=Math.max(16,Math.min(w-16,x)),cy=Math.max(16,Math.min(h-16,y));
+   g.setAttribute('transform',`translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${(angDeg||0).toFixed(1)})`);
+   g.setAttribute('aria-valuenow',String(val));
+   g.setAttribute('aria-valuetext',valText);
+   g.setAttribute('aria-label',label);
+   if(color){
+    g.querySelector('.ring').setAttribute('stroke',color);
+    g.querySelector('.glyph').setAttribute('fill',color);
+   }
+  }
+ };
+}
+
+/* =========================================================
+   TOPIC 1: UNIVERSAL GRAVITATION (#law3d & #law)
+   ========================================================= */
 function lawCalc(P){
  const F=G_CONST*P.m1*P.m2/(P.r*P.r);
  const isCav=Math.abs(P.m1-7.26)<.015&&Math.abs(P.m2-7.26)<.015&&Math.abs(P.r-0.30)<.006;
- return {F,isCav,ratioCav:F/F_CAV};
+ return {F,isCav,fDisp:isCav?'3.9 × 10⁻⁸ N':sciS(F,2)+' N'};
 }
 function lawArrowUnits(F,halfGap){
- /* Linear around Cavendish so ×2 and ×¼ are visually exact 2× and ¼× in arrow length! */
  const q=F/F_CAV;
  const raw=q<=2.4?(0.48*q):(0.48*2.4*Math.pow(q/2.4,.32));
  return Math.max(.10,Math.min(halfGap*.86,raw));
 }
-function ensureLawExtra(L){
- const host=$('#p-law');if(!host)return;
- const A=ar(L),groups=host.querySelectorAll('.panel .group');
- const gStory=groups[0],gCtl=groups[1];
- /* 1. Link to keplers-laws.html right inside the Guided story card */
- if(gStory){
-  let kp=gStory.querySelector('.grav-kepler');
-  if(!kp){
-   kp=document.createElement('p');kp.className='grav-kepler';
-   const nav=gStory.querySelector('.sk-nav');
-   if(nav)gStory.insertBefore(kp,nav);else gStory.appendChild(kp);
-  }
-  if(kp.dataset.lang!==L){
-   kp.dataset.lang=L;
-   kp.innerHTML=A
-    ?'لقوانين كبلر الثلاثة لحركة الكواكب: <a href="keplers-laws.html">افتح مختبر قوانين كبلر ←</a>'
-    :'For Kepler’s three laws of planetary motion: <a href="keplers-laws.html">Open Kepler’s Laws →</a>';
-  }
- }
- /* 2. Cavendish, Double a mass (×2), and Double the distance (×¼) buttons in Controls */
- if(gCtl){
-  let row=gCtl.querySelector('.grav-actions');
-  if(!row){
-   row=document.createElement('div');row.className='grav-actions';
-   const bCav=document.createElement('button');bCav.type='button';bCav.className='btn';bCav.dataset.act='cav';
-   const bM2=document.createElement('button');bM2.type='button';bM2.className='btn';bM2.dataset.act='dblM';
-   const bR2=document.createElement('button');bR2.type='button';bR2.className='btn';bR2.dataset.act='dblR';
-   bCav.onclick=()=>{
-    const kit=window.__grLaw;if(!kit)return;
-    kit.state.ref=null;
-    setKitParams('#p-law','law',kit,{m1:7.26,m2:7.26,r:0.30});
-   };
-   bM2.onclick=()=>{
-    const kit=window.__grLaw;if(!kit)return;
-    let mBase=kit.P.m1;if(mBase*2>60)mBase=7.26;
-    const f0=G_CONST*mBase*kit.P.m2/(kit.P.r*kit.P.r);
-    const mNew=+(mBase*2).toFixed(2);
-    kit.state.ref={r:kit.P.r,F:f0,tag:'×2',kind:'mass'};kit.state.pulse=1;
-    setKitParams('#p-law','law',kit,{m1:mNew});
-   };
-   bR2.onclick=()=>{
-    const kit=window.__grLaw;if(!kit)return;
-    let rBase=kit.P.r;if(rBase*2>1.20)rBase=0.30;
-    const f0=G_CONST*kit.P.m1*kit.P.m2/(rBase*rBase);
-    const rNew=+(rBase*2).toFixed(2);
-    kit.state.ref={r:rBase,F:f0,tag:'×¼',kind:'dist'};kit.state.pulse=1;
-    setKitParams('#p-law','law',kit,{r:rNew});
-   };
-   row.append(bCav,bM2,bR2);
-   const h2=gCtl.querySelector('h2');
-   if(h2&&h2.nextSibling)gCtl.insertBefore(row,h2.nextSibling);else gCtl.appendChild(row);
-  }
-  const kit=window.__grLaw,P=kit?kit.P:{m1:7.26,m2:7.26,r:.3},S=kit?kit.state:{};
-  const isCav=Math.abs(P.m1-7.26)<.015&&Math.abs(P.m2-7.26)<.015&&Math.abs(P.r-.30)<.006;
-  const [bCav,bM2,bR2]=row.children;
-  bCav.textContent=A?'كافندش ('+LRI('7.26 kg, 0.30 m')+')':'Cavendish (7.26 kg, 0.30 m)';
-  bCav.setAttribute('aria-pressed',String(isCav&&!S.ref));
-  bM2.textContent=A?'ضاعف كتلة ('+LRI('×2')+')':'Double a mass (×2)';
-  bM2.setAttribute('aria-pressed',String(!!(S.ref&&S.ref.kind==='mass')));
-  bR2.textContent=A?'ضاعف المسافة ('+LRI('×¼')+')':'Double the distance (×¼)';
-  bR2.setAttribute('aria-pressed',String(!!(S.ref&&S.ref.kind==='dist')));
- }
+const LAW_KEY=[
+ ['Fg','gravitational force','قوة الجذب'],
+ ['G','gravitational constant','ثابت الجذب العام'],
+ ['m₁, m₂','masses of the two balls','كتلتا الكرتين'],
+ ['r','distance between the centres','المسافة بين المركزين']
+];
+function lawNote(S,P,L,is2d){
+ const A=ar(L),K=lawCalc(P);
+ if(S.ref&&S.ref.kind==='mass')return isoAr(A?'مضاعفة إحدى الكتلتين تضاعف القوة Fg (×2)، ويكبر السهمان معًا.':'Doubling one mass doubles Fg (×2). Both arrows grow together.',L);
+ if(S.ref&&S.ref.kind==='dist')return isoAr(A?'مضاعفة المسافة r تقلّل القوة Fg إلى الربع (×¼) وفق التربيع العكسي.':'Doubling the distance r cuts Fg to one quarter (×¼).',L);
+ if(Math.abs(P.m1-P.m2)>0.5)return isoAr(A?'حتى مع اختلاف الكتلتين، تجذب كل كرة الأخرى بالقوة نفسها تمامًا.':'Even with unequal masses, both balls pull each other equally.',L);
+ if(is2d)return isoAr(A?'تتجاذب كرتا كافندش (7.26 kg) عند 0.30 m بقوة 3.9 × 10⁻⁸ N. اسحب الكرة لتغيير r.':'Two 7.26 kg balls 0.30 m apart attract with 3.9 × 10⁻⁸ N. Drag a ball to change r.',L);
+ return isoAr(A?'تتجاذب كرتا كافندش (7.26 kg) عند 0.30 m بقوة متساوية ومتعاكسة 3.9 × 10⁻⁸ N.':'Two 7.26 kg balls 0.30 m apart pull each other equally with 3.9 × 10⁻⁸ N.',L);
 }
-const LAW={
- init(P){return {t:0,rVis:P.r,ref:null,pulse:0,sndTag:''}},
- onParam(id,v,S){
-  /* Clear ratio badge if user drags sliders manually after a button press (unless triggered right on button click) */
-  if(S.pulse<=0.92)S.ref=null;
- },
- act(name,S){
-  if(name==='clrRef')S.ref=null;
-  if(name==='refCav2x'){S.ref={r:0.30,F:F_CAV,tag:'×2',kind:'mass'};S.pulse=1}
-  if(name==='refCav4th'){S.ref={r:0.30,F:F_CAV,tag:'×¼',kind:'dist'};S.pulse=1}
- },
- step(dt,P,S,snd){
-  S.t+=dt;
-  S.rVis+=(P.r-S.rVis)*Math.min(1,dt*14);
-  if(S.pulse===1&&snd&&snd.on&&S.ref){
-   snd.blip(S.ref.kind==='mass'?580:260,.09,.04);
+function lawWorkHTML(S,P,L){
+ const A=ar(L),K=lawCalc(P);
+ const eq1=`Fg = G m₁ m₂ ÷ r² = (6.67 × 10⁻¹¹)(${nf(P.m1,2)})(${nf(P.m2,2)}) ÷ (${nf(P.r,2)})²`;
+ const eq2=`Fg = ${K.fDisp}`+(S.ref?`  (${S.ref.tag} from ${sciS(S.ref.F,1)} N)`:'');
+ const earth=A
+  ?'بمعرفة '+bdi('G')+' نَزِن الأرض: '+bdi('mE = g Rₑ² ÷ G ≈ 5.97 × 10²⁴ kg')+'.'
+  :'Knowing G lets us weigh the Earth: '+bdi('mE = g Rₑ² ÷ G ≈ 5.97 × 10²⁴ kg')+'.';
+ return `<p class="gw-line" dir="ltr">${eq1}</p><p class="gw-line" dir="ltr"><strong>${eq2}</strong></p><p class="gw-note">${earth}</p>`;
+}
+function enhanceLaw(hostSel,specId,is2d,kit,L){
+ const host=$(hostSel);if(!host||!kit)return;
+ const A=ar(L),P=kit.P,S=kit.state;
+ const below=ensureBelow(host,L);
+ if(below){
+  below.note.textContent=lawNote(S,P,L,is2d);
+  below.key.innerHTML=keyHTML(LAW_KEY,L);
+ }
+ ensureCalmPanel(host,specId,L,{
+  buildMore(body){
+   const row=document.createElement('div');row.className='grav-actions';
+   const mk=(act,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.dataset.act=act;b.onclick=fn;return b};
+   row.append(
+    mk('cav',()=>{kit.state.ref=null;setKitParams(hostSel,specId,kit,{m1:7.26,m2:7.26,r:0.30})}),
+    mk('dblM',()=>{
+     let mBase=kit.P.m1;if(mBase*2>60)mBase=7.26;
+     const f0=G_CONST*mBase*kit.P.m2/(kit.P.r*kit.P.r);
+     kit.state.ref={r:kit.P.r,F:f0,tag:'×2',kind:'mass'};kit.state.pulse=1;
+     setKitParams(hostSel,specId,kit,{m1:+(mBase*2).toFixed(2)});
+    }),
+    mk('dblR',()=>{
+     let rBase=kit.P.r;if(rBase*2>1.20)rBase=0.30;
+     const f0=G_CONST*kit.P.m1*kit.P.m2/(rBase*rBase);
+     kit.state.ref={r:rBase,F:f0,tag:'×¼',kind:'dist'};kit.state.pulse=1;
+     setKitParams(hostSel,specId,kit,{r:+(rBase*2).toFixed(2)});
+    })
+   );
+   body.appendChild(row);
+   if(is2d){
+    const kp=document.createElement('p');kp.className='grav-kepler';
+    body.appendChild(kp);
+   }
+  },
+  update({gStory,more,workEl}){
+   /* Kepler's Laws link inside story on 3D, and inside More settings on 2D */
+   const kpHost=gStory||more;
+   if(kpHost){
+    let kp=kpHost.querySelector('.grav-kepler');
+    if(!kp){
+     kp=document.createElement('p');kp.className='grav-kepler';
+     const nav=kpHost.querySelector('.sk-nav');
+     if(nav)kpHost.insertBefore(kp,nav);else kpHost.appendChild(kp);
+    }
+    if(kp.dataset.lang!==L){
+     kp.dataset.lang=L;
+     kp.innerHTML=A
+      ?'لقوانين كبلر الثلاثة لحركة الكواكب: <a href="keplers-laws.html">افتح مختبر قوانين كبلر ←</a>'
+      :'For Kepler’s three laws of planetary motion: <a href="keplers-laws.html">Open Kepler’s Laws →</a>';
+    }
+   }
+   const row=more.querySelector('.grav-actions');
+   if(row){
+    const isCav=lawCalc(P).isCav;
+    const [bCav,bM2,bR2]=row.children;
+    bCav.textContent=A?'كافندش ('+LRI('7.26 kg, 0.30 m')+')':'Cavendish (7.26 kg, 0.30 m)';
+    bCav.setAttribute('aria-pressed',String(isCav&&!S.ref));
+    bM2.textContent=A?'ضاعف كتلة ('+LRI('×2')+')':'Double a mass (×2)';
+    bM2.setAttribute('aria-pressed',String(!!(S.ref&&S.ref.kind==='mass')));
+    bR2.textContent=A?'ضاعف المسافة ('+LRI('×¼')+')':'Double the distance (×¼)';
+    bR2.setAttribute('aria-pressed',String(!!(S.ref&&S.ref.kind==='dist')));
+   }
+   workEl.innerHTML=lawWorkHTML(S,P,L);
   }
-  if(S.pulse>0)S.pulse=Math.max(0,S.pulse-dt*1.2);
- },
- readout(S,P,L){
-  lawLang=L;ensureLawExtra(L);
-  const A=ar(L),K=lawCalc(P),fStr=K.isCav?'3.9 × 10⁻⁸ N':sciS(K.F,2)+' N';
-  const rows=[
-   [A?'قوة الجذب '+LRI('Fg'):'Gravitational force Fg',fStr],
-   [A?'على '+LRI('m₁')+' وعلى '+LRI('m₂'):'On m₁ and on m₂',A?'متساويتان ومتعاكستان':'Equal & opposite'],
-   [A?'الكتلتان '+LRI('m₁ ، m₂'):'Masses m₁, m₂',nf(P.m1,2)+' kg, '+nf(P.m2,2)+' kg'],
-   [A?'المسافة بين المركزين '+LRI('r'):'Centre distance r',nf(P.r,2)+' m']
-  ];
+ });
+}
+function drawLaw2DScene(x,V,C,S,P,hi,withGraph,geomOut){
+ const K=lawCalc(P);
+ const wide=withGraph&&V.w>=620;
+ const appRect=withGraph?(wide?{x:0,y:0,w:Math.round(V.w*.57),h:V.h}:{x:0,y:0,w:V.w,h:Math.round(V.h*.56)}):{x:0,y:0,w:V.w,h:V.h};
+ const grRect=withGraph?(wide?{x:appRect.w+8,y:12,w:V.w-appRect.w-20,h:V.h-24}:{x:14,y:appRect.h+4,w:V.w-28,h:V.h-appRect.h-14}):null;
+
+ /* --- Flat apparatus: graduated track + two spheres + equal & opposite Fg + r dimension --- */
+ const cx=appRect.x+appRect.w*.50,cy=appRect.y+appRect.h*(wide?.48:.46);
+ const span=Math.min(appRect.w*.78,wide?410:340),pxPerM=span/1.25;
+ const rMinPx=Math.max(42,span*.11);
+ const half=Math.max(rMinPx,(S.rVis*pxPerM)/2);
+ const x1=cx-half,x2=cx+half;
+ const r1=Math.max(15,Math.min(34,10.5*Math.cbrt(P.m1))),r2=Math.max(15,Math.min(34,10.5*Math.cbrt(P.m2)));
+ const trY=cy+Math.max(r1,r2)+14;
+ const fLabelY=Math.max(18,cy-Math.max(r1,r2)-30);
+
+ if(geomOut){
+  geomOut.cx=cx;geomOut.cy=cy;geomOut.x1=x1;geomOut.x2=x2;geomOut.r1=r1;geomOut.r2=r2;
+  geomOut.pxPerM=pxPerM;geomOut.trY=trY;
+ }
+
+ x.save();x.direction='ltr';
+ /* Graduated track */
+ const trL=cx-span*.56,trW=span*1.12;
+ x.fillStyle=C.dark?'#24343d':'#cbd5e1';
+ x.beginPath();x.roundRect?x.roundRect(trL,trY,trW,11,5):x.rect(trL,trY,trW,11);x.fill();
+ x.strokeStyle=alpha2(C.ink,.35);x.lineWidth=1;
+ for(let i=0;i<=12;i++){
+  const tx=trL+10+(trW-20)*(i/12);
+  x.beginPath();x.moveTo(tx,trY);x.lineTo(tx,trY+(i%3===0?8:4));x.stroke();
+ }
+ /* Sliding cradles */
+ [x1,x2].forEach(bx=>{
+  x.fillStyle=C.dark?'#475569':'#64748b';
+  x.fillRect(bx-11,cy+12,22,trY-cy-10);
+ });
+ /* Cavendish torsion wire hint (stops cleanly below Fg label so it never crosses text) */
+ if(K.isCav||hi==='earth'){
+  x.strokeStyle=alpha2(C.brass||'#B8913A',.55);x.lineWidth=1.5;x.setLineDash([4,3]);
+  const barY=cy-Math.max(r1,r2)-4;
+  const topY=Math.min(barY-4,fLabelY+7);
+  x.beginPath();x.moveTo(cx,topY);x.lineTo(cx,barY);x.moveTo(x1,barY);x.lineTo(x2,barY);x.stroke();x.setLineDash([]);
+ }
+ /* Spheres m1 and m2 */
+ const drawBall=(bx,rad,cTop,cBot,lbl,mVal,isHi)=>{
+  const g=x.createRadialGradient(bx-rad*.3,cy-rad*.3,rad*.12,bx,cy,rad);
+  g.addColorStop(0,cTop);g.addColorStop(1,cBot);
+  x.fillStyle=g;x.beginPath();x.arc(bx,cy,rad,0,TAU);x.fill();
+  x.strokeStyle=isHi?(C.accent||'#0A6A88'):'rgba(255,255,255,.45)';x.lineWidth=isHi?3:1.4;x.stroke();
+  x.fillStyle='#fff';x.font='700 12px "IBM Plex Mono",monospace';x.textAlign='center';x.textBaseline='middle';
+  x.fillText(lbl,bx,cy);
+  const txt=nf(mVal,2)+' kg';
+  x.fillStyle=C.ink;x.font='700 11px "IBM Plex Mono",monospace';x.textBaseline='alphabetic';
+  const tw=x.measureText(txt).width/2;
+  const lx=Math.max(appRect.x+tw+6,Math.min(appRect.x+appRect.w-tw-6,bx));
+  x.fillText(txt,lx,Math.max(16,cy-rad-9));
+ };
+ drawBall(x1,r1,'#38bdf8','#0a6a88','m₁',P.m1,hi==='balls');
+ drawBall(x2,r2,'#f59e0b','#9a581c','m₂',P.m2,hi==='balls');
+
+ /* Equal & opposite gravitational force arrows */
+ const maxA=Math.max(14,half-Math.max(r1,r2)-4);
+ const aPx=Math.max(12,Math.min(maxA,(K.F/F_CAV<=2.4?(38*K.F/F_CAV):(38*2.4*Math.pow((K.F/F_CAV)/2.4,.32)))));
+ const fCol=C.hot||'#D9534F';
+ arrow(x,x1+r1+2,cy,x1+r1+2+aPx,cy,fCol,3);
+ arrow(x,x2-r2-2,cy,x2-r2-2-aPx,cy,fCol,3);
+ x.fillStyle=fCol;x.font='700 11.5px "IBM Plex Mono",monospace';x.textAlign='center';
+ x.fillText('Fg = '+K.fDisp,cx,fLabelY);
+
+ /* Centre-to-centre distance r dimension line (below track + handle) */
+ const dy=Math.min(appRect.y+appRect.h-14,trY+34);
+ x.strokeStyle=C.accent||'#0A6A88';x.lineWidth=1.5;
+ x.beginPath();x.moveTo(x1,trY+11);x.lineTo(x1,dy+4);x.moveTo(x2,trY+11);x.lineTo(x2,dy+4);x.stroke();
+ if(half>44){
+  arrow(x,cx-34,dy,x1+2,dy,C.accent||'#0A6A88',1.6);
+  arrow(x,cx+34,dy,x2-2,dy,C.accent||'#0A6A88',1.6);
+ }
+ x.fillStyle=C.accent||'#0A6A88';x.font='700 11px "IBM Plex Mono",monospace';
+ x.fillText('r = '+nf(P.r,2)+' m',cx,dy+4);
+
+ /* --- Flat inverse-square graph Fg vs r (only on 2D screen, cleanly separated!) --- */
+ if(grRect&&grRect.w>120&&grRect.h>90){
+  x.strokeStyle=C.line;x.lineWidth=1;
+  if(wide){x.beginPath();x.moveTo(appRect.w+2,16);x.lineTo(appRect.w+2,V.h-16);x.stroke()}
+  else{x.beginPath();x.moveTo(16,appRect.h);x.lineTo(V.w-16,appRect.h);x.stroke()}
+
+  const rMin=0.15,rMax=1.20;
+  const fAtMin=G_CONST*P.m1*P.m2/(0.22*0.22),fMax=Math.max(K.F*1.22,S.ref?S.ref.F*1.2:0,fAtMin);
+  const gx=grRect.x+32,gy=grRect.y+22,gw=grRect.w-44,gh=grRect.h-44;
+  const px=rv=>gx+((rv-rMin)/(rMax-rMin))*gw,py=fv=>gy+gh-Math.min(1,Math.max(0,fv/fMax))*gh;
+
+  x.strokeStyle=alpha2(C.ink,.45);x.lineWidth=1.2;
+  x.beginPath();x.moveTo(gx,gy);x.lineTo(gx,gy+gh);x.lineTo(gx+gw,gy+gh);x.stroke();
+
+  x.strokeStyle=C.accent||'#0A6A88';x.lineWidth=2.3;x.beginPath();
+  for(let i=0;i<=64;i++){
+   const rv=rMin+(rMax-rMin)*(i/64),fv=G_CONST*P.m1*P.m2/(rv*rv);
+   const xx=px(rv),yy=py(fv);i===0?x.moveTo(xx,yy):x.lineTo(xx,yy);
+  }
+  x.stroke();
+
   if(S.ref){
-   rows.push([A?'نسبة التغير':'Force ratio',S.ref.tag+' ('+sciS(S.ref.F,1)+' → '+sciS(K.F,1)+' N)']);
-  }else{
-   rows.push([A?'ثابت الجذب العام '+LRI('G'):'Constant G','6.67 × 10⁻¹¹ N·m²/kg²']);
+   const rx0=px(S.ref.r),ry0=py(S.ref.F),rx1=px(P.r),ry1=py(K.F);
+   x.strokeStyle=C.brass||'#B8913A';x.lineWidth=1.6;x.setLineDash([4,3]);
+   x.beginPath();x.moveTo(rx0,ry0);x.lineTo(rx1,ry1);x.stroke();x.setLineDash([]);
+   x.fillStyle=C.brass||'#B8913A';x.beginPath();x.arc(rx0,ry0,4.6,0,TAU);x.fill();
+   x.fillStyle=fCol;x.font='700 12px "IBM Plex Mono",monospace';x.textAlign='left';
+   x.fillText('Fg '+S.ref.tag,Math.min(gx+gw-50,Math.max(gx+8,(rx0+rx1)/2+6)),Math.max(gy+16,(ry0+ry1)/2-5));
   }
-  return rows;
- },
- badge(S,P,L){
-  lawLang=L;ensureLawExtra(L);
-  const K=lawCalc(P);
-  if(S.ref)return tr(L,`Fg = ${sciS(K.F,2)} N (${S.ref.tag})`,LRI(`Fg = ${sciS(K.F,2)} N (${S.ref.tag})`));
-  if(K.isCav)return tr(L,'Cavendish: 3.9 × 10⁻⁸ N','كافندش: '+LRI('3.9 × 10⁻⁸ N'));
-  return tr(L,`Fg = ${sciS(K.F,2)} N`,LRI(`Fg = ${sciS(K.F,2)} N`));
- },
- hud(x,V,C,S,P,L,hi){
-  const A=ar(L),K=lawCalc(P);
-  if(V.w>=640){
-   const B=boxes(V,1)[0],sm=B.w<210;
-   /* Inverse-square graph: Fg vs distance r */
-   panel(x,B,C,hi==='graph'||hi==='dist',A?'منحنى التربيع العكسي: Fg مقابل r':'Inverse-square graph: Fg vs r',A);
-   const rMin=0.15,rMax=1.20;
-   const fAtMin=G_CONST*P.m1*P.m2/(0.22*0.22),fMax=Math.max(K.F*1.22,S.ref?S.ref.F*1.2:0,fAtMin);
-   const gx=B.x+(sm?22:42),gy=B.y+(sm?20:26),gw=B.w-(sm?32:54),gh=B.h-(sm?30:46);
-   const px=rv=>gx+((rv-rMin)/(rMax-rMin))*gw,py=fv=>gy+gh-Math.min(1,Math.max(0,fv/fMax))*gh;
-   x.save();x.direction='ltr';
-   x.strokeStyle=alpha2(C.ink,.42);x.lineWidth=1.1;
-   x.beginPath();x.moveTo(gx,gy);x.lineTo(gx,gy+gh);x.lineTo(gx+gw,gy+gh);x.stroke();
-   x.strokeStyle=C.accent||'#0A6A88';x.lineWidth=2.2;x.beginPath();
-   for(let i=0;i<=64;i++){
-    const rv=rMin+(rMax-rMin)*(i/64),fv=G_CONST*P.m1*P.m2/(rv*rv);
-    const xx=px(rv),yy=py(fv);i===0?x.moveTo(xx,yy):x.lineTo(xx,yy);
-   }
-   x.stroke();
-   if(S.ref){
-    const rx0=px(S.ref.r),ry0=py(S.ref.F),rx1=px(P.r),ry1=py(K.F);
-    x.strokeStyle=C.brass||'#B8913A';x.lineWidth=1.5;x.setLineDash([4,3]);
-    x.beginPath();x.moveTo(rx0,ry0);x.lineTo(rx1,ry1);x.stroke();x.setLineDash([]);
-    x.fillStyle=C.brass||'#B8913A';x.beginPath();x.arc(rx0,ry0,sm?3.5:4.8,0,TAU);x.fill();
-    x.font='700 '+(sm?'11':'13')+'px "IBM Plex Mono",monospace';
-    x.fillStyle=C.hot||'#D9534F';x.textAlign='left';
-    x.fillText('Fg '+S.ref.tag,Math.min(gx+gw-56,Math.max(gx+8,(rx0+rx1)/2+6)),Math.max(gy+14,(ry0+ry1)/2-4));
-   }
-   const cxp=px(P.r),cyp=py(K.F);
-   x.strokeStyle=alpha2(C.hot||'#D9534F',.55);x.lineWidth=1.1;x.setLineDash([3,3]);
-   x.beginPath();x.moveTo(cxp,gy+gh);x.lineTo(cxp,cyp);x.lineTo(gx,cyp);x.stroke();x.setLineDash([]);
-   x.fillStyle=C.hot||'#D9534F';x.strokeStyle='#fff';x.lineWidth=1.5;
-   x.beginPath();x.arc(cxp,cyp,sm?4.2:5.5,0,TAU);x.fill();x.stroke();
-   if(!sm){
-    x.fillStyle=C.muted;x.font='600 9.5px "IBM Plex Mono",monospace';
-    x.textAlign='center';x.fillText('0.15',gx,gy+gh+12);x.fillText('0.60',px(0.60),gy+gh+12);x.fillText('1.20 m',gx+gw-10,gy+gh+12);
-    x.textAlign='left';x.fillStyle=C.accent||'#0A6A88';x.font='700 10px "IBM Plex Mono",monospace';
-    x.fillText('Fg ∝ 1/r²',gx+8,gy+13);
-    x.fillStyle=C.ink;x.fillText(`(${nf(P.r,2)} m, ${K.isCav?'3.9 × 10⁻⁸':sciS(K.F,2)} N)`,gx+8,gy+27);
-   }
-   x.restore();
-  }
+  const cxp=px(P.r),cyp=py(K.F);
+  x.strokeStyle=alpha2(fCol,.55);x.lineWidth=1.1;x.setLineDash([3,3]);
+  x.beginPath();x.moveTo(cxp,gy+gh);x.lineTo(cxp,cyp);x.lineTo(gx,cyp);x.stroke();x.setLineDash([]);
+  x.fillStyle=fCol;x.strokeStyle='#fff';x.lineWidth=1.6;
+  x.beginPath();x.arc(cxp,cyp,5.2,0,TAU);x.fill();x.stroke();
 
-  /* Bottom-left live equation box */
-  const fDisp=K.isCav?'3.9 × 10⁻⁸':sciS(K.F,2);
-  const rows=V.w>=640?[
-   {k:1,t:`Fg = G m₁ m₂ ÷ r² = (6.67 × 10⁻¹¹)(${nf(P.m1,2)})(${nf(P.m2,2)}) ÷ (${nf(P.r,2)})²`},
-   {k:2,t:`Fg = ${fDisp} N`+(S.ref?`   [changed by ${S.ref.tag} from ${sciS(S.ref.F,1)} N]`:(K.isCav?'   (Cavendish balance: 7.26 kg balls at 0.30 m)':''))},
-   {k:3,ar:A,sm:true,t:hi==='earth'
-    ?(A?'بمعرفة G نَزِن الأرض: '+LRI('mE = gRₑ² ÷ G ≈ 5.97 × 10²⁴ kg')+'.':'Knowing G lets us "weigh the Earth": mE = g Rₑ² ÷ G ≈ 5.97 × 10²⁴ kg.')
-    :(A?'القوتان على الكرتين متساويتان في المقدار ومتعاكستان في الاتجاه دائمًا.':'The forces on the two masses are always equal in size and opposite in direction.')}
-  ]:[
-   {k:1,t:`Fg = Gm₁m₂/r² = ${fDisp} N`+(S.ref?` (${S.ref.tag})`:'')},
-   {k:2,t:`m₁=${nf(P.m1,2)} kg · m₂=${nf(P.m2,2)} kg · r=${nf(P.r,2)} m`}
-  ];
-  eqBox(x,V,C,A?'قانون الجذب العام لنيوتن':'Newton’s law of universal gravitation',rows,A,hi==='force'||hi==='earth');
- },
- draw2d(x,V,C,S,P,hi){
-  const wide=V.w>=640,W3=wide?Math.min(332,V.w*.36):0,R=wide?V.w-W3-20:V.w-12;
-  const cx=R*.50,cy=wide?V.h*.43:V.h*.50;
-  const K=lawCalc(P),span=Math.min(R*.72,380),pxPerM=span/1.25;
-  const half=Math.max(46,(S.rVis*pxPerM)/2),x1=cx-half,x2=cx+half;
-  const r1=Math.max(16,Math.min(36,11*Math.cbrt(P.m1))),r2=Math.max(16,Math.min(36,11*Math.cbrt(P.m2)));
-  x.save();x.direction='ltr';
-  /* Graduated track */
-  const trY=cy+42,trL=cx-span*.56,trW=span*1.12;
-  x.fillStyle=C.dark?'#24343d':'#cbd5e1';
-  x.beginPath();x.roundRect?x.roundRect(trL,trY,trW,12,5):x.rect(trL,trY,trW,12);x.fill();
-  x.strokeStyle=alpha2(C.ink,.35);x.lineWidth=1;
-  for(let i=0;i<=12;i++){
-   const tx=trL+12+(trW-24)*(i/12);
-   x.beginPath();x.moveTo(tx,trY);x.lineTo(tx,trY+(i%3===0?8:4));x.stroke();
-  }
-  /* Sliding cradles */
-  [[x1,r1],[x2,r2]].forEach(([bx])=>{
-   x.fillStyle=C.dark?'#475569':'#64748b';
-   x.fillRect(bx-14,cy+18,28,24);
-  });
-  /* Cavendish torsion fibre hint when Cavendish or highlighted */
-  if(K.isCav||hi==='earth'){
-   x.strokeStyle=alpha2(C.brass||'#B8913A',.55);x.lineWidth=1.5;x.setLineDash([4,3]);
-   x.beginPath();x.moveTo(cx,cy-82);x.lineTo(cx,cy-18);x.moveTo(x1,cy-18);x.lineTo(x2,cy-18);x.stroke();x.setLineDash([]);
-  }
-  /* Spheres m1 and m2 */
-  const drawBall=(bx,rad,cTop,cBot,lbl,mVal,isHi)=>{
-   const g=x.createRadialGradient(bx-rad*.3,cy-rad*.3,rad*.12,bx,cy,rad);
-   g.addColorStop(0,cTop);g.addColorStop(1,cBot);
-   x.fillStyle=g;x.beginPath();x.arc(bx,cy,rad,0,TAU);x.fill();
-   x.strokeStyle=isHi?(C.accent||'#0A6A88'):'rgba(255,255,255,.4)';x.lineWidth=isHi?3:1.4;x.stroke();
-   x.fillStyle='#fff';x.font='700 12px "IBM Plex Mono",monospace';x.textAlign='center';x.textBaseline='middle';
-   x.fillText(lbl,bx,cy);
-   x.fillStyle=C.ink;x.font='700 11px "IBM Plex Mono",monospace';x.textBaseline='alphabetic';
-   x.fillText(nf(mVal,2)+' kg',bx,cy-rad-10);
-  };
-  drawBall(x1,r1,'#38bdf8','#0a6a88','m₁',P.m1,hi==='balls');
-  drawBall(x2,r2,'#f59e0b','#9a581c','m₂',P.m2,hi==='balls');
-  /* Equal & opposite gravitational force arrows */
-  const maxA=Math.max(18,half-Math.max(r1,r2)-6);
-  const aPx=Math.max(14,Math.min(maxA,(K.F/F_CAV<=2.4?(40*K.F/F_CAV):(40*2.4*Math.pow((K.F/F_CAV)/2.4,.32)))));
-  const fCol=C.hot||'#D9534F';
-  arrow(x,x1+r1+2,cy,x1+r1+2+aPx,cy,fCol,3.2);
-  arrow(x,x2-r2-2,cy,x2-r2-2-aPx,cy,fCol,3.2);
-  x.fillStyle=fCol;x.font='700 11px "IBM Plex Mono",monospace';x.textAlign='center';
-  x.fillText('Fg = '+(K.isCav?'3.9 × 10⁻⁸':sciS(K.F,2))+' N',cx,cy-Math.max(r1,r2)-26);
-  /* Centre-to-centre distance r dimension line */
-  const dy=trY+28;
-  x.strokeStyle=C.accent||'#0A6A88';x.lineWidth=1.5;
-  x.beginPath();x.moveTo(x1,trY+12);x.lineTo(x1,dy+5);x.moveTo(x2,trY+12);x.lineTo(x2,dy+5);x.stroke();
-  arrow(x,cx-34,dy,x1+2,dy,C.accent||'#0A6A88',1.8);
-  arrow(x,cx+34,dy,x2-2,dy,C.accent||'#0A6A88',1.8);
-  x.fillStyle=C.accent||'#0A6A88';x.font='700 11px "IBM Plex Mono",monospace';
-  x.fillText('r = '+nf(P.r,2)+' m',cx,dy+4);
-  x.restore();
- },
- three:null
-};
+  x.fillStyle=C.muted;x.font='600 10px "IBM Plex Mono",monospace';
+  x.textAlign='center';
+  x.fillText('0.15',gx,gy+gh+14);x.fillText('0.60',px(0.60),gy+gh+14);x.fillText('1.20 m',gx+gw-12,gy+gh+14);
+  x.textAlign='right';x.fillText('Fg',gx-6,gy+6);
+  x.textAlign='right';x.fillStyle=C.accent||'#0A6A88';x.font='700 11px "IBM Plex Mono",monospace';
+  x.fillText('Fg ∝ 1/r²',gx+gw-4,gy+12);
+ }
+ x.restore();
+}
+
 const GL={};
-LAW.three={fov:()=>44,
- build(TH,sc){
-  lights(TH,sc);const g=GL;
-  g.floor=new TH.Mesh(new TH.BoxGeometry(9.6,.18,4.8),new TH.MeshStandardMaterial({color:0xe2e8f0,roughness:.85}));
-  g.floor.position.set(0,-1.32,0);sc.add(g.floor);
-  /* Graduated track beam */
-  const railM=new TH.MeshStandardMaterial({color:0x475569,metalness:.55,roughness:.36});
-  g.rail=new TH.Mesh(new TH.BoxGeometry(6.4,.16,.52),railM);g.rail.position.set(0,-.98,0);sc.add(g.rail);
-  const groove=new TH.Mesh(new TH.BoxGeometry(6.2,.04,.14),new TH.MeshStandardMaterial({color:0x1e293b,roughness:.6}));
-  groove.position.set(0,-.89,0);sc.add(groove);
-  for(let i=0;i<=12;i++){
-   const tk=new TH.Mesh(new TH.BoxGeometry(.025,.03,.16),new TH.MeshStandardMaterial({color:0xe2e8f0,roughness:.6}));
-   tk.position.set(-2.7+i*.45,-.89,.20);sc.add(tk);
+function makeLawModule(is2d){
+ const hostSel=is2d?'#p-law':'#p-law3d',specId=is2d?'law':'law3d';
+ const geom={cx:200,cy:160,x1:140,x2:260,r1:22,r2:22,pxPerM:200,trY:200};
+ let handle=null;
+ const mod={
+  init(P){return {t:0,rVis:P.r,ref:null,pulse:0}},
+  onParam(id,v,S){if(S.pulse<=0.92)S.ref=null},
+  act(name,S){
+   if(name==='clrRef')S.ref=null;
+   if(name==='refCav2x'){S.ref={r:0.30,F:F_CAV,tag:'×2',kind:'mass'};S.pulse=1}
+   if(name==='refCav4th'){S.ref={r:0.30,F:F_CAV,tag:'×¼',kind:'dist'};S.pulse=1}
+  },
+  step(dt,P,S,snd){
+   S.t+=dt;
+   S.rVis+=(P.r-S.rVis)*Math.min(1,dt*14);
+   if(S.pulse===1&&snd&&snd.on&&S.ref)snd.blip(S.ref.kind==='mass'?580:260,.09,.04);
+   if(S.pulse>0)S.pulse=Math.max(0,S.pulse-dt*1.2);
+  },
+  readout(S,P,L){
+   if(L!==gravLang)syncLanguage(L,specId);
+   const kit=KITS[specId];
+   enhanceLaw(hostSel,specId,is2d,kit,L);
+   const K=lawCalc(P),A=ar(L);
+   const rows=[
+    roRow('gravitational force','قوة الجذب','Fg',K.fDisp,L),
+    roRow('centre distance','المسافة بين المركزين','r',nf(P.r,2)+' m',L)
+   ];
+   if(S.ref)rows.push(roRow('force change','نسبة التغير','',S.ref.tag,L));
+   else rows.push(roRow('on m₁ and m₂','على الكرتين','',A?'متساويتان ومتعاكستان':'equal & opposite',L));
+   return rows;
+  },
+  draw2d(x,V,C,S,P,hi){
+   drawLaw2DScene(x,V,C,S,P,hi,is2d,geom);
+   if(is2d){
+    const host=$(hostSel),kit=KITS[specId];
+    if(host&&kit){
+     if(!handle){
+      handle=ensureHandleOverlay(host,'law-r',{
+       axis:'x',min:0.15,max:1.20,color:'#f59e0b',
+       hitCanvas(e,rect){
+        const px=e.clientX-rect.left,py=e.clientY-rect.top;
+        return Math.hypot(px-geom.x2,py-geom.cy)<geom.r2+18||Math.hypot(px-geom.x1,py-geom.cy)<geom.r1+18;
+       },
+       onDrag(e,rect){
+        const px=e.clientX-rect.left;
+        const half=Math.abs(px-geom.cx);
+        const nr=+(clamp((half*2)/geom.pxPerM,0.15,1.20)).toFixed(2);
+        kit.state.ref=null;
+        setKitParams(hostSel,specId,kit,{r:nr});
+       },
+       onKey(dir,shift){
+        const step=shift?0.05:0.01;
+        const nr=dir==='min'?0.15:dir==='max'?1.20:+(clamp(kit.P.r+dir*step,0.15,1.20)).toFixed(2);
+        kit.state.ref=null;
+        setKitParams(hostSel,specId,kit,{r:nr});
+       }
+      });
+     }
+     if(handle){
+      handle.place(geom.x2,geom.trY+6,0,P.r,nf(P.r,2)+' m',tr(gravLang,'Distance between centres r','المسافة بين المركزين r'),C.dark?'#fbbf24':'#d97706');
+     }
+    }
+   }
+  },
+  three:is2d?null:{
+   fov:()=>44,
+   build(TH,sc){
+    lights(TH,sc);const g=GL;
+    g.floor=new TH.Mesh(new TH.BoxGeometry(9.6,.18,4.8),new TH.MeshStandardMaterial({color:0xe2e8f0,roughness:.85}));
+    g.floor.position.set(0,-1.32,0);sc.add(g.floor);
+    const railM=new TH.MeshStandardMaterial({color:0x475569,metalness:.55,roughness:.36});
+    g.rail=new TH.Mesh(new TH.BoxGeometry(6.4,.16,.52),railM);g.rail.position.set(0,-.98,0);sc.add(g.rail);
+    const groove=new TH.Mesh(new TH.BoxGeometry(6.2,.04,.14),new TH.MeshStandardMaterial({color:0x1e293b,roughness:.6}));
+    groove.position.set(0,-.89,0);sc.add(groove);
+    for(let i=0;i<=12;i++){
+     const tk=new TH.Mesh(new TH.BoxGeometry(.025,.03,.16),new TH.MeshStandardMaterial({color:0xe2e8f0,roughness:.6}));
+     tk.position.set(-2.7+i*.45,-.89,.20);sc.add(tk);
+    }
+    const carM=new TH.MeshStandardMaterial({color:0x64748b,metalness:.45,roughness:.42});
+    g.car1=new TH.Mesh(new TH.BoxGeometry(.52,.22,.48),carM);
+    g.car2=new TH.Mesh(new TH.BoxGeometry(.52,.22,.48),carM);
+    const post1=new TH.Mesh(new TH.CylinderGeometry(.055,.07,.45,14),carM);post1.position.y=.25;g.car1.add(post1);
+    const post2=new TH.Mesh(new TH.CylinderGeometry(.055,.07,.45,14),carM);post2.position.y=.25;g.car2.add(post2);
+    sc.add(g.car1,g.car2);
+    g.b1=new TH.Mesh(new TH.SphereGeometry(1,30,22),new TH.MeshStandardMaterial({color:0x0a6a88,metalness:.55,roughness:.28}));
+    g.b2=new TH.Mesh(new TH.SphereGeometry(1,30,22),new TH.MeshStandardMaterial({color:0xc27832,metalness:.55,roughness:.28}));
+    sc.add(g.b1,g.b2);
+    g.arch=new TH.Group();
+    const wireM=new TH.MeshStandardMaterial({color:0x94a3b8,metalness:.6,roughness:.35});
+    const topMast=new TH.Mesh(new TH.CylinderGeometry(.02,.02,1.65,10),wireM);topMast.position.set(0,.85,-.35);
+    const crossArm=new TH.Mesh(new TH.BoxGeometry(2.3,.035,.035),new TH.MeshStandardMaterial({color:0xb8913a,metalness:.65,roughness:.3}));
+    crossArm.position.set(0,.12,-.35);
+    g.arch.add(topMast,crossArm);sc.add(g.arch);
+    g.a1=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),.6,0xd9534f,.20,.14);
+    g.a2=new TH.ArrowHelper(new TH.Vector3(-1,0,0),new TH.Vector3(),.6,0xd9534f,.20,.14);
+    sc.add(g.a1,g.a2);
+    g.rLine=polyLine(TH,0x0a6a88,2,.9);sc.add(g.rLine);
+    g.l1=label3(TH,'m₁','#0a6a88',.28);
+    g.l2=label3(TH,'m₂','#b45309',.28);
+    g.lF=label3(TH,'Fg','#d9534f',.30);
+    g.lR=label3(TH,'r = 0.30 m','#0a6a88',.26);
+    sc.add(g.l1,g.l2,g.lF,g.lR);
+   },
+   update(TH,S,P,C,hi){
+    const g=GL,dark=C.dark,bg=dark?'rgba(15,24,34,.88)':'rgba(255,255,255,.92)',K=lawCalc(P);
+    g.floor.material.color.set(dark?'#18232c':'#e2e8f0');
+    const sep=1.28+S.rVis*3.45,x1=-sep/2,x2=sep/2,yB=-.12;
+    const rad1=Math.max(.22,Math.min(.52,.175*Math.cbrt(P.m1)));
+    const rad2=Math.max(.22,Math.min(.52,.175*Math.cbrt(P.m2)));
+    g.car1.position.set(x1,-.79,0);g.car2.position.set(x2,-.79,0);
+    g.b1.position.set(x1,yB,0);g.b1.scale.setScalar(rad1);
+    g.b2.position.set(x2,yB,0);g.b2.scale.setScalar(rad2);
+    g.b1.material.emissive.setHex(hi==='balls'?0x082f3d:0);
+    g.b2.material.emissive.setHex(hi==='balls'?0x361f08:0);
+    g.arch.visible=K.isCav||hi==='earth';
+    const halfGap=Math.max(.18,sep/2-Math.max(rad1,rad2)-.04);
+    const aLen=lawArrowUnits(K.F,halfGap);
+    const fHex=dark?0xff7b73:0xd9534f;
+    g.a1.setColor(new TH.Color(fHex));g.a2.setColor(new TH.Color(fHex));
+    setArrow(TH,g.a1,x1+rad1+.02,yB,0,1,0,aLen,0);
+    setArrow(TH,g.a2,x2-rad2-.02,yB,0,-1,0,aLen,0);
+    setLine(g.rLine,[[x1,-.62,.34],[x2,-.62,.34]]);
+    relabel(g.l1,`m₁ = ${nf(P.m1,2)} kg`,dark?'#56c3df':'#0a6a88',bg);g.l1.position.set(x1,yB+rad1+.34,0);
+    relabel(g.l2,`m₂ = ${nf(P.m2,2)} kg`,dark?'#fbbf24':'#9a581c',bg);g.l2.position.set(x2,yB+rad2+.34,0);
+    relabel(g.lF,'Fg = '+K.fDisp+(S.ref?' ('+S.ref.tag+')':''),dark?'#ff8a80':'#c0392b',bg);g.lF.position.set(0,yB+Math.max(rad1,rad2)+.72,0);
+    relabel(g.lR,'r = '+nf(P.r,2)+' m',dark?'#56c3df':'#0a6a88',bg);g.lR.position.set(0,-.62,.52);
+   },
+   observer(){return {pos:[0,1.15,5.5],look:[0,-.12,0]}},
+   zoom(){return {pos:[0,.55,3.5],look:[0,-.1,0]}},
+   ride(S){const sep=1.28+S.rVis*3.45;return {pos:[-sep/2+.22,.28,.35],look:[sep/2,-.12,0]}}
   }
-  /* Sliding carriages + lead spheres m1 and m2 */
-  const carM=new TH.MeshStandardMaterial({color:0x64748b,metalness:.45,roughness:.42});
-  g.car1=new TH.Mesh(new TH.BoxGeometry(.52,.22,.48),carM);
-  g.car2=new TH.Mesh(new TH.BoxGeometry(.52,.22,.48),carM);
-  const post1=new TH.Mesh(new TH.CylinderGeometry(.055,.07,.45,14),carM);post1.position.y=.25;g.car1.add(post1);
-  const post2=new TH.Mesh(new TH.CylinderGeometry(.055,.07,.45,14),carM);post2.position.y=.25;g.car2.add(post2);
-  sc.add(g.car1,g.car2);
-  g.b1=new TH.Mesh(new TH.SphereGeometry(1,30,22),new TH.MeshStandardMaterial({color:0x0a6a88,metalness:.55,roughness:.28}));
-  g.b2=new TH.Mesh(new TH.SphereGeometry(1,30,22),new TH.MeshStandardMaterial({color:0xc27832,metalness:.55,roughness:.28}));
-  sc.add(g.b1,g.b2);
-  /* Subtle Cavendish torsion wire arch above track */
-  g.arch=new TH.Group();
-  const wireM=new TH.MeshStandardMaterial({color:0x94a3b8,metalness:.6,roughness:.35});
-  const topMast=new TH.Mesh(new TH.CylinderGeometry(.02,.02,1.65,10),wireM);topMast.position.set(0,.85,-.35);
-  const crossArm=new TH.Mesh(new TH.BoxGeometry(2.3,.035,.035),new TH.MeshStandardMaterial({color:0xb8913a,metalness:.65,roughness:.3}));
-  crossArm.position.set(0,.12,-.35);
-  g.arch.add(topMast,crossArm);sc.add(g.arch);
-  /* Equal & opposite gravitational force arrows */
-  g.a1=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),.6,0xd9534f,.20,.14);
-  g.a2=new TH.ArrowHelper(new TH.Vector3(-1,0,0),new TH.Vector3(),.6,0xd9534f,.20,.14);
-  sc.add(g.a1,g.a2);
-  /* Centre-to-centre r line & labels */
-  g.rLine=polyLine(TH,0x0a6a88,2,.9);sc.add(g.rLine);
-  g.l1=label3(TH,'m₁','#0a6a88',.30);
-  g.l2=label3(TH,'m₂','#b45309',.30);
-  g.lF=label3(TH,'Fg','#d9534f',.32);
-  g.lR=label3(TH,'r = 0.30 m','#0a6a88',.28);
-  sc.add(g.l1,g.l2,g.lF,g.lR);
- },
- update(TH,S,P,C,hi){
-  const g=GL,dark=C.dark,bg=dark?'rgba(15,24,34,.88)':'rgba(255,255,255,.92)',K=lawCalc(P);
-  g.floor.material.color.set(dark?'#18232c':'#e2e8f0');
-  const sep=1.28+S.rVis*3.45,x1=-sep/2,x2=sep/2,yB=-.12;
-  const rad1=Math.max(.22,Math.min(.52,.175*Math.cbrt(P.m1)));
-  const rad2=Math.max(.22,Math.min(.52,.175*Math.cbrt(P.m2)));
-  g.car1.position.set(x1,-.79,0);g.car2.position.set(x2,-.79,0);
-  g.b1.position.set(x1,yB,0);g.b1.scale.setScalar(rad1);
-  g.b2.position.set(x2,yB,0);g.b2.scale.setScalar(rad2);
-  g.b1.material.emissive.setHex(hi==='balls'?0x082f3d:0);
-  g.b2.material.emissive.setHex(hi==='balls'?0x361f08:0);
-  g.arch.visible=K.isCav||hi==='earth';
-  /* Equal & opposite force arrows growing/shrinking with Fg */
-  const halfGap=Math.max(.18,sep/2-Math.max(rad1,rad2)-.04);
-  const aLen=lawArrowUnits(K.F,halfGap);
-  const fHex=dark?0xff7b73:0xd9534f;
-  g.a1.setColor(new TH.Color(fHex));g.a2.setColor(new TH.Color(fHex));
-  setArrow(TH,g.a1,x1+rad1+.02,yB,0,1,0,aLen,0);
-  setArrow(TH,g.a2,x2-rad2-.02,yB,0,-1,0,aLen,0);
-  setLine(g.rLine,[[x1,-.62,.34],[x2,-.62,.34]]);
-  relabel(g.l1,`m₁ = ${nf(P.m1,2)} kg`,dark?'#56c3df':'#0a6a88',bg);g.l1.position.set(x1,yB+rad1+.34,0);
-  relabel(g.l2,`m₂ = ${nf(P.m2,2)} kg`,dark?'#fbbf24':'#9a581c',bg);g.l2.position.set(x2,yB+rad2+.34,0);
-  const fTxt=(K.isCav?'3.9 × 10⁻⁸':sciS(K.F,2))+' N'+(S.ref?' ('+S.ref.tag+')':'');
-  relabel(g.lF,'Fg = '+fTxt,dark?'#ff8a80':'#c0392b',bg);g.lF.position.set(0,yB+Math.max(rad1,rad2)+.68,0);
-  relabel(g.lR,'r = '+nf(P.r,2)+' m',dark?'#56c3df':'#0a6a88',bg);g.lR.position.set(0,-.62,.52);
- },
- observer(){return clear({pos:[.4,1.15,5.9],look:[0,-.15,0]},.72)},
- zoom(){return clear({pos:[.15,.55,3.7],look:[0,-.1,0]},.55)},
- ride(S){const sep=1.28+S.rVis*3.45;return {pos:[-sep/2+.22,.28,.35],look:[sep/2,-.12,0]}}
-};
-const LAW_SPEC={id:'law',lang:'en',cam:'observer',title:{en:'Universal gravitation',ar:'الجذب العام'},
- ui:{en:{ride:'From ball m₁'},ar:{ride:'من الكرة m₁'}},
- alt:{en:'Two lead spheres m₁ and m₂ on a graduated track attract each other with equal and opposite gravitational forces Fg = Gm₁m₂/r², plotted live on an F-versus-r inverse-square graph.',ar:'كرتان من الرصاص m₁ و m₂ على مسار مدرج تتجاذبان بقوتين متساويتين ومتعاكستين Fg = Gm₁m₂/r² مع رسم بياني لعلاقة التربيع العكسي.'},
- params:[
-  {id:'m1',hero:true,label:{en:'Mass m₁',ar:'الكتلة '+LRI('m₁')},min:1.00,max:60.00,step:.01,value:7.26,fmt:v=>(+v).toFixed(2)+' kg'},
-  {id:'m2',label:{en:'Mass m₂',ar:'الكتلة '+LRI('m₂')},min:1.00,max:60.00,step:.01,value:7.26,fmt:v=>(+v).toFixed(2)+' kg'},
-  {id:'r',label:{en:'Centre distance r',ar:'المسافة بين المركزين '+LRI('r')},min:0.15,max:1.20,step:.01,value:0.30,fmt:v=>(+v).toFixed(2)+' m'}
- ],
- elements:[
-  {id:'force',label:{en:'Equal & opposite Fg',ar:'قوتان متساويتان ومتعاكستان'},note:{en:'Even when m₁ and m₂ are very different, m₁ pulls on m₂ just as hard as m₂ pulls on m₁: |F₁ on ₂| = |F₂ on ₁| = Gm₁m₂/r².',ar:'حتى لو اختلفت الكتلتان كثيرًا، تجذب '+LRI('m₁')+' الكتلة '+LRI('m₂')+' بنفس مقدار القوة التي تجذب بها '+LRI('m₂')+' الكتلة '+LRI('m₁')+' وفي الاتجاه المعاكس.'}},
-  {id:'graph',label:{en:'Inverse-square law (1/r²)',ar:'قانون التربيع العكسي '+LRI('(1/r²)')},note:{en:'Because r is squared in the denominator, doubling r cuts Fg to ¼, and halving r multiplies Fg by 4.',ar:'لأن المسافة '+LRI('r')+' مربّعة في المقام، فإن مضاعفة المسافة تقلل القوة إلى الربع '+LRI('(¼)')+'، وتنصيف المسافة يضاعف القوة 4 مرات.'}},
-  {id:'earth',label:{en:'Cavendish: weighing Earth',ar:'كافندش: وزن الأرض'},note:{en:'Henry Cavendish measured the tiny force between lead spheres on a torsion balance to find G = 6.67 × 10⁻¹¹ N·m²/kg², allowing scientists to calculate Earth’s mass mE = gRₑ²/G.',ar:'قاس هنري كافندش قوة التجاذب الضئيلة بين كرات الرصاص بميزان الليّ لإيجاد '+LRI('G = 6.67 × 10⁻¹¹ N·m²/kg²')+'، ومنها حُسبت كتلة الأرض '+LRI('mE = gRₑ²/G')+'.'}}
- ],
- beats:[
-  {label:{en:'Cavendish: two 7.26 kg balls at 0.30 m',ar:'تجربة كافندش: كرتان '+LRI('7.26 kg')+' على بُعد '+LRI('0.30 m')},cam:'observer',reset:true,set:{m1:7.26,m2:7.26,r:0.30},act:'clrRef',play:true,focus:'force',
-   caption:{en:'Any two masses attract with Fg = Gm₁m₂/r², where G = 6.67 × 10⁻¹¹ N·m²/kg². On a Cavendish balance, two 7.26 kg spheres 0.30 m apart attract with 3.9 × 10⁻⁸ N — equal and opposite on both balls!',ar:'كل كتلتين تتجاذبان بالقوة '+LRI('Fg = Gm₁m₂/r²')+' حيث '+LRI('G = 6.67 × 10⁻¹¹ N·m²/kg²')+'. في ميزان كافندش تتجاذب كرتان كتلة كل منهما '+LRI('7.26 kg')+' تفصلهما '+LRI('0.30 m')+' بقوة '+LRI('3.9 × 10⁻⁸ N')+' متساوية ومتعاكسة!'}},
-  {label:{en:'Double one mass → force doubles (×2)',ar:'مضاعفة إحدى الكتلتين ← تتضاعف القوة '+LRI('(×2)')},cam:'observer',reset:false,set:{m1:14.52,m2:7.26,r:0.30},act:'refCav2x',play:true,focus:'force',
-   caption:{en:'Double m₁ from 7.26 kg to 14.52 kg while keeping r = 0.30 m: Fg doubles (×2) to 7.8 × 10⁻⁸ N. Notice that BOTH force arrows double together — the heavier ball and lighter ball still pull each other equally!',ar:'ضاعِف '+LRI('m₁')+' من '+LRI('7.26 kg')+' إلى '+LRI('14.52 kg')+' مع بقاء '+LRI('r = 0.30 m')+': تتضاعف '+LRI('Fg')+' مرتين '+LRI('(×2)')+' إلى '+LRI('7.8 × 10⁻⁸ N')+'، ويبقى السهمان متساويين في الطول!'}},
-  {label:{en:'Double the distance → quarter force (×¼)',ar:'مضاعفة المسافة ← ربع القوة '+LRI('(×¼)')},cam:'observer',reset:false,set:{m1:7.26,m2:7.26,r:0.60},act:'refCav4th',play:true,focus:'graph',
-   caption:{en:'Move the two 7.26 kg balls from 0.30 m to 0.60 m apart (2× the distance). Because r is squared in Fg = Gm₁m₂/r², the force drops to one quarter (×¼, about 9.8 × 10⁻⁹ N)!',ar:'أبعِد الكرتين ('+LRI('7.26 kg')+') من '+LRI('0.30 m')+' إلى '+LRI('0.60 m')+' (ضعف المسافة). لأن '+LRI('r')+' مربّعة في المقام، تهبط القوة إلى الربع '+LRI('(×¼)')+' أي نحو '+LRI('9.8 × 10⁻⁹ N')+'!'}},
-  {label:{en:'Knowing G lets us "weigh the Earth"',ar:'معرفة '+LRI('G')+' تتيح لنا «وزن الأرض»'},cam:'zoom',reset:false,set:{m1:7.26,m2:7.26,r:0.30},act:'clrRef',play:true,focus:'earth',
-   caption:{en:'Before Cavendish measured G, nobody knew Earth’s mass in kilograms. Once G is known, setting an object’s weight mg equal to GmEm/Rₑ² gives Earth’s mass: mE = gRₑ²/G ≈ 5.97 × 10²⁴ kg!',ar:'قبل قياس كافندش لثابت الجذب '+LRI('G')+' لم تكن كتلة الأرض معروفة. وبمساواة الوزن '+LRI('mg')+' بقوة الجذب '+LRI('GmEm/Rₑ²')+' نجد كتلة الأرض: '+LRI('mE = gRₑ²/G ≈ 5.97 × 10²⁴ kg')+'!'}}
- ],
- module:LAW
-};
+ };
+ return mod;
+}
+const LAW_PARAMS=[
+ {id:'m1',hero:true,label:{en:'Mass m₁',ar:'الكتلة '+LRI('m₁')},min:1.00,max:60.00,step:.01,value:7.26,fmt:v=>(+v).toFixed(2)+' kg'},
+ {id:'m2',label:{en:'Mass m₂',ar:'الكتلة '+LRI('m₂')},min:1.00,max:60.00,step:.01,value:7.26,fmt:v=>(+v).toFixed(2)+' kg'},
+ {id:'r',label:{en:'Distance r',ar:'المسافة '+LRI('r')},min:0.15,max:1.20,step:.01,value:0.30,fmt:v=>(+v).toFixed(2)+' m'}
+];
+const LAW_ELEMENTS=[
+ {id:'force',label:{en:'Equal & opposite Fg',ar:'قوتان متساويتان ومتعاكستان'},note:{en:'Even when m₁ and m₂ are very different, m₁ pulls on m₂ just as hard as m₂ pulls on m₁: |F₁ on ₂| = |F₂ on ₁| = Gm₁m₂/r².',ar:isoAr('حتى لو اختلفت الكتلتان كثيرًا، تجذب m₁ الكتلة m₂ بنفس مقدار القوة التي تجذب بها m₂ الكتلة m₁ وفي الاتجاه المعاكس.','ar')}},
+ {id:'graph',label:{en:'Inverse-square law (1/r²)',ar:'قانون التربيع العكسي '+LRI('(1/r²)')},note:{en:'Because r is squared in the denominator, doubling r cuts Fg to ¼, and halving r multiplies Fg by 4.',ar:isoAr('لأن المسافة r مربّعة في المقام، فإن مضاعفة المسافة تقلّل القوة إلى الربع (¼)، وتنصيف المسافة يضاعف القوة 4 مرات.','ar')}},
+ {id:'earth',label:{en:'Cavendish: weighing Earth',ar:'كافندش: وزن الأرض'},note:{en:'Henry Cavendish measured the tiny force between lead spheres on a torsion balance to find G = 6.67 × 10⁻¹¹ N·m²/kg², allowing scientists to calculate Earth’s mass mE = gRₑ²/G.',ar:isoAr('قاس هنري كافندش قوة التجاذب الضئيلة بين كرات الرصاص بميزان الليّ لإيجاد G = 6.67 × 10⁻¹¹ N·m²/kg²، ومنها حُسبت كتلة الأرض mE = gRₑ²/G.','ar')}}
+];
+const LAW_BEATS=[
+ {label:{en:'Cavendish: two 7.26 kg balls at 0.30 m',ar:isoAr('تجربة كافندش: كرتان 7.26 kg على بُعد 0.30 m','ar')},cam:'observer',reset:true,set:{m1:7.26,m2:7.26,r:0.30},act:'clrRef',play:true,focus:'force',
+  caption:{en:'Any two masses attract with Fg = Gm₁m₂/r², where G = 6.67 × 10⁻¹¹ N·m²/kg². On a Cavendish balance, two 7.26 kg spheres 0.30 m apart attract with 3.9 × 10⁻⁸ N — equal and opposite on both balls!',ar:isoAr('كل كتلتين تتجاذبان بالقوة Fg = Gm₁m₂/r² حيث G = 6.67 × 10⁻¹¹ N·m²/kg². في ميزان كافندش تتجاذب كرتان كتلة كل منهما 7.26 kg تفصلهما 0.30 m بقوة 3.9 × 10⁻⁸ N متساوية ومتعاكسة!','ar')}},
+ {label:{en:'Double one mass → force doubles (×2)',ar:isoAr('مضاعفة إحدى الكتلتين ← تتضاعف القوة (×2)','ar')},cam:'observer',reset:false,set:{m1:14.52,m2:7.26,r:0.30},act:'refCav2x',play:true,focus:'force',
+  caption:{en:'Double m₁ from 7.26 kg to 14.52 kg while keeping r = 0.30 m: Fg doubles (×2) to 7.81 × 10⁻⁸ N. Both force arrows double together — the heavier and lighter ball still pull each other equally!',ar:isoAr('ضاعِف m₁ من 7.26 kg إلى 14.52 kg مع بقاء r = 0.30 m: تتضاعف Fg مرتين (×2) إلى 7.81 × 10⁻⁸ N، ويبقى السهمان متساويين في الطول!','ar')}},
+ {label:{en:'Double the distance → quarter force (×¼)',ar:isoAr('مضاعفة المسافة ← ربع القوة (×¼)','ar')},cam:'observer',reset:false,set:{m1:7.26,m2:7.26,r:0.60},act:'refCav4th',play:true,focus:'graph',
+  caption:{en:'Move the two 7.26 kg balls from 0.30 m to 0.60 m apart (2× the distance). Because r is squared in Fg = Gm₁m₂/r², the force drops to one quarter (×¼, about 9.77 × 10⁻⁹ N)!',ar:isoAr('أبعِد الكرتين (7.26 kg) من 0.30 m إلى 0.60 m (ضعف المسافة). لأن r مربّعة في المقام، تهبط القوة إلى الربع (×¼) أي نحو 9.77 × 10⁻⁹ N!','ar')}},
+ {label:{en:'Knowing G lets us "weigh the Earth"',ar:isoAr('معرفة G تتيح لنا «وزن الأرض»','ar')},cam:'zoom',reset:false,set:{m1:7.26,m2:7.26,r:0.30},act:'clrRef',play:true,focus:'earth',
+  caption:{en:'Before Cavendish measured G, nobody knew Earth’s mass in kilograms. Setting an object’s weight mg equal to GmEm/Rₑ² gives Earth’s mass: mE = gRₑ²/G ≈ 5.97 × 10²⁴ kg!',ar:isoAr('قبل قياس كافندش لثابت الجذب G لم تكن كتلة الأرض معروفة. وبمساواة الوزن mg بقوة الجذب GmEm/Rₑ² نجد كتلة الأرض: mE = gRₑ²/G ≈ 5.97 × 10²⁴ kg!','ar')}}
+];
+const LAW3D_SPEC={id:'law3d',lang:'en',cam:'observer',title:SCREEN_TITLES.law3d,ui:{en:{ride:'From ball m₁'},ar:{ride:'من الكرة m₁'}},
+ alt:{en:'3D Cavendish balance: two spheres m₁ and m₂ on a track with equal and opposite gravitational force arrows Fg.',ar:'ميزان كافندش ثلاثي الأبعاد: كرتان m₁ و m₂ على مسار تتجاذبان بقوتين متساويتين ومتعاكستين Fg.'},
+ params:LAW_PARAMS,elements:LAW_ELEMENTS,beats:LAW_BEATS,module:makeLawModule(false)};
+const LAW2D_SPEC={id:'law',lang:'en',no3d:true,title:SCREEN_TITLES.law,
+ alt:{en:'Flat 2D view of two attracting spheres with a draggable distance handle and the Fg-versus-r inverse-square graph.',ar:'عرض ثنائي الأبعاد للكرتين مع مقبض قابل للسحب لتغيير المسافة ومنحنى Fg مقابل r.'},
+ params:LAW_PARAMS,elements:[],beats:[],module:makeLawModule(true)};
 
-/* ======================= TAB 2: NEWTON'S CANNON ======================= */
-/* Newton's thought experiment: tall mountain above the atmosphere with a horizontal cannon.
-   Mountain peak launch radius r₀ = 7.00 × 10⁶ m (above Rₑ = 6.38 × 10⁶ m).
-   Circular orbital speed at peak: v_circ = √(G mE / r₀) ≈ 7.54 × 10³ m/s (7.54 km/s).
-   Slow shots land near the mountain, faster shots curve farther around Earth, and at
-   orbital speed the ball falls all the way around Earth in an orbit. Keeps trails of shots! */
-const R_MTN=7.00e6, V_CIRC_MTN=Math.sqrt(GM/R_MTN)/1e3; /* 7.5422 km/s */
-const TRAIL_COLS=['#d97706','#2563eb','#16a34a','#9333ea','#e11d48','#0891b2'];
-let canLang='en';
+/* =========================================================
+   TOPIC 2: NEWTON'S CANNON (#cannon3d & #cannon)
+   ========================================================= */
 function canFire(S,vKm,keepTrails){
  if(!keepTrails)S.trails=[];
- /* Save previous active shot trail if it moved */
  if(keepTrails&&S.cur&&S.cur.pts.length>3){
   S.trails.push({pts:S.cur.pts.slice(),v:S.cur.v0,col:S.cur.col,status:S.cur.status,landPt:S.cur.landPt});
   if(S.trails.length>5)S.trails.shift();
@@ -595,500 +831,520 @@ function canFire(S,vKm,keepTrails){
  const col=TRAIL_COLS[(S.trails.length)%TRAIL_COLS.length];
  S.cur={x:0,y:R_MTN,vx:vKm*1e3,vy:0,v0:vKm,col,pts:[[0,R_MTN]],angSum:0,prevAng:Math.PI/2,status:'flying',landPt:null,sndFire:true};
 }
-function ensureCanExtra(L){
- const host=$('#p-cannon');if(!host)return;
- const A=ar(L),gCtl=host.querySelectorAll('.panel .group')[1];
- if(!gCtl)return;
- let row=gCtl.querySelector('.grav-actions');
- if(!row){
-  row=document.createElement('div');row.className='grav-actions';
-  const bFire=document.createElement('button');bFire.type='button';bFire.className='btn primary';
-  const bOrb=document.createElement('button');bOrb.type='button';bOrb.className='btn';
-  const bClr=document.createElement('button');bClr.type='button';bClr.className='btn';
-  bFire.onclick=()=>{const kit=window.__grCannon;if(kit){canFire(kit.state,kit.P.v0,true);kit.play(true)}};
-  bOrb.onclick=()=>{
-   const kit=window.__grCannon;if(!kit)return;
-   const vc=+V_CIRC_MTN.toFixed(2);
-   kit.state.__noAutoFire=true;
-   setKitParams('#p-cannon','cannon',kit,{v0:vc});
-   kit.state.__noAutoFire=false;
-   canFire(kit.state,vc,true);kit.play(true);
-  };
-  bClr.onclick=()=>{const kit=window.__grCannon;if(kit){canFire(kit.state,kit.P.v0,false);kit.play(true)}};
-  row.append(bFire,bOrb,bClr);
-  const h2=gCtl.querySelector('h2');
-  if(h2&&h2.nextSibling)gCtl.insertBefore(row,h2.nextSibling);else gCtl.appendChild(row);
+function canStep(dt,P,S,snd){
+ S.t+=dt;
+ const c=S.cur;if(!c)return;
+ if(c.sndFire){c.sndFire=false;if(snd&&snd.on)snd.blip(210,.08,.04)}
+ if(c.status==='landed'||c.status==='escaped')return;
+ const simDt=Math.min(.04,dt)*980,sub=24,h=simDt/sub;
+ for(let i=0;i<sub;i++){
+  const r2=c.x*c.x+c.y*c.y,r=Math.sqrt(r2),invR3=-GM/(r2*r);
+  const ax=c.x*invR3,ay=c.y*invR3;
+  const nx=c.x+c.vx*h+.5*ax*h*h,ny=c.y+c.vy*h+.5*ay*h*h;
+  const nr2=nx*nx+ny*ny,nr=Math.sqrt(nr2);
+  if(nr<=RE){
+   const s=RE/nr;c.x=nx*s;c.y=ny*s;c.vx=0;c.vy=0;
+   c.status='landed';c.landPt=[c.x,c.y];c.pts.push([c.x,c.y]);
+   if(snd&&snd.on)snd.blip(115,.09,.035);
+   break;
+  }
+  if(nr>RE*5.2){c.status='escaped';break}
+  const nInv=-GM/(nr2*nr),nax=nx*nInv,nay=ny*nInv;
+  c.vx+=.5*(ax+nax)*h;c.vy+=.5*(ay+nay)*h;c.x=nx;c.y=ny;
+  const ang=Math.atan2(c.y,c.x);
+  let da=ang-c.prevAng;while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
+  c.angSum+=Math.abs(da);c.prevAng=ang;
+  if(c.angSum>=TAU&&c.status==='flying'){
+   c.status=Math.abs(c.v0-V_CIRC_MTN)<.14?'circular':'ellipse';
+   if(snd&&snd.on)snd.blip(520,.11,.04);
+  }
  }
- const [bFire,bOrb,bClr]=row.children;
- bFire.textContent=A?'أطلق المدفع':'Fire cannon';
- bOrb.textContent=A?'السرعة المدارية ('+LRI('7.54 km/s')+')':'Orbital speed (7.54 km/s)';
- bClr.textContent=A?'مسح المسارات':'Clear trails';
+ const last=c.pts[c.pts.length-1];
+ if(c.angSum<=TAU*1.04&&(!last||Math.hypot(c.x-last[0],c.y-last[1])>RE*.035)){
+  if(c.pts.length<320)c.pts.push([c.x,c.y]);
+ }
 }
-const CAN={
- init(P){const S={t:0,trails:[],cur:null,__noAutoFire:false};canFire(S,P.v0,false);return S},
- onParam(id,v,S,P){
-  if(id==='v0'&&!S.__noAutoFire)canFire(S,P.v0,true);
- },
- act(name,S,P){
-  if(name==='beat1'){S.trails=[];canFire(S,3.00,false)}
-  if(name==='beat2'){
-   S.trails=[];canFire(S,3.00,false);
-   for(let i=0;i<140;i++)CAN.step(.025,{v0:3.00},S);
-   canFire(S,5.80,true);
-  }
-  if(name==='beat3'){
-   S.trails=[];
-   [3.00,5.80].forEach((vv,k)=>{canFire(S,vv,k>0);for(let i=0;i<180;i++)CAN.step(.025,{v0:vv},S)});
-   canFire(S,+V_CIRC_MTN.toFixed(2),true);
-  }
-  if(name==='beat4'){
-   S.trails=[];
-   [3.00,5.80,+V_CIRC_MTN.toFixed(2)].forEach((vv,k)=>{canFire(S,vv,k>0);for(let i=0;i<220;i++)CAN.step(.025,{v0:vv},S)});
-   canFire(S,8.36,true);
-  }
- },
- step(dt,P,S,snd){
-  S.t+=dt;
-  const c=S.cur;if(!c)return;
-  if(c.sndFire){c.sndFire=false;if(snd&&snd.on)snd.blip(210,.08,.04)}
-  if(c.status==='landed'||c.status==='escaped')return;
-  /* Velocity-Verlet integration in physical meters (time scale: ~900 sim-s per real second) */
-  const simDt=Math.min(.04,dt)*980,sub=24,h=simDt/sub;
-  for(let i=0;i<sub;i++){
-   const r2=c.x*c.x+c.y*c.y,r=Math.sqrt(r2),invR3=-GM/(r2*r);
-   const ax=c.x*invR3,ay=c.y*invR3;
-   const nx=c.x+c.vx*h+.5*ax*h*h,ny=c.y+c.vy*h+.5*ay*h*h;
-   const nr2=nx*nx+ny*ny,nr=Math.sqrt(nr2);
-   if(nr<=RE){
-    /* Interpolate exact touch point on Earth's surface r = Rₑ */
-    const s=RE/nr;c.x=nx*s;c.y=ny*s;c.vx=0;c.vy=0;
-    c.status='landed';c.landPt=[c.x,c.y];c.pts.push([c.x,c.y]);
-    if(snd&&snd.on)snd.blip(115,.09,.035);
-    break;
-   }
-   if(nr>RE*5.2){c.status='escaped';break}
-   const nInv=-GM/(nr2*nr),nax=nx*nInv,nay=ny*nInv;
-   c.vx+=.5*(ax+nax)*h;c.vy+=.5*(ay+nay)*h;c.x=nx;c.y=ny;
-   const ang=Math.atan2(c.y,c.x);
-   let da=ang-c.prevAng;while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
-   c.angSum+=Math.abs(da);c.prevAng=ang;
-   if(c.angSum>=TAU&&c.status==='flying'){
-    c.status=Math.abs(c.v0-V_CIRC_MTN)<.14?'circular':'ellipse';
-    if(snd&&snd.on)snd.blip(520,.11,.04);
-   }
-  }
-  const last=c.pts[c.pts.length-1];
-  if(c.angSum<=TAU*1.04&&(!last||Math.hypot(c.x-last[0],c.y-last[1])>RE*.035)){
-   if(c.pts.length<320)c.pts.push([c.x,c.y]);
-  }
- },
- readout(S,P,L){
-  canLang=L;ensureCanExtra(L);
-  const A=ar(L),c=S.cur,rNow=c?Math.hypot(c.x,c.y):R_MTN,vNow=c?Math.hypot(c.vx,c.vy)/1e3:P.v0;
-  const stTxt=!c?'–':c.status==='landed'?(A?'سقطت على الأرض':'Landed on Earth'):c.status==='circular'?(A?'مدار دائري مستمر!':'Circular orbit!'):c.status==='ellipse'?(A?'مدار إهليلجي مغلق!':'Elliptical orbit!'):c.status==='escaped'?(A?'أفلتت بعيدًا':'Escaped'):(A?'تسقط حول الأرض…':'Falling around Earth…');
-  return [
-   [A?'سرعة الإطلاق '+LRI('v₀'):'Launch speed v₀',nf(P.v0,2)+' km/s ('+sciS(P.v0*1e3,2)+' m/s)'],
-   [A?'سرعة المدار الدائري':'Circular orbit speed',nf(V_CIRC_MTN,2)+' km/s ('+sciS(V_CIRC_MTN*1e3,2)+' m/s)'],
-   [A?'السرعة الحالية '+LRI('v'):'Current speed v',c&&c.status==='landed'?'0.00 km/s':nf(vNow,2)+' km/s'],
-   [A?'البُعد عن المركز '+LRI('r'):'Distance from centre r',sciS(rNow,2)+' m'],
-   [A?'نتيجة الطلقة':'Shot outcome',stTxt],
-   [A?'المسارات المحفوظة':'Saved shot trails',String(S.trails.length+(c?1:0))]
-  ];
- },
- badge(S,P,L){
-  canLang=L;ensureCanExtra(L);
-  const c=S.cur;
-  if(c&&c.status==='circular')return tr(L,`v₀ = ${nf(c.v0,2)} km/s · Orbit!`,LRI(`v₀ = ${nf(c.v0,2)} km/s`)+' · مدار!');
-  if(c&&c.status==='ellipse')return tr(L,`v₀ = ${nf(c.v0,2)} km/s · Ellipse`,LRI(`v₀ = ${nf(c.v0,2)} km/s`));
-  return tr(L,`v₀ = ${nf(P.v0,2)} km/s`,LRI(`v₀ = ${nf(P.v0,2)} km/s`));
- },
- hud(x,V,C,S,P,L,hi){
-  const A=ar(L);
-  if(V.w>=640){
-   const B=boxes(V,1)[0],sm=B.w<210;
-   panel(x,B,C,hi==='trails',A?'سجل الطلقات المحفوظة':'Shot trails log',A);
-   const all=[...S.trails,...(S.cur?[S.cur]:[])].slice(-5);
-   x.save();
-   all.forEach((trObj,i)=>{
-    const yy=B.y+(sm?27:32)+i*(sm?12:18);if(yy>B.y+B.h-6)return;
-    const outcome=trObj.status==='landed'?(A?'سقطت':'Landed'):trObj.status==='circular'?(A?'مدار دائري':'Circular orbit'):trObj.status==='ellipse'?(A?'مدار إهليلجي':'Ellipse orbit'):(A?'في الجو':'In flight');
-    x.direction='ltr';
-    x.fillStyle=trObj.col;x.beginPath();x.arc(B.x+14,yy-3.5,4.2,0,TAU);x.fill();
-    x.fillStyle=C.ink;x.font='600 '+(sm?'9.5':'11')+'px '+(A?'system-ui':'"IBM Plex Mono",monospace');x.textAlign='left';
-    x.fillText(`#${i+1}  ${nf(trObj.v||trObj.v0,2)} km/s · ${outcome}`,B.x+24,yy);
-   });
-   x.restore();
-  }
-  const rows=V.w>=640?[
-   {k:1,t:`Circular orbit speed at cannon: v = √(GmE ÷ r) = ${sciS(V_CIRC_MTN*1e3,2)} m/s (${nf(V_CIRC_MTN,2)} km/s)`},
-   {k:2,t:`Your shot: v₀ = ${sciS(P.v0*1e3,2)} m/s (${nf(P.v0,2)} km/s)`},
-   {k:3,ar:A,sm:true,t:A?'كلما زادت سرعة الكرة سقطت أبعد، حتى تنحني الأرض تحتها بنفس معدل سقوطها فتدور في مدار!':'The faster the ball, the farther it lands — until Earth curves away beneath it as fast as it falls!'}
-  ]:[
-   {k:1,t:`v_orbit ≈ ${nf(V_CIRC_MTN,2)} km/s · Shot: ${nf(P.v0,2)} km/s (${S.trails.length+(S.cur?1:0)} trails)`}
-  ];
-  eqBox(x,V,C,A?'مدفع نيوتن والسقوط المداري':'Newton’s cannon & orbital free fall',rows,A,hi==='cannon'||hi==='orbit');
- },
- draw2d(x,V,C,S,P,hi){
-  drawStars2D(x,V,C.dark);
-  const wide=V.w>=640,W3=wide?Math.min(332,V.w*.36):0,Rbox=wide?V.w-W3-16:V.w;
-  const cx=Rbox*.48,cy=wide?V.h*.46:V.h*.46;
-  const maxRe=S.cur&&S.cur.v0>7.9?2.05:1.62;
-  const pxPerM=Math.min(Rbox,wide?V.h-110:V.h-115)*.43/(maxRe*RE);
-  const RePx=RE*pxPerM,toX=mx=>cx+mx*pxPerM,toY=my=>cy-my*pxPerM;
-  drawEarth2D(x,cx,cy,RePx,0,false,C.dark);
-  const mTopY=toY(R_MTN),mBaseY=toY(RE*.94),mHalfW=Math.max(14,RePx*.22);
-  x.save();
-  x.fillStyle='#57534e';
-  x.beginPath();x.moveTo(cx-mHalfW,mBaseY);x.lineTo(cx,mTopY+2);x.lineTo(cx+mHalfW,mBaseY);x.closePath();x.fill();
-  x.fillStyle='#f8fafc';
-  x.beginPath();x.moveTo(cx-mHalfW*.38,mTopY+(mBaseY-mTopY)*.38);x.lineTo(cx,mTopY+2);x.lineTo(cx+mHalfW*.38,mTopY+(mBaseY-mTopY)*.38);x.closePath();x.fill();
-  x.fillStyle=hi==='cannon'?(C.accent||'#0A6A88'):(C.dark?'#e2e8f0':'#1e293b');
-  x.fillRect(cx-2,mTopY-4,16,6);
-  x.fillStyle='#b45309';x.beginPath();x.arc(cx,mTopY+2,4.2,0,TAU);x.fill();
-  S.trails.forEach(trObj=>{
-   x.strokeStyle=alpha2(trObj.col,.72);x.lineWidth=2;x.setLineDash([4,3]);
-   x.beginPath();trObj.pts.forEach((p,i)=>{const xx=toX(p[0]),yy=toY(p[1]);i===0?x.moveTo(xx,yy):x.lineTo(xx,yy)});x.stroke();x.setLineDash([]);
-   if(trObj.landPt){x.fillStyle=trObj.col;x.beginPath();x.arc(toX(trObj.landPt[0]),toY(trObj.landPt[1]),4,0,TAU);x.fill()}
-  });
-  const c=S.cur;
-  if(c){
-   x.strokeStyle=c.col;x.lineWidth=2.6;
-   x.beginPath();c.pts.forEach((p,i)=>{const xx=toX(p[0]),yy=toY(p[1]);i===0?x.moveTo(xx,yy):x.lineTo(xx,yy)});x.stroke();
-   const bx=toX(c.x),by=toY(c.y);
-   if(c.status!=='landed'){
-    const r=Math.hypot(c.x,c.y)||1;
-    arrow(x,bx,by,bx-(c.x/r)*26,by+(c.y/r)*26,C.hot||'#D9534F',2.2);
-    const vm=Math.hypot(c.vx,c.vy)||1,vPx=Math.min(38,14+(vm/1e3)*2.6);
-    arrow(x,bx,by,bx+(c.vx/vm)*vPx,by-(c.vy/vm)*vPx,C.ok||'#1E8A55',2.2);
-   }
-   x.fillStyle=c.col;x.strokeStyle='#fff';x.lineWidth=1.6;
-   x.beginPath();x.arc(bx,by,5.5,0,TAU);x.fill();x.stroke();
-  }
-  x.restore();
- },
- three:null
-};
-const GC={};
-CAN.three={fov:()=>45,
- build(TH,sc){
-  lights(TH,sc);const g=GC;
-  const R=1.55;g.R=R;g.scale=R/RE;
-  g.stars=makeStars3D(TH,180,32);sc.add(g.stars);
-  g.earth=makeEarth3D(TH,R);sc.add(g.earth);
-  /* Very tall mountain at North summit (0, R, 0) up to y = R_MTN * scale */
-  const peakY=R_MTN*g.scale,mH=peakY-R*.84;
-  g.mtn=new TH.Group();
-  const rock=new TH.Mesh(new TH.ConeGeometry(.38,mH,22),new TH.MeshStandardMaterial({color:0x6b635b,roughness:.85}));
-  rock.position.y=R*.84+mH*.5;
-  const snow=new TH.Mesh(new TH.ConeGeometry(.145,mH*.38,20),new TH.MeshStandardMaterial({color:0xf8fafc,roughness:.6}));
-  snow.position.y=peakY-mH*.19+.004;
-  /* Cannon carriage & horizontal barrel on summit */
-  const wheelM=new TH.MeshStandardMaterial({color:0x92400e,roughness:.65});
-  [-.055,.055].forEach(dz=>{
-   const w=new TH.Mesh(new TH.CylinderGeometry(.055,.055,.024,14),wheelM);
-   w.rotation.x=Math.PI/2;w.position.set(-.01,peakY+.025,dz);g.mtn.add(w);
-  });
-  const barrel=new TH.Mesh(new TH.CylinderGeometry(.040,.056,.27,16),new TH.MeshStandardMaterial({color:0x1e293b,metalness:.75,roughness:.28}));
-  barrel.rotation.z=-Math.PI/2;barrel.position.set(.085,peakY+.055,0);
-  g.mtn.add(rock,snow,barrel);sc.add(g.mtn);
-  g.saved=TRAIL_COLS.map(col=>{
-   const ln=polyLine(TH,new TH.Color(col).getHex(),325,.75);
-   const dot=new TH.Mesh(new TH.SphereGeometry(.042,12,10),new TH.MeshBasicMaterial({color:col}));
-   dot.visible=false;sc.add(ln,dot);return {ln,dot};
-  });
-  g.curLine=polyLine(TH,0xd97706,325,1);sc.add(g.curLine);
-  g.ball=new TH.Mesh(new TH.SphereGeometry(.066,18,14),new TH.MeshStandardMaterial({color:0xf59e0b,emissive:0x451a03,metalness:.4,roughness:.3}));
-  sc.add(g.ball);
-  g.aG=new TH.ArrowHelper(new TH.Vector3(0,-1,0),new TH.Vector3(),.4,0xd9534f,.14,.10);
-  g.aV=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),.5,0x1e8a55,.14,.10);
-  sc.add(g.aG,g.aV);
-  g.lCan=label3(TH,'Cannon','#1e293b',.23);sc.add(g.lCan);
- },
- update(TH,S,P,C,hi){
-  const g=GC,dark=C.dark,scK=g.scale,bg=dark?'rgba(15,24,34,.88)':'rgba(255,255,255,.92)';
-  g.stars.visible=dark;
-  g.saved.forEach((slot,i)=>{
-   const trObj=S.trails[i];
-   if(!trObj){slot.ln.geometry.setDrawRange(0,0);slot.dot.visible=false;return}
-   slot.ln.material.color.set(trObj.col);
-   setLine(slot.ln,trObj.pts.map(p=>[p[0]*scK,p[1]*scK,.01]));
-   if(trObj.landPt){slot.dot.visible=true;slot.dot.material.color.set(trObj.col);slot.dot.position.set(trObj.landPt[0]*scK,trObj.landPt[1]*scK,.02)}
-   else slot.dot.visible=false;
-  });
-  const c=S.cur;
-  if(c){
-   g.curLine.material.color.set(c.col);
-   g.ball.material.color.set(c.col);
-   setLine(g.curLine,c.pts.map(p=>[p[0]*scK,p[1]*scK,.02]));
-   const bx=c.x*scK,by=c.y*scK;
-   g.ball.position.set(bx,by,.02);g.ball.visible=true;
-   if(c.status!=='landed'){
-    const r=Math.hypot(c.x,c.y)||1;
-    setArrow(TH,g.aG,bx,by,.02,-c.x/r,-c.y/r,.42,0);
-    const vm=Math.hypot(c.vx,c.vy)||1;
-    setArrow(TH,g.aV,bx,by,.02,c.vx/vm,c.vy/vm,Math.min(.72,.22+(vm/1e3)*.055),0);
-   }else{g.aG.visible=g.aV.visible=false}
-  }
-  const el=sceneEl(),wide=!el||el.clientWidth>=640;
-  relabel(g.lCan,`v₀ = ${nf(P.v0,2)} km/s`,dark?'#e2e8f0':'#1e293b',bg);
-  g.lCan.position.set(-.68,R_MTN*scK+.12,0);
-  g.lCan.visible=wide&&(hi==='cannon'||S.trails.length===0);
- },
- observer(S,P){const d=P.v0>7.9?7.0:5.8;return clear({pos:[0,.25,d],look:[0,.05,0]},.72)},
- zoom(){return clear({pos:[.7,1.55,2.7],look:[.25,1.45,0]},.45)},
- ride(S){
-  const c=S.cur,scK=1.55/RE;
-  if(!c||c.status==='landed')return {pos:[0,R_MTN*scK+.16,.15],look:[1.2,R_MTN*scK-.1,0]};
-  const bx=c.x*scK,by=c.y*scK,vm=Math.hypot(c.vx,c.vy)||1,ux=c.vx/vm,uy=c.vy/vm,r=Math.hypot(bx,by)||1;
-  return {pos:[bx+(bx/r)*.16-ux*.25,by+(by/r)*.16-uy*.25,.12],look:[bx+ux*1.1,by+uy*1.1,0]};
+function canAct(S,name){
+ if(name==='beat1'){S.trails=[];canFire(S,3.00,false)}
+ if(name==='beat2'){
+  S.trails=[];canFire(S,3.00,false);
+  for(let i=0;i<140;i++)canStep(.025,{v0:3.00},S);
+  canFire(S,5.80,true);
  }
-};
-const CAN_SPEC={id:'cannon',lang:'en',cam:'observer',title:{en:"Newton's cannon",ar:'مدفع نيوتن'},
- ui:{en:{ride:'Ride the ball'},ar:{ride:'رافِق القذيفة'}},
- alt:{en:'Earth with a very tall mountain and a horizontal cannon at the summit. Slow cannonballs fall to Earth nearby, faster ones curve farther around Earth, and at orbital speed the ball circles Earth completely.',ar:'الأرض وعليها جبل شاهق ومدفع أفقي في قمته. الطلقات البطيئة تسقط قريبًا، والأسرع تسقط أبعد، وعند السرعة المدارية تدور الكرة حول الأرض كاملة.'},
- params:[
-  {id:'v0',hero:true,label:{en:'Launch speed v₀',ar:'سرعة الإطلاق '+LRI('v₀')},min:1.50,max:8.80,step:.02,value:3.00,fmt:v=>(+v).toFixed(2)+' km/s'}
- ],
- elements:[
-  {id:'cannon',label:{en:'Mountain cannon',ar:'مدفع الجبل الشاهق'},note:{en:'Newton imagined a cannon high above Earth’s atmosphere so air resistance would not slow the cannonball.',ar:'تخيّل نيوتن مدفعًا على جبل شاهق فوق الغلاف الجوي حتى لا تُبطئه مقاومة الهواء.'}},
-  {id:'orbit',label:{en:'Falling around Earth',ar:'السقوط حول الأرض'},note:{en:'An orbiting ball never stops falling toward Earth’s centre — it moves sideways fast enough that Earth’s curved surface drops away at the same rate!',ar:'الكرة في مدارها لا تتوقف عن السقوط نحو مركز الأرض، لكنها تتحرك جانبيًا بسرعة تجعل سطح الأرض الكروي ينحني تحتها بنفس معدل سقوطها!'}},
-  {id:'trails',label:{en:'Saved shot trails',ar:'مسارات الطلقات'},note:{en:'Every shot leaves its coloured path so you can compare sub-orbital arcs, a circular orbit, and an elliptical orbit.',ar:'تترك كل طلقة مسارها الملون لتقارن بين أقواس السقوط والمدار الدائري والمدار الإهليلجي.'}}
- ],
- beats:[
-  {label:{en:'Slow shot: lands near the mountain',ar:'طلقة بطيئة: تسقط قرب الجبل'},cam:'observer',reset:false,set:{v0:3.00},act:'beat1',play:true,focus:'cannon',
-   caption:{en:'Fire horizontally at 3.00 km/s. Gravity pulls the cannonball downward into a curved path that hits Earth not far from the mountain.',ar:'أطلِق الكرة أفقيًا بسرعة '+LRI('3.00 km/s')+'. تسحبها الجاذبية نحو مركز الأرض في مسار منحنٍ فتسقط قريبًا من قاعدة الجبل.'}},
-  {label:{en:'Faster shot: lands much farther away',ar:'طلقة أسرع: تسقط أبعد كثيرًا'},cam:'observer',reset:false,set:{v0:5.80},act:'beat2',play:true,focus:'trails',
-   caption:{en:'Increase launch speed to 5.80 km/s. As the ball falls, Earth’s round surface curves downward beneath it, carrying the shot almost halfway around the globe!',ar:'ارفع سرعة الإطلاق إلى '+LRI('5.80 km/s')+'. أثناء سقوط الكرة ينحني سطح الأرض الكروي تحتها، فتقطع الكرة نحو نصف محيط الأرض قبل سقوطها!'}},
-  {label:{en:'Orbital speed: falls all the way around Earth!',ar:'السرعة المدارية: تسقط حول الأرض في مدار دائري!'},cam:'observer',reset:false,set:{v0:+V_CIRC_MTN.toFixed(2)},act:'beat3',play:true,focus:'orbit',
-   caption:{en:'At v = √(GmE/r) ≈ 7.54 km/s (7.54 × 10³ m/s at this mountain peak), Earth’s surface curves away at the exact rate the ball falls. The cannonball circles Earth in a closed orbit!',ar:'عند السرعة المدارية '+LRI('v = √(GmE/r) ≈ 7.54 km/s')+' ينحني سطح الأرض بنفس معدل سقوط الكرة تمامًا، فتدور حول الأرض في مدار دائري مغلق!'}},
-  {label:{en:'Faster than circular: an elliptical orbit',ar:'أسرع من المدار الدائري: مدار إهليلجي'},cam:'observer',reset:false,set:{v0:8.36},act:'beat4',play:true,focus:'trails',
-   caption:{en:'Fire even faster (8.36 km/s): the ball swings farther out on the opposite side of Earth, slows down, and curves back to the mountain peak in an ellipse!',ar:'عند إطلاقها بسرعة أكبر ('+LRI('8.36 km/s')+') تبتعد الكرة أكثر في الجهة المقابلة للأرض ثم تعود إلى قمة الجبل في مدار إهليلجي!'}}
- ],
- module:CAN
-};
+ if(name==='beat3'){
+  S.trails=[];
+  [3.00,5.80].forEach((vv,k)=>{canFire(S,vv,k>0);for(let i=0;i<180;i++)canStep(.025,{v0:vv},S)});
+  canFire(S,+V_CIRC_MTN.toFixed(2),true);
+ }
+ if(name==='beat4'){
+  S.trails=[];
+  [3.00,5.80,+V_CIRC_MTN.toFixed(2)].forEach((vv,k)=>{canFire(S,vv,k>0);for(let i=0;i<220;i++)canStep(.025,{v0:vv},S)});
+  canFire(S,8.36,true);
+ }
+}
+const CAN_KEY=[
+ ['v₀','launch speed','سرعة الإطلاق'],
+ ['v','ball speed','سرعة الكرة'],
+ ['Fg','gravitational force','قوة الجذب'],
+ ['r','distance from Earth’s centre','البُعد عن مركز الأرض'],
+ ['mE','mass of the Earth','كتلة الأرض']
+];
+function canNote(S,P,L,is2d){
+ const A=ar(L),c=S.cur;
+ if(c&&c.status==='circular')return isoAr(A?'ينحني سطح الأرض بنفس معدل سقوط الكرة تمامًا: مدار دائري مغلق!':'Earth curves away as fast as the ball falls — a closed circular orbit!',L);
+ if(c&&c.status==='ellipse')return isoAr(A?'أسرع من المدار الدائري: تبتعد الكرة ثم تعود في مدار إهليلجي مغلق.':'Faster than circular speed: the ball loops around Earth in an ellipse.',L);
+ if(c&&c.status==='landed')return isoAr(is2d?(A?'سقطت الكرة على الأرض. اسحب مقبض السرعة لليمين أو ارفع v₀ لتصل أبعد.':'The ball landed on Earth. Drag the launch handle right or raise v₀ to shoot farther.'):(A?'سقطت الكرة على الأرض. ارفع سرعة الإطلاق v₀ واضغط أطلق لتصل أبعد.':'The ball landed on Earth. Raise launch speed v₀ and press Fire to shoot farther.'),L);
+ return isoAr(A?'تسقط الكرة نحو مركز الأرض بينما ينحني سطح الأرض تحتها.':'The ball falls toward Earth’s centre while Earth curves underneath.',L);
+}
+function canWorkHTML(S,P,L){
+ const A=ar(L);
+ const l1=`v_orbit = √(G mE ÷ r₀) = √((6.67 × 10⁻¹¹)(5.97 × 10²⁴) ÷ 7.00 × 10⁶)`;
+ const l2=`v_orbit = ${sciS(V_CIRC_MTN*1e3,2)} m/s (${nf(V_CIRC_MTN,2)} km/s)`;
+ const l3=`v₀ = ${sciS(P.v0*1e3,2)} m/s (${nf(P.v0,2)} km/s)`;
+ const n=A?'كلما زادت سرعة الإطلاق قطعت الكرة مسافة أبعد حتى تدور حول الأرض في سقوط حر مستمر.':'Higher launch speed carries the ball farther until it falls all the way around Earth.';
+ return `<p class="gw-line" dir="ltr">${l1}</p><p class="gw-line" dir="ltr"><strong>${l2}</strong></p><p class="gw-line" dir="ltr">${l3}</p><p class="gw-note">${n}</p>`;
+}
+function enhanceCan(hostSel,specId,is2d,kit,L){
+ const host=$(hostSel);if(!host||!kit)return;
+ const A=ar(L),P=kit.P,S=kit.state;
+ const below=ensureBelow(host,L);
+ if(below){
+  below.note.textContent=canNote(S,P,L,is2d);
+  below.key.innerHTML=keyHTML(CAN_KEY,L);
+ }
+ ensureCalmPanel(host,specId,L,{
+  buildPrimary(gCtl){
+   const row=document.createElement('div');row.className='grav-fire-row';
+   const bFire=document.createElement('button');bFire.type='button';bFire.className='btn primary';bFire.dataset.act='fire';
+   bFire.onclick=()=>{canFire(kit.state,kit.P.v0,true);kit.play(true)};
+   row.appendChild(bFire);
+   gCtl.appendChild(row);
+  },
+  buildMore(body){
+   const row=document.createElement('div');row.className='grav-actions';
+   const bOrb=document.createElement('button');bOrb.type='button';bOrb.className='btn';bOrb.dataset.act='orb';
+   const bClr=document.createElement('button');bClr.type='button';bClr.className='btn';bClr.dataset.act='clr';
+   bOrb.onclick=()=>{
+    const vc=+V_CIRC_MTN.toFixed(2);
+    kit.state.__noAutoFire=true;
+    setKitParams(hostSel,specId,kit,{v0:vc});
+    kit.state.__noAutoFire=false;
+    canFire(kit.state,vc,true);kit.play(true);
+   };
+   bClr.onclick=()=>{canFire(kit.state,kit.P.v0,false);kit.play(true)};
+   row.append(bOrb,bClr);
+   const logTitle=document.createElement('p');logTitle.className='grav-subhead grav-log-title';
+   const log=document.createElement('ul');log.className='grav-trails-log';
+   body.append(row,logTitle,log);
+  },
+  update({gCtl,more,workEl}){
+   const bFire=gCtl.querySelector('[data-act="fire"]');
+   if(bFire)bFire.textContent=A?'أطلق':'Fire';
+   const bOrb=more.querySelector('[data-act="orb"]'),bClr=more.querySelector('[data-act="clr"]');
+   if(bOrb)bOrb.textContent=A?'السرعة المدارية ('+LRI('7.54 km/s')+')':'Orbital speed (7.54 km/s)';
+   if(bClr)bClr.textContent=A?'مسح المسارات':'Clear trails';
+   const lt=more.querySelector('.grav-log-title'),log=more.querySelector('.grav-trails-log');
+   if(lt)lt.textContent=A?'سجل الطلقات المحفوظة':'Saved shot trails';
+   if(log){
+    const all=[...S.trails,...(S.cur?[S.cur]:[])].slice(-5);
+    const html=all.map((tObj,i)=>{
+     const st=tObj.status==='landed'?(A?'سقطت':'Landed'):tObj.status==='circular'?(A?'مدار دائري':'Circular orbit'):tObj.status==='ellipse'?(A?'مدار إهليلجي':'Elliptical orbit'):(A?'في الجو':'In flight');
+     return `<li><i style="background:${tObj.col}"></i><span>#${i+1} ${nf(tObj.v||tObj.v0,2)} km/s · ${st}</span></li>`;
+    }).join('');
+    if(log.__h!==html){log.innerHTML=html;log.__h=html}
+   }
+   workEl.innerHTML=canWorkHTML(S,P,L);
+  }
+ });
+}
+function drawCan2DScene(x,V,C,S,P,hi,is2d,geomOut){
+ drawStars2D(x,V,C.dark);
+ const cx=V.w*.50,cy=V.h*.52;
+ const maxRe=Math.max(P.v0,S.cur?S.cur.v0:3)>7.9?2.15:1.68;
+ const pxPerM=Math.min(V.w-44,V.h-44)*.44/(maxRe*RE);
+ const RePx=RE*pxPerM,toX=mx=>cx+mx*pxPerM,toY=my=>cy-my*pxPerM;
+ drawEarth2D(x,cx,cy,RePx,0,false,C.dark);
+ const mTopY=toY(R_MTN),mBaseY=toY(RE*.94),mHalfW=Math.max(12,RePx*.22);
+ x.save();
+ /* Mountain & snow cap */
+ x.fillStyle='#57534e';
+ x.beginPath();x.moveTo(cx-mHalfW,mBaseY);x.lineTo(cx,mTopY+2);x.lineTo(cx+mHalfW,mBaseY);x.closePath();x.fill();
+ x.fillStyle='#f8fafc';
+ x.beginPath();x.moveTo(cx-mHalfW*.38,mTopY+(mBaseY-mTopY)*.38);x.lineTo(cx,mTopY+2);x.lineTo(cx+mHalfW*.38,mTopY+(mBaseY-mTopY)*.38);x.closePath();x.fill();
+ /* Cannon barrel */
+ x.fillStyle=hi==='cannon'?(C.accent||'#0A6A88'):(C.dark?'#e2e8f0':'#1e293b');
+ x.fillRect(cx-2,mTopY-4,16,6);
+ x.fillStyle='#b45309';x.beginPath();x.arc(cx,mTopY+2,4.2,0,TAU);x.fill();
 
-/* ======================= TAB 3: SATELLITES ======================= */
-/* Circular satellite orbits: r = Rₑ + h (measured from Earth's centre!),
-   v = √(G mE / r), T = 2π √(r³ / (G mE)).
-   Book values & presets:
-   1. Example 2: h = 225 km above surface, book rounds r = 6.60 × 10⁶ m
-      (gives v ≈ 7.77 × 10³ m/s, T ≈ 5.34 × 10³ s ≈ 89 min).
-   2. Practice: satellite at r = 6.70 × 10³ km (h = 320 km above Rₑ = 6380 km);
-      compared with Moon (27.3 days at 3.9 × 10⁵ km).
-   3. Landsat 8: makes about 14 orbits a day (h ≈ 890 km gives ~14.0 orbits/day).
-   4. Geosynchronous: T = 1 day (24 h = 8.64 × 10⁴ s), r ≈ 4.22 × 10⁷ m (h ≈ 3.58 × 10⁴ km),
-      satellite stays above the same spot while Earth turns!
-   5. Beat on astronauts in free fall: astronaut & station fall around Earth together. */
+ /* Launch-speed drag vector on 2D screen */
+ const vMinX=cx+24,vMaxX=Math.min(V.w-28,cx+Math.max(96,RePx*1.35));
+ const vFrac=(P.v0-1.50)/(8.80-1.50);
+ const vTipX=vMinX+vFrac*(vMaxX-vMinX),vY=mTopY-1;
+ if(geomOut){geomOut.vMinX=vMinX;geomOut.vMaxX=vMaxX;geomOut.vTipX=vTipX;geomOut.vY=vY}
+ if(is2d){
+  x.strokeStyle=alpha2(C.ok||'#1E8A55',.75);x.lineWidth=2.4;x.setLineDash([4,3]);
+  x.beginPath();x.moveTo(cx+14,vY);x.lineTo(vTipX,vY);x.stroke();x.setLineDash([]);
+  x.fillStyle=C.ok||'#1E8A55';x.font='700 11px "IBM Plex Mono",monospace';x.textAlign='center';
+  const lblX=Math.max(46,Math.min(V.w-46,(cx+14+vTipX)/2));
+  x.fillText('v₀ = '+nf(P.v0,2)+' km/s',lblX,Math.max(15,vY-16));
+ }
+
+ /* Saved shot trails */
+ S.trails.forEach(trObj=>{
+  x.strokeStyle=alpha2(trObj.col,.72);x.lineWidth=2;x.setLineDash([4,3]);
+  x.beginPath();trObj.pts.forEach((p,i)=>{const xx=toX(p[0]),yy=toY(p[1]);i===0?x.moveTo(xx,yy):x.lineTo(xx,yy)});x.stroke();x.setLineDash([]);
+  if(trObj.landPt){x.fillStyle=trObj.col;x.beginPath();x.arc(toX(trObj.landPt[0]),toY(trObj.landPt[1]),4,0,TAU);x.fill()}
+ });
+
+ /* Current shot trail + ball + Fg & v arrows */
+ const c=S.cur;
+ if(c){
+  x.strokeStyle=c.col;x.lineWidth=2.6;
+  x.beginPath();c.pts.forEach((p,i)=>{const xx=toX(p[0]),yy=toY(p[1]);i===0?x.moveTo(xx,yy):x.lineTo(xx,yy)});x.stroke();
+  const bx=toX(c.x),by=toY(c.y);
+  if(c.status!=='landed'){
+   const r=Math.hypot(c.x,c.y)||1;
+   arrow(x,bx,by,bx-(c.x/r)*26,by+(c.y/r)*26,C.hot||'#D9534F',2.2);
+   const vm=Math.hypot(c.vx,c.vy)||1,vPx=Math.min(36,14+(vm/1e3)*2.4);
+   arrow(x,bx,by,bx+(c.vx/vm)*vPx,by-(c.vy/vm)*vPx,C.ok||'#1E8A55',2.2);
+  }
+  x.fillStyle=c.col;x.strokeStyle='#fff';x.lineWidth=1.6;
+  x.beginPath();x.arc(bx,by,5.5,0,TAU);x.fill();x.stroke();
+ }
+ x.restore();
+}
+
+const GC={};
+function makeCanModule(is2d){
+ const hostSel=is2d?'#p-cannon':'#p-cannon3d',specId=is2d?'cannon':'cannon3d';
+ const geom={vMinX:220,vMaxX:340,vTipX:250,vY:80};
+ let handle=null;
+ return {
+  init(P){const S={t:0,trails:[],cur:null,__noAutoFire:false};canFire(S,P.v0,false);return S},
+  onParam(id,v,S,P){if(id==='v0'&&!S.__noAutoFire)canFire(S,P.v0,true)},
+  act(name,S){canAct(S,name)},
+  step(dt,P,S,snd){canStep(dt,P,S,snd)},
+  readout(S,P,L){
+   if(L!==gravLang)syncLanguage(L,specId);
+   const kit=KITS[specId];
+   enhanceCan(hostSel,specId,is2d,kit,L);
+   const A=ar(L),c=S.cur;
+   const stTxt=!c?'–':c.status==='landed'?(A?'سقطت على الأرض':'landed on Earth'):c.status==='circular'?(A?'مدار دائري':'circular orbit'):c.status==='ellipse'?(A?'مدار إهليلجي':'elliptical orbit'):c.status==='escaped'?(A?'أفلتت بعيدًا':'escaped'):(A?'تسقط حول الأرض…':'falling around Earth…');
+   return [
+    roRow('launch speed','سرعة الإطلاق','v₀',sciS(P.v0*1e3,2)+' m/s',L),
+    roRow('orbital speed','السرعة المدارية','v',sciS(V_CIRC_MTN*1e3,2)+' m/s',L),
+    roRow('shot result','النتيجة','',stTxt,L)
+   ];
+  },
+  draw2d(x,V,C,S,P,hi){
+   drawCan2DScene(x,V,C,S,P,hi,is2d,geom);
+   if(is2d){
+    const host=$(hostSel),kit=KITS[specId];
+    if(host&&kit){
+     if(!handle){
+      handle=ensureHandleOverlay(host,'can-v0',{
+       axis:'x',min:1.50,max:8.80,color:'#1E8A55',
+       onStart(){kit.state.__noAutoFire=true},
+       onDrag(e,rect){
+        const px=e.clientX-rect.left;
+        const frac=clamp((px-geom.vMinX)/Math.max(10,geom.vMaxX-geom.vMinX),0,1);
+        const nv=+(1.50+frac*(8.80-1.50)).toFixed(2);
+        kit.state.__noAutoFire=true;
+        setKitParams(hostSel,specId,kit,{v0:nv});
+       },
+       onEnd(){
+        kit.state.__noAutoFire=false;
+        canFire(kit.state,kit.P.v0,true);kit.play(true);
+       },
+       onKey(dir,shift){
+        const step=shift?0.50:0.10;
+        const nv=dir==='min'?1.50:dir==='max'?8.80:+(clamp(kit.P.v0+dir*step,1.50,8.80)).toFixed(2);
+        kit.state.__noAutoFire=false;
+        setKitParams(hostSel,specId,kit,{v0:nv});
+        kit.play(true);
+       }
+      });
+     }
+     if(handle){
+      handle.place(geom.vTipX,geom.vY,0,P.v0,nf(P.v0,2)+' km/s',tr(gravLang,'Launch speed v₀','سرعة الإطلاق v₀'),C.ok||'#1E8A55');
+     }
+    }
+   }
+  },
+  three:is2d?null:{
+   fov:()=>45,
+   build(TH,sc){
+    lights(TH,sc);const g=GC;
+    const R=1.55;g.R=R;g.scale=R/RE;
+    g.stars=makeStars3D(TH,180,32);sc.add(g.stars);
+    g.earth=makeEarth3D(TH,R);sc.add(g.earth);
+    const peakY=R_MTN*g.scale,mH=peakY-R*.84;
+    g.mtn=new TH.Group();
+    const rock=new TH.Mesh(new TH.ConeGeometry(.38,mH,22),new TH.MeshStandardMaterial({color:0x6b635b,roughness:.85}));
+    rock.position.y=R*.84+mH*.5;
+    const snow=new TH.Mesh(new TH.ConeGeometry(.145,mH*.38,20),new TH.MeshStandardMaterial({color:0xf8fafc,roughness:.6}));
+    snow.position.y=peakY-mH*.19+.004;
+    const wheelM=new TH.MeshStandardMaterial({color:0x92400e,roughness:.65});
+    [-.055,.055].forEach(dz=>{
+     const w=new TH.Mesh(new TH.CylinderGeometry(.055,.055,.024,14),wheelM);
+     w.rotation.x=Math.PI/2;w.position.set(-.01,peakY+.025,dz);g.mtn.add(w);
+    });
+    const barrel=new TH.Mesh(new TH.CylinderGeometry(.040,.056,.27,16),new TH.MeshStandardMaterial({color:0x1e293b,metalness:.75,roughness:.28}));
+    barrel.rotation.z=-Math.PI/2;barrel.position.set(.085,peakY+.055,0);
+    g.mtn.add(rock,snow,barrel);sc.add(g.mtn);
+    g.saved=TRAIL_COLS.map(col=>{
+     const ln=polyLine(TH,new TH.Color(col).getHex(),325,.75);
+     const dot=new TH.Mesh(new TH.SphereGeometry(.042,12,10),new TH.MeshBasicMaterial({color:col}));
+     dot.visible=false;sc.add(ln,dot);return {ln,dot};
+    });
+    g.curLine=polyLine(TH,0xd97706,325,1);sc.add(g.curLine);
+    g.ball=new TH.Mesh(new TH.SphereGeometry(.066,18,14),new TH.MeshStandardMaterial({color:0xf59e0b,emissive:0x451a03,metalness:.4,roughness:.3}));
+    sc.add(g.ball);
+    g.aG=new TH.ArrowHelper(new TH.Vector3(0,-1,0),new TH.Vector3(),.4,0xd9534f,.14,.10);
+    g.aV=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),.5,0x1e8a55,.14,.10);
+    sc.add(g.aG,g.aV);
+    g.lCan=label3(TH,'v₀','#1e293b',.22);sc.add(g.lCan);
+   },
+   update(TH,S,P,C,hi){
+    const g=GC,dark=C.dark,scK=g.scale,bg=dark?'rgba(15,24,34,.88)':'rgba(255,255,255,.92)';
+    g.stars.visible=dark;
+    g.saved.forEach((slot,i)=>{
+     const trObj=S.trails[i];
+     if(!trObj){slot.ln.geometry.setDrawRange(0,0);slot.dot.visible=false;return}
+     slot.ln.material.color.set(trObj.col);
+     setLine(slot.ln,trObj.pts.map(p=>[p[0]*scK,p[1]*scK,.01]));
+     if(trObj.landPt){slot.dot.visible=true;slot.dot.material.color.set(trObj.col);slot.dot.position.set(trObj.landPt[0]*scK,trObj.landPt[1]*scK,.02)}
+     else slot.dot.visible=false;
+    });
+    const c=S.cur;
+    if(c){
+     g.curLine.material.color.set(c.col);g.ball.material.color.set(c.col);
+     setLine(g.curLine,c.pts.map(p=>[p[0]*scK,p[1]*scK,.02]));
+     const bx=c.x*scK,by=c.y*scK;
+     g.ball.position.set(bx,by,.02);g.ball.visible=true;
+     if(c.status!=='landed'){
+      const r=Math.hypot(c.x,c.y)||1;
+      setArrow(TH,g.aG,bx,by,.02,-c.x/r,-c.y/r,.42,0);
+      const vm=Math.hypot(c.vx,c.vy)||1;
+      setArrow(TH,g.aV,bx,by,.02,c.vx/vm,c.vy/vm,Math.min(.72,.22+(vm/1e3)*.055),0);
+     }else{g.aG.visible=g.aV.visible=false}
+    }
+    relabel(g.lCan,`v₀ = ${nf(P.v0,2)} km/s`,dark?'#e2e8f0':'#1e293b',bg);
+    g.lCan.position.set(-.68,R_MTN*scK+.14,0);
+    g.lCan.visible=(hi==='cannon'||S.trails.length===0);
+   },
+   observer(S,P){const d=P.v0>7.9?6.8:5.5;return {pos:[0,.2,d],look:[0,.05,0]}},
+   zoom(){return {pos:[.6,1.55,2.6],look:[.2,1.45,0]}},
+   ride(S){
+    const c=S.cur,scK=1.55/RE;
+    if(!c||c.status==='landed')return {pos:[0,R_MTN*scK+.16,.15],look:[1.2,R_MTN*scK-.1,0]};
+    const bx=c.x*scK,by=c.y*scK,vm=Math.hypot(c.vx,c.vy)||1,ux=c.vx/vm,uy=c.vy/vm,r=Math.hypot(bx,by)||1;
+    return {pos:[bx+(bx/r)*.16-ux*.25,by+(by/r)*.16-uy*.25,.12],look:[bx+ux*1.1,by+uy*1.1,0]};
+   }
+  }
+ };
+}
+const CAN_PARAMS=[
+ {id:'v0',hero:true,label:{en:'Launch speed v₀',ar:'سرعة الإطلاق '+LRI('v₀')},min:1.50,max:8.80,step:.02,value:3.00,fmt:v=>(+v).toFixed(2)+' km/s'}
+];
+const CAN_ELEMENTS=[
+ {id:'cannon',label:{en:'Mountain cannon',ar:'مدفع الجبل الشاهق'},note:{en:'Newton imagined a cannon high above Earth’s atmosphere so air resistance would not slow the cannonball.',ar:'تخيّل نيوتن مدفعًا على جبل شاهق فوق الغلاف الجوي حتى لا تُبطئه مقاومة الهواء.'}},
+ {id:'orbit',label:{en:'Falling around Earth',ar:'السقوط حول الأرض'},note:{en:'An orbiting ball never stops falling toward Earth’s centre — it moves sideways fast enough that Earth’s curved surface drops away at the same rate!',ar:'الكرة في مدارها لا تتوقف عن السقوط نحو مركز الأرض، لكنها تتحرك جانبيًا بسرعة تجعل سطح الأرض الكروي ينحني تحتها بنفس معدل سقوطها!'}},
+ {id:'trails',label:{en:'Saved shot trails',ar:'مسارات الطلقات'},note:{en:'Every shot leaves its coloured path so you can compare sub-orbital arcs, a circular orbit, and an elliptical orbit.',ar:'تترك كل طلقة مسارها الملون لتقارن بين أقواس السقوط والمدار الدائري والمدار الإهليلجي.'}}
+];
+const CAN_BEATS=[
+ {label:{en:'Slow shot: lands near the mountain',ar:'طلقة بطيئة: تسقط قرب الجبل'},cam:'observer',reset:false,set:{v0:3.00},act:'beat1',play:true,focus:'cannon',
+  caption:{en:'Fire horizontally at 3.00 km/s. Gravity pulls the cannonball downward into a curved path that hits Earth not far from the mountain.',ar:isoAr('أطلِق الكرة أفقيًا بسرعة 3.00 km/s. تسحبها الجاذبية نحو مركز الأرض في مسار منحنٍ فتسقط قريبًا من قاعدة الجبل.','ar')}},
+ {label:{en:'Faster shot: lands much farther away',ar:'طلقة أسرع: تسقط أبعد كثيرًا'},cam:'observer',reset:false,set:{v0:5.80},act:'beat2',play:true,focus:'trails',
+  caption:{en:'Increase launch speed to 5.80 km/s. As the ball falls, Earth’s round surface curves downward beneath it, carrying the shot almost halfway around the globe!',ar:isoAr('ارفع سرعة الإطلاق إلى 5.80 km/s. أثناء سقوط الكرة ينحني سطح الأرض الكروي تحتها، فتقطع الكرة نحو نصف محيط الأرض قبل سقوطها!','ar')}},
+ {label:{en:'Orbital speed: falls all the way around Earth!',ar:'السرعة المدارية: تسقط حول الأرض في مدار دائري!'},cam:'observer',reset:false,set:{v0:+V_CIRC_MTN.toFixed(2)},act:'beat3',play:true,focus:'orbit',
+  caption:{en:'At v = √(GmE/r) ≈ 7.54 km/s (7.54 × 10³ m/s at this mountain peak), Earth’s surface curves away at the exact rate the ball falls. The cannonball circles Earth in a closed orbit!',ar:isoAr('عند السرعة المدارية v = √(GmE/r) ≈ 7.54 km/s (أي 7.54 × 10³ m/s) ينحني سطح الأرض بنفس معدل سقوط الكرة تمامًا، فتدور حول الأرض في مدار دائري مغلق!','ar')}},
+ {label:{en:'Faster than circular: an elliptical orbit',ar:'أسرع من المدار الدائري: مدار إهليلجي'},cam:'observer',reset:false,set:{v0:8.36},act:'beat4',play:true,focus:'trails',
+  caption:{en:'Fire even faster (8.36 km/s): the ball swings farther out on the opposite side of Earth, slows down, and curves back to the mountain peak in an ellipse!',ar:isoAr('عند إطلاقها بسرعة أكبر (8.36 km/s) تبتعد الكرة أكثر في الجهة المقابلة للأرض ثم تعود إلى قمة الجبل في مدار إهليلجي!','ar')}}
+];
+const CAN3D_SPEC={id:'cannon3d',lang:'en',cam:'observer',title:SCREEN_TITLES.cannon3d,ui:{en:{ride:'Ride the ball'},ar:{ride:'رافِق القذيفة'}},
+ alt:{en:'3D Earth with a tall mountain and horizontal cannon firing cannonballs into sub-orbital arcs and closed orbits.',ar:'الأرض ثلاثية الأبعاد وعليها جبل شاهق ومدفع أفقي يطلق قذائف في مسارات سقوط ومدارات مغلقة.'},
+ params:CAN_PARAMS,elements:CAN_ELEMENTS,beats:CAN_BEATS,module:makeCanModule(false)};
+const CAN2D_SPEC={id:'cannon',lang:'en',no3d:true,title:SCREEN_TITLES.cannon,
+ alt:{en:'Flat 2D view of Newton’s cannon on Earth with persistent shot trails and a draggable launch-speed handle.',ar:'عرض ثنائي الأبعاد لمدفع نيوتن حول الأرض مع مسارات الطلقات ومقبض قابل للسحب لسرعة الإطلاق.'},
+ params:CAN_PARAMS,elements:[],beats:[],module:makeCanModule(true)};
+
+/* =========================================================
+   TOPIC 3: SATELLITES (#sat3d & #sat)
+   ========================================================= */
 const SAT_PRESETS=[
  {id:'ex2',h:225,en:'Example 2 (225 km)',ar:'المثال 2 ('+LRI('225 km')+')'},
  {id:'prac',h:320,en:'Practice (6.70 × 10³ km)',ar:'التدريب ('+LRI('6.70 × 10³ km')+')'},
  {id:'land',h:890,en:'Landsat 8 (~14/day)',ar:'لاندسات 8 (~14/يوم)'},
  {id:'geo',h:35847,en:'Geosynchronous (24 h)',ar:'متزامن مع الأرض ('+LRI('24 h')+')'}
 ];
-let satLang='en';
 function satCalc(P){
  const isEx2=P.h===225,isPrac=P.h===320,isLand=Math.abs(P.h-890)<=15,isGeo=Math.abs(P.h-35847)<=80;
- /* In Example 2 (225 km), the book prints r = 6.60 × 10⁶ m (2 decimal places in 10⁶ m) */
  const r=isEx2?6.60e6:(RE+P.h*1e3);
  const v=Math.sqrt(GM/r),T=TAU*Math.sqrt((r*r*r)/GM);
  const g=GM/(r*r),orbitsDay=T_DAY/T;
- return {r,hKm:P.h,v,T,Tmin:T/60,Thr:T/3600,g,orbitsDay,isEx2,isPrac,isLand,isGeo};
+ const tRead=isEx2?'89 min':K_Tstr(T);
+ return {r,hKm:P.h,v,T,Tmin:T/60,Thr:T/3600,g,orbitsDay,isEx2,isPrac,isLand,isGeo,tRead};
 }
-function satVisRatio(r){
- /* Smooth visual radius in units of Earth radius R_vis so low orbits (1.035 Rₑ) don't clip into Earth */
- const q=r/RE;
- return 1.13+(q-1.03)*0.76;
+function K_Tstr(T){
+ if(T<7200)return sig3(T/60)+' min';
+ return sig3(T/3600)+' h';
 }
-function ensureSatExtra(L){
- const host=$('#p-sat');if(!host)return;
- const A=ar(L),gCtl=host.querySelectorAll('.panel .group')[1];
- if(!gCtl)return;
- let row=gCtl.querySelector('.grav-actions');
- if(!row){
-  row=document.createElement('div');row.className='grav-actions';
-  SAT_PRESETS.forEach(pr=>{
-   const b=document.createElement('button');b.type='button';b.className='btn';b.dataset.pr=pr.id;
-   b.onclick=()=>{
-    const kit=window.__grSat;if(!kit)return;
-    kit.state.freefall=false;
-    setKitParams('#p-sat','sat',kit,{h:pr.h,spd:pr.id==='geo'?3:2});
-   };
-   row.appendChild(b);
-  });
-  const h2=gCtl.querySelector('h2');
-  if(h2&&h2.nextSibling)gCtl.insertBefore(row,h2.nextSibling);else gCtl.appendChild(row);
+function satVisRatio3D(r){const q=r/RE;return 1.13+(q-1.03)*0.76}
+/* Monotonic 2D altitude-to-radius mapping so dragging the satellite outward smoothly spans 200 km to 40,000 km */
+const SAT_HMIN=200,SAT_HMAX=40000,SAT_LOG=Math.log(SAT_HMAX/SAT_HMIN);
+function satHToFrac(h){return clamp(Math.log(Math.max(SAT_HMIN,h)/SAT_HMIN)/SAT_LOG,0,1)}
+function satFracToH(u){return Math.round(SAT_HMIN*Math.exp(clamp(u,0,1)*SAT_LOG))}
+
+const SAT_KEY=[
+ ['r','distance from Earth’s centre','البُعد عن مركز الأرض'],
+ ['Rₑ','Earth’s radius','نصف قطر الأرض'],
+ ['h','altitude above surface','الارتفاع فوق السطح'],
+ ['v','orbital speed','السرعة المدارية'],
+ ['T','orbital period','الزمن الدوري'],
+ ['Fg','gravitational force','قوة الجذب'],
+ ['mE','mass of the Earth','كتلة الأرض']
+];
+function satNote(S,P,L,is2d){
+ const A=ar(L),K=satCalc(P);
+ if(S.freefall)return isoAr(A?'الجاذبية هنا ما تزال 9.1 N/kg — يشعر رواد الفضاء بانعدام الوزن لأنهم يسقطون مع المحطة.':'Gravity is still 9.1 N/kg here — astronauts feel weightless because they fall with the station.',L);
+ if(K.isGeo)return isoAr(A?'بزمن دوري 24 h عند r = 4.22 × 10⁷ m، يبقى القمر الصناعي فوق نفس البقعة بينما تدور الأرض.':'With period 24 h at r = 4.22 × 10⁷ m, the satellite stays over the same spot as Earth turns.',L);
+ if(K.isPrac)return isoAr(A?'عند r = 6.70 × 10³ km، تعطي المقارنة مع القمر زمنًا دوريًا نحو 88.5 min.':'At r = 6.70 × 10³ km, scaling from the Moon gives about 88.5 min per orbit.',L);
+ if(K.isLand)return isoAr(A?'يكمل القمر لاندسات 8 نحو 14 دورة يوميًا أثناء دوران الأرض تحته.':'Landsat 8 completes about 14 orbits a day while Earth rotates underneath.',L);
+ return isoAr(is2d?(A?'قِس r دائمًا من مركز الأرض (r = Rₑ + h). اسحب القمر للخارج لزيادة الارتفاع.':'Always measure r from Earth’s centre (r = Rₑ + h). Drag the satellite outward to raise its orbit.'):(A?'قِس r دائمًا من مركز الأرض (r = Rₑ + h): في المثال 2 يكون r = 6.60 × 10⁶ m.':'Always measure r from Earth’s centre (r = Rₑ + h): in Example 2, r = 6.60 × 10⁶ m.'),L);
+}
+function satWorkHTML(S,P,L){
+ const A=ar(L),K=satCalc(P);
+ const l1=K.isEx2
+  ?'r = Rₑ + h = 6.38 × 10⁶ + 2.25 × 10⁵ = 6.60 × 10⁶ m'
+  :`r = Rₑ + h = 6.38 × 10⁶ + ${sciS(K.hKm*1e3,2)} = ${sciS(K.r,2)} m`;
+ const l2=`v = √(G mE ÷ r) = ${sciS(K.v,2)} m/s`;
+ const l3=K.isEx2
+  ?'T = 2π√(r³ ÷ G mE) = 5.34 × 10³ s ≈ 89 min'
+  :`T = 2π√(r³ ÷ G mE) = ${sciS(K.T,2)} s (${K.tRead})`;
+ let extra='';
+ if(K.isPrac){
+  extra=A
+   ?'بالمقارنة مع القمر ('+bdi('27.3 d')+' عند '+bdi('3.9 × 10⁵ km')+'): '+bdi('T = 27.3 d × (6.70 × 10³ ÷ 3.9 × 10⁵)^(3/2) ≈ 88.5 min')+'.'
+   :'Scaling from the Moon (27.3 d at 3.9 × 10⁵ km): '+bdi('T ≈ 88.5 min')+'.';
+ }else if(K.isGeo){
+  extra=A?'نصف القطر المتزامن '+bdi('r = 4.22 × 10⁷ m')+' ('+bdi('h ≈ 3.58 × 10⁴ km')+') والزمن الدوري يوم واحد ('+bdi('24 h')+').':'Geosynchronous radius '+bdi('r = 4.22 × 10⁷ m')+' (altitude '+bdi('3.58 × 10⁴ km')+'), period '+bdi('24 h')+'.';
+ }else{
+  extra=A?'الدورات في اليوم: '+bdi(sig3(K.orbitsDay))+' · الجاذبية في المدار: '+bdi('g = '+sig3(K.g)+' N/kg')+'.':'Orbits per day: '+bdi(sig3(K.orbitsDay))+' · Gravity in orbit: '+bdi('g = '+sig3(K.g)+' N/kg')+'.';
  }
- const kit=window.__grSat,hNow=kit?kit.P.h:225;
- SAT_PRESETS.forEach((pr,i)=>{
-  const b=row.children[i];
-  b.textContent=A?pr.ar:pr.en;
-  const on=pr.id==='geo'?Math.abs(hNow-35847)<=80:pr.id==='land'?Math.abs(hNow-890)<=15:hNow===pr.h;
-  b.setAttribute('aria-pressed',String(on));
+ return `<p class="gw-line" dir="ltr">${l1}</p><p class="gw-line" dir="ltr"><strong>${l2}</strong></p><p class="gw-line" dir="ltr"><strong>${l3}</strong></p><p class="gw-note">${extra}</p>`;
+}
+function enhanceSat(hostSel,specId,is2d,kit,L){
+ const host=$(hostSel);if(!host||!kit)return;
+ const A=ar(L),P=kit.P,S=kit.state;
+ const below=ensureBelow(host,L);
+ if(below){
+  below.note.textContent=satNote(S,P,L,is2d);
+  below.key.innerHTML=keyHTML(SAT_KEY,L);
+ }
+ ensureCalmPanel(host,specId,L,{
+  hideSliders:['spd'],
+  buildMore(body){
+   const row=document.createElement('div');row.className='grav-actions';
+   SAT_PRESETS.forEach(pr=>{
+    const b=document.createElement('button');b.type='button';b.className='btn';b.dataset.pr=pr.id;
+    b.onclick=()=>{
+     kit.state.freefall=false;
+     setKitParams(hostSel,specId,kit,{h:pr.h,spd:pr.id==='geo'?3:2});
+     if(pr.id==='geo'){kit.state.earthAng=.35;kit.state.satAng=.35}
+    };
+    row.appendChild(b);
+   });
+   const bFF=document.createElement('button');bFF.type='button';bFF.className='btn';bFF.dataset.pr='ff';
+   bFF.onclick=()=>{
+    kit.state.freefall=!kit.state.freefall;
+    if(kit.state.freefall)setKitParams(hostSel,specId,kit,{h:225,spd:1});
+   };
+   row.appendChild(bFF);
+   body.prepend(row);
+  },
+  update({more,workEl}){
+   const row=more.querySelector('.grav-actions');
+   if(row){
+    const hNow=P.h;
+    SAT_PRESETS.forEach((pr,i)=>{
+     const b=row.children[i];
+     b.textContent=A?pr.ar:pr.en;
+     const on=!S.freefall&&(pr.id==='geo'?Math.abs(hNow-35847)<=80:pr.id==='land'?Math.abs(hNow-890)<=15:hNow===pr.h);
+     b.setAttribute('aria-pressed',String(on));
+    });
+    const bFF=row.children[SAT_PRESETS.length];
+    if(bFF){
+     bFF.textContent=A?'رواد الفضاء في سقوط حر':'Astronauts in free fall';
+     bFF.setAttribute('aria-pressed',String(!!S.freefall));
+    }
+   }
+   workEl.innerHTML=satWorkHTML(S,P,L);
+  }
  });
 }
-const SAT={
- init(){return {t:0,satAng:.35,earthAng:.35,freefall:false}},
- onParam(id,v,S){
-  if(id==='h'&&Math.abs(v-35847)<=80){
-   /* Align satellite directly over the ground-station beacon so lockstep is crystal clear */
-   S.satAng=S.earthAng;
-  }
- },
- act(name,S){
-  if(name==='lockGeo'){S.earthAng=.35;S.satAng=.35;S.freefall=false}
-  if(name==='normal'){S.freefall=false}
-  if(name==='freefall'){S.freefall=true}
- },
- step(dt,P,S){
-  S.t+=dt;
-  const K=satCalc(P);
-  /* Physical time multiplier so both LEO (~89 min) and Geosynchronous (24 h) animate smoothly */
-  const simSecPerReal=P.spd===1?700:P.spd===2?1600:9600;
-  const dSim=Math.min(.05,dt)*simSecPerReal;
-  S.earthAng=(S.earthAng+(TAU/T_DAY)*dSim)%TAU;
-  S.satAng=(S.satAng+(TAU/K.T)*dSim)%TAU;
- },
- readout(S,P,L){
-  satLang=L;ensureSatExtra(L);
-  const A=ar(L),K=satCalc(P);
-  const tExtra=K.T<7200?` (${nf(K.Tmin,1)} min)`:` (${nf(K.Thr,1)} h)`;
-  return [
-   [A?'الارتفاع فوق السطح '+LRI('h'):'Altitude above surface h',K.hKm>=1e4?sciS(K.hKm,2)+' km':K.hKm+' km'],
-   [A?'نصف القطر المداري '+LRI('r'):'Orbital radius r (from centre)',sciS(K.r,2)+' m'],
-   [A?'السرعة المدارية '+LRI('v'):'Orbital speed v',sciS(K.v,2)+' m/s'],
-   [A?'الزمن الدوري '+LRI('T'):'Orbital period T',sciS(K.T,2)+' s'+tExtra],
-   [A?'الدورات في اليوم':'Orbits per day',nf(K.orbitsDay,1)+(A?' دورة/يوم':' / day')],
-   [A?'تسارع الجاذبية في المدار':'Gravity g at orbit',nf(K.g,2)+' N/kg']
-  ];
- },
- badge(S,P,L){
-  satLang=L;ensureSatExtra(L);
-  const K=satCalc(P);
-  if(S.freefall)return tr(L,`Free fall: g = ${nf(K.g,1)} N/kg`,'سقوط حر: '+LRI(`g = ${nf(K.g,1)} N/kg`));
-  if(K.isGeo)return tr(L,'Geosynchronous · T = 24 h','مدار متزامن: '+LRI('T = 24 h'));
-  if(K.isEx2)return tr(L,'Ex. 2: r = 6.60 × 10⁶ m','المثال 2: '+LRI('r = 6.60 × 10⁶ m'));
-  return tr(L,`v = ${sciS(K.v,2)} m/s`,LRI(`v = ${sciS(K.v,2)} m/s`));
- },
- hud(x,V,C,S,P,L,hi){
-  const A=ar(L),K=satCalc(P);
-  if(V.w>=640){
-   const B=boxes(V,1)[0],sm=B.w<210;
-   if(S.freefall||hi==='freefall'){
-    /* Free-fall astronaut callout diagram inside HUD card */
-    panel(x,B,C,true,A?'رواد الفضاء في سقوط حر':'Astronauts in free fall',A);
-    const cx=B.x+B.w*.5,cy=B.y+B.h*.54;
-    x.save();x.direction='ltr';
-    x.strokeStyle=C.accent||'#0A6A88';x.fillStyle=alpha2(C.accent||'#0A6A88',.10);x.lineWidth=2;
-    const cw=sm?90:136,ch=sm?38:58;
-    x.beginPath();x.roundRect?x.roundRect(cx-cw/2,cy-ch/2-6,cw,ch,8):x.rect(cx-cw/2,cy-ch/2-6,cw,ch);x.fill();x.stroke();
-    x.fillStyle=C.ink;x.beginPath();x.arc(cx,cy-14,sm?5:7,0,TAU);x.fill();
-    x.strokeStyle=C.ink;x.lineWidth=2.2;
-    x.beginPath();x.moveTo(cx,cy-7);x.lineTo(cx,cy+7);x.moveTo(cx-10,cy-2);x.lineTo(cx+10,cy-4);x.moveTo(cx,cy+7);x.lineTo(cx-8,cy+15);x.moveTo(cx,cy+7);x.lineTo(cx+8,cy+14);x.stroke();
-    arrow(x,cx-cw/2-12,cy-12,cx-cw/2-12,cy+16,C.hot||'#D9534F',2.2);
-    arrow(x,cx+18,cy-10,cx+18,cy+18,C.hot||'#D9534F',2.2);
-    arrow(x,cx-cw/2+10,cy-ch/2-14,cx+cw/2-10,cy-ch/2-14,C.ok||'#1E8A55',2.2);
-    if(!sm){
-     x.font='700 10px "IBM Plex Mono",monospace';x.textAlign='center';
-     x.fillStyle=C.ok||'#1E8A55';x.fillText(`v = ${sciS(K.v,2)} m/s`,cx,cy-ch/2-19);
-     x.fillStyle=C.hot||'#D9534F';
-     if(A){
-      x.direction='rtl';x.font='700 10.5px system-ui';
-      x.fillText('يسقطان معًا عند '+LRI(`g = ${nf(K.g,1)} N/kg`)+' ← انعدام وزن!',cx,B.y+B.h-10);
-     }else{
-      x.fillText(`Both fall at g = ${nf(K.g,1)} N/kg → feel weightless!`,cx,B.y+B.h-10);
-     }
-    }
-    x.restore();
-   }else{
-    /* Speed v & period T vs orbital radius r comparison card */
-    panel(x,B,C,hi==='orbit'||hi==='geo',A?'السرعة v والزمن الدوري T مع r':'Speed v & period T vs radius r',A);
-    const gx=B.x+(sm?20:36),gy=B.y+(sm?20:28),gw=B.w-(sm?30:50),gh=B.h-(sm?30:48);
-    const rMin=6.55e6,rMax=4.65e7,px=rv=>gx+((rv-rMin)/(rMax-rMin))*gw;
-    x.save();x.direction='ltr';
-    x.strokeStyle=alpha2(C.ink,.4);x.lineWidth=1.1;
-    x.beginPath();x.moveTo(gx,gy);x.lineTo(gx,gy+gh);x.lineTo(gx+gw,gy+gh);x.stroke();
-    x.strokeStyle=C.ok||'#1E8A55';x.lineWidth=2;x.beginPath();
-    for(let i=0;i<=56;i++){
-     const rv=rMin+(rMax-rMin)*(i/56),vv=Math.sqrt(GM/rv),yy=gy+gh-(vv/8200)*gh;
-     i===0?x.moveTo(px(rv),yy):x.lineTo(px(rv),yy);
-    }
-    x.stroke();
-    x.strokeStyle=C.brass||'#B8913A';x.lineWidth=2;x.beginPath();
-    for(let i=0;i<=56;i++){
-     const rv=rMin+(rMax-rMin)*(i/56),tt=TAU*Math.sqrt((rv*rv*rv)/GM),yy=gy+gh-Math.min(1,tt/98000)*gh;
-     i===0?x.moveTo(px(rv),yy):x.lineTo(px(rv),yy);
-    }
-    x.stroke();
-    const xp=px(Math.min(rMax,Math.max(rMin,K.r)));
-    const yv=gy+gh-(K.v/8200)*gh,yt=gy+gh-Math.min(1,K.T/98000)*gh;
-    x.strokeStyle=alpha2(C.ink,.3);x.setLineDash([3,3]);x.beginPath();x.moveTo(xp,gy);x.lineTo(xp,gy+gh);x.stroke();x.setLineDash([]);
-    x.fillStyle=C.ok||'#1E8A55';x.beginPath();x.arc(xp,yv,4.2,0,TAU);x.fill();
-    x.fillStyle=C.brass||'#B8913A';x.beginPath();x.arc(xp,yt,4.2,0,TAU);x.fill();
-    if(!sm){
-     x.font='700 10px "IBM Plex Mono",monospace';x.textAlign='left';
-     x.fillStyle=C.ok||'#1E8A55';x.fillText(`● v = ${sciS(K.v,2)} m/s`,gx+8,gy+12);
-     x.fillStyle=C.brass||'#B8913A';x.fillText(`● T = ${sciS(K.T,2)} s (${K.T<7200?nf(K.Tmin,1)+' min':nf(K.Thr,1)+' h'})`,gx+8,gy+25);
-     x.fillStyle=C.muted;x.font='600 9.5px "IBM Plex Mono",monospace';
-     x.textAlign='center';x.fillText('LEO',gx+12,gy+gh+12);x.fillText('Geo (4.22×10⁷ m)',px(4.22e7)-12,gy+gh+12);
-    }
-    x.restore();
-   }
-  }
+function drawSat2DScene(x,V,C,S,P,hi,is2d,geomOut){
+ drawStars2D(x,V,C.dark);
+ const cx=V.w*.50,cy=V.h*.50;
+ const maxPx=Math.min(V.w-56,V.h-56)*.45;
+ const RePx=Math.max(22,maxPx*.30);
+ const rInner=RePx*1.32,rOuter=Math.max(rInner+24,maxPx);
+ const orbPx=rInner+satHToFrac(P.h)*(rOuter-rInner);
+ const K=satCalc(P);
 
-  /* Live equations box */
-  const rSum=K.isEx2
-   ?'r = Rₑ + h = 6.38 × 10⁶ + 2.25 × 10⁵ ≈ 6.60 × 10⁶ m  (from Earth’s centre)'
-   :`r = Rₑ + h = 6.38 × 10⁶ + ${sciS(K.hKm*1e3,2)} = ${sciS(K.r,2)} m`;
-  const noteRow=K.isPrac
-   ?(A?'بمقارنة القمر ('+LRI('27.3 d')+' عند '+LRI('3.9 × 10⁵ km')+') مع '+LRI('6.70 × 10³ km')+' نجد '+LRI('T ≈ 89 min')+'.':'You can also scale from the Moon (27.3 d at 3.9 × 10⁵ km) to r = 6.70 × 10³ km.')
-   :K.isGeo
-   ?(A?'زمن الدورة يوم واحد ('+LRI('24 h')+'): يبقى القمر الصناعي فوق نفس البقعة بينما تدور الأرض!':'Period = 1 day (24 h): the satellite stays above the exact same spot as Earth turns!')
-   :K.isLand
-   ?(A?'يكمل القمر الصناعي لاندسات 8 نحو 14 دورة يوميًا لمسح سطح الأرض.':'Landsat 8 completes about 14 orbits a day while Earth rotates underneath.')
-   :(A?'تُقاس r دائمًا من مركز الأرض ('+LRI('r = Rₑ + h')+')، وليس من السطح فقط.':'Always measure r from Earth’s centre (r = Rₑ + h), never altitude h alone!');
-  const rows=V.w>=640?[
-   {k:1,t:rSum},
-   {k:2,t:`v = √(GmE ÷ r) = ${sciS(K.v,2)} m/s   ·   T = 2π√(r³ ÷ GmE) = ${sciS(K.T,2)} s (${K.T<7200?nf(K.Tmin,1)+' min':nf(K.Thr,1)+' h'})`},
-   {k:3,ar:A,sm:true,t:noteRow}
-  ]:[
-   {k:1,t:`r = ${sciS(K.r,2)} m · v = ${sciS(K.v,2)} m/s`},
-   {k:2,t:`T = ${sciS(K.T,2)} s (${K.T<7200?nf(K.Tmin,1)+' min':nf(K.Thr,1)+' h'})`}
-  ];
-  eqBox(x,V,C,A?'مدارات الأقمار الصناعية':'Circular satellite orbits',rows,A,hi==='orbit'||hi==='geo');
- },
- draw2d(x,V,C,S,P,hi){
-  drawStars2D(x,V,C.dark);
-  const wide=V.w>=640,W3=wide?Math.min(332,V.w*.36):0,Rbox=wide?V.w-W3-16:V.w;
-  const cx=Rbox*.48,cy=wide?V.h*.45:V.h*.45;
-  const K=satCalc(P),vRatio=satVisRatio(K.r);
-  const maxPx=Math.min(Rbox,wide?V.h-115:V.h-120)*.43;
-  const orbPx=maxPx,RePx=Math.max(18,orbPx/vRatio);
-  drawEarth2D(x,cx,cy,RePx,-S.earthAng,true,C.dark);
-  x.save();x.direction='ltr';
-  const gx=cx+Math.cos(-S.earthAng)*RePx*.96,gy=cy+Math.sin(-S.earthAng)*RePx*.96;
-  x.fillStyle='#f59e0b';x.strokeStyle='#fff';x.lineWidth=1.4;
-  x.beginPath();x.arc(gx,gy,4.5,0,TAU);x.fill();x.stroke();
-  x.strokeStyle=alpha2(C.accent||'#0A6A88',.65);x.lineWidth=1.8;x.setLineDash([6,4]);
-  x.beginPath();x.arc(cx,cy,orbPx,0,TAU);x.stroke();x.setLineDash([]);
-  const sa=-S.satAng,sx=cx+Math.cos(sa)*orbPx,sy=cy+Math.sin(sa)*orbPx;
-  x.strokeStyle=K.isGeo?'#f59e0b':alpha2(C.accent||'#0A6A88',.45);
-  x.lineWidth=K.isGeo?2:1.3;x.setLineDash([4,3]);
-  x.beginPath();x.moveTo(cx,cy);x.lineTo(sx,sy);x.stroke();x.setLineDash([]);
-  const ux=Math.cos(sa),uy=Math.sin(sa),tx=Math.sin(sa),ty=-Math.cos(sa);
-  arrow(x,sx,sy,sx-ux*26,sy-uy*26,C.hot||'#D9534F',2.4);
-  const vLen=Math.max(18,Math.min(42,(K.v/7800)*38));
-  arrow(x,sx,sy,sx+tx*vLen,sy+ty*vLen,C.ok||'#1E8A55',2.4);
-  x.save();x.translate(sx,sy);x.rotate(sa);
-  x.fillStyle='#1d4ed8';x.strokeStyle='#93c5fd';x.lineWidth=1;
-  x.fillRect(-4,-16,8,11);x.fillRect(-4,5,8,11);
-  x.fillStyle='#eab308';x.fillRect(-5,-5,10,10);
-  x.restore();
-  x.fillStyle=C.ink;x.font='700 10.5px "IBM Plex Mono",monospace';x.textAlign='center';
-  x.fillText('r = '+sciS(K.r,2)+' m',cx+(sx-cx)*.52+14,cy+(sy-cy)*.52-8);
-  x.restore();
- },
- three:null
-};
+ drawEarth2D(x,cx,cy,RePx,-S.earthAng,true,C.dark);
+ x.save();x.direction='ltr';
+ /* Gold beacon on Earth's equator */
+ const gx=cx+Math.cos(-S.earthAng)*RePx*.94,gy=cy+Math.sin(-S.earthAng)*RePx*.94;
+ x.fillStyle='#f59e0b';x.strokeStyle='#fff';x.lineWidth=1.4;
+ x.beginPath();x.arc(gx,gy,4.5,0,TAU);x.fill();x.stroke();
+
+ /* Circular orbit dashed ring */
+ x.strokeStyle=alpha2(C.accent||'#0A6A88',.65);x.lineWidth=1.8;x.setLineDash([6,4]);
+ x.beginPath();x.arc(cx,cy,orbPx,0,TAU);x.stroke();x.setLineDash([]);
+
+ const sa=-S.satAng,sx=cx+Math.cos(sa)*orbPx,sy=cy+Math.sin(sa)*orbPx;
+ if(geomOut){geomOut.cx=cx;geomOut.cy=cy;geomOut.rInner=rInner;geomOut.rOuter=rOuter;geomOut.sx=sx;geomOut.sy=sy;geomOut.sa=sa}
+
+ /* Radius line r from Earth's centre */
+ x.strokeStyle=K.isGeo?'#f59e0b':alpha2(C.accent||'#0A6A88',.55);
+ x.lineWidth=K.isGeo?2:1.4;x.setLineDash([4,3]);
+ x.beginPath();x.moveTo(cx,cy);x.lineTo(sx,sy);x.stroke();x.setLineDash([]);
+
+ const ux=Math.cos(sa),uy=Math.sin(sa),tx=Math.sin(sa),ty=-Math.cos(sa);
+ /* Inward Fg arrow & tangential v arrow */
+ arrow(x,sx,sy,sx-ux*24,sy-uy*24,C.hot||'#D9534F',2.4);
+ const vLen=Math.max(18,Math.min(40,(K.v/7800)*36));
+ arrow(x,sx,sy,sx+tx*vLen,sy+ty*vLen,C.ok||'#1E8A55',2.4);
+
+ /* Satellite body & solar panels */
+ x.save();x.translate(sx,sy);x.rotate(sa);
+ x.fillStyle='#1d4ed8';x.strokeStyle='#93c5fd';x.lineWidth=1;
+ x.fillRect(-4,-16,8,11);x.fillRect(-4,5,8,11);
+ x.fillStyle='#eab308';x.fillRect(-5,-5,10,10);
+ x.restore();
+
+ /* Free-fall astronaut beside satellite when active */
+ if(S.freefall){
+  const ax=sx+tx*22+ux*12,ay=sy+ty*22+uy*12;
+  x.fillStyle=C.ink;x.beginPath();x.arc(ax,ay-6,4,0,TAU);x.fill();
+  x.strokeStyle=C.ink;x.lineWidth=1.8;
+  x.beginPath();x.moveTo(ax,ay-2);x.lineTo(ax,ay+7);x.moveTo(ax-6,ay+1);x.lineTo(ax+6,ay+1);x.stroke();
+  arrow(x,ax,ay,ax-ux*18,ay-uy*18,C.hot||'#D9534F',1.8);
+ }
+
+ /* Clean high-contrast pill label for r placed below the orbit circle (never over Earth or satellite) */
+ const rTxt='r = '+sciS(K.r,2)+' m';
+ x.font='700 11px "IBM Plex Mono",monospace';
+ const tw=x.measureText(rTxt).width,pw=tw+14,ph=22;
+ const lx=cx,ly=Math.min(V.h-16,cy+orbPx+22);
+ x.fillStyle=C.surface||'#fff';x.strokeStyle=C.line||'#cbd5e1';x.lineWidth=1;
+ x.beginPath();x.roundRect?x.roundRect(lx-pw/2,ly-ph/2,pw,ph,6):x.rect(lx-pw/2,ly-ph/2,pw,ph);x.fill();x.stroke();
+ x.fillStyle=K.isGeo?(C.brass||'#B8913A'):(C.accent||'#0A6A88');x.textAlign='center';x.textBaseline='middle';
+ x.fillText(rTxt,lx,ly);
+ x.restore();
+}
+
 const GS={};
 function makeSatellite3D(TH){
  const g=new TH.Group();
@@ -1100,7 +1356,6 @@ function makeSatellite3D(TH){
  const wingR=new TH.Mesh(new TH.BoxGeometry(.08,.025,.62),panelM);wingR.position.z=.47;
  const spar=new TH.Mesh(new TH.CylinderGeometry(.016,.016,1.55,10),new TH.MeshStandardMaterial({color:0x94a3b8,metalness:.7,roughness:.3}));
  spar.rotation.x=Math.PI/2;
- /* Free-fall astronaut figure beside spacecraft (visible during free-fall beat!) */
  const astro=new TH.Group();
  const suitM=new TH.MeshStandardMaterial({color:0xf8fafc,roughness:.5});
  const visorM=new TH.MeshStandardMaterial({color:0xf59e0b,metalness:.8,roughness:.2});
@@ -1112,312 +1367,423 @@ function makeSatellite3D(TH){
  g.userData.astro=astro;
  return g;
 }
-SAT.three={fov:()=>45,
- build(TH,sc){
-  lights(TH,sc);const g=GS;
-  g.stars=makeStars3D(TH,200,45);sc.add(g.stars);
-  g.earth=makeEarth3D(TH,1.0);sc.add(g.earth);
-  const axis=new TH.Mesh(new TH.CylinderGeometry(.015,.015,2.45,10),new TH.MeshBasicMaterial({color:0x94a3b8,transparent:true,opacity:.45}));
-  sc.add(axis);
-  g.beacon=new TH.Mesh(new TH.SphereGeometry(.058,14,12),new TH.MeshBasicMaterial({color:0xf59e0b}));
-  g.beacon.position.set(1.03,0,0);g.earth.add(g.beacon);
-  g.orbRing=polyLine(TH,0x0a6a88,97,.78);sc.add(g.orbRing);
-  g.rLine=polyLine(TH,0xf59e0b,2,.85);sc.add(g.rLine);
-  g.sat=makeSatellite3D(TH);sc.add(g.sat);
-  g.aG=new TH.ArrowHelper(new TH.Vector3(-1,0,0),new TH.Vector3(),.5,0xd9534f,.15,.11);
-  g.aG2=new TH.ArrowHelper(new TH.Vector3(-1,0,0),new TH.Vector3(),.4,0xd9534f,.13,.09);
-  g.aV=new TH.ArrowHelper(new TH.Vector3(0,0,-1),new TH.Vector3(),.6,0x1e8a55,.15,.11);
-  sc.add(g.aG,g.aG2,g.aV);
-  g.lR=label3(TH,'r','#0a6a88',.28);sc.add(g.lR);
- },
- update(TH,S,P,C,hi){
-  const g=GS,dark=C.dark,K=satCalc(P),bg=dark?'rgba(15,24,34,.88)':'rgba(255,255,255,.92)';
-  g.stars.visible=dark;
-  g.earth.rotation.y=S.earthAng;
-  const rv=satVisRatio(K.r);
-  const ringPts=[];for(let i=0;i<=96;i++){const a=(i/96)*TAU;ringPts.push([Math.cos(a)*rv,0,-Math.sin(a)*rv])}
-  setLine(g.orbRing,ringPts);
-  const sx=Math.cos(S.satAng)*rv,sz=-Math.sin(S.satAng)*rv;
-  g.sat.position.set(sx,0,sz);
-  g.sat.rotation.y=S.satAng;
-  const showFF=S.freefall||hi==='freefall';
-  g.sat.userData.astro.visible=showFF;
-  g.sat.userData.astro.position.y=.17+Math.sin(S.t*2.2)*.03;
-  g.rLine.material.color.setHex(K.isGeo?0xf59e0b:(dark?0x56c3df:0x0a6a88));
-  setLine(g.rLine,[[0,0,0],[sx,0,sz]]);
-  const ux=sx/rv,uz=sz/rv,tx=-Math.sin(S.satAng),tz=-Math.cos(S.satAng);
-  setArrow(TH,g.aG,sx,0,sz,-ux,0,Math.min(.62,Math.max(.30,rv*.26)),-uz);
-  if(showFF){
-   const wp=new TH.Vector3();g.sat.userData.astro.getWorldPosition(wp);
-   setArrow(TH,g.aG2,wp.x,wp.y,wp.z,-ux,0,.38,-uz);
-  }else g.aG2.visible=false;
-  const vLen=Math.max(.34,Math.min(.95,(K.v/7800)*.82));
-  setArrow(TH,g.aV,sx,0,sz,tx,0,vLen,tz);
-  relabel(g.lR,'r = '+sciS(K.r,2)+' m',K.isGeo?(dark?'#fbbf24':'#b45309'):(dark?'#56c3df':'#0a6a88'),bg);
-  g.lR.position.set(sx*.52,.28,sz*.52);
-  g.lR.visible=!showFF;
- },
- observer(S,P){
-  const rv=satVisRatio(satCalc(P).r),d=Math.max(4.4,rv*2.35);
-  return clear({pos:[d*.18,d*.56,d*.88],look:[0,0,0]},.72);
- },
- zoom(S,P){
-  const rv=satVisRatio(satCalc(P).r),sx=Math.cos(S.satAng)*rv,sz=-Math.sin(S.satAng)*rv;
-  const ux=sx/rv,uz=sz/rv,tx=-Math.sin(S.satAng),tz=-Math.cos(S.satAng);
-  return clear({pos:[sx+ux*.68-tx*1.12,.52,sz+uz*.68-tz*1.12],look:[sx*.92,.06,sz*.92]},.25);
- },
- ride(S,P){
-  const rv=satVisRatio(satCalc(P).r),sx=Math.cos(S.satAng)*rv,sz=-Math.sin(S.satAng)*rv;
-  const tx=-Math.sin(S.satAng),tz=-Math.cos(S.satAng);
-  return {pos:[sx*1.06-tx*.45,.32,sz*1.06-tz*.45],look:[sx*.5+tx*.9,-.1,sz*.5+tz*.9]};
- }
-};
-const SAT_SPEC={id:'sat',lang:'en',cam:'observer',title:{en:'Satellites',ar:'الأقمار الصناعية'},
- ui:{en:{ride:'Ride satellite'},ar:{ride:'رافِق القمر'}},
- alt:{en:'A satellite in a circular orbit around a rotating blue-and-green Earth, showing orbital radius r from Earth’s centre, speed v = √(GmE/r), and period T = 2π√(r³/(GmE)).',ar:'قمر صناعي في مدار دائري حول أرض زرقاء وخضراء دوّارة، يوضح نصف القطر المداري r من مركز الأرض والسرعة v والزمن الدوري T.'},
- params:[
-  {id:'h',hero:true,label:{en:'Altitude h above surface',ar:'الارتفاع '+LRI('h')+' فوق السطح'},min:200,max:40000,step:1,value:225,fmt:v=>v>=10000?sciS(v,2)+' km':v+' km'},
-  {id:'spd',label:{en:'Time speed',ar:'سرعة عرض الزمن'},min:1,max:3,step:1,value:2,fmt:(v,L)=>[[L==='ar'?'هادئة':'Gentle'],[L==='ar'?'متوسطة':'Medium'],[L==='ar'?'سريعة (لدوران الأرض)':'Fast (24 h view)']][v-1][0]}
- ],
- elements:[
-  {id:'orbit',label:{en:'r from Earth’s centre',ar:'قياس '+LRI('r')+' من مركز الأرض'},note:{en:'Always add Earth’s radius Rₑ = 6.38 × 10⁶ m to altitude h above the surface: r = Rₑ + h. Higher orbits have slower speed v and longer period T.',ar:'أضف دائمًا نصف قطر الأرض '+LRI('Rₑ = 6.38 × 10⁶ m')+' إلى الارتفاع '+LRI('h')+': '+LRI('r = Rₑ + h')+'. كلما ارتفع المدار قلّت السرعة '+LRI('v')+' وزاد الزمن الدوري '+LRI('T')+'.'}},
-  {id:'geo',label:{en:'Geosynchronous orbit',ar:'المدار المتزامن مع الأرض'},note:{en:'A geosynchronous satellite has a period of one Earth day (24 h), so it turns at the exact rate of Earth and hovers over the same longitude.',ar:'القمر المتزامن مع الأرض زمنه الدوري يوم أرضي واحد ('+LRI('24 h')+')، فيدور بنفس معدل دوران الأرض ويبقى فوق الموقع نفسه.'}},
-  {id:'freefall',label:{en:'Astronauts in free fall',ar:'رواد الفضاء في سقوط حر'},note:{en:'Gravity is NOT zero in orbit! Astronauts feel weightless because they and their station fall around Earth together with the exact same acceleration.',ar:'الجاذبية في المدار ليست صفرًا! يشعر رواد الفضاء بانعدام الوزن لأنهم ومحطتهم في سقوط حر مستمر حول الأرض بنفس التسارع.'}}
- ],
- beats:[
-  {label:{en:'Example 2: satellite 225 km above Earth',ar:'المثال 2: قمر صناعي على ارتفاع '+LRI('225 km')},cam:'observer',reset:true,set:{h:225,spd:2},act:'normal',play:true,focus:'orbit',
-   caption:{en:'Example 2: a satellite orbits 225 km above Earth’s surface, so r = 6.60 × 10⁶ m from Earth’s centre. Check v = √(GmE/r) and T = 2π√(r³/(GmE)) in Right now!',ar:'المثال 2: يدور قمر صناعي على ارتفاع '+LRI('225 km')+' فوق سطح الأرض، أي '+LRI('r = 6.60 × 10⁶ m')+' من مركز الأرض. تحقق من السرعة '+LRI('v = √(GmE/r)')+' والزمن الدوري '+LRI('T = 2π√(r³/(GmE))')+'!'}},
-  {label:{en:'Practice: satellite at r = 6.70 × 10³ km',ar:'التدريب: قمر صناعي عند '+LRI('r = 6.70 × 10³ km')},cam:'observer',reset:false,set:{h:320,spd:2},act:'normal',play:true,focus:'orbit',
-   caption:{en:'At orbital radius r = 6.70 × 10³ km (6.70 × 10⁶ m from Earth’s centre, 320 km above the surface), compare its period using T = 2π√(r³/(GmE)) or against the Moon (27.3 days at 3.9 × 10⁵ km).',ar:'عند نصف قطر مداري '+LRI('r = 6.70 × 10³ km')+' ('+LRI('6.70 × 10⁶ m')+' من مركز الأرض) يمكنك إيجاد الزمن الدوري بالمعادلة '+LRI('T = 2π√(r³/(GmE))')+' أو بمقارنته بالقمر ('+LRI('27.3 d')+' عند '+LRI('3.9 × 10⁵ km')+').'}},
-  {label:{en:'Landsat 8: about 14 orbits a day',ar:'لاندسات 8: نحو 14 دورة في اليوم'},cam:'observer',reset:false,set:{h:890,spd:2},act:'normal',play:true,focus:'orbit',
-   caption:{en:'Earth-observing satellites such as Landsat 8 make about 14 orbits a day. As Earth turns underneath, each pass photographs a new strip of land and sea.',ar:'أقمار رصد الأرض مثل «لاندسات 8» تكمل نحو '+LRI('14')+' دورة في اليوم. وبينما تدور الأرض تحتها يمسح القمر شريطًا جديدًا في كل دورة.'}},
-  {label:{en:'Geosynchronous: stays over one spot!',ar:'مدار متزامن: يبقى فوق الموقع نفسه!'},cam:'observer',reset:false,set:{h:35847,spd:3},act:'lockGeo',play:true,focus:'geo',
-   caption:{en:'Move far out so the orbital period equals one full day (24 h). Watch the gold beacon on Earth’s equator: the geosynchronous satellite turns in lockstep with Earth and stays over the same place!',ar:'انتقل بعيدًا حتى يصبح الزمن الدوري يومًا كاملًا ('+LRI('24 h')+'). راقب النقطة الذهبية على خط الاستواء: يدور القمر المتزامن مع دوران الأرض تمامًا ويبقى فوق الموقع نفسه!'}},
-  {label:{en:'Astronauts in orbit are in free fall',ar:'رواد الفضاء في المدار في حالة سقوط حر'},cam:'zoom',reset:false,set:{h:225,spd:1},act:'freefall',play:true,focus:'freefall',
-   caption:{en:'At 225 km altitude, Earth’s gravity is still over 9.1 N/kg — almost as strong as on the ground! Astronauts feel weightless because they and the station fall around Earth together.',ar:'على ارتفاع '+LRI('225 km')+' لا تزال الجاذبية قوية ('+LRI('9.1 N/kg')+' تقريبًا)! يشعر رواد الفضاء بانعدام الوزن لأنهم والمحطة يسقطون معًا حول الأرض بنفس التسارع.'}}
- ],
- module:SAT
-};
-
-/* ======================= TAB 4: GRAVITATIONAL FIELD ======================= */
-/* Gravitational field g = G mE / r², drawn as arrows pointing to Earth's centre,
-   weaker farther away. Draggable probe outward with live g; g at surface ≈ 9.8 N/kg. */
-let fldLang='en';
-const Fld2D={cx:280,cy:220,RePx:42};
-function fldCalc(P){
- const r=P.rRe*RE,h=Math.max(0,r-RE),g=GM/(r*r),Fg=P.mp*g;
- return {r,h,g,Fg,atSurf:P.rRe<1.015};
+function makeSatModule(is2d){
+ const hostSel=is2d?'#p-sat':'#p-sat3d',specId=is2d?'sat':'sat3d';
+ const geom={cx:200,cy:180,rInner:70,rOuter:160,sx:270,sy:180,sa:0};
+ let handle=null;
+ return {
+  init(){return {t:0,satAng:.35,earthAng:.35,freefall:false,dragging:false}},
+  onParam(id,v,S){if(id==='h'&&Math.abs(v-35847)<=80)S.satAng=S.earthAng},
+  act(name,S){
+   if(name==='lockGeo'){S.earthAng=.35;S.satAng=.35;S.freefall=false}
+   if(name==='normal'){S.freefall=false}
+   if(name==='freefall'){S.freefall=true}
+  },
+  step(dt,P,S){
+   S.t+=dt;
+   if(S.dragging)return;
+   const K=satCalc(P);
+   const simSecPerReal=P.spd===1?700:P.spd===2?1600:9600;
+   const dSim=Math.min(.05,dt)*simSecPerReal;
+   S.earthAng=(S.earthAng+(TAU/T_DAY)*dSim)%TAU;
+   S.satAng=(S.satAng+(TAU/K.T)*dSim)%TAU;
+  },
+  readout(S,P,L){
+   if(L!==gravLang)syncLanguage(L,specId);
+   const kit=KITS[specId];
+   enhanceSat(hostSel,specId,is2d,kit,L);
+   const K=satCalc(P);
+   return [
+    roRow('orbital speed','السرعة المدارية','v',sciS(K.v,2)+' m/s',L),
+    roRow('period','الزمن الدوري','T',K.tRead,L),
+    roRow('orbital radius','نصف القطر المداري','r',sciS(K.r,2)+' m',L)
+   ];
+  },
+  draw2d(x,V,C,S,P,hi){
+   drawSat2DScene(x,V,C,S,P,hi,is2d,geom);
+   if(is2d){
+    const host=$(hostSel),kit=KITS[specId];
+    if(host&&kit){
+     if(!handle){
+      handle=ensureHandleOverlay(host,'sat-h',{
+       axis:'xy',min:SAT_HMIN,max:SAT_HMAX,color:'#0A6A88',
+       hitCanvas(e,rect){
+        const px=e.clientX-rect.left,py=e.clientY-rect.top;
+        return Math.hypot(px-geom.sx,py-geom.sy)<28;
+       },
+       onStart(){kit.state.dragging=true},
+       onDrag(e,rect){
+        const px=e.clientX-rect.left,py=e.clientY-rect.top;
+        const dx=px-geom.cx,dy=py-geom.cy;
+        const dist=Math.hypot(dx,dy);
+        const u=(dist-geom.rInner)/Math.max(10,geom.rOuter-geom.rInner);
+        const nh=satFracToH(u);
+        kit.state.satAng=-Math.atan2(dy,dx);
+        kit.state.freefall=false;
+        setKitParams(hostSel,specId,kit,{h:nh});
+       },
+       onEnd(){kit.state.dragging=false},
+       onKey(dir,shift){
+        const u0=satHToFrac(kit.P.h);
+        const step=shift?0.10:0.03;
+        const nh=dir==='min'?SAT_HMIN:dir==='max'?SAT_HMAX:satFracToH(u0+dir*step);
+        kit.state.freefall=false;
+        setKitParams(hostSel,specId,kit,{h:nh});
+       }
+      });
+     }
+     if(handle){
+      const hTxt=P.h>=10000?sciS(P.h,2)+' km':P.h+' km';
+      handle.place(geom.sx,geom.sy,(geom.sa*180/Math.PI),P.h,hTxt,tr(gravLang,'Satellite altitude h','ارتفاع القمر الصناعي h'),C.accent||'#0A6A88');
+     }
+    }
+   }
+  },
+  three:is2d?null:{
+   fov:()=>45,
+   build(TH,sc){
+    lights(TH,sc);const g=GS;
+    g.stars=makeStars3D(TH,200,45);sc.add(g.stars);
+    g.earth=makeEarth3D(TH,1.0);sc.add(g.earth);
+    const axis=new TH.Mesh(new TH.CylinderGeometry(.015,.015,2.45,10),new TH.MeshBasicMaterial({color:0x94a3b8,transparent:true,opacity:.45}));
+    sc.add(axis);
+    g.beacon=new TH.Mesh(new TH.SphereGeometry(.058,14,12),new TH.MeshBasicMaterial({color:0xf59e0b}));
+    g.beacon.position.set(1.03,0,0);g.earth.add(g.beacon);
+    g.orbRing=polyLine(TH,0x0a6a88,97,.78);sc.add(g.orbRing);
+    g.rLine=polyLine(TH,0xf59e0b,2,.85);sc.add(g.rLine);
+    g.sat=makeSatellite3D(TH);sc.add(g.sat);
+    g.aG=new TH.ArrowHelper(new TH.Vector3(-1,0,0),new TH.Vector3(),.5,0xd9534f,.15,.11);
+    g.aG2=new TH.ArrowHelper(new TH.Vector3(-1,0,0),new TH.Vector3(),.4,0xd9534f,.13,.09);
+    g.aV=new TH.ArrowHelper(new TH.Vector3(0,0,-1),new TH.Vector3(),.6,0x1e8a55,.15,.11);
+    sc.add(g.aG,g.aG2,g.aV);
+    g.lR=label3(TH,'r','#0a6a88',.26);sc.add(g.lR);
+   },
+   update(TH,S,P,C,hi){
+    const g=GS,dark=C.dark,K=satCalc(P),bg=dark?'rgba(15,24,34,.88)':'rgba(255,255,255,.92)';
+    g.stars.visible=dark;
+    g.earth.rotation.y=S.earthAng;
+    const rv=satVisRatio3D(K.r);
+    const ringPts=[];for(let i=0;i<=96;i++){const a=(i/96)*TAU;ringPts.push([Math.cos(a)*rv,0,-Math.sin(a)*rv])}
+    setLine(g.orbRing,ringPts);
+    const sx=Math.cos(S.satAng)*rv,sz=-Math.sin(S.satAng)*rv;
+    g.sat.position.set(sx,0,sz);g.sat.rotation.y=S.satAng;
+    const showFF=S.freefall||hi==='freefall';
+    g.sat.userData.astro.visible=showFF;
+    g.sat.userData.astro.position.y=.17+Math.sin(S.t*2.2)*.03;
+    g.rLine.material.color.setHex(K.isGeo?0xf59e0b:(dark?0x56c3df:0x0a6a88));
+    setLine(g.rLine,[[0,0,0],[sx,0,sz]]);
+    const ux=sx/rv,uz=sz/rv,tx=-Math.sin(S.satAng),tz=-Math.cos(S.satAng);
+    setArrow(TH,g.aG,sx,0,sz,-ux,0,Math.min(.62,Math.max(.30,rv*.26)),-uz);
+    if(showFF){
+     const wp=new TH.Vector3();g.sat.userData.astro.getWorldPosition(wp);
+     setArrow(TH,g.aG2,wp.x,wp.y,wp.z,-ux,0,.38,-uz);
+    }else g.aG2.visible=false;
+    const vLen=Math.max(.34,Math.min(.95,(K.v/7800)*.82));
+    setArrow(TH,g.aV,sx,0,sz,tx,0,vLen,tz);
+    relabel(g.lR,'r = '+sciS(K.r,2)+' m',K.isGeo?(dark?'#fbbf24':'#b45309'):(dark?'#56c3df':'#0a6a88'),bg);
+    g.lR.position.set(sx*.65,.52,sz*.65);
+    g.lR.visible=!showFF;
+   },
+   observer(S,P){
+    const rv=satVisRatio3D(satCalc(P).r),d=Math.max(4.2,rv*2.3);
+    return {pos:[d*.16,d*.55,d*.88],look:[0,0,0]};
+   },
+   zoom(S,P){
+    const rv=satVisRatio3D(satCalc(P).r),sx=Math.cos(S.satAng)*rv,sz=-Math.sin(S.satAng)*rv;
+    const ux=sx/rv,uz=sz/rv,tx=-Math.sin(S.satAng),tz=-Math.cos(S.satAng);
+    return {pos:[sx+ux*.68-tx*1.12,.52,sz+uz*.68-tz*1.12],look:[sx*.92,.06,sz*.92]};
+   },
+   ride(S,P){
+    const rv=satVisRatio3D(satCalc(P).r),sx=Math.cos(S.satAng)*rv,sz=-Math.sin(S.satAng)*rv;
+    const tx=-Math.sin(S.satAng),tz=-Math.cos(S.satAng);
+    return {pos:[sx*1.06-tx*.45,.32,sz*1.06-tz*.45],look:[sx*.5+tx*.9,-.1,sz*.5+tz*.9]};
+   }
+  }
+ };
 }
-function ensureFldExtra(L){
- const host=$('#p-field');if(!host)return;
- const A=ar(L),gCtl=host.querySelectorAll('.panel .group')[1];
- if(!gCtl)return;
- let row=gCtl.querySelector('.grav-actions');
- if(!row){
-  row=document.createElement('div');row.className='grav-actions';
-  [[1.00,'Surface (1 Rₑ)','السطح ('+LRI('1 Rₑ')+')'],
-   [2.00,'2 Rₑ (¼ g)',LRI('2 Rₑ (¼ g)')],
-   [3.00,'3 Rₑ (⅑ g)',LRI('3 Rₑ (⅑ g)')]].forEach(([rv])=>{
-   const b=document.createElement('button');b.type='button';b.className='btn';b.dataset.rv=rv;
-   b.onclick=()=>{const kit=window.__grField;if(kit)setKitParams('#p-field','field',kit,{rRe:rv})};
-   row.appendChild(b);
-  });
-  const h2=gCtl.querySelector('h2');
-  if(h2&&h2.nextSibling)gCtl.insertBefore(row,h2.nextSibling);else gCtl.appendChild(row);
+const SAT_PARAMS=[
+ {id:'h',hero:true,label:{en:'Altitude h',ar:'الارتفاع '+LRI('h')},min:200,max:40000,step:1,value:225,fmt:v=>v>=10000?sciS(v,2)+' km':v+' km'},
+ {id:'spd',label:{en:'Time speed',ar:'سرعة عرض الزمن'},min:1,max:3,step:1,value:2,fmt:(v,L)=>[[L==='ar'?'هادئة':'Gentle'],[L==='ar'?'متوسطة':'Medium'],[L==='ar'?'سريعة (24 h)':'Fast (24 h)']][v-1][0]}
+];
+const SAT_ELEMENTS=[
+ {id:'orbit',label:{en:'r from Earth’s centre',ar:'قياس '+LRI('r')+' من مركز الأرض'},note:{en:'Always add Earth’s radius Rₑ = 6.38 × 10⁶ m to altitude h above the surface: r = Rₑ + h. Higher orbits have slower speed v and longer period T.',ar:isoAr('أضف دائمًا نصف قطر الأرض Rₑ = 6.38 × 10⁶ m إلى الارتفاع h: r = Rₑ + h. كلما ارتفع المدار قلّت السرعة v وزاد الزمن الدوري T.','ar')}},
+ {id:'geo',label:{en:'Geosynchronous orbit',ar:'المدار المتزامن مع الأرض'},note:{en:'A geosynchronous satellite has a period of one Earth day (24 h) at r = 4.22 × 10⁷ m, so it turns at the exact rate of Earth and hovers over the same spot.',ar:isoAr('القمر المتزامن مع الأرض زمنه الدوري يوم أرضي واحد (24 h) عند r = 4.22 × 10⁷ m، فيدور بنفس معدل دوران الأرض ويبقى فوق الموقع نفسه.','ar')}},
+ {id:'freefall',label:{en:'Astronauts in free fall',ar:'رواد الفضاء في سقوط حر'},note:{en:'Gravity is NOT zero in orbit! Astronauts feel weightless because they and their station fall around Earth together with the exact same acceleration.',ar:'الجاذبية في المدار ليست صفرًا! يشعر رواد الفضاء بانعدام الوزن لأنهم ومحطتهم في سقوط حر مستمر حول الأرض بنفس التسارع.'}}
+];
+const SAT_BEATS=[
+ {label:{en:'Example 2: satellite 225 km above Earth',ar:isoAr('المثال 2: قمر صناعي على ارتفاع 225 km','ar')},cam:'observer',reset:true,set:{h:225,spd:2},act:'normal',play:true,focus:'orbit',
+  caption:{en:'Example 2: a satellite orbits 225 km above Earth’s surface, so r = 6.60 × 10⁶ m from Earth’s centre. Its speed is v = 7.77 × 10³ m/s and its period is T = 5.34 × 10³ s ≈ 89 min!',ar:isoAr('المثال 2: يدور قمر صناعي على ارتفاع 225 km فوق سطح الأرض، أي r = 6.60 × 10⁶ m من مركز الأرض. سرعته v = 7.77 × 10³ m/s وزمنه الدوري T = 5.34 × 10³ s ≈ 89 min!','ar')}},
+ {label:{en:'Practice: satellite at r = 6.70 × 10³ km',ar:isoAr('التدريب: قمر صناعي عند r = 6.70 × 10³ km','ar')},cam:'observer',reset:false,set:{h:320,spd:2},act:'normal',play:true,focus:'orbit',
+  caption:{en:'At orbital radius r = 6.70 × 10³ km (6.70 × 10⁶ m from Earth’s centre), scaling from the Moon (27.3 days at 3.9 × 10⁵ km) gives a period of about 88.5 min!',ar:isoAr('عند نصف قطر مداري r = 6.70 × 10³ km (أي 6.70 × 10⁶ m من مركز الأرض)، تعطي المقارنة مع القمر (27.3 d عند 3.9 × 10⁵ km) زمنًا دوريًا يبلغ نحو 88.5 min!','ar')}},
+ {label:{en:'Landsat 8: about 14 orbits a day',ar:isoAr('لاندسات 8: نحو 14 دورة في اليوم','ar')},cam:'observer',reset:false,set:{h:890,spd:2},act:'normal',play:true,focus:'orbit',
+  caption:{en:'Earth-observing satellites such as Landsat 8 make about 14 orbits a day. As Earth turns underneath, each pass photographs a new strip of land and sea.',ar:isoAr('أقمار رصد الأرض مثل «لاندسات 8» تكمل نحو 14 دورة في اليوم. وبينما تدور الأرض تحتها يمسح القمر شريطًا جديدًا في كل دورة.','ar')}},
+ {label:{en:'Geosynchronous: stays over one spot!',ar:'مدار متزامن: يبقى فوق الموقع نفسه!'},cam:'observer',reset:false,set:{h:35847,spd:3},act:'lockGeo',play:true,focus:'geo',
+  caption:{en:'At r = 4.22 × 10⁷ m (altitude 3.58 × 10⁴ km), the period equals one full day (24 h). Watch the gold beacon on Earth’s equator: the satellite stays over the same place!',ar:isoAr('عند r = 4.22 × 10⁷ m (ارتفاع 3.58 × 10⁴ km) يصبح الزمن الدوري يومًا كاملًا (24 h). راقب النقطة الذهبية: يبقى القمر فوق الموقع نفسه!','ar')}},
+ {label:{en:'Astronauts in orbit are in free fall',ar:'رواد الفضاء في المدار في حالة سقوط حر'},cam:'zoom',reset:false,set:{h:225,spd:1},act:'freefall',play:true,focus:'freefall',
+  caption:{en:'At 225 km altitude, Earth’s gravity is still 9.1 N/kg — almost as strong as on the ground! Astronauts feel weightless because they and the station fall around Earth together.',ar:isoAr('على ارتفاع 225 km لا تزال الجاذبية قوية (9.1 N/kg تقريبًا)! يشعر رواد الفضاء بانعدام الوزن لأنهم والمحطة يسقطون معًا حول الأرض بنفس التسارع.','ar')}}
+];
+const SAT3D_SPEC={id:'sat3d',lang:'en',cam:'observer',title:SCREEN_TITLES.sat3d,ui:{en:{ride:'Ride satellite'},ar:{ride:'رافِق القمر'}},
+ alt:{en:'3D satellite in circular orbit around rotating blue-and-green Earth with velocity v and gravity Fg arrows.',ar:'قمر صناعي ثلاثي الأبعاد في مدار دائري حول أرض دوّارة مع سهمي السرعة والجاذبية.'},
+ params:SAT_PARAMS,elements:SAT_ELEMENTS,beats:SAT_BEATS,module:makeSatModule(false)};
+const SAT2D_SPEC={id:'sat',lang:'en',no3d:true,title:SCREEN_TITLES.sat,
+ alt:{en:'Flat 2D view of a circular satellite orbit around Earth with a draggable handle on the satellite to change altitude.',ar:'عرض ثنائي الأبعاد لمدار قمر صناعي حول الأرض مع مقبض قابل للسحب على القمر لتغيير الارتفاع.'},
+ params:SAT_PARAMS,elements:[],beats:[],module:makeSatModule(true)};
+
+/* =========================================================
+   TOPIC 4: GRAVITATIONAL FIELD (#field3d & #field)
+   ========================================================= */
+function fldCalc(P){
+ const r=P.rRe*RE,h=Math.max(0,r-RE),g=GM/(r*r),Fg=P.mp*g,atSurf=P.rRe<1.015;
+ return {r,h,g,Fg,atSurf,gDisp:(atSurf?'9.8':sig3(g))+' N/kg'};
+}
+const FLD_KEY=[
+ ['g','gravitational field strength','شدة مجال الجاذبية'],
+ ['G','gravitational constant','ثابت الجذب العام'],
+ ['mE','mass of the Earth','كتلة الأرض'],
+ ['r','distance from Earth’s centre','البُعد عن مركز الأرض'],
+ ['Rₑ','Earth’s radius','نصف قطر الأرض']
+];
+function fldNote(S,P,L,is2d){
+ const A=ar(L),K=fldCalc(P);
+ if(K.atSurf)return isoAr(is2d?(A?'عند سطح الأرض g = 9.8 N/kg نحو المركز. اسحب المجس للخارج لاختبار 1/r².':'At Earth’s surface, g = 9.8 N/kg toward Earth’s centre. Drag the probe outward to test 1/r².'):(A?'عند سطح الأرض تكون شدة المجال g = 9.8 N/kg نحو مركز الأرض. اسحب المجس الذهبي للخارج!':'At Earth’s surface, g = 9.8 N/kg toward Earth’s centre. Drag the gold probe outward!'),L);
+ return isoAr(A?'تشير أسهم المجال نحو مركز الأرض وتضعف وفق 1/r²، ولا تعتمد g على كتلة المجس.':'Field arrows point to Earth’s centre and weaken as 1/r²; g does not depend on probe mass.',L);
+}
+function fldWorkHTML(S,P,L){
+ const A=ar(L),K=fldCalc(P);
+ const l1=`r = ${nf(P.rRe,2)} Rₑ = ${sciS(K.r,2)} m`;
+ const l2=`g = G mE ÷ r² = (6.67 × 10⁻¹¹)(5.97 × 10²⁴) ÷ (${sciS(K.r,2)})² = ${K.gDisp}`;
+ const l3=`Fg = m g = (${P.mp} kg)(${K.gDisp}) = ${sig3(K.Fg)} N`;
+ const n=A?'تبقى '+bdi('g = Fg ÷ m')+' ثابتة عند نفس البُعد '+bdi('r')+' حتى لو تغيّرت كتلة المجس '+bdi('m')+'.':'Changing probe mass '+bdi('m')+' scales '+bdi('Fg')+', so '+bdi('g = Fg ÷ m')+' stays the same.';
+ return `<p class="gw-line" dir="ltr">${l1}</p><p class="gw-line" dir="ltr"><strong>${l2}</strong></p><p class="gw-line" dir="ltr">${l3}</p><p class="gw-note">${n}</p>`;
+}
+function enhanceFld(hostSel,specId,is2d,kit,L){
+ const host=$(hostSel);if(!host||!kit)return;
+ const A=ar(L),P=kit.P,S=kit.state;
+ const below=ensureBelow(host,L);
+ if(below){
+  below.note.textContent=fldNote(S,P,L,is2d);
+  below.key.innerHTML=keyHTML(FLD_KEY,L);
  }
- const kit=window.__grField,rNow=kit?kit.P.rRe:1.0;
- [[1.00,'Surface (1 Rₑ)','السطح ('+LRI('1 Rₑ')+')'],
-  [2.00,'2 Rₑ (¼ g)',LRI('2 Rₑ (¼ g)')],
-  [3.00,'3 Rₑ (⅑ g)',LRI('3 Rₑ (⅑ g)')]].forEach(([rv,en,arTxt],i)=>{
-  const b=row.children[i];b.textContent=A?arTxt:en;
-  b.setAttribute('aria-pressed',String(Math.abs(rNow-rv)<.02));
+ ensureCalmPanel(host,specId,L,{
+  hideSliders:['mp'],
+  buildMore(body){
+   const row=document.createElement('div');row.className='grav-actions';
+   [[1.00,'Surface (1 Rₑ)','السطح ('+LRI('1 Rₑ')+')'],
+    [2.00,'2 Rₑ (¼ g)',LRI('2 Rₑ (¼ g)')],
+    [3.00,'3 Rₑ (⅑ g)',LRI('3 Rₑ (⅑ g)')]].forEach(([rv])=>{
+    const b=document.createElement('button');b.type='button';b.className='btn';b.dataset.rv=rv;
+    b.onclick=()=>setKitParams(hostSel,specId,kit,{rRe:rv});
+    row.appendChild(b);
+   });
+   body.prepend(row);
+  },
+  update({more,workEl}){
+   const row=more.querySelector('.grav-actions');
+   if(row){
+    const rNow=P.rRe;
+    [[1.00,'Surface (1 Rₑ)','السطح ('+LRI('1 Rₑ')+')'],
+     [2.00,'2 Rₑ (¼ g)',LRI('2 Rₑ (¼ g)')],
+     [3.00,'3 Rₑ (⅑ g)',LRI('3 Rₑ (⅑ g)')]].forEach(([rv,en,arTxt],i)=>{
+     const b=row.children[i];b.textContent=A?arTxt:en;
+     b.setAttribute('aria-pressed',String(Math.abs(rNow-rv)<.02));
+    });
+   }
+   workEl.innerHTML=fldWorkHTML(S,P,L);
+  }
  });
 }
-const FLD={
- init(){return {t:0,ang:.32,dragR:null,dragging:false}},
- ownsPointer(S){return !!S.dragging},
- sync(S,P,set){if(S.dragR!=null){set('rRe',S.dragR);S.dragR=null}},
- step(dt,P,S){S.t+=dt},
- readout(S,P,L){
-  fldLang=L;ensureFldExtra(L);
-  const A=ar(L),K=fldCalc(P);
-  return [
-   [A?'شدة مجال الجاذبية '+LRI('g'):'Field strength g',nf(K.g,2)+' N/kg'+(K.atSurf?' (≈ 9.8 N/kg)':'')],
-   [A?'البُعد عن المركز '+LRI('r'):'Distance from centre r',nf(P.rRe,2)+' Rₑ ('+sciS(K.r,2)+' m)'],
-   [A?'الارتفاع فوق السطح '+LRI('h'):'Altitude above surface h',K.h<1e3?'0 km':sciS(K.h/1e3,2)+' km'],
-   [A?'القوة على المجس '+LRI('Fg = mg'):'Force on probe Fg = mg',nf(K.Fg,1)+' N (m = '+P.mp+' kg)'],
-   [A?'اتجاه المجال':'Field direction',A?'نحو مركز الأرض':'Toward Earth’s centre']
-  ];
- },
- badge(S,P,L){
-  fldLang=L;ensureFldExtra(L);
-  const K=fldCalc(P);
-  if(K.atSurf)return tr(L,'Surface: g ≈ 9.8 N/kg','عند السطح: '+LRI('g ≈ 9.8 N/kg'));
-  return tr(L,`${nf(P.rRe,2)} Rₑ → g = ${nf(K.g,2)} N/kg`,LRI(`${nf(P.rRe,2)} Rₑ → g = ${nf(K.g,2)} N/kg`));
- },
- hud(x,V,C,S,P,L,hi){
-  const A=ar(L),K=fldCalc(P);
-  if(V.w>=640){
-   const B=boxes(V,1)[0],sm=B.w<210;
-   panel(x,B,C,hi==='probe'||hi==='arrows',A?'مجال الجاذبية g مقابل r/Rₑ':'Field strength g vs distance r/Rₑ',A);
-   const gx=B.x+(sm?22:38),gy=B.y+(sm?20:26),gw=B.w-(sm?32:50),gh=B.h-(sm?30:46);
-   const px=rr=>gx+((rr-1)/4)*gw,py=gv=>gy+gh-Math.min(1,gv/10.5)*gh;
-   x.save();x.direction='ltr';
-   x.strokeStyle=alpha2(C.ink,.42);x.lineWidth=1.1;
-   x.beginPath();x.moveTo(gx,gy);x.lineTo(gx,gy+gh);x.lineTo(gx+gw,gy+gh);x.stroke();
-   x.strokeStyle=C.accent||'#0A6A88';x.lineWidth=2.2;x.beginPath();
-   for(let i=0;i<=64;i++){
-    const rr=1+4*(i/64),gv=GM/((rr*RE)*(rr*RE));
-    i===0?x.moveTo(px(rr),py(gv)):x.lineTo(px(rr),py(gv));
-   }
-   x.stroke();
-   [1,2,3].forEach(n=>{
-    const gv=GM/((n*RE)*(n*RE));
-    x.fillStyle=alpha2(C.brass||'#B8913A',.85);x.beginPath();x.arc(px(n),py(gv),3,0,TAU);x.fill();
-   });
-   const xp=px(P.rRe),yp=py(K.g);
-   x.strokeStyle=alpha2(C.hot||'#D9534F',.55);x.setLineDash([3,3]);
-   x.beginPath();x.moveTo(xp,gy+gh);x.lineTo(xp,yp);x.lineTo(gx,yp);x.stroke();x.setLineDash([]);
-   x.fillStyle=C.hot||'#D9534F';x.strokeStyle='#fff';x.lineWidth=1.5;
-   x.beginPath();x.arc(xp,yp,sm?4.2:5.4,0,TAU);x.fill();x.stroke();
-   if(!sm){
-    x.fillStyle=C.muted;x.font='600 9.5px "IBM Plex Mono",monospace';
-    x.textAlign='center';
-    [1,2,3,4,5].forEach(n=>x.fillText(n+'Rₑ',px(n),gy+gh+12));
-    x.textAlign='right';x.fillText('9.8',gx-4,py(9.8)+3);
-    x.textAlign='left';x.fillStyle=C.ink;x.font='700 10px "IBM Plex Mono",monospace';
-    x.fillText(`g = ${nf(K.g,2)} N/kg at ${nf(P.rRe,2)} Rₑ`,gx+8,gy+13);
-   }
-   x.restore();
+function drawFld2DScene(x,V,C,S,P,hi,geomOut){
+ drawStars2D(x,V,C.dark);
+ const cx=V.w*.50,cy=V.h*.50;
+ const maxSpan=Math.min(V.w-44,V.h-44)*.46;
+ const RePx=Math.max(18,maxSpan/5.15);
+ if(geomOut){geomOut.cx=cx;geomOut.cy=cy;geomOut.RePx=RePx}
+
+ /* Reference rings at 2 Rₑ and 3 Rₑ (labels placed between arrow spokes with clean halo) */
+ x.save();x.direction='ltr';
+ [2,3].forEach(n=>{
+  x.strokeStyle=alpha2(C.ink,.18);x.lineWidth=1;x.setLineDash([4,4]);
+  x.beginPath();x.arc(cx,cy,n*RePx,0,TAU);x.stroke();x.setLineDash([]);
+  const la=75*Math.PI/180,lx=cx+Math.cos(la)*n*RePx,ly=cy+Math.sin(la)*n*RePx;
+  const txt=n+' Rₑ';
+  x.font='700 10px "IBM Plex Mono",monospace';
+  const tw=x.measureText(txt).width+8;
+  x.fillStyle=C.stage||'#fff';
+  x.beginPath();x.roundRect?x.roundRect(lx-tw/2,ly-8,tw,16,4):x.rect(lx-tw/2,ly-8,tw,16);x.fill();
+  x.fillStyle=C.muted;x.textAlign='center';x.textBaseline='middle';
+  x.fillText(txt,lx,ly);
+ });
+ x.restore();
+
+ drawEarth2D(x,cx,cy,RePx,0,false,C.dark);
+ x.save();x.direction='ltr';
+ /* 3 concentric rings of inward field arrows */
+ [[1.45,12,.85],[2.35,12,.62],[3.45,12,.42]].forEach(([rr,cnt,al])=>{
+  const len=Math.max(8,RePx*.72/(rr*rr)*1.75);
+  for(let i=0;i<cnt;i++){
+   const a=(i/cnt)*TAU,ox=cx+Math.cos(a)*rr*RePx,oy=cy-Math.sin(a)*rr*RePx;
+   arrow(x,ox,oy,ox-Math.cos(a)*len,oy+Math.sin(a)*len,alpha2(C.accent||'#0A6A88',al),1.8);
   }
-  const rows=V.w>=640?[
-   {k:1,t:`g = G mE ÷ r² = (6.67 × 10⁻¹¹)(5.97 × 10²⁴) ÷ (${sciS(K.r,2)})² = ${nf(K.g,2)} N/kg`},
-   {k:2,t:`Probe mass m = ${P.mp} kg → Fg = mg = ${nf(K.Fg,1)} N, so g = Fg ÷ m = ${nf(K.g,2)} N/kg (independent of m!)`},
-   {k:3,ar:A,sm:true,t:A?'اسحب المجس الذهبي للخارج: تشير أسهم المجال نحو مركز الأرض وتضعف وفق التربيع العكسي 1/r².':'Drag the gold probe outward: field arrows point to Earth’s centre and weaken as 1/r².'}
-  ]:[
-   {k:1,t:`g = GmE/r² = ${nf(K.g,2)} N/kg at r = ${nf(P.rRe,2)} Rₑ`},
-   {k:2,t:`Fg = mg = ${nf(K.Fg,1)} N (drag the gold probe!)`}
-  ];
-  eqBox(x,V,C,A?'مجال الجاذبية الأرضية':'Earth’s gravitational field',rows,A,hi==='probe');
- },
- draw2d(x,V,C,S,P,hi){
-  drawStars2D(x,V,C.dark);
-  const wide=V.w>=640,W3=wide?Math.min(332,V.w*.36):0,Rbox=wide?V.w-W3-16:V.w;
-  const cx=Rbox*.48,cy=wide?V.h*.45:V.h*.51;
-  const maxSpan=Math.min(Rbox,wide?V.h-115:V.h-170)*.44;
-  const RePx=Math.max(20,maxSpan/5.15);
-  Fld2D.cx=cx;Fld2D.cy=cy;Fld2D.RePx=RePx;
-  drawEarth2D(x,cx,cy,RePx,0,false,C.dark);
-  x.save();x.direction='ltr';
-  /* Concentric rings of inward field arrows at 1.45 Rₑ, 2.35 Rₑ, 3.45 Rₑ */
-  [[1.45,12,.85],[2.35,12,.62],[3.45,12,.42]].forEach(([rr,cnt,al])=>{
-   const len=Math.max(8,RePx*.72/(rr*rr)*1.75);
-   for(let i=0;i<cnt;i++){
-    const a=(i/cnt)*TAU,ox=cx+Math.cos(a)*rr*RePx,oy=cy-Math.sin(a)*rr*RePx;
-    arrow(x,ox,oy,ox-Math.cos(a)*len,oy+Math.sin(a)*len,alpha2(C.accent||'#0A6A88',al),1.8);
-   }
-  });
-  /* Draggable gold probe + its live g vector arrow toward Earth's centre */
-  const px=cx+Math.cos(S.ang)*P.rRe*RePx,py=cy-Math.sin(S.ang)*P.rRe*RePx;
-  const K=fldCalc(P),gLen=Math.max(11,Math.min(RePx*1.05,(K.g/9.8)*RePx*.92));
-  arrow(x,px,py,px-Math.cos(S.ang)*gLen,py+Math.sin(S.ang)*gLen,C.hot||'#D9534F',3);
-  x.fillStyle='#f59e0b';x.strokeStyle=hi==='probe'?(C.accent||'#0A6A88'):'#fff';x.lineWidth=2.4;
-  x.beginPath();x.arc(px,py,9,0,TAU);x.fill();x.stroke();
-  x.fillStyle=C.ink;x.font='700 11px "IBM Plex Mono",monospace';x.textAlign='left';
-  x.fillText(`g = ${nf(K.g,2)} N/kg`,px+13,py-6);
-  x.restore();
- },
- three:null
-};
+ });
+
+ /* Probe & live inward g vector */
+ const px=cx+Math.cos(S.ang)*P.rRe*RePx,py=cy-Math.sin(S.ang)*P.rRe*RePx;
+ if(geomOut){geomOut.px=px;geomOut.py=py}
+ const K=fldCalc(P),gLen=Math.max(11,Math.min(RePx*1.05,(K.g/9.8)*RePx*.92));
+ arrow(x,px,py,px-Math.cos(S.ang)*gLen,py+Math.sin(S.ang)*gLen,C.hot||'#D9534F',3);
+ x.fillStyle='#f59e0b';x.strokeStyle=hi==='probe'?(C.accent||'#0A6A88'):'#fff';x.lineWidth=2.4;
+ x.beginPath();x.arc(px,py,9,0,TAU);x.fill();x.stroke();
+
+ /* Clamped g label beside probe with clean pill so arrows never obscure it */
+ const gTxt='g = '+K.gDisp;
+ x.font='700 11px "IBM Plex Mono",monospace';
+ const tw=x.measureText(gTxt).width,pw=tw+12,ph=20;
+ const lx=clamp(px+(Math.cos(S.ang)>=0?18:-18-pw),6,V.w-pw-6);
+ const ly=clamp(py-24,6,V.h-ph-6);
+ x.fillStyle=C.surface||'#fff';x.strokeStyle=C.line||'#cbd5e1';x.lineWidth=1;
+ x.beginPath();x.roundRect?x.roundRect(lx,ly,pw,ph,5):x.rect(lx,ly,pw,ph);x.fill();x.stroke();
+ x.fillStyle=C.hot||'#D9534F';x.textAlign='left';x.textBaseline='middle';
+ x.fillText(gTxt,lx+6,ly+ph/2);
+ x.restore();
+}
+
 const GFL={};
-FLD.three={fov:()=>45,
- build(TH,sc){
-  lights(TH,sc);const g=GFL;
-  g.R=0.82;
-  g.stars=makeStars3D(TH,180,36);sc.add(g.stars);
-  g.earth=makeEarth3D(TH,g.R);sc.add(g.earth);
-  /* 3 concentric rings of inward field vectors in XY plane + 4 Z-axis vectors for 3D depth */
-  g.fArrows=[];
-  [[1.48,12,0x0a6a88],[2.40,12,0x2b8cbe],[3.50,12,0x64a6bd]].forEach(([rr,cnt,hex])=>{
-   const len=Math.max(.15,g.R*.82/(rr*rr)*1.85);
-   for(let i=0;i<cnt;i++){
-    const a=(i/cnt)*TAU,ux=Math.cos(a),uy=Math.sin(a);
-    const arw=new TH.ArrowHelper(new TH.Vector3(-ux,-uy,0),new TH.Vector3(ux*rr*g.R,uy*rr*g.R,0),len,hex,Math.min(.14,len*.38),Math.min(.10,len*.26));
-    sc.add(arw);g.fArrows.push({arw,rr});
+function makeFldModule(is2d){
+ const hostSel=is2d?'#p-field':'#p-field3d',specId=is2d?'field':'field3d';
+ const geom={cx:200,cy:180,RePx:34,px:240,py:160};
+ let handle=null;
+ return {
+  init(){return {t:0,ang:.32,dragR:null,dragging:false}},
+  ownsPointer(S){return !!S.dragging},
+  sync(S,P,set){if(S.dragR!=null){set('rRe',S.dragR);S.dragR=null}},
+  step(dt,P,S){S.t+=dt},
+  readout(S,P,L){
+   if(L!==gravLang)syncLanguage(L,specId);
+   const kit=KITS[specId];
+   enhanceFld(hostSel,specId,is2d,kit,L);
+   const A=ar(L),K=fldCalc(P);
+   return [
+    roRow('field strength','شدة المجال','g',K.gDisp,L),
+    roRow('distance from centre','البُعد عن المركز','r',nf(P.rRe,2)+' Rₑ ('+sciS(K.r,2)+' m)',L),
+    roRow('direction','الاتجاه','',A?'نحو مركز الأرض':'toward Earth’s centre',L)
+   ];
+  },
+  draw2d(x,V,C,S,P,hi){
+   drawFld2DScene(x,V,C,S,P,hi,geom);
+   if(is2d){
+    const host=$(hostSel),kit=KITS[specId];
+    if(host&&kit){
+     if(!handle){
+      handle=ensureHandleOverlay(host,'fld-r',{
+       axis:'xy',min:1.00,max:5.00,color:'#f59e0b',
+       hitCanvas(e,rect){
+        const px=e.clientX-rect.left,py=e.clientY-rect.top;
+        return Math.hypot(px-geom.px,py-geom.py)<30;
+       },
+       onDrag(e,rect){
+        const px=e.clientX-rect.left,py=e.clientY-rect.top;
+        const dx=px-geom.cx,dy=geom.cy-py;
+        kit.state.ang=Math.atan2(dy,dx);
+        const nr=+(clamp(Math.hypot(dx,dy)/geom.RePx,1.00,5.00)).toFixed(2);
+        setKitParams(hostSel,specId,kit,{rRe:nr});
+       },
+       onKey(dir,shift){
+        const step=shift?0.25:0.10;
+        const nr=dir==='min'?1.00:dir==='max'?5.00:+(clamp(kit.P.rRe+dir*step,1.00,5.00)).toFixed(2);
+        setKitParams(hostSel,specId,kit,{rRe:nr});
+       }
+      });
+     }
+     if(handle){
+      handle.place(geom.px,geom.py,(-S.ang*180/Math.PI),P.rRe,nf(P.rRe,2)+' Rₑ',tr(gravLang,'Probe distance r','بُعد المجس r'),'#f59e0b');
+     }
+    }
    }
-  });
-  [[0,0,1.55],[0,0,-1.55],[0,0,2.55],[0,0,-2.55]].forEach(([x,y,z])=>{
-   const rr=Math.abs(z),len=Math.max(.16,g.R*.82/(rr*rr)*1.85),sg=z>0?-1:1;
-   const arw=new TH.ArrowHelper(new TH.Vector3(0,0,sg),new TH.Vector3(0,0,z*g.R),len,0x2b8cbe,.13,.09);
-   sc.add(arw);g.fArrows.push({arw,rr});
-  });
-  /* Draggable gold sensor probe + live inward g arrow + distance line */
-  g.probe=new TH.Group();
-  const body=new TH.Mesh(new TH.SphereGeometry(.125,20,16),new TH.MeshStandardMaterial({color:0xf59e0b,emissive:0x451a03,metalness:.45,roughness:.28}));
-  const ring=new TH.Mesh(new TH.TorusGeometry(.17,.018,10,24),new TH.MeshStandardMaterial({color:0xfef3c7,metalness:.5,roughness:.3}));
-  g.probe.add(body,ring);sc.add(g.probe);
-  g.aG=new TH.ArrowHelper(new TH.Vector3(-1,0,0),new TH.Vector3(),.8,0xd9534f,.18,.13);
-  g.rLine=polyLine(TH,0xf59e0b,2,.55);
-  g.lG=label3(TH,'g = 9.8 N/kg','#d9534f',.28);
-  sc.add(g.aG,g.rLine,g.lG);
- },
- update(TH,S,P,C){
-  const g=GFL,dark=C.dark,K=fldCalc(P),bg=dark?'rgba(15,24,34,.88)':'rgba(255,255,255,.92)';
-  g.stars.visible=dark;
-  const px=Math.cos(S.ang)*P.rRe*g.R,py=Math.sin(S.ang)*P.rRe*g.R;
-  g.probe.position.set(px,py,0);
-  const ps=0.88+Math.cbrt(P.mp)*.10;g.probe.scale.setScalar(ps);
-  const ux=Math.cos(S.ang),uy=Math.sin(S.ang);
-  const gLen=Math.max(.18,Math.min(1.05,(K.g/9.8)*.92));
-  g.aG.setColor(new TH.Color(dark?0xff7b73:0xd9534f));
-  setArrow(TH,g.aG,px,py,.02,-ux,-uy,gLen,0);
-  setLine(g.rLine,[[0,0,0],[px,py,0]]);
-  relabel(g.lG,`g = ${nf(K.g,2)} N/kg`,dark?'#ff8a80':'#c0392b',bg);
-  g.lG.position.set(px+ux*.35,py+uy*.35+.24,.08);
- },
- observer(){return clear({pos:[0,.25,9.6],look:[0,0,0]},.72)},
- zoom(S,P){
-  const R=.82,px=Math.cos(S.ang)*P.rRe*R,py=Math.sin(S.ang)*P.rRe*R;
-  return clear({pos:[px*.6,py*.6+.2,4.4],look:[px*.5,py*.5,0]},.45);
- },
- ride(S,P){
-  const R=.82,px=Math.cos(S.ang)*P.rRe*R,py=Math.sin(S.ang)*P.rRe*R;
-  return {pos:[px*1.12,py*1.12,.38],look:[0,0,0]};
- }
-};
-const FLD_SPEC={id:'field',lang:'en',cam:'observer',title:{en:'Gravitational field',ar:'مجال الجاذبية'},
- ui:{en:{ride:'From the probe'},ar:{ride:'من موقع المجس'}},
- alt:{en:'Earth surrounded by inward-pointing gravitational field arrows that shrink farther away. Drag the gold probe outward to measure g = GmE/r², starting at 9.8 N/kg at Earth’s surface.',ar:'الأرض محاطة بأسهم مجال الجاذبية المتجهة نحو مركزها والتي تقصر كلما ابتعدنا. اسحب المجس الذهبي للخارج لقياس g = GmE/r² بدءًا من 9.8 N/kg عند السطح.'},
- params:[
-  {id:'rRe',hero:true,label:{en:'Probe distance r',ar:'بُعد المجس '+LRI('r')},min:1.00,max:5.00,step:.01,value:1.00,fmt:v=>(+v).toFixed(2)+' Rₑ'},
-  {id:'mp',label:{en:'Probe mass m',ar:'كتلة المجس '+LRI('m')},min:1,max:20,step:1,value:2,fmt:v=>v+' kg'}
- ],
- elements:[
-  {id:'arrows',label:{en:'Inward field arrows',ar:'أسهم المجال نحو المركز'},note:{en:'Every gravitational field vector points toward Earth’s centre, showing the direction a mass placed there would accelerate.',ar:'يشير كل سهم في مجال الجاذبية نحو مركز الأرض، موضحًا اتجاه القوة والتسارع لأي كتلة توضع في تلك النقطة.'}},
-  {id:'probe',label:{en:'Draggable field probe',ar:'مجس المجال القابل للسحب'},note:{en:'Drag the gold probe directly in the scene! Field strength g = Fg/m = GmE/r² is about 9.8 N/kg at the surface and does not depend on the probe’s mass m.',ar:'اسحب المجس الذهبي مباشرة في المشهد! شدة المجال '+LRI('g = Fg/m = GmE/r²')+' تساوي نحو '+LRI('9.8 N/kg')+' عند السطح ولا تعتمد على كتلة المجس.'}}
- ],
- beats:[
-  {label:{en:'At Earth’s surface: g ≈ 9.8 N/kg',ar:'عند سطح الأرض: '+LRI('g ≈ 9.8 N/kg')},cam:'observer',reset:true,set:{rRe:1.00,mp:2},play:true,focus:'probe',
-   caption:{en:'Earth surrounds itself with a gravitational field g = GmE/r² pointing toward Earth’s centre. At the surface (r = Rₑ = 6.38 × 10⁶ m), g ≈ 9.8 N/kg. Try dragging the gold probe outward!',ar:'تحيط الأرض نفسها بمجال جاذبية '+LRI('g = GmE/r²')+' يتجه نحو مركزها. عند السطح ('+LRI('r = Rₑ = 6.38 × 10⁶ m')+') تكون '+LRI('g ≈ 9.8 N/kg')+'. جرّب سحب المجس الذهبي للخارج!'}},
-  {label:{en:'Out at 2 Rₑ: field drops to ¼ (≈ 2.45 N/kg)',ar:'عند '+LRI('2 Rₑ')+': يهبط المجال إلى الربع ('+LRI('≈ 2.45 N/kg')+')'},cam:'observer',reset:false,set:{rRe:2.00,mp:2},play:true,focus:'arrows',
-   caption:{en:'Drag the probe to r = 2.00 Rₑ from Earth’s centre (one Earth radius above the surface). Because r is squared, g drops to ¼ of 9.8 N/kg ≈ 2.45 N/kg!',ar:'اسحب المجس إلى '+LRI('r = 2.00 Rₑ')+' من مركز الأرض (أي ارتفاع '+LRI('1 Rₑ')+' فوق السطح). لأن '+LRI('r')+' مربّعة، تهبط '+LRI('g')+' إلى ربع قيمتها أي نحو '+LRI('2.45 N/kg')+'!'}},
-  {label:{en:'Out at 3 Rₑ: field drops to 1/9 (≈ 1.09 N/kg)',ar:'عند '+LRI('3 Rₑ')+': يهبط المجال إلى التُّسع ('+LRI('≈ 1.09 N/kg')+')'},cam:'observer',reset:false,set:{rRe:3.00,mp:2},play:true,focus:'arrows',
-   caption:{en:'At r = 3.00 Rₑ (1.91 × 10⁷ m from Earth’s centre), the field arrows are much shorter: g = 9.8 ÷ 9 ≈ 1.09 N/kg.',ar:'عند '+LRI('r = 3.00 Rₑ')+' ('+LRI('1.91 × 10⁷ m')+' من مركز الأرض) تصبح أسهم المجال أقصر بكثير: '+LRI('g = 9.8 ÷ 9 ≈ 1.09 N/kg')+'.'}},
-  {label:{en:'Heavier probe: Fg grows, g stays the same!',ar:'مجس أثقل: تزداد '+LRI('Fg')+' وتبقى '+LRI('g')+' ثابتة!'},cam:'zoom',reset:false,set:{rRe:1.50,mp:10},play:true,focus:'probe',
-   caption:{en:'Make the probe 5× heavier (10 kg at r = 1.50 Rₑ). Force Fg = mg becomes 5× larger, so g = Fg/m = GmE/r² stays 4.35 N/kg — g measures Earth’s field at that spot!',ar:'اجعل كتلة المجس أكبر 5 مرات ('+LRI('10 kg')+' عند '+LRI('r = 1.50 Rₑ')+'). تزداد القوة '+LRI('Fg = mg')+' خمس مرات، فتبقى '+LRI('g = Fg/m = GmE/r²')+' مساوية لـ '+LRI('4.35 N/kg')+' دون تغيير!'}}
- ],
- module:FLD
-};
-function bindProbeDrag(){
- const kit=window.__grField;if(!kit||kit.__bound)return;kit.__bound=true;
- const el=kit.el;let pid=null;
- const hit2d=e=>{
-  const r=el.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
-  const bx=Fld2D.cx+Math.cos(kit.state.ang)*kit.P.rRe*Fld2D.RePx;
-  const by=Fld2D.cy-Math.sin(kit.state.ang)*kit.P.rRe*Fld2D.RePx;
-  const dx=px-Fld2D.cx,dy=Fld2D.cy-py;
-  return {hit:Math.hypot(px-bx,py-by)<38,rRe:Math.hypot(dx,dy)/Fld2D.RePx,ang:Math.atan2(dy,dx)};
+  },
+  three:is2d?null:{
+   fov:()=>45,
+   build(TH,sc){
+    lights(TH,sc);const g=GFL;
+    g.R=0.82;
+    g.stars=makeStars3D(TH,180,36);sc.add(g.stars);
+    g.earth=makeEarth3D(TH,g.R);sc.add(g.earth);
+    g.fArrows=[];
+    [[1.48,12,0x0a6a88],[2.40,12,0x2b8cbe],[3.50,12,0x64a6bd]].forEach(([rr,cnt,hex])=>{
+     const len=Math.max(.15,g.R*.82/(rr*rr)*1.85);
+     for(let i=0;i<cnt;i++){
+      const a=(i/cnt)*TAU,ux=Math.cos(a),uy=Math.sin(a);
+      const arw=new TH.ArrowHelper(new TH.Vector3(-ux,-uy,0),new TH.Vector3(ux*rr*g.R,uy*rr*g.R,0),len,hex,Math.min(.14,len*.38),Math.min(.10,len*.26));
+      sc.add(arw);g.fArrows.push({arw,rr});
+     }
+    });
+    [[0,0,1.55],[0,0,-1.55],[0,0,2.55],[0,0,-2.55]].forEach(([x,y,z])=>{
+     const rr=Math.abs(z),len=Math.max(.16,g.R*.82/(rr*rr)*1.85),sg=z>0?-1:1;
+     const arw=new TH.ArrowHelper(new TH.Vector3(0,0,sg),new TH.Vector3(0,0,z*g.R),len,0x2b8cbe,.13,.09);
+     sc.add(arw);g.fArrows.push({arw,rr});
+    });
+    g.probe=new TH.Group();
+    const body=new TH.Mesh(new TH.SphereGeometry(.125,20,16),new TH.MeshStandardMaterial({color:0xf59e0b,emissive:0x451a03,metalness:.45,roughness:.28}));
+    const ring=new TH.Mesh(new TH.TorusGeometry(.17,.018,10,24),new TH.MeshStandardMaterial({color:0xfef3c7,metalness:.5,roughness:.3}));
+    g.probe.add(body,ring);sc.add(g.probe);
+    g.aG=new TH.ArrowHelper(new TH.Vector3(-1,0,0),new TH.Vector3(),.8,0xd9534f,.18,.13);
+    g.rLine=polyLine(TH,0xf59e0b,2,.55);
+    g.lG=label3(TH,'g = 9.8 N/kg','#d9534f',.28);
+    sc.add(g.aG,g.rLine,g.lG);
+   },
+   update(TH,S,P,C){
+    const g=GFL,dark=C.dark,K=fldCalc(P),bg=dark?'rgba(15,24,34,.88)':'rgba(255,255,255,.92)';
+    g.stars.visible=dark;
+    const px=Math.cos(S.ang)*P.rRe*g.R,py=Math.sin(S.ang)*P.rRe*g.R;
+    g.probe.position.set(px,py,0);
+    g.probe.scale.setScalar(0.88+Math.cbrt(P.mp)*.10);
+    const ux=Math.cos(S.ang),uy=Math.sin(S.ang);
+    const gLen=Math.max(.18,Math.min(1.05,(K.g/9.8)*.92));
+    g.aG.setColor(new TH.Color(dark?0xff7b73:0xd9534f));
+    setArrow(TH,g.aG,px,py,.02,-ux,-uy,gLen,0);
+    setLine(g.rLine,[[0,0,0],[px,py,0]]);
+    relabel(g.lG,'g = '+K.gDisp,dark?'#ff8a80':'#c0392b',bg);
+    g.lG.position.set(px+ux*.35,py+uy*.35+.24,.08);
+   },
+   observer(){return {pos:[0,.25,9.0],look:[0,0,0]}},
+   zoom(S,P){
+    const R=.82,px=Math.cos(S.ang)*P.rRe*R,py=Math.sin(S.ang)*P.rRe*R;
+    return {pos:[px*.6,py*.6+.2,4.2],look:[px*.5,py*.5,0]};
+   },
+   ride(S,P){
+    const R=.82,px=Math.cos(S.ang)*P.rRe*R,py=Math.sin(S.ang)*P.rRe*R;
+    return {pos:[px*1.12,py*1.12,.38],look:[0,0,0]};
+   }
+  }
  };
+}
+const FLD_PARAMS=[
+ {id:'rRe',hero:true,label:{en:'Probe distance r',ar:'بُعد المجس '+LRI('r')},min:1.00,max:5.00,step:.01,value:1.00,fmt:v=>(+v).toFixed(2)+' Rₑ'},
+ {id:'mp',label:{en:'Probe mass m',ar:'كتلة المجس '+LRI('m')},min:1,max:20,step:1,value:2,fmt:v=>v+' kg'}
+];
+const FLD_ELEMENTS=[
+ {id:'arrows',label:{en:'Inward field arrows',ar:'أسهم المجال نحو المركز'},note:{en:'Every gravitational field vector points toward Earth’s centre, showing the direction a mass placed there would accelerate.',ar:'يشير كل سهم في مجال الجاذبية نحو مركز الأرض، موضحًا اتجاه القوة والتسارع لأي كتلة توضع في تلك النقطة.'}},
+ {id:'probe',label:{en:'Draggable field probe',ar:'مجس المجال القابل للسحب'},note:{en:'Drag the gold probe directly in the scene! Field strength g = Fg/m = GmE/r² is about 9.8 N/kg at the surface and does not depend on the probe’s mass m.',ar:isoAr('اسحب المجس الذهبي مباشرة في المشهد! شدة المجال g = Fg/m = GmE/r² تساوي نحو 9.8 N/kg عند السطح ولا تعتمد على كتلة المجس.','ar')}}
+];
+const FLD_BEATS=[
+ {label:{en:'At Earth’s surface: g ≈ 9.8 N/kg',ar:isoAr('عند سطح الأرض: g ≈ 9.8 N/kg','ar')},cam:'observer',reset:true,set:{rRe:1.00,mp:2},play:true,focus:'probe',
+  caption:{en:'Earth surrounds itself with a gravitational field g = GmE/r² pointing toward Earth’s centre. At the surface (r = Rₑ = 6.38 × 10⁶ m), g ≈ 9.8 N/kg. Try dragging the gold probe outward!',ar:isoAr('تحيط الأرض نفسها بمجال جاذبية g = GmE/r² يتجه نحو مركزها. عند السطح (r = Rₑ = 6.38 × 10⁶ m) تكون g ≈ 9.8 N/kg. جرّب سحب المجس الذهبي للخارج!','ar')}},
+ {label:{en:'Out at 2 Rₑ: field drops to ¼ (≈ 2.45 N/kg)',ar:isoAr('عند 2 Rₑ: يهبط المجال إلى الربع (≈ 2.45 N/kg)','ar')},cam:'observer',reset:false,set:{rRe:2.00,mp:2},play:true,focus:'arrows',
+  caption:{en:'Drag the probe to r = 2.00 Rₑ from Earth’s centre (one Earth radius above the surface). Because r is squared, g drops to ¼ of 9.8 N/kg ≈ 2.45 N/kg!',ar:isoAr('اسحب المجس إلى r = 2.00 Rₑ من مركز الأرض (أي ارتفاع 1 Rₑ فوق السطح). لأن r مربّعة، تهبط g إلى ربع قيمتها أي نحو 2.45 N/kg!','ar')}},
+ {label:{en:'Out at 3 Rₑ: field drops to 1/9 (≈ 1.09 N/kg)',ar:isoAr('عند 3 Rₑ: يهبط المجال إلى التُّسع (≈ 1.09 N/kg)','ar')},cam:'observer',reset:false,set:{rRe:3.00,mp:2},play:true,focus:'arrows',
+  caption:{en:'At r = 3.00 Rₑ (1.91 × 10⁷ m from Earth’s centre), the field arrows are much shorter: g = 9.8 ÷ 9 ≈ 1.09 N/kg.',ar:isoAr('عند r = 3.00 Rₑ (أي 1.91 × 10⁷ m من مركز الأرض) تصبح أسهم المجال أقصر بكثير: g = 9.8 ÷ 9 ≈ 1.09 N/kg.','ar')}},
+ {label:{en:'Heavier probe: Fg grows, g stays the same!',ar:isoAr('مجس أثقل: تزداد Fg وتبقى g ثابتة!','ar')},cam:'zoom',reset:false,set:{rRe:1.50,mp:10},play:true,focus:'probe',
+  caption:{en:'Make the probe 5× heavier (10 kg at r = 1.50 Rₑ). Force Fg = mg becomes 5× larger, so g = Fg/m = GmE/r² stays 4.35 N/kg — g measures Earth’s field at that spot!',ar:isoAr('اجعل كتلة المجس أكبر 5 مرات (10 kg عند r = 1.50 Rₑ). تزداد القوة Fg = mg خمس مرات، فتبقى g = Fg/m = GmE/r² مساوية لـ 4.35 N/kg دون تغيير!','ar')}}
+];
+const FLD3D_SPEC={id:'field3d',lang:'en',cam:'observer',title:SCREEN_TITLES.field3d,ui:{en:{ride:'From the probe'},ar:{ride:'من موقع المجس'}},
+ alt:{en:'3D Earth surrounded by inward gravitational field arrows and a draggable gold probe measuring g = GmE/r².',ar:'الأرض ثلاثية الأبعاد محاطة بأسهم مجال الجاذبية ومجس ذهبي قابل للسحب لقياس g = GmE/r².'},
+ params:FLD_PARAMS,elements:FLD_ELEMENTS,beats:FLD_BEATS,module:makeFldModule(false)};
+const FLD2D_SPEC={id:'field',lang:'en',no3d:true,title:SCREEN_TITLES.field,
+ alt:{en:'Flat 2D map of Earth’s inward gravitational field arrows with a draggable round handle on the probe.',ar:'خريطة ثنائية الأبعاد لأسهم مجال الجاذبية الأرضية مع مقبض دائري قابل للسحب على المجس.'},
+ params:FLD_PARAMS,elements:[],beats:[],module:makeFldModule(true)};
+
+function bindProbeDrag3D(){
+ const kit=KITS.field3d;if(!kit||kit.__bound)return;kit.__bound=true;
+ const el=kit.el;let pid=null;
  const ray3d=e=>{
   const cam=kit.camera,TH=window.THREE;if(!cam||!TH)return null;
   const r=el.getBoundingClientRect(),nx=((e.clientX-r.left)/r.width)*2-1,ny=-((e.clientY-r.top)/r.height)*2+1;
@@ -1430,16 +1796,15 @@ function bindProbeDrag(){
  };
  const stopDrag=()=>{kit.state.dragging=false;pid=null};
  el.addEventListener('pointerdown',e=>{
-  if(tab!=='field')return;
-  const h=kit.is3d?ray3d(e):hit2d(e);
-  if(!h||!h.hit)return;
+  if(tab!=='field3d'||!kit.is3d)return;
+  const h=ray3d(e);if(!h||!h.hit)return;
   e.stopImmediatePropagation();e.preventDefault();
   pid=e.pointerId;kit.state.dragging=true;try{el.setPointerCapture(pid)}catch(_){}
  },true);
  el.addEventListener('pointermove',e=>{
   if(!kit.state.dragging||e.pointerId!==pid)return;
   e.stopImmediatePropagation();
-  const h=kit.is3d?ray3d(e):hit2d(e);if(!h)return;
+  const h=ray3d(e);if(!h)return;
   kit.state.ang=h.ang;
   kit.state.dragR=+(clamp(h.rRe,1.00,5.00)).toFixed(2);
  },true);
@@ -1449,100 +1814,95 @@ function bindProbeDrag(){
  addEventListener('blur',stopDrag);
 }
 
-/* ======================= TAB 5: CHALLENGE (10 randomized GEN questions) ======================= */
-/* Covers: Fg = Gm₁m₂/r², ratio questions when mass or distance changes, equal & opposite forces,
-   r = Rₑ + h, orbital speed v = √(GmE/r), orbital period T = 2π√(r³/(GmE)), field strength g = GmE/r²,
-   and orbital speed independence of satellite mass.
-   Real student-mistake distractors: used altitude as r, forgot to square r, used r² in period instead of r³,
-   left km un-converted in the formula. */
-let chalLang='en';
-const cTr=(e,a)=>chalLang==='ar'?a:e,uOpt=(r,w,u,f)=>{const o=uniq(r,w,u,f);return chalLang==='ar'?o.map(LRI):o};
+/* =========================================================
+   CHALLENGE (10 randomized bilingual GEN questions)
+   ========================================================= */
+let chalRenderedLang='en';
+const cTr=(e,a)=>chalLang==='ar'?isoAr(a,'ar'):e;
+const uOpt=(r,w,u,f)=>{const o=uniq(r,w,u,f);return chalLang==='ar'?o.map(LRI):o};
 const GEN=[
- /* 1. Newton's law of universal gravitation Fg = Gm₁m₂/r² (Cavendish / lead spheres; forgot r² trap!) */
+ /* 1. Newton's law of universal gravitation Fg = Gm₁m₂/r² */
  ()=>{const m1=pick([7.26,10.0,15.0,20.0]),m2=pick([7.26,12.0,25.0,40.0]),r=pick([0.25,0.30,0.40,0.50]);
   const F=G_CONST*m1*m2/(r*r),f=v=>sciS(v,2);
   return [cTr(`Two lead spheres of masses ${m1} kg and ${m2} kg have their centres ${r.toFixed(2)} m apart. What is the gravitational force Fg between them? (G = 6.67 × 10⁻¹¹ N·m²/kg²)`,
-              `كرتان من الرصاص كتلتاهما ${LRI(m1+' kg')} و ${LRI(m2+' kg')} والمسافة بين مركزيهما ${LRI(r.toFixed(2)+' m')}. ما مقدار قوة التجاذب الكتلي ${LRI('Fg')} بينهما؟ (${LRI('G = 6.67 × 10⁻¹¹ N·m²/kg²')})`),
+              `كرتان من الرصاص كتلتاهما ${m1} kg و ${m2} kg والمسافة بين مركزيهما ${r.toFixed(2)} m. ما مقدار قوة التجاذب الكتلي Fg بينهما؟ (G = 6.67 × 10⁻¹¹ N·m²/kg²)`),
    uOpt(F,[G_CONST*m1*m2/r,G_CONST*m1*m2*r*r,G_CONST*(m1+m2)/(r*r)],' N',f),0,
    cTr(`Fg = Gm₁m₂ ÷ r² = (6.67 × 10⁻¹¹ × ${m1} × ${m2}) ÷ (${r.toFixed(2)})² = ${f(F)} N (remember to square r!).`,
-       `${LRI(`Fg = Gm₁m₂ ÷ r² = (6.67 × 10⁻¹¹ × ${m1} × ${m2}) ÷ (${r.toFixed(2)})² = ${f(F)} N`)} (لا تنسَ تربيع المسافة ${LRI('r')}!).`)]},
- /* 2. Proportional reasoning when mass and/or distance changes (forgot inverse square 1/r² trap!) */
+       `Fg = Gm₁m₂ ÷ r² = (6.67 × 10⁻¹¹ × ${m1} × ${m2}) ÷ (${r.toFixed(2)})² = ${f(F)} N (لا تنسَ تربيع المسافة r!).`)]},
+ /* 2. Proportional reasoning */
  ()=>{const F0=pick([12,18,24,36,48]),km=pick([1,2,3]),kr=pick([2,3]);
   const Fnew=F0*km/(kr*kr),f=v=>nf(v,2);
-  const mEn=km===1?'kept the same':`multiplied by ${km}`,mAr=km===1?'ثابتتين':`ضُربت إحداهما في ${LRI(km)}`;
+  const mEn=km===1?'kept the same':`multiplied by ${km}`,mAr=km===1?'ثابتتين':`ضُربت إحداهما في ${km}`;
   return [cTr(`Two masses attract each other with a gravitational force of ${F0} N. If the masses are ${mEn} and the distance between their centres is multiplied by ${kr}, what is the new gravitational force?`,
-              `تتجاذب كتلتان بقوة جاذبية مقدارها ${LRI(F0+' N')}. إذا بقيت الكتلتان ${mAr} وضُربت المسافة بين مركزيهما في ${LRI(kr)}، فما مقدار قوة التجاذب الجديدة؟`),
+              `تتجاذب كتلتان بقوة جاذبية مقدارها ${F0} N. إذا بقيت الكتلتان ${mAr} وضُربت المسافة بين مركزيهما في ${kr}، فما مقدار قوة التجاذب الجديدة؟`),
    uOpt(Fnew,[F0*km/kr,F0*km*kr*kr,F0*(km*km)/(kr*kr)],' N',f),0,
    cTr(`Fg ∝ m₁m₂ ÷ r²: multiplying m₁ by ${km} and r by ${kr} changes Fg by ${km} ÷ ${kr}² = ${km}/${kr*kr}, giving ${F0} × ${km} ÷ ${kr*kr} = ${f(Fnew)} N.`,
-       `بما أن ${LRI('Fg ∝ m₁m₂ ÷ r²')}، تتغير القوة بمعامل ${LRI(`${km} ÷ ${kr}² = ${km}/${kr*kr}`)}، فتصبح ${LRI(`${F0} × ${km} ÷ ${kr*kr} = ${f(Fnew)} N`)}.`)]},
- /* 3. Equal and opposite gravitational forces on unequal masses */
+       `بما أن Fg ∝ m₁m₂ ÷ r²، تتغير القوة بمعامل ${km} ÷ ${kr}² = ${km}/${kr*kr}، فتصبح ${F0} × ${km} ÷ ${kr*kr} = ${f(Fnew)} N.`)]},
+ /* 3. Equal and opposite forces */
  ()=>{const mSmall=pick([4,6,8,10]),mult=pick([2,3,4,5]),mBig=mSmall*mult,F=pick([2.4,3.9,5.0,7.5]);
   const rTxt=`${F.toFixed(1)} × 10⁻⁸ N`,w1=`${(F/mult).toFixed(2)} × 10⁻⁸ N`,w2=`${(F*mult).toFixed(1)} × 10⁻⁸ N`,w3=`${(F/(mult*mult)).toFixed(2)} × 10⁻⁸ N`;
   const opts=[rTxt,w1,w2,w3].map(s=>chalLang==='ar'?LRI(s):s);
   return [cTr(`Sphere A (${mBig} kg) is ${mult} times as massive as Sphere B (${mSmall} kg). Sphere A pulls on Sphere B with a gravitational force of ${rTxt}. With what gravitational force does Sphere B pull back on Sphere A?`,
-              `كتلة الكرة A (${LRI(mBig+' kg')}) تساوي ${LRI(mult)} أمثال كتلة الكرة B (${LRI(mSmall+' kg')}). تجذب الكرة A الكرة B بقوة ${LRI(rTxt)}. ما مقدار القوة التي تجذب بها الكرة B الكرة A؟`),
+              `كتلة الكرة A (${mBig} kg) تساوي ${mult} أمثال كتلة الكرة B (${mSmall} kg). تجذب الكرة A الكرة B بقوة ${rTxt}. ما مقدار القوة التي تجذب بها الكرة B الكرة A؟`),
    opts,0,
    cTr(`Gravitational forces between two objects are always equal in magnitude and opposite in direction (Fg = Gm₁m₂/r²): Sphere B pulls Sphere A with the exact same ${rTxt}.`,
-       `قوتا التجاذب بين جسمين متساويتان في المقدار ومتعاكستان في الاتجاه دائمًا (${LRI('Fg = Gm₁m₂/r²')}): تجذب B الكرة A بنفس المقدار ${LRI(rTxt)}.`)]},
- /* 4. Finding orbital radius r = Rₑ + h in meters (used altitude as r & left km un-converted traps!) */
+       `قوتا التجاذب بين جسمين متساويتان في المقدار ومتعاكستان في الاتجاه دائمًا (Fg = Gm₁m₂/r²): تجذب B الكرة A بنفس المقدار ${rTxt}.`)]},
+ /* 4. Orbital radius r = Rₑ + h */
  ()=>{const hKm=pick([225,420,620,850,1220]),rM=RE+hKm*1e3,f=v=>sciS(v,2);
   return [cTr(`A satellite orbits ${hKm} km above Earth's surface (Earth's radius Rₑ = 6.38 × 10⁶ m). What orbital radius r in meters must you substitute into v = √(GmE/r)?`,
-              `يدور قمر صناعي على ارتفاع ${LRI(hKm+' km')} فوق سطح الأرض (نصف قطر الأرض ${LRI('Rₑ = 6.38 × 10⁶ m')}). ما قيمة نصف القطر المداري ${LRI('r')} بالمتر التي يجب تعويضها في ${LRI('v = √(GmE/r)')}؟`),
+              `يدور قمر صناعي على ارتفاع ${hKm} km فوق سطح الأرض (نصف قطر الأرض Rₑ = 6.38 × 10⁶ m). ما قيمة نصف القطر المداري r بالمتر التي يجب تعويضها في v = √(GmE/r)؟`),
    uOpt(rM,[hKm*1e3,RE+hKm,RE-hKm*1e3],' m',f),0,
    cTr(`Convert altitude ${hKm} km = ${sciS(hKm*1e3,2)} m and add Earth's radius: r = Rₑ + h = 6.38 × 10⁶ + ${sciS(hKm*1e3,2)} = ${f(rM)} m.`,
-       `حوّل الارتفاع ${LRI(`${hKm} km = ${sciS(hKm*1e3,2)} m`)} وأضفه لنصف قطر الأرض: ${LRI(`r = Rₑ + h = 6.38 × 10⁶ + ${sciS(hKm*1e3,2)} = ${f(rM)} m`)}.`)]},
- /* 5. Orbital speed v = √(GmE/r) given altitude in km (used altitude as r & left km in formula traps!) */
+       `حوّل الارتفاع ${hKm} km = ${sciS(hKm*1e3,2)} m وأضفه لنصف قطر الأرض: r = Rₑ + h = 6.38 × 10⁶ + ${sciS(hKm*1e3,2)} = ${f(rM)} m.`)]},
+ /* 5. Orbital speed v = √(GmE/r) */
  ()=>{const hKm=pick([225,400,600,1000,1620]),rM=hKm===225?6.60e6:(RE+hKm*1e3),v=Math.sqrt(GM/rM),f=x=>sciS(x,2);
-  const vAltOnly=Math.sqrt(GM/(hKm*1e3)),vLeftKm=Math.sqrt(GM/((RE_KM+hKm))),vNoSqrt=GM/(rM*rM)*1e3;
+  const vAltOnly=Math.sqrt(GM/(hKm*1e3)),vLeftKm=Math.sqrt(GM/(RE_KM+hKm)),vNoSqrt=GM/(rM*rM)*1e3;
   return [cTr(`A satellite moves in a circular orbit ${hKm} km above Earth's surface (Rₑ = 6.38 × 10⁶ m, mE = 5.97 × 10²⁴ kg). What is its orbital speed v?`,
-              `يتحرك قمر صناعي في مدار دائري على ارتفاع ${LRI(hKm+' km')} فوق سطح الأرض (${LRI('Rₑ = 6.38 × 10⁶ m, mE = 5.97 × 10²⁴ kg')}). ما سرعته المدارية ${LRI('v')}؟`),
+              `يتحرك قمر صناعي في مدار دائري على ارتفاع ${hKm} km فوق سطح الأرض (Rₑ = 6.38 × 10⁶ m, mE = 5.97 × 10²⁴ kg). ما سرعته المدارية v؟`),
    uOpt(v,[vAltOnly,vLeftKm,vNoSqrt],' m/s',f),0,
    cTr(`First find r from Earth's centre: r = Rₑ + h ≈ ${sciS(rM,2)} m. Then v = √(GmE ÷ r) = ${f(v)} m/s.`,
-       `أوجد أولًا ${LRI('r')} من مركز الأرض: ${LRI(`r = Rₑ + h ≈ ${sciS(rM,2)} m`)}. ثم ${LRI(`v = √(GmE ÷ r) = ${f(v)} m/s`)}.`)]},
- /* 6. Orbital period T = 2π√(r³/(GmE)) given orbital radius r in km (used r² instead of r³ & left km traps!) */
+       `أوجد أولًا r من مركز الأرض: r = Rₑ + h ≈ ${sciS(rM,2)} m. ثم v = √(GmE ÷ r) = ${f(v)} m/s.`)]},
+ /* 6. Orbital period T in seconds */
  ()=>{const rKm=pick([6600,6700,8000,10000,12000]),rM=rKm*1e3,T=TAU*Math.sqrt((rM*rM*rM)/GM),f=x=>sciS(x,2);
   const tUsedR2=TAU*Math.sqrt((rM*rM)/GM),tLeftKm=TAU*Math.sqrt((rKm*rKm*rKm)/GM),tNo2Pi=Math.sqrt((rM*rM*rM)/GM);
   return [cTr(`A satellite circles Earth at an orbital radius of r = ${sciS(rKm,2)} km from Earth's centre (mE = 5.97 × 10²⁴ kg). What is its orbital period T in seconds?`,
-              `يدور قمر صناعي حول الأرض بنصف قطر مداري ${LRI(`r = ${sciS(rKm,2)} km`)} من مركز الأرض (${LRI('mE = 5.97 × 10²⁴ kg')}). ما زمنه الدوري ${LRI('T')} بالثواني؟`),
+              `يدور قمر صناعي حول الأرض بنصف قطر مداري r = ${sciS(rKm,2)} km من مركز الأرض (mE = 5.97 × 10²⁴ kg). ما زمنه الدوري T بالثواني؟`),
    uOpt(T,[tUsedR2,tLeftKm,tNo2Pi],' s',f),0,
    cTr(`Convert r to meters (${sciS(rM,2)} m) and cube r inside the root: T = 2π√(r³ ÷ GmE) = ${f(T)} s (do not use r² or leave km un-converted!).`,
-       `حوّل ${LRI('r')} إلى متر (${LRI(sciS(rM,2)+' m')}) وكعّب ${LRI('r³')} تحت الجذر: ${LRI(`T = 2π√(r³ ÷ GmE) = ${f(T)} s`)}.`)]},
- /* 7. Orbital period in minutes given altitude h above surface (used h as r & used r² instead of r³ traps!) */
+       `حوّل r إلى متر (${sciS(rM,2)} m) وكعّب r³ تحت الجذر: T = 2π√(r³ ÷ GmE) = ${f(T)} s.`)]},
+ /* 7. Orbital period in minutes */
  ()=>{const hKm=pick([500,1000,1620,2620]),rM=RE+hKm*1e3,Tmin=(TAU*Math.sqrt((rM*rM*rM)/GM))/60,f=x=>sciCh(x,2);
-  const wAltOnly=(TAU*Math.sqrt(Math.pow(hKm*1e3,3)/GM))/60;
-  const wUsedR2=(TAU*Math.sqrt((rM*rM)/GM))/60;
-  const wSec=TAU*Math.sqrt((rM*rM*rM)/GM);
+  const wAltOnly=(TAU*Math.sqrt(Math.pow(hKm*1e3,3)/GM))/60,wUsedR2=(TAU*Math.sqrt((rM*rM)/GM))/60,wSec=TAU*Math.sqrt((rM*rM*rM)/GM);
   return [cTr(`A weather satellite orbits at an altitude of ${hKm} km above Earth's surface (Rₑ = 6.38 × 10⁶ m, mE = 5.97 × 10²⁴ kg). How many minutes does one full orbit take?`,
-              `يدور قمر أرصاد جوية على ارتفاع ${LRI(hKm+' km')} فوق سطح الأرض (${LRI('Rₑ = 6.38 × 10⁶ m, mE = 5.97 × 10²⁴ kg')}). كم دقيقة يستغرق لإتمام دورة كاملة؟`),
+              `يدور قمر أرصاد جوية على ارتفاع ${hKm} km فوق سطح الأرض (Rₑ = 6.38 × 10⁶ m, mE = 5.97 × 10²⁴ kg). كم دقيقة يستغرق لإتمام دورة كاملة؟`),
    uOpt(Tmin,[wAltOnly,wUsedR2,wSec],' min',f),0,
    cTr(`r = 6.38 × 10⁶ + ${(hKm/1e3).toFixed(2)} × 10⁶ = ${sciS(rM,2)} m. Then T = 2π√(r³ ÷ GmE) ÷ 60 ≈ ${f(Tmin)} min.`,
-       `${LRI(`r = Rₑ + h = ${sciS(rM,2)} m`)}، ومنها ${LRI(`T = 2π√(r³ ÷ GmE) ÷ 60 ≈ ${f(Tmin)} min`)}.`)]},
- /* 8. Gravitational field strength g = GmE/r² at an altitude h in km (used altitude as r, forgot r², left km traps!) */
+       `r = Rₑ + h = ${sciS(rM,2)} m، ومنها T = 2π√(r³ ÷ GmE) ÷ 60 ≈ ${f(Tmin)} min.`)]},
+ /* 8. Gravitational field strength g at altitude h */
  ()=>{const hKm=pick([1620,3190,4620,6380]),rM=RE+hKm*1e3,g=GM/(rM*rM),f=x=>sciCh(x,2);
   const wAlt=GM/Math.pow(hKm*1e3,2),wNoSq=GM/rM,wKm=GM/Math.pow(RE_KM+hKm,2);
   return [cTr(`What is Earth's gravitational field strength g at an altitude of ${hKm} km above Earth's surface? (Rₑ = 6.38 × 10⁶ m, mE = 5.97 × 10²⁴ kg)`,
-              `ما شدة مجال الجاذبية الأرضية ${LRI('g')} على ارتفاع ${LRI(hKm+' km')} فوق سطح الأرض؟ (${LRI('Rₑ = 6.38 × 10⁶ m, mE = 5.97 × 10²⁴ kg')})`),
+              `ما شدة مجال الجاذبية الأرضية g على ارتفاع ${hKm} km فوق سطح الأرض؟ (Rₑ = 6.38 × 10⁶ m, mE = 5.97 × 10²⁴ kg)`),
    uOpt(g,[wAlt,wNoSq,wKm],' N/kg',f),0,
    cTr(`Measure r from Earth's centre in meters: r = 6.38 × 10⁶ + ${sciS(hKm*1e3,2)} = ${sciS(rM,2)} m. Then g = GmE ÷ r² ≈ ${f(g)} N/kg.`,
-       `قِس ${LRI('r')} من مركز الأرض بالمتر: ${LRI(`r = Rₑ + h = ${sciS(rM,2)} m`)}، ثم ${LRI(`g = GmE ÷ r² ≈ ${f(g)} N/kg`)}.`)]},
- /* 9. Inverse-square field g at an altitude of n·Rₑ above Earth's surface (used altitude n·Rₑ instead of r = (n+1)Rₑ trap!) */
+       `قِس r من مركز الأرض بالمتر: r = Rₑ + h = ${sciS(rM,2)} m، ثم g = GmE ÷ r² ≈ ${f(g)} N/kg.`)]},
+ /* 9. Inverse-square field g at altitude n·Rₑ */
  ()=>{const nAlt=pick([1,2,3]),rMult=nAlt+1,g0=9.8,g=g0/(rMult*rMult),f=x=>nf(x,2);
   const wAltAsR=nAlt===1?g0*0.5:g0/(nAlt*nAlt),wNoSq=g0/rMult,wMult=g0*rMult;
   return [cTr(`At Earth's surface (1 Rₑ from Earth's centre), g = 9.8 N/kg. What is g at an altitude of ${nAlt} Rₑ ABOVE Earth's surface?`,
-              `عند سطح الأرض (على بُعد ${LRI('1 Rₑ')} من المركز) تكون ${LRI('g = 9.8 N/kg')}. كم تبلغ ${LRI('g')} على ارتفاع ${LRI(nAlt+' Rₑ')} فوق سطح الأرض؟`),
+              `عند سطح الأرض (على بُعد 1 Rₑ من المركز) تكون g = 9.8 N/kg. كم تبلغ g على ارتفاع ${nAlt} Rₑ فوق سطح الأرض؟`),
    uOpt(g,[wAltAsR,wNoSq,wMult],' N/kg',f),0,
    cTr(`An altitude of ${nAlt} Rₑ above the surface means r = 1 Rₑ + ${nAlt} Rₑ = ${rMult} Rₑ from Earth's centre! So g = 9.8 ÷ ${rMult}² = ${f(g)} N/kg.`,
-       `الارتفاع ${LRI(nAlt+' Rₑ')} فوق السطح يعني أن البُعد عن المركز هو ${LRI(`r = 1 Rₑ + ${nAlt} Rₑ = ${rMult} Rₑ`)}! إذن ${LRI(`g = 9.8 ÷ ${rMult}² = ${f(g)} N/kg`)}.`)]},
- /* 10. Satellite mass independence in v = √(GmE/r) with changing masses & speeds */
+       `الارتفاع ${nAlt} Rₑ فوق السطح يعني أن البُعد عن المركز هو r = 1 Rₑ + ${nAlt} Rₑ = ${rMult} Rₑ! إذن g = 9.8 ÷ ${rMult}² = ${f(g)} N/kg.`)]},
+ /* 10. Satellite mass independence */
  ()=>{const mSat=pick([350,500,800,1200]),k=pick([2,3,4]),v0=pick([7.77,7.50,6.80,3.07]),f=x=>nf(x,2);
   return [cTr(`A ${mSat} kg satellite moves in a circular orbit around Earth at speed ${v0.toFixed(2)} km/s. A second satellite of mass ${mSat*k} kg (${k}× heavier) is placed in the exact same circular orbit. What orbital speed must it have?`,
-              `قمر صناعي كتلته ${LRI(mSat+' kg')} يدور في مدار دائري حول الأرض بسرعة ${LRI(v0.toFixed(2)+' km/s')}. وُضع قمر صناعي ثانٍ كتلته ${LRI((mSat*k)+' kg')} (أثقل بـ ${LRI(k)} مرات) في نفس المدار الدائري تمامًا. ما السرعة المدارية اللازمة له؟`),
+              `قمر صناعي كتلته ${mSat} kg يدور في مدار دائري حول الأرض بسرعة ${v0.toFixed(2)} km/s. وُضع قمر صناعي ثانٍ كتلته ${mSat*k} kg (أثقل بـ ${k} مرات) في نفس المدار الدائري تمامًا. ما السرعة المدارية اللازمة له؟`),
    uOpt(v0,[v0*Math.sqrt(k),v0/Math.sqrt(k),v0*k],' km/s',f),0,
    cTr(`In v = √(GmE/r), the satellite's own mass cancels out! Any satellite at the same orbital radius r around Earth travels at ${v0.toFixed(2)} km/s.`,
-       `في المعادلة ${LRI('v = √(GmE/r)')} تُختصر كتلة القمر الصناعي تمامًا! أي قمر صناعي في نفس المدار ${LRI('r')} له نفس السرعة ${LRI(v0.toFixed(2)+' km/s')}.`)]}
+       `في المعادلة v = √(GmE/r) تُختصر كتلة القمر الصناعي تمامًا! أي قمر صناعي في نفس المدار r له نفس السرعة ${v0.toFixed(2)} km/s.`)]}
 ];
 
-/* ---------- Challenge language toggle ---------- */
 function syncChalUI(){
  const A=chalLang==='ar',box=$('#chalBox');
  if(box){box.setAttribute('dir',A?'rtl':'ltr');box.setAttribute('lang',A?'ar':'en')}
@@ -1552,7 +1912,7 @@ function syncChalUI(){
  if(nx)nx.textContent=A?'السؤال التالي':'Next question';
  if(sc)sc.textContent=A?'النتيجة '+score+' من '+tries:'Score '+score+' / '+tries;
 }
-if($('#qLang'))$('#qLang').onclick=()=>{chalLang=chalLang==='en'?'ar':'en';syncChalUI();lastG=-1;nextQ()};
+if($('#qLang'))$('#qLang').onclick=()=>syncLanguage(chalLang==='en'?'ar':'en','chal');
 if($('#qOpts'))$('#qOpts').addEventListener('click',()=>{
  if(chalLang!=='ar'||!answered)return;
  const sc=$('#score'),st=$('#qStatus');
@@ -1560,33 +1920,57 @@ if($('#qOpts'))$('#qOpts').addEventListener('click',()=>{
  if(st)st.textContent=st.textContent.replace(/^Correct\. /,'صحيح. ').replace(/^Not quite\. /,'ليس تمامًا. ');
 });
 
-/* ---------- Reset hook, topbar a11y, draw & start ---------- */
+/* ---------- Screen registry, reset, topbar a11y, draw & start ---------- */
+const SCREENS=[
+ ['law3d','__grLaw3d',LAW3D_SPEC,'#p-law3d',null],
+ ['law','__grLaw',LAW2D_SPEC,'#p-law',null],
+ ['cannon3d','__grCannon3d',CAN3D_SPEC,'#p-cannon3d',null],
+ ['cannon','__grCannon',CAN2D_SPEC,'#p-cannon',null],
+ ['sat3d','__grSat3d',SAT3D_SPEC,'#p-sat3d',null],
+ ['sat','__grSat',SAT2D_SPEC,'#p-sat',null],
+ ['field3d','__grField3d',FLD3D_SPEC,'#p-field3d',bindProbeDrag3D],
+ ['field','__grField',FLD2D_SPEC,'#p-field',null]
+];
 window.__gravReset=function(){
- const map={law:'__grLaw',cannon:'__grCannon',sat:'__grSat',field:'__grField'};
- const k=map[tab];
- if(k&&window[k])window[k].goBeat(0);
- else if(tab==='chal'){score=0;tries=0;syncChalUI();nextQ()}
+ const kit=KITS[tab];
+ if(kit){
+  if(tab.endsWith('3d')){kit.goBeat(0)}
+  else{
+   const defaults={law:{m1:7.26,m2:7.26,r:0.30},cannon:{v0:3.00},sat:{h:225,spd:2},field:{rRe:1.00,mp:2}}[tab];
+   if(tab==='law')kit.state.ref=null;
+   if(tab==='sat')kit.state.freefall=false;
+   if(tab==='cannon'){kit.state.__noAutoFire=true;setKitParams('#p-'+tab,tab,kit,defaults);kit.state.__noAutoFire=false;canFire(kit.state,3.00,false);kit.play(true)}
+   else if(defaults)setKitParams('#p-'+tab,tab,kit,defaults);
+  }
+ }else if(tab==='chal'){score=0;tries=0;syncChalUI();nextQ()}
 };
+window.__gravScreen=function(id){
+ syncChromeLang(gravLang);
+ if(id==='chal'&&chalRenderedLang!==chalLang){lastG=-1;nextQ();chalRenderedLang=chalLang}
+};
+
 function drawAll(){
  if(!C.ink)readColors();
- [['law','__grLaw',LAW_SPEC,'#p-law',()=>ensureLawExtra(lawLang)],
-  ['cannon','__grCannon',CAN_SPEC,'#p-cannon',()=>ensureCanExtra(canLang)],
-  ['sat','__grSat',SAT_SPEC,'#p-sat',()=>ensureSatExtra(satLang)],
-  ['field','__grField',FLD_SPEC,'#p-field',()=>{ensureFldExtra(fldLang);bindProbeDrag()}]].forEach(([t,k,sp,el,bind])=>{
+ SCREENS.forEach(([t,winKey,sp,sel,bind])=>{
   if(tab===t){
-   if(!window[k]){
-    window[k]=SimKit.mount($(el),sp);
+   if(!KITS[t]){
+    sp.lang=gravLang;
+    const kit=SimKit.mount($(sel),sp);
+    KITS[t]=kit;window[winKey]=kit;
     if(bind)bind();
    }
-   window[k].setActive(true);
-  }else if(window[k])window[k].setActive(false);
+   KITS[t].setActive(true);
+  }else if(KITS[t]){
+   KITS[t].setActive(false);
+  }
  });
+ syncChromeLang(gravLang);
 }
 function syncTopbarA11y(){
  const fsB=$('[data-tool="fs"]'),thB=$('[data-tool="theme"]');
  if(fsB&&!fsB.getAttribute('aria-label'))fsB.setAttribute('aria-label','Full screen');
  if(thB){const sp=thB.querySelector('span');thB.setAttribute('aria-label',(sp&&sp.textContent.trim())||'Toggle dark or light theme')}
 }
-const thTool=$('[data-tool="theme"]');if(thTool)thTool.addEventListener('click',()=>setTimeout(syncTopbarA11y,20));
+const thTool=$('[data-tool="theme"]');if(thTool)thTool.addEventListener('click',()=>setTimeout(()=>{syncTopbarA11y();syncChromeLang(gravLang)},20));
 addEventListener('resize',drawAll);
 readColors();nextQ();themeLabel();syncTopbarA11y();drawAll();

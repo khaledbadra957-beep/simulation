@@ -5,20 +5,36 @@
  "tag": "Physics · G10",
  "tabs": [
   [
+   "law3d",
+   "Gravitation 3D"
+  ],
+  [
    "law",
-   "Universal gravitation"
+   "Gravitation 2D"
+  ],
+  [
+   "cannon3d",
+   "Cannon 3D"
   ],
   [
    "cannon",
-   "Newton's cannon"
+   "Cannon 2D"
+  ],
+  [
+   "sat3d",
+   "Satellites 3D"
   ],
   [
    "sat",
-   "Satellites"
+   "Satellites 2D"
+  ],
+  [
+   "field3d",
+   "Field 3D"
   ],
   [
    "field",
-   "Gravitational field"
+   "Field 2D"
   ],
   [
    "chal",
@@ -44,12 +60,12 @@
   "start": ".sk-wrap .transport .btn.primary"
  },
  "ph": {
-  "intro": "[data-tab=\"law\"]",
+  "intro": "[data-tab=\"law3d\"]",
   "game": "[data-tab=\"chal\"]",
   "ex": "[data-tab=\"sat\"]"
  },
- "prep": "(()=>{const go=(k,n,t)=>{if(!window[k])drawAll();const K=window[k];if(K){K.goBeat(n);if(t!=null)K.state.t=t}};if(tab==='law')go('__grLaw',0,0.4);if(tab==='cannon'){go('__grCannon',2,0);const K=window.__grCannon;if(K)for(let i=0;i<180;i++)CAN.step(0.03,K.P,K.state)}if(tab==='sat')go('__grSat',0,0.6);if(tab==='field')go('__grField',1,0.3)})()",
- "cardscreen": "cannon",
+ "prep": "(()=>{const go=(k,n,t)=>{if(!window[k])drawAll();const K=window[k];if(K){if(K.goBeat)K.goBeat(n);if(t!=null)K.state.t=t}};if(tab==='law3d')go('__grLaw3d',0,0.4);if(tab==='law')go('__grLaw',0,0.4);if(tab==='cannon3d'||tab==='cannon'){const k=tab==='cannon3d'?'__grCannon3d':'__grCannon';go(k,2,0);const K=window[k];if(K){canAct(K.state,'beat3');for(let i=0;i<180;i++)canStep(0.03,K.P,K.state)}}if(tab==='sat3d')go('__grSat3d',0,0.6);if(tab==='sat')go('__grSat',0,0.6);if(tab==='field3d')go('__grField3d',1,0.3);if(tab==='field')go('__grField',1,0.3)})()",
+ "cardscreen": "cannon3d",
  "guide": {
   "big": "Every two masses in the universe attract each other with equal and opposite gravitational forces Fg = Gm₁m₂/r² (G = 6.67 × 10⁻¹¹ N·m²/kg²). Measuring G on Cavendish's torsion balance made it possible to find Earth's mass. A satellite in orbit is continually falling around the curved Earth at speed v = √(GmE/r) with period T = 2π√(r³/(GmE)), where r is measured from Earth's centre, inside Earth's inward gravitational field g = GmE/r².",
   "tryThis": [
