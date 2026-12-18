@@ -247,3 +247,34 @@ html[data-screen="intro"] #p-mirrors :is(.mb-card,.transport .sk-graphs,.transpo
 .mr-knob{cursor:ns-resize;touch-action:none;outline:none}
 .mr-knob[data-knob="f"]{cursor:ew-resize}
 .mr-knob:focus-visible .ring{stroke:#fff;stroke-width:4}
+/* Tap a part of the ray diagram: a small card with its meaning and its own values */
+.mr-pick{fill:transparent;cursor:pointer;outline:none}
+rect.mr-pick[data-pick="C"],rect.mr-pick[data-pick="F"],rect.mr-pick[data-pick="V"]{fill:#ffffff00}
+rect.mr-pick[data-pick="C"]:hover,rect.mr-pick[data-pick="F"]:hover,rect.mr-pick[data-pick="V"]:hover{fill:#ffffff1f}
+.mr-pick[data-pick="mirror"]:hover{fill:#a3d8ee1a}
+.mr-pick:focus-visible,.mr-image[data-pick]:focus-visible,.mr-object:focus-visible{outline:none;stroke:#fff;stroke-width:2;stroke-dasharray:4 3}
+.mr-image[data-pick]{cursor:pointer}
+.mr-tip{margin:0;display:flex;gap:8px;align-items:flex-start;font-weight:600;line-height:1.5}
+.mr-card{position:absolute;z-index:5;width:min(290px,calc(100% - 16px));padding:10px 12px 12px;border-radius:12px;
+ background:#0b1b26f2;color:#eaf6fd;border:1px solid #6fb7d4;box-shadow:0 10px 28px #0008;font-size:15px;line-height:1.45}
+.mr-card[hidden]{display:none}
+.mr-card.mr-card-dock{position:static;width:auto;margin:6px 0 0}
+.mr-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mr-card-head strong{font-size:17px}
+.mr-card-x{min-width:44px;min-height:44px;margin:-8px -8px -8px 0;background:none;border:0;color:inherit;font-size:24px;cursor:pointer;border-radius:8px}
+.mr-card-x:hover,.mr-card-x:focus-visible{background:#ffffff1a}
+.mr-card p{margin:2px 0 8px}
+.mr-card-means{color:#c3dbe7}
+.mr-card-kind{font-weight:700}
+.mr-card-num{font-family:var(--data);font-size:14px;white-space:pre-wrap}
+.mr-card .seg{display:flex;gap:6px;margin-bottom:8px}
+.mr-card .seg .btn{flex:1;min-height:44px}
+.mr-stepper{display:grid;grid-template-columns:1fr 44px 76px 44px;align-items:center;gap:4px;margin-top:6px}
+.mr-stepper span{font-weight:600}
+.mr-stepper button{min-height:44px;border-radius:10px;border:1px solid #6fb7d4;background:#173447;color:#fff;font-size:22px;cursor:pointer}
+.mr-stepper button:hover:not(:disabled){background:#21495f}
+.mr-stepper button:disabled{opacity:.35;cursor:default}
+.mr-stepper output{text-align:center;font-family:var(--data);font-weight:700}
+/* Lines, dots and labels never catch a tap; only the tappable parts and handles do. */
+#p-mirrors .mr-board svg *{pointer-events:none}
+#p-mirrors .mr-board svg :is([data-pick],[data-knob]),#p-mirrors .mr-board svg :is([data-pick],[data-knob]) *{pointer-events:auto}

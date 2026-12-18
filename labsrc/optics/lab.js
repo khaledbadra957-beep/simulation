@@ -1317,7 +1317,7 @@ const mirrorLesson=(()=>{
  const initial=()=>({activity:'image',f:10,d:15,h:5,far:false,cover:false,screen:false,
    rays:[true,true,true,false],example:'8',parabola:false,normals:true,rough:false,
    /* OWN NUMBERS */ aperture:58,angle:30,double:false,stand:150});
- let s=initial(),host,pane,bar,stage,svg,drag,frame,view=true,step=0,motion=null;
+ let s=initial(),host,pane,bar,stage,svg,drag,frame,view=true,step=0,motion=null,card,pick=null,press=null;
  const t=(en,ar)=>tr(opticsLang,en,ar),get=id=>host.querySelector('#mr-'+id);
  const fmt=v=>String(+v.toFixed(3)).replace('-','−'),signed=v=>(v>0?'+':'')+fmt(v);
  const bdi=v=>'<bdi dir="ltr">'+v+'</bdi>';
@@ -1394,10 +1394,12 @@ const mirrorLesson=(()=>{
   }
   function arrowAt(x,y,Y,col,ghost=false,object=false,dim=false){
    const len=Math.abs(Y-y),a=Math.sign(Y-y)*Math.min(small?12:17,len*.5);
-   out+='<g class="'+(object?(s.activity==='image'?'mr-object':'mr-person'):'mr-image')+'" opacity="'+(object?1:(ghost?.81:1)*(dim?.52:1))+'">';
+   const pickable=s.activity==='image',kind=object?'object':'image';
+   out+='<g class="'+(object?(pickable?'mr-object':'mr-person'):'mr-image')+'" opacity="'+(object?1:(ghost?.81:1)*(dim?.52:1))+'"'+
+    (pickable?' data-pick="'+kind+'" tabindex="0" role="button" aria-label="'+(object?t('Object: tap to change','الجسم: انقر لتغييره'):t('Image: tap to see what it is','الصورة: انقر لمعرفة نوعها'))+'"':'')+'>';
    line(x,y,x,Y-a*.66,col,small?4:6,ghost?'6 4':'');
    out+='<path fill="'+col+'" d="M'+x+' '+Y+'l'+a*.54+' '+(-a)+'h'+(-a*1.08)+'Z"/>';
-   if(object&&s.activity==='image')out+='<rect x="'+(x-22)+'" y="'+(Y-16)+'" width="44" height="'+Math.max(44,len+28)+'" fill="transparent"/>';
+   if(pickable)out+='<rect x="'+(x-22)+'" y="'+(Y-16)+'" width="44" height="'+Math.max(44,len+28)+'" fill="transparent"/>';
    out+='</g>';
   }
   function axis(y,marks){
@@ -1429,6 +1431,7 @@ const mirrorLesson=(()=>{
   const arc='M'+(V+sag)+' 13 A'+radius+' '+radius+' 0 0 '+(convex?0:1)+' '+(V+sag)+' '+(h-13);
 
   line(V,14,V,h-14,'#adcfde',1.5);
+  g.add('<rect class="mr-pick" data-pick="mirror" tabindex="0" role="button" aria-label="'+t('Mirror: tap to change','المرآة: انقر لتغييرها')+'" x="'+(V-(small?14:20))+'" y="13" width="'+(small?28:40)+'" height="'+(h-26)+'" fill="transparent"/>');
   const path=document.createElementNS('http://www.w3.org/2000/svg','path');
   path.setAttribute('d',arc);path.setAttribute('fill','none');path.setAttribute('stroke','#a3d8ee');
   path.setAttribute('stroke-width',small?5:8);path.setAttribute('stroke-linecap','round');
@@ -1478,16 +1481,19 @@ const mirrorLesson=(()=>{
    else if(off)label(virtual?w-74:73,virtual?23:h-14,virtual?t('Virtual image →','صورة وهمية →'):t('← Real image','← صورة حقيقية'),violet);
    else arrowAt(I,Y,B(hi),violet,virtual,false,cover);
   }
-  if(!far)arrowAt(O,Y,T,gold,false,true);
   axis(Y,[['C',C],['F',F],['V',V]]);
   // Round handles: pull the top of the object for its height, slide F for the focal length.
   if(!far){
    const R=small?9:11,knob=(kind,x,y,name,now,min,max,arrows)=>g.add('<g class="mr-knob" data-knob="'+kind+'" tabindex="0" role="slider" aria-label="'+name+'" aria-valuemin="'+min+'" aria-valuemax="'+max+'" aria-valuenow="'+now+'" aria-valuetext="'+now+' cm">'+
     '<circle cx="'+x+'" cy="'+y+'" r="24" fill="transparent"/><circle class="ring" cx="'+x+'" cy="'+y+'" r="'+R+'" fill="#0f2233" stroke="'+(kind==='h'?gold:'#e8f4fa')+'" stroke-width="2.5"/>'+
     '<path d="'+arrows(x,y,R*.5)+'" fill="'+(kind==='h'?gold:'#e8f4fa')+'"/></g>');
-   knob('h',O,T-(small?20:26),t('Object height','طول الجسم'),H,1,7,(x,y,a)=>'M'+x+' '+(y-a*1.25)+'l'+a+' '+a+'h'+(-2*a)+'ZM'+x+' '+(y+a*1.25)+'l'+a+' '+(-a)+'h'+(-2*a)+'Z');
    knob('f',F,Y,t('Focal length','البعد البؤري'),Math.abs(f),3,15,(x,y,a)=>'M'+(x-a*1.25)+' '+y+'l'+a+' '+a+'v'+(-2*a)+'ZM'+(x+a*1.25)+' '+y+'l'+(-a)+' '+a+'v'+(-2*a)+'Z');
+   // The object sits above the F handle, so a tap on the arrow always reaches the arrow.
+   arrowAt(O,Y,T,gold,false,true);
+   knob('h',O,T-(small?20:26),t('Object height','طول الجسم'),H,1,7,(x,y,a)=>'M'+x+' '+(y-a*1.25)+'l'+a+' '+a+'h'+(-2*a)+'ZM'+x+' '+(y+a*1.25)+'l'+a+' '+(-a)+'h'+(-2*a)+'Z');
   }
+  for(const [name,x] of [['C',C],['F',F],['V',V]])if(x>4&&x<w-4)
+   g.add('<rect class="mr-pick" data-pick="'+name+'" tabindex="0" role="button" aria-label="'+name+': '+t('tap to see what it means','انقر لمعرفة معناه')+'" x="'+(x-15)+'" y="'+(Y+7)+'" width="30" height="24" rx="6"/>');
   g.finish();svg.prepend(path);
   if(motion)prepareTrace();
   const title=!img?t('No finite image','لا تتكوّن صورة على بُعد محدود'):
@@ -1501,7 +1507,7 @@ const mirrorLesson=(()=>{
    d===2*f?t('At C, directly below the object.','عند مركز التكور أسفل الجسم مباشرةً.'):
    d>2*f?t('Between F and C.','بين البؤرة ومركز التكور.'):t('Beyond C, in front of the mirror.','أبعد من مركز التكور أمام المرآة.');
   let note=where;
-  if(!far&&!cover&&!step&&!screen&&!omitted&&img)note+=' '+t('Drag the yellow arrow to move it. Pull a round handle to change its height or F.','اسحب السهم الأصفر لتحريكه، واسحب أحد المقبضين الدائريين لتغيير طوله أو البؤرة.');
+  if(!far&&!cover&&!step&&!screen&&!omitted&&img)note+=' '+t('Tap any part to change it. Drag the yellow arrow to move it.','انقر أي جزء لتغييره، واسحب السهم الأصفر لتحريكه.');
   if(step===1)note=t('One ray is not enough. Add the ray to V.','لا يكفي شعاع واحد. أضف الشعاع المتجه إلى القطب.');
   if(cover)note+=' '+(!img?'':t('The whole image remains, but dimmer.','تبقى الصورة كاملة وتقلّ إضاءتها.'));
   if(screen&&reveal&&virtual)note+=' '+t('No light reaches a screen behind the mirror.','لا يصل الضوء إلى شاشة خلف المرآة.');
@@ -1658,9 +1664,10 @@ const mirrorLesson=(()=>{
    [t('Curved mirrors','المرايا الكروية'),t('Spherical vs parabolic','الكروية والقطع المكافئ'),t('Law of reflection','قانون الانعكاس'),t('Plane mirror','المرآة المستوية')][i]]),s.activity)+'</label>';
   let html='';
   if(image){
+   html+='<p class="mr-tip">'+t('Tap the mirror, the yellow arrow, the image or a letter to change it or see what it means.','انقر المرآة أو السهم الأصفر أو الصورة أو أحد الحروف لتغييره أو لمعرفة معناه.')+'</p>';
+   html+='<details class="mr-more" id="mr-more"'+(s.more?' open':'')+'><summary>'+t('More settings','إعدادات أخرى')+'</summary>';
    html+='<div class="mr-lead">'+t('Mirror','المرآة')+'</div>'+pair('sign',t('Concave','مقعّرة'),t('Convex','محدّبة'),s.f<0);
    html+=slider('d',t('Object distance','بُعد الجسم')+' '+bdi('dₒ'),1,45,.1);
-   html+='<details class="mr-more" id="mr-more"'+(s.more?' open':'')+'><summary>'+t('More settings','إعدادات أخرى')+'</summary>';
    html+='<div class="mr-zones" dir="ltr">'+[t('Distant','بعيد جدًا'),'dₒ > 2f','C','F–C','F','dₒ < f'].map((name,i)=>button('zone'+i,name,false)).join('')+'</div>';
   }
   if(beam)html+=slider('f',t('Focal length','البعد البؤري')+' '+bdi('f'),3,15);
@@ -1682,6 +1689,7 @@ const mirrorLesson=(()=>{
   pane.querySelector('.mr-group')?.remove();
   pane.insertAdjacentHTML('beforeend','<div class="group mr-group">'+html+other+'</div>');
   get('more')?.addEventListener('toggle',e=>{s.more=e.target.open});
+  closeCard();
   get('key').innerHTML=image?'<b>C</b> '+t('centre of the mirror’s circle','مركز دائرة المرآة')+'<b>F</b> '+t('focal point: parallel rays meet here','البؤرة: تلتقي عندها الأشعة الموازية')+'<b>V</b> '+t('middle of the mirror','منتصف المرآة'):'';
   get('key').hidden=!image;
   get('legend').innerHTML=image||s.activity==='plane'?
@@ -1817,6 +1825,89 @@ const mirrorLesson=(()=>{
     'F البؤرة، وC مركز التكور، وV القطب. نستخدم المماس عند القطب في رسم الأشعة القريبة من المحور.')+'</p>';
   }
   ({image:imageView,beam:beamView,reflection:reflectionView,plane:planeView})[s.activity](g);
+  refreshCard();
+ }
+
+ // Tap a part of the drawing: a small card next to it says what the part is
+ // and holds only the values that belong to it.
+ const r1=v=>signed(Math.round(v*10)/10);
+ function stepper(key,name,symbol){
+  return '<div class="mr-stepper"><span>'+name+' '+bdi(symbol)+'</span><button type="button" data-step="'+key+'" data-dir="-1" aria-label="'+t('Less','أقل')+': '+name+'">−</button>'+
+   '<output dir="ltr" data-out="'+key+'"></output><button type="button" data-step="'+key+'" data-dir="1" aria-label="'+t('More','أكثر')+': '+name+'">+</button></div>';
+ }
+ const cardTitles=()=>({
+  mirror:t('Mirror','المرآة'),object:t('Object','الجسم'),image:t('Image','الصورة'),
+  F:'F · '+t('focal point','البؤرة'),C:'C · '+t('centre of curvature','مركز التكور'),V:'V · '+t('vertex','القطب')
+ });
+ function buildCard(){
+  let body='';
+  if(pick==='mirror')body='<div class="seg">'+['concave','convex'].map((v,i)=>'<button type="button" class="btn" data-set="'+v+'">'+[t('Concave','مقعّرة'),t('Convex','محدّبة')][i]+'</button>').join('')+'</div>'+
+   stepper('f',t('focal length','البعد البؤري'),'f');
+  if(pick==='object')body=stepper('d',t('distance from V','البعد عن القطب'),'dₒ')+stepper('h',t('height','الطول'),'hₒ');
+  if(pick==='image')body='<p class="mr-card-kind" data-out="kind"></p><p class="mr-card-num" dir="ltr" data-out="image"></p>';
+  if(pick==='F')body=stepper('f',t('focal length','البعد البؤري'),'f');
+  if(pick==='C')body='<p class="mr-card-num" dir="ltr" data-out="C"></p>';
+  card.innerHTML='<div class="mr-card-head"><strong>'+cardTitles()[pick]+'</strong><button type="button" class="mr-card-x" data-close aria-label="'+t('Close','إغلاق')+'">×</button></div>'+
+   '<p class="mr-card-means" data-out="means"></p>'+body;
+  card.setAttribute('aria-label',cardTitles()[pick]);
+ }
+ function refreshCard(){
+  if(!card||!pick)return;
+  if(s.activity!=='image'){closeCard();return}
+  const {f,d,h,far}=s,img=solve(s),convex=f<0,set=(k,v)=>{const el=card.querySelector('[data-out="'+k+'"]');if(el&&el.textContent!==v)el.textContent=v};
+  set('means',{
+   mirror:t('Concave curves in, like a cave. Convex bulges out.','المرآة المقعّرة منحنية إلى الداخل، والمحدّبة بارزة إلى الخارج.'),
+   object:t('The thing in front of the mirror.','الشيء الموضوع أمام المرآة.'),
+   image:t('Where the reflected rays meet, or seem to meet.','المكان الذي تلتقي فيه الأشعة المنعكسة أو تبدو كأنها تلتقي فيه.'),
+   F:convex?t('Rays parallel to the axis seem to come from here after they reflect. F is behind the mirror.','تبدو الأشعة الموازية للمحور بعد انعكاسها كأنها صادرة من هنا، والبؤرة خلف المرآة.'):
+    t('Rays parallel to the axis meet here after they reflect.','تلتقي هنا الأشعة الموازية للمحور بعد انعكاسها.'),
+   C:t('The centre of the circle the mirror is cut from. C is twice as far from V as F.','مركز الدائرة التي قُطعت منها المرآة، وبُعده عن القطب ضعف بُعد البؤرة.'),
+   V:t('The middle of the mirror. We measure every distance from V.','منتصف المرآة، ومنه نقيس جميع الأبعاد.')
+  }[pick]);
+  set('f',signed(f)+' cm');set('d',far?'∞':fmt(d)+' cm');set('h',fmt(h)+' cm');
+  set('C','C = 2f = '+signed(2*f)+' cm');
+  if(pick==='image'){
+   set('kind',!img?t('No image: the reflected rays are parallel.','لا تتكوّن صورة: الأشعة المنعكسة متوازية.'):
+    far?t('A real point at F.','نقطة حقيقية عند البؤرة.'):
+    img.di<0?t('Virtual: rays only seem to meet, behind the mirror. A screen stays dark.','وهمية: تبدو الأشعة كأنها تلتقي خلف المرآة، فتبقى الشاشة مظلمة.'):
+    t('Real: light really meets here. A screen can show it.','حقيقية: يلتقي الضوء فعلًا هنا، ويمكن استقبالها على شاشة.'));
+   set('image',!img||far?'':'dᵢ = '+r1(img.di)+' cm    hᵢ = '+r1(img.hi)+' cm    m = '+signed(Math.round(img.m*100)/100));
+  }
+  for(const b of card.querySelectorAll('[data-set]')){const on=String((b.dataset.set==='convex')===convex);if(b.ariaPressed!==on)b.setAttribute('aria-pressed',on)}
+  const lim={d:[1,45],h:[1,7],f:[3,15]},now={d:far?Infinity:d,h,f:Math.abs(f)};
+  for(const b of card.querySelectorAll('[data-step]')){const k=b.dataset.step,off=+b.dataset.dir<0?now[k]<=lim[k][0]:now[k]>=lim[k][1]&&!(k==='d'&&far);if(b.disabled!==off)b.disabled=off}
+ }
+ function openCard(kind,x,y){
+  if(s.activity!=='image')return;
+  pick=kind;buildCard();card.hidden=false;refreshCard();
+  // Narrow screens: the card sits under the drawing, so it never hides it.
+  const boardEl=stage.querySelector('.mr-board'),board=boardEl.getBoundingClientRect(),narrow=board.width<560;
+  card.classList.toggle('mr-card-dock',narrow);
+  if(narrow){if(card.parentElement!==stage)boardEl.after(card);card.style.left=card.style.top='';return}
+  if(card.parentElement!==boardEl)boardEl.append(card);
+  // Use the corner that hides least of the object, the image and the tapped part.
+  const cw=card.offsetWidth,ch=card.offsetHeight,W=board.width,H=board.height-36;
+  const keep=[...svg.querySelectorAll('[data-pick=object],[data-pick=image]')].map(el=>el.getBoundingClientRect())
+   .map(r=>({l:r.left-board.left,t:r.top-board.top,r:r.right-board.left,b:r.bottom-board.top,w:3}));
+  keep.push({l:x-board.left-30,t:y-board.top-30,r:x-board.left+30,b:y-board.top+30,w:6});
+  const spots=[[8,8],[W-cw-8,8],[8,H-ch-8],[W-cw-8,H-ch-8]];
+  const cost=([L,T])=>keep.reduce((sum,k)=>sum+k.w*Math.max(0,Math.min(L+cw,k.r)-Math.max(L,k.l))*Math.max(0,Math.min(T+ch,k.b)-Math.max(T,k.t)),0);
+  const [L,T]=spots.reduce((a,b)=>cost(b)<cost(a)?b:a);
+  card.style.left=L+'px';card.style.top=Math.max(8,T)+'px';
+ }
+ function closeCard(){
+  pick=null;if(card)card.hidden=true;
+ }
+ function cardAction(e){
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-close')){closeCard();svg.querySelector('[data-pick]')?.focus();return}
+  endTrace();step=0;
+  if(b.dataset.set){s.f=(b.dataset.set==='convex'?-1:1)*Math.abs(s.f);s.far=false;s.example=''}
+  const k=b.dataset.step,dir=+b.dataset.dir;
+  if(k==='d')setDistance((s.far?3*Math.abs(s.f):s.d)+dir);
+  if(k==='h')knobTo('h',s.h+dir*.5);
+  if(k==='f')knobTo('f',s.f+dir*Math.sign(s.f));
+  update();
  }
  function knobTo(kind,v){
   s.example='';
@@ -1887,6 +1978,10 @@ const mirrorLesson=(()=>{
     '<div id="mr-steps"></div></div><div class="mr-observation"><div id="mr-note"></div>'+
     '<div id="mr-projection" hidden><i aria-hidden="true"></i><strong></strong></div></div><p id="mr-key" dir="auto"></p>';
   svg=stage.querySelector('svg');
+  card=document.createElement('div');card.className='mr-card';card.hidden=true;card.setAttribute('role','dialog');
+  stage.querySelector('.mr-board').append(card);
+  card.addEventListener('click',cardAction);
+  card.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCard();svg.querySelector('[data-pick]')?.focus()}});
   pane=document.createElement('aside');pane.className='panel mr-pane';pane.setAttribute('data-no-num','');
   const play=host.querySelector('.play');
   play.prepend(bar,stage);host.append(pane);
@@ -1895,20 +1990,35 @@ const mirrorLesson=(()=>{
   pane.addEventListener('toggle',update,true);
   svg.onpointerdown=e=>{
    const knob=e.target.closest('[data-knob]'),kind=knob?.dataset.knob||'d';
+   // A tap (no real movement) opens the card of the part under the finger.
+   const part=knob?(kind==='h'?'object':'F'):e.target.closest('[data-pick]')?.dataset.pick;
+   press=part?{x:e.clientX,y:e.clientY,part}:null;
+   if(!part)closeCard();
    if(s.activity!=='image'||s.far||!knob&&!e.target.closest('.mr-object'))return;
    e.preventDefault();
-   drag={V:frame.V,k:frame.k,u:kind==='h'?frame.u:0,kind,start:e.clientX,top:e.clientY,d:s.d,h:s.h,f:s.f};svg.setPointerCapture(e.pointerId);
+   drag={V:frame.V,k:frame.k,u:kind==='h'?frame.u:0,kind,start:e.clientX,top:e.clientY,d:s.d,h:s.h,f:s.f,moved:false};svg.setPointerCapture(e.pointerId);
    if(step){endTrace();step=0;update()}
   };
   svg.onpointermove=e=>{
    if(!drag)return;
+   if(!drag.moved){if(Math.hypot(e.clientX-drag.start,e.clientY-drag.top)<5)return;drag.moved=true}
    if(drag.kind!=='d'){knobTo(drag.kind,drag.kind==='h'?drag.h+(drag.top-e.clientY)/drag.u:drag.f-(e.clientX-drag.start)/drag.k);update();return}
    const d=drag.d-(e.clientX-drag.start)/drag.k;
    const snap=[s.f,2*s.f].find(v=>v>0&&Math.abs(v-d)*drag.k<6);
    setDistance(snap||Math.min(d,(drag.V-14)/drag.k));update();
   };
+  svg.onpointerup=e=>{
+   if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)<5)openCard(press.part,e.clientX,e.clientY);
+   press=null;
+  };
   svg.onlostpointercapture=()=>{drag=null;update()};
   svg.onkeydown=e=>{
+   const part=e.target.closest?.('[data-pick],[data-knob]');
+   if(part&&(e.key==='Enter'||e.key===' ')){
+    e.preventDefault();const r=part.getBoundingClientRect();
+    openCard(part.dataset.pick||(part.dataset.knob==='h'?'object':'F'),r.left+r.width/2,r.top+r.height/2);
+    card.querySelector('button:not([data-close])')?.focus();return;
+   }
    const kind=e.target.closest?.('[data-knob]')?.dataset.knob,dir={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];
    if(!kind||!dir)return;
    e.preventDefault();if(step){endTrace();step=0}
