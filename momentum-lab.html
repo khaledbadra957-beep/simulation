@@ -245,6 +245,67 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 @media(max-width:639px){
  .mo-2d .scene{aspect-ratio:4/3;min-height:260px}
 }
+
+/* Full screen tap cards: stay visible above floating tools on desktop and dock cleanly below 3D scene on phone */
+html body .fc-live.sk-expanded .mo-below{display:none!important}
+html body .screen.sk-expanded .mo-card{z-index:40}
+html body .screen.sk-expanded .mo-card.tr,html body .screen.sk-expanded .mo-card.tl{top:64px}
+html body .fc-live.sk-expanded .play:has(.mo-card.dock:not([hidden]))>:is(.scene,.mb-split){flex:1 1 0!important;min-height:0!important;height:auto!important}
+html body .fc-live.sk-expanded .play>.mo-card.dock:not([hidden]){display:flex!important;margin:0;max-height:46vh;overflow:auto;z-index:40;flex:none}
+html body .fc-live:has(.mo-card:not([hidden])) .fc-ui :is(.fc-dot,.fc-bottom,.fc-checks){display:none!important}
+
+/* One page per topic: the bar and the home picker show one button per topic (the 3D id); the 2D twin is reached with the 2D/3D switch. */
+.lg-nav [data-ph="stop"],.lg-nav [data-ph="track"],.lg-nav [data-ph="crash"],.lg-nav [data-ph="recoil"],.lg-nav [data-ph="spin"],
+.lg-home [data-ph="stop"],.lg-home [data-ph="track"],.lg-home [data-ph="crash"],.lg-home [data-ph="recoil"],.lg-home [data-ph="spin"]{display:none!important}
+html[data-screen="stop"] .lg-nav [data-ph="stop3d"],html[data-screen="track"] .lg-nav [data-ph="track3d"],
+html[data-screen="crash"] .lg-nav [data-ph="crash3d"],html[data-screen="recoil"] .lg-nav [data-ph="recoil3d"],
+html[data-screen="spin"] .lg-nav [data-ph="spin3d"]{color:var(--accent)}
+html[data-screen="stop"] .lg-nav [data-ph="stop3d"] .th,html[data-screen="track"] .lg-nav [data-ph="track3d"] .th,
+html[data-screen="crash"] .lg-nav [data-ph="crash3d"] .th,html[data-screen="recoil"] .lg-nav [data-ph="recoil3d"] .th,
+html[data-screen="spin"] .lg-nav [data-ph="spin3d"] .th{border-color:var(--accent)}
+
+/* The 2D/3D switch */
+.mo-view{position:absolute;z-index:6;top:8px;left:60px;display:inline-flex;padding:3px;gap:2px;border-radius:999px;
+ background:var(--surface,#fff);border:1px solid var(--line,#c9d6dc);box-shadow:0 2px 8px #0002;direction:ltr}
+.mo-view button{min-width:52px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--ink,#123);font:800 15px/1 var(--body,system-ui);cursor:pointer}
+.mo-view button[aria-pressed="true"]{background:var(--accent,#0a6a88);color:#fff}
+.mo-view button:focus-visible{outline:3px solid var(--accent,#0a6a88);outline-offset:2px}
+
+/* Full-screen buttons: icon-only on both 3D and 2D normal views */
+.mo-3d .scene .sk-expand{font-size:0;gap:0;min-width:44px;width:44px;padding:0;justify-content:center}
+.mo-3d .scene .sk-expand svg{width:20px;height:20px}
+.mo-full-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:44px;min-height:44px;padding:0;border-radius:10px;
+ border:1px solid var(--line,#c9d6dc);background:var(--surface,#fff);color:var(--ink,#123);font:700 14px/1 var(--body,system-ui);cursor:pointer}
+.mo-full-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mo-full-btn span{display:none}
+.mo-full-btn:focus-visible{outline:3px solid var(--accent,#0a6a88);outline-offset:2px}
+
+/* The 2D switch row sits just above the 2D drawing, never on it */
+.mo-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 6px;min-height:44px}
+.mo-bar>.mo-view,.mo-bar>.mo-full-btn{position:static;transform:none;top:auto;left:auto;right:auto;box-shadow:none}
+
+/* Full screen on the 2D drawing */
+.mo-2d .play.mo-full-on{position:fixed!important;inset:0;z-index:90;margin:0!important;padding:10px 12px 12px!important;background:var(--bg,#f6f8f9);
+ display:flex!important;flex-direction:column!important;max-width:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;overflow:auto;box-sizing:border-box}
+.mo-2d .play.mo-full-on>.mo-bar{justify-content:center;position:relative;flex:none;margin:0 0 8px}
+.mo-2d .play.mo-full-on>.mo-bar>.mo-full-btn{position:absolute;left:0;width:auto;padding:0 12px}
+.mo-2d .play.mo-full-on>.mo-bar>.mo-full-btn span{display:inline}
+.mo-2d .play.mo-full-on>.scene{flex:1 1 0!important;min-height:0!important;height:auto!important;width:100%!important;max-height:none!important;aspect-ratio:auto!important}
+.mo-2d .play.mo-full-on>.scene canvas{width:100%!important;height:100%!important}
+.mo-2d .play.mo-full-on>.mo-below,.mo-2d .play.mo-full-on>.transport{display:none!important}
+.mo-2d .play.mo-full-on>.mo-card.dock:not([hidden]){flex:none;max-height:44vh;overflow:auto;margin:8px 0 0}
+.mo-2d .play:fullscreen{background:var(--bg,#f6f8f9)}
+html.mo-full .lg-nav{z-index:1}
+
+/* In 3D full screen the floating tools use the top row; the switch sits centered under it, above the tools layer. */
+.screen.sk-expanded .mo-view,.screen:fullscreen .mo-view{z-index:30;top:62px;left:50%;transform:translateX(-50%)}
+
+@media (max-width:560px){
+ .mo-view button{min-width:46px;padding:0 10px}
+ .screen.sk-expanded .mo-view,.screen:fullscreen .mo-view{top:10px}
+ .mo-2d .play.mo-full-on>.mo-bar>.mo-full-btn{width:44px;padding:0}
+ .mo-2d .play.mo-full-on>.mo-bar>.mo-full-btn span{display:none}
+}
 </style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
 
 <header class="topbar">
@@ -290,7 +351,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 <script src="look3d.js" data-auto></script>
 <script src="model-kit.js"></script>
 <script src="sim-kit.js"></script>
-<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'stop3d', simple: true }, { id: 'stop3d', name: 'Impulse 3D', tab: 'stop3d' }, { id: 'stop', name: 'Impulse 2D', tab: 'stop' }, { id: 'track3d', name: 'Collisions 3D', tab: 'track3d' }, { id: 'track', name: 'Collisions 2D', tab: 'track' }, { id: 'crash3d', name: 'Car crashes 3D', tab: 'crash3d' }, { id: 'crash', name: 'Car crashes 2D', tab: 'crash' }, { id: 'recoil3d', name: 'Recoil 3D', tab: 'recoil3d' }, { id: 'recoil', name: 'Recoil 2D', tab: 'recoil' }, { id: 'spin3d', name: 'Spin 3D', tab: 'spin3d' }, { id: 'spin', name: 'Spin 2D', tab: 'spin' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the lab scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or follow the motion where available.' } ], onScreen: function(id){ if(window.__moScreen) window.__moScreen(id); setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'stop3d', simple: true }, { id: 'stop3d', name: 'Impulse', tab: 'stop3d' }, { id: 'stop', name: 'Impulse 2D', tab: 'stop' }, { id: 'track3d', name: 'Collisions', tab: 'track3d' }, { id: 'track', name: 'Collisions 2D', tab: 'track' }, { id: 'crash3d', name: 'Car crashes', tab: 'crash3d' }, { id: 'crash', name: 'Car crashes 2D', tab: 'crash' }, { id: 'recoil3d', name: 'Recoil', tab: 'recoil3d' }, { id: 'recoil', name: 'Recoil 2D', tab: 'recoil' }, { id: 'spin3d', name: 'Spin', tab: 'spin3d' }, { id: 'spin', name: 'Spin 2D', tab: 'spin' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the lab scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or follow the motion where available.' } ], onScreen: function(id){ if(window.__moScreen) window.__moScreen(id); setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -397,11 +458,11 @@ function carMesh(TH,col,partId){
 
 const tabTitles={
  home:word('Home','الرئيسية'),intro:word('Intro','مقدمة'),
- stop3d:word('Impulse 3D','الدفع ثلاثي الأبعاد'),stop:word('Impulse 2D','الدفع ثنائي الأبعاد'),
- track3d:word('Collisions 3D','التصادمات ثلاثي الأبعاد'),track:word('Collisions 2D','التصادمات ثنائي الأبعاد'),
- crash3d:word('Car crashes 3D','تصادم السيارات ثلاثي الأبعاد'),crash:word('Car crashes 2D','تصادم السيارات ثنائي الأبعاد'),
- recoil3d:word('Recoil 3D','الارتداد ثلاثي الأبعاد'),recoil:word('Recoil 2D','الارتداد ثنائي الأبعاد'),
- spin3d:word('Spin 3D','الدوران ثلاثي الأبعاد'),spin:word('Spin 2D','الدوران ثنائي الأبعاد'),
+ stop3d:word('Impulse','الدفع'),stop:word('Impulse','الدفع'),
+ track3d:word('Collisions','التصادمات'),track:word('Collisions','التصادمات'),
+ crash3d:word('Car crashes','تصادم السيارات'),crash:word('Car crashes','تصادم السيارات'),
+ recoil3d:word('Recoil','الارتداد'),recoil:word('Recoil','الارتداد'),
+ spin3d:word('Spin','الدوران'),spin:word('Spin','الدوران'),
  chal:word('Challenge','التحدي')
 };
 const uiFont='system-ui,"Segoe UI",Tahoma,sans-serif';
@@ -1630,7 +1691,9 @@ function syncChromeLang(L){
   const t=tabTitles[key];
   if(t&&b.lastChild&&b.lastChild.nodeType===3)b.lastChild.nodeValue=t[L];
  });
+ if(window.LAB&&LAB.screens){LAB.screens.forEach(entry=>{if(tabTitles[entry.id])entry.name=tabTitles[entry.id][L]})}
  const chalIn=document.querySelector('#p-chal .solo-in');if(chalIn)chalIn.dir=ar(L)?'rtl':'ltr';
+ if(viewSwitch)viewSwitch.label();
 }
 function changeLanguage(L,origin){
  moLang=L;
@@ -1664,6 +1727,7 @@ window.__moScreen=function(id){
  if(id&&id!=='chal')tab=id==='intro'?'stop3d':id;
  else if(id==='chal')tab='chal';
  drawAll();
+ if(viewSwitch)viewSwitch.mount();
 };
 
 /* ---------- All 18 Challenge GEN questions preserved unchanged ---------- */
@@ -1708,6 +1772,106 @@ const GEN=[
 
 addEventListener('resize',drawAll);
 readColors();nextQ();themeLabel();drawAll();
+
+/* VIEW SWITCH (Mr Khaled, Dec 19): one page per topic. Each topic shows ONE view at a time, 2D or 3D,
+   with a 2D/3D switch on the view and in full screen. The lab still has a screen for each view
+   (so old links like #stop keep working), but the bar shows one button per topic. */
+var viewSwitch=(()=>{
+ const to2={stop3d:'stop',track3d:'track',crash3d:'crash',recoil3d:'recoil',spin3d:'spin'};
+ const to3={stop:'stop3d',track:'track3d',crash:'crash3d',recoil:'recoil3d',spin:'spin3d'};
+ const KEY='momentum:view',root=document.documentElement,t=(en,arb)=>tr(moLang,en,arb);
+ let mode='3d';try{mode=localStorage.getItem(KEY)==='2d'?'2d':'3d'}catch(e){}
+ const screen=()=>root.dataset.screen||'';
+ const save=v=>{mode=v;try{localStorage.setItem(KEY,v)}catch(e){}};
+ const isFull=()=>!!(document.fullscreenElement||document.querySelector('.screen.sk-expanded')||root.classList.contains('mo-full'));
+ function fireResize(){
+  requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+  setTimeout(()=>window.dispatchEvent(new Event('resize')),120);
+ }
+ function pill(){
+  const g=document.createElement('div');g.className='mo-view';g.setAttribute('role','group');
+  g.innerHTML='<button type="button" data-view="2d">2D</button><button type="button" data-view="3d">3D</button>';
+  g.addEventListener('pointerdown',e=>e.stopPropagation());
+  g.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)go(b.dataset.view)});
+  return g;
+ }
+ function fullButton(){
+  const b=document.createElement('button');b.type='button';b.className='mo-full-btn';
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span></span>';
+  b.addEventListener('pointerdown',e=>e.stopPropagation());
+  b.onclick=()=>{if(isFull())leave();else enter2d()};
+  return b;
+ }
+ function stage(){return document.querySelector('.screen.mo-2d:not([hidden]) .play')}
+ function enter2d(){
+  const st=stage();if(!st)return;
+  root.classList.add('mo-full');st.classList.add('mo-full-on');
+  if(document.fullscreenEnabled&&st.requestFullscreen)st.requestFullscreen().catch(()=>{});
+  label();fireResize();
+ }
+ async function leave(){
+  if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}
+  document.querySelectorAll('dialog[open]').forEach(d=>{if(d.querySelector('.screen.sk-expanded'))d.close()});
+  root.classList.remove('mo-full');document.querySelectorAll('.mo-full-on').forEach(e=>e.classList.remove('mo-full-on'));
+  label();fireResize();
+ }
+ async function go(v){
+  const cur=screen(),base=cur==='intro'?'stop3d':cur;
+  const next=v==='2d'?to2[base]||(to3[base]&&base):to3[base]||(to2[base]&&base);
+  save(v);if(!next||next===cur){label();return}
+  const full=isFull();
+  if(full)await leave();
+  if(location.hash.slice(1)!==next)location.hash=next;
+  await new Promise(r=>setTimeout(r,100));
+  mount();
+  if(full){
+   if(v==='3d')document.querySelector('.screen:not([hidden]) .sk-expand')?.click();
+   else enter2d();
+  }
+  label();
+ }
+ function label(){
+  const cur=screen();
+  if(cur==='intro'||to2[cur])save('3d');else if(to3[cur])save('2d');
+  document.querySelectorAll('.mo-view').forEach(g=>{
+   g.setAttribute('aria-label',t('View','العرض'));
+   g.querySelectorAll('[data-view]').forEach(b=>{
+    const on=b.dataset.view===mode;b.setAttribute('aria-pressed',String(on));
+    b.title=b.dataset.view==='2d'?t('Flat drawing','رسم مسطّح'):t('3D model','نموذج ثلاثي الأبعاد');
+   });
+  });
+  const full=root.classList.contains('mo-full');
+  document.querySelectorAll('.mo-full-btn').forEach(b=>{
+   const s=full?t('Exit full screen','الخروج من ملء الشاشة'):t('Full screen','ملء الشاشة');
+   const sp=b.querySelector('span');if(sp)sp.textContent=s;
+   const path=b.querySelector('path');
+   if(path)path.setAttribute('d',full?'M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
+   b.setAttribute('aria-label',s);b.title=s;
+  });
+ }
+ function mount(){
+  document.querySelectorAll('.screen.mo-3d .scene').forEach(sc=>{if(!sc.querySelector('.mo-view'))sc.append(pill())});
+  document.querySelectorAll('.screen.mo-2d .scene').forEach(sc=>{
+   if(sc.previousElementSibling?.classList.contains('mo-bar'))return;
+   const row=document.createElement('div');row.className='mo-bar';row.append(pill(),fullButton());sc.before(row);
+  });
+  label();
+ }
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('.lg-nav [data-ph],.lg-home [data-ph]');if(!b)return;
+  const id=b.dataset.ph,want=mode==='2d'?to2[id]:to3[id];
+  if(want&&want!==id){e.preventDefault();e.stopPropagation();document.querySelector('.lg-home')?.remove();location.hash=want}
+ },true);
+ document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement&&root.classList.contains('mo-full')){
+   root.classList.remove('mo-full');document.querySelectorAll('.mo-full-on').forEach(e=>e.classList.remove('mo-full-on'));label();fireResize();
+  }
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('mo-full')&&!document.fullscreenElement)leave()});
+ new MutationObserver(()=>{mount()}).observe(root,{attributes:true,attributeFilter:['data-screen','lang']});
+ return {mount,label};
+})();
+setTimeout(viewSwitch.mount,0);
 
 </script>
 <script src="tour.js" defer></script>
