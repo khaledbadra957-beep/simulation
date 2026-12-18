@@ -378,6 +378,19 @@
     };
     k.takeOff = function () { ['gog', 'coat', 'gloves'].forEach(function (n) { k.setWear(n, false); var it = gearItems[n]; if (it) { it.userData.locked = false; it.userData.hidden = false; it.visible = true; k.home(it); } }); if (gearOpt && gearOpt.onWear) gearOpt.onWear(null, false); };
     k.wearAll = function () { (gearOpt ? gearOpt.list : ['gog', 'coat']).forEach(function (n) { k.putOn(n, true); }); if (gearOpt && gearOpt.onWear) gearOpt.onWear(null, true); };
+    function dressGear(name, g, paint, hide) {
+      hide = hide || g.children.slice();
+      var go = function () {
+        window.ModelKit.mount(T, name, function () { return !!g.parent; }, function (p) {
+          for (var n in p) (function (o, m) { o.traverse(function (x) { if (x.isMesh) { if (m) x.material = m; x.castShadow = true; } }); g.add(o); })(p[n], paint[n]);
+          hide.forEach(function (x) { x.geometry.dispose(); x.geometry = new T.BufferGeometry(); });
+        });
+      };
+      if (window.ModelKit) return go();
+      var s = document.querySelector('script[src="model-kit.js"]');
+      if (!s) { s = document.createElement('script'); s.src = 'model-kit.js'; document.head.appendChild(s); }
+      s.addEventListener('load', function () { if (window.ModelKit) go(); }, { once: true });
+    }
     /* gear on hooks at the top of the bench. opt: { list, say(text), why, ready, worn: { kind: text }, onWear(kind, allOn), x0(k) } */
     k.gear = function (opt) {
       gearOpt = opt; opt.list = opt.list || ['gog', 'coat', 'gloves'];
@@ -390,6 +403,10 @@
       var box = new T.Group(), bx = new T.Mesh(new T.BoxGeometry(.95, .55, .5), new T.MeshStandardMaterial({ color: 0x2E7FBF, roughness: .7 })); box.add(bx);
       var lb = new T.Mesh(new T.PlaneGeometry(.8, .4), new T.MeshBasicMaterial({ map: k.canvasTex(256, 128, function (x) { x.fillStyle = '#F4F8FB'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#17486E'; x.textAlign = 'center'; x.font = '800 50px "Bricolage Grotesque",sans-serif'; x.fillText('GLOVES', 128, 62); x.font = '600 28px "IBM Plex Mono",monospace'; x.fillText('nitrile · M', 128, 104); }) })); lb.position.z = .255; box.add(lb);
       var tng = new T.Mesh(new T.BoxGeometry(.3, .26, .05), new T.MeshStandardMaterial({ color: 0x4A9BD6, roughness: .45 })); tng.position.set(.1, .36, 0); tng.rotation.z = -.25; box.add(tng);
+      /* Sculta models for the gear; the shapes above stay as the fallback */
+      dressGear('safety-goggles', gog, { frame: rim, lens: lens, strap: blue });
+      dressGear('lab-coat', coat, { coat: wm, lapels: gm });
+      dressGear('glove-box', box, { box: bx.material, glove: tng.material }, [bx, tng]);
       var all = { gog: [gog, 'safety goggles', .7], coat: [coat, 'lab coat', .95], gloves: [box, 'gloves', .6] };
       opt.list.forEach(function (n) { gearItems[n] = k.addItem(n, all[n][0], { gname: all[n][1], gear: n, managed: true, firm: true, r: .95, scale: .85, tagY: all[n][2] }); });
       k.gearHome = function () { var x = opt.x0 ? opt.x0(k) : -k.halfW + 1.35, row = { gog: [0, 5.9], coat: [1.55, 5.65], gloves: [3.0, 5.85] }; opt.list.forEach(function (n) { gearItems[n].userData.home.set(x + row[n][0], row[n][1], 0); }); };
@@ -590,7 +607,23 @@
       var hint = document.createElement('p'); hint.className = 'rot-hint';
       hint.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M8 4h5a4 4 0 0 1 4 4" /><path d="M15 6l2 2-2 2"/></svg>Turn your phone sideways and tap Full screen for a bigger bench.';
       grid.parentNode.insertBefore(hint, grid);
-      var set = function (on) { grid.classList.toggle('fs-on', on); root.classList.toggle('fs-lock', on); grid.classList.remove('fs-clean'); labels(); if (on) x.focus(); else b.focus({preventScroll:true}); };
+      var set = function (on) { grid.classList.toggle('fs-on', on); root.classList.toggle('fs-lock', on); grid.classList.remove('fs-clean'); labels(); if (!on) b.focus({preventScroll:true});
+        else {
+          x.focus();
+          {
+            const connect=()=>window.FloatingLab?.connect(grid);
+            if(window.FloatingLab)connect();
+            else{
+              let script=document.querySelector('script[src="floating-lab.js"]');
+              if(!script){
+                script=document.createElement('script');script.src='floating-lab.js';
+                script.onerror=()=>script.remove();document.head.append(script);
+              }
+              script.addEventListener('load',connect,{once:true});
+            }
+          }
+        }
+      };
       var toggle = function () {
         var on = !grid.classList.contains('fs-on'); set(on);
         try { if (on && root.requestFullscreen) root.requestFullscreen().catch(function () { }); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(function () { }); } catch (e) { }

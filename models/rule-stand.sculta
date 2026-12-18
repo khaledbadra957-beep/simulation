@@ -1,0 +1,5 @@
+# Rebuild: npx -y sculta-3d eval --scene --out models/rule-stand.glb models/rule-stand.sculta
+# Z up. Three (x, y, z) maps to (x, -z, y). Origin is the floor under one metre-rule stand; the rule sits just in front (-y).
+base = cyl(0.17, 0.05, segs=32, at=(0, 0, 0.025)) | bevel(top_rim, 0.015) | mat("stand_grey", color=(0.4, 0.45, 0.5), metallic=0.3, roughness=0.5)
+post = box(0.1, 0.1, 1.36, at=(0, 0, 0.72)) | bevel(vertical, 0.02, segs=2) | mat("stand_post", color=(0.48, 0.53, 0.58), metallic=0.3, roughness=0.5)
+clip = box(0.14, 0.2, 0.03, at=(0, -0.07, 1.38)) | add(box(0.14, 0.025, 0.1, at=(0, -0.16, 1.42))) | add(box(0.14, 0.04, 0.16, at=(0, 0.02, 1.43))) | mat("clip", color=(0.25, 0.28, 0.31), roughness=0.5)

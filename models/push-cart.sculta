@@ -1,0 +1,13 @@
+# Rebuild: npx -y sculta-3d eval --strict --scene --out models/push-cart.glb models/push-cart.sculta
+# Z up. Three (x, y, z) maps to (x, -z, y). Cart for the forces lab, same size as before: bin 1.6 x 1.0, from 0.3 m to 0.9 m high.
+# The lab paints "bin" with its own colour. "wheel" is one wheel centred on the origin with its axle along Z (Three y),
+# like the lab's wheel cylinders: the lab puts a copy inside each spinning wheel.
+_c4 = [(-1,-1),(-1,1),(1,-1),(1,1)]
+bin = box(1.6,1.0,0.56,z0=0.32) | bevel(vertical,0.07,segs=2) | shell(0.04,open_top=true) | mat("cart_bin",color=(0.04,0.42,0.53),roughness=0.45)
+rim = box(1.64,1.04,0.05,z0=0.86) | bevel(vertical,0.08,segs=2) | cut(box(1.52,0.92,0.2,z0=0.8)) | mat("cart_rim",color=(0.1,0.12,0.14),roughness=0.5)
+chassis = box(1.5,0.08,0.06,at=[(0,-0.38,0.3),(0,0.38,0.3)]) | add(box(0.08,0.84,0.06,at=[(-0.55,0,0.3),(0.55,0,0.3)])) | add(box(0.06,0.04,0.12,at=[(a*0.55,b*0.4,0.23) for (a,b) in _c4])) | mat("cart_steel",color=(0.32,0.35,0.38),metallic=0.7,roughness=0.35)
+bumpers = box(0.06,0.9,0.1,at=[(0.83,0,0.62),(-0.83,0,0.62)]) | bevel(vertical,0.03) | mat("cart_bumper",color=(0.1,0.12,0.14),roughness=0.8)
+_tyre = pipe(0.2,0.13,0.12) | bevel(sharp,0.02,segs=2)
+wheel = _tyre | mat("cart_tyre",color=(0.13,0.13,0.13),roughness=0.9)
+hub = cyl(0.055,0.14,segs=24) | mat("cart_hub",color=(0.78,0.8,0.82),metallic=0.7,roughness=0.3)
+spokes = [box(0.28,0.03,0.1,rot=(0,0,a)) for a in [0,60,120]] | mat("cart_spoke",color=(0.55,0.57,0.6),metallic=0.6,roughness=0.35)

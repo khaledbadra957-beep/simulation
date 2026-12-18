@@ -327,6 +327,7 @@ html body .transport .related a{font-size:13px;line-height:1.25;min-height:44px;
 <script src="vendor/three.min.js"></script>
 <script src="lab-fullscreen.js"></script>
 <script src="experiment-view.js"></script>
+<script src="floating-lab.js"></script>
 <main class="screens">
  <section class="screen" id="p-thomson" data-screens="thomson" role="tabpanel" aria-label="Thomson" data-no-num="1"></section>
  <section class="screen" id="p-circle" data-screens="circle" role="tabpanel" aria-label="Circle" data-no-num="1" hidden></section>
@@ -434,6 +435,37 @@ function value(key,text){
  input.setAttribute('aria-valuetext',text);
 }
 // Keep the diagram's coordinates and scale for the paths. Motion is slowed for teaching.
+// Visibility of the three teaching aids is independent of the particle data.
+const layers={field:true,reference:true,vectors:true};
+function chargedTools(area){
+ const q=sel=>area.querySelector(sel);
+ const fields=Array.from(area.querySelectorAll('.controls [data-key]'),input=>{
+  const short={b:tr('Field B','المجال B'),electric:tr('Field E','المجال E'),voltage:tr('Voltage','الجهد'),band:tr('Frequency','التردد')};
+  return FloatingLab.range(short[input.dataset.key]||input.closest('.field').querySelector('label').textContent,
+   input,input.getAttribute('aria-valuetext'));
+ });
+ const items=area.querySelectorAll('[data-action^=particle]');
+ const choices=Array.from(items.length?items:area.querySelectorAll('[data-action^=preset]'),b=>({
+  label:b.textContent,on:b.getAttribute('aria-pressed')==='true',run:()=>b.click()
+ }));
+ const checks=[];
+ if(tab==='circle'&&!q('.exp-model').hidden){
+  for(const [key,label] of [['field',tr('Field','المجال')],['vectors',tr('Vectors','المتجهات')],['reference',tr('Reference','المرجع')]]){
+   checks.push({label,on:layers[key],run(){layers[key]=!layers[key];experiment.sync(modelData,q('.scene h2').textContent)}});
+  }
+ }
+ const readings=Array.from(area.querySelectorAll('.meters .meter'),row=>[row.querySelector('dt').textContent,row.querySelector('dd').textContent]);
+ const play=q('[data-action=pause]');
+ return {ar:lang==='ar',t:tr,fields,checks,choices,readings,exit:()=>q('.lf-exit').click(),
+  paused,pause:play&&(()=>play.click()),pauseLabel:play?.textContent,reset:()=>LAB.reset(),language:()=>language(tr('ar','en'))};
+}
+chargedTools.onExit=area=>{
+ if(area.id!=='p-circle'||Object.values(layers).every(Boolean))return;
+ layers.field=layers.vectors=layers.reference=true;
+ experiment.sync(modelData,area.querySelector('.scene h2').textContent);
+};
+
+
 function chargedModel({T,group,mesh,box,ball,rod,arrow,tube,line,tag,lite,tr},id,d){
  const field=0x528ade,beam=0x00ac95,mag=0xe54b39,metal=0x526d85,amber=0xf29c26;
  const view={width:12.5,height:7.5,pitch:.24,yaw:-.29};
@@ -519,9 +551,9 @@ function chargedModel({T,group,mesh,box,ball,rod,arrow,tube,line,tag,lite,tr},id
  }
  if(id==='circle'||id==='thomson'){
   const th=id==='thomson',R=th?d.r*43.6:d.R/50,sign=th?-1:d.sign;
-  fieldArrows([-3.65,-1.83,0,1.83,3.65],[-1.65,0,1.65]);
+  if(th||layers.field)fieldArrows([-3.65,-1.83,0,1.83,3.65],[-1.65,0,1.65]);
   const circle=r=>points(100,u=>[r*Math.sin(2*Math.PI*u),-sign*r*Math.cos(2*Math.PI*u),0]);
-  if(!th){
+  if(!th&&layers.reference){
    const ref=line(0x8997ae,circle(d.base));
    ref.material.dispose();
    ref.material=new T.LineDashedMaterial({color:0x8997ae,dashSize:.17,gapSize:.13});
@@ -532,10 +564,12 @@ function chargedModel({T,group,mesh,box,ball,rod,arrow,tube,line,tag,lite,tr},id
   const orbit=group(),body=group([0,-sign*R,0],orbit);
   rod(amber,[0,0,0],[R,0,0],.038,orbit);tag('r',[R+.37,0,0],.44,orbit);
   ball(sign<0?beam:amber,[0,0,0],.17,body);
-  arrow(mag,[0,0,0],[0,sign*Math.min(1.28,.93*R),0],.062,body);
-  arrow(0x329963,[0,0,0],[1.41,0,0],.059,body);
-  tag('v',[1.74,0,0],.49,body,'#116337');
-  tag('Fʙ',[-.4,sign*Math.min(1.22,.9*R),0],.49,body,'#99362b');
+  if(th||layers.vectors){
+   arrow(mag,[0,0,0],[0,sign*Math.min(1.28,.93*R),0],.062,body);
+   arrow(0x329963,[0,0,0],[1.41,0,0],.059,body);
+   tag('v',[1.74,0,0],.49,body,'#116337');
+   tag('Fʙ',[-.4,sign*Math.min(1.22,.9*R),0],.49,body,'#99362b');
+  }
   tag(th?'e⁻':d.p.symbol,[-.49,-sign*.32,0],.52,body);
   return {...view,width:12,height:8.3,
    hint:tr('The magnetic force points inward. The velocity is tangent to the circle.','تتجه القوة المغناطيسية نحو المركز، وتكون السرعة مماسّية للمسار.'),
@@ -907,9 +941,14 @@ function drawAll(){
  experiment.mount(area,tab);
  if(help)area.querySelector('.panel').prepend(help);
  painters[tab](s);
+ window.FloatingLab?.(area,chargedTools);
 }
 
-$('.screens').addEventListener('input',e=>{
+// The dialog fallback moves a screen outside .screens.
+function onLabEvent(type,handler){
+ for(const area of document.querySelectorAll('.screens .screen'))area.addEventListener(type,handler);
+}
+onLabEvent('input',e=>{
  const key=e.target.dataset.key;
  if(!key)return;
  state[tab][key]=Number(e.target.value);
@@ -919,7 +958,7 @@ $('.screens').addEventListener('input',e=>{
  }
  painters[tab](state[tab]);
 });
-$('.screens').addEventListener('click',e=>{
+onLabEvent('click',e=>{
  const target=e.target.closest('[data-action]');
  if(!target)return;
  const a=target.dataset.action,i=Number(a.at(-1)),s=state[tab];
@@ -943,7 +982,7 @@ $('.screens').addEventListener('click',e=>{
 // Keep keyboard focus clear of the bottom navigation and sticky diagram.
 $('.screens').addEventListener('focusin',e=>{
  const el=e.target;
- if(innerWidth>860||!el.matches(':focus-visible'))return;
+ if(host().classList.contains('lab-wide')||innerWidth>860||!el.matches(':focus-visible'))return;
  requestAnimationFrame(()=>{
   if(document.activeElement!==el)return;
   const scene=host().querySelector('.scene');

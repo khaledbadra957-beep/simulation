@@ -6,6 +6,8 @@
 <title>Virtual Science Lab: walk to a bench, open a lab</title>
 <meta name="description" content="Walk around a 3D school science lab as a student and open any of the 3D simulations from its bench. English and Arabic.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="floating-lab.css">
+<script src="floating-lab.js"></script>
 <style>
 :root{--ink:#13232b;--muted:#5b6b73;--bg:#e9eef0;--card:#ffffffee;--accent:#1f7a8c;--hot:#e07b00;--chem:#9b4fb0;--phys:#2f6fd0;font-family:"IBM Plex Sans",system-ui,"Segoe UI",Tahoma,sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#cfd8dc;color:var(--ink)}
@@ -80,6 +82,7 @@ body.touch #joy{display:block}
 </div></div>
 <script src="vendor/three.min.js"></script>
 <script src="sim-kit.js"></script>
+<script src="model-kit.js"></script>
 <script src="hand-input.js"></script>
 <script>
 (function(){
@@ -116,6 +119,9 @@ sun.shadow.mapSize.set(2048,2048);var sh=sun.shadow.camera;sh.left=-14;sh.right=
 function M(c,o){return new TH.MeshStandardMaterial(Object.assign({color:c,roughness:.7},o||{}))}
 function box(w,h,d,m,x,y,z,p){var b=new TH.Mesh(new TH.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;(p||sc).add(b);return b}
 function cyl(r1,r2,h,m,x,y,z,p,seg){var b=new TH.Mesh(new TH.CylinderGeometry(r1,r2,h,seg||20),m);b.position.set(x,y,z);b.castShadow=true;(p||sc).add(b);return b}
+/* Sculta models: the boxes and cylinders stay as the fallback until a model loads */
+function dress(name,host,hide,paint,dy){if(!window.ModelKit)return;ModelKit.mount(TH,name,function(){return !!host.parent},function(p){for(var k in p){if(!(k in paint))continue;var o=p[k];o.traverse(function(m){if(!m.isMesh)return;if(paint[k])m.material=paint[k];m.castShadow=true;m.receiveShadow=true});if(dy)o.position.y+=dy;host.add(o)}
+ hide.forEach(function(m){m.geometry.dispose();m.geometry=new TH.BufferGeometry()})})}
 /* labels: Arabic needs an Arabic-capable font */
 function label(text,col,w,bg){var c=document.createElement('canvas');c.width=512;c.height=128;var x=c.getContext('2d');
  var t=new TH.CanvasTexture(c);t.anisotropy=4;var s=new TH.Sprite(new TH.SpriteMaterial({map:t,depthTest:true,transparent:true}));s.scale.set(w,w/4,1);s.userData={c:c,t:t,col:col,bg:bg};setLabel(s,text);return s}
@@ -135,7 +141,8 @@ for(var i=-3;i<=3;i+=2){box(2.4,1.4,.06,glass,i*2.6,1.9,-RD/2+.12).castShadow=fa
 box(.06,1.3,4.2,M(0xfafafa,{roughness:.3}),-RW/2+.13,1.75,0);box(.08,1.42,4.32,M(0x8a949a),-RW/2+.1,1.75,0).castShadow=false;
 var wb=label('مختبر العلوم · Science Lab','#1f7a8c',3.6);wb.position.set(-RW/2+.2,1.9,0);sc.add(wb);
 /* teacher's desk in the middle, front */
-box(2.4,.08,1.0,M(0x8a6a4a),6.5,.82,5.6);box(2.3,.8,.9,M(0x6f5238),6.5,.4,5.6);
+var dTop=box(2.4,.08,1.0,M(0x8a6a4a),6.5,.82,5.6),dBody=box(2.3,.8,.9,M(0x6f5238),6.5,.4,5.6),desk=new TH.Group();desk.position.set(6.5,0,5.6);sc.add(desk);
+dress('teacher-desk',desk,[dTop,dBody],{top:dTop.material,body:dBody.material,pulls:null});
 /* stools */
 var stoolM=M(0x2f4858);
 /* ---------- benches and props ---------- */
@@ -159,13 +166,13 @@ var ROWS=[{z:-RD/2+1.4,rot:0,xs:[-7.5,-3.75,0,3.75,7.5]},{z:-1.2,rot:Math.PI,xs:
 var spots=[];ROWS.forEach(function(r){r.xs.forEach(function(x){spots.push({x:x,z:r.z,rot:r.rot})})});
 /* 11 stations: 5 along the back wall, 5 in the middle row (facing the front), 1 at the front left */
 STATIONS.forEach(function(st,i){var sp=spots[i];if(!sp)return;var g=new TH.Group();g.position.set(sp.x,0,sp.z);g.rotation.y=sp.rot;sc.add(g);
- box(2.6,.08,1.0,benchTop,0,.9,0,g);box(2.5,.86,.9,benchBody,0,.43,0,g);
+ var bTop=box(2.6,.08,1.0,benchTop,0,.9,0,g),bBody=box(2.5,.86,.9,benchBody,0,.43,0,g);dress('lab-bench',g,[bTop,bBody],{top:benchTop,body:benchBody,plinth:null,handles:null});
  var stripe=box(2.52,.12,.02,st.s==='chem'?M(0x9b4fb0):M(0x2f6fd0),0,.75,.46,g);stripe.castShadow=false;
  prop(st.prop,g);
  var sign=label(st.en,'#ffffff',2.1,st.s==='chem'?'#9b4fb0':'#2f6fd0');sign.position.set(0,1.95,0);g.add(sign);
  var gl=label(GR[st.g].en,'#13232b',1.1,'#ffffffdd');gl.position.set(0,1.58,0);g.add(gl);
  var ring=new TH.Mesh(new TH.RingGeometry(.55,.68,40),new TH.MeshBasicMaterial({color:0xe07b00,transparent:true,opacity:.0,side:TH.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(0,.01,1.15);g.add(ring);
- cyl(.18,.2,.06,stoolM,.6,.62,.85,g);cyl(.03,.03,.6,metal,.6,.31,.85,g);
+ var stool=new TH.Group();stool.position.set(.6,0,.85);g.add(stool);dress('lab-stool',stool,[cyl(.18,.2,.06,stoolM,.6,.62,.85,g),cyl(.03,.03,.6,metal,.6,.31,.85,g)],{seat:stoolM,legs:metal,feet:null});
  var front=new TH.Vector3(0,0,1.15).applyAxisAngle(new TH.Vector3(0,1,0),sp.rot).add(g.position);
  benches.push({st:st,g:g,sign:sign,gl:gl,ring:ring,front:front,rot:sp.rot})});
 /* ---------- the student (third person) ---------- */
@@ -179,6 +186,8 @@ var arms=[-1,1].map(function(sd){var a=new TH.Group();a.position.set(sd*.24,1.42
 var feet=[-1,1].map(function(sd){return box(.1,.06,.22,M(0x5a4636),sd*.09,.03,.04,me)});
 var shadowDisc=new TH.Mesh(new TH.CircleGeometry(.35,24),new TH.MeshBasicMaterial({color:0,transparent:true,opacity:.18}));shadowDisc.rotation.x=-Math.PI/2;shadowDisc.position.y=.005;me.add(shadowDisc);
 sc.add(me);
+dress('student',body,[body,chest],{thobe:thobe,trim:null},-.66);dress('student',me,[head,ghutra,cap,ring2],{skin:skin,ghutra:thobe,agal:agal});
+arms.forEach(function(a){dress('student-arm',a,a.children.slice(),{sleeve:thobe,hand:skin})});feet.forEach(function(f){dress('student-sandal',f,[f],{sole:f.material,strap:null,foot:skin})});
 var glove=new TH.Group(),gm=M(0xc69c6d),palm=box(.09,.03,.1,gm,0,0,0,glove),fing=[];for(var fi=0;fi<4;fi++){var fg=box(.018,.018,.075,gm,-.033+fi*.022,.0,-.085,glove);fing.push(fg)}var thumb=box(.02,.02,.06,gm,.06,0,-.02,glove);thumb.rotation.y=-.7;
 var sleeve=cyl(.04,.045,.25,thobe,0,0,.16,glove,10);sleeve.rotation.x=Math.PI/2;glove.visible=false;cam.add(glove);sc.add(cam);
 var pos=new TH.Vector3(0,0,4.4),yaw=Math.PI,vel=0,target=null,walkT=0;
@@ -285,8 +294,17 @@ function roomLabels(){
  controls.hidden=!active;
  controls.setAttribute('aria-expanded',String(!roomBar.classList.contains('room-clean')));
 }
+window.FloatingLab?.(document.body,()=>{
+ const ar=L==='ar',t=(en,arabic)=>ar?arabic:en;
+ return {ar,t,view:false,panel:roomBar,fields:[],checks:[],readings:[],
+  choices:Object.keys(VN).map(key=>({label:VN[key][ar?1:0],on:mode===key,run:()=>setMode(key)})),
+  actions:[{label:t('Help','مساعدة'),run:()=>document.getElementById('helpBtn').click()}],
+  language:()=>document.getElementById('lang').click(),exit:()=>full.click()};
+});
+
 function roomWide(on){
  roomBar.classList.toggle('room-wide',on);
+ document.body.classList.toggle('fc-room',on);
  roomBar.classList.remove('room-clean');
  roomLabels();
 }

@@ -1,0 +1,8 @@
+# Safety goggles hanging on the bench hook. Origin is the old goggles centre (lenses r .3 at x = +-.36, straps at x = +-.8).
+# The lens faces -y (the camera). Z up.
+_shell = box(1.52, 0.64, 0.26) | bevel(vertical, 0.24, segs=6) | rot(90, 0, 0)
+_window = box(1.3, 0.46, 0.4) | bevel(vertical, 0.17, segs=6) | rot(90, 0, 0)
+_nose = cyl(0.16, 0.5, segs=24, axis=y, at=(0, 0, -0.33))
+frame = _shell | cut(_window) | cut(_nose) | add(union([cyl(0.035, 0.05, segs=12, at=(0.38*cos(pi*i/3) - 0.0, 0, 0.32)) for i in range(3)])) | mat("goggle_frame", color=(0.12, 0.16, 0.19), roughness=0.5)
+lens = box(1.34, 0.5, 0.03) | bevel(vertical, 0.18, segs=6) | rot(90, 0, 0) | cut(_nose) | move(0, -0.06, 0) | mat("goggle_lens", color=(0.75, 0.89, 0.96), alpha=0.45, roughness=0.05)
+strap = union([box(0.32, 0.05, 0.16, at=(0.84*cos(pi*i), 0.04, 0)) | bevel(all, 0.02) for i in range(2)]) | mat("goggle_strap", color=(0.18, 0.44, 0.82), roughness=0.6)
