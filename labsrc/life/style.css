@@ -1,0 +1,140 @@
+/* Atom colours copied from organic-naming-lab.html (CPK convention) + Phosphorus & bases */
+:root{
+ --hot:#D8322A;
+ --atom-c:#3C4248; --atom-h:#F2F2F2; --atom-h-line:#8A949A;
+ --atom-o:#C8231C; --atom-n:#2350C4; --atom-p:#D97706;
+ --base-a:#1E8A55; --base-t:#C8231C; --base-g:#2350C4; --base-c:#C47A0E; --base-u:#7A2E9E;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+ --hot:#FF6B60;
+ --atom-c:#CBD5E1; --atom-h:#F2F2F2; --atom-h-line:#94A3B8;
+ --atom-o:#FF6B60; --atom-n:#7EA2FF; --atom-p:#F59E0B;
+ --base-a:#4ADE80; --base-t:#FF6B60; --base-g:#7EA2FF; --base-c:#FBBF24; --base-u:#C990EE;
+}}
+:root[data-theme="dark"]{
+ --hot:#FF6B60;
+ --atom-c:#CBD5E1; --atom-h:#F2F2F2; --atom-h-line:#94A3B8;
+ --atom-o:#FF6B60; --atom-n:#7EA2FF; --atom-p:#F59E0B;
+ --base-a:#4ADE80; --base-t:#FF6B60; --base-g:#7EA2FF; --base-c:#FBBF24; --base-u:#C990EE;
+}
+
+/* ---------- Separate 3D / 2D screens: calm transport & scene ---------- */
+.screen[data-mode] .transport :is(.sk-graphs,.sk-quality){display:none!important}
+.screen[data-mode] :is(.sk-badge,.sk-quality-card){display:none!important}
+.screen[data-mode="2d"] :is(.sk-expand,.sk-quality-card,.transport .seg){display:none!important}
+:is(#p-prot,#p-carb,#p-dna) .transport .btn.primary{display:none!important}
+.screen[data-mode="2d"] .scene{cursor:default}
+
+/* ---------- Under-drawing calm note & key line ---------- */
+.life-below{display:flex;flex-direction:column;gap:4px;padding:2px 6px 0;min-width:0}
+.life-note{margin:0;font-size:14.5px;line-height:1.45;color:var(--ink)}
+.life-key{margin:0;font-size:13.5px;line-height:1.55;color:var(--muted);display:flex;flex-wrap:wrap;gap:3px 10px;align-items:center}
+.life-key span{display:inline-flex;align-items:center;gap:4px}
+.life-key i{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.life-key b{color:var(--ink);font-family:var(--data);font-weight:700}
+.life-below[lang="ar"] :is(.life-note,.life-key){line-height:1.65}
+
+/* ---------- Calm readout (<= 3 values) ---------- */
+.screen[data-mode].sk-wrap .readouts{display:flex;flex-direction:column;gap:6px;margin:0}
+.screen[data-mode].sk-wrap .readouts>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;background:var(--stage);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.screen[data-mode].sk-wrap .readouts dt{font-size:13.5px;color:var(--muted);font-weight:600;margin:0}
+.screen[data-mode].sk-wrap .readouts dd{margin:0;font:700 14.5px var(--body);color:var(--ink)}
+.screen[data-mode].sk-wrap [dir="rtl"] .readouts dd{direction:rtl;unicode-bidi:isolate;text-align:right}
+.screen[data-mode].sk-wrap .readouts dd .life-ltr{font-family:var(--data);direction:ltr;unicode-bidi:isolate}
+
+/* ---------- Panel tip line & primary buttons (<= 3 visible controls) ---------- */
+.life-tip{margin:0 0 8px;font-size:14.5px;font-weight:600;line-height:1.5;color:var(--ink)}
+.life-ctl-row{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+html.stage-ui body .life-ctl-row .btn{flex:1 1 auto;min-height:44px;font-size:14px;padding:6px 10px}
+html.stage-ui body .life-ctl-row .btn[aria-pressed="true"],
+html.stage-ui body .life-ctl-row .btn[aria-pressed="true"]:hover:not(:disabled),
+html.stage-ui body .life-actions .btn[aria-pressed="true"],
+html.stage-ui body .life-actions .btn[aria-pressed="true"]:hover:not(:disabled){
+ background:var(--accent-primary,var(--accent));border-color:var(--accent-primary,var(--accent));
+ color:var(--accent-on-primary,var(--on-accent,#fff));
+}
+
+/* ---------- More settings ---------- */
+.life-more{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+.life-more>summary{font-weight:700;font-size:15px;color:var(--ink);cursor:pointer;min-height:36px;display:flex;align-items:center;gap:6px;user-select:none}
+.life-more[open]>summary{margin-bottom:10px}
+.life-more>*+*{margin-top:10px}
+.life-subhead{margin:4px 0 6px;font-size:13px;font-weight:700;color:var(--muted)}
+.life-actions{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+html.stage-ui body .life-actions .btn{font-size:13px;padding:6px 10px;min-height:36px}
+.life-info{margin:0;padding:8px 10px;border-radius:8px;background:var(--stage);border:1px solid var(--line);font-size:13.5px;line-height:1.5;color:var(--muted)}
+.life-more[lang="ar"] .life-info{line-height:1.65}
+
+/* Link to Esterification lab inside Lipids beat & More settings */
+.life-link{margin:8px 0 2px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.life-link a{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:2px 8px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);color:var(--accent);font-weight:700;text-decoration:none}
+.life-link a:hover{border-color:var(--accent)}
+.life-link a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* ---------- Interactive 2D round handles & tappable parts (44px touch targets) ---------- */
+.life-handles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:3}
+.screen[data-mode="2d"] .life-handles *{pointer-events:none}
+.screen[data-mode="2d"] .life-handles :is([data-pick],[data-knob]),
+.screen[data-mode="2d"] .life-handles :is([data-pick],[data-knob]) *{pointer-events:auto}
+.screen[data-mode="2d"] .life-handles .life-pick[data-stroke="1"]{fill:none!important;pointer-events:stroke!important}
+.life-pick{fill:transparent;cursor:pointer;outline:none;touch-action:none}
+.life-pick:hover{fill:color-mix(in srgb,var(--accent,#0A6A88) 12%,transparent)}
+.life-pick[data-stroke="1"]:hover{fill:none!important;stroke:color-mix(in srgb,var(--accent,#0A6A88) 32%,transparent)}
+.life-pick:focus-visible{outline:none;stroke:var(--focus,#F59E5B);stroke-width:3;stroke-dasharray:5 3}
+.life-knob{touch-action:none;cursor:grab;outline:none}
+.life-knob:active{cursor:grabbing}
+.life-knob[data-axis="x"]{cursor:ew-resize}
+.life-knob .ring{transition:stroke-width .12s ease}
+.life-knob:hover .ring{stroke-width:3.5}
+.life-knob:focus-visible .ring{stroke:var(--focus,#F59E5B);stroke-width:4}
+
+/* ---------- Tap-a-part card (lab-scoped .life-card, same calm look as .grav-card / .mr-card) ---------- */
+.life-card{position:absolute;z-index:5;width:min(310px,calc(100% - 16px));padding:10px 12px 12px;border-radius:12px;
+ background:#0b1b26f2;color:#eaf6fd;border:1px solid #6fb7d4;box-shadow:0 10px 28px #0008;font-size:15px;line-height:1.45;box-sizing:border-box}
+.life-card[hidden]{display:none!important}
+.life-card.life-card-dock{position:static;width:auto;margin:6px 0 0}
+.life-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.life-card-head strong{font-size:16.5px;color:#fff}
+.life-card-x{min-width:44px;min-height:44px;margin:-8px -8px -8px 0;background:none;border:0;color:inherit;font-size:24px;line-height:1;cursor:pointer;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
+.life-card[dir="rtl"] .life-card-x{margin:-8px 0 -8px -8px}
+.life-card-x:hover,.life-card-x:focus-visible{background:#ffffff1a;outline:2px solid #F59E5B;outline-offset:-2px}
+.life-card p{margin:4px 0 8px}
+.life-card p:last-child{margin-bottom:0}
+.life-card-means{color:#c3dbe7;font-size:14px}
+.life-card-kind{font-weight:700;color:#ffd373}
+.life-card-num{font-family:var(--data);font-size:14px;color:#eaf6fd;white-space:pre-wrap}
+.life-card[dir="rtl"] .life-card-num{text-align:right;unicode-bidi:isolate}
+.life-card[lang="ar"] :is(.life-card-means,.life-card-kind){line-height:1.65}
+.life-card-choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.life-card-choices button{flex:1 1 auto;min-width:44px;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid #6fb7d4;background:#173447;color:#fff;font-weight:700;font-size:14.5px;cursor:pointer}
+.life-card-choices button:hover:not(:disabled){background:#21495f}
+.life-card-choices button[aria-pressed="true"]{background:#0A6A88;border-color:#93e2f7;color:#fff}
+.life-card-choices button:focus-visible{outline:3px solid #F59E5B;outline-offset:1px}
+.life-card-choices button:disabled{opacity:.4;cursor:default}
+
+/* ---------- Challenge tab ---------- */
+#p-chal .benchhead{gap:10px;flex-wrap:wrap}
+#p-chal .benchhead .grow{flex:1 1 auto}
+#chalBox[dir="rtl"] .status{padding:10px 42px 10px 12px}
+#chalBox[dir="rtl"] .opts button{text-align:right}
+#chalBox[lang="ar"] .q,#chalBox[lang="ar"] .status,#chalBox[lang="ar"] .opts button{line-height:1.65}
+
+/* ---------- Arabic line-height & legibility ---------- */
+.screen[data-mode] [lang="ar"] :is(.sk-capt,.sk-pnote,.life-link,.life-note,.life-key,.life-tip){line-height:1.65}
+
+/* ---------- Accessible hit targets & reduced motion ---------- */
+.screen[data-mode] .sk-dots{gap:16px;padding:6px 2px}
+.screen[data-mode] .sk-dots button{position:relative}
+.screen[data-mode] .sk-dots button::after{content:"";position:absolute;inset:-8px}
+.screen[data-mode] input[type="range"]{min-height:32px;cursor:pointer}
+.screen[data-mode] summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+@media (max-width:860px),(any-pointer:coarse){
+ .screen[data-mode] .sk-dots{gap:28px;padding:15px 8px}
+ .screen[data-mode] .sk-dots button::after{inset:-15px}
+ .screen[data-mode] .sk-parts button{min-height:44px;padding:0 14px}
+ .screen[data-mode] input[type="range"]{min-height:44px;height:44px}
+ html.stage-ui body .life-ctl-row .btn,html.stage-ui body .life-actions .btn,.life-link a,.life-more>summary{min-height:44px;padding:8px 12px}
+}
+@media (prefers-reduced-motion: reduce){
+ .life-knob .ring{transition:none}
+}
