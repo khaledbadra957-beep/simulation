@@ -1371,6 +1371,9 @@ document.addEventListener('click',event=>{
   if(tag)tag.textContent=document.querySelector('.tb-tag').textContent;
   menu.querySelector('.back').textContent=tr(opticsLang,'← All simulations','جميع المحاكاة →');
 });
+function mediumOptions(){
+ return media.map((m,i)=>`<option value="${i}">${m[opticsLang]} · ⁦n = ${indices[i].toFixed(2)}⁩</option>`).join('');
+}
 // One card for all three diagrams. Keep controls mounted while values change
 // so the keyboard focus and a student's next tap stay on the same button.
 function partCards(svg,mode,state,image,apply){
@@ -1409,7 +1412,7 @@ function partCards(svg,mode,state,image,apply){
   if(['image','C','refracted','critical'].includes(pick))body+='<p class="mr-card-num" dir="ltr" data-out="values"></p>';
   if(pick==='incident')body=stepper('angle',t('Angle of incidence','زاوية السقوط'),'θ₁');
   if(pick==='from'||pick==='to')body='<label>'+ (pick==='from'?t('From','من'):t('To','إلى'))+
-   '<select data-medium="'+pick+'">'+media.map((m,i)=>'<option value="'+i+'">'+m[opticsLang]+' · ⁦n = '+indices[i].toFixed(2)+'⁩</option>').join('')+'</select></label>';
+   '<select data-medium="'+pick+'">'+mediumOptions()+'</select></label>';
   card.innerHTML='<div class="mr-card-head"><strong data-out="title"></strong><button type="button" class="mr-card-x" data-close aria-label="'+t('Close','إغلاق')+'">×</button></div>'+
    '<p class="mr-card-means" data-out="means"></p>'+body;
  }
@@ -1478,7 +1481,7 @@ function partCards(svg,mode,state,image,apply){
   const x=anchor.x*board.width,y=anchor.y*board.height;
   // Use the corner that hides least of the object, the image and the tapped part.
   const cw=card.offsetWidth,ch=card.offsetHeight,W=board.width,H=board.height-36;
-  const keep=[...svg.querySelectorAll('[data-pick=object],[data-pick=image]')].map(el=>el.getBoundingClientRect())
+  const keep=[...boardEl.querySelectorAll('[data-pick=object],[data-pick=image],.medium-choice')].map(el=>el.getBoundingClientRect())
    .map(r=>({l:r.left-board.left,t:r.top-board.top,r:r.right-board.left,b:r.bottom-board.top,w:3}));
   keep.push({l:x-30,t:y-30,r:x+30,b:y+30,w:6});
   const spots=[[8,8],[W-cw-8,8],[8,H-ch-8],[W-cw-8,H-ch-8]];
@@ -1577,8 +1580,14 @@ function flatLesson(id){
   return `<label class="mr-check"><input type="checkbox" data-field="${key}" ${on?'checked':''}>${text}</label>`;
  }
  function menu(key,name){
-  const options=media.map((m,i)=>`<option value="${i}" ${s[key]===i?'selected':''}>${m[opticsLang]} · ⁦n = ${indices[i].toFixed(2)}⁩</option>`);
-  return `<label class="mr-select">${name}<select data-field="${key}">${options.join('')}</select></label>`;
+  return `<label class="mr-select">${name}<select data-field="${key}">${mediumOptions()}</select></label>`;
+ }
+ function mediumChoice(key){
+  const name=key==='from'?t('Change upper medium','غيّر الوسط العلوي'):t('Change lower medium','غيّر الوسط السفلي');
+  return `<label class="medium-choice" data-side="${key}">
+   <strong aria-hidden="true"></strong><bdi dir="ltr" aria-hidden="true"></bdi>
+   <select data-choice="${key}" aria-label="${name}">${mediumOptions()}</select>
+  </label>`;
  }
  function lensControls(){
   const zones=[t('Beyond 2F','أبعد من 2F'),t('At 2F','عند 2F'),t('Between F and 2F','بين F و2F'),t('At F','عند F'),t('Inside F','بين البؤرة والعدسة')];
@@ -1596,7 +1605,7 @@ function flatLesson(id){
    </details>`;
  }
  function bendControls(){
-  return `<p class="mr-tip">${t('Tap a medium, a ray or the normal to change it or see what it means.','انقر أحد الوسطين أو شعاعًا أو العمود المقام لتغييره أو لمعرفة معناه.')}</p>
+  return `<p class="mr-tip">${t('Choose a material in either box to change n. Tap a ray or the normal to learn more.','اختر مادّة من أحد المربّعين لتغيير معامل الانكسار n. انقر شعاعًا أو العمود المقام لمعرفة المزيد.')}</p>
    <details class="mr-more"><summary>${t('More settings','إعدادات أخرى')}</summary>
     ${menu('from',t('From','من'))}${menu('to',t('To','إلى'))}
     ${slider('angle')}
@@ -1615,6 +1624,7 @@ function flatLesson(id){
     ${lens?'':bdi(laws.snell)}${button('lang',t('العربية','English'))}</div>
    <div class="mr-stage">
     <div class="mr-board"><svg dir="ltr" role="group"></svg>
+     ${lens?'':mediumChoice('from')+mediumChoice('to')}
      <div class="flat-legend">${lens?`<span>${t('Object','الجسم')}</span><span>${t('Image','الصورة')}</span>`:
       `<span>${t('Incident ray','الشعاع الساقط')}</span><span class="exit-ray"></span>`}</div>
     </div>
@@ -1633,7 +1643,7 @@ function flatLesson(id){
   svg=find('svg');resize.disconnect();resize.observe(svg);
   cards=partCards(svg,lens?'lens':'bend',()=>s,v=>thinLens(v.f,v.d,v.h).image,(key,value)=>{
    if(key==='shape'){stop();s.f=(value==='convex'?1:-1)*Math.abs(s.f)}
-   else if(key==='from'||key==='to'){s[key]=value;find('[data-field="'+key+'"]').value=value}
+   else if(key==='from'||key==='to')s[key]=value;
    else return change(key,value);
    paint();
   });
@@ -1667,16 +1677,28 @@ function flatLesson(id){
   const {critical,refracted}=bendAngles(s.from,s.to,s.angle);
   find('[data-field=critical]').disabled=critical===null;
   const tir=refracted===null,a=rad(s.angle),b=rad(refracted);
-  const reach=Math.min(x-30,y-46),r=Math.min(68,reach*.52);
+  const upper=find('[data-side=from]');
   frame={x,y};
   function medium(i,top){
    const tint=['#213a4c','#144966','#244e58','#22555f','#354860','#3a4368','#494369'][i];
    g.add(`<rect width="${w}" y="${top?0:y}" height="${y}" fill="${tint}"/>`);
-   label(x*.5,top?25:h-14,media[i][opticsLang]);
+   const key=top?'from':'to',box=top?upper:find('[data-side=to]');
+   const value=box.querySelector('bdi');
+   if(value.hidden===s.numbers)value.hidden=!s.numbers;
+   if(box.dataset.index!==String(i)){
+    box.dataset.index=i;
+    box.querySelector('strong').textContent=media[i][opticsLang];
+    value.textContent='n = '+indices[i].toFixed(2);
+    box.querySelector('select').value=i;
+    find('[data-field="'+key+'"]').value=i;
+   }
    const name=(top?t('From','من'):t('To','إلى'))+' '+media[i][opticsLang];
    g.add(`<rect ${target(top?'from':'to',name)} x="12" width="${w-24}" y="${top?0:y+8}" height="${y-8}"/>`);
   }
   medium(s.from,true);medium(s.to,false);
+  // Keep the whole 48 px handle clear of the upper selector at every angle.
+  const gap=Math.hypot(Math.max(0,x-upper.offsetLeft-upper.offsetWidth),Math.max(0,y-upper.offsetTop-upper.offsetHeight));
+  const reach=Math.max(12,Math.min(x-30,y-46,gap-25)),r=Math.min(68,reach*.52);
   line(0,y,w,y,white,2);line(x,6,x,h-6,white,1.6,'7 6',.8);
   const normal=t('Normal','العمود المقام');
   g.add(`<g ${target('normal',normal)}><rect x="${x-22}" width="44" height="${h}"/>
@@ -1713,7 +1735,7 @@ function flatLesson(id){
    // Keep the text clear of the slider's entire path on small screens.
    const compact=reach<165,steep=theta>43;
    const dx=compact?Math.min(x-51,reach*.9+44):steep?53:r+55;
-   const dy=compact?reach*.64:steep?r+46:r*.66;
+   const dy=compact?Math.min(reach*.64,y-75):steep?r+46:r*.66;
    const key=side<0?'incident':'refracted';
    g.add(`<rect data-ray="${key}" x="${x+side*dx-44}" y="${y+side*dy-27}" width="88" height="44" fill="transparent"/>`);
    label(x+side*dx,y+side*dy,symbol+' = '+qn(theta,1)+'°',color);
@@ -1871,8 +1893,9 @@ function flatLesson(id){
   change(key,dir?Math.abs(s[key])+dir*inc:e.key==='Home'?min:max);
  }
  host.addEventListener('input',e=>{
-  const input=e.target,key=input.dataset.field;
+  const input=e.target,key=input.dataset.field||input.dataset.choice;
   if(!key)return;
+  if(input.dataset.choice)cards.close();
   if(input.type==='range')return change(key,+input.value);
   stop();
   if(key.startsWith('ray'))s.rays[+key.at(-1)]=input.checked;
