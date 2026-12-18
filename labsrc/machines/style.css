@@ -1,0 +1,129 @@
+/* Keep the model, its key and the changing readings visible together. */
+html.stage-ui .lesson-board{--panel-w:290px}
+.lesson-board .play{min-width:0}
+.lesson-board .question{font-size:clamp(18px,1.65vw,25px);line-height:1.35;margin:0;text-align:center}
+html body .lesson-board .scene{position:relative;background:var(--stage);border:1px solid var(--line);overflow:hidden;scroll-margin-top:72px}
+html body .lesson-board:not(.has-model) .scene{touch-action:pan-y;cursor:default}
+.lesson-board .diagram{position:absolute;inset:3%;display:flex;gap:2%;align-items:stretch;justify-content:center}
+.diagram>svg{min-width:0;width:100%;height:100%;flex:1;direction:ltr}
+.diagram text{fill:var(--ink);font:600 20px var(--body);text-anchor:middle;unicode-bidi:isolate;direction:ltr}
+.diagram .num{font:700 20px var(--data);fill:var(--accent)}
+.diagram .small{font-size:18px}
+.diagram .white{fill:var(--on-accent)}
+.diagram .target{cursor:pointer;pointer-events:all}
+.diagram .target:hover{filter:drop-shadow(0 0 3px var(--accent))}
+.has-model .diagram,.lesson-board .sk-badge,.lesson-board .unused-sound,.lesson-board .sk-quality,
+.lesson-board .sk-hint,.lesson-board .sk-hud{display:none!important}
+html body .lesson-board .panel .group{padding:15px;gap:12px;min-width:0}
+.lesson-board .panel p,.lesson-board dl,.lesson-board dd,.lesson-board .panel h2,.lesson-board .gloss{margin:0}
+.lesson-board .panel p,.gloss,.part-card p,.settings,.word-help{font-size:15px;line-height:1.55}
+.lesson-board .panel p,.gloss{color:var(--muted)}
+.picker,.field-head,.extras,.switches,.key,.part-card header,.adjust,.adjust>div,.benchhead{display:flex;align-items:center;gap:8px}
+.picker select{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font:600 16px var(--body);padding-inline:8px}
+.field-head,.adjust,.part-card header{justify-content:space-between}
+.field-head{flex-wrap:wrap}
+.field-head output,.now dd,.maths{color:var(--accent);font:600 16px/1.5 var(--data)}
+.now>div{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;padding-block:10px;border-bottom:1px solid var(--line)}
+.now>div:last-child{border:0}
+.now dt{font-size:15px}
+.now dd{font-size:18px}
+.settings summary,.word-help summary{padding:12px 15px;cursor:pointer;min-height:44px;color:var(--accent);font-weight:700}
+.settings summary:hover,.word-help summary:hover{background:var(--sunk)}
+.settings .maths{overflow-wrap:anywhere;font-size:14px}
+.settings input{width:100%;accent-color:var(--accent)}
+.extras,.switches,.key,.benchhead{flex-wrap:wrap}
+.extras:empty{display:none}
+.key{justify-content:center}
+.key:before{content:attr(data-hint);font-size:14px;color:var(--muted);font-weight:600}
+.key button,.part-card button{border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line));background:var(--surface);color:var(--accent);font:600 15px var(--body);border-radius:10px;min-height:44px;min-width:44px;cursor:pointer;padding:5px 12px}
+.key button span{margin-inline-start:8px}
+.key button:hover,.part-card button:enabled:hover{background:var(--accent-soft)}
+.gloss{text-align:center;white-space:normal;text-wrap:balance}
+.part-card{position:absolute;z-index:12;padding:12px 14px;border-radius:14px;background:var(--surface);color:var(--ink);border:1px solid var(--accent);width:min(310px,calc(100% - 16px));box-shadow:var(--sh-card);cursor:auto;max-height:calc(100% - 16px);overflow:auto}
+.part-card.docked{position:static;flex:none;width:100%;max-height:none;scroll-margin-bottom:calc(var(--bar-h) + 12px)}
+.part-card header{font-size:18px}
+.part-card [data-close]{border:0;font-size:24px;margin:-6px -5px}
+.part-card p{margin:6px 0 10px;color:var(--muted)}
+.part-card .results,.adjust output{font:600 16px var(--data);color:var(--accent)}
+.part-card button{font-size:21px;padding:4px}
+.part-card button:disabled{opacity:.4;cursor:auto}
+.adjust{margin-top:8px;flex-wrap:wrap;font-size:15px}
+.adjust>div{margin-inline:auto;gap:6px;flex:1;justify-content:space-between}
+.adjust output{text-align:center;min-width:72px;flex:1}
+html body .screens :focus-visible,html body .lg-nav button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+html body .lesson-board .transport{gap:8px;flex-wrap:wrap}
+html body .lesson-board .transport button{min-height:44px}
+html body .lesson-board.sk-expanded .question,html body .lesson-board.sk-expanded .gloss{display:none}
+html body .lesson-board.fc-live .key{position:absolute;bottom:78px;left:5%;right:5%;z-index:8}
+html body .lesson-board.fc-live .key:before,html body .lesson-board.fc-live:has(.part-card) .key,
+html body .lesson-board.fc-live:has(.part-card) .fc-ui :is(.fc-dot,.fc-bottom,.fc-checks){display:none!important}
+html body .lesson-board.sk-expanded .play:has(.docked)>.scene{flex:1 1 0!important;min-height:0!important;height:auto!important}
+html body .lesson-board.sk-expanded .play>.part-card.docked{display:block!important;max-height:48vh}
+html body .lg-home .lang-btn{margin-block:0 16px}
+html body .lg-home .cards{max-width:975px}
+html body .tour-offer{bottom:auto!important;top:64px!important}
+html body .lg-nav .ph:not(.home){max-width:145px;white-space:normal;line-height:1.16}
+html body .lg-nav .ph:lang(ar){min-width:130px}
+html body .lesson-board:lang(ar) :is(h2,p,button,select,dt,summary),.lg-nav :lang(ar),.lg-home:lang(ar) :is(b,h1),#chalBox[dir=rtl]{font-family:var(--arabic);line-height:1.65}
+#chalBox .benchhead{gap:12px;flex-wrap:wrap}
+#chalH2{flex:1}
+#chalBox progress{width:100%;height:8px;accent-color:var(--accent)}
+#chalBox .opts button{min-height:56px;white-space:normal;text-align:start;overflow-wrap:anywhere}
+#chalBox .opts button.right{border:2px solid var(--ok-fg);color:var(--ok-fg);opacity:1}
+#chalBox .opts button.wrong{border:2px solid var(--bad-fg);color:var(--bad-fg);opacity:1}
+#chalBox button{scroll-margin:72px 0 110px}
+.word-help{border:1px solid var(--line);border-radius:10px;margin:10px 0}
+.word-help p{margin:6px 12px 12px}
+@media(max-width:860px){
+ html body .lesson-board:not(.sk-expanded) .scene{width:100%;flex:none;height:clamp(300px,86vw,470px);max-height:none;overflow:hidden;margin:0}
+ html body .lesson-board:not(.has-model) .scene:has(.diagram>svg+svg){height:clamp(540px,149vw,680px)}
+ .diagram{flex-direction:column;inset:1% 2%;gap:2%}
+ .diagram>svg{min-height:0}
+ .diagram :is(text,.small,.num){font-size:22px}
+ .diagram:has(>svg:only-child[viewBox="0 0 720 360"]) :is(text,.num,.small){font-size:31px}
+ .key{gap:5px}
+ .key button{font-size:14px;padding:5px 8px}
+ .gloss{font-size:14px}
+ html body .lesson-board .transport button{padding-inline:9px}
+ html body .lesson-board .panel{max-height:none}
+ html body .lg-nav .ph:not(.home){min-width:94px}
+}
+
+html body .lesson-board .panel>.lg-help{display:none!important}
+.lesson-board .settings .extras:has([data-action="a"]){display:none}
+.lesson-board .settings .extras:has([data-action="1"]){display:none}
+.diagram svg>svg{overflow:hidden}
+.lesson-board .diagram>svg{overflow:hidden}
+.lesson-board .diagram:has(>svg+svg)>svg+svg{background:var(--sunk);border-radius:16px}
+html body .lesson-board.sk-wrap .scene{margin-bottom:0}
+html body .lg-nav .ph .th,html body .lg-home .card .pic{background-image:none!important;display:grid;place-items:center;background-color:var(--accent-soft)}
+html body .lg-nav .ph .th:before,html body .lg-home .card .pic:before{content:var(--scene-icon);color:var(--accent);font:700 17px var(--data)}
+html body .lg-home .card .pic:before{font-size:clamp(22px,3vw,36px)}
+html body [data-ph$="3d"] :is(.th,.pic){background-color:var(--accent);color:var(--on-accent)}
+html body [data-ph$="3d"] :is(.th,.pic):before{color:var(--on-accent)}
+[data-ph="chal"]{--scene-icon:"?"}
+
+html body .lesson-board .settings:not([open])>.group{display:none!important}
+html body .lesson-board.fc-live .key{left:1%;right:1%}
+html body .lesson-board.fc-live .key button{background:var(--surface)}
+html body .lesson-board.fc-live:has(.fc-popup:not([hidden])) .key{visibility:hidden}
+html body .lesson-board .diagram{touch-action:manipulation}
+html body .lesson-board .diagram .target{touch-action:manipulation}
+
+html body .lesson-board.sk-wrap .scene:has(.sk-hint:not([hidden])){margin-bottom:0;overflow:hidden}
+@media(max-width:560px){
+ /* A phone card keeps its corresponding figure in view. Close to compare both again. */
+ html body .lesson-board[data-detail]:not(.has-model) .scene:has(.diagram>svg+svg){height:clamp(290px,83vw,420px)}
+ .lesson-board[data-detail] .diagram>svg+svg{display:none}
+ .lesson-board:is([data-detail="area"],[data-detail="output"]) .diagram>svg:first-child:not(:only-child){display:none}
+ .lesson-board:is([data-detail="area"],[data-detail="output"]) .diagram>svg+svg{display:block}
+ #p-power[data-detail="second"] .diagram>svg:first-child:not(:only-child),
+ #p-power3d[data-detail="second"] .diagram>svg:first-child:not(:only-child){display:none}
+ :is(#p-power,#p-power3d)[data-detail="second"] .diagram>svg+svg{display:block}
+ html body .lg-nav .ph:lang(ar):not(.home){min-width:128px;white-space:normal;line-height:1.25}
+}
+
+[data-ph^="work"]{--scene-icon:"F ↗"}
+[data-ph^="power"]{--scene-icon:"P"}
+[data-ph^="machines"]{--scene-icon:"MA"}
+[data-ph^="bike"]{--scene-icon:"⚙"}
