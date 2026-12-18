@@ -42,10 +42,17 @@
 .screen[data-mode].sk-wrap [dir="rtl"] .readouts dd{direction:rtl;unicode-bidi:isolate;text-align:right}
 .screen[data-mode].sk-wrap .readouts dd .life-ltr{font-family:var(--data);direction:ltr;unicode-bidi:isolate}
 
-/* ---------- Panel tip line & primary buttons (<= 3 visible controls) ---------- */
+/* ---------- Panel tip line & compact primary buttons (<= 2 on 3D, <= 3 on 2D) ---------- */
 .life-tip{margin:0 0 8px;font-size:14.5px;font-weight:600;line-height:1.5;color:var(--ink)}
 .life-ctl-row{display:flex;flex-wrap:wrap;gap:6px;margin:0}
 html.stage-ui body .life-ctl-row .btn{flex:1 1 auto;min-height:44px;font-size:14px;padding:6px 10px}
+
+/* ---------- Compact one-line slider controls (label, value, slider — no big number boxes, 44px hit target) ---------- */
+.screen[data-mode] .panel .field{display:grid;grid-template-columns:minmax(0,auto) auto minmax(80px,1fr);align-items:center;gap:4px 8px;margin:2px 0;padding:0}
+.screen[data-mode] .panel .field-head{display:contents}
+.screen[data-mode] .panel .field label{font-size:13.5px;font-weight:600;color:var(--ink);margin:0;white-space:nowrap}
+.screen[data-mode] .panel .field output{font-size:13.5px;font-family:var(--data);font-weight:700;color:var(--accent);padding:0;margin:0;border:0;background:none;box-shadow:none;white-space:nowrap;min-width:0;width:auto;height:auto}
+.screen[data-mode] .panel .field input[type="range"]{width:100%;margin:0;min-height:44px;height:44px;cursor:pointer}
 html.stage-ui body .life-ctl-row .btn[aria-pressed="true"],
 html.stage-ui body .life-ctl-row .btn[aria-pressed="true"]:hover:not(:disabled),
 html.stage-ui body .life-actions .btn[aria-pressed="true"],
@@ -128,6 +135,9 @@ html.stage-ui body .life-actions .btn{font-size:13px;padding:6px 10px;min-height
 .screen[data-mode] .sk-dots button::after{content:"";position:absolute;inset:-8px}
 .screen[data-mode] input[type="range"]{min-height:32px;cursor:pointer}
 .screen[data-mode] summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+@media (max-width:620px){
+ #p-prot .scene,#p-enz .scene,#p-carb .scene,#p-dna .scene{min-height:360px;aspect-ratio:auto}
+}
 @media (max-width:860px),(any-pointer:coarse){
  .screen[data-mode] .sk-dots{gap:28px;padding:15px 8px}
  .screen[data-mode] .sk-dots button::after{inset:-15px}

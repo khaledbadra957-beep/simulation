@@ -227,10 +227,17 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 .screen[data-mode].sk-wrap [dir="rtl"] .readouts dd{direction:rtl;unicode-bidi:isolate;text-align:right}
 .screen[data-mode].sk-wrap .readouts dd .life-ltr{font-family:var(--data);direction:ltr;unicode-bidi:isolate}
 
-/* ---------- Panel tip line & primary buttons (<= 3 visible controls) ---------- */
+/* ---------- Panel tip line & compact primary buttons (<= 2 on 3D, <= 3 on 2D) ---------- */
 .life-tip{margin:0 0 8px;font-size:14.5px;font-weight:600;line-height:1.5;color:var(--ink)}
 .life-ctl-row{display:flex;flex-wrap:wrap;gap:6px;margin:0}
 html.stage-ui body .life-ctl-row .btn{flex:1 1 auto;min-height:44px;font-size:14px;padding:6px 10px}
+
+/* ---------- Compact one-line slider controls (label, value, slider — no big number boxes, 44px hit target) ---------- */
+.screen[data-mode] .panel .field{display:grid;grid-template-columns:minmax(0,auto) auto minmax(80px,1fr);align-items:center;gap:4px 8px;margin:2px 0;padding:0}
+.screen[data-mode] .panel .field-head{display:contents}
+.screen[data-mode] .panel .field label{font-size:13.5px;font-weight:600;color:var(--ink);margin:0;white-space:nowrap}
+.screen[data-mode] .panel .field output{font-size:13.5px;font-family:var(--data);font-weight:700;color:var(--accent);padding:0;margin:0;border:0;background:none;box-shadow:none;white-space:nowrap;min-width:0;width:auto;height:auto}
+.screen[data-mode] .panel .field input[type="range"]{width:100%;margin:0;min-height:44px;height:44px;cursor:pointer}
 html.stage-ui body .life-ctl-row .btn[aria-pressed="true"],
 html.stage-ui body .life-ctl-row .btn[aria-pressed="true"]:hover:not(:disabled),
 html.stage-ui body .life-actions .btn[aria-pressed="true"],
@@ -313,6 +320,9 @@ html.stage-ui body .life-actions .btn{font-size:13px;padding:6px 10px;min-height
 .screen[data-mode] .sk-dots button::after{content:"";position:absolute;inset:-8px}
 .screen[data-mode] input[type="range"]{min-height:32px;cursor:pointer}
 .screen[data-mode] summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+@media (max-width:620px){
+ #p-prot .scene,#p-enz .scene,#p-carb .scene,#p-dna .scene{min-height:360px;aspect-ratio:auto}
+}
 @media (max-width:860px),(any-pointer:coarse){
  .screen[data-mode] .sk-dots{gap:28px;padding:15px 8px}
  .screen[data-mode] .sk-dots button::after{inset:-15px}
@@ -493,6 +503,8 @@ const SCREEN_TITLES={
 const KITS={};
 const TAP_BOARDS={};
 const PANEL_OPEN={};
+const LIFE_GEOM={};
+window.__lifeGeom=LIFE_GEOM;
 
 function syncChromeLang(L){
  const A=ar(L);
@@ -863,6 +875,88 @@ function createTapBoard(screenId,host,getSpec){
  return api;
 }
 
+/* ---------- Tap-a-part Card for 3D screens (same look, text, 44px buttons; near info.x,y on laptop, docked below 3D view on phone) ---------- */
+function create3DCard(screenId,host,getSpec){
+ const scene=host.querySelector('.scene'),play=host.querySelector('.play');
+ if(!scene||!play)return null;
+ let openId=null,lastPt={x:null,y:null};
+ const card=document.createElement('div');
+ card.className='life-card';card.hidden=true;card.setAttribute('role','dialog');
+ card.innerHTML='<div class="life-card-head"><strong class="life-card-title"></strong><button type="button" class="life-card-x" data-close="1" aria-label="Close">×</button></div><p class="life-card-means"></p><p class="life-card-kind" hidden></p><p class="life-card-num" hidden></p><div class="life-card-choices" hidden></div>';
+ scene.appendChild(card);
+
+ ['pointerdown','pointerup','click','wheel'].forEach(ev=>card.addEventListener(ev,e=>e.stopPropagation()));
+ card.querySelector('[data-close]').addEventListener('click',()=>close());
+ window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!card.hidden&&!host.hidden){close();}
+ });
+
+ function positionCard(){
+  if(card.hidden)return;
+  const r=scene.getBoundingClientRect();
+  if(r.width<560){
+   card.classList.add('life-card-dock');
+   card.style.left=card.style.right=card.style.top=card.style.bottom='';
+   const below=play.querySelector('.life-below');
+   if(card.parentElement!==play){
+    if(below)play.insertBefore(card,below);else play.appendChild(card);
+   }
+  }else{
+   card.classList.remove('life-card-dock');
+   if(card.parentElement!==scene)scene.appendChild(card);
+   const cw=card.offsetWidth||300,ch=card.offsetHeight||150,W=r.width,H=r.height;
+   const rx=lastPt.x!=null?(lastPt.x-r.left):W/2,ry=lastPt.y!=null?(lastPt.y-r.top):H/2;
+   let Lx=rx+22+cw<=W-8?(rx+22):(rx-cw-22>=8?(rx-cw-22):Math.max(8,Math.min(W-cw-8,rx-cw/2)));
+   let Ty=Math.max(8,Math.min(H-ch-8,ry-ch/2));
+   if(Lx<84&&Ty<58)Ty=Math.min(H-ch-8,62);
+   card.style.left=Math.round(Lx)+'px';card.style.top=Math.round(Ty)+'px';
+   card.style.right=card.style.bottom='';
+  }
+ }
+
+ function renderCard(){
+  if(!openId){card.hidden=true;return}
+  const spec=getSpec(openId,lifeLang);
+  if(!spec){close();return}
+  const L=lifeLang,A=ar(L);
+  card.hidden=false;card.lang=L;card.dir=A?'rtl':'ltr';
+  card.setAttribute('aria-label',spec.title);
+  card.querySelector('[data-close]').setAttribute('aria-label',A?'إغلاق':'Close');
+  card.querySelector('.life-card-title').textContent=isoAr(spec.title,L);
+  card.querySelector('.life-card-means').textContent=isoAr(spec.means||'',L);
+  const kindEl=card.querySelector('.life-card-kind');
+  if(spec.kind){kindEl.hidden=false;kindEl.textContent=isoAr(spec.kind,L)}else kindEl.hidden=true;
+  const numEl=card.querySelector('.life-card-num');
+  if(spec.detail){numEl.hidden=false;numEl.textContent=isoAr(spec.detail,L)}else numEl.hidden=true;
+  const chEl=card.querySelector('.life-card-choices');
+  if(spec.choices&&spec.choices.length){
+   chEl.hidden=false;chEl.innerHTML='';
+   spec.choices.forEach(c=>{
+    const b=document.createElement('button');b.type='button';
+    b.textContent=isoAr(c.label,L);
+    if(c.active!=null)b.setAttribute('aria-pressed',String(!!c.active));
+    if(c.disabled)b.disabled=true;
+    b.addEventListener('click',()=>{c.act();refresh()});
+    chEl.appendChild(b);
+   });
+  }else{
+   chEl.hidden=true;chEl.innerHTML='';
+  }
+  positionCard();
+ }
+
+ function open(partId,x,y){
+  openId=partId;lastPt={x,y};
+  renderCard();
+ }
+ function close(){openId=null;card.hidden=true}
+ function refresh(){if(openId)renderCard()}
+ window.addEventListener('resize',()=>positionCard());
+ const api={open,close,refresh,get openId(){return openId},card};
+ TAP_BOARDS[screenId]=api;
+ return api;
+}
+
 /* ---------- 2D Canvas Atom & Bond Drawing Helpers ---------- */
 function drawAtom2D(x,cx,cy,r,sym,col,dark,opts){
  const o=opts||{};
@@ -870,16 +964,16 @@ function drawAtom2D(x,cx,cy,r,sym,col,dark,opts){
  if(o.glow){
   x.beginPath();x.arc(cx,cy,r+5.5,0,TAU);
   x.fillStyle=alpha2(o.glow,dark?.32:.22);x.fill();
-  x.strokeStyle=o.glow;x.lineWidth=1.8;x.setLineDash([4,3]);x.stroke();x.setLineDash([]);
+  x.strokeStyle=o.glow;x.lineWidth=2;x.setLineDash([4,3]);x.stroke();x.setLineDash([]);
  }
  x.beginPath();x.arc(cx,cy,r,0,TAU);
  x.fillStyle=col;x.fill();
- x.lineWidth=o.strokeW||(sym==='H'?1.8:1.5);
+ x.lineWidth=o.strokeW||(sym==='H'?1.8:1.6);
  x.strokeStyle=o.stroke||(sym==='H'?(dark?'#94A3B8':'#64748B'):(dark?'#0f172a':'#ffffff'));
  x.stroke();
  if(sym){
   x.fillStyle=sym==='H'?'#1e293b':(sym==='C'&&dark?'#0f172a':'#ffffff');
-  x.font=`700 ${Math.max(11,Math.round(r*.95))}px var(--data,monospace)`;
+  x.font=`700 ${Math.max(14,Math.round(r*.92))}px var(--data,monospace)`;
   x.textAlign='center';x.textBaseline='middle';
   x.fillText(sym,cx,cy+.5);
  }
@@ -888,10 +982,10 @@ function drawAtom2D(x,cx,cy,r,sym,col,dark,opts){
 function drawBond2D(x,x1,y1,x2,y2,col,opts){
  const o=opts||{};
  x.save();
- x.strokeStyle=col;x.lineWidth=o.w||3;x.lineCap='round';
+ x.strokeStyle=col;x.lineWidth=o.w||3.2;x.lineCap='round';
  if(o.dash)x.setLineDash(o.dash);
  if(o.double){
-  const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy)||1,nx=-dy/d*3.4,ny=dx/d*3.4;
+  const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy)||1,nx=-dy/d*3.8,ny=dx/d*3.8;
   x.beginPath();x.moveTo(x1+nx,y1+ny);x.lineTo(x2+nx,y2+ny);
   x.moveTo(x1-nx,y1-ny);x.lineTo(x2-nx,y2-ny);x.stroke();
  }else{
@@ -901,8 +995,8 @@ function drawBond2D(x,x1,y1,x2,y2,col,opts){
 }
 function drawTag2D(x,text,cx,cy,col,bg,align){
  x.save();
- x.font='700 13px var(--body,sans-serif)';
- const w=x.measureText(text).width+14,h=22;
+ x.font='700 14px var(--body,sans-serif)';
+ const w=x.measureText(text).width+16,h=25;
  const lx=align==='left'?cx:align==='right'?cx-w:cx-w/2;
  x.fillStyle=bg;
  x.beginPath();
@@ -914,6 +1008,9 @@ function drawTag2D(x,text,cx,cy,col,bg,align){
 }
 
 /* ---------- 3D Three.js Molecule Helpers ---------- */
+function mkHitMat(TH){
+ return new TH.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false,side:TH.DoubleSide});
+}
 function mkLights3D(TH,sc){
  sc.add(new TH.HemisphereLight(0xffffff,0x475569,.92));
  const dl=new TH.DirectionalLight(0xffffff,.72);dl.position.set(10,16,14);sc.add(dl);
@@ -1017,17 +1114,20 @@ function makeProteinsModule(is3dMode){
 
   ensureCalmPanel(hostEl,screenId,L,{
    tip:is3dMode
-    ?{en:'Drag to turn the 3D molecule, or follow the guided story.',ar:'اسحب لتدوير الجزيء ثلاثي الأبعاد، أو تابع القصة الموجَّهة.'}
+    ?{en:'Tap a part of the molecule in the 3D view to see what it is.',ar:'انقر على أي جزء من الجزيء في العرض ثلاثي الأبعاد لمعرفة ما هو.'}
     :{en:'Tap a part of the molecule to see what it is or change it.',ar:'انقر على أي جزء من الجزيء لمعرفة ما هو أو تغييره.'},
    buildRow:(row)=>{
-    row.innerHTML='<button type="button" class="btn" data-act="join"></button><button type="button" class="btn" data-act="fold"></button><button type="button" class="btn" data-act="heat"></button>';
+    row.innerHTML=is3dMode
+     ?'<button type="button" class="btn" data-act="join"></button><button type="button" class="btn" data-act="heat"></button>'
+     :'<button type="button" class="btn" data-act="join"></button><button type="button" class="btn" data-act="fold"></button><button type="button" class="btn" data-act="heat"></button>';
     row.querySelector('[data-act="join"]').addEventListener('click',()=>{
      s.foldMode=0;
      s.joined=!s.joined;
      setKitParam(hostEl,screenId,kitRef,'approach',s.joined?100:0);
      if(board)board.refresh();
     });
-    row.querySelector('[data-act="fold"]').addEventListener('click',()=>{
+    const bF=row.querySelector('[data-act="fold"]');
+    if(bF)bF.addEventListener('click',()=>{
      s.foldMode=s.foldMode?0:1;
      if(!s.foldMode){setKitParam(hostEl,screenId,kitRef,'heat',0)}
      if(board)board.close();
@@ -1044,23 +1144,36 @@ function makeProteinsModule(is3dMode){
     const isJ=s.foldMode===0&&s.joinProg>.85;
     bJ.textContent=isJ?tr(lang,'Separate','فصل'):tr(lang,'Join (H₂O out)','ربط (خروج H₂O)');
     bJ.setAttribute('aria-pressed',String(isJ));
-    bF.textContent=s.foldMode?tr(lang,'Dipeptide','ثنائي ببتيد'):tr(lang,'Fold chain','طي السلسلة');
-    bF.setAttribute('aria-pressed',String(s.foldMode===1));
+    if(bF){
+     bF.textContent=s.foldMode?tr(lang,'Dipeptide','ثنائي ببتيد'):tr(lang,'Fold chain','طي السلسلة');
+     bF.setAttribute('aria-pressed',String(s.foldMode===1));
+    }
     const isH=s.foldMode===1&&s.heat>.5;
     bH.textContent=isH?tr(lang,'Cool','تبريد'):tr(lang,'Heat (denature)','تسخين (تمسُّخ)');
     bH.setAttribute('aria-pressed',String(isH));
    },
    moreTop:(top)=>{
-    top.innerHTML='<div class="life-subhead"></div><div class="life-actions"><button type="button" class="btn" data-act="swap"></button></div>';
+    top.innerHTML='<div class="life-subhead"></div><div class="life-actions"><button type="button" class="btn" data-act="swap"></button>'+(is3dMode?'<button type="button" class="btn" data-act="foldm"></button>':'')+'</div>';
     top.querySelector('[data-act="swap"]').addEventListener('click',()=>{
      s.foldMode=0;s.order=s.order?0:1;
      if(board)board.refresh();
     });
+    const fm=top.querySelector('[data-act="foldm"]');
+    if(fm)fm.addEventListener('click',()=>{
+     s.foldMode=s.foldMode?0:1;
+     if(!s.foldMode)setKitParam(hostEl,screenId,kitRef,'heat',0);
+     if(board)board.close();
+    });
    },
    syncMoreTop:(top,lang)=>{
-    top.querySelector('.life-subhead').textContent=tr(lang,'Dipeptide order (different molecules)','ترتيب ثنائي الببتيد (جزيئان مختلفان)');
+    top.querySelector('.life-subhead').textContent=tr(lang,'Dipeptide order & folding','ترتيب ثنائي الببتيد والطي');
     const sw=top.querySelector('[data-act="swap"]');
     sw.textContent=s.order===0?tr(lang,'Switch to Phe-Gly','بدّل إلى Phe-Gly'):tr(lang,'Switch to Gly-Phe','بدّل إلى Gly-Phe');
+    const fm=top.querySelector('[data-act="foldm"]');
+    if(fm){
+     fm.textContent=s.foldMode?tr(lang,'Dipeptide','ثنائي ببتيد'):tr(lang,'Fold chain','طي السلسلة');
+     fm.setAttribute('aria-pressed',String(s.foldMode===1));
+    }
    },
    info:{
     en:'Key words: amino acid (building block with −NH₂ and −COOH) · condensation (water leaves to join molecules) · peptide bond (amide linkage −CO−NH−) · dipeptide (2 amino acids; Gly-Phe ≠ Phe-Gly) · polypeptide (many amino acids) · denaturing (heat destroys 3D shape, peptide bonds stay). Examples: hemoglobin, keratin, hormones.',
@@ -1071,87 +1184,74 @@ function makeProteinsModule(is3dMode){
 
  function draw2d(ctx,v,col,s,P,hi){
   const w=v.w,h=v.h,dark=col.dark,pal=atomPalette(dark),L=lifeLang;
+  const isPhone=w<560;
   ctx.fillStyle=col.stage;ctx.fillRect(0,0,w,h);
   const bgTag=dark?'rgba(15,23,42,.82)':'rgba(255,255,255,.88)';
 
   if(s.foldMode===1){
-   /* Folded polypeptide (helix + sheet held by H-bonds) <-> Heat denatured chain */
-   const cx=w/2,cy=h*.52,u=s.heat; /* 0 = folded, 1 = denatured */
-   const n=14;
+   /* Folded polypeptide (helix + sheet held by H-bonds) <-> Heat denatured chain — fills >=75% of board width */
+   const cx=w/2,cy=h*.50,u=s.heat;
+   const n=14,spanW=w*.82,rBead=isPhone?12.5:18;
    const pts=[];
    for(let i=0;i<n;i++){
     const f=i/(n-1);
-    const fx=cx+(f-.5)*Math.min(w*.72,480);
-    /* Folded: left half alpha-helix loops, right half beta-sheet zig-zag */
     const foldX=i<7
-     ?cx-Math.min(w*.28,175)+i*26+Math.sin(i*1.9)*14
-     :cx+20+(i-7)*26;
+     ?cx-spanW*.46+i*(spanW*.44/6)+Math.sin(i*1.9)*(isPhone?10:18)
+     :cx+spanW*.04+(i-7)*(spanW*.42/6);
     const foldY=i<7
-     ?cy+Math.cos(i*1.9+s.t*.6)*48
-     :cy+((i%2)?-38:38);
-    const denX=fx;
-    const denY=cy+Math.sin(i*.9+s.t*2.4)*14*u;
+     ?cy+Math.cos(i*1.9+s.t*.6)*Math.min(h*.26,115)
+     :cy+((i%2)?-1:1)*Math.min(h*.21,90);
+    const denX=cx+(f-.5)*spanW;
+    const denY=cy+Math.sin(i*.9+s.t*2.4)*18*u;
     pts.push([foldX*(1-u)+denX*u,foldY*(1-u)+denY*u,i%2===0?'Gly':'Phe']);
    }
-   /* Hydrogen bonds (fade & break with heat) */
    if(u<.85){
     ctx.save();
-    ctx.strokeStyle=alpha2(pal.O,1-u);ctx.lineWidth=2.5;ctx.setLineDash([5,4]);
+    ctx.strokeStyle=alpha2(pal.O,1-u);ctx.lineWidth=3;ctx.setLineDash([6,5]);
     [[0,3],[1,4],[2,5],[3,6],[7,9],[8,10],[9,11],[10,12]].forEach(([a,b])=>{
      ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke();
     });
     ctx.restore();
    }
-   /* Polypeptide backbone (peptide bonds stay intact!) */
    for(let i=0;i<n-1;i++){
-    drawBond2D(ctx,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],pal.N,{w:4.5});
+    drawBond2D(ctx,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],pal.N,{w:5});
    }
-   pts.forEach(([px,py,nm],i)=>{
-    drawAtom2D(ctx,px,py,15,nm==='Gly'?'G':'P',nm==='Gly'?pal.C:pal.A,dark);
+   pts.forEach(([px,py,nm])=>{
+    drawAtom2D(ctx,px,py,rBead,nm==='Gly'?'G':'P',nm==='Gly'?pal.C:pal.A,dark);
    });
-   /* Heat waves when heated */
    if(u>.25){
     ctx.save();ctx.strokeStyle=alpha2(pal.O,u*.8);ctx.lineWidth=2.5;
     for(let k=-2;k<=2;k++){
-     const hx=cx+k*56,hy=h*.84;
+     const hx=cx+k*(isPhone?46:84),hy=h*.84;
      ctx.beginPath();
      for(let j=0;j<=16;j++){
-      const yy=hy-j*2.2,xx=hx+Math.sin(j*.7-s.t*6)*6;
+      const yy=hy-j*2.4,xx=hx+Math.sin(j*.7-s.t*6)*6;
       if(j===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);
      }
      ctx.stroke();
     }
     ctx.restore();
    }
-   /* Clean labels outside the drawing */
-   drawTag2D(ctx,u>.5?tr(L,'Denatured chain (peptide bonds intact)','سلسلة متمسِّخة (الروابط الببتيدية سليمة)'):tr(L,'Helix','لولب'),u>.5?cx:cx-Math.min(w*.22,120),h*.14,u>.5?pal.O:pal.N,bgTag);
+   drawTag2D(ctx,u>.5?tr(L,'Denatured chain (peptide bonds intact)','سلسلة متمسِّخة (الروابط الببتيدية سليمة)'):tr(L,'Helix','لولب'),u>.5?cx:cx-w*.24,h*.12,u>.5?pal.O:pal.N,bgTag);
    if(u<=.5){
-    drawTag2D(ctx,tr(L,'Sheet','صفيحة'),cx+Math.min(w*.22,120),h*.14,pal.A,bgTag);
-    drawTag2D(ctx,tr(L,'H-bonds','روابط هيدروجينية'),cx,h*.85,pal.O,bgTag);
+    drawTag2D(ctx,tr(L,'Sheet','صفيحة'),cx+w*.24,h*.12,pal.A,bgTag);
+    drawTag2D(ctx,tr(L,'H-bonds','روابط هيدروجينية'),cx,h*.82,pal.O,bgTag);
    }
-
-   /* 2D interactive picks & heat drag handle */
    if(!is3dMode&&hostEl&&board){
     const ov=ensureOverlay(hostEl);
     if(ov){
      board.syncPicks(ov.svg,[
-      {id:'chain',shape:'rect',label:tr(L,'Polypeptide chain','سلسلة عديد الببتيد'),attrs:{x:Math.max(12,cx-210),y:cy-56,width:Math.min(w-24,420),height:52,rx:12},center:{x:cx,y:cy-30}},
-      {id:'hbond',shape:'rect',label:tr(L,'Hydrogen bonds and 3D shape','الروابط الهيدروجينية والشكل ثلاثي الأبعاد'),attrs:{x:Math.max(12,cx-190),y:cy+4,width:Math.min(w-24,380),height:66,rx:12},center:{x:cx,y:cy+36}}
+      {id:'chain',shape:'rect',label:tr(L,'Polypeptide chain','سلسلة عديد الببتيد'),attrs:{x:Math.max(8,cx-spanW*.5),y:cy-90,width:Math.min(w-16,spanW),height:84,rx:12},center:{x:cx,y:cy-40}},
+      {id:'hbond',shape:'rect',label:tr(L,'Hydrogen bonds and 3D shape','الروابط الهيدروجينية والشكل ثلاثي الأبعاد'),attrs:{x:Math.max(8,cx-spanW*.46),y:cy+4,width:Math.min(w-16,spanW*.92),height:88,rx:12},center:{x:cx,y:cy+48}}
      ]);
-     const x0=w*.22,x1=w*.78,kx=x0+(x1-x0)*u;
+     const x0=w*.20,x1=w*.80,kx=x0+(x1-x0)*u;
      syncKnob(ov.svg,'prot-drag',{
-      x:kx,y:h*.88,axis:'x',color:pal.O,board,tapPart:'hbond',
+      x:kx,y:h*.90,axis:'x',color:pal.O,board,tapPart:'hbond',
       min:0,max:100,val:Math.round(u*100),
       label:tr(L,'Drag to heat and denature the protein','اسحب للتسخين وتمسيخ البروتين'),
       valText:u>.5?tr(L,'Heated (denatured)','مسخّن (متمسِّخ)'):tr(L,'Cool (folded)','بارد (مطوي)'),
-      onDrag:pt=>{
-       const nv=Math.round(Math.max(0,Math.min(1,(pt.x-x0)/(x1-x0)))*100);
-       setKitParam(hostEl,screenId,kitRef,'heat',nv);
-      },
-      onStep:d=>{
-       const nv=Math.max(0,Math.min(100,Math.round((P.heat||0)+d*15)));
-       setKitParam(hostEl,screenId,kitRef,'heat',nv);
-      }
+      onDrag:pt=>{setKitParam(hostEl,screenId,kitRef,'heat',Math.round(Math.max(0,Math.min(1,(pt.x-x0)/(x1-x0)))*100))},
+      onStep:d=>{setKitParam(hostEl,screenId,kitRef,'heat',Math.max(0,Math.min(100,Math.round((P.heat||0)+d*15))))}
      });
     }
    }
@@ -1159,73 +1259,107 @@ function makeProteinsModule(is3dMode){
    return;
   }
 
-  /* Dipeptide condensation view (Gly-Phe or Phe-Gly) */
-  const p=s.joinProg; /* 0 = separate, 1 = joined */
-  const cy=h*.54,sc=Math.min(1,Math.min(w/680,h/360));
-  const gap=(1-p)*Math.min(130,w*.18);
-  const cx=w/2;
-  const xL=cx-gap/2-74*sc,xR=cx+gap/2+74*sc;
-  const bondL=xL+52*sc,bondR=xR-52*sc;
+  /* Dipeptide condensation view: Gly (H₂N−CH₂−COOH, C₂H₅NO₂) + Phe (H₂N−CH(CH₂−C₆H₅)−COOH, C₉H₁₁NO₂)
+     Scaled to fill >= 76% of board width with atom circles >= 26px laptop / >= 20px phone */
+  const p=s.joinProg;
+  const rHeavy=isPhone?11.5:18,rH=isPhone?10:13.5;
+  const stepX=isPhone?Math.max(26,w*.084):Math.min(92,w*.082);
+  const gap=(1-p)*(isPhone?w*.175:Math.min(w*.22,220));
+  const cx=w/2,cy=h*.50;
+  const xL=cx-gap/2-stepX*1.55,xR=cx+gap/2+stepX*1.55;
+  const vert=isPhone?Math.max(34,h*.115):Math.min(72,h*.125);
 
-  /* Draw amino acid helper: NH2 - CH(R) - CO(OH) */
+  /* Track full bounding box of molecule group */
+  const leftEdge=xL-stepX-(isPhone?22:46)-rH;
+  const rightEdge=xR+stepX+(isPhone?40:84)+rH;
+  if(!is3dMode){
+   LIFE_GEOM.prot={
+    groupW:Math.round(rightEdge-leftEdge),
+    groupH:Math.round(vert*3.2+rHeavy*2),
+    boardW:Math.round(w),boardH:Math.round(h),
+    atomDiaPx:Math.round(rHeavy*2),hDiaPx:Math.round(rH*2)
+   };
+  }
+
   function drawAA(ax,kind,isLeft){
-   const nX=ax-48*sc,cX=ax,coX=ax+48*sc;
-   /* Main backbone bonds */
-   drawBond2D(ctx,nX,cy,cX,cy,pal.C,{w:3*sc});
-   drawBond2D(ctx,cX,cy,coX,cy,pal.C,{w:3*sc});
+   const nX=ax-stepX,cX=ax,coX=ax+stepX;
+   /* Main backbone N - Cα - C(=O) */
+   drawBond2D(ctx,nX,cy,cX,cy,pal.C,{w:isPhone?3:4.2});
+   drawBond2D(ctx,cX,cy,coX,cy,pal.C,{w:isPhone?3:4.2});
    /* C=O double bond upwards */
-   drawBond2D(ctx,coX,cy,coX,cy-46*sc,pal.O,{w:2.6*sc,double:true});
-   drawAtom2D(ctx,coX,cy-46*sc,13*sc,'O',pal.O,dark);
-   /* Free NH2 on left AA or COOH on right AA */
+   drawBond2D(ctx,coX,cy,coX,cy-vert,pal.O,{w:isPhone?2.8:3.6,double:true});
+   drawAtom2D(ctx,coX,cy-vert,rHeavy,'O',pal.O,dark);
+   /* α-carbon top H (BOTH Gly and Phe have an α-H! Gly has 2nd H below = CH₂; Phe has −CH₂−C₆H₅ below) */
+   drawBond2D(ctx,cX,cy,cX,cy-vert*.88,pal.Hline,{w:isPhone?2.4:3});
+   drawAtom2D(ctx,cX,cy-vert*.88,rH,'H',pal.H,dark);
+
    if(isLeft){
-    drawBond2D(ctx,nX,cy,nX-34*sc,cy-22*sc,pal.Hline,{w:2.2*sc});
-    drawBond2D(ctx,nX,cy,nX-34*sc,cy+22*sc,pal.Hline,{w:2.2*sc});
-    drawAtom2D(ctx,nX-34*sc,cy-22*sc,10*sc,'H',pal.H,dark);
-    drawAtom2D(ctx,nX-34*sc,cy+22*sc,10*sc,'H',pal.H,dark);
+    /* Free −NH₂ on left amino acid (2 H atoms on N) */
+    const hx=nX-(isPhone?22:46),hd=isPhone?18:32;
+    drawBond2D(ctx,nX,cy,hx,cy-hd,pal.Hline,{w:isPhone?2.2:2.8});
+    drawBond2D(ctx,nX,cy,hx,cy+hd,pal.Hline,{w:isPhone?2.2:2.8});
+    drawAtom2D(ctx,hx,cy-hd,rH,'H',pal.H,dark);
+    drawAtom2D(ctx,hx,cy+hd,rH,'H',pal.H,dark);
    }else{
-    drawBond2D(ctx,coX,cy,coX+38*sc,cy+18*sc,pal.O,{w:2.4*sc});
-    drawBond2D(ctx,coX+38*sc,cy+18*sc,coX+62*sc,cy+8*sc,pal.Hline,{w:2.2*sc});
-    drawAtom2D(ctx,coX+38*sc,cy+18*sc,12*sc,'O',pal.O,dark);
-    drawAtom2D(ctx,coX+62*sc,cy+8*sc,10*sc,'H',pal.H,dark);
-    /* Remaining H on N */
-    drawBond2D(ctx,nX,cy,nX,cy+40*sc,pal.Hline,{w:2.2*sc});
-    drawAtom2D(ctx,nX,cy+40*sc,10*sc,'H',pal.H,dark);
+    /* Free −COOH on right amino acid (O + H) + non-leaving H on N */
+    const oxR=coX+(isPhone?22:48),oyR=cy+(isPhone?14:26);
+    const hxR=oxR+(isPhone?18:36),hyR=oyR-(isPhone?8:12);
+    drawBond2D(ctx,coX,cy,oxR,oyR,pal.O,{w:isPhone?2.6:3.4});
+    drawBond2D(ctx,oxR,oyR,hxR,hyR,pal.Hline,{w:isPhone?2.2:2.8});
+    drawAtom2D(ctx,oxR,oyR,rHeavy*.95,'O',pal.O,dark);
+    drawAtom2D(ctx,hxR,hyR,rH,'H',pal.H,dark);
+    /* Remaining H on N (above N so it never crowds Phe's -CH₂- below) */
+    drawBond2D(ctx,nX,cy,nX,cy-vert*.86,pal.Hline,{w:isPhone?2.2:2.8});
+    drawAtom2D(ctx,nX,cy-vert*.86,rH,'H',pal.H,dark);
    }
-   /* Side chain R downwards from alpha-carbon */
+
+   /* Side chain R downwards from α-carbon */
    if(kind==='Gly'){
-    drawBond2D(ctx,cX,cy,cX,cy+46*sc,pal.Hline,{w:2.4*sc});
-    drawAtom2D(ctx,cX,cy+46*sc,11*sc,'H',pal.H,dark);
+    /* Glycine: second H on α-carbon (H₂N−CH₂−COOH = C₂H₅NO₂) */
+    drawBond2D(ctx,cX,cy,cX,cy+vert*.92,pal.Hline,{w:isPhone?2.4:3});
+    drawAtom2D(ctx,cX,cy+vert*.92,rH,'H',pal.H,dark);
    }else{
-    /* Phe: CH2 + benzene hexagon */
-    const rY=cy+38*sc,hxY=cy+78*sc,hr=24*sc;
-    drawBond2D(ctx,cX,cy,cX,rY,pal.C,{w:2.8*sc});
-    drawBond2D(ctx,cX,rY,cX,hxY-hr,pal.C,{w:2.6*sc});
-    ctx.save();ctx.strokeStyle=pal.A;ctx.lineWidth=2.6*sc;
+    /* Phenylalanine: −CH₂− (showing BOTH H atoms on CH₂!) + phenyl ring (−C₆H₅) */
+    const rY=cy+vert*.88,hr=isPhone?22:38,hxY=rY+hr+(isPhone?20:34);
+    drawBond2D(ctx,cX,cy,cX,rY,pal.C,{w:isPhone?2.8:3.6});
+    drawBond2D(ctx,cX,rY,cX,hxY-hr,pal.C,{w:isPhone?2.8:3.6});
+    /* The 2 H atoms on −CH₂− */
+    const chHdx=isPhone?22:42;
+    drawBond2D(ctx,cX,rY,cX-chHdx,rY,pal.Hline,{w:isPhone?2.2:2.8});
+    drawBond2D(ctx,cX,rY,cX+chHdx,rY,pal.Hline,{w:isPhone?2.2:2.8});
+    drawAtom2D(ctx,cX-chHdx,rY,rH,'H',pal.H,dark);
+    drawAtom2D(ctx,cX+chHdx,rY,rH,'H',pal.H,dark);
+    /* Phenyl ring (−C₆H₅) */
+    ctx.save();ctx.strokeStyle=pal.A;ctx.lineWidth=isPhone?2.8:3.8;
     ctx.beginPath();
     for(let k=0;k<6;k++){
      const a=-Math.PI/2+k*TAU/6,px=cX+Math.cos(a)*hr,py=hxY+Math.sin(a)*hr;
      if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
     }
     ctx.closePath();ctx.stroke();
-    ctx.beginPath();ctx.arc(cX,hxY,hr*.52,0,TAU);ctx.strokeStyle=alpha2(pal.A,.65);ctx.lineWidth=1.8*sc;ctx.stroke();
+    ctx.beginPath();ctx.arc(cX,hxY,hr*.52,0,TAU);ctx.strokeStyle=alpha2(pal.A,.65);ctx.lineWidth=isPhone?1.8:2.4;ctx.stroke();
+    ctx.fillStyle=pal.A;ctx.font=`700 ${isPhone?11:13}px var(--data,monospace)`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('C₆H₅',cX,hxY);
     ctx.restore();
-    drawAtom2D(ctx,cX,rY,11*sc,'C',pal.C,dark);
+    drawAtom2D(ctx,cX,rY,rHeavy*.95,'C',pal.C,dark);
    }
    /* Backbone atoms */
-   drawAtom2D(ctx,nX,cy,14*sc,'N',pal.N,dark);
-   drawAtom2D(ctx,cX,cy,14*sc,'C',pal.C,dark);
-   drawAtom2D(ctx,coX,cy,14*sc,'C',pal.C,dark);
-   /* Name tag above AA */
-   const lbl=kind==='Gly'?tr(L,'Glycine (Gly)','غلايسين (Gly)'):tr(L,'Phenylalanine (Phe)','فينيل ألانين (Phe)');
-   drawTag2D(ctx,lbl,cX,cy-84*sc,kind==='Gly'?col.ink:pal.A,bgTag);
+   drawAtom2D(ctx,nX,cy,rHeavy,'N',pal.N,dark);
+   drawAtom2D(ctx,cX,cy,rHeavy,'C',pal.C,dark);
+   drawAtom2D(ctx,coX,cy,rHeavy,'C',pal.C,dark);
+   const lbl=isPhone
+    ?(kind==='Gly'?'Gly (C₂H₅NO₂)':'Phe (C₉H₁₁NO₂)')
+    :(kind==='Gly'?tr(L,'Glycine (C₂H₅NO₂)','غلايسين (C₂H₅NO₂)'):tr(L,'Phenylalanine (C₉H₁₁NO₂)','فينيل ألانين (C₉H₁₁NO₂)'));
+   const tagY=isPhone?Math.max(44,cy-vert-rHeavy-20):Math.max(20,cy-vert-rHeavy-24);
+   drawTag2D(ctx,lbl,cX,tagY,kind==='Gly'?col.ink:pal.A,bgTag);
   }
 
   /* Peptide bond forming between C=O of left AA and N of right AA */
   if(p>.55){
    const a=(p-.55)/.45;
    ctx.save();ctx.globalAlpha=a;
-   drawBond2D(ctx,xL+48*sc,cy,xR-48*sc,cy,pal.O,{w:5.5*sc});
-   drawTag2D(ctx,tr(L,'Peptide bond','رابطة ببتيدية'),cx,cy+52*sc,pal.O,bgTag);
+   drawBond2D(ctx,xL+stepX,cy,xR-stepX,cy,pal.O,{w:isPhone?5:6.5});
+   drawTag2D(ctx,tr(L,'Peptide bond','رابطة ببتيدية'),cx,cy+vert*.88,pal.O,bgTag);
    ctx.restore();
   }
 
@@ -1234,38 +1368,40 @@ function makeProteinsModule(is3dMode){
 
   /* Reacting OH (from left COOH) and H (from right NH2) -> glow & leave upwards as H2O */
   const leaveT=Math.max(0,(p-.45)/.55);
-  const wY=cy-leaveT*Math.min(110,h*.28);
-  const ox=(xL+84*sc)*(1-leaveT)+(cx)*leaveT;
-  const hx1=(xL+108*sc)*(1-leaveT)+(cx-18*sc)*leaveT;
-  const hx2=(xR-84*sc)*(1-leaveT)+(cx+18*sc)*leaveT;
+  const wY=cy-leaveT*Math.min(h*.28,150);
+  const ox=(xL+stepX+(isPhone?24:46))*(1-leaveT)+cx*leaveT;
+  const hx1=(xL+stepX+(isPhone?42:80))*(1-leaveT)+(cx-(isPhone?18:28))*leaveT;
+  const hx2=(xR-stepX-(isPhone?24:46))*(1-leaveT)+(cx+(isPhone?18:28))*leaveT;
+  const oBaseY=leaveT<.15&&isPhone?wY-6:wY;
+  const h1BaseY=leaveT<.15?(isPhone?wY+18:wY+14):(wY+(isPhone?14:20));
+  const h2BaseY=leaveT<.15?(isPhone?wY-6:wY):(wY+(isPhone?14:20));
   const glowCol=pal.O;
   if(leaveT<.15){
-   drawBond2D(ctx,xL+48*sc,cy,ox,cy,pal.O,{w:2.4*sc});
-   drawBond2D(ctx,ox,cy,hx1,cy+10*sc,pal.Hline,{w:2*sc});
-   drawBond2D(ctx,xR-48*sc,cy,hx2,cy,pal.Hline,{w:2*sc});
+   drawBond2D(ctx,xL+stepX,cy,ox,oBaseY,pal.O,{w:isPhone?2.6:3.2});
+   drawBond2D(ctx,ox,oBaseY,hx1,h1BaseY,pal.Hline,{w:isPhone?2.2:2.6});
+   drawBond2D(ctx,xR-stepX,cy,hx2,h2BaseY,pal.Hline,{w:isPhone?2.2:2.6});
   }else{
-   drawBond2D(ctx,ox,wY,hx1,wY+14*sc,pal.Hline,{w:2.2*sc});
-   drawBond2D(ctx,ox,wY,hx2,wY+14*sc,pal.Hline,{w:2.2*sc});
+   drawBond2D(ctx,ox,wY,hx1,h1BaseY,pal.Hline,{w:isPhone?2.4:3});
+   drawBond2D(ctx,ox,wY,hx2,h2BaseY,pal.Hline,{w:isPhone?2.4:3});
   }
-  drawAtom2D(ctx,ox,wY,12*sc,'O',pal.O,dark,{glow:glowCol});
-  drawAtom2D(ctx,hx1,wY+(leaveT<.15?10*sc:14*sc),9.5*sc,'H',pal.H,dark,{glow:glowCol});
-  drawAtom2D(ctx,hx2,wY+(leaveT<.15?0:14*sc),9.5*sc,'H',pal.H,dark,{glow:glowCol});
-  drawTag2D(ctx,leaveT>.55?tr(L,'H₂O leaves','خروج H₂O'):tr(L,'OH + H','OH + H'),cx,wY-30*sc,pal.O,bgTag);
+  drawAtom2D(ctx,ox,oBaseY,rHeavy*.9,'O',pal.O,dark,{glow:glowCol});
+  drawAtom2D(ctx,hx1,h1BaseY,rH,'H',pal.H,dark,{glow:glowCol});
+  drawAtom2D(ctx,hx2,h2BaseY,rH,'H',pal.H,dark,{glow:glowCol});
+  drawTag2D(ctx,leaveT>.55?tr(L,'H₂O leaves','خروج H₂O'):tr(L,'OH + H','OH + H'),cx,isPhone?18:Math.max(20,wY-rHeavy-24),pal.O,bgTag);
 
-  /* 2D interactive tap targets & drag handle */
   if(!is3dMode&&hostEl&&board){
    const ov=ensureOverlay(hostEl);
    if(ov){
     board.syncPicks(ov.svg,[
-     {id:'aa1',shape:'rect',label:tr(L,`Left amino acid (${leftAA(s)})`,`الحمض الأميني الأيسر (${leftAA(s)})`),attrs:{x:Math.max(4,xL-76*sc),y:cy-64*sc,width:128*sc,height:142*sc,rx:12},center:{x:xL,y:cy}},
-     {id:'aa2',shape:'rect',label:tr(L,`Right amino acid (${rightAA(s)})`,`الحمض الأميني الأيمن (${rightAA(s)})`),attrs:{x:xR-52*sc,y:cy-64*sc,width:128*sc,height:142*sc,rx:12},center:{x:xR,y:cy}},
-     {id:'leave',shape:'circle',label:tr(L,'H and OH leaving as water','ذرة H ومجموعة OH تغادران كجزيء ماء'),attrs:{cx:cx,cy:wY,r:Math.max(26,34*sc)},center:{x:cx,y:wY}},
-     {id:'peptide',shape:'rect',label:tr(L,'Peptide bond','الرابطة الببتيدية'),attrs:{x:cx-36*sc,y:cy-16*sc,width:72*sc,height:64*sc,rx:10},center:{x:cx,y:cy+10}}
+     {id:'aa1',shape:'rect',label:tr(L,`Left amino acid (${leftAA(s)})`,`الحمض الأميني الأيسر (${leftAA(s)})`),attrs:{x:Math.max(4,xL-stepX-rHeavy-28),y:cy-vert-rHeavy,width:stepX*2+rHeavy*2+28,height:vert*2.6+rHeavy*2,rx:12},center:{x:xL,y:cy}},
+     {id:'aa2',shape:'rect',label:tr(L,`Right amino acid (${rightAA(s)})`,`الحمض الأميني الأيمن (${rightAA(s)})`),attrs:{x:xR-stepX-rHeavy,y:cy-vert-rHeavy,width:stepX*2+rHeavy*2+36,height:vert*2.6+rHeavy*2,rx:12},center:{x:xR,y:cy}},
+     {id:'leave',shape:'circle',label:tr(L,'H and OH leaving as water','ذرة H ومجموعة OH تغادران كجزيء ماء'),attrs:{cx:cx,cy:wY,r:Math.max(26,rHeavy*2.2)},center:{x:cx,y:wY}},
+     {id:'peptide',shape:'rect',label:tr(L,'Peptide bond','الرابطة الببتيدية'),attrs:{x:cx-Math.max(24,stepX*.6),y:cy-22,width:Math.max(48,stepX*1.2),height:76,rx:10},center:{x:cx,y:cy+12}}
     ]);
     const xStart=w*.74,xEnd=w*.54;
     const kx=xStart-(xStart-xEnd)*p;
     syncKnob(ov.svg,'prot-drag',{
-     x:kx,y:h*.88,axis:'x',color:pal.N,board,tapPart:'aa2',
+     x:kx,y:h*.90,axis:'x',color:pal.N,board,tapPart:'aa2',
      min:0,max:100,val:Math.round(p*100),
      label:tr(L,'Drag amino acid 2 left to form the peptide bond','اسحب الحمض الأميني الثاني يسارًا لتكوين الرابطة الببتيدية'),
      valText:p>.85?tr(L,'Joined (H₂O released)','مترابطان (خروج ماء)'):tr(L,'Separate amino acids','حمضان أمينيان منفصلان'),
@@ -1289,11 +1425,12 @@ function makeProteinsModule(is3dMode){
   look:{floor:false,sky:false},
   build(TH,sc){
    mkLights3D(TH,sc);
+   const hitM=mkHitMat(TH);
    const gDipep=new TH.Group(),gFold=new TH.Group();
    sc.add(gDipep,gFold);
-   /* Dipeptide: 2 AA groups + leaving water + peptide bond cylinder */
-   const mkAA3=(hasRing)=>{
-    const g=new TH.Group();
+   /* Chemically accurate 3D amino acids: Gly (H₂N−CH₂−COOH) & Phe (H₂N−CH(CH₂−C₆H₅)−COOH) */
+   const mkAA3=(partId,isLeft)=>{
+    const g=new TH.Group();g.userData.part=partId;
     const n=mkSphere3D(TH,.38,CPK3.N);n.position.set(-1.1,0,0);
     const ca=mkSphere3D(TH,.4,CPK3.C);ca.position.set(0,0,0);
     const co=mkSphere3D(TH,.4,CPK3.C);co.position.set(1.1,0,0);
@@ -1301,17 +1438,36 @@ function makeProteinsModule(is3dMode){
     const b1=mkCyl3D(TH,.1,CPK3.C);placeBond3D(TH,b1,[-1.1,0,0],[0,0,0]);
     const b2=mkCyl3D(TH,.1,CPK3.C);placeBond3D(TH,b2,[0,0,0],[1.1,0,0]);
     const b3=mkCyl3D(TH,.09,CPK3.O);placeBond3D(TH,b3,[1.1,0,0],[1.1,1.0,0]);
-    const hN=mkSphere3D(TH,.24,CPK3.H);hN.position.set(-1.7,.55,.3);
-    const bhN=mkCyl3D(TH,.07,CPK3.H);placeBond3D(TH,bhN,[-1.1,0,0],[-1.7,.55,.3]);
-    g.add(n,ca,co,oTop,b1,b2,b3,hN,bhN);
-    /* Side chain container for Gly vs Phe */
+    /* α-carbon top H (present on BOTH Gly and Phe!) */
+    const hA=mkSphere3D(TH,.24,CPK3.H);hA.position.set(0,.88,.25);
+    const bhA=mkCyl3D(TH,.07,CPK3.H);placeBond3D(TH,bhA,[0,0,0],[0,.88,.25]);
+    /* Amine H atoms */
+    const hN1=mkSphere3D(TH,.24,CPK3.H);hN1.position.set(-1.7,.52,.32);
+    const bhN1=mkCyl3D(TH,.07,CPK3.H);placeBond3D(TH,bhN1,[-1.1,0,0],[-1.7,.52,.32]);
+    g.add(n,ca,co,oTop,b1,b2,b3,hA,bhA,hN1,bhN1);
+    if(isLeft){
+     const hN2=mkSphere3D(TH,.24,CPK3.H);hN2.position.set(-1.7,-.52,.32);
+     const bhN2=mkCyl3D(TH,.07,CPK3.H);placeBond3D(TH,bhN2,[-1.1,0,0],[-1.7,-.52,.32]);
+     g.add(hN2,bhN2);
+    }else{
+     const oR=mkSphere3D(TH,.34,CPK3.O);oR.position.set(1.85,-.45,0);
+     const hR2=mkSphere3D(TH,.22,CPK3.H);hR2.position.set(2.38,-.22,0);
+     const boR=mkCyl3D(TH,.08,CPK3.O);placeBond3D(TH,boR,[1.1,0,0],[1.85,-.45,0]);
+     const bhR2=mkCyl3D(TH,.07,CPK3.H);placeBond3D(TH,bhR2,[1.85,-.45,0],[2.38,-.22,0]);
+     g.add(oR,hR2,boR,bhR2);
+    }
+    /* Side chain container: Gly (2nd H on α-C -> CH₂) vs Phe (CH₂ with 2 H + phenyl ring) */
     const rGly=new TH.Group(),rPhe=new TH.Group();
     const hR=mkSphere3D(TH,.26,CPK3.H);hR.position.set(0,-0.9,0);
     const bR=mkCyl3D(TH,.08,CPK3.H);placeBond3D(TH,bR,[0,0,0],[0,-0.9,0]);
     rGly.add(hR,bR);
     const ch2=mkSphere3D(TH,.34,CPK3.C);ch2.position.set(0,-0.95,0);
     const bCh=mkCyl3D(TH,.09,CPK3.C);placeBond3D(TH,bCh,[0,0,0],[0,-0.95,0]);
-    rPhe.add(ch2,bCh);
+    const hCh1=mkSphere3D(TH,.22,CPK3.H);hCh1.position.set(-.62,-.95,.32);
+    const hCh2=mkSphere3D(TH,.22,CPK3.H);hCh2.position.set(.62,-.95,.32);
+    const bhC1=mkCyl3D(TH,.065,CPK3.H);placeBond3D(TH,bhC1,[0,-.95,0],[-.62,-.95,.32]);
+    const bhC2=mkCyl3D(TH,.065,CPK3.H);placeBond3D(TH,bhC2,[0,-.95,0],[.62,-.95,.32]);
+    rPhe.add(ch2,bCh,hCh1,hCh2,bhC1,bhC2);
     for(let k=0;k<6;k++){
      const a=k*TAU/6,px=Math.sin(a)*.78,py=-2.1+Math.cos(a)*.78;
      const rc=mkSphere3D(TH,.28,CPK3.A);rc.position.set(px,py,0);rPhe.add(rc);
@@ -1320,34 +1476,38 @@ function makeProteinsModule(is3dMode){
     }
     const bLink=mkCyl3D(TH,.09,CPK3.C);placeBond3D(TH,bLink,[0,-0.95,0],[0,-1.32,0]);rPhe.add(bLink);
     g.add(rGly,rPhe);
-    g.userData={rGly,rPhe};
+    g.userData.rGly=rGly;g.userData.rPhe=rPhe;
     return g;
    };
-   const aaL=mkAA3(),aaR=mkAA3();
-   const pepBond=mkCyl3D(TH,.13,CPK3.O);
-   const water=new TH.Group();
+   const aaL=mkAA3('aa1',true),aaR=mkAA3('aa2',false);
+   const pepBond=mkCyl3D(TH,.13,CPK3.O);pepBond.userData.part='peptide';
+   const pepHit=new TH.Mesh(new TH.CylinderGeometry(.32,.32,1,10),hitM);pepHit.userData.part='peptide';
+   const water=new TH.Group();water.userData.part='leave';
    const wO=mkSphere3D(TH,.35,CPK3.O),wH1=mkSphere3D(TH,.23,CPK3.H),wH2=mkSphere3D(TH,.23,CPK3.H);
    wH1.position.set(-.48,-.32,0);wH2.position.set(.48,-.32,0);
    const wb1=mkCyl3D(TH,.07,CPK3.H),wb2=mkCyl3D(TH,.07,CPK3.H);
    placeBond3D(TH,wb1,[0,0,0],[-.48,-.32,0]);placeBond3D(TH,wb2,[0,0,0],[.48,-.32,0]);
-   water.add(wO,wH1,wH2,wb1,wb2);
-   gDipep.add(aaL,aaR,pepBond,water);
+   const wHit=new TH.Mesh(new TH.SphereGeometry(.68,12,10),hitM);
+   water.add(wO,wH1,wH2,wb1,wb2,wHit);
+   gDipep.add(aaL,aaR,pepBond,pepHit,water);
 
    /* Folded polypeptide (18 residues in helix + sheet) */
-   const beads=[],bonds=[],hbonds=[];
+   const beads=[],bonds=[],hbonds=[],hbHits=[];
    for(let i=0;i<18;i++){
     const sp=mkSphere3D(TH,.36,i%3===0?CPK3.N:i%3===1?CPK3.C:CPK3.A);
-    gFold.add(sp);beads.push(sp);
-    if(i>0){const b=mkCyl3D(TH,.1,CPK3.C);gFold.add(b);bonds.push(b)}
+    sp.userData.part='chain';gFold.add(sp);beads.push(sp);
+    if(i>0){const b=mkCyl3D(TH,.1,CPK3.C);b.userData.part='chain';gFold.add(b);bonds.push(b)}
    }
    for(let i=0;i<10;i++){
-    const hb=mkCyl3D(TH,.05,CPK3.O);hb.material.transparent=true;
-    gFold.add(hb);hbonds.push(hb);
+    const hb=mkCyl3D(TH,.05,CPK3.O);hb.material.transparent=true;hb.userData.part='hbond';
+    const hh=new TH.Mesh(new TH.CylinderGeometry(.22,.22,1,8),hitM);hh.userData.part='hbond';
+    gFold.add(hb,hh);hbonds.push(hb);hbHits.push(hh);
    }
-   G3={gDipep,gFold,aaL,aaR,pepBond,water,beads,bonds,hbonds};
+   G3={gDipep,gFold,aaL,aaR,pepBond,pepHit,water,beads,bonds,hbonds,hbHits};
   },
   update(TH,s,P){
    const T3=G3;if(!T3)return;
+   if(kitRef)kitRef.G3=T3;
    T3.gDipep.visible=s.foldMode===0;
    T3.gFold.visible=s.foldMode===1;
    if(s.foldMode===0){
@@ -1356,12 +1516,16 @@ function makeProteinsModule(is3dMode){
     T3.aaR.position.set(sep+1.05,0,0);
     T3.aaL.userData.rGly.visible=s.order===0;T3.aaL.userData.rPhe.visible=s.order===1;
     T3.aaR.userData.rGly.visible=s.order===1;T3.aaR.userData.rPhe.visible=s.order===0;
-    T3.pepBond.visible=p>.55;
-    if(T3.pepBond.visible)placeBond3D(TH,T3.pepBond,[-sep+.05,0,0],[sep-.05,0,0]);
+    T3.pepBond.visible=T3.pepHit.visible=p>.55;
+    T3.pepHit.userData.part=T3.pepBond.visible?'peptide':null;
+    if(T3.pepBond.visible){
+     placeBond3D(TH,T3.pepBond,[-sep+.05,0,0],[sep-.05,0,0]);
+     placeBond3D(TH,T3.pepHit,[-sep+.05,0,0],[sep-.05,0,0]);
+    }
     const lv=Math.max(0,(p-.45)/.55);
     T3.water.position.set(0,lv*2.4,lv*.4);
     T3.water.rotation.y=s.t*.9;
-    T3.gDipep.rotation.y=Math.sin(s.t*.35)*.18;
+    T3.gDipep.rotation.y=Math.sin(s.t*.35)*.14;
    }else{
     const u=s.heat,pts=[];
     for(let i=0;i<18;i++){
@@ -1382,13 +1546,25 @@ function makeProteinsModule(is3dMode){
     for(let i=0;i<T3.bonds.length;i++)placeBond3D(TH,T3.bonds[i],pts[i],pts[i+1]);
     const hPairs=[[0,3],[1,4],[2,5],[3,6],[4,7],[5,8],[10,12],[11,13],[12,14],[13,15]];
     hPairs.forEach(([a,b],idx)=>{
-     const hb=T3.hbonds[idx];
-     hb.visible=u<.75;
-     if(hb.visible){hb.material.opacity=1-u*1.2;placeBond3D(TH,hb,pts[a],pts[b])}
+     const hb=T3.hbonds[idx],hh=T3.hbHits[idx];
+     hb.visible=hh.visible=u<.75;
+     hh.userData.part=hb.visible?'hbond':null;
+     if(hb.visible){
+      hb.material.opacity=1-u*1.2;
+      placeBond3D(TH,hb,pts[a],pts[b]);
+      placeBond3D(TH,hh,pts[a],pts[b]);
+     }
     });
     T3.gFold.rotation.y=s.t*.22;
    }
    syncUI(s,P);
+   if(board)board.refresh();
+  },
+  tap(id,s,P,info){
+   if(!board&&hostEl)board=create3DCard(screenId,hostEl,getCardSpec);
+   if(!board)return;
+   if(!id){board.close();return}
+   board.open(id,info.x,info.y);
   },
   observer:()=>({pos:[0,1.6,9.5],look:[0,-0.3,0]}),
   zoom:()=>({pos:[0,0.8,5.0],look:[0,0,0]}),
@@ -1504,6 +1680,7 @@ function makeProteinsModule(is3dMode){
   kitRef.act=name=>{mod.act(name,kitRef.state,kitRef.P)};
   if(!is3dMode)board=createTapBoard(screenId,hostEl,getCardSpec);
   wireLangSync(hostEl,kitRef);
+  syncUI(kitRef.state,kitRef.P);
   KITS[screenId]=kitRef;
   window[is3dMode?'__lfProt3d':'__lfProt']=kitRef;
   return kitRef;
@@ -1569,15 +1746,18 @@ function makeEnzymesModule(is3dMode){
 
   ensureCalmPanel(hostEl,screenId,L,{
    tip:is3dMode
-    ?{en:'Drag to inspect the 3D active site, or press Run reaction.',ar:'اسحب لمعاينة الموقع النشط ثلاثي الأبعاد، أو اضغط تشغيل التفاعل.'}
+    ?{en:'Tap a part of the enzyme in the 3D view to see what it is.',ar:'انقر على أي جزء من الإنزيم في العرض ثلاثي الأبعاد لمعرفة ما هو.'}
     :{en:'Tap a part of the enzyme or energy diagram to see what it is or change it.',ar:'انقر على أي جزء من الإنزيم أو مخطط الطاقة لمعرفة ما هو أو تغييره.'},
    buildRow:(row)=>{
-    row.innerHTML='<button type="button" class="btn" data-act="run"></button><button type="button" class="btn" data-act="enz"></button><button type="button" class="btn" data-act="heat"></button>';
+    row.innerHTML=is3dMode
+     ?'<button type="button" class="btn" data-act="run"></button><button type="button" class="btn" data-act="heat"></button>'
+     :'<button type="button" class="btn" data-act="run"></button><button type="button" class="btn" data-act="enz"></button><button type="button" class="btn" data-act="heat"></button>';
     row.querySelector('[data-act="run"]').addEventListener('click',()=>{
      if(s.prog>=.95){s.prog=0;s.sndSplit=false;setKitParam(hostEl,screenId,kitRef,'progress',0)}
      s.running=true;
     });
-    row.querySelector('[data-act="enz"]').addEventListener('click',()=>{
+    const bE=row.querySelector('[data-act="enz"]');
+    if(bE)bE.addEventListener('click',()=>{
      s.withEnz=!s.withEnz;s.prog=0;s.running=false;s.sndSplit=false;
      setKitParam(hostEl,screenId,kitRef,'progress',0);
      if(board)board.refresh();
@@ -1593,12 +1773,28 @@ function makeEnzymesModule(is3dMode){
    syncRow:(row,lang)=>{
     const bR=row.querySelector('[data-act="run"]'),bE=row.querySelector('[data-act="enz"]'),bH=row.querySelector('[data-act="heat"]');
     bR.textContent=s.prog>=.95?tr(lang,'Reset substrate','إعادة الركيزة'):tr(lang,'Run reaction','تشغيل التفاعل');
-    bE.textContent=s.withEnz?tr(lang,'With enzyme','بوجود إنزيم'):tr(lang,'No enzyme','بدون إنزيم');
-    bE.setAttribute('aria-pressed',String(s.withEnz));
+    if(bE){
+     bE.textContent=s.withEnz?tr(lang,'With enzyme','بوجود إنزيم'):tr(lang,'No enzyme','بدون إنزيم');
+     bE.setAttribute('aria-pressed',String(s.withEnz));
+    }
     const isH=s.heat>=.5;
     bH.textContent=isH?tr(lang,'Cool enzyme','تبريد الإنزيم'):tr(lang,'Heat (denature)','تسخين (تمسُّخ)');
     bH.setAttribute('aria-pressed',String(isH));
    },
+   moreTop:is3dMode?(top)=>{
+    top.innerHTML='<div class="life-subhead"></div><div class="life-actions"><button type="button" class="btn" data-act="enzm"></button></div>';
+    top.querySelector('[data-act="enzm"]').addEventListener('click',()=>{
+     s.withEnz=!s.withEnz;s.prog=0;s.running=false;s.sndSplit=false;
+     setKitParam(hostEl,screenId,kitRef,'progress',0);
+     if(board)board.refresh();
+    });
+   }:null,
+   syncMoreTop:is3dMode?(top,lang)=>{
+    top.querySelector('.life-subhead').textContent=tr(lang,'Compare with or without enzyme','المقارنة بوجود إنزيم أو بدونه');
+    const bE=top.querySelector('[data-act="enzm"]');
+    bE.textContent=s.withEnz?tr(lang,'Switch to: No enzyme','بدّل إلى: بدون إنزيم'):tr(lang,'Switch to: With enzyme','بدّل إلى: بوجود إنزيم');
+    bE.setAttribute('aria-pressed',String(s.withEnz));
+   }:null,
    info:{
     en:'Key words: enzyme (protein that speeds up a reaction) · substrate (reactant that binds the enzyme) · active site (pocket where the substrate fits) · activation energy (energy barrier lowered by the enzyme; start & end energies stay the same) · denaturing (heat destroys the active site).',
     ar:'مصطلحات أساسية: إنزيم (بروتين يسرّع التفاعل) · ركيزة (المادة المتفاعلة التي ترتبط بالإنزيم) · الموقع النشط (التجويف الذي تتطابق فيه الركيزة) · طاقة التنشيط (حاجز الطاقة الذي يخفضه الإنزيم مع بقاء طاقتي البداية والنهاية كما هما) · التمسُّخ (الحرارة تدمّر شكل الموقع النشط).'
@@ -1612,19 +1808,19 @@ function makeEnzymesModule(is3dMode){
   const bgTag=dark?'rgba(15,23,42,.82)':'rgba(255,255,255,.88)';
   const den=s.heat,p=s.prog;
 
-  /* Split flat canvas cleanly: left = Enzyme + Active site + Substrate, right = Energy diagram */
-  const narrow=w<540;
-  const enzCx=narrow?w*.5:w*.29,enzCy=narrow?h*.30:h*.55;
-  const sc=narrow?Math.min(w/420,h/520):Math.min(w/760,h/380);
+  /* Split flat canvas cleanly: left = Enzyme + Active site + Substrate, right = Energy diagram.
+     Scaled to fill >= 82% of board width & height on both laptop and phone. */
+  const narrow=w<560;
+  const enzCx=narrow?w*.50:w*.25,enzCy=narrow?h*.35:h*.57;
+  const eR=narrow?Math.min(w*.21,h*.16):Math.min(w*.175,h*.30);
+  const sc=eR/74;
 
   /* Enzyme body with active site notch */
-  const eR=74*sc;
   if(s.withEnz){
    ctx.save();
    ctx.fillStyle=alpha2(den>.5?pal.O:pal.N,dark?.32:.18);
-   ctx.strokeStyle=den>.5?pal.O:pal.N;ctx.lineWidth=3.5;
+   ctx.strokeStyle=den>.5?pal.O:pal.N;ctx.lineWidth=4;
    ctx.beginPath();
-   /* Rounded enzyme shape with a wedge/square notch on top that warps when denatured */
    const nw=34*sc*(1+den*.55),nd=36*sc*(1-den*.72);
    ctx.arc(enzCx,enzCy,eR,.25*Math.PI,1.25*Math.PI);
    ctx.lineTo(enzCx-nw,enzCy-eR*.62);
@@ -1635,10 +1831,10 @@ function makeEnzymesModule(is3dMode){
    ctx.closePath();
    ctx.fill();ctx.stroke();
    ctx.restore();
-   drawTag2D(ctx,den>.5?tr(L,'Denatured enzyme','إنزيم متمسِّخ'):tr(L,'Enzyme','إنزيم'),enzCx,enzCy+eR*.45,den>.5?pal.O:pal.N,bgTag);
-   drawTag2D(ctx,tr(L,'Active site','الموقع النشط'),enzCx,enzCy-eR*.14,col.ink,bgTag);
+   drawTag2D(ctx,den>.5?tr(L,'Denatured enzyme','إنزيم متمسِّخ'):tr(L,'Enzyme','إنزيم'),enzCx,enzCy+eR*.48,den>.5?pal.O:pal.N,bgTag);
+   drawTag2D(ctx,tr(L,'Active site','الموقع النشط'),enzCx,enzCy-eR*.08,col.ink,bgTag);
   }else{
-   ctx.save();ctx.strokeStyle=col.line;ctx.setLineDash([6,5]);ctx.lineWidth=2;
+   ctx.save();ctx.strokeStyle=col.line;ctx.setLineDash([6,5]);ctx.lineWidth=2.4;
    ctx.beginPath();ctx.arc(enzCx,enzCy,eR*.85,0,TAU);ctx.stroke();ctx.restore();
    drawTag2D(ctx,tr(L,'No enzyme','بدون إنزيم'),enzCx,enzCy,col.muted,bgTag);
   }
@@ -1647,90 +1843,92 @@ function makeEnzymesModule(is3dMode){
   const docked=Math.min(1,p*2.2);
   const split=Math.max(0,(p-.55)/.45);
   const blocked=s.withEnz&&den>.5;
-  const subY=enzCy-eR-42*sc+(blocked?Math.min(.4,docked)*42*sc:docked*54*sc)-split*46*sc;
-  const sepX=blocked?0:split*48*sc;
-  /* Left half of substrate (green) */
+  const subY=enzCy-eR-32*sc+(blocked?Math.min(.4,docked)*32*sc:docked*46*sc)-split*38*sc;
+  const sepX=blocked?0:split*42*sc;
   ctx.save();
-  ctx.fillStyle=pal.A;ctx.strokeStyle=dark?'#0f172a':'#fff';ctx.lineWidth=2;
+  ctx.fillStyle=pal.A;ctx.strokeStyle=dark?'#0f172a':'#fff';ctx.lineWidth=2.2;
   ctx.beginPath();
-  ctx.moveTo(enzCx-sepX-32*sc,subY-16*sc);
-  ctx.lineTo(enzCx-sepX-2*sc,subY-16*sc);
-  ctx.lineTo(enzCx-sepX-2*sc,subY+16*sc);
-  ctx.lineTo(enzCx-sepX-20*sc,subY+16*sc);
+  ctx.moveTo(enzCx-sepX-34*sc,subY-17*sc);
+  ctx.lineTo(enzCx-sepX-2*sc,subY-17*sc);
+  ctx.lineTo(enzCx-sepX-2*sc,subY+17*sc);
+  ctx.lineTo(enzCx-sepX-21*sc,subY+17*sc);
   ctx.closePath();ctx.fill();ctx.stroke();
-  /* Right half of substrate (amber) */
   ctx.fillStyle=pal.P;
   ctx.beginPath();
-  ctx.moveTo(enzCx+sepX+2*sc,subY-16*sc);
-  ctx.lineTo(enzCx+sepX+32*sc,subY-16*sc);
-  ctx.lineTo(enzCx+sepX+20*sc,subY+16*sc);
-  ctx.lineTo(enzCx+sepX+2*sc,subY+16*sc);
+  ctx.moveTo(enzCx+sepX+2*sc,subY-17*sc);
+  ctx.lineTo(enzCx+sepX+34*sc,subY-17*sc);
+  ctx.lineTo(enzCx+sepX+21*sc,subY+17*sc);
+  ctx.lineTo(enzCx+sepX+2*sc,subY+17*sc);
   ctx.closePath();ctx.fill();ctx.stroke();
   ctx.restore();
-  drawTag2D(ctx,split>.3?tr(L,'Products','نواتج'):tr(L,'Substrate','ركيزة'),enzCx,subY-30*sc,pal.A,bgTag);
+  drawTag2D(ctx,split>.3?tr(L,'Products','نواتج'):tr(L,'Substrate','ركيزة'),enzCx,Math.max(16,subY-30*sc),pal.A,bgTag);
   if(blocked&&p>.25){
-   drawTag2D(ctx,tr(L,'Does not fit!','لا تتطابق!'),enzCx,enzCy-eR-10*sc,pal.O,bgTag);
+   drawTag2D(ctx,tr(L,'Does not fit!','لا تتطابق!'),enzCx,enzCy-eR-6*sc,pal.O,bgTag);
   }
 
-  /* Right half: Qualitative Energy vs Reaction Progress diagram (NO invented numbers!) */
-  const gx=narrow?w*.12:w*.56,gy=narrow?h*.58:h*.14;
-  const gw=narrow?w*.76:w*.38,gh=narrow?h*.30:h*.66;
+  /* Right (or bottom on phone): Qualitative Energy vs Reaction Progress diagram (NO invented numbers!) */
+  const gx=narrow?w*.09:w*.50,gy=narrow?h*.59:h*.10;
+  const gw=narrow?w*.82:w*.45,gh=narrow?h*.29:h*.74;
   ctx.save();
-  /* Axes */
-  ctx.strokeStyle=col.ink;ctx.lineWidth=2;
+  ctx.strokeStyle=col.ink;ctx.lineWidth=2.4;
   ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx,gy+gh);ctx.lineTo(gx+gw,gy+gh);ctx.stroke();
-  ctx.fillStyle=col.muted;ctx.font='600 12px var(--body,sans-serif)';
-  ctx.textAlign='left';ctx.fillText(tr(L,'Energy','الطاقة'),gx+6,gy+12);
-  ctx.textAlign='right';ctx.fillText(tr(L,'Reaction progress →','تقدّم التفاعل ←'),gx+gw,gy+gh+16);
+  ctx.fillStyle=col.muted;ctx.font='700 14px var(--body,sans-serif)';
+  ctx.textAlign='left';ctx.fillText(tr(L,'Energy','الطاقة'),gx+8,gy+15);
+  ctx.textAlign='right';ctx.fillText(tr(L,'Reaction progress →','تقدّم التفاعل ←'),gx+gw,gy+gh+20);
 
   const yStart=gy+gh*.62,yEnd=gy+gh*.82;
-  const yPeakNo=gy+gh*.12,yPeakEnz=gy+gh*.38;
+  const yPeakNo=gy+gh*.12,yPeakEnz=gy+gh*.40;
   const curveY=(u,peak)=>{
    const base=yStart+(yEnd-yStart)*(u*u*(3-2*u));
    const bump=Math.exp(-Math.pow((u-.48)/.19,2))*(peak-((yStart+yEnd)/2));
    return base+bump;
   };
-  /* Reference curve without enzyme (dashed when enzyme active) */
   ctx.beginPath();
   for(let i=0;i<=48;i++){
    const u=i/48,px=gx+u*gw,py=curveY(u,yPeakNo);
    if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
   }
   ctx.strokeStyle=s.withEnz&&den<.5?alpha2(col.muted,.6):pal.O;
-  ctx.lineWidth=s.withEnz&&den<.5?2:3.2;
-  if(s.withEnz&&den<.5)ctx.setLineDash([5,4]);
+  ctx.lineWidth=s.withEnz&&den<.5?2.4:3.8;
+  if(s.withEnz&&den<.5)ctx.setLineDash([6,4]);
   ctx.stroke();ctx.setLineDash([]);
 
-  /* Lowered curve with working enzyme */
   if(s.withEnz&&den<.5){
    ctx.beginPath();
    for(let i=0;i<=48;i++){
     const u=i/48,px=gx+u*gw,py=curveY(u,yPeakEnz);
     if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
    }
-   ctx.strokeStyle=pal.A;ctx.lineWidth=3.5;ctx.stroke();
+   ctx.strokeStyle=pal.A;ctx.lineWidth=4;ctx.stroke();
   }
 
-  /* Dashed level lines showing start & end energies stay the same */
-  ctx.strokeStyle=alpha2(col.muted,.45);ctx.lineWidth=1.4;ctx.setLineDash([3,4]);
+  ctx.strokeStyle=alpha2(col.muted,.45);ctx.lineWidth=1.6;ctx.setLineDash([4,4]);
   ctx.beginPath();ctx.moveTo(gx,yStart);ctx.lineTo(gx+gw*.55,yStart);ctx.stroke();
   ctx.setLineDash([]);
 
-  /* Ea vertical arrow */
   const eaX=gx+gw*.48,activePeak=s.withEnz&&den<.5?yPeakEnz:yPeakNo;
-  ctx.strokeStyle=s.withEnz&&den<.5?pal.A:pal.O;ctx.lineWidth=2.5;
+  ctx.strokeStyle=s.withEnz&&den<.5?pal.A:pal.O;ctx.lineWidth=3;
   ctx.beginPath();ctx.moveTo(eaX,yStart);ctx.lineTo(eaX,activePeak+5);ctx.stroke();
-  drawTag2D(ctx,s.withEnz&&den<.5?tr(L,'Lower Ea','Ea أقل'):tr(L,'High Ea','Ea عالية'),eaX,activePeak-14,s.withEnz&&den<.5?pal.A:pal.O,bgTag);
+  drawTag2D(ctx,s.withEnz&&den<.5?tr(L,'Lower Ea','Ea أقل'):tr(L,'High Ea','Ea عالية'),eaX,Math.max(gy+14,activePeak-16),s.withEnz&&den<.5?pal.A:pal.O,bgTag);
 
-  /* Start & End labels */
-  drawTag2D(ctx,tr(L,'Start','البداية'),gx+28,yStart-14,col.ink,bgTag);
-  drawTag2D(ctx,tr(L,'End','النهاية'),gx+gw-26,yEnd-14,col.ink,bgTag);
+  drawTag2D(ctx,tr(L,'Start','البداية'),gx+34,yStart-16,col.ink,bgTag);
+  drawTag2D(ctx,tr(L,'End','النهاية'),gx+gw-30,yEnd-16,col.ink,bgTag);
 
-  /* Moving dot showing reaction progress */
   const dotU=blocked?Math.min(.22,p):p;
   const dx=gx+dotU*gw,dy=curveY(dotU,activePeak);
-  drawAtom2D(ctx,dx,dy,8,'',pal.N,dark);
+  const dotR=narrow?10.5:13.5;
+  drawAtom2D(ctx,dx,dy,dotR,'',pal.N,dark);
   ctx.restore();
+
+  if(!is3dMode){
+   const minX=narrow?gx:enzCx-eR,maxX=gx+gw;
+   const minY=Math.min(subY-17*sc,gy),maxY=Math.max(enzCy+eR,gy+gh);
+   LIFE_GEOM.enz={
+    groupW:Math.round(maxX-minX),groupH:Math.round(maxY-minY),
+    boardW:Math.round(w),boardH:Math.round(h),
+    atomDiaPx:Math.round(dotR*2),enzymeDiaPx:Math.round(eR*2)
+   };
+  }
 
   /* 2D interactive picks & substrate drag handle */
   if(!is3dMode&&hostEl&&board){
@@ -1740,7 +1938,7 @@ function makeEnzymesModule(is3dMode){
      {id:'active',shape:'circle',label:tr(L,'Active site','الموقع النشط'),attrs:{cx:enzCx,cy:enzCy-eR*.45,r:Math.max(26,34*sc)},center:{x:enzCx,y:enzCy-eR*.45}},
      {id:'substrate',shape:'rect',label:tr(L,'Substrate','الركيزة'),attrs:{x:enzCx-42*sc,y:subY-26*sc,width:84*sc,height:50*sc,rx:10},center:{x:enzCx,y:subY}},
      {id:'enzyme',shape:'circle',label:tr(L,'Enzyme','الإنزيم'),attrs:{cx:enzCx,cy:enzCy+eR*.32,r:Math.max(28,44*sc)},center:{x:enzCx,y:enzCy+eR*.32}},
-     {id:'ea',shape:'rect',label:tr(L,'Activation energy hill','حاجز طاقة التنشيط'),attrs:{x:gx+gw*.26,y:gy+4,width:gw*.48,height:gh*.58,rx:10},center:{x:eaX,y:activePeak}}
+     {id:'ea',shape:'rect',label:tr(L,'Activation energy hill','حاجز طاقة التنشيط'),attrs:{x:gx+gw*.24,y:gy+4,width:gw*.52,height:gh*.62,rx:10},center:{x:eaX,y:activePeak}}
     ]);
     const kx0=gx+8,kx1=gx+gw-8,kx=kx0+(kx1-kx0)*p;
     syncKnob(ov.svg,'enz-drag',{
@@ -1768,23 +1966,29 @@ function makeEnzymesModule(is3dMode){
   look:{floor:false,sky:false},
   build(TH,sc){
    mkLights3D(TH,sc);
-   const enz=new TH.Group();
+   const hitM=mkHitMat(TH);
+   const enz=new TH.Group();enz.userData.part='enzyme';
    /* Sculpt enzyme from smooth overlapping lobes leaving a clear active site cleft */
    const matE=new TH.MeshStandardMaterial({color:CPK3.N,roughness:.42,metalness:.06});
    const lobes=[[-1.5,-.5,0,1.25],[1.5,-.5,0,1.25],[0,-1.35,0,1.35],[-1.2,.65,0,.85],[1.2,.65,0,.85]];
    const lobeMeshes=lobes.map(([x,y,z,r])=>{
     const m=new TH.Mesh(new TH.SphereGeometry(r,22,18),matE);
-    m.position.set(x,y,z);m.userData.keepShape=true;enz.add(m);return m;
+    m.position.set(x,y,z);m.userData.keepShape=true;m.userData.part='enzyme';enz.add(m);return m;
    });
+   const activeHit=new TH.Mesh(new TH.BoxGeometry(1.65,1.25,1.5),hitM);
+   activeHit.position.set(0,.28,0);activeHit.userData.part='active';
+   enz.add(activeHit);
    /* Substrate made of two complementary halves */
    const subA=new TH.Mesh(new TH.BoxGeometry(.95,.85,.85),new TH.MeshStandardMaterial({color:CPK3.A,roughness:.35}));
    const subB=new TH.Mesh(new TH.BoxGeometry(.95,.85,.85),new TH.MeshStandardMaterial({color:CPK3.P,roughness:.35}));
    subA.userData.keepShape=subB.userData.keepShape=true;
+   subA.userData.part='substrate';subB.userData.part='substrate';
    sc.add(enz,subA,subB);
-   G3={enz,matE,lobeMeshes,subA,subB};
+   G3={enz,matE,lobeMeshes,activeHit,subA,subB};
   },
   update(TH,s,P){
    const T3=G3;if(!T3)return;
+   if(kitRef)kitRef.G3=T3;
    const den=s.heat,p=s.prog;
    T3.enz.visible=s.withEnz;
    T3.matE.color.setHex(den>.5?CPK3.O:CPK3.N);
@@ -1799,6 +2003,13 @@ function makeEnzymesModule(is3dMode){
    T3.subA.rotation.z=split*.45;T3.subB.rotation.z=-split*.45;
    T3.enz.rotation.y=Math.sin(s.t*.3)*.22;
    syncUI(s,P);
+   if(board)board.refresh();
+  },
+  tap(id,s,P,info){
+   if(!board&&hostEl)board=create3DCard(screenId,hostEl,getCardSpec);
+   if(!board)return;
+   if(!id){board.close();return}
+   board.open(id,info.x,info.y);
   },
   observer:()=>({pos:[0,1.2,8.5],look:[0,0.1,0]}),
   zoom:()=>({pos:[0,0.8,4.6],look:[0,0.3,0]}),
@@ -1882,6 +2093,7 @@ function makeEnzymesModule(is3dMode){
   kitRef.act=name=>{mod.act(name,kitRef.state,kitRef.P)};
   if(!is3dMode)board=createTapBoard(screenId,hostEl,getCardSpec);
   wireLangSync(hostEl,kitRef);
+  syncUI(kitRef.state,kitRef.P);
   KITS[screenId]=kitRef;
   window[is3dMode?'__lfEnz3d':'__lfEnz']=kitRef;
   return kitRef;
@@ -1974,10 +2186,12 @@ function makeCarbsLipidsModule(is3dMode){
 
   ensureCalmPanel(hostEl,screenId,L,{
    tip:is3dMode
-    ?{en:'Drag to turn the 3D view, or switch between Carbs and Lipids.',ar:'اسحب لتدوير المنظر ثلاثي الأبعاد، أو بدّل بين الكربوهيدرات والدهون.'}
+    ?{en:'Tap a part of the molecule in the 3D view to see what it is.',ar:'انقر على أي جزء من الجزيء في العرض ثلاثي الأبعاد لمعرفة ما هو.'}
     :{en:'Tap a part of the molecule to see what it is or change it.',ar:'انقر على أي جزء من الجزيء لمعرفة ما هو أو تغييره.'},
    buildRow:(row)=>{
-    row.innerHTML='<button type="button" class="btn" data-act="carbs"></button><button type="button" class="btn" data-act="lipids"></button><button type="button" class="btn" data-act="ctx"></button>';
+    row.innerHTML=is3dMode
+     ?'<button type="button" class="btn" data-act="carbs"></button><button type="button" class="btn" data-act="lipids"></button>'
+     :'<button type="button" class="btn" data-act="carbs"></button><button type="button" class="btn" data-act="lipids"></button><button type="button" class="btn" data-act="ctx"></button>';
     row.querySelector('[data-act="carbs"]').addEventListener('click',()=>{
      s.mode=s.mode<3?(s.mode+1)%3:0;
      setKitParam(hostEl,screenId,kitRef,'step',s.mode===0?100:0);
@@ -1988,7 +2202,8 @@ function makeCarbsLipidsModule(is3dMode){
      setKitParam(hostEl,screenId,kitRef,'step',s.mode===4?100:0);
      if(board)board.close();
     });
-    row.querySelector('[data-act="ctx"]').addEventListener('click',()=>{
+    const bX=row.querySelector('[data-act="ctx"]');
+    if(bX)bX.addEventListener('click',()=>{
      if(s.mode===3){s.mode=4;setKitParam(hostEl,screenId,kitRef,'step',100);if(board)board.close();return}
      if(s.mode===4){s.unsatTrig=!s.unsatTrig;if(board)board.refresh();return}
      if(s.mode===2){s.mode=0;setKitParam(hostEl,screenId,kitRef,'step',100);if(board)board.close();return}
@@ -2001,24 +2216,35 @@ function makeCarbsLipidsModule(is3dMode){
     const bC=row.querySelector('[data-act="carbs"]'),bL=row.querySelector('[data-act="lipids"]'),bX=row.querySelector('[data-act="ctx"]');
     bC.textContent=tr(lang,'Carbs','كربوهيدرات');bC.setAttribute('aria-pressed',String(s.mode<3));
     bL.textContent=tr(lang,'Lipids','دهون');bL.setAttribute('aria-pressed',String(s.mode>=3));
-    const ctxLabels=[
-     p?tr(lang,'Open chain','سلسلة مفتوحة'):tr(lang,'Close ring','إغلاق الحلقة'),
-     p?tr(lang,'Separate','فصل'):tr(lang,'Join (H₂O out)','ربط (خروج ماء)'),
-     tr(lang,'Next sugar','السكر التالي'),
-     tr(lang,'Build triglyceride','بناء ثلاثي غليسريد'),
-     s.unsatTrig?tr(lang,'Saturated (solid)','مشبع (صلب)'):tr(lang,'Unsaturated (oil)','غير مشبع (زيت)'),
-     p?tr(lang,'Reset','إعادة'):tr(lang,'Add NaOH','إضافة NaOH')
-    ];
-    bX.textContent=ctxLabels[s.mode];
+    if(bX){
+     const ctxLabels=[
+      p?tr(lang,'Open chain','سلسلة مفتوحة'):tr(lang,'Close ring','إغلاق الحلقة'),
+      p?tr(lang,'Separate','فصل'):tr(lang,'Join (H₂O out)','ربط (خروج ماء)'),
+      tr(lang,'Next sugar','السكر التالي'),
+      tr(lang,'Build triglyceride','بناء ثلاثي غليسريد'),
+      s.unsatTrig?tr(lang,'Saturated (solid)','مشبع (صلب)'):tr(lang,'Unsaturated (oil)','غير مشبع (زيت)'),
+      p?tr(lang,'Reset','إعادة'):tr(lang,'Add NaOH','إضافة NaOH')
+     ];
+     bX.textContent=ctxLabels[s.mode];
+    }
    },
    moreTop:(top)=>{
     const subs=['glc','suc','starch','fatty','trig','soap'];
-    top.innerHTML='<div class="life-subhead"></div><div class="life-actions">'+subs.map((k,i)=>`<button type="button" class="btn" data-sub="${i}"></button>`).join('')+'</div>';
+    top.innerHTML='<div class="life-subhead"></div><div class="life-actions">'+subs.map((k,i)=>`<button type="button" class="btn" data-sub="${i}"></button>`).join('')+(is3dMode?'<button type="button" class="btn" data-act="ctxm"></button>':'')+'</div>';
     top.querySelectorAll('[data-sub]').forEach(b=>b.addEventListener('click',()=>{
      s.mode=Number(b.getAttribute('data-sub'));
      setKitParam(hostEl,screenId,kitRef,'step',s.mode===0||s.mode===4?100:0);
      if(board)board.close();
     }));
+    const cm=top.querySelector('[data-act="ctxm"]');
+    if(cm)cm.addEventListener('click',()=>{
+     if(s.mode===3){s.mode=4;setKitParam(hostEl,screenId,kitRef,'step',100);if(board)board.close();return}
+     if(s.mode===4){s.unsatTrig=!s.unsatTrig;if(board)board.refresh();return}
+     if(s.mode===2){s.mode=0;setKitParam(hostEl,screenId,kitRef,'step',100);if(board)board.close();return}
+     const nv=s.prog>.5?0:100;
+     setKitParam(hostEl,screenId,kitRef,'step',nv);
+     if(board)board.refresh();
+    });
    },
    syncMoreTop:(top,lang)=>{
     top.querySelector('.life-subhead').textContent=tr(lang,'Choose a molecule','اختر جزيئًا');
@@ -2029,6 +2255,18 @@ function makeCarbsLipidsModule(is3dMode){
     top.querySelectorAll('[data-sub]').forEach((b,i)=>{
      b.textContent=names[i];b.setAttribute('aria-pressed',String(s.mode===i));
     });
+    const cm=top.querySelector('[data-act="ctxm"]');
+    if(cm){
+     const ctxLabels=[
+      p?tr(lang,'Open chain','سلسلة مفتوحة'):tr(lang,'Close ring','إغلاق الحلقة'),
+      p?tr(lang,'Separate','فصل'):tr(lang,'Join (H₂O out)','ربط (خروج ماء)'),
+      tr(lang,'Next sugar','السكر التالي'),
+      tr(lang,'Build triglyceride','بناء ثلاثي غليسريد'),
+      s.unsatTrig?tr(lang,'Saturated (solid)','مشبع (صلب)'):tr(lang,'Unsaturated (oil)','غير مشبع (زيت)'),
+      p?tr(lang,'Reset','إعادة'):tr(lang,'Add NaOH','إضافة NaOH')
+     ];
+     cm.textContent=ctxLabels[s.mode];
+    }
    },
    info:{
     en:'Key words: monosaccharide (one sugar: glucose, galactose, fructose) · disaccharide (two sugars: sucrose) · polysaccharide (long glucose chain: starch, glycogen, cellulose) · fatty acid (saturated = straight, unsaturated = C=C kink) · triglyceride (glycerol + 3 fatty acids via ester bonds) · saponification (triglyceride + NaOH → glycerol + soap). Phospholipids form bilayers (cell membranes); waxes and steroids are also lipids.',
@@ -2040,96 +2278,239 @@ function makeCarbsLipidsModule(is3dMode){
 
  function draw2d(ctx,v,col,s,P){
   const w=v.w,h=v.h,dark=col.dark,pal=atomPalette(dark),L=lifeLang;
+  const isPhone=w<560;
   ctx.fillStyle=col.stage;ctx.fillRect(0,0,w,h);
   const bgTag=dark?'rgba(15,23,42,.82)':'rgba(255,255,255,.88)';
-  const cx=w/2,cy=h*.52,sc=Math.min(1,Math.min(w/660,h/360)),p=s.prog;
+  const cx=w/2,cy=h*.54,p=s.prog;
+  const rC=isPhone?11.5:16.5,rO=isPhone?11:15.5,rH=isPhone?10:13.5;
   const picks=[];
   let knob=null;
 
+  const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+
   if(s.mode===0){
-   /* Glucose open chain <-> ring */
-   const pts=[];
+   /* Chemically exact Glucose C₆H₁₂O₆:
+      Open chain (p=0): C6(CH₂OH) - C5(CHOH) - C4(CHOH) - C3(CHOH) - C2(CHOH) - C1(CHO aldehyde)
+      Pyranose ring (p=1): 5 ring carbons (C1..C5) + 1 ring oxygen (O5 between C5 & C1);
+        C1, C2, C3, C4 each carry -OH and -H; C5 carries -H and exocyclic C6 (-CH₂OH).
+      Exact atom count at every state: 6 C, 12 H, 6 O = C₆H₁₂O₆. */
+   const R=isPhone?Math.min(w*.20,h*.20):Math.min(w*.185,h*.255);
+   const rCy=isPhone?h*.57:h*.555;
+   const stepO=isPhone?Math.min(52,w*.145):Math.min(132,w*.138);
+   const xStart=cx-stepO*2.5;
+   const armOH=isPhone?36:60,armHO=isPhone?22:34,armH=isPhone?30:46;
+
+   /* Open-chain positions: index 0=C1(right) .. 5=C6(left) */
+   const oC=[],oO=[],oHO=[],oHC=[];
    for(let i=0;i<6;i++){
-    const ox=cx-165*sc+i*66*sc,oy=cy+(i%2?-14:14)*sc;
-    const ang=-Math.PI/3+i*TAU/6;
-    const rx=cx+Math.cos(ang)*72*sc,ry=cy+Math.sin(ang)*72*sc;
-    pts.push([ox*(1-p)+rx*p,oy*(1-p)+ry*p]);
+    const px=xStart+(5-i)*stepO;
+    const py=rCy+(i%2?-1:1)*(isPhone?8:14);
+    oC.push([px,py]);
    }
-   for(let i=0;i<5;i++)drawBond2D(ctx,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],pal.C,{w:3.2*sc});
-   if(p>.55){
-    ctx.save();ctx.globalAlpha=(p-.55)/.45;
-    drawBond2D(ctx,pts[5][0],pts[5][1],pts[0][0],pts[0][1],pal.O,{w:3.2*sc});
+   /* Open chain O & H positions:
+      i=0 (C1 aldehyde -CHO): O1 up (=O), H1 down; HO5 is on O5 in open chain!
+      i=1..4 (C2..C5): alternating OH / H (C2,C4,C5 OH down; C3 OH up)
+      i=5 (C6 -CH₂OH): O6 down + HO6, H6a up, H6b left */
+   const openOhDir=[-1,1,-1,1,1,1]; /* -1 up, +1 down */
+   for(let i=0;i<6;i++){
+    const [px,py]=oC[i],dir=openOhDir[i];
+    if(i===0){
+     oO.push([px,py-armOH*.95]);         /* C1=O */
+     oHO.push([oC[4][0]+armHO,oC[4][1]+armOH]); /* HO1 starts as H on O5 in open chain! */
+     oHC.push([px,py+armH]);             /* C1-H */
+    }else if(i===4){
+     oO.push([px,py+armOH]);             /* O5 (will close onto C1 to become ring O) */
+     oHO.push([px+armHO,py+armOH]);      /* unused alias; actual H is oHO[0] */
+     oHC.push([px,py-armH]);             /* C5-H */
+    }else if(i===5){
+     oO.push([px,py+armOH]);             /* O6 */
+     oHO.push([px-armHO,py+armOH]);      /* HO6 */
+     oHC.push([px,py-armH]);             /* C6-Ha */
+    }else{
+     oO.push([px,py+dir*armOH]);
+     oHO.push([px+(i===2?-armHO:armHO),py+dir*armOH]);
+     oHC.push([px,py-dir*armH]);
+    }
+   }
+   const oH6b=[oC[5][0]-armH,oC[5][1]]; /* C6 second H -> CH₂OH */
+
+   /* Pyranose ring positions (clockwise from C1 at 0 deg):
+      C1=0°, C2=60°, C3=120°, C4=180°, C5=-120°, ring O5=-60°; C6 exocyclic on C5 */
+   const rAng=[0,Math.PI/3,2*Math.PI/3,Math.PI,-2*Math.PI/3];
+   const ringC=[],ringO=[],ringHO=[],ringHC=[];
+   for(let i=0;i<5;i++){
+    ringC.push([cx+Math.cos(rAng[i])*R,rCy+Math.sin(rAng[i])*R]);
+   }
+   const rO5=[cx+Math.cos(-Math.PI/3)*R,rCy+Math.sin(-Math.PI/3)*R];
+   /* C6 (-CH₂OH) attached to C5 (top-left, -120°), extending up-left */
+   const c6Dx=isPhone?-36:-64,c6Dy=isPhone?-42:-64;
+   const rC6=[ringC[4][0]+c6Dx,ringC[4][1]+c6Dy];
+   ringC.push(rC6);
+
+   for(let i=0;i<6;i++){
+    if(i<4){
+     /* C1..C4 carry outward -OH (shifted +18°) and -H (shifted -24°) so nothing overlaps */
+     const aOH=rAng[i]+(i===0?.28:i===3?-.28:.18);
+     const aH=rAng[i]+(i===0?-.34:i===3?.34:-.34);
+     const ox=ringC[i][0]+Math.cos(aOH)*armOH,oy=ringC[i][1]+Math.sin(aOH)*armOH;
+     ringO.push([ox,oy]);
+     ringHO.push([ox+(Math.cos(aOH)>=0?armHO:-armHO),oy+(i===1||i===2?4:0)]);
+     ringHC.push([ringC[i][0]+Math.cos(aH)*armH,ringC[i][1]+Math.sin(aH)*armH]);
+    }else if(i===4){
+     /* C5: O5 is the ring oxygen (no H attached!), C5 carries -H outward-left */
+     ringO.push(rO5);
+     ringHO.push([ringO[0][0]+armHO,ringO[0][1]]); /* placeholder, H transfers to O1 above */
+     ringHC.push([ringC[4][0]-(isPhone?30:46),ringC[4][1]+(isPhone?10:14)]);
+    }else{
+     /* C6 (-CH₂OH): O6 to left + H, Ha up, Hb up-right */
+     const ox=rC6[0]-(isPhone?38:58),oy=rC6[1]+(isPhone?2:0);
+     ringO.push([ox,oy]);
+     ringHO.push([ox-(isPhone?26:36),oy]);
+     ringHC.push([rC6[0]-(isPhone?4:6),rC6[1]-(isPhone?30:44)]);
+    }
+   }
+   const rH6b=[rC6[0]+(isPhone?30:44),rC6[1]-(isPhone?16:22)];
+   /* Transfer H from O5 to O1 during ring closure so O1 becomes -OH and O5 is ring -O- */
+   ringHO[0]=[ringO[0][0]+armHO,ringO[0][1]+(isPhone?4:0)];
+
+   /* Interpolate all 24 atoms */
+   const C=[],O=[],HO=[],HC=[];
+   for(let i=0;i<6;i++){
+    C.push(mix(oC[i],ringC[i],p));
+    O.push(mix(oO[i],ringO[i],p));
+    HO.push(mix(oHO[i],ringHO[i],p));
+    HC.push(mix(oHC[i],ringHC[i],p));
+   }
+   const H6b=mix(oH6b,rH6b,p);
+
+   /* Draw C-C backbone bonds (C1-C2-C3-C4-C5-C6) */
+   for(let i=0;i<5;i++)drawBond2D(ctx,C[i][0],C[i][1],C[i+1][0],C[i+1][1],pal.C,{w:isPhone?3.2:4.2});
+   /* C5-O5 bond (always bonded!) and C1-O5 ring-closing bond (forms as p -> 1) */
+   drawBond2D(ctx,C[4][0],C[4][1],O[4][0],O[4][1],pal.O,{w:isPhone?3.2:4.2});
+   if(p>.45){
+    ctx.save();ctx.globalAlpha=(p-.45)/.55;
+    drawBond2D(ctx,O[4][0],O[4][1],C[0][0],C[0][1],pal.O,{w:isPhone?3.4:4.4});
     ctx.restore();
    }
-   pts.forEach(([px,py],i)=>{
-    const isO=i===5&&p>.5;
-    drawAtom2D(ctx,px,py,14*sc,isO?'O':'C',isO?pal.O:pal.C,dark);
-    if(!isO){
-     const ang=-Math.PI/3+i*TAU/6;
-     const oxD=p>.5?Math.cos(ang)*38*sc:0;
-     const oyD=p>.5?Math.sin(ang)*38*sc:(i%2?-36*sc:36*sc);
-     const oxP=px+oxD,oyP=py+oyD;
-     const hxOff=oxD<-6?-15*sc:15*sc;
-     drawBond2D(ctx,px,py,oxP,oyP,pal.O,{w:2*sc});
-     drawAtom2D(ctx,oxP,oyP,10*sc,'O',pal.O,dark);
-     drawAtom2D(ctx,oxP+hxOff,oyP,8*sc,'H',pal.H,dark);
+   /* C-O and O-H bonds for C1..C4 and C6 */
+   for(let i=0;i<6;i++){
+    if(i===4)continue; /* O5 is ring O */
+    const isAld=i===0&&p<.5;
+    drawBond2D(ctx,C[i][0],C[i][1],O[i][0],O[i][1],pal.O,{w:isPhone?2.6:3.4,double:isAld});
+    if(i===0){
+     /* H transfers from O5 (p<0.5) to O1 (p>=0.5) */
+     const fromO=p<.5?O[4]:O[0];
+     drawBond2D(ctx,fromO[0],fromO[1],HO[0][0],HO[0][1],pal.Hline,{w:isPhone?2.2:2.8});
+    }else{
+     drawBond2D(ctx,O[i][0],O[i][1],HO[i][0],HO[i][1],pal.Hline,{w:isPhone?2.2:2.8});
     }
-   });
-   drawTag2D(ctx,p>.5?tr(L,'Glucose ring (C₆H₁₂O₆)','حلقة الغلوكوز (C₆H₁₂O₆)'):tr(L,'Glucose open chain (C₆H₁₂O₆)','سلسلة الغلوكوز المفتوحة (C₆H₁₂O₆)'),cx,h*.14,pal.N,bgTag);
-   picks.push(
-    {id:'glc',shape:'rect',label:tr(L,'Glucose monosaccharide','الغلوكوز (سكر أحادي)'),attrs:{x:cx-175*sc,y:cy-84*sc,width:350*sc,height:168*sc,rx:16},center:{x:cx,y:cy}},
-    {id:'oh',shape:'circle',label:tr(L,'Ring-closing oxygen','الأكسجين المُغلق للحلقة'),attrs:{cx:pts[5][0],cy:pts[5][1],r:28},center:{x:pts[5][0],y:pts[5][1]}}
-   );
-   knob={x:w*.25+w*.5*p,y:h*.88,x0:w*.25,x1:w*.75,color:pal.N,tapPart:'glc',label:tr(L,'Drag to switch glucose between open chain and ring','اسحب للتبديل بين سلسلة الغلوكوز المفتوحة والحلقة')};
-  }else if(s.mode===1){
-   /* Glucose + Fructose -> Sucrose + H2O */
-   const gap=(1-p)*Math.min(120,w*.18),r=54*sc;
-   const gx=cx-gap/2-74*sc,fx=cx+gap/2+74*sc;
-   /* Glucose hexagon */
-   const drawHex=(mx,my,sides,colR)=>{
-    ctx.save();ctx.strokeStyle=colR;ctx.lineWidth=3.2*sc;ctx.beginPath();
-    for(let k=0;k<sides;k++){
-     const a=-Math.PI/2+k*TAU/sides,px=mx+Math.cos(a)*r,py=my+Math.sin(a)*r;
-     if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
-    }
-    ctx.closePath();ctx.stroke();ctx.restore();
-    drawAtom2D(ctx,mx+Math.cos(-Math.PI/2)*r,my+Math.sin(-Math.PI/2)*r,11*sc,'O',pal.O,dark);
-   };
-   drawHex(gx,cy,6,pal.C);
-   drawHex(fx,cy,5,pal.A);
-   if(p>.55){
-    drawBond2D(ctx,gx+r,cy,fx-r,cy,pal.O,{w:4*sc});
-    drawAtom2D(ctx,cx,cy,12*sc,'O',pal.O,dark);
-    drawTag2D(ctx,tr(L,'Sucrose (disaccharide)','سكروز (سكر ثنائي)'),cx,cy+78*sc,pal.A,bgTag);
    }
-   /* Leaving water */
-   const lv=Math.max(0,(p-.45)/.55),wY=cy-lv*Math.min(96,h*.25);
-   drawAtom2D(ctx,cx,wY,11*sc,'O',pal.O,dark,{glow:pal.O});
-   drawAtom2D(ctx,cx-16*sc,wY+12*sc,8.5*sc,'H',pal.H,dark,{glow:pal.O});
-   drawAtom2D(ctx,cx+16*sc,wY+12*sc,8.5*sc,'H',pal.H,dark,{glow:pal.O});
-   drawTag2D(ctx,lv>.5?tr(L,'H₂O leaves','خروج H₂O'):'OH + H',cx,wY-26*sc,pal.O,bgTag);
-   drawTag2D(ctx,tr(L,'Glucose','غلوكوز'),gx,cy-r-24*sc,col.ink,bgTag);
-   drawTag2D(ctx,tr(L,'Fructose','فركتوز'),fx,cy-r-24*sc,pal.A,bgTag);
+   /* C-H bonds for all 6 carbons + 2nd H on C6 */
+   for(let i=0;i<6;i++)drawBond2D(ctx,C[i][0],C[i][1],HC[i][0],HC[i][1],pal.Hline,{w:isPhone?2.2:2.8});
+   drawBond2D(ctx,C[5][0],C[5][1],H6b[0],H6b[1],pal.Hline,{w:isPhone?2.2:2.8});
+
+   /* Draw all 12 H atoms, 6 O atoms, 6 C atoms */
+   for(let i=0;i<6;i++){
+    drawAtom2D(ctx,HC[i][0],HC[i][1],rH,'H',pal.H,dark);
+    if(i!==4)drawAtom2D(ctx,HO[i][0],HO[i][1],rH,'H',pal.H,dark);
+   }
+   drawAtom2D(ctx,H6b[0],H6b[1],rH,'H',pal.H,dark);
+   for(let i=0;i<6;i++){
+    drawAtom2D(ctx,O[i][0],O[i][1],rO,'O',pal.O,dark,i===4&&p>.5?{glow:pal.O}:null);
+   }
+   for(let i=0;i<6;i++){
+    drawAtom2D(ctx,C[i][0],C[i][1],rC,'C',pal.C,dark);
+   }
+   /* Subtle C1 & C6 carbon labels positioned in clean open space */
+   ctx.save();ctx.fillStyle=col.muted;ctx.font='700 12px var(--data,monospace)';ctx.textAlign='center';
+   ctx.fillText('C6',p>.5?C[5][0]+rC+10:C[5][0]+rC+12,p>.5?C[5][1]+rC+8:C[5][1]-rC-6);
+   ctx.fillText('C1',p>.5?C[0][0]:C[0][0]+rC+14,p>.5?C[0][1]-rC-8:C[0][1]+4);
+   ctx.restore();
+
+   /* Record exact bounding box of all 24 atoms */
+   if(!is3dMode){
+    const allPts=[...C,...O,...HC,H6b,HO[0],HO[1],HO[2],HO[3],HO[5]];
+    const xs=allPts.map(q=>q[0]),ys=allPts.map(q=>q[1]);
+    LIFE_GEOM.carb={
+     groupW:Math.round(Math.max(...xs)-Math.min(...xs)+rC*2),
+     groupH:Math.round(Math.max(...ys)-Math.min(...ys)+rC*2),
+     boardW:Math.round(w),boardH:Math.round(h),
+     atomDiaPx:Math.round(rC*2),hDiaPx:Math.round(rH*2)
+    };
+   }
+
+   drawTag2D(ctx,p>.5?tr(L,'Glucose ring (C₆H₁₂O₆)','حلقة الغلوكوز (C₆H₁₂O₆)'):tr(L,'Glucose open chain (C₆H₁₂O₆)','سلسلة الغلوكوز المفتوحة (C₆H₁₂O₆)'),cx,isPhone?18:22,pal.N,bgTag);
+   const allX=[...C,...O].map(q=>q[0]),allY=[...C,...O].map(q=>q[1]);
+   const bx0=Math.max(8,Math.min(...allX)-26),by0=Math.max(36,Math.min(...allY)-26);
+   const bx1=Math.min(w-8,Math.max(...allX)+26),by1=Math.min(h-48,Math.max(...allY)+26);
    picks.push(
-    {id:'sugar1',shape:'circle',label:tr(L,'Glucose','الغلوكوز'),attrs:{cx:gx,cy,r:r+12},center:{x:gx,y:cy}},
-    {id:'sugar2',shape:'circle',label:tr(L,'Fructose','الفركتوز'),attrs:{cx:fx,cy,r:r+12},center:{x:fx,y:cy}},
-    {id:'leave',shape:'circle',label:tr(L,'Condensation water','الماء المغادر بالتكاثف'),attrs:{cx,cy:wY,r:28},center:{x:cx,y:wY}}
+    {id:'glc',shape:'rect',label:tr(L,'Glucose monosaccharide (C₆H₁₂O₆)','الغلوكوز (سكر أحادي C₆H₁₂O₆)'),attrs:{x:bx0,y:by0,width:Math.max(60,bx1-bx0),height:Math.max(60,by1-by0),rx:16},center:{x:cx,y:rCy}},
+    {id:'oh',shape:'circle',label:tr(L,'Ring-closing oxygen (O5)','الأكسجين المُغلق للحلقة (O5)'),attrs:{cx:O[4][0],cy:O[4][1],r:Math.max(24,rO+14)},center:{x:O[4][0],y:O[4][1]}}
    );
-   knob={x:w*.75-w*.5*p,y:h*.88,x0:w*.75,x1:w*.25,color:pal.A,tapPart:'leave',label:tr(L,'Drag fructose left to join glucose into sucrose','اسحب الفركتوز يسارًا لربطه بالغلوكوز وتكوين السكروز')};
+   knob={x:w*.22+w*.56*p,y:h*.91,x0:w*.22,x1:w*.78,color:pal.N,tapPart:'glc',label:tr(L,'Drag to switch glucose between open chain and ring','اسحب للتبديل بين سلسلة الغلوكوز المفتوحة والحلقة')};
+  }else if(s.mode===1){
+   /* Glucose (C₆H₁₂O₆, 6-ring + C6H₂OH) + Fructose (C₆H₁₂O₆, 5-ring + 2 CH₂OH) -> Sucrose (C₁₂H₂₂O₁₁) + H₂O */
+   const r=isPhone?Math.min(w*.165,h*.19):Math.min(w*.13,h*.23);
+   const gap=(1-p)*(isPhone?w*.15:Math.min(140,w*.17));
+   const gx=cx-gap/2-r*1.28,fx=cx+gap/2+r*1.28;
+   /* Glucose pyranose ring (5 C + 1 ring O at -60° + C6H₂OH stub on C5 at -120°) */
+   const gPts=[];
+   for(let k=0;k<6;k++){const a=-Math.PI/3+k*TAU/6;gPts.push([gx+Math.cos(a)*r,cy+Math.sin(a)*r])}
+   for(let k=0;k<6;k++)drawBond2D(ctx,gPts[k][0],gPts[k][1],gPts[(k+1)%6][0],gPts[(k+1)%6][1],k===0||k===5?pal.O:pal.C,{w:isPhone?3.2:4.2});
+   /* C6 exocyclic CH₂OH on C5 (index 5 = -120°) */
+   const gC6=[gPts[5][0]-(isPhone?16:28),gPts[5][1]-(isPhone?28:42)];
+   drawBond2D(ctx,gPts[5][0],gPts[5][1],gC6[0],gC6[1],pal.C,{w:isPhone?2.8:3.6});
+   drawAtom2D(ctx,gC6[0],gC6[1],rC*.9,'C',pal.C,dark);
+   drawAtom2D(ctx,gPts[0][0],gPts[0][1],rO,'O',pal.O,dark);
+   for(let k=1;k<6;k++)drawAtom2D(ctx,gPts[k][0],gPts[k][1],rC*.9,'C',pal.C,dark);
+
+   /* Fructose furanose ring (4 C + 1 ring O at -90° + 2 CH₂OH stubs at C2 & C5) */
+   const fPts=[];
+   for(let k=0;k<5;k++){const a=-Math.PI/2+k*TAU/5;fPts.push([fx+Math.cos(a)*r,cy+Math.sin(a)*r])}
+   for(let k=0;k<5;k++)drawBond2D(ctx,fPts[k][0],fPts[k][1],fPts[(k+1)%5][0],fPts[(k+1)%5][1],k===0||k===4?pal.O:pal.A,{w:isPhone?3.2:4.2});
+   const fC1=[fPts[4][0]-(isPhone?14:24),fPts[4][1]-(isPhone?26:40)];
+   const fC6=[fPts[1][0]+(isPhone?14:24),fPts[1][1]-(isPhone?26:40)];
+   drawBond2D(ctx,fPts[4][0],fPts[4][1],fC1[0],fC1[1],pal.A,{w:isPhone?2.8:3.6});
+   drawBond2D(ctx,fPts[1][0],fPts[1][1],fC6[0],fC6[1],pal.A,{w:isPhone?2.8:3.6});
+   drawAtom2D(ctx,fC1[0],fC1[1],rC*.9,'C',pal.C,dark);
+   drawAtom2D(ctx,fC6[0],fC6[1],rC*.9,'C',pal.C,dark);
+   drawAtom2D(ctx,fPts[0][0],fPts[0][1],rO,'O',pal.O,dark);
+   for(let k=1;k<5;k++)drawAtom2D(ctx,fPts[k][0],fPts[k][1],rC*.9,'C',pal.C,dark);
+
+   if(p>.55){
+    drawBond2D(ctx,gx+r,cy,fx-r,cy,pal.O,{w:isPhone?4:5.2});
+    drawAtom2D(ctx,cx,cy,rO,'O',pal.O,dark);
+    drawTag2D(ctx,tr(L,'Sucrose (C₁₂H₂₂O₁₁) — disaccharide','سكروز (C₁₂H₂₂O₁₁) — سكر ثنائي'),cx,cy+r+(isPhone?30:38),pal.A,bgTag);
+   }
+   const lv=Math.max(0,(p-.45)/.55),wY=cy-lv*Math.min(130,h*.28);
+   drawBond2D(ctx,cx,wY,cx-(isPhone?18:24),wY+(isPhone?14:20),pal.Hline,{w:2.4});
+   drawBond2D(ctx,cx,wY,cx+(isPhone?18:24),wY+(isPhone?14:20),pal.Hline,{w:2.4});
+   drawAtom2D(ctx,cx,wY,rO,'O',pal.O,dark,{glow:pal.O});
+   drawAtom2D(ctx,cx-(isPhone?18:24),wY+(isPhone?14:20),rH,'H',pal.H,dark,{glow:pal.O});
+   drawAtom2D(ctx,cx+(isPhone?18:24),wY+(isPhone?14:20),rH,'H',pal.H,dark,{glow:pal.O});
+   drawTag2D(ctx,lv>.5?tr(L,'H₂O leaves','خروج H₂O'):'OH + H',cx,Math.max(18,wY-rO-18),pal.O,bgTag);
+   drawTag2D(ctx,isPhone?'Glucose C₆H₁₂O₆':tr(L,'Glucose (C₆H₁₂O₆)','غلوكوز (C₆H₁₂O₆)'),gx,Math.min(h-52,cy+r+(p>.55?(isPhone?58:68):28)),col.ink,bgTag);
+   drawTag2D(ctx,isPhone?'Fructose C₆H₁₂O₆':tr(L,'Fructose (C₆H₁₂O₆)','فركتوز (C₆H₁₂O₆)'),fx,Math.min(h-52,cy+r+(p>.55?(isPhone?58:68):28)),pal.A,bgTag);
+   picks.push(
+    {id:'sugar1',shape:'circle',label:tr(L,'Glucose (C₆H₁₂O₆)','الغلوكوز (C₆H₁₂O₆)'),attrs:{cx:gx,cy,r:r+14},center:{x:gx,y:cy}},
+    {id:'sugar2',shape:'circle',label:tr(L,'Fructose (C₆H₁₂O₆)','الفركتوز (C₆H₁₂O₆)'),attrs:{cx:fx,cy,r:r+14},center:{x:fx,y:cy}},
+    {id:'leave',shape:'circle',label:tr(L,'Condensation water (H₂O)','الماء المغادر بالتكاثف (H₂O)'),attrs:{cx,cy:wY,r:Math.max(28,rO*2.2)},center:{x:cx,y:wY}}
+   );
+   knob={x:w*.78-w*.56*p,y:h*.91,x0:w*.78,x1:w*.22,color:pal.A,tapPart:'leave',label:tr(L,'Drag fructose left to join glucose into sucrose','اسحب الفركتوز يسارًا لربطه بالغلوكوز وتكوين السكروز')};
   }else if(s.mode===2){
-   /* Starch / glycogen / cellulose polysaccharide chain */
-   const n=6,r=32*sc,span=Math.min(w*.78,470);
-   const x0=cx-span/2,dx=span/(n-1);
+   /* Starch / glycogen / cellulose polysaccharide chain (scaled >= 80% width, labeled chain shortened) */
+   const n=isPhone?5:6,span=w*.80,dx=span/(n-1),r=Math.min(dx*.34,h*.17);
+   const x0=cx-span/2;
    const hiIdx=Math.min(n-1,Math.floor(p*n));
    for(let i=0;i<n;i++){
-    const mx=x0+i*dx,my=cy+Math.sin(i*.9)*14*sc;
+    const mx=x0+i*dx,my=cy+Math.sin(i*.9)*(isPhone?16:26);
     if(i<n-1){
-     const nx=x0+(i+1)*dx,ny=cy+Math.sin((i+1)*.9)*14*sc;
-     drawBond2D(ctx,mx+r*.85,my,nx-r*.85,ny,pal.O,{w:3.2*sc});
-     drawAtom2D(ctx,(mx+nx)/2,(my+ny)/2,8*sc,'O',pal.O,dark);
+     const nx=x0+(i+1)*dx,ny=cy+Math.sin((i+1)*.9)*(isPhone?16:26);
+     drawBond2D(ctx,mx+r*.85,my,nx-r*.85,ny,pal.O,{w:4});
+     drawAtom2D(ctx,(mx+nx)/2,(my+ny)/2,rO*.9,'O',pal.O,dark);
     }
     ctx.save();
-    ctx.strokeStyle=i===hiIdx?pal.N:pal.C;ctx.lineWidth=(i===hiIdx?4:2.8)*sc;
+    ctx.strokeStyle=i===hiIdx?pal.N:pal.C;ctx.lineWidth=i===hiIdx?5:3.5;
     ctx.fillStyle=i===hiIdx?alpha2(pal.N,.16):'transparent';
     ctx.beginPath();
     for(let k=0;k<6;k++){
@@ -2137,107 +2518,158 @@ function makeCarbsLipidsModule(is3dMode){
      if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
     }
     ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
-    ctx.fillStyle=col.ink;ctx.font=`700 ${Math.round(11*sc)}px var(--body,sans-serif)`;
+    /* Ring O vertex on each glucose unit */
+    drawAtom2D(ctx,mx+Math.cos(-Math.PI/3)*r,my+Math.sin(-Math.PI/3)*r,isPhone?10:13,'O',pal.O,dark);
+    ctx.fillStyle=col.ink;ctx.font='700 14px var(--body,sans-serif)';
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Glc',mx,my);
    }
-   drawTag2D(ctx,tr(L,'Polysaccharide: starch, glycogen, cellulose','سكر عديد: النشا، الغلايكوجين، السيليلوز'),cx,h*.16,pal.N,bgTag);
+   drawTag2D(ctx,isPhone?tr(L,'Polysaccharide: starch (chain shortened)','سكر عديد: نشا (سلسلة مختصرة)'):tr(L,'Polysaccharide: starch, glycogen, cellulose (chain shortened)','سكر عديد: النشا، الغلايكوجين، السيليلوز (سلسلة مختصرة)'),cx,h*.13,pal.N,bgTag);
    picks.push(
-    {id:'poly',shape:'rect',label:tr(L,'Polysaccharide chain','سلسلة السكر العديد'),attrs:{x:x0-r,y:cy-r-20,width:span+2*r,height:2*r+40,rx:14},center:{x:cx,y:cy}},
-    {id:'unit',shape:'circle',label:tr(L,'Single glucose unit','وحدة غلوكوز واحدة'),attrs:{cx:x0+hiIdx*dx,cy:cy+Math.sin(hiIdx*.9)*14*sc,r:r+6},center:{x:x0+hiIdx*dx,y:cy}}
+    {id:'poly',shape:'rect',label:tr(L,'Polysaccharide chain','سلسلة السكر العديد'),attrs:{x:x0-r,y:cy-r-28,width:span+2*r,height:2*r+56,rx:14},center:{x:cx,y:cy}},
+    {id:'unit',shape:'circle',label:tr(L,'Single glucose unit','وحدة غلوكوز واحدة'),attrs:{cx:x0+hiIdx*dx,cy:cy+Math.sin(hiIdx*.9)*(isPhone?16:26),r:Math.max(26,r+8)},center:{x:x0+hiIdx*dx,y:cy}}
    );
-   knob={x:x0+span*p,y:h*.88,x0,x1:x0+span,color:pal.N,tapPart:'unit',label:tr(L,'Slide along the glucose units in starch','مرّر على وحدات الغلوكوز في النشا')};
+   knob={x:x0+span*p,y:h*.91,x0,x1:x0+span,color:pal.N,tapPart:'unit',label:tr(L,'Slide along the glucose units in starch','مرّر على وحدات الغلوكوز في النشا')};
   }else if(s.mode===3){
-   /* Stearic (saturated, straight) vs Oleic (unsaturated, C=C kink) side by side */
+   /* Stearic (C₁₈H₃₆O₂, saturated, straight) vs Oleic (C₁₈H₃₄O₂, unsaturated, C=C kink) — chain shortened */
+   const nSeg=isPhone?8:10;
+   const xStart=isPhone?w*.18:w*.15,seg=(w*(isPhone?.72:.76))/nSeg;
    const drawAcid=(yBase,kink)=>{
-    const xStart=cx-Math.min(w*.34,210),seg=Math.min(34,w*.06);
     const pts=[];
     let ax=xStart,ay=yBase,ang=0;
-    for(let i=0;i<11;i++){
+    const kinkIdx=isPhone?4:5;
+    for(let i=0;i<=nSeg;i++){
      pts.push([ax,ay]);
-     if(kink&&i===5)ang=.52;
-     const dy=(i%2?-1:1)*11*sc;
-     ax+=Math.cos(ang)*seg;ay+=Math.sin(ang)*seg+dy*(ang?0.4:1);
+     if(kink&&i===kinkIdx)ang=.48;
+     const dy=(i%2?-1:1)*(isPhone?10:15);
+     ax+=Math.cos(ang)*seg;ay+=Math.sin(ang)*seg+dy*(ang?0.35:1);
     }
     for(let i=0;i<pts.length-1;i++){
-     const isDbl=kink&&i===5;
-     drawBond2D(ctx,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],isDbl?pal.O:pal.C,{w:(isDbl?3.4:2.8)*sc,double:isDbl});
+     const isDbl=kink&&i===kinkIdx;
+     drawBond2D(ctx,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],isDbl?pal.P:pal.C,{w:isDbl?4.5:3.5,double:isDbl});
     }
-    /* Carboxyl head on left */
-    drawAtom2D(ctx,pts[0][0]-22*sc,pts[0][1]-16*sc,10*sc,'O',pal.O,dark);
-    drawAtom2D(ctx,pts[0][0]-22*sc,pts[0][1]+16*sc,10*sc,'O',pal.O,dark);
-    pts.forEach(([px,py],i)=>drawAtom2D(ctx,px,py,i===5&&kink?11*sc:9*sc,'C',kink&&(i===5||i===6)?pal.O:pal.C,dark));
-    return pts;
+    /* Full -COOH carboxyl head on left (C=O + O-H) */
+    const o1=[pts[0][0]-(isPhone?24:38),pts[0][1]-(isPhone?18:28)];
+    const o2=[pts[0][0]-(isPhone?24:38),pts[0][1]+(isPhone?18:28)];
+    const h2=[o2[0]-(isPhone?18:28),o2[1]+(isPhone?4:6)];
+    drawBond2D(ctx,pts[0][0],pts[0][1],o1[0],o1[1],pal.O,{w:2.8,double:true});
+    drawBond2D(ctx,pts[0][0],pts[0][1],o2[0],o2[1],pal.O,{w:2.8});
+    drawBond2D(ctx,o2[0],o2[1],h2[0],h2[1],pal.Hline,{w:2.2});
+    drawAtom2D(ctx,o1[0],o1[1],rO*.95,'O',pal.O,dark);
+    drawAtom2D(ctx,o2[0],o2[1],rO*.95,'O',pal.O,dark);
+    drawAtom2D(ctx,h2[0],h2[1],rH,'H',pal.H,dark);
+    /* Explicit cis H atoms on C=C double bond */
+    if(kink){
+     [kinkIdx,kinkIdx+1].forEach(idx=>{
+      const hx=pts[idx][0]+(isPhone?4:6),hy=pts[idx][1]-(isPhone?24:34);
+      drawBond2D(ctx,pts[idx][0],pts[idx][1],hx,hy,pal.Hline,{w:2.2});
+      drawAtom2D(ctx,hx,hy,rH,'H',pal.H,dark);
+     });
+    }
+    pts.forEach(([px,py],i)=>drawAtom2D(ctx,px,py,kink&&(i===kinkIdx||i===kinkIdx+1)?rC:rC*.92,'C',kink&&(i===kinkIdx||i===kinkIdx+1)?pal.P:pal.C,dark));
+    return {pts,kinkIdx};
    };
-   const satPts=drawAcid(h*.30,false);
-   const unsPts=drawAcid(h*.58,true);
-   drawTag2D(ctx,tr(L,'Stearic acid — saturated (straight)','حمض الستياريك — مشبع (مستقيم)'),cx,h*.14,col.ink,bgTag);
-   drawTag2D(ctx,tr(L,'Oleic acid — unsaturated (C=C kink)','حمض الأوليك — غير مشبع (انحناء C=C)'),cx,h*.46,pal.O,bgTag);
-   const ccMid=[(unsPts[5][0]+unsPts[6][0])/2,(unsPts[5][1]+unsPts[6][1])/2];
-   drawTag2D(ctx,'C=C',ccMid[0],ccMid[1]-26*sc,pal.O,bgTag);
+   const sat=drawAcid(h*.29,false);
+   const uns=drawAcid(h*.55,true);
+   drawTag2D(ctx,isPhone?tr(L,'Stearic C₁₈H₃₆O₂ · saturated (chain shortened)','ستياريك C₁₈H₃₆O₂ · مشبع (سلسلة مختصرة)'):tr(L,'Stearic acid (C₁₈H₃₆O₂) — saturated, straight (chain shortened)','حمض الستياريك (C₁₈H₃₆O₂) — مشبع، مستقيم (سلسلة مختصرة)'),cx,h*.11,col.ink,bgTag);
+   drawTag2D(ctx,isPhone?tr(L,'Oleic C₁₈H₃₄O₂ · C=C kink (chain shortened)','أوليك C₁₈H₃₄O₂ · انحناء C=C (سلسلة مختصرة)'):tr(L,'Oleic acid (C₁₈H₃₄O₂) — unsaturated, C=C kink (chain shortened)','حمض الأوليك (C₁₈H₃₄O₂) — غير مشبع، انحناء C=C (سلسلة مختصرة)'),cx,h*.42,pal.P,bgTag);
+   const ccMid=[(uns.pts[uns.kinkIdx][0]+uns.pts[uns.kinkIdx+1][0])/2,(uns.pts[uns.kinkIdx][1]+uns.pts[uns.kinkIdx+1][1])/2];
+   drawTag2D(ctx,'C=C',ccMid[0],ccMid[1]+(isPhone?28:36),pal.P,bgTag);
    picks.push(
-    {id:'sat',shape:'rect',label:tr(L,'Stearic acid (saturated)','حمض الستياريك (مشبع)'),attrs:{x:satPts[0][0]-30,y:h*.20,width:satPts[10][0]-satPts[0][0]+50,height:58,rx:12},center:{x:cx,y:h*.30}},
-    {id:'unsat',shape:'rect',label:tr(L,'Oleic acid (unsaturated)','حمض الأوليك (غير مشبع)'),attrs:{x:unsPts[0][0]-30,y:h*.50,width:unsPts[10][0]-unsPts[0][0]+50,height:96,rx:12},center:{x:cx,y:h*.64}},
-    {id:'cc',shape:'circle',label:tr(L,'C=C double bond','الرابطة الثنائية C=C'),attrs:{cx:ccMid[0],cy:ccMid[1],r:28},center:{x:ccMid[0],y:ccMid[1]}}
+    {id:'sat',shape:'rect',label:tr(L,'Stearic acid (saturated, C₁₈H₃₆O₂)','حمض الستياريك (مشبع، C₁₈H₃₆O₂)'),attrs:{x:Math.max(6,sat.pts[0][0]-44),y:h*.19,width:Math.min(w-12,sat.pts[nSeg][0]-sat.pts[0][0]+64),height:h*.18,rx:12},center:{x:cx,y:h*.29}},
+    {id:'unsat',shape:'rect',label:tr(L,'Oleic acid (unsaturated, C₁₈H₃₄O₂)','حمض الأوليك (غير مشبع، C₁₈H₃₄O₂)'),attrs:{x:Math.max(6,uns.pts[0][0]-44),y:h*.47,width:Math.min(w-12,uns.pts[nSeg][0]-uns.pts[0][0]+64),height:h*.34,rx:12},center:{x:cx,y:h*.62}},
+    {id:'cc',shape:'circle',label:tr(L,'C=C double bond','الرابطة الثنائية C=C'),attrs:{cx:ccMid[0],cy:ccMid[1],r:Math.max(26,rC*2.2)},center:{x:ccMid[0],y:ccMid[1]}}
    );
-   knob={x:w*.25+w*.5*p,y:h*.88,x0:w*.25,x1:w*.75,color:pal.O,tapPart:'cc',label:tr(L,'Drag to inspect straight vs kinked fatty acid chains','اسحب لمقارنة السلسلة المستقيمة والمنحنية')};
+   knob={x:w*.22+w*.56*p,y:h*.91,x0:w*.22,x1:w*.78,color:pal.O,tapPart:'cc',label:tr(L,'Drag to inspect straight vs kinked fatty acid chains','اسحب لمقارنة السلسلة المستقيمة والمنحنية')};
   }else if(s.mode===4){
-   /* Triglyceride: Glycerol + 3 fatty acids via ester bonds */
-   const gx=cx-Math.min(w*.28,165),ys=[h*.26,h*.50,h*.74];
-   const gap=(1-p)*Math.min(86,w*.13);
-   drawBond2D(ctx,gx,ys[0],gx,ys[1],pal.C,{w:3.5*sc});
-   drawBond2D(ctx,gx,ys[1],gx,ys[2],pal.C,{w:3.5*sc});
+   /* Triglyceride: Glycerol (C₃H₈O₃) + 3 fatty acids via ester bonds (-O-C(=O)-), chains shortened */
+   const gx=isPhone?w*.16:w*.18,ys=[h*.26,h*.50,h*.74];
+   const gap=(1-p)*(isPhone?w*.12:w*.11);
+   const tailSeg=isPhone?w*.075:w*.078;
+   drawBond2D(ctx,gx,ys[0],gx,ys[1],pal.C,{w:4.2});
+   drawBond2D(ctx,gx,ys[1],gx,ys[2],pal.C,{w:4.2});
    ys.forEach((yy,rowIdx)=>{
-    drawAtom2D(ctx,gx,yy,13*sc,'C',pal.C,dark);
-    const ex=gx+48*sc+gap;
-    if(p>.45)drawBond2D(ctx,gx+13*sc,yy,ex,yy,pal.O,{w:3.5*sc});
-    drawAtom2D(ctx,ex,yy,11*sc,'O',pal.O,dark);
-    /* Fatty acid tail */
-    let ax=ex+26*sc,ay=yy;
+    /* Explicit H atoms on glycerol backbone (CH₂-CH-CH₂ = 5 H on C) */
+    const hx=gx-(isPhone?24:34);
+    drawBond2D(ctx,gx,yy,hx,yy,pal.Hline,{w:2.2});
+    drawAtom2D(ctx,hx,yy,rH,'H',pal.H,dark);
+    if(rowIdx===0||rowIdx===2){
+     const hy=yy+(rowIdx===0?-(isPhone?24:34):(isPhone?24:34));
+     drawBond2D(ctx,gx,yy,gx,hy,pal.Hline,{w:2.2});
+     drawAtom2D(ctx,gx,hy,rH,'H',pal.H,dark);
+    }
+    drawAtom2D(ctx,gx,yy,rC,'C',pal.C,dark);
+    const ex=gx+(isPhone?46:72)+gap;
+    const cEst=ex+(isPhone?34:50);
+    if(p>.45)drawBond2D(ctx,gx+rC,yy,ex,yy,pal.O,{w:4});
+    /* Ester -O-C(=O)- */
+    drawBond2D(ctx,ex,yy,cEst,yy,pal.O,{w:3.5});
+    drawBond2D(ctx,cEst,yy,cEst,yy-(isPhone?24:34),pal.O,{w:2.6,double:true});
+    drawAtom2D(ctx,cEst,yy-(isPhone?24:34),rO*.88,'O',pal.O,dark);
+    drawAtom2D(ctx,ex,yy,rO,'O',pal.O,dark);
+    drawAtom2D(ctx,cEst,yy,rC*.92,'C',pal.C,dark);
+    /* Fatty acid tail (chain shortened) */
+    let ax=cEst,ay=yy;
     const kink=s.unsatTrig&&rowIdx>0;
-    for(let i=0;i<7;i++){
-     const nx=ax+28*sc,ny=ay+(i%2?-8:8)*sc+(kink&&i>=3?10*sc:0);
-     const isDbl=kink&&i===3;
-     drawBond2D(ctx,ax,ay,nx,ny,isDbl?pal.O:pal.C,{w:2.8*sc,double:isDbl});
+    const nT=isPhone?5:7;
+    for(let i=0;i<nT;i++){
+     const nx=ax+tailSeg,ny=ay+(i%2?-10:10)+(kink&&i>=2?(isPhone?10:14):0);
+     const isDbl=kink&&i===2;
+     drawBond2D(ctx,ax,ay,nx,ny,isDbl?pal.O:pal.C,{w:3.4,double:isDbl});
+     drawAtom2D(ctx,nx,ny,rC*.85,'C',isDbl?pal.O:pal.C,dark);
      ax=nx;ay=ny;
     }
    });
-   drawTag2D(ctx,tr(L,'Glycerol','غليسرول'),gx,h*.12,pal.N,bgTag);
-   drawTag2D(ctx,tr(L,'3 Ester bonds','3 روابط إسترية'),gx+58*sc,h*.12,pal.O,bgTag);
-   drawTag2D(ctx,s.unsatTrig?tr(L,'Unsaturated → liquid oil','غير مشبع ← زيت سائل'):tr(L,'Saturated → solid fat','مشبع ← دهن صلب'),cx+95*sc,h*.12,s.unsatTrig?pal.O:pal.A,bgTag);
+   drawTag2D(ctx,tr(L,'Glycerol (C₃H₈O₃)','غليسرول (C₃H₈O₃)'),gx+(isPhone?18:0),h*.09,pal.N,bgTag);
+   drawTag2D(ctx,tr(L,'3 Ester bonds','3 روابط إسترية'),gx+(isPhone?108:135),h*.09,pal.O,bgTag);
+   drawTag2D(ctx,s.unsatTrig?tr(L,'Unsaturated oil (chain shortened)','زيت غير مشبع (سلسلة مختصرة)'):tr(L,'Saturated fat (chain shortened)','دهن مشبع (سلسلة مختصرة)'),isPhone?w*.66:w*.72,h*.84,s.unsatTrig?pal.O:pal.A,bgTag);
    picks.push(
-    {id:'glyc',shape:'rect',label:tr(L,'Glycerol backbone','هيكل الغليسرول'),attrs:{x:gx-28,y:ys[0]-22,width:56,height:ys[2]-ys[0]+44,rx:12},center:{x:gx,y:ys[1]}},
-    {id:'ester',shape:'rect',label:tr(L,'Ester bonds','الروابط الإسترية'),attrs:{x:gx+26,y:ys[0]-20,width:62,height:ys[2]-ys[0]+40,rx:12},center:{x:gx+56,y:ys[1]}},
-    {id:'chain',shape:'rect',label:tr(L,'Fatty acid chains','سلاسل الأحماض الدهنية'),attrs:{x:gx+92,y:ys[0]-20,width:Math.min(w-gx-104,240),height:ys[2]-ys[0]+44,rx:12},center:{x:gx+170,y:ys[1]}}
+    {id:'glyc',shape:'rect',label:tr(L,'Glycerol backbone (C₃H₈O₃)','هيكل الغليسرول (C₃H₈O₃)'),attrs:{x:Math.max(4,gx-36),y:ys[0]-28,width:72,height:ys[2]-ys[0]+56,rx:12},center:{x:gx,y:ys[1]}},
+    {id:'ester',shape:'rect',label:tr(L,'Ester bonds','الروابط الإسترية'),attrs:{x:gx+30,y:ys[0]-24,width:isPhone?78:116,height:ys[2]-ys[0]+48,rx:12},center:{x:gx+(isPhone?66:88),y:ys[1]}},
+    {id:'chain',shape:'rect',label:tr(L,'Fatty acid chains','سلاسل الأحماض الدهنية'),attrs:{x:gx+(isPhone?112:152),y:ys[0]-24,width:Math.max(80,w-gx-(isPhone?120:166)),height:ys[2]-ys[0]+48,rx:12},center:{x:w*.70,y:ys[1]}}
    );
-   knob={x:w*.72-w*.44*p,y:h*.88,x0:w*.72,x1:w*.28,color:pal.O,tapPart:'ester',label:tr(L,'Drag fatty acids onto glycerol to form ester bonds','اسحب الأحماض الدهنية إلى الغليسرول لتكوين الروابط الإسترية')};
+   knob={x:w*.78-w*.56*p,y:h*.92,x0:w*.78,x1:w*.22,color:pal.O,tapPart:'ester',label:tr(L,'Drag fatty acids onto glycerol to form ester bonds','اسحب الأحماض الدهنية إلى الغليسرول لتكوين الروابط الإسترية')};
   }else{
-   /* Saponification: Triglyceride + NaOH -> Glycerol + Soap */
-   const split=p,gx=cx-Math.min(w*.28,165)-split*20*sc,ys=[h*.28,h*.50,h*.72];
-   drawBond2D(ctx,gx,ys[0],gx,ys[1],pal.C,{w:3.5*sc});
-   drawBond2D(ctx,gx,ys[1],gx,ys[2],pal.C,{w:3.5*sc});
-   ys.forEach(yy=>{
-    drawAtom2D(ctx,gx,yy,13*sc,'C',pal.C,dark);
-    if(split>.5){
-     drawAtom2D(ctx,gx+28*sc,yy,9.5*sc,'O',pal.O,dark);
-     drawAtom2D(ctx,gx+44*sc,yy,7.5*sc,'H',pal.H,dark);
+   /* Saponification: Triglyceride + 3 NaOH -> Glycerol (C₃H₈O₃) + 3 Soap (chains shortened) */
+   const split=p,gx=isPhone?w*.16:w*.18,ys=[h*.26,h*.50,h*.74];
+   const tailSeg=isPhone?w*.072:w*.078;
+   drawBond2D(ctx,gx,ys[0],gx,ys[1],pal.C,{w:4.2});
+   drawBond2D(ctx,gx,ys[1],gx,ys[2],pal.C,{w:4.2});
+   ys.forEach((yy,rowIdx)=>{
+    const hx=gx-(isPhone?24:34);
+    drawBond2D(ctx,gx,yy,hx,yy,pal.Hline,{w:2.2});
+    drawAtom2D(ctx,hx,yy,rH,'H',pal.H,dark);
+    if(rowIdx===0||rowIdx===2){
+     const hy=yy+(rowIdx===0?-(isPhone?24:34):(isPhone?24:34));
+     drawBond2D(ctx,gx,yy,gx,hy,pal.Hline,{w:2.2});
+     drawAtom2D(ctx,gx,hy,rH,'H',pal.H,dark);
     }
-    const sx=gx+56*sc+split*92*sc;
-    if(split<.5)drawBond2D(ctx,gx+13*sc,yy,sx,yy,pal.O,{w:3*sc});
-    drawAtom2D(ctx,sx,yy,12*sc,split>.5?'Na':'O',split>.5?pal.P:pal.O,dark);
-    let ax=sx+16*sc,ay=yy;
-    for(let i=0;i<6;i++){
-     const nx=ax+24*sc,ny=ay+(i%2?-7:7)*sc;
-     drawBond2D(ctx,ax,ay,nx,ny,pal.C,{w:2.6*sc});
+    drawAtom2D(ctx,gx,yy,rC,'C',pal.C,dark);
+    if(split>.5){
+     const ox=gx+(isPhone?30:44),hox=ox+(isPhone?22:32);
+     drawBond2D(ctx,gx+rC,yy,ox,yy,pal.O,{w:3});
+     drawBond2D(ctx,ox,yy,hox,yy,pal.Hline,{w:2.2});
+     drawAtom2D(ctx,ox,yy,rO,'O',pal.O,dark);
+     drawAtom2D(ctx,hox,yy,rH,'H',pal.H,dark);
+    }
+    const sx=gx+(isPhone?54:80)+split*(isPhone?76:130);
+    if(split<.5)drawBond2D(ctx,gx+rC,yy,sx,yy,pal.O,{w:3.6});
+    drawAtom2D(ctx,sx,yy,rC,split>.5?'Na':'O',split>.5?pal.P:pal.O,dark);
+    let ax=sx+rC,ay=yy;
+    const nT=isPhone?4:6;
+    for(let i=0;i<nT;i++){
+     const nx=ax+tailSeg,ny=ay+(i%2?-9:9);
+     drawBond2D(ctx,ax,ay,nx,ny,pal.C,{w:3.4});
+     drawAtom2D(ctx,nx,ny,rC*.85,'C',pal.C,dark);
      ax=nx;ay=ny;
     }
    });
-   drawTag2D(ctx,split>.5?tr(L,'Glycerol','غليسرول'):tr(L,'Triglyceride','ثلاثي غليسريد'),gx+10,h*.14,pal.N,bgTag);
-   drawTag2D(ctx,split>.5?tr(L,'Soap molecules','جزيئات صابون'):tr(L,'+ Strong base (NaOH)','+ قاعدة قوية (NaOH)'),cx+70*sc,h*.14,pal.P,bgTag);
+   drawTag2D(ctx,split>.5?tr(L,'Glycerol (C₃H₈O₃)','غليسرول (C₃H₈O₃)'):tr(L,'Triglyceride','ثلاثي غليسريد'),gx+(isPhone?24:20),h*.09,pal.N,bgTag);
+   drawTag2D(ctx,split>.5?tr(L,'3 Soap molecules (chain shortened)','3 جزيئات صابون (سلسلة مختصرة)'):tr(L,'+ Strong base (NaOH)','+ قاعدة قوية (NaOH)'),isPhone?w*.66:w*.64,h*.09,pal.P,bgTag);
    picks.push(
-    {id:'base',shape:'rect',label:tr(L,'Strong base NaOH','القاعدة القوية NaOH'),attrs:{x:cx-60,y:h*.22,width:104,height:h*.54,rx:12},center:{x:cx-8,y:h*.50}},
-    {id:'soap',shape:'rect',label:tr(L,'Glycerol and soap products','نواتج التصبُّن: غليسرول وصابون'),attrs:{x:cx+48,y:h*.22,width:Math.min(w/2-60,210),height:h*.54,rx:12},center:{x:cx+130,y:h*.50}}
+    {id:'base',shape:'rect',label:tr(L,'Strong base NaOH','القاعدة القوية NaOH'),attrs:{x:cx-(isPhone?66:88),y:h*.18,width:isPhone?104:132,height:h*.62,rx:12},center:{x:cx-12,y:h*.50}},
+    {id:'soap',shape:'rect',label:tr(L,'Glycerol and soap products','نواتج التصبُّن: غليسرول وصابون'),attrs:{x:cx+(isPhone?42:54),y:h*.18,width:Math.max(80,w/2-(isPhone?50:66)),height:h*.62,rx:12},center:{x:w*.74,y:h*.50}}
    );
-   knob={x:w*.25+w*.5*p,y:h*.88,x0:w*.25,x1:w*.75,color:pal.P,tapPart:'base',label:tr(L,'Drag to react triglyceride with NaOH (saponification)','اسحب لمفاعلة ثلاثي الغليسريد مع NaOH (التصبُّن)')};
+   knob={x:w*.22+w*.56*p,y:h*.92,x0:w*.22,x1:w*.78,color:pal.P,tapPart:'base',label:tr(L,'Drag to react triglyceride with NaOH (saponification)','اسحب لمفاعلة ثلاثي الغليسريد مع NaOH (التصبُّن)')};
   }
 
   if(!is3dMode&&hostEl&&board){
@@ -2268,63 +2700,182 @@ function makeCarbsLipidsModule(is3dMode){
   look:{floor:false,sky:false},
   build(TH,sc){
    mkLights3D(TH,sc);
-   const gCarb=new TH.Group(),gLip=new TH.Group();
-   sc.add(gCarb,gLip);
-   /* Carb 3D: 2 glucose/fructose rings + starch units */
-   const rings=[];
-   for(let r=0;r<4;r++){
-    const g=new TH.Group();
-    const pts=[];
-    for(let k=0;k<6;k++){
-     const a=k*TAU/6,px=Math.cos(a)*1.05,py=Math.sin(a)*1.05;
-     const sp=mkSphere3D(TH,.3,k===5?CPK3.O:CPK3.C);sp.position.set(px,py,k%2?.18:-.18);
-     g.add(sp);pts.push([px,py,k%2?.18:-.18]);
-    }
-    for(let k=0;k<6;k++){
-     const b=mkCyl3D(TH,.08,k===5?CPK3.O:CPK3.C);
-     placeBond3D(TH,b,pts[k],pts[(k+1)%6]);g.add(b);
-    }
-    gCarb.add(g);rings.push(g);
+   const hitM=mkHitMat(TH);
+   const gGlc=new TH.Group(),gSuc=new TH.Group(),gStarch=new TH.Group(),gLip=new TH.Group();
+   sc.add(gGlc,gSuc,gStarch,gLip);
+
+   /* Mode 0: Chemically exact 24-atom 3D Glucose (C₆H₁₂O₆) — 5 C + 1 ring O + exocyclic C6(-CH₂OH) on C5 + 4 -OH on C1..C4 */
+   const glcC=[],glcO=[],glcHO=[],glcHC=[],glcCC=[],glcCO=[],glcOH=[],glcCH=[];
+   for(let i=0;i<6;i++){
+    const c=mkSphere3D(TH,.36,CPK3.C);c.userData.part='glc';gGlc.add(c);glcC.push(c);
+    const o=mkSphere3D(TH,.32,CPK3.O);o.userData.part=i===4?'oh':'glc';gGlc.add(o);glcO.push(o);
+    const ho=mkSphere3D(TH,.21,CPK3.H);ho.userData.part='glc';gGlc.add(ho);glcHO.push(ho);
+    const hc=mkSphere3D(TH,.21,CPK3.H);hc.userData.part='glc';gGlc.add(hc);glcHC.push(hc);
+    const co=mkCyl3D(TH,.08,CPK3.O);co.userData.part=i===4?'oh':'glc';gGlc.add(co);glcCO.push(co);
+    const oh=mkCyl3D(TH,.06,CPK3.H);oh.userData.part='glc';gGlc.add(oh);glcOH.push(oh);
+    const ch=mkCyl3D(TH,.06,CPK3.H);ch.userData.part='glc';gGlc.add(ch);glcCH.push(ch);
+    if(i<5){const cc=mkCyl3D(TH,.09,CPK3.C);cc.userData.part='glc';gGlc.add(cc);glcCC.push(cc)}
    }
-   /* Lipid 3D: glycerol + 3 chains (can switch between stearic/oleic compare, triglyceride, saponification) */
+   const glcH6b=mkSphere3D(TH,.21,CPK3.H);glcH6b.userData.part='glc';
+   const glcCH6b=mkCyl3D(TH,.06,CPK3.H);glcCH6b.userData.part='glc';
+   const glcCloseBond=mkCyl3D(TH,.09,CPK3.O);glcCloseBond.userData.part='oh';
+   const glcOhHit=new TH.Mesh(new TH.SphereGeometry(.72,12,10),hitM);glcOhHit.userData.part='oh';
+   gGlc.add(glcH6b,glcCH6b,glcCloseBond,glcOhHit);
+
+   /* Mode 1: Sucrose (Glucose 6-ring + C6 stub + Fructose 5-ring + 2 stubs + leaving H2O) */
+   const mkRing3=(sides,colR,partId,stubs)=>{
+    const g=new TH.Group();g.userData.part=partId;
+    const pts=[];
+    for(let k=0;k<sides;k++){
+     const a=-Math.PI/3+k*TAU/sides,px=Math.cos(a)*1.12,py=Math.sin(a)*1.12,pz=k%2?.18:-.18;
+     const sp=mkSphere3D(TH,.31,k===0?CPK3.O:colR);sp.position.set(px,py,pz);sp.userData.part=partId;g.add(sp);
+     pts.push([px,py,pz]);
+    }
+    for(let k=0;k<sides;k++){
+     const b=mkCyl3D(TH,.085,k===0||k===sides-1?CPK3.O:colR);b.userData.part=partId;
+     placeBond3D(TH,b,pts[k],pts[(k+1)%sides]);g.add(b);
+    }
+    stubs.forEach(([idx,dx,dy])=>{
+     const p0=pts[idx],p1=[p0[0]+dx,p0[1]+dy,.25];
+     const scC=mkSphere3D(TH,.28,CPK3.C);scC.position.set(p1[0],p1[1],p1[2]);scC.userData.part=partId;
+     const sb=mkCyl3D(TH,.08,CPK3.C);sb.userData.part=partId;placeBond3D(TH,sb,p0,p1);
+     g.add(scC,sb);
+    });
+    const rHit=new TH.Mesh(new TH.SphereGeometry(1.15,10,8),hitM);rHit.userData.part=partId;g.add(rHit);
+    return g;
+   };
+   const sucGlc=mkRing3(6,CPK3.C,'sugar1',[[5,-.45,.82]]);
+   const sucFru=mkRing3(5,CPK3.A,'sugar2',[[4,-.4,.8],[1,.4,.8]]);
+   const sucBridge=mkSphere3D(TH,.3,CPK3.O);sucBridge.userData.part='sugar1';
+   const sucWater=new TH.Group();sucWater.userData.part='leave';
+   const swO=mkSphere3D(TH,.34,CPK3.O),swH1=mkSphere3D(TH,.22,CPK3.H),swH2=mkSphere3D(TH,.22,CPK3.H);
+   swH1.position.set(-.45,-.3,0);swH2.position.set(.45,-.3,0);
+   const swHit=new TH.Mesh(new TH.SphereGeometry(.72,12,10),hitM);swHit.userData.part='leave';
+   sucWater.add(swO,swH1,swH2,swHit);
+   gSuc.add(sucGlc,sucFru,sucBridge,sucWater);
+
+   /* Mode 2: Polysaccharide (4 linked glucose rings) */
+   const starchRings=[];
+   for(let r=0;r<4;r++){
+    const rg=mkRing3(6,r===1?CPK3.N:CPK3.C,r===1?'unit':'poly',[[5,-.35,.7]]);
+    gStarch.add(rg);starchRings.push(rg);
+   }
+
+   /* Modes 3..5: Lipids (Stearic vs Oleic, Triglyceride, Saponification) */
    const glyc=[],chains=[];
    for(let i=0;i<3;i++){
-    const c=mkSphere3D(TH,.36,CPK3.C);c.position.set(-3.2,(1-i)*1.3,0);gLip.add(c);glyc.push(c);
+    const c=mkSphere3D(TH,.38,CPK3.C);c.position.set(-3.2,(1-i)*1.35,0);c.userData.part='glyc';gLip.add(c);glyc.push(c);
     const ch=new TH.Group();
     const spheres=[],bonds=[];
     for(let k=0;k<8;k++){
-     const sp=mkSphere3D(TH,.28,k===0?CPK3.O:CPK3.C);ch.add(sp);spheres.push(sp);
-     if(k>0){const b=mkCyl3D(TH,.08,CPK3.C);ch.add(b);bonds.push(b)}
+     const sp=mkSphere3D(TH,.3,k===0?CPK3.O:CPK3.C);ch.add(sp);spheres.push(sp);
+     if(k>0){const b=mkCyl3D(TH,.085,CPK3.C);ch.add(b);bonds.push(b)}
     }
-    gLip.add(ch);chains.push({g:ch,spheres,bonds});
+    const chHit=new TH.Mesh(new TH.CylinderGeometry(.5,.5,1,10),hitM);ch.add(chHit);
+    gLip.add(ch);chains.push({g:ch,spheres,bonds,hit:chHit});
    }
-   G3={gCarb,gLip,rings,glyc,chains};
+   const ccHit=new TH.Mesh(new TH.SphereGeometry(.82,12,10),hitM);ccHit.userData.part='cc';
+   const esterHit=new TH.Mesh(new TH.BoxGeometry(1.4,3.8,1.2),hitM);esterHit.userData.part='ester';
+   gLip.add(ccHit,esterHit);
+   G3={gGlc,gSuc,gStarch,gLip,glcC,glcO,glcHO,glcHC,glcCC,glcCO,glcOH,glcCH,glcH6b,glcCH6b,glcCloseBond,glcOhHit,sucGlc,sucFru,sucBridge,sucWater,starchRings,glyc,chains,ccHit,esterHit};
   },
   update(TH,s,P){
    const T3=G3;if(!T3)return;
+   if(kitRef)kitRef.G3=T3;
    const m=s.mode,p=s.prog;
-   T3.gCarb.visible=m<3;T3.gLip.visible=m>=3;
-   if(m<3){
-    T3.rings.forEach((rg,i)=>{
-     if(m===0){
-      rg.visible=i===0;
-      rg.position.set(0,0,0);
-      rg.scale.set(1+(1-p)*.6,1-(1-p)*.55,1);
-     }else if(m===1){
-      rg.visible=i<2;
-      const gap=1.35+(1-p)*1.4;
-      rg.position.set(i===0?-gap:gap,0,0);rg.scale.set(1,1,1);
+   T3.gGlc.visible=m===0;T3.gSuc.visible=m===1;T3.gStarch.visible=m===2;T3.gLip.visible=m>=3;
+   const mix3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+
+   if(m===0){
+    /* 3D Glucose open chain (p=0) <-> pyranose chair ring (p=1): 6 C, 6 O, 12 H */
+    const oC=[],oO=[],oHO=[],oHC=[],rC=[],rO=[],rHO=[],rHC=[];
+    const openDir=[-1,1,-1,1,1,1];
+    for(let i=0;i<6;i++){
+     const ox=2.75-i*1.1,oy=(i%2?-.25:.25),oz=(i%2?.15:-.15);
+     oC.push([ox,oy,oz]);
+     const d=openDir[i];
+     if(i===0){oO.push([ox,oy+1.05,oz]);oHO.push([2.75-4*1.1+.65,.25-1.1,.15]);oHC.push([ox,oy-.9,oz+.25])}
+     else if(i===4){oO.push([ox,oy-1.1,oz]);oHO.push([ox+.6,oy-1.1,oz]);oHC.push([ox,oy+.9,oz+.25])}
+     else if(i===5){oO.push([ox,oy-1.05,oz]);oHO.push([ox-.65,oy-1.05,oz]);oHC.push([ox,oy+.9,oz+.25])}
+     else{oO.push([ox,oy-d*1.05,oz]);oHO.push([ox+.6,oy-d*1.05,oz]);oHC.push([ox,oy+d*.9,oz+.25])}
+    }
+    const oH6b=[oC[5][0]-.88,oC[5][1],oC[5][2]+.2];
+    const rAng=[0,Math.PI/3,2*Math.PI/3,Math.PI,-2*Math.PI/3];
+    const R=1.65;
+    for(let i=0;i<5;i++)rC.push([Math.cos(rAng[i])*R,Math.sin(rAng[i])*R,i%2?.22:-.22]);
+    const rO5=[Math.cos(-Math.PI/3)*R,Math.sin(-Math.PI/3)*R,-.22];
+    const rC6=[rC[4][0]-1.05,rC[4][1]+1.05,.38];
+    rC.push(rC6);
+    for(let i=0;i<6;i++){
+     if(i<4){
+      const a=rAng[i];
+      rO.push([rC[i][0]+Math.cos(a)*1.05,rC[i][1]+Math.sin(a)*1.05,i%2?-.45:.45]);
+      rHO.push([rC[i][0]+Math.cos(a)*1.62,rC[i][1]+Math.sin(a)*1.62,i%2?-.55:.55]);
+      rHC.push([rC[i][0]+Math.cos(a)*.55,rC[i][1]+Math.sin(a)*.55,i%2?.95:-.95]);
+     }else if(i===4){
+      rO.push(rO5);rHO.push(rO5);
+      rHC.push([rC[4][0]-.45,rC[4][1]-.2,-.95]);
      }else{
-      rg.visible=true;
-      rg.position.set(-3.45+i*2.3,Math.sin(i*1.1)*.3,0);rg.scale.set(.9,.9,.9);
+      rO.push([rC6[0]-1.0,rC6[1],rC6[2]+.1]);
+      rHO.push([rC6[0]-1.6,rC6[1],rC6[2]+.15]);
+      rHC.push([rC6[0],rC6[1]+.85,rC6[2]+.2]);
      }
+    }
+    const rH6b=[rC6[0]+.78,rC6[1]+.35,rC6[2]+.55];
+    const C=[],O=[],HO=[],HC=[];
+    for(let i=0;i<6;i++){
+     C.push(mix3(oC[i],rC[i],p));O.push(mix3(oO[i],rO[i],p));
+     HO.push(mix3(oHO[i],rHO[i],p));HC.push(mix3(oHC[i],rHC[i],p));
+     T3.glcC[i].position.set(...C[i]);T3.glcO[i].position.set(...O[i]);
+     T3.glcHC[i].position.set(...HC[i]);
+     T3.glcHO[i].visible=i!==4;
+     if(i!==4)T3.glcHO[i].position.set(...HO[i]);
+    }
+    const H6b=mix3(oH6b,rH6b,p);
+    T3.glcH6b.position.set(...H6b);
+    T3.glcOhHit.position.set(...O[4]);
+    for(let i=0;i<5;i++)placeBond3D(TH,T3.glcCC[i],C[i],C[i+1]);
+    for(let i=0;i<6;i++){
+     placeBond3D(TH,T3.glcCO[i],C[i],O[i]);
+     placeBond3D(TH,T3.glcCH[i],C[i],HC[i]);
+     T3.glcOH[i].visible=i!==4;
+     if(i===0)placeBond3D(TH,T3.glcOH[0],p<.5?O[4]:O[0],HO[0]);
+     else if(i!==4)placeBond3D(TH,T3.glcOH[i],O[i],HO[i]);
+    }
+    placeBond3D(TH,T3.glcCH6b,C[5],H6b);
+    T3.glcCloseBond.visible=p>.45;
+    if(T3.glcCloseBond.visible)placeBond3D(TH,T3.glcCloseBond,O[4],C[0]);
+    T3.gGlc.rotation.y=s.t*.28;
+   }else if(m===1){
+    const gap=1.45+(1-p)*1.35;
+    T3.sucGlc.position.set(-gap,0,0);
+    T3.sucFru.position.set(gap,0,0);
+    T3.sucBridge.visible=p>.55;
+    const lv=Math.max(0,(p-.45)/.55);
+    T3.sucWater.position.set(0,lv*2.3,lv*.4);
+    T3.gSuc.rotation.y=Math.sin(s.t*.3)*.22;
+   }else if(m===2){
+    T3.starchRings.forEach((rg,i)=>{
+     rg.position.set(-3.45+i*2.3,Math.sin(i*1.1)*.3,0);
+     rg.scale.set(.88,.88,.88);
     });
-    T3.gCarb.rotation.y=s.t*.32;
+    T3.gStarch.rotation.y=Math.sin(s.t*.28)*.2;
    }else{
-    T3.glyc.forEach((g,i)=>{g.visible=m!==3;g.position.set(-3.2-(m===5?p*.8:0),(1-i)*1.35,0)});
+    T3.glyc.forEach((g,i)=>{
+     g.visible=m!==3;
+     g.position.set(-3.2-(m===5?p*.8:0),(1-i)*1.35,0);
+     g.userData.part=m===5?'base':'glyc';
+    });
+    T3.ccHit.visible=m===3;T3.ccHit.userData.part=m===3?'cc':null;
+    T3.esterHit.visible=m===4||m===5;
+    T3.esterHit.userData.part=m===4?'ester':(m===5?'base':null);
+    T3.esterHit.position.set(m===5?-1.5:-2.1,0,0);
     T3.chains.forEach((ch,i)=>{
      ch.g.visible=m===3?i<2:true;
-     const y0=m===3?(i===0?.95:-.95):(1-i)*1.35;
+     const partId=m===3?(i===0?'sat':'unsat'):(m===5?'soap':'chain');
+     ch.g.userData.part=partId;
+     ch.hit.userData.part=ch.g.visible?partId:null;
+     const y0=m===3?(i===0?1.05:-.95):(1-i)*1.35;
      const kink=(m===3&&i===1)||(m===4&&s.unsatTrig&&i>0);
      const xOff=m===3?-2.8:m===5?-2.2+p*2.0:-2.4+(1-p)*1.2;
      const pts=[];
@@ -2336,16 +2887,29 @@ function makeCarbsLipidsModule(is3dMode){
      }
      pts.forEach((pt,k)=>{
       ch.spheres[k].position.set(pt[0],pt[1],pt[2]);
-      ch.spheres[k].material.color.setHex(k===0?(m===5&&p>.5?CPK3.P:CPK3.O):kink&&(k===3||k===4)?CPK3.O:CPK3.C);
-      if(k>0)placeBond3D(TH,ch.bonds[k-1],pts[k-1],pt);
+      ch.spheres[k].userData.part=m===4&&k===0?'ester':(m===3&&i===1&&(k===3||k===4)?'cc':partId);
+      ch.spheres[k].material.color.setHex(k===0?(m===5&&p>.5?CPK3.P:CPK3.O):kink&&(k===3||k===4)?CPK3.P:CPK3.C);
+      if(k>0){
+       ch.bonds[k-1].userData.part=m===3&&i===1&&k===4?'cc':partId;
+       placeBond3D(TH,ch.bonds[k-1],pts[k-1],pt);
+      }
      });
+     placeBond3D(TH,ch.hit,pts[4],pts[7]);
+     if(m===3&&i===1)T3.ccHit.position.set((pts[3][0]+pts[4][0])/2,(pts[3][1]+pts[4][1])/2,0);
     });
-    T3.gLip.rotation.y=Math.sin(s.t*.35)*.28;
+    T3.gLip.rotation.y=Math.sin(s.t*.3)*.22;
    }
    syncUI(s,P);
+   if(board)board.refresh();
   },
-  observer:()=>({pos:[0,1.1,9.2],look:[0,0,0]}),
-  zoom:()=>({pos:[0,0.6,5.2],look:[0,0,0]}),
+  tap(id,s,P,info){
+   if(!board&&hostEl)board=create3DCard(screenId,hostEl,getCardSpec);
+   if(!board)return;
+   if(!id){board.close();return}
+   board.open(id,info.x,info.y);
+  },
+  observer:()=>({pos:[0,1.1,9.4],look:[0,0,0]}),
+  zoom:()=>({pos:[0,0.6,5.4],look:[0,0,0]}),
   ride:(s)=>({pos:[Math.cos(s.t*.45)*4.5,1.4,Math.sin(s.t*.45)*4.5],look:[0,0,0]})
  }:null;
 
@@ -2493,6 +3057,7 @@ function makeCarbsLipidsModule(is3dMode){
   kitRef.act=name=>{mod.act(name,kitRef.state,kitRef.P)};
   if(!is3dMode)board=createTapBoard(screenId,hostEl,getCardSpec);
   wireLangSync(hostEl,kitRef);
+  syncUI(kitRef.state,kitRef.P);
   KITS[screenId]=kitRef;
   window[is3dMode?'__lfCarb3d':'__lfCarb']=kitRef;
   return kitRef;
@@ -2575,7 +3140,7 @@ function makeDnaModule(is3dMode){
 
   ensureCalmPanel(hostEl,screenId,L,{
    tip:is3dMode
-    ?{en:'Drag to turn the 3D double helix, or switch between DNA and RNA.',ar:'اسحب لتدوير اللولب المزدوج ثلاثي الأبعاد، أو بدّل بين DNA وRNA.'}
+    ?{en:'Tap a base, base pair, sugar or phosphate in the 3D view to see what it is or change it.',ar:'انقر على قاعدة أو زوج قواعد أو سكر أو فوسفات في العرض ثلاثي الأبعاد لمعرفة ما هو أو تغييره.'}
     :{en:'Tap a missing base (?), base pair, sugar or phosphate to see what it is or change it.',ar:'انقر على قاعدة ناقصة (?) أو زوج قواعد أو سكر أو فوسفات لمعرفة ما هو أو تغييره.'},
    buildRow:(row)=>{
     row.innerHTML='<button type="button" class="btn" data-act="rna"></button><button type="button" class="btn" data-act="match"></button>';
@@ -2628,15 +3193,17 @@ function makeDnaModule(is3dMode){
 
  function draw2d(ctx,v,col,s,P){
   const w=v.w,h=v.h,dark=col.dark,pal=atomPalette(dark),L=lifeLang;
+  const isPhone=w<560;
   ctx.fillStyle=col.stage;ctx.fillRect(0,0,w,h);
   const bgTag=dark?'rgba(15,23,42,.82)':'rgba(255,255,255,.88)';
-  const cx=w/2,topY=h*.14,botY=h*.88,n=6,dy=(botY-topY)/(n-1);
-  const spread=Math.min(138,w*.26),sc=Math.min(1,w/520);
-  const xL=s.isRna?cx-40*sc:cx-spread,xR=cx+spread;
+  const cx=w/2,topY=h*.14,botY=h*.90,n=6,dy=(botY-topY)/(n-1);
+  const spread=isPhone?w*.28:Math.min(w*.28,280);
+  const rP=isPhone?11:15.5,rS=isPhone?15:22,pOff=isPhone?28:46,barH=isPhone?30:40;
+  const xL=s.isRna?cx-44:cx-spread,xR=cx+spread;
 
   /* Backbone vertical lines */
-  drawBond2D(ctx,xL,topY,xL,botY,pal.P,{w:3.5});
-  if(!s.isRna)drawBond2D(ctx,xR,topY,xR,botY,pal.P,{w:3.5});
+  drawBond2D(ctx,xL,topY,xL,botY,pal.P,{w:isPhone?3.8:4.8});
+  if(!s.isRna)drawBond2D(ctx,xR,topY,xR,botY,pal.P,{w:isPhone?3.8:4.8});
 
   const picks=[];
   for(let i=0;i<n;i++){
@@ -2650,62 +3217,66 @@ function makeDnaModule(is3dMode){
    if(isSel){
     ctx.save();ctx.fillStyle=alpha2(pal.N,dark?.14:.08);
     ctx.beginPath();
-    if(ctx.roundRect)ctx.roundRect(xL-48*sc,y-22,s.isRna?210*sc:(xR-xL+96*sc),44,10);
-    else ctx.rect(xL-48*sc,y-22,s.isRna?210*sc:(xR-xL+96*sc),44);
+    const rxSel=xL-pOff-rP-6,rwSel=s.isRna?(isPhone?210:290):(xR-xL+2*(pOff+rP+6));
+    if(ctx.roundRect)ctx.roundRect(rxSel,y-barH*.64,rwSel,barH*1.28,12);
+    else ctx.rect(rxSel,y-barH*.64,rwSel,barH*1.28);
     ctx.fill();ctx.restore();
    }
 
    /* Left nucleotide: Phosphate (P) + Sugar pentagon + Base */
-   drawAtom2D(ctx,xL-28*sc,y-14,9.5*sc,'P',pal.P,dark);
+   drawBond2D(ctx,xL-pOff,y-(isPhone?12:16),xL,y,pal.P,{w:2.6});
+   drawAtom2D(ctx,xL-pOff,y-(isPhone?12:16),rP,'P',pal.P,dark);
    /* Sugar pentagon */
-   ctx.save();ctx.fillStyle=s.isRna?pal.U:pal.N;ctx.strokeStyle=dark?'#0f172a':'#fff';ctx.lineWidth=1.5;
+   ctx.save();ctx.fillStyle=s.isRna?pal.U:pal.N;ctx.strokeStyle=dark?'#0f172a':'#fff';ctx.lineWidth=1.8;
    ctx.beginPath();
    for(let k=0;k<5;k++){
-    const a=-Math.PI/2+k*TAU/5,px=xL+Math.cos(a)*13*sc,py=y+Math.sin(a)*13*sc;
+    const a=-Math.PI/2+k*TAU/5,px=xL+Math.cos(a)*rS,py=y+Math.sin(a)*rS;
     if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
    }
    ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
-   ctx.fillStyle='#fff';ctx.font=`700 ${Math.round(9*sc)}px var(--data,monospace)`;ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillStyle='#fff';ctx.font='700 14px var(--data,monospace)';ctx.textAlign='center';ctx.textBaseline='middle';
    ctx.fillText(s.isRna?'R':'D',xL,y+1);
 
    /* Left base bar */
-   const bw=Math.min(54,spread*.46);
+   const bw=Math.min(isPhone?52:108,spread*.42);
+   const bxL=xL+rS+(isPhone?6:10);
    ctx.save();ctx.fillStyle=baseColor(b1,pal);
    ctx.beginPath();
-   if(ctx.roundRect)ctx.roundRect(xL+18*sc,y-14,bw,28,7);else ctx.rect(xL+18*sc,y-14,bw,28);
+   if(ctx.roundRect)ctx.roundRect(bxL,y-barH/2,bw,barH,8);else ctx.rect(bxL,y-barH/2,bw,barH);
    ctx.fill();
-   ctx.fillStyle='#fff';ctx.font='700 14px var(--data,monospace)';ctx.textAlign='center';ctx.textBaseline='middle';
-   ctx.fillText(b1,xL+18*sc+bw/2,y+1);ctx.restore();
+   ctx.fillStyle='#fff';ctx.font='700 16px var(--data,monospace)';ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillText(b1,bxL+bw/2,y+1);ctx.restore();
 
    if(!s.isRna){
     /* Right nucleotide: Sugar + Phosphate + Base (or ? button) */
-    drawAtom2D(ctx,xR+28*sc,y+14,9.5*sc,'P',pal.P,dark);
-    ctx.save();ctx.fillStyle=pal.N;ctx.strokeStyle=dark?'#0f172a':'#fff';ctx.lineWidth=1.5;
+    drawBond2D(ctx,xR+pOff,y+(isPhone?12:16),xR,y,pal.P,{w:2.6});
+    drawAtom2D(ctx,xR+pOff,y+(isPhone?12:16),rP,'P',pal.P,dark);
+    ctx.save();ctx.fillStyle=pal.N;ctx.strokeStyle=dark?'#0f172a':'#fff';ctx.lineWidth=1.8;
     ctx.beginPath();
     for(let k=0;k<5;k++){
-     const a=Math.PI/2+k*TAU/5,px=xR+Math.cos(a)*13*sc,py=y+Math.sin(a)*13*sc;
+     const a=Math.PI/2+k*TAU/5,px=xR+Math.cos(a)*rS,py=y+Math.sin(a)*rS;
      if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
     }
     ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
-    ctx.fillStyle='#fff';ctx.font=`700 ${Math.round(9*sc)}px var(--data,monospace)`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#fff';ctx.font='700 14px var(--data,monospace)';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText('D',xR,y+1);
 
-    const rx=xR-18*sc-bw;
+    const rx=xR-rS-(isPhone?6:10)-bw;
     ctx.save();
     ctx.fillStyle=matched?baseColor(b2,pal):(dark?'#1e293b':'#e2e8f0');
-    ctx.strokeStyle=matched?'transparent':pal.N;ctx.lineWidth=2;
+    ctx.strokeStyle=matched?'transparent':pal.N;ctx.lineWidth=2.4;
     ctx.beginPath();
-    if(ctx.roundRect)ctx.roundRect(rx,y-14,bw,28,7);else ctx.rect(rx,y-14,bw,28);
+    if(ctx.roundRect)ctx.roundRect(rx,y-barH/2,bw,barH,8);else ctx.rect(rx,y-barH/2,bw,barH);
     ctx.fill();if(!matched)ctx.stroke();
-    ctx.fillStyle=matched?'#fff':col.ink;ctx.font='700 14px var(--data,monospace)';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle=matched?'#fff':col.ink;ctx.font='700 16px var(--data,monospace)';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(matched?b2:'?',rx+bw/2,y+1);ctx.restore();
 
     /* Hydrogen bonds (2 for A-T, 3 for G-C) */
     if(matched){
-     const nb=HBONDS[b1],hx1=xL+22*sc+bw,hx2=rx-4;
-     ctx.save();ctx.strokeStyle=pal.O;ctx.lineWidth=2.2;ctx.setLineDash([4,4]);
+     const nb=HBONDS[b1],hx1=bxL+bw+5,hx2=rx-5;
+     ctx.save();ctx.strokeStyle=pal.O;ctx.lineWidth=2.6;ctx.setLineDash([5,4]);
      for(let hbi=0;hbi<nb;hbi++){
-      const hy=y+(hbi-(nb-1)/2)*7;
+      const hy=y+(hbi-(nb-1)/2)*(isPhone?7:9);
       ctx.beginPath();ctx.moveTo(hx1,hy);ctx.lineTo(hx2,hy);ctx.stroke();
      }
      ctx.restore();
@@ -2714,30 +3285,40 @@ function makeDnaModule(is3dMode){
     picks.push({
      id:'base'+i,shape:'rect',
      label:tr(L,`Match base for ${b1} (row ${i+1})`,`طابق القاعدة مع ${b1} (صف ${i+1})`),
-     attrs:{x:rx-4,y:y-20,width:bw+12,height:40,rx:8},
+     attrs:{x:rx-4,y:y-Math.max(22,barH/2+2),width:Math.max(44,bw+8),height:Math.max(44,barH+4),rx:8},
      center:{x:rx+bw/2,y}
     });
    }
   }
 
+  if(!is3dMode){
+   const fullW=(xR+pOff+rP)-(xL-pOff-rP);
+   const fullH=(botY+barH/2)-(topY-barH/2);
+   LIFE_GEOM.dna={
+    groupW:Math.round(fullW),groupH:Math.round(fullH),
+    boardW:Math.round(w),boardH:Math.round(h),
+    atomDiaPx:Math.round(rP*2),sugarDiaPx:Math.round(rS*2)
+   };
+  }
+
   /* Selected pair, sugar, and phosphate pick targets */
   const selY=topY+s.selRow*dy;
   if(!s.isRna){
-   picks.push({id:'pair',shape:'rect',label:tr(L,'Base pair hydrogen bonds','الروابط الهيدروجينية لزوج القواعد'),attrs:{x:cx-32,y:selY-20,width:64,height:40,rx:8},center:{x:cx,y:selY}});
+   picks.push({id:'pair',shape:'rect',label:tr(L,'Base pair hydrogen bonds','الروابط الهيدروجينية لزوج القواعد'),attrs:{x:cx-36,y:selY-22,width:72,height:44,rx:8},center:{x:cx,y:selY}});
   }
   picks.push(
-   {id:'sugar',shape:'circle',label:tr(L,s.isRna?'Sugar (ribose)':'Sugar (deoxyribose)',s.isRna?'السكر (الرايبوز)':'السكر (منقوص الأكسجين)'),attrs:{cx:xL,cy:topY,r:22},center:{x:xL,y:topY}},
-   {id:'phos',shape:'circle',label:tr(L,'Phosphate group (P)','مجموعة الفوسفات (P)'),attrs:{cx:xL-28*sc,cy:topY-14,r:22},center:{x:xL-28*sc,y:topY-14}}
+   {id:'sugar',shape:'circle',label:tr(L,s.isRna?'Sugar (ribose)':'Sugar (deoxyribose)',s.isRna?'السكر (الرايبوز)':'السكر (منقوص الأكسجين)'),attrs:{cx:xL,cy:topY,r:Math.max(24,rS+4)},center:{x:xL,y:topY}},
+   {id:'phos',shape:'circle',label:tr(L,'Phosphate group (P)','مجموعة الفوسفات (P)'),attrs:{cx:xL-pOff,cy:topY-(isPhone?12:16),r:Math.max(22,rP+8)},center:{x:xL-pOff,y:topY-(isPhone?12:16)}}
   );
 
-  drawTag2D(ctx,s.isRna?tr(L,'RNA — single strand (ribose, U)','RNA — شريط مفرد (رايبوز، U)'):tr(L,'DNA — A–T (2 H-bonds) · G–C (3 H-bonds)','DNA — A–T (رابطتان) · G–C (3 روابط)'),cx,h*.055,s.isRna?pal.U:pal.N,bgTag);
+  drawTag2D(ctx,s.isRna?tr(L,'RNA — single strand (ribose, U)','RNA — شريط مفرد (رايبوز، U)'):tr(L,'DNA — A–T (2 H-bonds) · G–C (3 H-bonds)','DNA — A–T (رابطتان) · G–C (3 روابط)'),cx,isPhone?17:20,s.isRna?pal.U:pal.N,bgTag);
 
   if(!is3dMode&&hostEl&&board){
    const ov=ensureOverlay(hostEl);
    if(ov){
     board.syncPicks(ov.svg,picks);
     syncKnob(ov.svg,'dna-drag',{
-     x:Math.max(24,xL-56*sc),y:selY,axis:'y',color:pal.N,board,tapPart:s.isRna?'sugar':'pair',
+     x:Math.max(22,xL-pOff-rP-16),y:selY,axis:'y',color:pal.N,board,tapPart:s.isRna?'sugar':'pair',
      min:1,max:6,val:s.selRow+1,
      label:tr(L,'Slide up or down to focus a nucleotide row','اسحب للأعلى أو للأسفل لتحديد صف النيوكليوتيد'),
      valText:tr(L,`Row ${s.selRow+1} of 6`,`صف ${s.selRow+1} من 6`),
@@ -2761,23 +3342,35 @@ function makeDnaModule(is3dMode){
   look:{floor:false,sky:false},
   build(TH,sc){
    mkLights3D(TH,sc);
+   const hitM=mkHitMat(TH);
+   const ghostMat=new TH.MeshStandardMaterial({color:0x94a3b8,transparent:true,opacity:.32,roughness:.6});
    const grp=new TH.Group();sc.add(grp);
    const rows=[];
    for(let i=0;i<6;i++){
     const g=new TH.Group();
-    const p1=mkSphere3D(TH,.26,CPK3.P),s1=mkSphere3D(TH,.3,CPK3.N);
-    const p2=mkSphere3D(TH,.26,CPK3.P),s2=mkSphere3D(TH,.3,CPK3.N);
-    const b1=mkCyl3D(TH,.16,CPK3.A),b2=mkCyl3D(TH,.16,CPK3.T);
-    const hbs=[mkCyl3D(TH,.045,CPK3.O),mkCyl3D(TH,.045,CPK3.O),mkCyl3D(TH,.045,CPK3.O)];
+    const p1=mkSphere3D(TH,.28,CPK3.P),s1=mkSphere3D(TH,.34,CPK3.N);
+    const p2=mkSphere3D(TH,.28,CPK3.P),s2=mkSphere3D(TH,.34,CPK3.N);
+    p1.userData.part=p2.userData.part='phos';
+    s1.userData.part=s2.userData.part='sugar';
+    const b1=mkCyl3D(TH,.18,CPK3.A),b2=mkCyl3D(TH,.18,CPK3.T);
+    const b2Ghost=new TH.Mesh(new TH.CylinderGeometry(.16,.16,1,12),ghostMat);b2Ghost.userData.keepShape=true;
+    const b2Hit=new TH.Mesh(new TH.CylinderGeometry(.32,.32,1,10),hitM);
+    b1.userData.part=b2.userData.part=b2Ghost.userData.part=b2Hit.userData.part='base'+i;
+    const hbs=[mkCyl3D(TH,.05,CPK3.O),mkCyl3D(TH,.05,CPK3.O),mkCyl3D(TH,.05,CPK3.O)];
+    hbs.forEach(h=>{h.userData.part='pair';h.userData.rowIdx=i});
+    const hbHit=new TH.Mesh(new TH.CylinderGeometry(.24,.24,1,10),hitM);
+    hbHit.userData.part='pair';hbHit.userData.rowIdx=i;
     const bb1=mkCyl3D(TH,.09,CPK3.P),bb2=mkCyl3D(TH,.09,CPK3.P);
-    g.add(p1,s1,p2,s2,b1,b2,hbs[0],hbs[1],hbs[2],bb1,bb2);
+    bb1.userData.part=bb2.userData.part='phos';
+    g.add(p1,s1,p2,s2,b1,b2,b2Ghost,b2Hit,hbs[0],hbs[1],hbs[2],hbHit,bb1,bb2);
     grp.add(g);
-    rows.push({g,p1,s1,p2,s2,b1,b2,hbs,bb1,bb2});
+    rows.push({g,p1,s1,p2,s2,b1,b2,b2Ghost,b2Hit,hbs,hbHit,bb1,bb2});
    }
    G3={grp,rows};
   },
   update(TH,s,P){
    const T3=G3;if(!T3)return;
+   if(kitRef)kitRef.G3=T3;
    const R=1.75;
    const pts1=[],pts2=[];
    for(let i=0;i<6;i++){
@@ -2790,27 +3383,35 @@ function makeDnaModule(is3dMode){
     const base2=s.isRna?null:(s.practice?s.ans[i]:COMP[base1]);
     const matched=!s.isRna&&base2===COMP[base1];
     rw.s1.position.set(x1,y,z1);rw.s1.material.color.setHex(s.isRna?CPK3.U:CPK3.N);
-    rw.p1.position.set(x1*1.2,y+.35,z1*1.2);
+    rw.p1.position.set(x1*1.34,y+.42,z1*1.34);
     rw.b1.material.color.setHex(baseHex(base1));
-    placeBond3D(TH,rw.b1,[x1,y,z1],[x1*.2,y,z1*.2]);
+    placeBond3D(TH,rw.b1,[x1,y,z1],[x1*.24,y,z1*.24]);
 
-    rw.s2.visible=rw.p2.visible=!s.isRna;
+    rw.s2.visible=rw.p2.visible=rw.b2Hit.visible=!s.isRna;
+    rw.b2Hit.userData.part=s.isRna?null:('base'+i);
     rw.b2.visible=matched;
+    rw.b2Ghost.visible=!s.isRna&&!matched;
     if(!s.isRna){
-     rw.s2.position.set(x2,y,z2);rw.p2.position.set(x2*1.2,y-.35,z2*1.2);
+     rw.s2.position.set(x2,y,z2);rw.p2.position.set(x2*1.34,y-.42,z2*1.34);
+     placeBond3D(TH,rw.b2Hit,[x2,y,z2],[x2*.45,y,z2*.45]);
      if(matched){
       rw.b2.material.color.setHex(baseHex(base2));
-      placeBond3D(TH,rw.b2,[x2,y,z2],[x2*.2,y,z2*.2]);
+      placeBond3D(TH,rw.b2,[x2,y,z2],[x2*.24,y,z2*.24]);
+     }else{
+      placeBond3D(TH,rw.b2Ghost,[x2,y,z2],[x2*.24,y,z2*.24]);
      }
     }
     const nh=matched?HBONDS[base1]:0;
     rw.hbs.forEach((hb,k)=>{
      hb.visible=k<nh;
      if(hb.visible){
-      const dy=(k-(nh-1)/2)*.14;
-      placeBond3D(TH,hb,[x1*.2,y+dy,z1*.2],[x2*.2,y+dy,z2*.2]);
+      const dy=(k-(nh-1)/2)*.15;
+      placeBond3D(TH,hb,[x1*.24,y+dy,z1*.24],[x2*.24,y+dy,z2*.24]);
      }
     });
+    rw.hbHit.visible=!s.isRna;
+    rw.hbHit.userData.part=s.isRna?null:'pair';
+    if(rw.hbHit.visible)placeBond3D(TH,rw.hbHit,[x1*.18,y,z1*.18],[x2*.18,y,z2*.18]);
     rw.bb1.visible=i>0;rw.bb2.visible=i>0&&!s.isRna;
     if(i>0){
      placeBond3D(TH,rw.bb1,pts1[i-1],pts1[i]);
@@ -2819,6 +3420,14 @@ function makeDnaModule(is3dMode){
    }
    T3.grp.rotation.y=s.t*.38;
    syncUI(s,P);
+   if(board)board.refresh();
+  },
+  tap(id,s,P,info){
+   if(!board&&hostEl)board=create3DCard(screenId,hostEl,getCardSpec);
+   if(!board)return;
+   if(!id){board.close();return}
+   if(info&&info.object&&info.object.userData.rowIdx!=null)s.selRow=info.object.userData.rowIdx;
+   board.open(id,info.x,info.y);
   },
   observer:()=>({pos:[0,0.4,8.8],look:[0,0,0]}),
   zoom:()=>({pos:[0,0.2,4.8],look:[0,0,0]}),
@@ -2905,6 +3514,7 @@ function makeDnaModule(is3dMode){
   kitRef.act=name=>{mod.act(name,kitRef.state,kitRef.P)};
   if(!is3dMode)board=createTapBoard(screenId,hostEl,getCardSpec);
   wireLangSync(hostEl,kitRef);
+  syncUI(kitRef.state,kitRef.P);
   KITS[screenId]=kitRef;
   window[is3dMode?'__lfDna3d':'__lfDna']=kitRef;
   return kitRef;
@@ -3172,6 +3782,8 @@ window.__lifeScreen=function(id){
  Object.keys(KITS).forEach(k=>{if(KITS[k])KITS[k].setActive(k===id)});
  Object.keys(TAP_BOARDS).forEach(k=>{if(k!==id&&TAP_BOARDS[k])TAP_BOARDS[k].close()});
  if(id==='chal'&&!chalCur)nextQ();
+ requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+ setTimeout(()=>window.dispatchEvent(new Event('resize')),160);
 };
 window.__lifeReset=function(){
  if(activeScreen==='chal'){
