@@ -1,17 +1,133 @@
 :root{--hot:#D9534F}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hot:#FF7B73}}
 :root[data-theme="dark"]{--hot:#FF7B73}
+
+/* ---------- Separate 3D / 2D screens: calm transport & scene ---------- */
+.screen[data-mode] .transport :is(.sk-graphs,.sk-quality){display:none!important}
+.screen[data-mode] :is(.sk-badge,.sk-quality-card,.sk-parts,.sk-pnote){display:none!important}
+.screen[data-mode="2d"] :is(.sk-expand,.sk-quality-card,.transport .seg){display:none!important}
+.screen[data-mode="2d"] .scene{cursor:default}
+
+/* ---------- Under-drawing calm note & letter key ---------- */
+.snd-below{display:flex;flex-direction:column;gap:4px;padding:4px 6px 0;min-width:0}
+.snd-note{margin:0;font-size:14.5px;line-height:1.45;color:var(--ink)}
+.snd-key{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.snd-key b{color:var(--ink);font-family:var(--data);font-weight:700;margin-inline:10px 3px}
+.snd-key b:first-child{margin-inline-start:0}
+.snd-below[lang="ar"] :is(.snd-note,.snd-key){line-height:1.65}
+
+/* ---------- Calm readout: words with symbol, max 3 values ---------- */
+.screen[data-mode] .sk-wrap .readouts,
+.screen[data-mode].sk-wrap .readouts{display:flex;flex-direction:column;gap:6px;margin:0}
+.screen[data-mode].sk-wrap .readouts>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;background:var(--stage);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.screen[data-mode].sk-wrap .readouts dt{font-size:14px;color:var(--ink);font-weight:600;margin:0}
+.screen[data-mode].sk-wrap .readouts dt bdi{font-family:var(--data);font-weight:700;color:var(--accent)}
+.screen[data-mode].sk-wrap .readouts dd{margin:0;font:700 14.5px var(--data);color:var(--ink);white-space:nowrap}
+.screen[data-mode].sk-wrap [dir="rtl"] .readouts dd{direction:ltr;unicode-bidi:isolate}
+
+/* ---------- Calm tip line + at most 2 compact buttons ---------- */
+.snd-tip{margin:0;font-size:14.5px;font-weight:600;line-height:1.5;color:var(--ink)}
+.snd-ctl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+html.stage-ui body .snd-ctl-row .btn{flex:1 1 110px;min-height:44px;font-size:14px;font-weight:600;padding:6px 10px}
+html.stage-ui body .snd-ctl-row .btn[aria-pressed="true"],
+html.stage-ui body .snd-ctl-row .btn[aria-pressed="true"]:hover:not(:disabled){background:var(--accent-primary,var(--accent));border-color:var(--accent-primary,var(--accent));color:var(--accent-on-primary,var(--on-accent,#fff))}
+
+/* ---------- Compact one-line backup slider controls (44px touch targets) ---------- */
+.screen[data-mode] .panel .field{display:grid;grid-template-columns:minmax(0,auto) auto minmax(80px,1fr);align-items:center;gap:4px 8px;margin:2px 0;padding:0}
+.screen[data-mode] .panel .field-head{display:contents}
+.screen[data-mode] .panel .field label{font-size:13.5px;font-weight:600;color:var(--ink);margin:0;white-space:nowrap}
+.screen[data-mode] .panel .field output{font-size:13.5px;font-family:var(--data);font-weight:700;color:var(--accent);padding:0;margin:0;border:0;background:none;box-shadow:none;white-space:nowrap;min-width:0;width:auto;height:auto}
+.screen[data-mode] .panel .field input[type="range"]{width:100%;margin:0;min-height:44px;height:44px;cursor:pointer}
+
+/* ---------- More settings & How to calculate ---------- */
+.snd-more{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+.snd-more>summary{font-weight:700;font-size:15px;color:var(--ink);cursor:pointer;min-height:36px;display:flex;align-items:center;gap:6px;user-select:none}
+.snd-more[open]>summary{margin-bottom:10px}
+.snd-more>*+*{margin-top:10px}
+.snd-subhead{margin:4px 0 6px;font-size:13px;font-weight:700;color:var(--muted)}
+.snd-actions{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+html.stage-ui body .snd-actions .btn{font-size:13px;padding:6px 10px;min-height:38px}
+html.stage-ui body .snd-actions .btn[aria-pressed="true"],
+html.stage-ui body .snd-actions .btn[aria-pressed="true"]:hover:not(:disabled){background:var(--accent-primary,var(--accent));border-color:var(--accent-primary,var(--accent));color:var(--accent-on-primary,var(--on-accent,#fff))}
+
+.snd-calc{border-top:1px solid var(--line);padding-top:8px}
+.snd-calc>summary{font-weight:700;font-size:14.5px;color:var(--ink);cursor:pointer;min-height:34px;display:flex;align-items:center;user-select:none}
+.snd-work{margin-top:6px;padding:9px 10px;border-radius:8px;background:var(--stage);border:1px solid var(--line);font-family:var(--data);font-size:13px;line-height:1.55;color:var(--ink);overflow-wrap:anywhere}
+.snd-work .sw-line{margin:0 0 4px}
+.snd-work .sw-line:last-child{margin-bottom:0}
+.snd-work .sw-note{font-family:var(--body);color:var(--muted);font-size:13.5px;margin:6px 0 0;line-height:1.5}
+.snd-more[lang="ar"] .snd-work .sw-note{line-height:1.65}
+
+/* ---------- Interactive 2D round handles & tappable parts (44px touch targets) ---------- */
+.snd-handles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:3}
+.screen[data-mode="2d"] .snd-handles *{pointer-events:none}
+.screen[data-mode="2d"] .snd-handles :is([data-pick],[data-knob]),
+.screen[data-mode="2d"] .snd-handles :is([data-pick],[data-knob]) *{pointer-events:auto}
+.snd-pick{fill:transparent;cursor:pointer;outline:none;touch-action:none}
+.snd-pick:hover{fill:color-mix(in srgb,var(--accent,#0A6A88) 12%,transparent)}
+.snd-pick:focus-visible{outline:none;stroke:var(--focus,#F59E5B);stroke-width:3;stroke-dasharray:5 3}
+.snd-knob{touch-action:none;cursor:grab;outline:none}
+.snd-knob:active{cursor:grabbing}
+.snd-knob[data-axis="x"]{cursor:ew-resize}
+.snd-knob[data-axis="y"]{cursor:ns-resize}
+.snd-knob .ring{transition:stroke-width .12s ease}
+.snd-knob:hover .ring{stroke-width:3.5}
+.snd-knob:focus-visible .ring{stroke:var(--focus,#F59E5B);stroke-width:4}
+
+/* ---------- Tap-a-part card (same calm look as Gravitation .grav-card, lab-scoped) ---------- */
+.snd-card{position:absolute;z-index:5;width:min(310px,calc(100% - 16px));padding:10px 12px 12px;border-radius:12px;
+ background:#0b1b26f2;color:#eaf6fd;border:1px solid #6fb7d4;box-shadow:0 10px 28px #0008;font-size:15px;line-height:1.45;box-sizing:border-box}
+.snd-card[hidden]{display:none!important}
+.snd-card.snd-card-dock{position:static;width:auto;margin:6px 0 0}
+.snd-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.snd-card-head strong{font-size:16px;color:#fff}
+.snd-card-x{min-width:44px;min-height:44px;margin:-8px -8px -8px 0;background:none;border:0;color:inherit;font-size:24px;line-height:1;cursor:pointer;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
+.snd-card[dir="rtl"] .snd-card-x{margin:-8px 0 -8px -8px}
+.snd-card-x:hover,.snd-card-x:focus-visible{background:#ffffff1a;outline:2px solid #F59E5B;outline-offset:-2px}
+.snd-card p{margin:4px 0 8px}
+.snd-card p:last-child{margin-bottom:0}
+.snd-card-means{color:#c3dbe7;font-size:14px}
+.snd-card-kind{font-weight:700;color:#ffd373}
+.snd-card-num{font-family:var(--data);font-size:14px;color:#eaf6fd;white-space:pre-wrap}
+.snd-card[dir="rtl"] .snd-card-num{text-align:right;unicode-bidi:isolate}
+.snd-card[lang="ar"] :is(.snd-card-means,.snd-card-kind,.snd-stepper span){line-height:1.65}
+.snd-stepper{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(74px,auto) 44px;align-items:center;gap:6px;margin-top:8px}
+.snd-stepper span{font-weight:600;font-size:14px}
+.snd-stepper button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid #6fb7d4;background:#173447;color:#fff;font-size:22px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.snd-stepper button:hover:not(:disabled){background:#21495f}
+.snd-stepper button:focus-visible{outline:3px solid #F59E5B;outline-offset:1px}
+.snd-stepper button:disabled{opacity:.35;cursor:default}
+.snd-stepper output{text-align:center;font-family:var(--data);font-weight:700;font-size:14px;color:#fff;white-space:nowrap}
+.snd-card-choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.snd-card-choices button{flex:1 1 auto;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid #6fb7d4;background:#173447;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.snd-card-choices button:hover:not(:disabled){background:#21495f}
+.snd-card-choices button[aria-pressed="true"]{background:#0d7a9c;border-color:#a5e5ff}
+.snd-card-choices button:focus-visible{outline:3px solid #F59E5B;outline-offset:1px}
+
+/* ---------- Challenge tab ---------- */
 #p-chal .benchhead{gap:10px;flex-wrap:wrap}
 #p-chal .benchhead .grow{flex:1 1 auto}
 #chalBox[dir="rtl"] .status{padding:10px 42px 10px 12px}
-/* Impeccable audit fixes (lab-scoped): >=24px desktop / >=44px mobile touch targets on story dots, range sliders & part chips */
-:is(#p-speed,#p-doppler,#p-pipes,#p-tube) .sk-dots{gap:16px;padding:6px 2px}
-:is(#p-speed,#p-doppler,#p-pipes,#p-tube) .sk-dots button{position:relative}
-:is(#p-speed,#p-doppler,#p-pipes,#p-tube) .sk-dots button::after{content:"";position:absolute;inset:-8px}
-:is(#p-speed,#p-doppler,#p-pipes,#p-tube) input[type="range"]{min-height:32px;cursor:pointer}
+#chalBox[dir="rtl"] .opts button{text-align:right}
+#chalBox[lang="ar"] .q,#chalBox[lang="ar"] .status,#chalBox[lang="ar"] .opts button{line-height:1.65}
+
+/* ---------- Arabic line-height & legibility ---------- */
+.screen[data-mode] [lang="ar"] :is(.sk-capt,.snd-note,.snd-key,.snd-tip){line-height:1.65}
+
+/* ---------- Accessible hit targets (>=24px desktop, >=44px mobile/coarse) ---------- */
+.screen[data-mode] .sk-dots{gap:16px;padding:6px 2px}
+.screen[data-mode] .sk-dots button{position:relative}
+.screen[data-mode] .sk-dots button::after{content:"";position:absolute;inset:-8px}
+.screen[data-mode] summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+@media (max-width:620px){
+ #p-speed .scene,#p-doppler .scene,#p-pipes .scene,#p-tube .scene{min-height:360px;aspect-ratio:auto}
+}
 @media (max-width:860px),(any-pointer:coarse){
- :is(#p-speed,#p-doppler,#p-pipes,#p-tube) .sk-dots{gap:30px;padding:15px 8px}
- :is(#p-speed,#p-doppler,#p-pipes,#p-tube) .sk-dots button::after{inset:-15px}
- :is(#p-speed,#p-doppler,#p-pipes,#p-tube) .sk-parts button{min-height:44px;padding:0 14px}
- :is(#p-speed,#p-doppler,#p-pipes,#p-tube) input[type="range"]{min-height:44px;height:44px}
+ .screen[data-mode] .sk-dots{gap:28px;padding:15px 8px}
+ .screen[data-mode] .sk-dots button::after{inset:-15px}
+ .snd-actions .btn,.snd-more>summary,.snd-calc>summary{min-height:44px;padding:8px 12px}
+ html.stage-ui body .snd-ctl-row .btn{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+ .snd-knob .ring{transition:none}
 }

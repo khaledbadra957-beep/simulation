@@ -5,20 +5,36 @@
  "tag": "Physics · G11",
  "tabs": [
   [
+   "speed3d",
+   "Speed of sound 3D"
+  ],
+  [
    "speed",
-   "Speed of sound"
+   "Speed of sound 2D"
+  ],
+  [
+   "doppler3d",
+   "Doppler 3D"
   ],
   [
    "doppler",
-   "Doppler"
+   "Doppler 2D"
+  ],
+  [
+   "pipes3d",
+   "Air columns 3D"
   ],
   [
    "pipes",
-   "Air columns"
+   "Air columns 2D"
+  ],
+  [
+   "tube3d",
+   "Resonance tube 3D"
   ],
   [
    "tube",
-   "Resonance tube"
+   "Resonance tube 2D"
   ],
   [
    "chal",
@@ -50,18 +66,18 @@
   "start": ".sk-wrap .transport .btn.primary"
  },
  "ph": {
-  "intro": "[data-tab=\"speed\"]",
+  "intro": "[data-tab=\"speed3d\"]",
   "game": "[data-tab=\"chal\"]",
   "ex": "[data-tab=\"tube\"]"
  },
- "prep": "(()=>{const go=(k,n,t)=>{if(!window[k])drawAll();const K=window[k];if(K){K.goBeat(n);if(t!=null)K.state.t=t}};if(tab==='speed'){go('__snSpeed',0,0);const K=window.__snSpeed;if(K)for(let i=0;i<36;i++)SPD.step(0.04,K.P,K.state)}if(tab==='doppler'){go('__snDoppler',0,0);const K=window.__snDoppler;if(K)for(let i=0;i<32;i++)DOP.step(0.04,K.P,K.state)}if(tab==='pipes')go('__snPipes',0,0.22);if(tab==='tube'){go('__snTube',0,0.18);const K=window.__snTube;if(K)TUB.act('markEx2',K.state,K.P)}})()",
- "cardscreen": "doppler",
+ "prep": "(()=>{const go=(k,n,t)=>{if(!window[k])drawAll();const K=window[k];if(K){if(K.goBeat)K.goBeat(n);if(t!=null)K.state.t=t}};if(tab==='speed3d'||tab==='speed'){const k=tab==='speed3d'?'__snSpeed3d':'__snSpeed';go(k,0,0);const K=window[k];if(K)for(let i=0;i<36;i++)SPD_CORE.step(0.04,K.P,K.state)}if(tab==='doppler3d'||tab==='doppler'){const k=tab==='doppler3d'?'__snDoppler3d':'__snDoppler';go(k,0,0);const K=window[k];if(K)for(let i=0;i<32;i++)DOP_CORE.step(0.04,K.P,K.state)}if(tab==='pipes3d'||tab==='pipes'){go(tab==='pipes3d'?'__snPipes3d':'__snPipes',0,0.22)}if(tab==='tube3d'||tab==='tube'){const k=tab==='tube3d'?'__snTube3d':'__snTube';go(k,0,0.18);const K=window[k];if(K)TUB_CORE.act('markEx2',K.state,K.P)}})()",
+ "cardscreen": "doppler3d",
  "guide": {
   "big": "Sound is a longitudinal pressure wave whose speed depends on the medium and temperature (331 m/s in 0 °C air, 343 m/s in 20 °C air, and much faster in liquids and solids). Motion of the source or listener shifts the detected frequency by fd = fs(v − vd)/(v − vs). Standing sound waves resonate at odd harmonics in a closed pipe (λ/4, 3λ/4, 5λ/4) and at all harmonics in an open pipe (λ/2, λ, 3λ/2).",
   "tryThis": [
    "Speed of sound: race a pulse through air, helium, water, seawater, copper and iron. Switch air from 0 °C (331 m/s) to 20 °C (343 m/s) and compare the bar chart.",
    "Doppler: turn Sound on and watch the 523 Hz guitar move toward the listener at 24.6 m/s in 20 °C air (Example 1: formula gives fd ≈ 563 Hz). Listen to the pitch drop as it passes, and press Play fs / Play fd to compare.",
-   "Air columns: check the 0.39 m open pipe at its lowest note (L = λ/2 → λ = 0.78 m). Step through harmonics n = 1, 2, 3, 4, 5 to see why the closed pipe resonates at odd harmonics only (λ/4, 3λ/4, 5λ/4), and press Play this harmonic.",
+   "Air columns: check the 0.39 m open pipe at its lowest note (L = λ/2 → λ = 0.78 m). Step through harmonics n = 1, 2, 3, 4, 5 to see why the closed pipe resonates at odd harmonics only (λ/4, 3λ/4, 5λ/4), and press Play harmonic.",
    "Resonance tube: lower the water under the 392 Hz tuning fork (Example 2). Mark the two loud points at 21.0 cm and 65.3 cm, find λ = 2 × 0.443 m = 0.886 m from the λ/2 gap, and get v = fλ ≈ 347 m/s."
   ],
   "words": [
