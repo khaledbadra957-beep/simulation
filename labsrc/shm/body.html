@@ -1,8 +1,12 @@
 <main class="screens">
- <section class="screen" id="p-hooke" data-screens="intro hooke" role="tabpanel" aria-label="Hooke's law"></section>
- <section class="screen" id="p-spring" data-screens="spring" role="tabpanel" hidden aria-label="Mass on a spring"></section>
- <section class="screen" id="p-pend" data-screens="pend" role="tabpanel" hidden aria-label="Simple pendulum"></section>
- <section class="screen" id="p-res" data-screens="res" role="tabpanel" hidden aria-label="Resonance"></section>
+ <section class="screen shm-3d" id="p-hooke3d" data-screens="intro hooke3d" role="tabpanel" aria-label="Hooke's law 3D"></section>
+ <section class="screen shm-2d" id="p-hooke" data-screens="hooke" role="tabpanel" hidden aria-label="Hooke's law 2D"></section>
+ <section class="screen shm-3d" id="p-spring3d" data-screens="spring3d" role="tabpanel" hidden aria-label="Mass on a spring 3D"></section>
+ <section class="screen shm-2d" id="p-spring" data-screens="spring" role="tabpanel" hidden aria-label="Mass on a spring 2D"></section>
+ <section class="screen shm-3d" id="p-pend3d" data-screens="pend3d" role="tabpanel" hidden aria-label="Simple pendulum 3D"></section>
+ <section class="screen shm-2d" id="p-pend" data-screens="pend" role="tabpanel" hidden aria-label="Simple pendulum 2D"></section>
+ <section class="screen shm-3d" id="p-res3d" data-screens="res3d" role="tabpanel" hidden aria-label="Resonance 3D"></section>
+ <section class="screen shm-2d" id="p-res" data-screens="res" role="tabpanel" hidden aria-label="Resonance 2D"></section>
  <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden><div class="solo-in" id="chalBox">
   <div class="benchhead"><h2 id="chalH2">Challenge</h2><span class="grow"></span><button class="btn" id="qLang" type="button" lang="ar">عربي</button><span class="mono" id="score">Score 0 / 0</span></div>
   <p class="q" id="qText"></p><div class="opts" id="qOpts"></div><p class="status" id="qStatus" aria-live="polite" hidden></p>
@@ -13,4 +17,4 @@
 <script src="look3d.js" data-auto></script>
 <script src="sim-kit.js"></script>
 <script src="model-kit.js"></script>
-<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'hooke', simple: true }, { id: 'hooke', name: "Hooke's law", tab: 'hooke' }, { id: 'spring', name: 'Mass on a spring', tab: 'spring' }, { id: 'pend', name: 'Simple pendulum', tab: 'pend' }, { id: 'res', name: 'Resonance', tab: 'res' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the lab scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or switch view.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'hooke3d', simple: true }, { id: 'hooke3d', name: "Hooke's law 3D", tab: 'hooke3d' }, { id: 'hooke', name: "Hooke's law 2D", tab: 'hooke' }, { id: 'spring3d', name: 'Mass on a spring 3D', tab: 'spring3d' }, { id: 'spring', name: 'Mass on a spring 2D', tab: 'spring' }, { id: 'pend3d', name: 'Simple pendulum 3D', tab: 'pend3d' }, { id: 'pend', name: 'Simple pendulum 2D', tab: 'pend' }, { id: 'res3d', name: 'Resonance 3D', tab: 'res3d' }, { id: 'res', name: 'Resonance 2D', tab: 'res' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the lab scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or switch view.' } ], onScreen: function(id){ if (window.__shmScreen) window.__shmScreen(id); setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>

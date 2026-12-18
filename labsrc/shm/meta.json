@@ -5,20 +5,36 @@
  "tag": "Physics · G11",
  "tabs": [
   [
+   "hooke3d",
+   "Hooke's law 3D"
+  ],
+  [
    "hooke",
-   "Hooke's law"
+   "Hooke's law 2D"
+  ],
+  [
+   "spring3d",
+   "Mass on a spring 3D"
   ],
   [
    "spring",
-   "Mass on a spring"
+   "Mass on a spring 2D"
+  ],
+  [
+   "pend3d",
+   "Simple pendulum 3D"
   ],
   [
    "pend",
-   "Simple pendulum"
+   "Simple pendulum 2D"
+  ],
+  [
+   "res3d",
+   "Resonance 3D"
   ],
   [
    "res",
-   "Resonance"
+   "Resonance 2D"
   ],
   [
    "chal",
@@ -50,11 +66,11 @@
   "start": ".sk-wrap .transport .btn.primary"
  },
  "ph": {
-  "intro": "[data-tab=\"hooke\"]",
+  "intro": "[data-tab=\"hooke3d\"]",
   "game": "[data-tab=\"chal\"]",
   "ex": "[data-tab=\"pend\"]"
  },
- "prep": "(()=>{const go=(k,n,t)=>{if(!window[k])drawAll();const K=window[k];if(K){K.goBeat(n);if(t!=null)K.state.t=t}};if(tab==='hooke')go('__shHooke',0,1.2);if(tab==='spring')go('__shSpring',0,0.18);if(tab==='pend')go('__shPend',0,0.15);if(tab==='res'){go('__shRes',0,0);const K=window.__shRes;if(K)for(let i=0;i<260;i++)RES.step(0.04,K.P,K.state)}})()",
+ "prep": "(()=>{const go=(k,n,t)=>{if(!window[k])drawAll();const K=window[k];if(K){if(K.goBeat)K.goBeat(n);if(t!=null)K.state.t=t}};if(tab==='hooke3d')go('__shHooke3d',0,1.2);if(tab==='hooke')go('__shHooke',0,1.2);if(tab==='spring3d')go('__shSpring3d',0,0.18);if(tab==='spring')go('__shSpring',0,0.18);if(tab==='pend3d')go('__shPend3d',0,0.15);if(tab==='pend')go('__shPend',0,0.15);if(tab==='res3d'||tab==='res'){const key=tab==='res3d'?'__shRes3d':'__shRes';go(key,0,0);const K=window[key];if(K)for(let i=0;i<260;i++)RES.step(0.04,K.P,K.state)}})()",
  "cardscreen": "hooke",
  "guide": {
   "big": "Simple harmonic motion happens whenever a restoring force pulls an object back toward equilibrium in proportion to its displacement (F = −kx). The slope of a force-stretch graph is k and the area under it is PE = ½kx². A mass on a spring has period T = 2π√(m/k), a simple pendulum has T = 2π√(l/g), and small pushes at the natural frequency cause resonance.",
