@@ -1,0 +1,29 @@
+<script src="sim-kit.js"></script>
+<script src="floating-lab.js"></script>
+<main class="screens">
+ <section class="screen lesson-board" id="p-lamp3d" data-screens="lamp3d" role="tabpanel" aria-label="Lamp 3D" data-no-num="1"></section>
+ <section class="screen lesson-board" id="p-lamp" data-screens="lamp" role="tabpanel" aria-label="Lamp 2D" data-no-num="1" hidden></section>
+ <section class="screen lesson-board" id="p-colour3d" data-screens="colour3d" role="tabpanel" aria-label="Colour 3D" data-no-num="1" hidden></section>
+ <section class="screen lesson-board" id="p-colour" data-screens="colour" role="tabpanel" aria-label="Colour 2D" data-no-num="1" hidden></section>
+ <section class="screen lesson-board" id="p-filters3d" data-screens="filters3d" role="tabpanel" aria-label="Filters 3D" data-no-num="1" hidden></section>
+ <section class="screen lesson-board" id="p-filters" data-screens="filters" role="tabpanel" aria-label="Filters 2D" data-no-num="1" hidden></section>
+ <section class="screen lesson-board" id="p-shift3d" data-screens="shift3d" role="tabpanel" aria-label="Shift 3D" data-no-num="1" hidden></section>
+ <section class="screen lesson-board" id="p-shift" data-screens="shift" role="tabpanel" aria-label="Shift 2D" data-no-num="1" hidden></section>
+ <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden aria-label="Challenge">
+  <div class="solo-in" id="chalBox">
+   <div class="benchhead"><h2 id="chalH2"></h2><span class="mono" id="score"></span><button class="btn" id="qLang" type="button"></button></div>
+   <details class="word-help"><summary>Key</summary><div></div></details>
+   <progress max="10" value="0" id="progress" aria-labelledby="chalH2"></progress>
+   <p class="q" id="qText" tabindex="-1"></p>
+   <div class="opts" id="qOpts"></div>
+   <p id="qStatus" role="status"></p>
+   <div class="transport"><button class="btn primary" id="qNext" type="button"></button></div>
+  </div>
+ </section>
+</main>
+<script>
+window.LAB={screens:[{"id": "lamp3d", "name": "Lamp 3D", "tab": "lamp3d"}, {"id": "lamp", "name": "Lamp 2D", "tab": "lamp"}, {"id": "colour3d", "name": "Colour 3D", "tab": "colour3d"}, {"id": "colour", "name": "Colour 2D", "tab": "colour"}, {"id": "filters3d", "name": "Filters 3D", "tab": "filters3d"}, {"id": "filters", "name": "Filters 2D", "tab": "filters"}, {"id": "shift3d", "name": "Shift 3D", "tab": "shift3d"}, {"id": "shift", "name": "Shift 2D", "tab": "shift"}, {"id": "chal", "name": "Challenge", "tab": "chal"}],tour:[
+ {el:'.screen:not([hidden]) .key',title:'Tap a part',text:'Choose a part to see what it does.'},
+ {el:'.screen:not([hidden]) .settings',title:'More settings',text:'Open the controls and see the steps.'}
+]};
+</script>
