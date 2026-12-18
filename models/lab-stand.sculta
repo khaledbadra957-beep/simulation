@@ -1,0 +1,8 @@
+# Retort stand foot and boss clamp. Foot origin is the rod centre on the floor; it reaches toward +x.
+# Boss origin is the rod centre at the arm; the thumbscrews face -y (the camera). Z up.
+_iron = (0.2, 0.25, 0.33)
+base = box(1.0, 0.58, 0.075, at=(0.25, 0, 0.0575)) | bevel(vertical, 0.08, segs=4) | bevel(top_rim, 0.025, segs=2) | mat("cast_iron", color=_iron, metallic=0.55, roughness=0.42)
+socket = cyl(0.11, 0.1, segs=32, z0=0.08) | bevel(top_rim, 0.02, segs=2) | add(cyl(0.03, 0.08, segs=16, axis=y, at=(0, -0.13, 0.14))) | add(cyl(0.05, 0.035, segs=24, axis=y, at=(0, -0.18, 0.14))) | mat("socket_steel", color=(0.42, 0.47, 0.53), metallic=0.8, roughness=0.3)
+feet = union([cyl(0.045, 0.022, segs=16, z0=0, at=(0.25 + 0.42*cos(pi*(i//2)), 0.22*cos(pi*i), 0)) for i in range(4)]) | mat("rubber", color=(0.09, 0.1, 0.11), roughness=0.85)
+boss = box(0.2, 0.17, 0.22) | bevel(all, 0.02, segs=2) | cut(cyl(0.08, 0.4, segs=24)) | mat("boss", color=(0.25, 0.3, 0.37), metallic=0.6, roughness=0.38)
+screws = union([cyl(0.018, 0.08, segs=12, axis=y, at=(0, -0.12, 0.055*cos(pi*i))) for i in range(2)] + [cyl(0.048, 0.03, segs=20, axis=y, at=(0, -0.17, 0.055*cos(pi*i))) | bevel(outer_rim, 0.006) for i in range(2)]) | mat("knob", color=(0.1, 0.11, 0.13), roughness=0.5)

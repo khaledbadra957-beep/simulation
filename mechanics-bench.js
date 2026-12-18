@@ -61,6 +61,8 @@ window.MechanicsBench = {
    }
   };
   function layout(){
+   // Only a rebuilt panel contains the original inputs. Keep the dock on unrelated mutations.
+   if(!options.fields.some(id=>panel.querySelector('#sk-'+spec.id+'-'+id)))return;
    fields.replaceChildren();actions.replaceChildren();dock.lang=panel.lang;dock.dir=panel.dir;
    prompt.replaceChildren(...panel.querySelectorAll('.sk-cap,.sk-capt'));
    const ar=panel.lang==='ar';

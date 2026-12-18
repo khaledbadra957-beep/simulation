@@ -118,12 +118,23 @@ function quantumModel({T,V,world,mesh,put,group,box,ball,rod,arrow,tube,line,tag
   const o=mesh(new T.TorusGeometry(r,.04,7,64),c,[0,y,0]);o.rotation.x=Math.PI/2;
  }
  function base(y){
-  rod(navy,[0,y,0],[0,y+.28,0],2.9);rod(steel,[0,y+.28,0],[0,y+.36,0],2.85);
+  return [rod(navy,[0,y,0],[0,y+.28,0],2.9),rod(steel,[0,y+.28,0],[0,y+.36,0],2.85)];
+ }
+ // Sculta stand parts (models/quantum-stand.glb): same sizes and places as the simple rods and boxes they replace.
+ const token=++quantumModel.token;
+ function sculta(names,y,plain){
+  if(!window.ModelKit)return;
+  ModelKit.mount(T,'quantum-stand',()=>quantumModel.token===token,parts=>{
+   plain.forEach(o=>o.visible=false);
+   names.forEach(n=>{if(parts[n]){parts[n].position.y+=y;world.add(parts[n])}});
+   experiment.invalidate();
+  });
  }
  if(id==='glow'){
   const {u,temp}=v;
-  base(-3.48);
-  for(let i=0;i<5;i++)rod(i%2?navy:steel,[0,-3.1+i*.17,0],[0,-2.93+i*.17,0],i%2?.83:.95);
+  const plain=base(-3.48);
+  for(let i=0;i<5;i++)plain.push(rod(i%2?navy:steel,[0,-3.1+i*.17,0],[0,-2.93+i*.17,0],i%2?.83:.95));
+  sculta(['stand','plate','socket','cap'],-3.48,plain);
   const profile=[[.82,-2.25],[.85,-1.94],[1.05,-1.59],[1.61,-1.02],[1.91,-.31],[1.96,.42],[1.76,1.26],[1.31,1.94],[.71,2.32],[.01,2.46]];
   mesh(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),lite?24:60),glass);
   rim(.85,-2.2,steel);
@@ -141,15 +152,16 @@ function quantumModel({T,V,world,mesh,put,group,box,ball,rod,arrow,tube,line,tag
  }
  if(id==='photons'){
   const {status,nm,count,active,emits,transit,bias}=v;
-  base(-2.4);
+  const plain=base(-2.4);
   rod(glass,[-2.4,0,0],[2.4,0,0],1.51);
   for(const sign of [-1,1]){
    const x=sign*2.35;
    rod(navy,[x-.16,0,0],[x+.16,0,0],1.58);
    rod(sign<0?gold:steel,[x-.18-sign*.2,0,0],[x+.18-sign*.2,0,0],1.35);
-   box(steel,[x,-1.64,0],[.36,.88,.86]);
+   plain.push(box(steel,[x,-1.64,0],[.36,.88,.86]));
    if(bias)tag(sign<0?'+':'−',[x,-.7,1.67],.57);
   }
+  sculta(['stand','plate','cradles'],-2.4,plain);
   const beam=shade(nm);
   rod(new T.MeshBasicMaterial({color:beam,transparent:true,opacity:.28}),[.5,2.62,0],[-1.97,0,0],.15);
   const ray=Array.from({length:count},()=>ball(new T.MeshBasicMaterial({color:beam}),[0,0,0],.125));
@@ -220,6 +232,7 @@ function quantumModel({T,V,world,mesh,put,group,box,ball,rod,arrow,tube,line,tag
 }
 
 let modelData;
+quantumModel.token=0;
 const experiment=window.ExperimentView(quantumModel,tr,()=>paused||reduced.matches);
 function result(question,picture,meters,equation,reason,detail){
  const area=host(),svg=area.querySelector('.apparatus');

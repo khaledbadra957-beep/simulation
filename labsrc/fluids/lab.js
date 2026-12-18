@@ -294,13 +294,15 @@ function drawFlow(s,P,k){
  const half=u=>.31*Math.sqrt(areaFraction(u,P.ratio,hose));
  const pipeY=.87,curve=u=>.50+1.1*Math.exp(-((u-.52)**2)/.045);
  if(car){
+  // Simple car; the 3D view swaps in the Sculta car (models/flow-car.glb) once it loads. The 2D view keeps these shapes.
+  const car3={car:true};
   for(const x of [-.88,.90])for(const z of [-.45,.45]){
-   oval(x,.45,z,.57,.57,.24,c.dark);oval(x,.45,z+.08,.31,.31,.12,c.metal)}
-  box(0,.66,0,2.72,.38,1.02,c.blue);
-  oval(.06,.95,0,1.98,.77,.90,c.blue);oval(.10,1.05,.03,1.55,.61,.87,c.dark);
-  box(-1.27,.70,.32,.18,.13,.18,c.ivory);
-  for(const side of [-1,1]){box(-.92,.87,side*.51,.42,.075,.06,c.ivory);
-   box(1.25,.73,side*.35,.12,.13,.14,c.force);box(.47,.83,side*.52,.19,.035,.03,c.metal)}
+   oval(x,.45,z,.57,.57,.24,c.dark,car3);oval(x,.45,z+.08,.31,.31,.12,c.metal,car3)}
+  box(0,.66,0,2.72,.38,1.02,c.blue,car3);
+  oval(.06,.95,0,1.98,.77,.90,c.blue,car3);oval(.10,1.05,.03,1.55,.61,.87,c.dark,car3);
+  box(-1.27,.70,.32,.18,.13,.18,c.ivory,car3);
+  for(const side of [-1,1]){box(-.92,.87,side*.51,.42,.075,.06,c.ivory,car3);
+   box(1.25,.73,side*.35,.12,.13,.14,c.force,car3);box(.47,.83,side*.52,.19,.035,.03,c.metal,car3)}
   for(let n=0;n<4;n++){const pts=Array.from({length:31},(_,j)=>{const u=j/30;return [-2.7+5.4*u,curve(u)+.25*n+.43,.16]});path(pts,.013,c.water)}
  }else{
   const stations=32;
@@ -397,10 +399,10 @@ function drawInstrument(x,V,s,P){
  }
 }
 function stage(id){
- let scene,rig,batches=new Map(),tags=[],geometry,stamp,oldState;
+ let scene,rig,batches=new Map(),tags=[],geometry,stamp,oldState,car=null;
  const objectKey=o=>[o.type,o.colour,o.opacity??1].join('/');
  function release(){
-  if(!rig)return;
+  if(!rig)return;car=null;
   for(const mesh of batches.values()){mesh.dispose?.();mesh.material.dispose()}
   for(const tag of tags){tag.material.map.dispose();tag.material.dispose()}
   for(const g of Object.values(geometry))g.dispose();
@@ -409,20 +411,27 @@ function stage(id){
  function build(T,sc){
   release();scene=sc;lights(T,sc);rig=new T.Group();sc.add(rig);oldState=null;
   geometry={box:new T.BoxGeometry(1,1,1),oval:new T.SphereGeometry(.5,20,14),cylinder:new T.CylinderGeometry(.5,.5,1,24),rod:new T.CylinderGeometry(1,1,1,10),tip:new T.ConeGeometry(1,1,12)};
+  if(id==='flow'&&window.ModelKit){const here=rig,c=paint;
+   // Sculta car for the Flow tab's car mode. Same size and place; every colour comes from the lab's palette.
+   ModelKit.mount(T,'flow-car',()=>rig===here,parts=>{const g=new T.Group(),mats={},use={body:c.blue,roof:c.blue,cabin:c.dark,bumpers:c.dark,tyres:c.dark,rims:c.metal,heads:c.ivory,tails:c.force};
+    for(const n in use){const p=parts[n];if(!p)continue;const m=mats[use[n]]||(mats[use[n]]=new T.MeshStandardMaterial({color:use[n],roughness:.56,metalness:.13}));p.traverse(o=>{if(o.isMesh)o.material=m});g.add(p)}
+    g.visible=false;rig.add(g);car=g;stamp=null});
+  }
  }
  function update(T,s,P){
   const key=s.t+'|'+s.lang+'|'+P.sample;if(s===oldState&&key===stamp)return;
   oldState=s;stamp=key;
   const shapes=apparatus(s,P),groups=new Map(),dummy=new T.Object3D(),axis=new T.Vector3(0,1,0),v=new T.Vector3();
-  let numTags=0;
+  let numTags=0,hasCar=false;
   for(const o of shapes){
+   if(o.car){hasCar=true;if(car)continue}
    if(o.type==='tag'){
     let t=tags[numTags];if(!t){t=label3(T,'','#d6efed',.25);rig.add(t);tags.push(t)}
     relabel(t,o.text,'#e8f4ef','#243f49');t.position.set(o.x,o.y,o.z);t.scale.set(o.w,.26,1);t.visible=true;numTags++;continue;
    }
    const key=objectKey(o);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o);
   }
-  tags.slice(numTags).forEach(t=>t.visible=false);
+  tags.slice(numTags).forEach(t=>t.visible=false);if(car)car.visible=hasCar;
   for(const [key,m] of batches)if(!groups.has(key))m.count=0;
   for(const [key,items] of groups){
    const first=items[0],opacity=first.opacity??1;

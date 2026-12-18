@@ -1,0 +1,9 @@
+# Rebuild: npx -y sculta-3d eval --scene --out models/spring-clamp.glb models/spring-clamp.sculta
+# Z up. Three (x, y, z) maps to (x, -z, y). Origin is the floor under one clamp post of the waves bench (post at three z -.45).
+foot = box(1.3, 1.1, 0.1, at=(0, 0.3, 0.08)) | bevel(vertical, 0.12, segs=3) | bevel(top_rim, 0.025, segs=2) | add(cyl(0.13, 0.12, segs=32, at=(0, 0.45, 0.17))) | mat("stand_iron", color=(0.18, 0.21, 0.23), metallic=0.4, roughness=0.55)
+feet = cyl(0.08, 0.04, segs=20, at=[(0.5, -0.12, 0.02), (-0.5, -0.12, 0.02), (0.5, 0.72, 0.02), (-0.5, 0.72, 0.02)]) | mat("rubber", color=(0.08, 0.09, 0.1), roughness=0.9)
+post = cyl(0.07, 3.56, segs=28, at=(0, 0.45, 1.8)) | bevel(top_rim, 0.025, segs=2) | mat("chrome", color=(0.79, 0.82, 0.84), metallic=0.9, roughness=0.2)
+# Clamp head on the post: a boss block with two jaws towards the spring end.
+_slot = box(0.5, 0.36, 0.09, at=(0, 0.04, 3.2))
+jaw = box(0.34, 0.6, 0.3, at=(0, 0.2, 3.2)) | bevel(all, 0.04, segs=2) | cut(_slot) | cut(cyl(0.072, 0.5, segs=28, at=(0, 0.45, 3.2))) | add(pipe(0.12, 0.069, 0.3, at=(0, 0.45, 3.2))) | mat("clamp", color=(0.17, 0.2, 0.21), metallic=0.45, roughness=0.45)
+screw = cyl(0.025, 0.42, segs=12, at=(0, 0.04, 3.3)) | add(cyl(0.075, 0.05, segs=20, at=(0, 0.04, 3.5))) | add(cyl(0.025, 0.14, segs=12, axis=x, at=(0.22, 0.45, 3.2))) | add(cyl(0.06, 0.04, segs=20, axis=x, at=(0.3, 0.45, 3.2))) | mat("knob", color=(0.1, 0.11, 0.12), roughness=0.6)

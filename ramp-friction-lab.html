@@ -219,6 +219,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 <link rel="stylesheet" href="mechanics-bench.css">
 <script src="look3d.js" data-auto></script>
 <script src="sim-kit.js"></script>
+<script src="model-kit.js"></script>
 <script src="mechanics-bench.js"></script>
 <script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'floor', simple: true }, { id: 'floor', name: 'Friction on a floor', tab: 'floor' }, { id: 'ramp', name: 'Forces on a ramp', tab: 'ramp' }, { id: 'vectors', name: 'Vectors', tab: 'vectors' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the lab scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or follow the motion where available.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
 
@@ -396,7 +397,7 @@ FLOOR.three={fov:m=>m==='ride'?60:42,
   const tick=new TH.InstancedMesh(new TH.BoxGeometry(.03,.012,.5),new TH.MeshBasicMaterial({color:0x5a4a38}),XF+3),m4=new TH.Matrix4();for(let v=-2;v<=XF;v++){m4.makeTranslation(v,.004,-.5);tick.setMatrixAt(v+2,m4)}sc.add(tick);
   for(let v=0;v<=XF;v+=5){const s=label3(TH,v+' m','#13232b',.38);s.position.set(v,.22,-1.15);sc.add(s)}
   const wall=new TH.Mesh(new TH.BoxGeometry(.3,1.2,3),new TH.MeshStandardMaterial({color:0x8a949a}));wall.position.set(XF+.95,.6,0);sc.add(wall);
-  GP.box=new TH.Mesh(new TH.BoxGeometry(1,1,1),new TH.MeshStandardMaterial({color:0x0a6a88,roughness:.5}));sc.add(GP.box);GP.mass=label3(TH,'5 kg','#13232b',.42);sc.add(GP.mass);
+  GP.box=new TH.Mesh(new TH.BoxGeometry(1,1,1),new TH.MeshStandardMaterial({color:0x0a6a88,roughness:.5}));sc.add(GP.box);mountBlock(TH,'lab-tote',GP.box,1,'body');GP.mass=label3(TH,'5 kg','#13232b',.42);sc.add(GP.mass);
   GP.pp=person(TH,0x2f6fd0);sc.add(GP.pp);
   const ar3=c=>{const a=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),1,c,.3,.2);sc.add(a);return a};GP.fa=ar3(0x2f6fd0);GP.ff=ar3(0xb8913a);GP.fn=ar3(0xd9534f)},
  update(TH,S,P,C,hi,cm){const R=surfaceRows[P.surf],s=.55+.3*Math.cbrt(P.m/25),x=S.x+s/2;GP.floor.material.color.setHex(R[3]);if(C.dark)GP.floor.material.color.multiplyScalar(.6);
@@ -481,18 +482,21 @@ const RAMP={
   const u=(RL+.5-S.s)/(RL+1)*Lp,px=x0+u*Math.cos(th),py=y0-u*Math.sin(th);x.save();x.translate(px,py);x.rotate(-th);x.fillStyle=hi==='obj'?C.brass:C.accent;x.fillRect(-14,-28,28,28);x.restore()},
  three:null};
 const GR={};
+// Optional Sculta blocks. The old box stays as the fallback; its material still paints the "paint" part, so colour and highlight do not change.
+function mountBlock(TH,name,mesh,size,paint){ModelKit.mount(TH,name,()=>!!mesh.parent,parts=>{const g=new TH.Group(),trim=[];g.scale.setScalar(size);for(const k in parts){const p=parts[k];g.add(p);p.traverse(m=>{if(!m.isMesh)return;if(k===paint)m.material=mesh.material;else{m.material=m.material.clone();trim.push(m.material)}})}mesh.geometry.dispose();mesh.geometry=new TH.BufferGeometry();mesh.add(g);mesh.userData.trim=trim})}
+function glowTrim(o,hex){(o.userData.trim||[]).forEach(m=>{if(m.emissive)m.emissive.setHex(hex)})}
 RAMP.three={fov:m=>m==='ride'?62:42,
  build(TH,sc,S,C){lights(TH,sc);GR.ground=new TH.Mesh(new TH.PlaneGeometry(60,40),new TH.MeshStandardMaterial({color:0xcfd5d2,roughness:1}));GR.ground.rotation.x=-Math.PI/2;GR.ground.position.y=-.01;sc.add(GR.ground);
   GR.board=new TH.Group();const bd=new TH.Mesh(new TH.BoxGeometry(RL+1,.12,2.2),new TH.MeshStandardMaterial({color:0x99754d,roughness:.85}));bd.position.set((RL+1)/2,-.06,0);GR.board.add(bd);
   for(let m=0;m<=RL;m++){const t=new TH.Mesh(new TH.BoxGeometry(.03,.01,2.2),new TH.MeshBasicMaterial({color:0x3a3027}));t.position.set(RL+.5-m,.005,0);GR.board.add(t)}sc.add(GR.board);
   GR.post=new TH.Mesh(new TH.BoxGeometry(.2,1,.2),new TH.MeshStandardMaterial({color:0x8a949a}));sc.add(GR.post);
-  GR.objs={crate:new TH.Mesh(new TH.BoxGeometry(1,1,1),new TH.MeshStandardMaterial({color:0xa0703a,roughness:.8})),box:new TH.Mesh(new TH.BoxGeometry(.55,.55,.55),new TH.MeshStandardMaterial({color:0x0a6a88,roughness:.5})),kid:seated(TH,0xe07a2e)};GR.objs.kid.rotation.y=Math.PI;
+  GR.objs={crate:new TH.Mesh(new TH.BoxGeometry(1,1,1),new TH.MeshStandardMaterial({color:0xa0703a,roughness:.8})),box:new TH.Mesh(new TH.BoxGeometry(.55,.55,.55),new TH.MeshStandardMaterial({color:0x0a6a88,roughness:.5})),kid:seated(TH,0xe07a2e)};GR.objs.kid.rotation.y=Math.PI;mountBlock(TH,'wood-crate',GR.objs.crate,1,'boards');mountBlock(TH,'lab-tote',GR.objs.box,.55,'body');
   GR.hold=new TH.Group();GR.board.add(GR.hold);for(const k in GR.objs)GR.hold.add(GR.objs[k]);GR.lab=label3(TH,'562 N','#13232b',.42);sc.add(GR.lab);
   const ar3=c=>{const a=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),1,c,.3,.2);sc.add(a);return a};GR.wt=ar3(0xd9534f);GR.px=ar3(0x2f6fd0);GR.py=ar3(0x8e5bd0);GR.fn=ar3(0x1e8a55);GR.ff=ar3(0xb8913a)},
  update(TH,S,P,C,hi,cm){const R=rampRows[P.obj],th=rad(S.ang),k=R[4];GR.ground.material.color.set(C.dark?'#3a4146':'#cfd5d2');
   GR.board.rotation.z=th;const tx=(RL+1)*Math.cos(th),ty=(RL+1)*Math.sin(th);GR.post.scale.y=Math.max(.01,ty-.1);GR.post.position.set(tx-.2,(ty-.1)/2,-.9);
   for(const n in GR.objs)GR.objs[n].visible=n===k;const o=GR.objs[k],h=k==='crate'?1:k==='box'?.55:0,low=k==='crate'?Math.max(0,1-S.t/0.8)*1.2:0;
-  const u=RL+.5-S.s;GR.hold.position.set(u,h/2+low,0);if(o.material&&o.material.emissive)o.material.emissive.setHex(hi==='obj'?0x332200:0);
+  const u=RL+.5-S.s;GR.hold.position.set(u,h/2+low,0);if(o.material&&o.material.emissive)o.material.emissive.setHex(hi==='obj'?0x332200:0);glowTrim(o,hi==='obj'?0x332200:0);
   const cx=u*Math.cos(th)-(h/2)*Math.sin(th),cy=u*Math.sin(th)+(h/2)*Math.cos(th)+(k==='kid'?.35:0);relabel(GR.lab,k==='crate'?'562 N':k==='box'?'5.0 kg':'45 kg','#13232b');GR.lab.position.set(cx,cy+(k==='crate'?1.0:.85),0);GR.lab.visible=cm!=='ride';
   const q=rF(S,P),sc=1.7/q.W,dd=[-Math.cos(th),-Math.sin(th)],nn=[-Math.sin(th),Math.cos(th)],sh=hi==='comp'||hi==='fbd'||true;
   setArrow(TH,GR.wt,cx,cy,.75,0,-1,1.7);setArrow(TH,GR.px,cx,cy,.8,dd[0],dd[1],q.par*sc);setArrow(TH,GR.py,cx,cy,.8,-nn[0],-nn[1],q.N*sc);

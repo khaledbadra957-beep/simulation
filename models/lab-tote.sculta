@@ -1,0 +1,10 @@
+# Rebuild: npx -y sculta-3d eval --strict --scene --out models/lab-tote.glb models/lab-tote.sculta
+# Z up. Three (x, y, z) maps to (x, -z, y). Plastic storage box for the friction and ramp labs: a 1 m cube centred on the origin, like the old box.
+# The lab paints "body" with its own colour (teal, brass when highlighted). "rim", "base" and "grips" are dark trim.
+_c4 = [(-1,-1),(-1,1),(1,-1),(1,1)]
+_slot = box(0.36,0.2,0.12)
+body = box(0.96,0.96,0.9,at=(0,0,-0.02)) | bevel(vertical,0.08,segs=2) | cut(_slot,at=[(0,0.5,0.22),(0,-0.5,0.22)]) | mat("tote_body",color=(0.04,0.42,0.53),roughness=0.5)
+rim = box(1.0,1.0,0.08,at=(0,0,0.46)) | bevel(vertical,0.09,segs=2) | cut(box(0.84,0.84,0.3,at=(0,0,0.5))) | mat("tote_rim",color=(0.08,0.14,0.17),roughness=0.55)
+base = box(0.92,0.92,0.04,at=(0,0,-0.48)) | bevel(vertical,0.06,segs=2) | mat("tote_base",color=(0.08,0.14,0.17),roughness=0.7)
+grips = box(0.3,0.04,0.06,at=[(0,0.455,0.25),(0,-0.455,0.25)]) | mat("tote_grip",color=(0.08,0.14,0.17),roughness=0.6)
+ribs = box(0.03,0.04,0.5,at=[(a*0.3,b*0.48,-0.15) for (a,b) in _c4]) | add(box(0.04,0.03,0.5,at=[(b*0.48,a*0.3,-0.15) for (a,b) in _c4])) | mat("tote_rib",color=(0.08,0.14,0.17),roughness=0.6)

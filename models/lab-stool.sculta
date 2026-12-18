@@ -1,0 +1,4 @@
+# Lab stool. Origin is the stool centre on the floor. Old shapes: seat r .18-.2, .06 thick at height .59-.65, one post. Z up.
+seat = cyl(0.19, 0.06, segs=36, z0=0.59) | bevel(top_rim, 0.025, segs=3) | bevel(bottom_rim, 0.01) | mat("stool_seat", color=(0.18, 0.28, 0.35), roughness=0.55)
+legs = union([tube([(0.12*cos(pi*i/2 + pi/4), 0.12*sin(pi*i/2 + pi/4), 0.6), (0.18*cos(pi*i/2 + pi/4), 0.18*sin(pi*i/2 + pi/4), 0.02)], r=0.016) for i in range(4)] + [torus(0.15, 0.011, segs=40, rings=8, at=(0, 0, 0.22)), cyl(0.13, 0.03, segs=28, z0=0.56)]) | mat("stool_metal", color=(0.6, 0.65, 0.67), metallic=0.6, roughness=0.35)
+feet = union([cyl(0.024, 0.025, segs=12, z0=0, at=(0.182*cos(pi*i/2 + pi/4), 0.182*sin(pi*i/2 + pi/4), 0)) for i in range(4)]) | mat("stool_feet", color=(0.08, 0.08, 0.09), roughness=0.9)

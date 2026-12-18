@@ -53,6 +53,18 @@
    labels();
    panel.scrollTop = active ? 0 : scroll;
    (active ? exit : enter).focus({preventScroll:true});
+   if(active){
+    const connect=()=>window.FloatingLab?.connect(host);
+    if(window.FloatingLab)connect();
+    else{
+      let script=document.querySelector('script[src="floating-lab.js"]');
+      if(!script){
+        script=document.createElement('script');script.src='floating-lab.js';
+        script.onerror=()=>script.remove();document.head.append(script);
+      }
+      script.addEventListener('load',connect,{once:true});
+    }
+  }
    refresh();
   }
   enter.addEventListener('click',async () => {
@@ -92,6 +104,7 @@
    for (const target of [host,panel,document.documentElement]) observer.observe(target,{attributeFilter:['lang']});
    anchor.append(enter);
    host.prepend(tools);
+   if(active)queueMicrotask(()=>window.FloatingLab?.connect(host));
    labels();
   };
  }

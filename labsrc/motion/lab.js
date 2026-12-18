@@ -76,6 +76,11 @@ RD.three={fov:m=>m==='ride'?70:45,
   const cab=new TH.Mesh(new TH.BoxGeometry(2,.8,1.7),new TH.MeshStandardMaterial({color:0x13232b,roughness:.3}));cab.position.set(-.3,1.65,0);car.add(cab);
   const wg=new TH.CylinderGeometry(.42,.42,.3,14),wm=new TH.MeshStandardMaterial({color:0x222222});GR.wheels=[];[[-1.3,.9],[1.3,.9],[-1.3,-.9],[1.3,-.9]].forEach(([a,b])=>{const w=new TH.Mesh(wg,wm);w.rotation.x=Math.PI/2;w.position.set(a,.42,b);car.add(w);GR.wheels.push(w)});
   GR.car=car;GR.body=body;sc.add(car);
+  ModelKit.mount(TH,'road-car',()=>GR.body===body&&!!car.parent,parts=>{
+   // Sculta car: the body keeps the lab's own material, so its colour and highlight stay the same. Each spinning wheel gets a copy of the model wheel.
+   parts.body.traverse(m=>{if(m.isMesh)m.material=body.material});body.geometry.dispose();body.geometry=new TH.BufferGeometry();body.position.y=0;cab.visible=false;
+   ['cabin','roof','pillars','bumpers','grille','heads','tails'].forEach(n=>parts[n]&&car.add(parts[n]));body.add(parts.body);
+   GR.wheels.forEach(w=>{w.geometry=new TH.BufferGeometry();['wheel','rim','hubcap'].forEach(n=>parts[n]&&w.add(parts[n].clone(true)))})});
   GR.dots=new TH.InstancedMesh(new TH.SphereGeometry(.35,12,8),new TH.MeshStandardMaterial({color:0x13232b}),TMAX+1);GR.dots.position.y=.4;sc.add(GR.dots);
   GR.varr=[];for(let i=0;i<=TMAX;i++){const a=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),1,0x1e8a55,.6,.4);a.visible=false;sc.add(a);GR.varr.push(a)}
   GR.acc=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),2,0xd9534f,.8,.55);sc.add(GR.acc)},
