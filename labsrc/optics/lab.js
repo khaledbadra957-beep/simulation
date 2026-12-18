@@ -1361,9 +1361,10 @@ function changeLanguage(L,origin){
  const guide=document.querySelector('.lg-btn .gtxt');if(guide)guide.textContent=tr(L,'Guide','الدليل');
  const reset=document.querySelector('.lg-nav .btn-reset');if(reset){reset.title=tr(L,'Reset','إعادة الضبط');reset.setAttribute('aria-label',reset.title)}
  const titles={
-  home:word('Home','الرئيسية'),intro:word('Mirrors 3D','المرايا ثلاثية الأبعاد'),mirrors:word('Mirrors 2D','المرايا ثنائية الأبعاد'),
-  refraction3d:word('Refraction 3D','الانكسار ثلاثي الأبعاد'),refraction:word('Refraction 2D','الانكسار ثنائي الأبعاد'),
-  lenses3d:word('Lenses 3D','العدسات ثلاثية الأبعاد'),lenses:word('Lenses 2D','العدسات ثنائية الأبعاد'),chal:word('Challenge','التحدي')
+  // One page per topic (Mr Khaled, Dec 19): the bar shows the topic; the 2D/3D switch picks the view.
+  home:word('Home','الرئيسية'),intro:word('Mirrors','المرايا'),mirrors:word('Mirrors','المرايا'),
+  refraction3d:word('Refraction','الانكسار'),refraction:word('Refraction','الانكسار'),
+  lenses3d:word('Lenses','العدسات'),lenses:word('Lenses','العدسات'),chal:word('Challenge','التحدي')
  };
  for(const entry of LAB.screens){
   entry.name=titles[entry.id][L];
@@ -2883,3 +2884,90 @@ function renderQuiz(){
 $('#qNext').onclick=nextQ;$('#quizLang').onclick=()=>changeLanguage(ar(opticsLang)?'en':'ar','chal');
 LAB.reset=()=>{if(flatLessons.has(tab))flatLessons.get(tab).reset();else if(tab==='mirrors'&&mirrorLesson.active())mirrorLesson.reset();else if(tab==='chal'){attempts=pointsScored=0;nextQ()}else opticsKits[tab]?.goBeat(0)};
 addEventListener('resize',drawAll);readColors();nextQ();themeLabel();drawAll();
+
+
+/* VIEW SWITCH (Mr Khaled, Dec 19): one page per topic. Each topic shows ONE view at a time, 2D or 3D,
+   with a 2D/3D switch on the view and in full screen. The lab still has a screen for each view
+   (so links like #lenses keep working), but the bar shows one button per topic. */
+const viewSwitch=(()=>{
+ const to2={intro:'mirrors',refraction3d:'refraction',lenses3d:'lenses'},to3={mirrors:'intro',refraction:'refraction3d',lenses:'lenses3d'};
+ const KEY='optics:view',root=document.documentElement,t=(en,arb)=>tr(opticsLang,en,arb);
+ let mode='3d';try{mode=localStorage.getItem(KEY)==='2d'?'2d':'3d'}catch(e){}
+ const screen=()=>root.dataset.screen||'';
+ const save=v=>{mode=v;try{localStorage.setItem(KEY,v)}catch(e){}};
+ const isFull=()=>!!(document.fullscreenElement||document.querySelector('.screen.sk-expanded')||root.classList.contains('opt-full'));
+ function pill(){
+  const g=document.createElement('div');g.className='opt-view';g.setAttribute('role','group');
+  g.innerHTML='<button type="button" data-view="2d">2D</button><button type="button" data-view="3d">3D</button>';
+  g.addEventListener('pointerdown',e=>e.stopPropagation());
+  g.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)go(b.dataset.view)});
+  return g;
+ }
+ function fullButton(){
+  const b=document.createElement('button');b.type='button';b.className='opt-full-btn';
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span></span>';
+  b.addEventListener('pointerdown',e=>e.stopPropagation());
+  b.onclick=()=>{if(isFull())leave();else enter2d()};
+  return b;
+ }
+ function stage(){return document.querySelector('.screen:not([hidden]) .mr-stage')}
+ function enter2d(){
+  const st=stage();if(!st)return;
+  root.classList.add('opt-full');st.classList.add('opt-full-on');
+  if(document.fullscreenEnabled&&st.requestFullscreen)st.requestFullscreen().catch(()=>{});
+  label();
+ }
+ async function leave(){
+  if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}
+  document.querySelectorAll('dialog[open]').forEach(d=>{if(d.querySelector('.screen.sk-expanded'))d.close()});
+  root.classList.remove('opt-full');document.querySelectorAll('.opt-full-on').forEach(e=>e.classList.remove('opt-full-on'));
+  label();
+ }
+ async function go(v){
+  const cur=screen(),next=v==='2d'?to2[cur]||(to3[cur]&&cur):to3[cur]||(to2[cur]&&cur);
+  save(v);if(!next||next===cur){label();return}
+  const full=isFull();
+  if(full)await leave();
+  if(location.hash.slice(1)!==next)location.hash=next;
+  await new Promise(r=>setTimeout(r,80));
+  if(full){
+   if(v==='3d')document.querySelector('.screen:not([hidden]) .sk-expand')?.click();
+   else enter2d();
+  }
+  label();
+ }
+ function label(){
+  const cur=screen();
+  if(to2[cur])save('3d');else if(to3[cur])save('2d');
+  document.querySelectorAll('.opt-view').forEach(g=>{
+   g.setAttribute('aria-label',t('View','العرض'));
+   g.querySelectorAll('[data-view]').forEach(b=>{const on=b.dataset.view===mode;b.setAttribute('aria-pressed',String(on));
+    b.title=b.dataset.view==='2d'?t('Flat drawing','رسم مسطّح'):t('3D model','نموذج ثلاثي الأبعاد')});
+  });
+  const full=root.classList.contains('opt-full');
+  document.querySelectorAll('.opt-full-btn').forEach(b=>{const s=full?t('Exit full screen','الخروج من ملء الشاشة'):t('Full screen','ملء الشاشة');
+   b.querySelector('span').textContent=s;b.setAttribute('aria-label',s);b.title=s});
+ }
+ function mount(){
+  // the switch on every 3D view (inside .scene, so it stays visible in full screen) and on every 2D drawing
+  document.querySelectorAll('#p-mirrors .scene,#p-refraction .scene,#p-lenses .scene').forEach(sc=>{if(!sc.querySelector('.opt-view'))sc.append(pill())});
+  // inside the drawing itself: on phones the stage box is display:contents and has no box of its own
+  // a small row of its own just above each 2D drawing, so the buttons never cover the drawing
+  document.querySelectorAll('#p-mirrors .mr-board,#p-bend .mr-board,#p-focus .mr-board').forEach(bd=>{
+   if(bd.previousElementSibling?.classList.contains('opt-bar'))return;
+   const row=document.createElement('div');row.className='opt-bar';row.append(pill(),fullButton());bd.before(row);
+  });
+  label();
+ }
+ // keep the chosen view when moving to another topic (bar and home picker)
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('.lg-nav [data-ph],.lg-home [data-ph]');if(!b)return;
+  const id=b.dataset.ph,want=mode==='2d'?to2[id]:to3[id];
+  if(want&&want!==id){e.preventDefault();e.stopPropagation();if(document.querySelector('.lg-home'))document.querySelector('.lg-home').remove();location.hash=want}
+ },true);
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&root.classList.contains('opt-full')){root.classList.remove('opt-full');document.querySelectorAll('.opt-full-on').forEach(e=>e.classList.remove('opt-full-on'));label()}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('opt-full')&&!document.fullscreenElement)leave()});
+ new MutationObserver(()=>{mount()}).observe(root,{attributes:true,attributeFilter:['data-screen','lang']});
+ return {mount,label};
+})();
+setTimeout(viewSwitch.mount,0);
