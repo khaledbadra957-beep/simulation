@@ -5,24 +5,44 @@
  "tag": "Physics · G12",
  "tabs": [
   [
+   "fields3d",
+   "Fields 3D"
+  ],
+  [
    "fields",
-   "Fields"
+   "Fields 2D"
+  ],
+  [
+   "wires3d",
+   "Wires and coils 3D"
   ],
   [
    "wires",
-   "Wires and coils"
+   "Wires and coils 2D"
+  ],
+  [
+   "force3d",
+   "Force on a wire 3D"
   ],
   [
    "force",
-   "Force on a wire"
+   "Force on a wire 2D"
+  ],
+  [
+   "motor3d",
+   "Motor 3D"
   ],
   [
    "motor",
-   "Motor"
+   "Motor 2D"
+  ],
+  [
+   "charges3d",
+   "Charges 3D"
   ],
   [
    "charges",
-   "Charges"
+   "Charges 2D"
   ],
   [
    "chal",
@@ -54,11 +74,11 @@
   "start": ".sk-wrap .transport .btn.primary"
  },
  "ph": {
-  "intro": "[data-tab=\"fields\"]",
+  "intro": "[data-tab=\"fields3d\"]",
   "game": "[data-tab=\"chal\"]",
   "ex": "[data-tab=\"force\"]"
  },
- "prep": "(()=>{const go=(k,n,t)=>{if(!window[k])drawAll();const K=window[k];if(K){K.goBeat(n);if(t!=null)K.state.t=t}};if(tab==='fields')go('__mgFields',0,1.2);if(tab==='wires')go('__mgWires',4,1.5);if(tab==='force')go('__mgForce',0,1.2);if(tab==='motor')go('__mgMotor',0,0);if(tab==='charges')go('__mgCharges',0,1.8)})()",
+ "prep": "(()=>{const go=(k,n,t)=>{if(!window[k])drawAll();const K=window[k];if(K){if(K.goBeat)K.goBeat(n);if(t!=null)K.state.t=t}};if(tab==='fields3d')go('__mgFields3d',0,1.2);if(tab==='fields')go('__mgFields',0,1.2);if(tab==='wires3d')go('__mgWires3d',4,1.5);if(tab==='wires')go('__mgWires',0,1.5);if(tab==='force3d')go('__mgForce3d',0,1.2);if(tab==='force')go('__mgForce',0,1.2);if(tab==='motor3d')go('__mgMotor3d',0,0);if(tab==='motor')go('__mgMotor',0,0);if(tab==='charges3d')go('__mgCharges3d',0,1.8);if(tab==='charges')go('__mgCharges',0,1.8)})()",
  "cardscreen": "fields",
  "guide": {
   "big": "Moving electric charges make magnetic fields, and magnetic fields push on moving charges. Field lines point from N to S outside a magnet. Three right-hand rules link current, field and force: F = ILB on a wire (driving a DC motor) and F = qvB on a single charge.",

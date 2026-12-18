@@ -1,9 +1,14 @@
 <main class="screens">
- <section class="screen" id="p-fields" data-screens="intro fields" role="tabpanel" aria-label="Fields"></section>
- <section class="screen" id="p-wires" data-screens="wires" role="tabpanel" hidden aria-label="Wires and coils"></section>
- <section class="screen" id="p-force" data-screens="force" role="tabpanel" hidden aria-label="Force on a wire"></section>
- <section class="screen" id="p-motor" data-screens="motor" role="tabpanel" hidden aria-label="Motor"></section>
- <section class="screen" id="p-charges" data-screens="charges" data-no-num="1" role="tabpanel" hidden aria-label="Charges"></section>
+ <section class="screen mag-3d" id="p-fields3d" data-screens="intro fields3d" role="tabpanel" aria-label="Fields 3D"></section>
+ <section class="screen mag-2d" id="p-fields" data-screens="fields" role="tabpanel" hidden aria-label="Fields 2D"></section>
+ <section class="screen mag-3d" id="p-wires3d" data-screens="wires3d" role="tabpanel" hidden aria-label="Wires and coils 3D"></section>
+ <section class="screen mag-2d" id="p-wires" data-screens="wires" role="tabpanel" hidden aria-label="Wires and coils 2D"></section>
+ <section class="screen mag-3d" id="p-force3d" data-screens="force3d" role="tabpanel" hidden aria-label="Force on a wire 3D"></section>
+ <section class="screen mag-2d" id="p-force" data-screens="force" role="tabpanel" hidden aria-label="Force on a wire 2D"></section>
+ <section class="screen mag-3d" id="p-motor3d" data-screens="motor3d" role="tabpanel" hidden aria-label="Motor 3D"></section>
+ <section class="screen mag-2d" id="p-motor" data-screens="motor" role="tabpanel" hidden aria-label="Motor 2D"></section>
+ <section class="screen mag-3d" id="p-charges3d" data-screens="charges3d" data-no-num="1" role="tabpanel" hidden aria-label="Charges 3D"></section>
+ <section class="screen mag-2d" id="p-charges" data-screens="charges" data-no-num="1" role="tabpanel" hidden aria-label="Charges 2D"></section>
  <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden><div class="solo-in" id="chalBox">
   <div class="benchhead"><h2 id="chalH2">Challenge</h2><span class="grow"></span><button class="btn" id="qLang" type="button" lang="ar">عربي</button><span class="mono" id="score">Score 0 / 0</span></div>
   <p class="q" id="qText"></p><div class="opts" id="qOpts"></div><p class="status" id="qStatus" aria-live="polite" hidden></p>
@@ -14,4 +19,4 @@
 <script src="look3d.js" data-auto></script>
 <script src="model-kit.js"></script>
 <script src="sim-kit.js"></script>
-<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'fields', simple: true }, { id: 'fields', name: 'Fields', tab: 'fields' }, { id: 'wires', name: 'Wires and coils', tab: 'wires' }, { id: 'force', name: 'Force on a wire', tab: 'force' }, { id: 'motor', name: 'Motor', tab: 'motor' }, { id: 'charges', name: 'Charges', tab: 'charges' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the lab scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or switch view.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'fields3d', simple: true }, { id: 'fields3d', name: 'Fields 3D', tab: 'fields3d' }, { id: 'fields', name: 'Fields 2D', tab: 'fields' }, { id: 'wires3d', name: 'Wires and coils 3D', tab: 'wires3d' }, { id: 'wires', name: 'Wires and coils 2D', tab: 'wires' }, { id: 'force3d', name: 'Force on a wire 3D', tab: 'force3d' }, { id: 'force', name: 'Force on a wire 2D', tab: 'force' }, { id: 'motor3d', name: 'Motor 3D', tab: 'motor3d' }, { id: 'motor', name: 'Motor 2D', tab: 'motor' }, { id: 'charges3d', name: 'Charges 3D', tab: 'charges3d' }, { id: 'charges', name: 'Charges 2D', tab: 'charges' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the lab scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or switch view.' } ], onScreen: function(id){ if (window.__magScreen) window.__magScreen(id); setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
