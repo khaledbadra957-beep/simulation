@@ -36,7 +36,7 @@
   };
   var CSS = '' +
     '.sk-quality-card{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;background:var(--surface,#fff);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 2px 12px #0003}.sk-quality-card p{margin:0 0 8px}.sk-quality-card button+button{margin-inline-start:6px}' +
-    '.sk-wrap .scene{touch-action:none;cursor:grab}.sk-wrap .scene.sk-drag{cursor:grabbing}' +
+    '.sk-wrap .scene{touch-action:none;cursor:grab}.sk-wrap .scene.sk-drag{cursor:grabbing}.sk-wrap .scene.sk-tappable:not(.sk-drag){cursor:pointer}' +
     '.sk-cap{font:700 17px/1.3 var(--body);margin:0;color:var(--ink)}' +
     '.sk-capt{margin:0;font-size:15px;line-height:1.45;color:var(--ink);overflow-wrap:break-word}' +
     '.sk-dots{display:flex;gap:6px;align-items:center;flex-wrap:wrap}' +
@@ -407,9 +407,27 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
     function setCam(m, user, now) { var from = cam.cur || camTarget(camMode); camMode = m; if (user) beat = beat; cam.yaw = 0; cam.pitch = 0;
       [].forEach.call(camSeg.children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.cam === m)); });
       cam.from = { pos: from.pos.slice(), look: from.look.slice() }; cam.t = now || reduced ? 1 : 0; label(); }
-    function bindDrag() { var down = null;
-      scene.addEventListener('pointerdown', function (e) { if (!use3d || (M.ownsPointer && M.ownsPointer(state, P))) return; down = { x: e.clientX, y: e.clientY }; scene.classList.add('sk-drag'); try { scene.setPointerCapture(e.pointerId); } catch (x) {} });
-      scene.addEventListener('pointermove', function (e) { if (!down) return; var dx = (e.clientX - down.x) / 200, dy = (e.clientY - down.y) / 200; down = { x: e.clientX, y: e.clientY };
+    /* Tap a 3D part: a lab marks meshes with userData.part = 'id' and gives M.three.tap(id, state, P, info).
+       A tap is a press and release that moves less than 5 px; a drag still turns the camera.
+       id is null when the tap misses every part, so the lab can close its card. */
+    var ray = null, hoverAt = 0;
+    function partAt(e) { if (!use3d || !S3 || !C3 || !three) return null; var TH = three, r = scene.getBoundingClientRect(); if (!r.width || !r.height) return null;
+      ray = ray || new TH.Raycaster(); ray.setFromCamera(new TH.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), C3);
+      var hits = ray.intersectObjects(S3.children, true);
+      for (var i = 0; i < hits.length; i++) { var o = hits[i].object; if (!o.visible) continue;
+        while (o && !(o.userData && o.userData.part)) o = o.parent; if (o) return { id: o.userData.part, object: o, point: hits[i].point }; }
+      return null; }
+    function bindDrag() { var down = null, start = null;
+      scene.addEventListener('pointerdown', function (e) { if (!use3d || (M.ownsPointer && M.ownsPointer(state, P))) return; down = { x: e.clientX, y: e.clientY }; start = { x: e.clientX, y: e.clientY }; scene.classList.add('sk-drag'); try { scene.setPointerCapture(e.pointerId); } catch (x) {} });
+      scene.addEventListener('pointerup', function (e) {
+        if (!start || !M.three || !M.three.tap) { start = null; return; }
+        var moved = Math.hypot(e.clientX - start.x, e.clientY - start.y); start = null;
+        if (moved >= 5) return; var hit = partAt(e);
+        M.three.tap(hit ? hit.id : null, state, P, { x: e.clientX, y: e.clientY, point: hit && hit.point, object: hit && hit.object, host: host, scene: scene, lang: L });
+        draw(); });
+      scene.addEventListener('pointermove', function (e) {
+        if (!down && M.three && M.three.tap && e.pointerType === 'mouse') { var now = performance.now(); if (now - hoverAt > 90) { hoverAt = now; scene.classList.toggle('sk-tappable', !!partAt(e)); } }
+        if (!down) return; var dx = (e.clientX - down.x) / 200, dy = (e.clientY - down.y) / 200; down = { x: e.clientX, y: e.clientY };
         if (camMode === 'ride') { cam.yaw -= dx; cam.pitch -= dy; } else { cam.az -= dx; cam.el += dy; if (camMode === 'zoom') setCam('observer', true, true); } });
       ['pointerup', 'pointercancel'].forEach(function (k) { scene.addEventListener(k, function () { down = null; scene.classList.remove('sk-drag'); }); });
       scene.addEventListener('wheel', function (e) { if (!use3d || camMode === 'ride') return; e.preventDefault(); cam.dist = Math.max(.35, Math.min(2.2, cam.dist * (e.deltaY > 0 ? 1.08 : .93))); }, { passive: false });
