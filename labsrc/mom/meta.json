@@ -4,30 +4,17 @@
  "desc": "Stop a car gently or against a wall, drop an egg on the floor or a pillow, crash carts that bounce or stick, explore recoil (skaters, astronaut thruster Example 4, boat), spin a figure skater (angular momentum Example 2), and crash cars on ice, in 3D. Momentum, impulse, angular momentum (L = Iω) and kinetic energy (KE = p²/2m), Inspire Physics Module 9, in English or Arabic.",
  "tag": "Physics · G10",
  "tabs": [
-  [
-   "stop",
-   "Impulse"
-  ],
-  [
-   "track",
-   "Collisions"
-  ],
-  [
-   "crash",
-   "Car crashes"
-  ],
-  [
-   "recoil",
-   "Recoil"
-  ],
-  [
-   "spin",
-   "Spin"
-  ],
-  [
-   "chal",
-   "Challenge"
-  ]
+  ["stop3d", "Impulse 3D"],
+  ["stop", "Impulse 2D"],
+  ["track3d", "Collisions 3D"],
+  ["track", "Collisions 2D"],
+  ["crash3d", "Car crashes 3D"],
+  ["crash", "Car crashes 2D"],
+  ["recoil3d", "Recoil 3D"],
+  ["recoil", "Recoil 2D"],
+  ["spin3d", "Spin 3D"],
+  ["spin", "Spin 2D"],
+  ["chal", "Challenge"]
  ],
  "colors": [
   "hot"
@@ -54,11 +41,11 @@
   "start": ".sk-wrap .transport .btn.primary"
  },
  "ph": {
-  "intro": "[data-tab=\"stop\"]",
+  "intro": "[data-tab=\"stop3d\"]",
   "game": "[data-tab=\"chal\"]",
   "ex": "[data-tab=\"track\"]"
  },
- "prep": "(()=>{const go=(k,n)=>{if(!window[k])drawAll();const K=window[k];if(K){K.goBeat(n);K.state.t=K.state.end-.001}};if(tab==='stop')go('__moStop',2);if(tab==='track')go('__moTrack',1);if(tab==='crash')go('__moCrash',1);if(tab==='recoil')go('__moRecoil',1);if(tab==='spin')go('__moSpin',1)})()",
+ "prep": "(()=>{const id=tab==='intro'?'stop3d':tab;if(!window.moKits?.[id])drawAll();const K=window.moKits?.[id];if(K){if(id.endsWith('3d'))K.goBeat(id.startsWith('stop')?2:1);K.state.t=K.state.end-.001}})()",
  "cardscreen": "stop",
  "guide": {
   "big": "Momentum p = mv. A force acting for a time changes it: FΔt = Δp. In an isolated system the total momentum stays the same in every collision; kinetic energy (KE = p²/2m) stays the same only when the collision is elastic.",
