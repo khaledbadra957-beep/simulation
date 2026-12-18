@@ -70,6 +70,7 @@ const SCREEN_TITLES={
  chal:{en:'Challenge',ar:'التحدي'}
 };
 const KITS={};
+const TAP_BOARDS={}; /* Tap-a-part controllers for the four 2D screens */
 const PANEL_OPEN={}; /* Remember More settings & How to calculate open state across re-renders */
 
 function syncChromeLang(L){
@@ -101,6 +102,7 @@ function syncLanguage(L,origin){
  Object.entries(KITS).forEach(([id,kit])=>{
   if(id!==origin&&kit)kit.setLang(L);
  });
+ Object.values(TAP_BOARDS).forEach(tb=>{if(tb)tb.setLang(L)});
  syncChromeLang(L);
  syncChalUI();
  lastG=-1;nextQ();chalRenderedLang=L;
@@ -287,6 +289,11 @@ function ensureCalmPanel(host,specId,L,cfg){
 
  let more=gCtl.querySelector('.grav-more');
  if(!more){
+  /* Optional calm tip line on 2D screens (values changed by tapping parts) */
+  if(cfg.tip){
+   const tip=document.createElement('p');tip.className='grav-tip';
+   gCtl.appendChild(tip);
+  }
   /* Optional primary action button right inside Controls (e.g. Cannon Fire) */
   if(cfg.buildPrimary)cfg.buildPrimary(gCtl);
 
@@ -298,7 +305,7 @@ function ensureCalmPanel(host,specId,L,cfg){
   more.addEventListener('toggle',()=>{PANEL_OPEN[pKey].more=more.open});
   calcDet.addEventListener('toggle',()=>{PANEL_OPEN[pKey].calc=calcDet.open});
 
-  /* Move any secondary sliders inside More settings so at most 3 controls stay visible */
+  /* Move backup/secondary sliders inside More settings */
   (cfg.hideSliders||[]).forEach(pid=>{
    const inp=gCtl.querySelector('#sk-'+specId+'-'+pid);
    const fld=inp&&inp.closest('.field');
@@ -320,6 +327,8 @@ function ensureCalmPanel(host,specId,L,cfg){
   gCtl.appendChild(more);
  }
 
+ const tipEl=gCtl.querySelector('.grav-tip');
+ if(tipEl&&cfg.tip)tipEl.textContent=isoAr(A?cfg.tip.ar:cfg.tip.en,L);
  more.lang=L;more.dir=A?'rtl':'ltr';
  more.querySelector(':scope > summary').textContent=A?'إعدادات أخرى':'More settings';
  more.querySelector('.grav-calc > summary').textContent=A?'طريقة الحساب':'How to calculate';
@@ -328,107 +337,238 @@ function ensureCalmPanel(host,specId,L,cfg){
  return {gStory,gCtl,more,workEl};
 }
 
-/* ---------- Reusable SVG Round Handle Overlay (mouse + touch + keyboard role="slider", 44px hit target) ---------- */
+/* ---------- Tap-a-part Card + Round Handle Board (2D screens, modeled on optics 4797be5) ---------- */
 const SVG_NS='http://www.w3.org/2000/svg';
 function svgEl(tag,attrs){
  const e=document.createElementNS(SVG_NS,tag);
  if(attrs)Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));
  return e;
 }
-function ensureHandleOverlay(host,id,cfg){
+function createTapBoard(host,specId,cfg){
  const scene=host.querySelector('.scene');if(!scene)return null;
  let svg=scene.querySelector('svg.grav-handles');
  if(!svg){
   svg=svgEl('svg',{class:'grav-handles','aria-hidden':'false'});
   scene.appendChild(svg);
  }
- let g=svg.querySelector('[data-knob="'+id+'"]');
- if(!g){
-  g=svgEl('g',{
+ const card=document.createElement('div');
+ card.className='grav-card';card.hidden=true;card.setAttribute('role','dialog');
+ scene.append(card);
+
+ let pick=null,press=null,drag=null,lastPt={x:0,y:0},lastTrigger=null;
+ const partsMap={};
+
+ /* Build focusable [data-pick] hit targets first, then [data-knob] handle on top */
+ (cfg.parts||[]).forEach(p=>{
+  const el=svgEl(p.tag||'rect',{
+   class:'grav-pick',
+   'data-pick':p.id,
+   tabindex:'0',
+   role:'button',
+   'aria-label':p.aria.en
+  });
+  if(p.stroke)el.setAttribute('data-stroke','1');
+  svg.appendChild(el);
+  partsMap[p.id]={el,def:p};
+ });
+
+ let knobG=null;
+ if(cfg.knob){
+  knobG=svgEl('g',{
    class:'grav-knob',
-   'data-knob':id,
-   'data-axis':cfg.axis||'xy',
+   'data-knob':cfg.knob.id,
+   'data-tap-part':cfg.knob.tapPart,
+   'data-axis':cfg.knob.axis||'xy',
    tabindex:'0',
    role:'slider',
-   'aria-valuemin':cfg.min,
-   'aria-valuemax':cfg.max,
-   'aria-valuenow':cfg.min
+   'aria-valuemin':cfg.knob.min,
+   'aria-valuemax':cfg.knob.max,
+   'aria-valuenow':cfg.knob.min
   });
   const hit=svgEl('circle',{class:'hit',cx:0,cy:0,r:24,fill:'transparent'});
-  const ring=svgEl('circle',{class:'ring',cx:0,cy:0,r:11,fill:'#0f2233',stroke:cfg.color||'#0A6A88','stroke-width':2.5});
-  const glyph=svgEl('path',{class:'glyph',fill:cfg.color||'#0A6A88',d:'M-6.5 0l4 -3.6v7.2ZM6.5 0l-4 -3.6v7.2Z'});
-  g.append(hit,ring,glyph);
-  svg.appendChild(g);
+  const ring=svgEl('circle',{class:'ring',cx:0,cy:0,r:11,fill:'#0f2233',stroke:cfg.knob.color||'#0A6A88','stroke-width':2.5});
+  const glyph=svgEl('path',{class:'glyph',fill:cfg.knob.color||'#0A6A88',d:'M-6.5 0l4 -3.6v7.2ZM6.5 0l-4 -3.6v7.2Z'});
+  knobG.append(hit,ring,glyph);
+  svg.appendChild(knobG);
+ }
 
-  let pid=null;
-  const startDrag=e=>{
-   e.preventDefault();e.stopPropagation();
-   pid=e.pointerId;
-   try{g.setPointerCapture(pid)}catch(_){}
-   if(cfg.onStart)cfg.onStart(e,scene.getBoundingClientRect());
+ function stepper(key,name,symbol){
+  const L=gravLang;
+  return '<div class="grav-stepper"><span>'+isoAr(name,L)+(symbol?' '+bdi(symbol):'')+'</span>'+
+   '<button type="button" data-step="'+key+'" data-dir="-1" aria-label="'+tr(L,'Less','أقل')+': '+name+'">−</button>'+
+   '<output dir="ltr" data-out="'+key+'"></output>'+
+   '<button type="button" data-step="'+key+'" data-dir="1" aria-label="'+tr(L,'More','أكثر')+': '+name+'">+</button></div>';
+ }
+ function buildCard(){
+  if(!pick)return;
+  const L=gravLang,A=ar(L);
+  const spec=cfg.buildCard(pick,L,stepper);
+  card.dir=A?'rtl':'ltr';card.lang=L;
+  card.innerHTML='<div class="grav-card-head"><strong>'+isoAr(spec.title,L)+'</strong>'+
+   '<button type="button" class="grav-card-x" data-close aria-label="'+tr(L,'Close','إغلاق')+'">×</button></div>'+
+   '<p class="grav-card-means" data-out="means"></p>'+(spec.body||'');
+  card.setAttribute('aria-label',spec.title);
+ }
+ function refreshCard(){
+  if(!pick||card.hidden)return;
+  const L=gravLang;
+  const set=(k,v,isHtml)=>{
+   const el=card.querySelector('[data-out="'+k+'"]');
+   if(!el)return;
+   if(isHtml){if(el.innerHTML!==v)el.innerHTML=v}
+   else{const txt=isoAr(v,L);if(el.textContent!==txt)el.textContent=txt}
   };
-  g.addEventListener('pointerdown',startDrag);
-  g.addEventListener('pointermove',e=>{
-   if(pid==null||e.pointerId!==pid)return;
-   e.preventDefault();e.stopPropagation();
-   cfg.onDrag(e,scene.getBoundingClientRect());
-  });
-  const endDrag=e=>{
-   if(pid==null||(e&&e.pointerId!=null&&e.pointerId!==pid))return;
-   pid=null;
-   if(cfg.onEnd)cfg.onEnd();
-  };
-  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>g.addEventListener(ev,endDrag));
-  g.addEventListener('keydown',e=>{
-   const stepDir={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];
-   const pageDir={PageUp:5,PageDown:-5}[e.key];
-   if(e.key==='Home'||e.key==='End'){
-    e.preventDefault();cfg.onKey(e.key==='Home'?'min':'max',e.shiftKey);return;
-   }
-   const dir=stepDir||(pageDir||0);
-   if(!dir)return;
-   e.preventDefault();
-   cfg.onKey(dir,e.shiftKey);
-  });
-  /* Also allow dragging the target object directly on the 2D canvas */
-  if(cfg.hitCanvas){
-   let cpid=null;
-   scene.addEventListener('pointerdown',e=>{
-    if(e.target.closest&&e.target.closest('.grav-knob'))return;
-    const rect=scene.getBoundingClientRect();
-    if(!cfg.hitCanvas(e,rect))return;
-    e.preventDefault();cpid=e.pointerId;
-    try{scene.setPointerCapture(cpid)}catch(_){}
-    if(cfg.onStart)cfg.onStart(e,rect);
-    cfg.onDrag(e,rect);
-   });
-   scene.addEventListener('pointermove',e=>{
-    if(cpid==null||e.pointerId!==cpid)return;
-    e.preventDefault();cfg.onDrag(e,scene.getBoundingClientRect());
-   });
-   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>scene.addEventListener(ev,e=>{
-    if(cpid==null||(e&&e.pointerId!=null&&e.pointerId!==cpid))return;
-    cpid=null;if(cfg.onEnd)cfg.onEnd();
-   }));
+  const lim=cfg.refreshCard(pick,L,set)||{};
+  for(const b of card.querySelectorAll('[data-step]')){
+   const k=b.dataset.step,d=+b.dataset.dir,info=lim[k];
+   if(!info)continue;
+   const off=d<0?info.now<=info.min+1e-9:info.now>=info.max-1e-9;
+   if(b.disabled!==off)b.disabled=off;
   }
  }
- return {
-  svg,g,
-  place(x,y,angDeg,val,valText,label,color){
-   const r=scene.getBoundingClientRect();
-   const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
-   if(svg.getAttribute('viewBox')!==`0 0 ${w} ${h}`)svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
-   const cx=Math.max(16,Math.min(w-16,x)),cy=Math.max(16,Math.min(h-16,y));
-   g.setAttribute('transform',`translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${(angDeg||0).toFixed(1)})`);
-   g.setAttribute('aria-valuenow',String(val));
-   g.setAttribute('aria-valuetext',valText);
-   g.setAttribute('aria-label',label);
-   if(color){
-    g.querySelector('.ring').setAttribute('stroke',color);
-    g.querySelector('.glyph').setAttribute('fill',color);
+ function placeCard(x,y){
+  if(!pick||card.hidden)return;
+  const board=scene.getBoundingClientRect(),narrow=board.width<560;
+  card.classList.toggle('grav-card-dock',narrow);
+  if(narrow){
+   if(card.parentElement!==scene.parentElement)scene.after(card);
+   card.style.left=card.style.top='';return;
+  }
+  if(card.parentElement!==scene)scene.append(card);
+  const cw=card.offsetWidth||290,ch=card.offsetHeight||130,W=board.width,H=board.height;
+  const keep=[...svg.querySelectorAll('[data-pick],[data-knob]')].map(el=>{
+   const r=el.getBoundingClientRect();
+   const isTap=el===lastTrigger;
+   return {l:r.left-board.left,t:r.top-board.top,r:r.right-board.left,b:r.bottom-board.top,w:isTap?6:2};
+  });
+  if(x!=null&&y!=null)keep.push({l:x-board.left-32,t:y-board.top-32,r:x-board.left+32,b:y-board.top+32,w:6});
+  const spots=[[8,8],[Math.max(8,W-cw-8),8],[8,Math.max(8,H-ch-8)],[Math.max(8,W-cw-8),Math.max(8,H-ch-8)]];
+  const cost=([Lx,Ty])=>keep.reduce((sum,k)=>sum+k.w*Math.max(0,Math.min(Lx+cw,k.r)-Math.max(Lx,k.l))*Math.max(0,Math.min(Ty+ch,k.b)-Math.max(Ty,k.t)),0);
+  const [Lx,Ty]=spots.reduce((a,b)=>cost(b)<cost(a)?b:a);
+  card.style.left=Lx+'px';card.style.top=Math.max(8,Ty)+'px';
+ }
+ function openCard(kind,x,y,triggerEl){
+  pick=kind;lastPt={x,y};if(triggerEl)lastTrigger=triggerEl;
+  buildCard();card.hidden=false;refreshCard();placeCard(x,y);
+ }
+ function closeCard(restoreFocus){
+  const wasOpen=!!pick;pick=null;card.hidden=true;
+  if(wasOpen&&restoreFocus&&lastTrigger&&lastTrigger.isConnected)lastTrigger.focus();
+ }
+ function cardAction(e){
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-close')){closeCard(true);return}
+  const k=b.dataset.step,dir=+b.dataset.dir;
+  if(k&&dir){cfg.step(k,dir);refreshCard()}
+ }
+
+ card.addEventListener('click',cardAction);
+ card.addEventListener('pointerdown',e=>e.stopPropagation());
+ card.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeCard(true)}});
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&pick&&tab===specId){e.preventDefault();closeCard(true)}
+ });
+
+ scene.addEventListener('pointerdown',e=>{
+  if(e.target.closest&&e.target.closest('.grav-card'))return;
+  const knobEl=e.target.closest?e.target.closest('[data-knob]'):null;
+  const pickEl=e.target.closest?e.target.closest('[data-pick]'):null;
+  if(!knobEl&&!pickEl){closeCard(false);press=null;return}
+  const tapPart=knobEl?knobEl.dataset.tapPart:pickEl.dataset.pick;
+  const canDrag=!!(cfg.knob&&(knobEl||(pickEl&&cfg.dragParts&&cfg.dragParts.includes(tapPart))));
+  press={x:e.clientX,y:e.clientY,part:tapPart,el:knobEl||pickEl,pid:e.pointerId};
+  if(canDrag){
+   e.preventDefault();
+   drag={pid:e.pointerId,startX:e.clientX,startY:e.clientY,moved:false};
+   try{scene.setPointerCapture(e.pointerId)}catch(_){}
+  }
+ });
+ scene.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pid)return;
+  e.preventDefault();
+  if(!drag.moved){
+   if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<5)return;
+   drag.moved=true;press=null;closeCard(false);
+   if(cfg.knob.onStart)cfg.knob.onStart(e,scene.getBoundingClientRect());
+  }
+  cfg.knob.onDrag(e,scene.getBoundingClientRect());
+ });
+ const finishPointer=e=>{
+  if(drag&&(e.pointerId==null||e.pointerId===drag.pid)){
+   const wasMoved=drag.moved;drag=null;
+   if(wasMoved){if(cfg.knob.onEnd)cfg.knob.onEnd();press=null;return}
+  }
+  if(press&&(e.pointerId==null||e.pointerId===press.pid)){
+   const p=press;press=null;
+   if(e.type==='pointerup'&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<5){
+    openCard(p.part,e.clientX,e.clientY,p.el);
    }
   }
  };
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>scene.addEventListener(ev,finishPointer));
+
+ svg.addEventListener('keydown',e=>{
+  const target=e.target.closest?e.target.closest('[data-pick],[data-knob]'):null;
+  if(!target)return;
+  if(e.key==='Enter'||e.key===' '){
+   e.preventDefault();
+   const r=target.getBoundingClientRect();
+   const partId=target.dataset.pick||target.dataset.tapPart;
+   openCard(partId,r.left+r.width/2,r.top+r.height/2,target);
+   const firstBtn=card.querySelector('button:not([data-close]):not(:disabled)')||card.querySelector('[data-close]');
+   if(firstBtn)firstBtn.focus();
+   return;
+  }
+  if(target.hasAttribute('data-knob')&&cfg.knob){
+   const stepDir={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];
+   const pageDir={PageUp:5,PageDown:-5}[e.key];
+   if(e.key==='Home'||e.key==='End'){e.preventDefault();cfg.knob.onKey(e.key==='Home'?'min':'max',e.shiftKey);refreshCard();return}
+   const dir=stepDir||(pageDir||0);
+   if(!dir)return;
+   e.preventDefault();
+   cfg.knob.onKey(dir,e.shiftKey);
+   refreshCard();
+  }
+ });
+
+ new ResizeObserver(()=>{if(pick)placeCard(lastPt.x,lastPt.y)}).observe(scene);
+
+ const api={
+  svg,card,
+  syncBox(){
+   const r=scene.getBoundingClientRect();
+   const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
+   if(svg.getAttribute('viewBox')!==`0 0 ${w} ${h}`)svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+   return {w,h};
+  },
+  setPart(id,attrs){
+   const p=partsMap[id];if(!p)return;
+   Object.entries(attrs).forEach(([k,v])=>p.el.setAttribute(k,String(v)));
+   const lbl=ar(gravLang)?p.def.aria.ar:p.def.aria.en;
+   if(p.el.getAttribute('aria-label')!==lbl)p.el.setAttribute('aria-label',lbl);
+  },
+  placeKnob(x,y,angDeg,val,valText,label,color){
+   if(!knobG)return;
+   const {w,h}=api.syncBox();
+   const cx=Math.max(16,Math.min(w-16,x)),cy=Math.max(16,Math.min(h-16,y));
+   knobG.setAttribute('transform',`translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${(angDeg||0).toFixed(1)})`);
+   knobG.setAttribute('aria-valuenow',String(val));
+   knobG.setAttribute('aria-valuetext',valText);
+   knobG.setAttribute('aria-label',label);
+   if(color){
+    knobG.querySelector('.ring').setAttribute('stroke',color);
+    knobG.querySelector('.glyph').setAttribute('fill',color);
+   }
+  },
+  refreshCard,
+  closeCard,
+  setLang(){
+   Object.values(partsMap).forEach(p=>p.el.setAttribute('aria-label',ar(gravLang)?p.def.aria.ar:p.def.aria.en));
+   if(pick){buildCard();refreshCard();placeCard(lastPt.x,lastPt.y)}
+  }
+ };
+ TAP_BOARDS[specId]=api;
+ return api;
 }
 
 /* =========================================================
@@ -455,7 +595,7 @@ function lawNote(S,P,L,is2d){
  if(S.ref&&S.ref.kind==='mass')return isoAr(A?'مضاعفة إحدى الكتلتين تضاعف القوة Fg (×2)، ويكبر السهمان معًا.':'Doubling one mass doubles Fg (×2). Both arrows grow together.',L);
  if(S.ref&&S.ref.kind==='dist')return isoAr(A?'مضاعفة المسافة r تقلّل القوة Fg إلى الربع (×¼) وفق التربيع العكسي.':'Doubling the distance r cuts Fg to one quarter (×¼).',L);
  if(Math.abs(P.m1-P.m2)>0.5)return isoAr(A?'حتى مع اختلاف الكتلتين، تجذب كل كرة الأخرى بالقوة نفسها تمامًا.':'Even with unequal masses, both balls pull each other equally.',L);
- if(is2d)return isoAr(A?'تتجاذب كرتا كافندش (7.26 kg) عند 0.30 m بقوة 3.9 × 10⁻⁸ N. اسحب الكرة لتغيير r.':'Two 7.26 kg balls 0.30 m apart attract with 3.9 × 10⁻⁸ N. Drag a ball to change r.',L);
+ if(is2d)return isoAr(A?'تتجاذب كرتا كافندش (7.26 kg) عند 0.30 m بقوة 3.9 × 10⁻⁸ N. انقر أي جزء لتغييره أو اسحب الكرة.':'Two 7.26 kg balls 0.30 m apart attract with 3.9 × 10⁻⁸ N. Tap any part to change it, or drag a ball.',L);
  return isoAr(A?'تتجاذب كرتا كافندش (7.26 kg) عند 0.30 m بقوة متساوية ومتعاكسة 3.9 × 10⁻⁸ N.':'Two 7.26 kg balls 0.30 m apart pull each other equally with 3.9 × 10⁻⁸ N.',L);
 }
 function lawWorkHTML(S,P,L){
@@ -476,6 +616,11 @@ function enhanceLaw(hostSel,specId,is2d,kit,L){
   below.key.innerHTML=keyHTML(LAW_KEY,L);
  }
  ensureCalmPanel(host,specId,L,{
+  tip:is2d?{
+   en:'Tap a ball, the distance line or a force arrow to change it or see what it means.',
+   ar:'انقر إحدى الكرتين أو خط المسافة r أو سهم القوة لتغييره أو لمعرفة معناه.'
+  }:null,
+  hideSliders:is2d?['m1','m2','r']:[],
   buildMore(body){
    const row=document.createElement('div');row.className='grav-actions';
    const mk=(act,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.dataset.act=act;b.onclick=fn;return b};
@@ -550,7 +695,8 @@ function drawLaw2DScene(x,V,C,S,P,hi,withGraph,geomOut){
 
  if(geomOut){
   geomOut.cx=cx;geomOut.cy=cy;geomOut.x1=x1;geomOut.x2=x2;geomOut.r1=r1;geomOut.r2=r2;
-  geomOut.pxPerM=pxPerM;geomOut.trY=trY;
+  geomOut.pxPerM=pxPerM;geomOut.trY=trY;geomOut.dy=Math.min(appRect.y+appRect.h-14,trY+34);
+  geomOut.appRect=appRect;
  }
 
  x.save();x.direction='ltr';
@@ -660,8 +806,8 @@ function drawLaw2DScene(x,V,C,S,P,hi,withGraph,geomOut){
 const GL={};
 function makeLawModule(is2d){
  const hostSel=is2d?'#p-law':'#p-law3d',specId=is2d?'law':'law3d';
- const geom={cx:200,cy:160,x1:140,x2:260,r1:22,r2:22,pxPerM:200,trY:200};
- let handle=null;
+ const geom={cx:200,cy:160,x1:140,x2:260,r1:22,r2:22,pxPerM:200,trY:200,dy:234};
+ let board=null;
  const mod={
   init(P){return {t:0,rVis:P.r,ref:null,pulse:0}},
   onParam(id,v,S){if(S.pulse<=0.92)S.ref=null},
@@ -694,30 +840,70 @@ function makeLawModule(is2d){
    if(is2d){
     const host=$(hostSel),kit=KITS[specId];
     if(host&&kit){
-     if(!handle){
-      handle=ensureHandleOverlay(host,'law-r',{
-       axis:'x',min:0.15,max:1.20,color:'#f59e0b',
-       hitCanvas(e,rect){
-        const px=e.clientX-rect.left,py=e.clientY-rect.top;
-        return Math.hypot(px-geom.x2,py-geom.cy)<geom.r2+18||Math.hypot(px-geom.x1,py-geom.cy)<geom.r1+18;
+     if(!board){
+      board=createTapBoard(host,specId,{
+       dragParts:['ball1','ball2'],
+       parts:[
+        {id:'force',tag:'rect',aria:{en:'Gravitational force Fg: tap to see what it means',ar:'قوة الجذب Fg: انقر لمعرفة معناها'}},
+        {id:'dist',tag:'rect',aria:{en:'Distance between centres r: tap to change',ar:'المسافة بين المركزين r: انقر لتغييرها'}},
+        {id:'ball1',tag:'circle',aria:{en:'Ball 1 mass m₁: tap to change or drag to move',ar:'الكرة 1 كتلتها m₁: انقر لتغييرها أو اسحبها'}},
+        {id:'ball2',tag:'circle',aria:{en:'Ball 2 mass m₂: tap to change or drag to move',ar:'الكرة 2 كتلتها m₂: انقر لتغييرها أو اسحبها'}}
+       ],
+       knob:{
+        id:'law-r',tapPart:'dist',axis:'x',min:0.15,max:1.20,color:'#f59e0b',
+        onDrag(e,rect){
+         const px=e.clientX-rect.left;
+         const half=Math.abs(px-geom.cx);
+         const nr=+(clamp((half*2)/geom.pxPerM,0.15,1.20)).toFixed(2);
+         kit.state.ref=null;
+         setKitParams(hostSel,specId,kit,{r:nr});
+        },
+        onKey(dir,shift){
+         const step=shift?0.05:0.01;
+         const nr=dir==='min'?0.15:dir==='max'?1.20:+(clamp(kit.P.r+dir*step,0.15,1.20)).toFixed(2);
+         kit.state.ref=null;
+         setKitParams(hostSel,specId,kit,{r:nr});
+        }
        },
-       onDrag(e,rect){
-        const px=e.clientX-rect.left;
-        const half=Math.abs(px-geom.cx);
-        const nr=+(clamp((half*2)/geom.pxPerM,0.15,1.20)).toFixed(2);
-        kit.state.ref=null;
-        setKitParams(hostSel,specId,kit,{r:nr});
+       buildCard(part,L,stepper){
+        const A=ar(L);
+        if(part==='ball1')return {title:A?'الكتلة 1 m₁':'Mass 1 m₁',body:stepper('m1',A?'الكتلة 1':'mass 1','m₁')};
+        if(part==='ball2')return {title:A?'الكتلة 2 m₂':'Mass 2 m₂',body:stepper('m2',A?'الكتلة 2':'mass 2','m₂')};
+        if(part==='dist')return {title:A?'المسافة بين المركزين r':'Distance between the centres r',body:stepper('r',A?'المسافة بين المركزين':'distance between the centres','r')};
+        return {title:A?'قوة الجذب Fg':'Gravitational force Fg',body:'<p class="grav-card-num" dir="ltr" data-out="fg"></p>'};
        },
-       onKey(dir,shift){
-        const step=shift?0.05:0.01;
-        const nr=dir==='min'?0.15:dir==='max'?1.20:+(clamp(kit.P.r+dir*step,0.15,1.20)).toFixed(2);
+       refreshCard(part,L,set){
+        const A=ar(L),K=lawCalc(kit.P);
+        set('means',{
+         ball1:A?'الكرة الأولى المتجاذبة. مضاعفة m₁ تضاعف القوة Fg.':'The first attracting ball. Doubling m₁ doubles Fg.',
+         ball2:A?'الكرة الثانية المتجاذبة. تجذب كل كرة الأخرى بالقوة نفسها.':'The second attracting ball. Both balls pull each other equally.',
+         dist:A?'المسافة r بين مركزي الكرتين. مضاعفة r تقلّل القوة إلى الربع (¼).':'Distance r between the centres. Doubling r cuts Fg to one quarter (¼).',
+         force:A?'تجذب كل كرة الأخرى بالقوة نفسها تمامًا وفي اتجاهين متعاكسين.':'Each ball pulls the other with the same force, in opposite directions.'
+        }[part]);
+        set('m1',sig3(kit.P.m1)+' kg');
+        set('m2',sig3(kit.P.m2)+' kg');
+        set('r',nf(kit.P.r,2)+' m');
+        set('fg','Fg = '+K.fDisp);
+        return {m1:{now:kit.P.m1,min:1,max:60},m2:{now:kit.P.m2,min:1,max:60},r:{now:kit.P.r,min:0.15,max:1.20}};
+       },
+       step(k,dir){
         kit.state.ref=null;
-        setKitParams(hostSel,specId,kit,{r:nr});
+        if(k==='m1')setKitParams(hostSel,specId,kit,{m1:+(clamp(kit.P.m1+dir*1,1,60)).toFixed(2)});
+        if(k==='m2')setKitParams(hostSel,specId,kit,{m2:+(clamp(kit.P.m2+dir*1,1,60)).toFixed(2)});
+        if(k==='r')setKitParams(hostSel,specId,kit,{r:+(clamp(kit.P.r+dir*0.05,0.15,1.20)).toFixed(2)});
        }
       });
      }
-     if(handle){
-      handle.place(geom.x2,geom.trY+6,0,P.r,nf(P.r,2)+' m',tr(gravLang,'Distance between centres r','المسافة بين المركزين r'),C.dark?'#fbbf24':'#d97706');
+     if(board){
+      board.syncBox();
+      const fw=Math.max(44,(geom.x2-geom.r2)-(geom.x1+geom.r1)+8);
+      board.setPart('force',{x:(geom.cx-fw/2).toFixed(1),y:(geom.cy-22).toFixed(1),width:fw.toFixed(1),height:44,rx:8});
+      const dw=Math.max(88,geom.x2-geom.x1+16);
+      board.setPart('dist',{x:(geom.cx-dw/2).toFixed(1),y:(geom.dy-18).toFixed(1),width:dw.toFixed(1),height:44,rx:8});
+      board.setPart('ball1',{cx:geom.x1.toFixed(1),cy:geom.cy.toFixed(1),r:Math.max(24,geom.r1+6).toFixed(1)});
+      board.setPart('ball2',{cx:geom.x2.toFixed(1),cy:geom.cy.toFixed(1),r:Math.max(24,geom.r2+6).toFixed(1)});
+      board.placeKnob(geom.x2,geom.trY+6,0,P.r,nf(P.r,2)+' m',tr(gravLang,'Distance between centres r','المسافة بين المركزين r'),C.dark?'#fbbf24':'#d97706');
+      board.refreshCard();
      }
     }
    }
@@ -913,6 +1099,11 @@ function enhanceCan(hostSel,specId,is2d,kit,L){
   below.key.innerHTML=keyHTML(CAN_KEY,L);
  }
  ensureCalmPanel(host,specId,L,{
+  tip:is2d?{
+   en:'Tap the cannon, Earth or a shot path to change speed or see what it means.',
+   ar:'انقر المدفع أو الأرض أو مسار القذيفة لتغيير السرعة أو لمعرفة معناه.'
+  }:null,
+  hideSliders:is2d?['v0']:[],
   buildPrimary(gCtl){
    const row=document.createElement('div');row.className='grav-fire-row';
    const bFire=document.createElement('button');bFire.type='button';bFire.className='btn primary';bFire.dataset.act='fire';
@@ -980,7 +1171,11 @@ function drawCan2DScene(x,V,C,S,P,hi,is2d,geomOut){
  const vMinX=cx+24,vMaxX=Math.min(V.w-28,cx+Math.max(96,RePx*1.35));
  const vFrac=(P.v0-1.50)/(8.80-1.50);
  const vTipX=vMinX+vFrac*(vMaxX-vMinX),vY=mTopY-1;
- if(geomOut){geomOut.vMinX=vMinX;geomOut.vMaxX=vMaxX;geomOut.vTipX=vTipX;geomOut.vY=vY}
+ if(geomOut){
+  geomOut.cx=cx;geomOut.cy=cy;geomOut.RePx=RePx;geomOut.mTopY=mTopY;
+  geomOut.vMinX=vMinX;geomOut.vMaxX=vMaxX;geomOut.vTipX=vTipX;geomOut.vY=vY;
+  geomOut.pathD='';geomOut.bx=cx;geomOut.by=mTopY;
+ }
  if(is2d){
   x.strokeStyle=alpha2(C.ok||'#1E8A55',.75);x.lineWidth=2.4;x.setLineDash([4,3]);
   x.beginPath();x.moveTo(cx+14,vY);x.lineTo(vTipX,vY);x.stroke();x.setLineDash([]);
@@ -1002,6 +1197,20 @@ function drawCan2DScene(x,V,C,S,P,hi,is2d,geomOut){
   x.strokeStyle=c.col;x.lineWidth=2.6;
   x.beginPath();c.pts.forEach((p,i)=>{const xx=toX(p[0]),yy=toY(p[1]);i===0?x.moveTo(xx,yy):x.lineTo(xx,yy)});x.stroke();
   const bx=toX(c.x),by=toY(c.y);
+  if(geomOut){
+   geomOut.bx=bx;geomOut.by=by;
+   const allSrc=[...S.trails.map(t=>t.pts),c.pts].filter(pts=>pts&&pts.length>1);
+   let d='';
+   allSrc.forEach(src=>{
+    const stride=Math.max(1,Math.floor(src.length/44));
+    for(let i=0;i<src.length;i+=stride){
+     const xx=toX(src[i][0]).toFixed(1),yy=toY(src[i][1]).toFixed(1);
+     d+=(i===0?'M':'L')+xx+' '+yy+' ';
+    }
+    const lp=src[src.length-1];d+='L'+toX(lp[0]).toFixed(1)+' '+toY(lp[1]).toFixed(1)+' ';
+   });
+   geomOut.pathD=d;
+  }
   if(c.status!=='landed'){
    const r=Math.hypot(c.x,c.y)||1;
    arrow(x,bx,by,bx-(c.x/r)*26,by+(c.y/r)*26,C.hot||'#D9534F',2.2);
@@ -1017,8 +1226,8 @@ function drawCan2DScene(x,V,C,S,P,hi,is2d,geomOut){
 const GC={};
 function makeCanModule(is2d){
  const hostSel=is2d?'#p-cannon':'#p-cannon3d',specId=is2d?'cannon':'cannon3d';
- const geom={vMinX:220,vMaxX:340,vTipX:250,vY:80};
- let handle=null;
+ const geom={cx:200,cy:200,RePx:80,mTopY:80,vMinX:220,vMaxX:340,vTipX:250,vY:80,pathD:'',bx:200,by:80};
+ let board=null;
  return {
   init(P){const S={t:0,trails:[],cur:null,__noAutoFire:false};canFire(S,P.v0,false);return S},
   onParam(id,v,S,P){if(id==='v0'&&!S.__noAutoFire)canFire(S,P.v0,true)},
@@ -1041,32 +1250,76 @@ function makeCanModule(is2d){
    if(is2d){
     const host=$(hostSel),kit=KITS[specId];
     if(host&&kit){
-     if(!handle){
-      handle=ensureHandleOverlay(host,'can-v0',{
-       axis:'x',min:1.50,max:8.80,color:'#1E8A55',
-       onStart(){kit.state.__noAutoFire=true},
-       onDrag(e,rect){
-        const px=e.clientX-rect.left;
-        const frac=clamp((px-geom.vMinX)/Math.max(10,geom.vMaxX-geom.vMinX),0,1);
-        const nv=+(1.50+frac*(8.80-1.50)).toFixed(2);
-        kit.state.__noAutoFire=true;
-        setKitParams(hostSel,specId,kit,{v0:nv});
+     if(!board){
+      board=createTapBoard(host,specId,{
+       parts:[
+        {id:'earth',tag:'circle',aria:{en:'Earth: tap to see mass and radius',ar:'الأرض: انقر لمعرفة كتلتها ونصف قطرها'}},
+        {id:'path',tag:'path',stroke:true,aria:{en:'Shot path: tap to see what kind of path it is',ar:'مسار القذيفة: انقر لمعرفة نوع المسار'}},
+        {id:'cannon',tag:'rect',aria:{en:'Cannon: tap to change launch speed',ar:'المدفع: انقر لتغيير سرعة الإطلاق'}}
+       ],
+       knob:{
+        id:'can-v0',tapPart:'cannon',axis:'x',min:1.50,max:8.80,color:'#1E8A55',
+        onStart(){kit.state.__noAutoFire=true},
+        onDrag(e,rect){
+         const px=e.clientX-rect.left;
+         const frac=clamp((px-geom.vMinX)/Math.max(10,geom.vMaxX-geom.vMinX),0,1);
+         const nv=+(1.50+frac*(8.80-1.50)).toFixed(2);
+         kit.state.__noAutoFire=true;
+         setKitParams(hostSel,specId,kit,{v0:nv});
+        },
+        onEnd(){
+         kit.state.__noAutoFire=false;
+         canFire(kit.state,kit.P.v0,true);kit.play(true);
+        },
+        onKey(dir,shift){
+         const step=shift?0.50:0.10;
+         const nv=dir==='min'?1.50:dir==='max'?8.80:+(clamp(kit.P.v0+dir*step,1.50,8.80)).toFixed(2);
+         kit.state.__noAutoFire=false;
+         setKitParams(hostSel,specId,kit,{v0:nv});
+         kit.play(true);
+        }
        },
-       onEnd(){
-        kit.state.__noAutoFire=false;
-        canFire(kit.state,kit.P.v0,true);kit.play(true);
+       buildCard(part,L,stepper){
+        const A=ar(L);
+        if(part==='cannon')return {title:A?'مدفع نيوتن':'Newton’s cannon',body:stepper('v0',A?'سرعة الإطلاق':'launch speed','v₀')};
+        if(part==='earth')return {title:A?'الأرض':'Earth',body:'<p class="grav-card-num" dir="ltr" data-out="earth"></p>'};
+        return {title:A?'مسار القذيفة':'Shot path',body:'<p class="grav-card-kind" data-out="kind"></p><p class="grav-card-num" dir="ltr" data-out="path"></p>'};
        },
-       onKey(dir,shift){
-        const step=shift?0.50:0.10;
-        const nv=dir==='min'?1.50:dir==='max'?8.80:+(clamp(kit.P.v0+dir*step,1.50,8.80)).toFixed(2);
-        kit.state.__noAutoFire=false;
-        setKitParams(hostSel,specId,kit,{v0:nv});
-        kit.play(true);
+       refreshCard(part,L,set){
+        const A=ar(L),c=kit.state.cur;
+        set('means',{
+         cannon:A?'يطلق القذيفة أفقيًا من قمة جبل شاهق فوق الغلاف الجوي.':'Fires horizontally from a high mountain above the air.',
+         earth:A?'تجذب الأرض كل قذيفة نحو مركزها.':'Earth’s gravity pulls every cannonball toward its centre.',
+         path:A?'يعتمد نوع المسار على سرعة الإطلاق v₀ مقارنة بالسرعة المدارية 7.54 × 10³ m/s.':'The path depends on launch speed v₀ compared with orbital speed 7.54 × 10³ m/s.'
+        }[part]);
+        set('v0',nf(kit.P.v0,2)+' km/s');
+        set('earth','mE = 5.97 × 10²⁴ kg\nrE = 6.38 × 10⁶ m');
+        const kindTxt=!c?'–':c.status==='landed'?(A?'تسقط وتعود إلى الأرض (سرعة أقل من المدارية).':'Falls back to Earth (below orbital speed).')
+         :c.status==='circular'?(A?'مدار دائري مغلق حول الأرض!':'Circular orbit around Earth!')
+         :c.status==='ellipse'?(A?'مدار إهليلجي مغلق حول الأرض!':'Elliptical orbit around Earth!')
+         :c.status==='escaped'?(A?'تفلت بعيدًا في الفضاء!':'Escapes into space!')
+         :(kit.P.v0<V_CIRC_MTN-.15?(A?'قوس سقوط: ستعود الكرة إلى الأرض.':'Sub-orbital arc: falls back to Earth.'):Math.abs(kit.P.v0-V_CIRC_MTN)<=.15?(A?'مدار دائري: تسقط حول الأرض باستمرار.':'Circular orbit: falling around Earth.'):(A?'مدار إهليلجي: تبتعد ثم تعود حول الأرض.':'Elliptical orbit around Earth.'));
+        set('kind',kindTxt);
+        set('path',`v₀ = ${sciS(kit.P.v0*1e3,2)} m/s\nv_orbit = ${sciS(V_CIRC_MTN*1e3,2)} m/s`);
+        return {v0:{now:kit.P.v0,min:1.50,max:8.80}};
+       },
+       step(k,dir){
+        if(k==='v0'){
+         const nv=+(clamp(kit.P.v0+dir*0.50,1.50,8.80)).toFixed(2);
+         kit.state.__noAutoFire=false;
+         setKitParams(hostSel,specId,kit,{v0:nv});
+         kit.play(true);
+        }
        }
       });
      }
-     if(handle){
-      handle.place(geom.vTipX,geom.vY,0,P.v0,nf(P.v0,2)+' km/s',tr(gravLang,'Launch speed v₀','سرعة الإطلاق v₀'),C.ok||'#1E8A55');
+     if(board){
+      board.syncBox();
+      board.setPart('earth',{cx:geom.cx.toFixed(1),cy:geom.cy.toFixed(1),r:Math.max(24,geom.RePx).toFixed(1)});
+      board.setPart('path',{d:geom.pathD||`M${geom.cx.toFixed(1)} ${geom.mTopY.toFixed(1)} L${(geom.cx+24).toFixed(1)} ${geom.mTopY.toFixed(1)}`,fill:'none',stroke:'transparent','stroke-width':24,'stroke-linecap':'round','stroke-linejoin':'round'});
+      board.setPart('cannon',{x:(geom.cx-24).toFixed(1),y:(geom.mTopY-22).toFixed(1),width:48,height:44,rx:8});
+      board.placeKnob(geom.vTipX,geom.vY,0,P.v0,nf(P.v0,2)+' km/s',tr(gravLang,'Launch speed v₀','سرعة الإطلاق v₀'),C.ok||'#1E8A55');
+      board.refreshCard();
      }
     }
    }
@@ -1243,7 +1496,11 @@ function enhanceSat(hostSel,specId,is2d,kit,L){
   below.key.innerHTML=keyHTML(SAT_KEY,L);
  }
  ensureCalmPanel(host,specId,L,{
-  hideSliders:['spd'],
+  tip:is2d?{
+   en:'Tap the satellite, its orbit or Earth to change altitude or see what it means.',
+   ar:'انقر القمر الصناعي أو مداره أو الأرض لتغيير الارتفاع أو لمعرفة معناه.'
+  }:null,
+  hideSliders:is2d?['h','spd']:['spd'],
   buildMore(body){
    const row=document.createElement('div');row.className='grav-actions';
    SAT_PRESETS.forEach(pr=>{
@@ -1304,7 +1561,7 @@ function drawSat2DScene(x,V,C,S,P,hi,is2d,geomOut){
  x.beginPath();x.arc(cx,cy,orbPx,0,TAU);x.stroke();x.setLineDash([]);
 
  const sa=-S.satAng,sx=cx+Math.cos(sa)*orbPx,sy=cy+Math.sin(sa)*orbPx;
- if(geomOut){geomOut.cx=cx;geomOut.cy=cy;geomOut.rInner=rInner;geomOut.rOuter=rOuter;geomOut.sx=sx;geomOut.sy=sy;geomOut.sa=sa}
+ if(geomOut){geomOut.cx=cx;geomOut.cy=cy;geomOut.RePx=RePx;geomOut.orbPx=orbPx;geomOut.rInner=rInner;geomOut.rOuter=rOuter;geomOut.sx=sx;geomOut.sy=sy;geomOut.sa=sa}
 
  /* Radius line r from Earth's centre */
  x.strokeStyle=K.isGeo?'#f59e0b':alpha2(C.accent||'#0A6A88',.55);
@@ -1369,8 +1626,8 @@ function makeSatellite3D(TH){
 }
 function makeSatModule(is2d){
  const hostSel=is2d?'#p-sat':'#p-sat3d',specId=is2d?'sat':'sat3d';
- const geom={cx:200,cy:180,rInner:70,rOuter:160,sx:270,sy:180,sa:0};
- let handle=null;
+ const geom={cx:200,cy:180,RePx:50,orbPx:80,rInner:70,rOuter:160,sx:270,sy:180,sa:0};
+ let board=null;
  return {
   init(){return {t:0,satAng:.35,earthAng:.35,freefall:false,dragging:false}},
   onParam(id,v,S){if(id==='h'&&Math.abs(v-35847)<=80)S.satAng=S.earthAng},
@@ -1404,37 +1661,77 @@ function makeSatModule(is2d){
    if(is2d){
     const host=$(hostSel),kit=KITS[specId];
     if(host&&kit){
-     if(!handle){
-      handle=ensureHandleOverlay(host,'sat-h',{
-       axis:'xy',min:SAT_HMIN,max:SAT_HMAX,color:'#0A6A88',
-       hitCanvas(e,rect){
-        const px=e.clientX-rect.left,py=e.clientY-rect.top;
-        return Math.hypot(px-geom.sx,py-geom.sy)<28;
+     if(!board){
+      board=createTapBoard(host,specId,{
+       dragParts:['sat'],
+       parts:[
+        {id:'earth',tag:'circle',aria:{en:'Earth: tap to see mass and radius',ar:'الأرض: انقر لمعرفة كتلتها ونصف قطرها'}},
+        {id:'orbit',tag:'circle',stroke:true,aria:{en:'Orbit: tap to see orbital speed and period',ar:'المدار: انقر لمعرفة السرعة المدارية والزمن الدوري'}},
+        {id:'sat',tag:'circle',aria:{en:'Satellite: tap to change altitude or drag outward',ar:'القمر الصناعي: انقر لتغيير الارتفاع أو اسحبه للخارج'}}
+       ],
+       knob:{
+        id:'sat-h',tapPart:'sat',axis:'xy',min:SAT_HMIN,max:SAT_HMAX,color:'#0A6A88',
+        onStart(){kit.state.dragging=true},
+        onDrag(e,rect){
+         const px=e.clientX-rect.left,py=e.clientY-rect.top;
+         const dx=px-geom.cx,dy=py-geom.cy;
+         const dist=Math.hypot(dx,dy);
+         const u=(dist-geom.rInner)/Math.max(10,geom.rOuter-geom.rInner);
+         const nh=satFracToH(u);
+         kit.state.satAng=-Math.atan2(dy,dx);
+         kit.state.freefall=false;
+         setKitParams(hostSel,specId,kit,{h:nh});
+        },
+        onEnd(){kit.state.dragging=false},
+        onKey(dir,shift){
+         const u0=satHToFrac(kit.P.h);
+         const step=shift?0.10:0.03;
+         const nh=dir==='min'?SAT_HMIN:dir==='max'?SAT_HMAX:satFracToH(u0+dir*step);
+         kit.state.freefall=false;
+         setKitParams(hostSel,specId,kit,{h:nh});
+        }
        },
-       onStart(){kit.state.dragging=true},
-       onDrag(e,rect){
-        const px=e.clientX-rect.left,py=e.clientY-rect.top;
-        const dx=px-geom.cx,dy=py-geom.cy;
-        const dist=Math.hypot(dx,dy);
-        const u=(dist-geom.rInner)/Math.max(10,geom.rOuter-geom.rInner);
-        const nh=satFracToH(u);
-        kit.state.satAng=-Math.atan2(dy,dx);
-        kit.state.freefall=false;
-        setKitParams(hostSel,specId,kit,{h:nh});
+       buildCard(part,L,stepper){
+        const A=ar(L);
+        if(part==='sat')return {title:A?'القمر الصناعي':'Satellite',body:stepper('h',A?'الارتفاع':'altitude','h')};
+        if(part==='orbit')return {title:A?'المدار الدائري':'Circular orbit',body:'<p class="grav-card-num" dir="ltr" data-out="orbit"></p>'};
+        return {title:A?'الأرض':'Earth',body:'<p class="grav-card-num" dir="ltr" data-out="earth"></p>'};
        },
-       onEnd(){kit.state.dragging=false},
-       onKey(dir,shift){
-        const u0=satHToFrac(kit.P.h);
-        const step=shift?0.10:0.03;
-        const nh=dir==='min'?SAT_HMIN:dir==='max'?SAT_HMAX:satFracToH(u0+dir*step);
-        kit.state.freefall=false;
-        setKitParams(hostSel,specId,kit,{h:nh});
+       refreshCard(part,L,set){
+        const A=ar(L),K=satCalc(kit.P);
+        set('means',{
+         sat:A?'يدور حول الأرض في سقوط حر مستمر. اسحبه للخارج أو اضغط − و + لتغيير ارتفاعه.':'Orbits Earth in continuous free fall. Drag outward or use − and + to change altitude.',
+         orbit:A?'المدار سقوط حر مستمر حول الأرض؛ تعتمد السرعة والزمن الدوري على r = Rₑ + h من مركز الأرض.':'An orbit is continuous free fall around Earth; v and T depend on r = Rₑ + h from Earth’s centre.',
+         earth:A?'نقيس نصف القطر المداري r من مركز الأرض، وليس من السطح فقط.':'Orbital radius r is measured from Earth’s centre, not from the surface.'
+        }[part]);
+        set('h',kit.P.h>=10000?sciS(kit.P.h,2)+' km':sig3(kit.P.h)+' km');
+        let orbTxt=`v = ${sciS(K.v,2)} m/s\nT = ${K.tRead}`;
+        if(K.isEx2)orbTxt+=` (5.34 × 10³ s)`;
+        else if(K.isPrac)orbTxt+=` (Moon scale ≈ 88.5 min)`;
+        orbTxt+=`\nr = ${sciS(K.r,2)} m`;
+        set('orbit',orbTxt);
+        set('earth','mE = 5.97 × 10²⁴ kg\nrE = 6.38 × 10⁶ m');
+        return {h:{now:kit.P.h,min:SAT_HMIN,max:SAT_HMAX}};
+       },
+       step(k,dir){
+        if(k==='h'){
+         const h=kit.P.h,inc=h<1000?50:h<5000?250:2000;
+         const nh=clamp(h+dir*inc,SAT_HMIN,SAT_HMAX);
+         kit.state.freefall=false;
+         setKitParams(hostSel,specId,kit,{h:nh});
+        }
        }
       });
      }
-     if(handle){
+     if(board){
+      board.syncBox();
+      board.setPart('earth',{cx:geom.cx.toFixed(1),cy:geom.cy.toFixed(1),r:Math.max(22,geom.RePx).toFixed(1)});
+      board.setPart('orbit',{cx:geom.cx.toFixed(1),cy:geom.cy.toFixed(1),r:geom.orbPx.toFixed(1),fill:'none',stroke:'transparent','stroke-width':22});
+      board.setPart('sat',{cx:geom.sx.toFixed(1),cy:geom.sy.toFixed(1),r:24});
       const hTxt=P.h>=10000?sciS(P.h,2)+' km':P.h+' km';
-      handle.place(geom.sx,geom.sy,(geom.sa*180/Math.PI),P.h,hTxt,tr(gravLang,'Satellite altitude h','ارتفاع القمر الصناعي h'),C.accent||'#0A6A88');
+      const kx=geom.sx+Math.cos(geom.sa)*24,ky=geom.sy+Math.sin(geom.sa)*24;
+      board.placeKnob(kx,ky,(geom.sa*180/Math.PI),P.h,hTxt,tr(gravLang,'Satellite altitude h','ارتفاع القمر الصناعي h'),C.accent||'#0A6A88');
+      board.refreshCard();
      }
     }
    }
@@ -1565,7 +1862,11 @@ function enhanceFld(hostSel,specId,is2d,kit,L){
   below.key.innerHTML=keyHTML(FLD_KEY,L);
  }
  ensureCalmPanel(host,specId,L,{
-  hideSliders:['mp'],
+  tip:is2d?{
+   en:'Tap the gold probe or a field arrow to change distance or see what it means.',
+   ar:'انقر المجس الذهبي أو أحد أسهم المجال لتغيير البُعد أو لمعرفة معناه.'
+  }:null,
+  hideSliders:is2d?['rRe','mp']:['mp'],
   buildMore(body){
    const row=document.createElement('div');row.className='grav-actions';
    [[1.00,'Surface (1 Rₑ)','السطح ('+LRI('1 Rₑ')+')'],
@@ -1634,12 +1935,12 @@ function drawFld2DScene(x,V,C,S,P,hi,geomOut){
  x.fillStyle='#f59e0b';x.strokeStyle=hi==='probe'?(C.accent||'#0A6A88'):'#fff';x.lineWidth=2.4;
  x.beginPath();x.arc(px,py,9,0,TAU);x.fill();x.stroke();
 
- /* Clamped g label beside probe with clean pill so arrows never obscure it */
+ /* Clamped g label beside probe with clean pill so arrows and handle never obscure it */
  const gTxt='g = '+K.gDisp;
  x.font='700 11px "IBM Plex Mono",monospace';
  const tw=x.measureText(gTxt).width,pw=tw+12,ph=20;
- const lx=clamp(px+(Math.cos(S.ang)>=0?18:-18-pw),6,V.w-pw-6);
- const ly=clamp(py-24,6,V.h-ph-6);
+ const lx=clamp(px+(Math.cos(S.ang)>=0?36:-36-pw),6,V.w-pw-6);
+ const ly=clamp(py-32,6,V.h-ph-6);
  x.fillStyle=C.surface||'#fff';x.strokeStyle=C.line||'#cbd5e1';x.lineWidth=1;
  x.beginPath();x.roundRect?x.roundRect(lx,ly,pw,ph,5):x.rect(lx,ly,pw,ph);x.fill();x.stroke();
  x.fillStyle=C.hot||'#D9534F';x.textAlign='left';x.textBaseline='middle';
@@ -1651,7 +1952,7 @@ const GFL={};
 function makeFldModule(is2d){
  const hostSel=is2d?'#p-field':'#p-field3d',specId=is2d?'field':'field3d';
  const geom={cx:200,cy:180,RePx:34,px:240,py:160};
- let handle=null;
+ let board=null;
  return {
   init(){return {t:0,ang:.32,dragR:null,dragging:false}},
   ownsPointer(S){return !!S.dragging},
@@ -1673,29 +1974,59 @@ function makeFldModule(is2d){
    if(is2d){
     const host=$(hostSel),kit=KITS[specId];
     if(host&&kit){
-     if(!handle){
-      handle=ensureHandleOverlay(host,'fld-r',{
-       axis:'xy',min:1.00,max:5.00,color:'#f59e0b',
-       hitCanvas(e,rect){
-        const px=e.clientX-rect.left,py=e.clientY-rect.top;
-        return Math.hypot(px-geom.px,py-geom.py)<30;
+     if(!board){
+      board=createTapBoard(host,specId,{
+       dragParts:['probe'],
+       parts:[
+        {id:'arrow',tag:'circle',stroke:true,aria:{en:'Field arrow: tap to see field strength g',ar:'سهم المجال: انقر لمعرفة شدة المجال g'}},
+        {id:'probe',tag:'circle',aria:{en:'Field probe: tap to change distance or drag outward',ar:'مجس المجال: انقر لتغيير البُعد أو اسحبه للخارج'}}
+       ],
+       knob:{
+        id:'fld-r',tapPart:'probe',axis:'xy',min:1.00,max:5.00,color:'#f59e0b',
+        onDrag(e,rect){
+         const px=e.clientX-rect.left,py=e.clientY-rect.top;
+         const dx=px-geom.cx,dy=geom.cy-py;
+         kit.state.ang=Math.atan2(dy,dx);
+         const nr=+(clamp(Math.hypot(dx,dy)/geom.RePx,1.00,5.00)).toFixed(2);
+         setKitParams(hostSel,specId,kit,{rRe:nr});
+        },
+        onKey(dir,shift){
+         const step=shift?0.25:0.10;
+         const nr=dir==='min'?1.00:dir==='max'?5.00:+(clamp(kit.P.rRe+dir*step,1.00,5.00)).toFixed(2);
+         setKitParams(hostSel,specId,kit,{rRe:nr});
+        }
        },
-       onDrag(e,rect){
-        const px=e.clientX-rect.left,py=e.clientY-rect.top;
-        const dx=px-geom.cx,dy=geom.cy-py;
-        kit.state.ang=Math.atan2(dy,dx);
-        const nr=+(clamp(Math.hypot(dx,dy)/geom.RePx,1.00,5.00)).toFixed(2);
-        setKitParams(hostSel,specId,kit,{rRe:nr});
+       buildCard(part,L,stepper){
+        const A=ar(L);
+        if(part==='probe')return {title:A?'مجس المجال':'Field probe',body:stepper('rRe',A?'البُعد عن المركز':'distance from the centre','r')+'<p class="grav-card-num" dir="ltr" data-out="g"></p>'};
+        return {title:A?'سهم المجال g':'Field arrow g',body:'<p class="grav-card-num" dir="ltr" data-out="g"></p>'};
        },
-       onKey(dir,shift){
-        const step=shift?0.25:0.10;
-        const nr=dir==='min'?1.00:dir==='max'?5.00:+(clamp(kit.P.rRe+dir*step,1.00,5.00)).toFixed(2);
-        setKitParams(hostSel,specId,kit,{rRe:nr});
+       refreshCard(part,L,set){
+        const A=ar(L),K=fldCalc(kit.P);
+        set('means',{
+         probe:A?'يقيس شدة مجال الجاذبية g = GmE/r² عند هذا البُعد عن مركز الأرض.':'Measures Earth’s field strength g = GmE/r² at this distance from the centre.',
+         arrow:A?'شدة المجال g: القوة المؤثرة في كل 1 kg هنا، وتتجه نحو مركز الأرض.':'Field strength g: the force on each 1 kg here, pointing toward Earth’s centre.'
+        }[part]);
+        set('rRe',nf(kit.P.rRe,2)+' Rₑ');
+        set('g',`g = ${K.gDisp}  (r = ${sciS(K.r,2)} m)`);
+        return {rRe:{now:kit.P.rRe,min:1.00,max:5.00}};
+       },
+       step(k,dir){
+        if(k==='rRe'){
+         const nr=+(clamp(kit.P.rRe+dir*0.25,1.00,5.00)).toFixed(2);
+         setKitParams(hostSel,specId,kit,{rRe:nr});
+        }
        }
       });
      }
-     if(handle){
-      handle.place(geom.px,geom.py,(-S.ang*180/Math.PI),P.rRe,nf(P.rRe,2)+' Rₑ',tr(gravLang,'Probe distance r','بُعد المجس r'),'#f59e0b');
+     if(board){
+      board.syncBox();
+      /* Tappable field-arrow band spanning the inner and middle rings of field arrows */
+      board.setPart('arrow',{cx:geom.cx.toFixed(1),cy:geom.cy.toFixed(1),r:(geom.RePx*2.15).toFixed(1),fill:'none',stroke:'transparent','stroke-width':(geom.RePx*1.7).toFixed(1)});
+      board.setPart('probe',{cx:geom.px.toFixed(1),cy:geom.py.toFixed(1),r:24});
+      const kx=geom.px+Math.cos(S.ang)*22,ky=geom.py-Math.sin(S.ang)*22;
+      board.placeKnob(kx,ky,(-S.ang*180/Math.PI),P.rRe,nf(P.rRe,2)+' Rₑ',tr(gravLang,'Probe distance r','بُعد المجس r'),'#f59e0b');
+      board.refreshCard();
      }
     }
    }
@@ -1945,6 +2276,7 @@ window.__gravReset=function(){
  }else if(tab==='chal'){score=0;tries=0;syncChalUI();nextQ()}
 };
 window.__gravScreen=function(id){
+ Object.values(TAP_BOARDS).forEach(tb=>{if(tb)tb.closeCard(false)});
  syncChromeLang(gravLang);
  if(id==='chal'&&chalRenderedLang!==chalLang){lastG=-1;nextQ();chalRenderedLang=chalLang}
 };
