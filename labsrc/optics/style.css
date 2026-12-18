@@ -247,3 +247,100 @@ html[data-screen="intro"] #p-mirrors :is(.mb-card,.transport .sk-graphs,.transpo
 .mr-knob{cursor:ns-resize;touch-action:none;outline:none}
 .mr-knob[data-knob="f"]{cursor:ew-resize}
 .mr-knob:focus-visible .ring{stroke:#fff;stroke-width:4}
+
+/* The 3D pages use the whole bench. Retain SimKit's controls and flat fallback. */
+html:is([data-screen="refraction3d"],[data-screen="lenses3d"]) :is(#p-lenses,#p-refraction) :is(.sk-hud,.mb-card,.sk-graphs,.sk-quality){display:none!important}
+html body :is(.lg-home,.lg-nav) [data-ph="refraction3d"] :is(.th,.pic){background-image:url("thumbs/optics-lab-refraction.jpg")!important}
+html body :is(.lg-home,.lg-nav) [data-ph="lenses3d"] :is(.th,.pic){background-image:url("thumbs/optics-lab-lenses.jpg")!important}
+html body .lg-nav .scr[dir=rtl] .ph{line-height:1.3}
+html body .lg-home{justify-content:safe center}
+html body .lg-home .cards{flex-shrink:0}
+.flat-optics .mr-board svg{user-select:none;touch-action:pan-y pinch-zoom}
+.flat-optics .mr-knob:is([data-knob="d"],[data-knob="angle"]){cursor:grab}
+.flat-optics .mr-board [data-knob]:active{cursor:grabbing}
+.flat-optics .mr-board .mr-knob:focus-visible{outline:none}
+.flat-optics .mr-bar bdi,.flat-work{font:600 15px/1.6 var(--data)}
+.flat-work{overflow-wrap:anywhere}
+.flat-optics .mr-pane .mr-group{gap:14px}
+.flat-optics .mr-more{border-top:1px solid var(--line);padding-top:8px}
+.flat-optics .mr-more>*+*{margin-block:8px}
+.flat-optics .mr-more summary{cursor:pointer;font-weight:700;line-height:44px}
+.flat-optics .mr-more .field{margin-block:8px}
+.flat-optics :is(button,select,input[type=range],.mr-check,summary){min-height:44px;min-width:44px}
+.flat-optics :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.flat-optics .mr-group button[aria-pressed=true],.flat-optics [data-act=play]{background:var(--accent)!important;color:var(--on-accent)!important}
+.flat-optics .mr-zones{grid-template-columns:repeat(2,minmax(0,1fr))}
+.flat-optics .mr-zones button{white-space:normal}
+.flat-optics .mr-zones button:nth-child(3){grid-column:1/-1}
+.flat-optics .mr-readout{gap:6px}
+.flat-steps,.flat-values,.flat-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.flat-title{font-size:clamp(16px,1.6vw,22px)}
+.flat-values,.flat-key{padding-inline:6px;line-height:1.55}
+.flat-values{font-size:15px;column-gap:18px}
+.flat-values:empty{display:none}
+.flat-values bdi{font-family:var(--data);font-weight:700;white-space:nowrap}
+.flat-note{padding:8px 12px;background:var(--surface);border-inline-start:4px solid var(--accent);line-height:1.5}
+.flat-key{font-size:14px;color:var(--muted)}
+.flat-key b{color:var(--ink)}
+.flat-legend{position:absolute;bottom:8px;inset-inline:0;justify-content:center;gap:18px;font-size:14px;color:#ebf6fd}
+.flat-legend span:before{content:"";display:inline-block;width:16px;border-top:4px solid #ffd373;margin-inline-end:6px;vertical-align:middle}
+.flat-legend span+span:before{border-color:#dfb5ff}
+.flat-legend .exit-ray:before{border-color:#62e1f2}
+.flat-optics[dir=rtl]{line-height:1.65}
+.flat-optics .mr-board svg{direction:ltr}
+.flat-optics .flat-steps [hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){
+ .flat-trace{animation:trace-in 1.25s linear both}
+ @keyframes trace-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+}
+@media(max-width:860px),(max-height:560px){
+ .flat-optics .mr-board{height:clamp(314px,76vw,420px)}
+ .flat-optics .mr-readout,.flat-steps{justify-content:center}
+ .flat-optics .flat-steps button{font-size:14px;padding-inline:9px}
+ .flat-optics .flat-values{gap:3px 14px;font-size:14px}
+ .flat-optics .flat-key,.flat-optics .flat-note{font-size:14px}
+ .flat-optics .mr-bar bdi{font-size:13px}
+ .flat-optics .mr-bar .btn{width:auto}
+ .flat-optics .mr-bar{flex-wrap:nowrap}
+}
+
+html body .flat-optics .mr-bar bdi{white-space:nowrap;font-size:clamp(12px,2.9vw,15px)}
+html body .flat-optics .mr-bar .btn{min-width:62px}
+html body .flat-optics .mr-group :is(.seg button,summary){min-height:44px}
+html body .flat-optics .mr-board svg text{direction:ltr;unicode-bidi:isolate}
+html body .flat-optics[lang=ar] .mr-board text{font-family:var(--arabic)}
+html body .flat-optics .mr-board .mr-knob{touch-action:none}
+@media(max-width:560px){
+ html body .flat-optics .mr-bar .mr-title{font-size:15px}
+ html body .lg-nav .scr[dir=rtl]{mask-image:linear-gradient(270deg,#000 85%,transparent);padding-inline:0 18px}
+}
+
+@media(max-width:639px){
+ html body :is(#p-refraction,#p-lenses).sk-wrap .scene:has(.sk-hint:not([hidden])){margin-bottom:0;overflow:hidden}
+}
+@media(max-width:860px) and (min-height:720px){
+ html body .flat-optics .play,html body .flat-optics .mr-stage{display:contents}
+ html body .flat-optics .mr-board{position:sticky;top:var(--tb-h);z-index:4;box-shadow:var(--sh-card);height:clamp(290px,37vh,350px)}
+ html body .flat-optics :is(.mr-pane,.flat-steps) :is(button,select,input,summary){scroll-margin-block:calc(var(--tb-h) + 38vh + 14px) calc(var(--bar-h) + 12px)}
+}
+html body .flat-optics .mr-more .mr-check{display:flex;margin-block:0}
+html body .flat-optics .mr-more .mr-check:has(:disabled){opacity:.65}
+html body .flat-optics .mr-more .field-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+html body .flat-optics .mr-more input[type=range]{width:100%}
+html body .flat-optics .mr-more .btn{line-height:1.45}
+html body .lg-home .card b{line-height:1.4}
+html body .lg-nav .scr:has(.ph[aria-current=true]){scroll-padding-inline:20px}
+
+html body .flat-optics .mr-group button{transition:none}
+html body .flat-optics .mr-board .mr-image{opacity:1}
+html body .flat-optics .mr-board .mr-image path{stroke:#dfb5ff;stroke-width:1px}
+
+/* Distinguish the flat drawings from their adjacent bench thumbnails. */
+html body :is(.lg-home,.lg-nav) [data-ph="mirrors"] :is(.th,.pic){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 64'%3E%3Crect width='100' height='64' fill='%23122632'/%3E%3Cg fill='none' stroke-width='2.5'%3E%3Cpath d='M81 6Q95 32 81 58' stroke='%23adcfde' stroke-width='4'/%3E%3Cpath d='M14 17H88L24 47' stroke='%2362e1f2'/%3E%3Cpath d='M14 17L88 47H24' stroke='%23ff9a99'/%3E%3Cpath d='M14 32V15M24 32V47' stroke='%23ffd373' stroke-width='4'/%3E%3C/g%3E%3C/svg%3E")!important}
+html body :is(.lg-home,.lg-nav) [data-ph="refraction"] :is(.th,.pic){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 64'%3E%3Crect width='100' height='64' fill='%23122632'/%3E%3Cg fill='none' stroke-width='2.5'%3E%3Cpath d='M0 32H100V64H0Z' fill='%2322555f' stroke='none'/%3E%3Cpath d='M0 32H100M50 0V64' stroke='%23adcfde' stroke-dasharray='4 3'/%3E%3Cpath d='M20 6L50 32' stroke='%23ffd373' stroke-width='4'/%3E%3Cpath d='M50 32L68 60' stroke='%2362e1f2' stroke-width='4'/%3E%3C/g%3E%3C/svg%3E")!important}
+html body :is(.lg-home,.lg-nav) [data-ph="lenses"] :is(.th,.pic){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 64'%3E%3Crect width='100' height='64' fill='%23122632'/%3E%3Cg fill='none' stroke-width='2.5'%3E%3Cpath d='M50 4Q36 32 50 60Q64 32 50 4Z' stroke='%23adcfde' fill='%2322555f'/%3E%3Cpath d='M8 14H50L94 55' stroke='%2362e1f2'/%3E%3Cpath d='M8 14L94 51' stroke='%23ff9a99'/%3E%3Cpath d='M8 14L50 48H94' stroke='%2388edba'/%3E%3C/g%3E%3C/svg%3E")!important}
+/* Frame only the apparatus in the existing wide preview images. */
+html body :is(.lg-nav,.lg-home) :is([data-ph="intro"],[data-ph="lenses3d"],[data-ph="refraction3d"]) :is(.th,.pic){
+ background-position:left center;background-size:165% auto;background-repeat:no-repeat
+}
+html body .lg-home[dir=rtl] .card{text-align:start}
