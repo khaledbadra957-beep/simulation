@@ -1,0 +1,31 @@
+<script src="sim-kit.js"></script>
+<script src="floating-lab.js"></script>
+<main class="screens">
+ <section class="screen lesson-board" id="p-heat3d" data-screens="heat3d" role="tabpanel" aria-label="Temperature" data-no-num="1"></section>
+ <section class="screen lesson-board" id="p-heat" data-screens="heat" role="tabpanel" aria-label="Temperature" data-no-num="1" hidden></section>
+ <section class="screen lesson-board" id="p-specific3d" data-screens="specific3d" role="tabpanel" aria-label="Specific heat" data-no-num="1" hidden></section>
+ <section class="screen lesson-board" id="p-specific" data-screens="specific" role="tabpanel" aria-label="Specific heat" data-no-num="1" hidden></section>
+ <section class="screen lesson-board" id="p-cup3d" data-screens="cup3d" role="tabpanel" aria-label="Calorimeter" data-no-num="1" hidden></section>
+ <section class="screen lesson-board" id="p-cup" data-screens="cup" role="tabpanel" aria-label="Calorimeter" data-no-num="1" hidden></section>
+ <section class="screen lesson-board" id="p-curve3d" data-screens="curve3d" role="tabpanel" aria-label="Changes of state" data-no-num="1" hidden></section>
+ <section class="screen lesson-board" id="p-curve" data-screens="curve" role="tabpanel" aria-label="Changes of state" data-no-num="1" hidden></section>
+ <section class="screen lesson-board" id="p-engine3d" data-screens="engine3d" role="tabpanel" aria-label="Heat engine" data-no-num="1" hidden></section>
+ <section class="screen lesson-board" id="p-engine" data-screens="engine" role="tabpanel" aria-label="Heat engine" data-no-num="1" hidden></section>
+ <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden aria-label="Challenge">
+  <div class="solo-in" id="chalBox">
+   <div class="benchhead"><h2 id="chalH2"></h2><span class="mono" id="score"></span><button class="btn" id="qLang" type="button"></button></div>
+   <details class="word-help"><summary>Key</summary><div></div></details>
+   <progress max="10" value="0" id="progress" aria-labelledby="chalH2"></progress>
+   <p class="q" id="qText" tabindex="-1"></p>
+   <div class="opts" id="qOpts"></div>
+   <p id="qStatus" role="status"></p>
+   <div class="transport"><button class="btn primary" id="qNext" type="button"></button></div>
+  </div>
+ </section>
+</main>
+<script>
+window.LAB={screens:[{"id": "heat3d", "name": "Temperature", "tab": "heat3d"}, {"id": "heat", "name": "Temperature", "tab": "heat"}, {"id": "specific3d", "name": "Specific heat", "tab": "specific3d"}, {"id": "specific", "name": "Specific heat", "tab": "specific"}, {"id": "cup3d", "name": "Calorimeter", "tab": "cup3d"}, {"id": "cup", "name": "Calorimeter", "tab": "cup"}, {"id": "curve3d", "name": "Changes of state", "tab": "curve3d"}, {"id": "curve", "name": "Changes of state", "tab": "curve"}, {"id": "engine3d", "name": "Heat engine", "tab": "engine3d"}, {"id": "engine", "name": "Heat engine", "tab": "engine"}, {"id": "chal", "name": "Challenge", "tab": "chal"}],tour:[
+ {el:'.screen:not([hidden]) .key',title:'Tap a part',text:'Choose a part to see what it does.'},
+ {el:'.screen:not([hidden]) .settings',title:'More settings',text:'Open the controls and see the steps.'}
+]};
+</script>
