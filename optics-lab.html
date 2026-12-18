@@ -428,6 +428,10 @@ html[data-screen="intro"] #p-mirrors :is(.mb-card,.transport .sk-graphs,.transpo
 #mr-key[hidden]{display:none}
 #mr-key b{color:var(--ink);font-family:var(--data);margin-inline:12px 4px}
 #mr-key b:first-child{margin-inline-start:0}
+
+.mr-knob{cursor:ns-resize;touch-action:none;outline:none}
+.mr-knob[data-knob="f"]{cursor:ew-resize}
+.mr-knob:focus-visible .ring{stroke:#fff;stroke-width:4}
 </style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
 
 <header class="topbar">
@@ -1857,7 +1861,7 @@ const mirrorLesson=(()=>{
   // Keep the vertical scale continuous through the singularity at F.
   const zoom=far?0:A/Math.max(.25*A,Math.abs(d-f));
   const height=far ? .58*A : Math.max(.58*A,H,5,zoom*H);
-  const u=(h/2-31)/(off?height:Math.max(height,Math.abs(img?.hi||0)));
+  const u=drag?.u||(h/2-31)/(off?height:Math.max(height,Math.abs(img?.hi||0)));
   return {k,V,I,off,u};
  }
  function projection(img,far){
@@ -1905,7 +1909,7 @@ const mirrorLesson=(()=>{
   function guides(draw){
    out+='<g class="mr-guides">';draw();out+='</g>';
   }
-  return {w,h,small,line,ray,label,dot,arrowAt,axis,finish,guides};
+  return {w,h,small,line,ray,label,dot,arrowAt,axis,finish,guides,add:m=>{out+=m}};
  }
  function imageView(g){
   const {w,h,small,line,ray,label,dot,arrowAt,axis}=g;
@@ -1914,7 +1918,7 @@ const mirrorLesson=(()=>{
   const {k,V,I,off,u}=imageLayout(w,h,s,img,drag);
   const O=V-k*d,F=V-k*f,C=V-2*k*f,Y=h/2,T=Y-H*u;
   const limit=(Y-18)/u,X=x=>V+x*k,B=y=>Y-y*u;
-  frame={V,k};
+  frame={V,k,u};
   const sag=(convex?1:-1)*(small?10:17);
   // Shallow circular outline, with a thin tangent through all construction hits.
   const radius=((Y-13)**2+sag*sag)/(2*Math.abs(sag));
@@ -1972,6 +1976,14 @@ const mirrorLesson=(()=>{
   }
   if(!far)arrowAt(O,Y,T,gold,false,true);
   axis(Y,[['C',C],['F',F],['V',V]]);
+  // Round handles: pull the top of the object for its height, slide F for the focal length.
+  if(!far){
+   const R=small?9:11,knob=(kind,x,y,name,now,min,max,arrows)=>g.add('<g class="mr-knob" data-knob="'+kind+'" tabindex="0" role="slider" aria-label="'+name+'" aria-valuemin="'+min+'" aria-valuemax="'+max+'" aria-valuenow="'+now+'" aria-valuetext="'+now+' cm">'+
+    '<circle cx="'+x+'" cy="'+y+'" r="24" fill="transparent"/><circle class="ring" cx="'+x+'" cy="'+y+'" r="'+R+'" fill="#0f2233" stroke="'+(kind==='h'?gold:'#e8f4fa')+'" stroke-width="2.5"/>'+
+    '<path d="'+arrows(x,y,R*.5)+'" fill="'+(kind==='h'?gold:'#e8f4fa')+'"/></g>');
+   knob('h',O,T-(small?20:26),t('Object height','طول الجسم'),H,1,7,(x,y,a)=>'M'+x+' '+(y-a*1.25)+'l'+a+' '+a+'h'+(-2*a)+'ZM'+x+' '+(y+a*1.25)+'l'+a+' '+(-a)+'h'+(-2*a)+'Z');
+   knob('f',F,Y,t('Focal length','البعد البؤري'),Math.abs(f),3,15,(x,y,a)=>'M'+(x-a*1.25)+' '+y+'l'+a+' '+a+'v'+(-2*a)+'ZM'+(x+a*1.25)+' '+y+'l'+(-a)+' '+a+'v'+(-2*a)+'Z');
+  }
   g.finish();svg.prepend(path);
   if(motion)prepareTrace();
   const title=!img?t('No finite image','لا تتكوّن صورة على بُعد محدود'):
@@ -1985,7 +1997,7 @@ const mirrorLesson=(()=>{
    d===2*f?t('At C, directly below the object.','عند مركز التكور أسفل الجسم مباشرةً.'):
    d>2*f?t('Between F and C.','بين البؤرة ومركز التكور.'):t('Beyond C, in front of the mirror.','أبعد من مركز التكور أمام المرآة.');
   let note=where;
-  if(!far&&!cover&&!step&&!screen&&!omitted&&img)note+=' '+t('Drag the yellow arrow.','اسحب السهم الأصفر.');
+  if(!far&&!cover&&!step&&!screen&&!omitted&&img)note+=' '+t('Drag the yellow arrow to move it. Pull a round handle to change its height or F.','اسحب السهم الأصفر لتحريكه، واسحب أحد المقبضين الدائريين لتغيير طوله أو البؤرة.');
   if(step===1)note=t('One ray is not enough. Add the ray to V.','لا يكفي شعاع واحد. أضف الشعاع المتجه إلى القطب.');
   if(cover)note+=' '+(!img?'':t('The whole image remains, but dimmer.','تبقى الصورة كاملة وتقلّ إضاءتها.'));
   if(screen&&reveal&&virtual)note+=' '+t('No light reaches a screen behind the mirror.','لا يصل الضوء إلى شاشة خلف المرآة.');
@@ -2302,6 +2314,11 @@ const mirrorLesson=(()=>{
   }
   ({image:imageView,beam:beamView,reflection:reflectionView,plane:planeView})[s.activity](g);
  }
+ function knobTo(kind,v){
+  s.example='';
+  if(kind==='h')s.h=Math.max(1,Math.min(7,Math.round(v*2)/2));
+  else{const sign=Math.sign(drag?.f||s.f)||1;s.f=sign*Math.max(3,Math.min(15,Math.round(sign*v)))}
+ }
  function setDistance(d){
   s.far=false;s.example='';s.d=Math.max(1,Math.min(45,Math.round(d*10)/10));
  }
@@ -2373,17 +2390,27 @@ const mirrorLesson=(()=>{
   pane.addEventListener('input',handleInput);
   pane.addEventListener('toggle',update,true);
   svg.onpointerdown=e=>{
-   if(s.activity!=='image'||s.far||!e.target.closest('.mr-object'))return;
-   drag={...frame,start:e.clientX,d:s.d};svg.setPointerCapture(e.pointerId);
+   const knob=e.target.closest('[data-knob]'),kind=knob?.dataset.knob||'d';
+   if(s.activity!=='image'||s.far||!knob&&!e.target.closest('.mr-object'))return;
+   e.preventDefault();
+   drag={V:frame.V,k:frame.k,u:kind==='h'?frame.u:0,kind,start:e.clientX,top:e.clientY,d:s.d,h:s.h,f:s.f};svg.setPointerCapture(e.pointerId);
    if(step){endTrace();step=0;update()}
   };
   svg.onpointermove=e=>{
    if(!drag)return;
+   if(drag.kind!=='d'){knobTo(drag.kind,drag.kind==='h'?drag.h+(drag.top-e.clientY)/drag.u:drag.f-(e.clientX-drag.start)/drag.k);update();return}
    const d=drag.d-(e.clientX-drag.start)/drag.k;
    const snap=[s.f,2*s.f].find(v=>v>0&&Math.abs(v-d)*drag.k<6);
    setDistance(snap||Math.min(d,(drag.V-14)/drag.k));update();
   };
   svg.onlostpointercapture=()=>{drag=null;update()};
+  svg.onkeydown=e=>{
+   const kind=e.target.closest?.('[data-knob]')?.dataset.knob,dir={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];
+   if(!kind||!dir)return;
+   e.preventDefault();if(step){endTrace();step=0}
+   knobTo(kind,kind==='h'?s.h+dir*.5:s.f+dir*Math.sign(s.f));
+   update();svg.querySelector('[data-knob="'+kind+'"]')?.focus();
+  };
   new ResizeObserver(update).observe(svg);
   new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)pauseTrace()}).observe(svg);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseTrace()});
