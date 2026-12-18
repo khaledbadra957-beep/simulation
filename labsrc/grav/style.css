@@ -30,7 +30,14 @@
 
 /* ---------- Primary Fire button in Cannon panel ---------- */
 .grav-fire-row{display:flex;gap:8px;margin-top:8px}
-.grav-fire-row .btn{flex:1;min-height:42px;font-size:15px}
+.grav-fire-row .btn{flex:1;min-height:44px;font-size:15px}
+
+/* ---------- Compact one-line slider controls (label, value, slider — no big number boxes, 44px hit target) ---------- */
+.screen[data-mode] .panel .field{display:grid;grid-template-columns:minmax(0,auto) auto minmax(82px,1fr);align-items:center;gap:4px 8px;margin:2px 0;padding:0}
+.screen[data-mode] .panel .field-head{display:contents}
+.screen[data-mode] .panel .field label{font-size:13.5px;font-weight:600;color:var(--ink);margin:0;white-space:nowrap}
+.screen[data-mode] .panel .field output{font-size:13.5px;font-family:var(--data);font-weight:700;color:var(--accent);padding:0;margin:0;border:0;background:none;box-shadow:none;white-space:nowrap;min-width:0;width:auto;height:auto}
+.screen[data-mode] .panel .field input[type="range"]{width:100%;margin:0;min-height:44px;height:44px;cursor:pointer}
 
 /* ---------- More settings & How to calculate ---------- */
 .grav-more{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
@@ -120,6 +127,10 @@ html.stage-ui body .grav-actions .btn[aria-pressed="true"]:hover:not(:disabled){
 .screen[data-mode] .sk-dots button::after{content:"";position:absolute;inset:-8px}
 .screen[data-mode] input[type="range"]{min-height:32px;cursor:pointer}
 .screen[data-mode] summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+@media (max-width:620px){
+ #p-law .scene{min-height:430px;aspect-ratio:auto}
+ #p-cannon .scene,#p-sat .scene,#p-field .scene{min-height:310px}
+}
 @media (max-width:860px),(any-pointer:coarse){
  .screen[data-mode] .sk-dots{gap:28px;padding:15px 8px}
  .screen[data-mode] .sk-dots button::after{inset:-15px}

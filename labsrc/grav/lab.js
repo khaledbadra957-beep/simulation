@@ -70,8 +70,10 @@ const SCREEN_TITLES={
  chal:{en:'Challenge',ar:'التحدي'}
 };
 const KITS={};
-const TAP_BOARDS={}; /* Tap-a-part controllers for the four 2D screens */
+const TAP_BOARDS={}; /* Tap-a-part controllers for both 2D and 3D screens */
 const PANEL_OPEN={}; /* Remember More settings & How to calculate open state across re-renders */
+const GRAV_GEOM={}; /* Live rendered 2D pixel measurements for verification */
+window.__gravGeom=GRAV_GEOM;
 
 function syncChromeLang(L){
  const A=ar(L);
@@ -120,7 +122,7 @@ function arrow(x,x0,y0,x1,y1,c,w){
 function label3(TH,text,col,h){
  const c=document.createElement('canvas');c.width=320;c.height=96;
  const m=new TH.Sprite(new TH.SpriteMaterial({map:new TH.CanvasTexture(c),transparent:true,depthWrite:false,depthTest:false}));
- m.renderOrder=6;m.userData.cv=c;m.scale.set(h*3.33,h,1);relabel(m,text,col);return m;
+ m.renderOrder=6;m.userData.cv=c;m.scale.set(h*3.33,h,1);m.raycast=()=>{};relabel(m,text,col);return m;
 }
 function relabel(m,text,col,bg){
  if(m.userData.txt===text+col+bg)return;m.userData.txt=text+col+bg;
@@ -148,7 +150,7 @@ function polyLine(TH,col,maxPts,op){
  g.setAttribute('position',new TH.BufferAttribute(new Float32Array(maxPts*3),3));
  g.setDrawRange(0,0);
  const l=new TH.Line(g,new TH.LineBasicMaterial({color:col,transparent:true,opacity:op==null?.9:op}));
- l.frustumCulled=false;return l;
+ l.frustumCulled=false;l.raycast=()=>{};return l;
 }
 function setLine(l,pts){
  const a=l.geometry.attributes.position,n=Math.min(pts.length,a.count);
@@ -204,8 +206,26 @@ function makeEarth3D(TH,R){
   grp.add(cap);
  });
  const atmo=new TH.Mesh(new TH.SphereGeometry(R*1.055,32,20),new TH.MeshBasicMaterial({color:0x60a5fa,transparent:true,opacity:.11,side:TH.BackSide,depthWrite:false}));
- atmo.userData.keepShape=true;atmo.userData.noShadow=true;grp.add(atmo);
+ atmo.userData.keepShape=true;atmo.userData.noShadow=true;atmo.raycast=()=>{};grp.add(atmo);
  return grp;
+}
+function mkHitMat(TH){
+ return new TH.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false,side:TH.DoubleSide});
+}
+function niceForceScale(fTopRaw){
+ const safeTop=Math.max(1e-12,fTopRaw);
+ let exp=Math.floor(Math.log10(safeTop));
+ /* Prefer 10^-8 N around Cavendish scale (1e-8 to 3e-7 N) so students read directly in 10^-8 N */
+ if(safeTop>=1e-8&&safeTop<=3.2e-7)exp=-8;
+ const unit=Math.pow(10,exp);
+ const scaled=safeTop/unit;
+ /* Choose a clean 4-step ceiling so the whole curve fits with 4 crisp tick numbers (0, step, 2*step, 3*step, 4*step) */
+ const stepCands=[0.5,1,2,2.5,3,4,5,6,8,10,15,20,25,30,40,50,100];
+ let step=stepCands.find(s=>s*4>=scaled*1.01);
+ if(!step)step=Math.ceil(scaled/4);
+ const topVal=step*4;
+ const supStr=String(exp).replace('-','−').replace(/[0-9]/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]);
+ return {unit,exp,step,topVal,fMax:topVal*unit,unitLabel:'10'+supStr+' N'};
 }
 function makeStars3D(TH,count,rad){
  const pos=new Float32Array(count*3);
@@ -571,6 +591,94 @@ function createTapBoard(host,specId,cfg){
  return api;
 }
 
+/* ---------- Tap-a-part Card for 3D screens (same look, text, −/+ buttons; placed near info.x,y on laptop and under 3D view on phone) ---------- */
+function create3DCard(host,specId,cfg){
+ const scene=host.querySelector('.scene');if(!scene)return null;
+ const card=document.createElement('div');
+ card.className='grav-card';card.hidden=true;card.setAttribute('role','dialog');
+ scene.append(card);
+
+ let pick=null,lastPt={x:0,y:0};
+ function stepper(key,name,symbol){
+  const L=gravLang;
+  return '<div class="grav-stepper"><span>'+isoAr(name,L)+(symbol?' '+bdi(symbol):'')+'</span>'+
+   '<button type="button" data-step="'+key+'" data-dir="-1" aria-label="'+tr(L,'Less','أقل')+': '+name+'">−</button>'+
+   '<output dir="ltr" data-out="'+key+'"></output>'+
+   '<button type="button" data-step="'+key+'" data-dir="1" aria-label="'+tr(L,'More','أكثر')+': '+name+'">+</button></div>';
+ }
+ function buildCard(){
+  if(!pick)return;
+  const L=gravLang,A=ar(L);
+  const spec=cfg.buildCard(pick,L,stepper);
+  card.dir=A?'rtl':'ltr';card.lang=L;
+  card.innerHTML='<div class="grav-card-head"><strong>'+isoAr(spec.title,L)+'</strong>'+
+   '<button type="button" class="grav-card-x" data-close aria-label="'+tr(L,'Close','إغلاق')+'">×</button></div>'+
+   '<p class="grav-card-means" data-out="means"></p>'+(spec.body||'');
+  card.setAttribute('aria-label',spec.title);
+ }
+ function refreshCard(){
+  if(!pick||card.hidden)return;
+  const L=gravLang;
+  const set=(k,v,isHtml)=>{
+   const el=card.querySelector('[data-out="'+k+'"]');
+   if(!el)return;
+   if(isHtml){if(el.innerHTML!==v)el.innerHTML=v}
+   else{const txt=isoAr(v,L);if(el.textContent!==txt)el.textContent=txt}
+  };
+  const lim=cfg.refreshCard(pick,L,set)||{};
+  for(const b of card.querySelectorAll('[data-step]')){
+   const k=b.dataset.step,d=+b.dataset.dir,info=lim[k];
+   if(!info)continue;
+   const off=d<0?info.now<=info.min+1e-9:info.now>=info.max-1e-9;
+   if(b.disabled!==off)b.disabled=off;
+  }
+ }
+ function placeCard(x,y){
+  if(!pick||card.hidden)return;
+  const board=scene.getBoundingClientRect(),narrow=board.width<560;
+  card.classList.toggle('grav-card-dock',narrow);
+  if(narrow){
+   if(card.parentElement!==scene.parentElement)scene.after(card);
+   card.style.left=card.style.top='';return;
+  }
+  if(card.parentElement!==scene)scene.append(card);
+  const cw=card.offsetWidth||295,ch=card.offsetHeight||136,W=board.width,H=board.height;
+  const rx=(x!=null?x-board.left:W/2),ry=(y!=null?y-board.top:H/2);
+  /* Place near tapped point on laptop, offset slightly so the tapped part stays visible, avoiding top-left 3D button */
+  let Lx=rx+20+cw<=W-8?(rx+20):(rx-cw-20>=8?(rx-cw-20):Math.max(8,Math.min(W-cw-8,rx-cw/2)));
+  let Ty=Math.max(8,Math.min(H-ch-8,ry-ch/2));
+  if(Lx<82&&Ty<58)Ty=Math.min(H-ch-8,62);
+  card.style.left=Math.round(Lx)+'px';
+  card.style.top=Math.round(Ty)+'px';
+ }
+ function openCard(kind,x,y){
+  pick=kind;lastPt={x,y};
+  buildCard();card.hidden=false;refreshCard();placeCard(x,y);
+ }
+ function closeCard(){
+  pick=null;card.hidden=true;
+ }
+ card.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-close')){closeCard();return}
+  const k=b.dataset.step,dir=+b.dataset.dir;
+  if(k&&dir){cfg.step(k,dir);refreshCard()}
+ });
+ ['pointerdown','pointerup','wheel'].forEach(ev=>card.addEventListener(ev,e=>e.stopPropagation()));
+ card.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeCard()}});
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&pick&&tab===specId){e.preventDefault();closeCard()}
+ });
+ new ResizeObserver(()=>{if(pick)placeCard(lastPt.x,lastPt.y)}).observe(scene);
+
+ const api={
+  card,openCard,closeCard,refreshCard,
+  setLang(){if(pick){buildCard();refreshCard();placeCard(lastPt.x,lastPt.y)}}
+ };
+ TAP_BOARDS[specId]=api;
+ return api;
+}
+
 /* =========================================================
    TOPIC 1: UNIVERSAL GRAVITATION (#law3d & #law)
    ========================================================= */
@@ -619,8 +727,11 @@ function enhanceLaw(hostSel,specId,is2d,kit,L){
   tip:is2d?{
    en:'Tap a ball, the distance line or a force arrow to change it or see what it means.',
    ar:'انقر إحدى الكرتين أو خط المسافة r أو سهم القوة لتغييره أو لمعرفة معناه.'
-  }:null,
-  hideSliders:is2d?['m1','m2','r']:[],
+  }:{
+   en:'Tap a ball, the distance line or a force arrow in the 3D view to change it.',
+   ar:'انقر إحدى الكرتين أو خط المسافة r أو سهم القوة في العرض ثلاثي الأبعاد لتغييره.'
+  },
+  hideSliders:['m1','m2','r'],
   buildMore(body){
    const row=document.createElement('div');row.className='grav-actions';
    const mk=(act,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.dataset.act=act;b.onclick=fn;return b};
@@ -680,134 +791,213 @@ function enhanceLaw(hostSel,specId,is2d,kit,L){
 function drawLaw2DScene(x,V,C,S,P,hi,withGraph,geomOut){
  const K=lawCalc(P);
  const wide=withGraph&&V.w>=620;
- const appRect=withGraph?(wide?{x:0,y:0,w:Math.round(V.w*.57),h:V.h}:{x:0,y:0,w:V.w,h:Math.round(V.h*.56)}):{x:0,y:0,w:V.w,h:V.h};
- const grRect=withGraph?(wide?{x:appRect.w+8,y:12,w:V.w-appRect.w-20,h:V.h-24}:{x:14,y:appRect.h+4,w:V.w-28,h:V.h-appRect.h-14}):null;
+ const isPhone=V.w<560;
+ const appRect=withGraph?(wide?{x:0,y:0,w:Math.round(V.w*.56),h:V.h}:{x:0,y:0,w:V.w,h:Math.round(V.h*.54)}):{x:0,y:0,w:V.w,h:V.h};
+ const grRect=withGraph?(wide?{x:appRect.w+6,y:12,w:V.w-appRect.w-18,h:V.h-24}:{x:10,y:appRect.h+4,w:V.w-20,h:V.h-appRect.h-10}):null;
 
- /* --- Flat apparatus: graduated track + two spheres + equal & opposite Fg + r dimension --- */
- const cx=appRect.x+appRect.w*.50,cy=appRect.y+appRect.h*(wide?.48:.46);
- const span=Math.min(appRect.w*.78,wide?410:340),pxPerM=span/1.25;
- const rMinPx=Math.max(42,span*.11);
- const half=Math.max(rMinPx,(S.rVis*pxPerM)/2);
+ /* --- Flat apparatus: big classroom-ready spheres (>=70px laptop, >=44px phone) + track + Fg + r --- */
+ const rBase=isPhone?24:40;
+ const rMinBall=isPhone?22.5:36,rMaxBall=isPhone?30:52;
+ const r1=clamp(rBase*Math.pow(P.m1/7.26,.22),rMinBall,rMaxBall);
+ const r2=clamp(rBase*Math.pow(P.m2/7.26,.22),rMinBall,rMaxBall);
+ const maxR=Math.max(r1,r2);
+
+ const cx=appRect.x+appRect.w*.50;
+ const cy=appRect.y+appRect.h*(wide?.50:.46);
+ const rMinHalf=maxR+(isPhone?24:46);
+ const rMaxHalf=Math.max(rMinHalf+22,appRect.w*.48-maxR-(isPhone?10:18));
+ const rFrac=clamp((S.rVis-0.15)/(1.20-0.15),0,1);
+ const half=rMinHalf+rFrac*(rMaxHalf-rMinHalf);
  const x1=cx-half,x2=cx+half;
- const r1=Math.max(15,Math.min(34,10.5*Math.cbrt(P.m1))),r2=Math.max(15,Math.min(34,10.5*Math.cbrt(P.m2)));
- const trY=cy+Math.max(r1,r2)+14;
- const fLabelY=Math.max(18,cy-Math.max(r1,r2)-30);
+ const trY=Math.min(appRect.y+appRect.h-(isPhone?40:54),cy+maxR+(isPhone?14:20));
+ const dy=Math.min(appRect.y+appRect.h-(isPhone?12:18),trY+(isPhone?32:42));
+ const fLabelY=Math.max(isPhone?18:24,cy-maxR-(isPhone?34:46));
 
  if(geomOut){
   geomOut.cx=cx;geomOut.cy=cy;geomOut.x1=x1;geomOut.x2=x2;geomOut.r1=r1;geomOut.r2=r2;
-  geomOut.pxPerM=pxPerM;geomOut.trY=trY;geomOut.dy=Math.min(appRect.y+appRect.h-14,trY+34);
+  geomOut.rMinHalf=rMinHalf;geomOut.rMaxHalf=rMaxHalf;geomOut.trY=trY;geomOut.dy=dy;
   geomOut.appRect=appRect;
+  geomOut.d1Px=Math.round(r1*2);geomOut.d2Px=Math.round(r2*2);
+  geomOut.boardW=Math.round(V.w);geomOut.boardH=Math.round(V.h);
+  if(withGraph)GRAV_GEOM.law={d1Px:geomOut.d1Px,d2Px:geomOut.d2Px,boardW:geomOut.boardW,boardH:geomOut.boardH};
  }
 
  x.save();x.direction='ltr';
  /* Graduated track */
- const trL=cx-span*.56,trW=span*1.12;
+ const trL=Math.max(appRect.x+10,cx-rMaxHalf-maxR-6);
+ const trW=Math.min(appRect.w-20,(rMaxHalf+maxR+6)*2);
+ const trH=isPhone?12:16;
  x.fillStyle=C.dark?'#24343d':'#cbd5e1';
- x.beginPath();x.roundRect?x.roundRect(trL,trY,trW,11,5):x.rect(trL,trY,trW,11);x.fill();
- x.strokeStyle=alpha2(C.ink,.35);x.lineWidth=1;
+ x.beginPath();x.roundRect?x.roundRect(trL,trY,trW,trH,6):x.rect(trL,trY,trW,trH);x.fill();
+ x.strokeStyle=alpha2(C.ink,.38);x.lineWidth=1.2;
  for(let i=0;i<=12;i++){
   const tx=trL+10+(trW-20)*(i/12);
-  x.beginPath();x.moveTo(tx,trY);x.lineTo(tx,trY+(i%3===0?8:4));x.stroke();
+  x.beginPath();x.moveTo(tx,trY);x.lineTo(tx,trY+(i%3===0?trH*.72:trH*.38));x.stroke();
  }
  /* Sliding cradles */
+ const crW=isPhone?22:32;
  [x1,x2].forEach(bx=>{
   x.fillStyle=C.dark?'#475569':'#64748b';
-  x.fillRect(bx-11,cy+12,22,trY-cy-10);
+  x.fillRect(bx-crW/2,cy+maxR*.45,crW,Math.max(8,trY-cy-maxR*.45+2));
  });
  /* Cavendish torsion wire hint (stops cleanly below Fg label so it never crosses text) */
  if(K.isCav||hi==='earth'){
-  x.strokeStyle=alpha2(C.brass||'#B8913A',.55);x.lineWidth=1.5;x.setLineDash([4,3]);
-  const barY=cy-Math.max(r1,r2)-4;
-  const topY=Math.min(barY-4,fLabelY+7);
+  x.strokeStyle=alpha2(C.brass||'#B8913A',.55);x.lineWidth=1.8;x.setLineDash([4,3]);
+  const barY=cy-maxR-5;
+  const topY=Math.min(barY-4,fLabelY+9);
   x.beginPath();x.moveTo(cx,topY);x.lineTo(cx,barY);x.moveTo(x1,barY);x.lineTo(x2,barY);x.stroke();x.setLineDash([]);
  }
  /* Spheres m1 and m2 */
+ const lblFont=isPhone?'700 14px "IBM Plex Mono",monospace':'700 15px "IBM Plex Mono",monospace';
+ const ballFont=isPhone?'700 14px "IBM Plex Mono",monospace':'700 17px "IBM Plex Mono",monospace';
  const drawBall=(bx,rad,cTop,cBot,lbl,mVal,isHi)=>{
   const g=x.createRadialGradient(bx-rad*.3,cy-rad*.3,rad*.12,bx,cy,rad);
   g.addColorStop(0,cTop);g.addColorStop(1,cBot);
   x.fillStyle=g;x.beginPath();x.arc(bx,cy,rad,0,TAU);x.fill();
-  x.strokeStyle=isHi?(C.accent||'#0A6A88'):'rgba(255,255,255,.45)';x.lineWidth=isHi?3:1.4;x.stroke();
-  x.fillStyle='#fff';x.font='700 12px "IBM Plex Mono",monospace';x.textAlign='center';x.textBaseline='middle';
+  x.strokeStyle=isHi?(C.accent||'#0A6A88'):'rgba(255,255,255,.5)';x.lineWidth=isHi?3.5:1.8;x.stroke();
+  x.fillStyle='#fff';x.font=ballFont;x.textAlign='center';x.textBaseline='middle';
   x.fillText(lbl,bx,cy);
   const txt=nf(mVal,2)+' kg';
-  x.fillStyle=C.ink;x.font='700 11px "IBM Plex Mono",monospace';x.textBaseline='alphabetic';
+  x.fillStyle=C.ink;x.font=lblFont;x.textBaseline='alphabetic';
   const tw=x.measureText(txt).width/2;
-  const lx=Math.max(appRect.x+tw+6,Math.min(appRect.x+appRect.w-tw-6,bx));
-  x.fillText(txt,lx,Math.max(16,cy-rad-9));
+  const lx=Math.max(appRect.x+tw+8,Math.min(appRect.x+appRect.w-tw-8,bx));
+  x.fillText(txt,lx,Math.max(fLabelY+19,cy-rad-(isPhone?8:11)));
  };
  drawBall(x1,r1,'#38bdf8','#0a6a88','m₁',P.m1,hi==='balls');
  drawBall(x2,r2,'#f59e0b','#9a581c','m₂',P.m2,hi==='balls');
 
  /* Equal & opposite gravitational force arrows */
- const maxA=Math.max(14,half-Math.max(r1,r2)-4);
- const aPx=Math.max(12,Math.min(maxA,(K.F/F_CAV<=2.4?(38*K.F/F_CAV):(38*2.4*Math.pow((K.F/F_CAV)/2.4,.32)))));
+ const gapEdge=(x2-r2)-(x1+r1);
+ const maxA=Math.max(16,gapEdge*.46);
+ const aPx=Math.max(16,Math.min(maxA,(K.F/F_CAV<=2.4?(44*K.F/F_CAV):(44*2.4*Math.pow((K.F/F_CAV)/2.4,.32)))));
  const fCol=C.hot||'#D9534F';
- arrow(x,x1+r1+2,cy,x1+r1+2+aPx,cy,fCol,3);
- arrow(x,x2-r2-2,cy,x2-r2-2-aPx,cy,fCol,3);
- x.fillStyle=fCol;x.font='700 11.5px "IBM Plex Mono",monospace';x.textAlign='center';
+ arrow(x,x1+r1+2,cy,x1+r1+2+aPx,cy,fCol,isPhone?3.2:4);
+ arrow(x,x2-r2-2,cy,x2-r2-2-aPx,cy,fCol,isPhone?3.2:4);
+ x.fillStyle=fCol;x.font=isPhone?'700 14px "IBM Plex Mono",monospace':'700 16px "IBM Plex Mono",monospace';x.textAlign='center';x.textBaseline='alphabetic';
  x.fillText('Fg = '+K.fDisp,cx,fLabelY);
 
  /* Centre-to-centre distance r dimension line (below track + handle) */
- const dy=Math.min(appRect.y+appRect.h-14,trY+34);
- x.strokeStyle=C.accent||'#0A6A88';x.lineWidth=1.5;
- x.beginPath();x.moveTo(x1,trY+11);x.lineTo(x1,dy+4);x.moveTo(x2,trY+11);x.lineTo(x2,dy+4);x.stroke();
- if(half>44){
-  arrow(x,cx-34,dy,x1+2,dy,C.accent||'#0A6A88',1.6);
-  arrow(x,cx+34,dy,x2-2,dy,C.accent||'#0A6A88',1.6);
+ x.strokeStyle=C.accent||'#0A6A88';x.lineWidth=1.8;
+ x.beginPath();x.moveTo(x1,trY+trH);x.lineTo(x1,dy+4);x.moveTo(x2,trY+trH);x.lineTo(x2,dy+4);x.stroke();
+ x.font=lblFont;
+ const rTxt='r = '+nf(P.r,2)+' m',rHalfW=x.measureText(rTxt).width/2+8;
+ if(half>rHalfW+14){
+  arrow(x,cx-rHalfW,dy,x1+3,dy,C.accent||'#0A6A88',1.8);
+  arrow(x,cx+rHalfW,dy,x2-3,dy,C.accent||'#0A6A88',1.8);
  }
- x.fillStyle=C.accent||'#0A6A88';x.font='700 11px "IBM Plex Mono",monospace';
- x.fillText('r = '+nf(P.r,2)+' m',cx,dy+4);
+ x.fillStyle=C.accent||'#0A6A88';x.textAlign='center';x.textBaseline='middle';
+ x.fillText(rTxt,cx,dy);
 
- /* --- Flat inverse-square graph Fg vs r (only on 2D screen, cleanly separated!) --- */
- if(grRect&&grRect.w>120&&grRect.h>90){
+ /* --- Flat inverse-square graph Fg vs r (no flat cut; 4 clean Fg numbers + unit on axis title) --- */
+ if(grRect&&grRect.w>140&&grRect.h>110){
   x.strokeStyle=C.line;x.lineWidth=1;
   if(wide){x.beginPath();x.moveTo(appRect.w+2,16);x.lineTo(appRect.w+2,V.h-16);x.stroke()}
-  else{x.beginPath();x.moveTo(16,appRect.h);x.lineTo(V.w-16,appRect.h);x.stroke()}
+  else{x.beginPath();x.moveTo(14,appRect.h);x.lineTo(V.w-14,appRect.h);x.stroke()}
 
   const rMin=0.15,rMax=1.20;
-  const fAtMin=G_CONST*P.m1*P.m2/(0.22*0.22),fMax=Math.max(K.F*1.22,S.ref?S.ref.F*1.2:0,fAtMin);
-  const gx=grRect.x+32,gy=grRect.y+22,gw=grRect.w-44,gh=grRect.h-44;
-  const px=rv=>gx+((rv-rMin)/(rMax-rMin))*gw,py=fv=>gy+gh-Math.min(1,Math.max(0,fv/fMax))*gh;
+  /* Compute Fg at smallest r on the axis so the whole 1/r^2 curve fits with ZERO flat cut */
+  const fTopRaw=Math.max(G_CONST*P.m1*P.m2/(rMin*rMin),S.ref?S.ref.F*1.02:0);
+  const sc=niceForceScale(fTopRaw),fMax=sc.fMax;
+  const gFont=isPhone?'600 13px "IBM Plex Mono",monospace':'600 14px "IBM Plex Mono",monospace';
+  const gx=grRect.x+(isPhone?46:56),gy=grRect.y+(isPhone?28:34);
+  const gw=Math.max(60,grRect.w-(isPhone?58:72)),gh=Math.max(60,grRect.h-(isPhone?56:68));
+  const px=rv=>gx+((rv-rMin)/(rMax-rMin))*gw,py=fv=>gy+gh-clamp(fv/fMax,0,1)*gh;
 
-  x.strokeStyle=alpha2(C.ink,.45);x.lineWidth=1.2;
+  /* Subtle horizontal grid + 4 numbered Fg ticks (0, 1*step, 2*step, 3*step, 4*step) */
+  x.font=gFont;x.textAlign='right';x.textBaseline='middle';
+  for(let k=0;k<=4;k++){
+   const val=sc.step*k,yy=gy+gh-(k/4)*gh;
+   if(k>0){
+    x.strokeStyle=alpha2(C.ink,.12);x.lineWidth=1;
+    x.beginPath();x.moveTo(gx,yy);x.lineTo(gx+gw,yy);x.stroke();
+   }
+   x.strokeStyle=alpha2(C.ink,.48);x.lineWidth=1.2;
+   x.beginPath();x.moveTo(gx-5,yy);x.lineTo(gx,yy);x.stroke();
+   x.fillStyle=C.muted;
+   const lbl=Number.isInteger(val)?String(val):val.toFixed(1);
+   x.fillText(lbl,gx-8,yy);
+  }
+  /* Axes */
+  x.strokeStyle=alpha2(C.ink,.55);x.lineWidth=1.5;
   x.beginPath();x.moveTo(gx,gy);x.lineTo(gx,gy+gh);x.lineTo(gx+gw,gy+gh);x.stroke();
 
-  x.strokeStyle=C.accent||'#0A6A88';x.lineWidth=2.3;x.beginPath();
-  for(let i=0;i<=64;i++){
-   const rv=rMin+(rMax-rMin)*(i/64),fv=G_CONST*P.m1*P.m2/(rv*rv);
+  /* Fg axis title with unit written once (e.g. Fg (10⁻⁸ N)) */
+  x.textAlign='left';x.textBaseline='alphabetic';
+  x.fillStyle=C.ink;x.font=isPhone?'700 14px "IBM Plex Mono",monospace':'700 15px "IBM Plex Mono",monospace';
+  x.fillText('Fg ('+sc.unitLabel+')',Math.max(grRect.x+4,gx-42),gy-11);
+  x.textAlign='right';x.fillStyle=C.accent||'#0A6A88';
+  x.fillText('Fg ∝ 1/r²',gx+gw,gy-11);
+
+  /* Exact 1/r^2 curve from rMin to rMax — fits completely without flat clipping */
+  x.strokeStyle=C.accent||'#0A6A88';x.lineWidth=2.8;x.beginPath();
+  for(let i=0;i<=80;i++){
+   const rv=rMin+(rMax-rMin)*(i/80),fv=G_CONST*P.m1*P.m2/(rv*rv);
    const xx=px(rv),yy=py(fv);i===0?x.moveTo(xx,yy):x.lineTo(xx,yy);
   }
   x.stroke();
 
   if(S.ref){
    const rx0=px(S.ref.r),ry0=py(S.ref.F),rx1=px(P.r),ry1=py(K.F);
-   x.strokeStyle=C.brass||'#B8913A';x.lineWidth=1.6;x.setLineDash([4,3]);
+   x.strokeStyle=C.brass||'#B8913A';x.lineWidth=1.8;x.setLineDash([4,3]);
    x.beginPath();x.moveTo(rx0,ry0);x.lineTo(rx1,ry1);x.stroke();x.setLineDash([]);
-   x.fillStyle=C.brass||'#B8913A';x.beginPath();x.arc(rx0,ry0,4.6,0,TAU);x.fill();
-   x.fillStyle=fCol;x.font='700 12px "IBM Plex Mono",monospace';x.textAlign='left';
-   x.fillText('Fg '+S.ref.tag,Math.min(gx+gw-50,Math.max(gx+8,(rx0+rx1)/2+6)),Math.max(gy+16,(ry0+ry1)/2-5));
+   x.fillStyle=C.brass||'#B8913A';x.beginPath();x.arc(rx0,ry0,5,0,TAU);x.fill();
+   x.fillStyle=fCol;x.font='700 14px "IBM Plex Mono",monospace';x.textAlign='left';x.textBaseline='alphabetic';
+   x.fillText('Fg '+S.ref.tag,Math.min(gx+gw-56,Math.max(gx+8,(rx0+rx1)/2+6)),Math.max(gy+18,(ry0+ry1)/2-5));
   }
   const cxp=px(P.r),cyp=py(K.F);
-  x.strokeStyle=alpha2(fCol,.55);x.lineWidth=1.1;x.setLineDash([3,3]);
+  x.strokeStyle=alpha2(fCol,.6);x.lineWidth=1.3;x.setLineDash([3,3]);
   x.beginPath();x.moveTo(cxp,gy+gh);x.lineTo(cxp,cyp);x.lineTo(gx,cyp);x.stroke();x.setLineDash([]);
-  x.fillStyle=fCol;x.strokeStyle='#fff';x.lineWidth=1.6;
-  x.beginPath();x.arc(cxp,cyp,5.2,0,TAU);x.fill();x.stroke();
+  x.fillStyle=fCol;x.strokeStyle='#fff';x.lineWidth=2;
+  x.beginPath();x.arc(cxp,cyp,6,0,TAU);x.fill();x.stroke();
 
-  x.fillStyle=C.muted;x.font='600 10px "IBM Plex Mono",monospace';
-  x.textAlign='center';
-  x.fillText('0.15',gx,gy+gh+14);x.fillText('0.60',px(0.60),gy+gh+14);x.fillText('1.20 m',gx+gw-12,gy+gh+14);
-  x.textAlign='right';x.fillText('Fg',gx-6,gy+6);
-  x.textAlign='right';x.fillStyle=C.accent||'#0A6A88';x.font='700 11px "IBM Plex Mono",monospace';
-  x.fillText('Fg ∝ 1/r²',gx+gw-4,gy+12);
+  /* r axis ticks & numbers */
+  x.fillStyle=C.muted;x.font=gFont;x.textAlign='center';x.textBaseline='top';
+  [[0.15,'0.15'],[0.60,'0.60'],[1.20,'1.20 m']].forEach(([rv,txt])=>{
+   const tx=px(rv);
+   x.strokeStyle=alpha2(C.ink,.48);x.lineWidth=1.2;
+   x.beginPath();x.moveTo(tx,gy+gh);x.lineTo(tx,gy+gh+5);x.stroke();
+   x.fillText(txt,rv===1.20?Math.min(grRect.x+grRect.w-26,tx):tx,gy+gh+7);
+  });
  }
  x.restore();
 }
 
 const GL={};
+function lawCardCfg(hostSel,specId,kit){
+ return {
+  buildCard(part,L,stepper){
+   const A=ar(L);
+   if(part==='ball1')return {title:A?'الكتلة 1 m₁':'Mass 1 m₁',body:stepper('m1',A?'الكتلة 1':'mass 1','m₁')};
+   if(part==='ball2')return {title:A?'الكتلة 2 m₂':'Mass 2 m₂',body:stepper('m2',A?'الكتلة 2':'mass 2','m₂')};
+   if(part==='dist')return {title:A?'المسافة بين المركزين r':'Distance between the centres r',body:stepper('r',A?'المسافة بين المركزين':'distance between the centres','r')};
+   return {title:A?'قوة الجذب Fg':'Gravitational force Fg',body:'<p class="grav-card-num" dir="ltr" data-out="fg"></p>'};
+  },
+  refreshCard(part,L,set){
+   const A=ar(L),K=lawCalc(kit.P);
+   set('means',{
+    ball1:A?'الكرة الأولى المتجاذبة. مضاعفة m₁ تضاعف القوة Fg.':'The first attracting ball. Doubling m₁ doubles Fg.',
+    ball2:A?'الكرة الثانية المتجاذبة. تجذب كل كرة الأخرى بالقوة نفسها.':'The second attracting ball. Both balls pull each other equally.',
+    dist:A?'المسافة r بين مركزي الكرتين. مضاعفة r تقلّل القوة إلى الربع (¼).':'Distance r between the centres. Doubling r cuts Fg to one quarter (¼).',
+    force:A?'تجذب كل كرة الأخرى بالقوة نفسها تمامًا وفي اتجاهين متعاكسين.':'Each ball pulls the other with the same force, in opposite directions.'
+   }[part]);
+   set('m1',sig3(kit.P.m1)+' kg');
+   set('m2',sig3(kit.P.m2)+' kg');
+   set('r',nf(kit.P.r,2)+' m');
+   set('fg','Fg = '+K.fDisp);
+   return {m1:{now:kit.P.m1,min:1,max:60},m2:{now:kit.P.m2,min:1,max:60},r:{now:kit.P.r,min:0.15,max:1.20}};
+  },
+  step(k,dir){
+   kit.state.ref=null;
+   if(k==='m1')setKitParams(hostSel,specId,kit,{m1:+(clamp(kit.P.m1+dir*1,1,60)).toFixed(2)});
+   if(k==='m2')setKitParams(hostSel,specId,kit,{m2:+(clamp(kit.P.m2+dir*1,1,60)).toFixed(2)});
+   if(k==='r')setKitParams(hostSel,specId,kit,{r:+(clamp(kit.P.r+dir*0.05,0.15,1.20)).toFixed(2)});
+  }
+ };
+}
 function makeLawModule(is2d){
  const hostSel=is2d?'#p-law':'#p-law3d',specId=is2d?'law':'law3d';
- const geom={cx:200,cy:160,x1:140,x2:260,r1:22,r2:22,pxPerM:200,trY:200,dy:234};
- let board=null;
+ const geom={cx:200,cy:160,x1:140,x2:260,r1:36,r2:36,rMinHalf:82,rMaxHalf:180,trY:216,dy:256};
+ let board=null,card3d=null;
  const mod={
   init(P){return {t:0,rVis:P.r,ref:null,pulse:0}},
   onParam(id,v,S){if(S.pulse<=0.92)S.ref=null},
@@ -841,6 +1031,7 @@ function makeLawModule(is2d){
     const host=$(hostSel),kit=KITS[specId];
     if(host&&kit){
      if(!board){
+      const cc=lawCardCfg(hostSel,specId,kit);
       board=createTapBoard(host,specId,{
        dragParts:['ball1','ball2'],
        parts:[
@@ -854,7 +1045,8 @@ function makeLawModule(is2d){
         onDrag(e,rect){
          const px=e.clientX-rect.left;
          const half=Math.abs(px-geom.cx);
-         const nr=+(clamp((half*2)/geom.pxPerM,0.15,1.20)).toFixed(2);
+         const u=clamp((half-geom.rMinHalf)/Math.max(10,geom.rMaxHalf-geom.rMinHalf),0,1);
+         const nr=+(0.15+u*(1.20-0.15)).toFixed(2);
          kit.state.ref=null;
          setKitParams(hostSel,specId,kit,{r:nr});
         },
@@ -865,33 +1057,7 @@ function makeLawModule(is2d){
          setKitParams(hostSel,specId,kit,{r:nr});
         }
        },
-       buildCard(part,L,stepper){
-        const A=ar(L);
-        if(part==='ball1')return {title:A?'الكتلة 1 m₁':'Mass 1 m₁',body:stepper('m1',A?'الكتلة 1':'mass 1','m₁')};
-        if(part==='ball2')return {title:A?'الكتلة 2 m₂':'Mass 2 m₂',body:stepper('m2',A?'الكتلة 2':'mass 2','m₂')};
-        if(part==='dist')return {title:A?'المسافة بين المركزين r':'Distance between the centres r',body:stepper('r',A?'المسافة بين المركزين':'distance between the centres','r')};
-        return {title:A?'قوة الجذب Fg':'Gravitational force Fg',body:'<p class="grav-card-num" dir="ltr" data-out="fg"></p>'};
-       },
-       refreshCard(part,L,set){
-        const A=ar(L),K=lawCalc(kit.P);
-        set('means',{
-         ball1:A?'الكرة الأولى المتجاذبة. مضاعفة m₁ تضاعف القوة Fg.':'The first attracting ball. Doubling m₁ doubles Fg.',
-         ball2:A?'الكرة الثانية المتجاذبة. تجذب كل كرة الأخرى بالقوة نفسها.':'The second attracting ball. Both balls pull each other equally.',
-         dist:A?'المسافة r بين مركزي الكرتين. مضاعفة r تقلّل القوة إلى الربع (¼).':'Distance r between the centres. Doubling r cuts Fg to one quarter (¼).',
-         force:A?'تجذب كل كرة الأخرى بالقوة نفسها تمامًا وفي اتجاهين متعاكسين.':'Each ball pulls the other with the same force, in opposite directions.'
-        }[part]);
-        set('m1',sig3(kit.P.m1)+' kg');
-        set('m2',sig3(kit.P.m2)+' kg');
-        set('r',nf(kit.P.r,2)+' m');
-        set('fg','Fg = '+K.fDisp);
-        return {m1:{now:kit.P.m1,min:1,max:60},m2:{now:kit.P.m2,min:1,max:60},r:{now:kit.P.r,min:0.15,max:1.20}};
-       },
-       step(k,dir){
-        kit.state.ref=null;
-        if(k==='m1')setKitParams(hostSel,specId,kit,{m1:+(clamp(kit.P.m1+dir*1,1,60)).toFixed(2)});
-        if(k==='m2')setKitParams(hostSel,specId,kit,{m2:+(clamp(kit.P.m2+dir*1,1,60)).toFixed(2)});
-        if(k==='r')setKitParams(hostSel,specId,kit,{r:+(clamp(kit.P.r+dir*0.05,0.15,1.20)).toFixed(2)});
-       }
+       buildCard:cc.buildCard,refreshCard:cc.refreshCard,step:cc.step
       });
      }
      if(board){
@@ -899,10 +1065,10 @@ function makeLawModule(is2d){
       const fw=Math.max(44,(geom.x2-geom.r2)-(geom.x1+geom.r1)+8);
       board.setPart('force',{x:(geom.cx-fw/2).toFixed(1),y:(geom.cy-22).toFixed(1),width:fw.toFixed(1),height:44,rx:8});
       const dw=Math.max(88,geom.x2-geom.x1+16);
-      board.setPart('dist',{x:(geom.cx-dw/2).toFixed(1),y:(geom.dy-18).toFixed(1),width:dw.toFixed(1),height:44,rx:8});
-      board.setPart('ball1',{cx:geom.x1.toFixed(1),cy:geom.cy.toFixed(1),r:Math.max(24,geom.r1+6).toFixed(1)});
-      board.setPart('ball2',{cx:geom.x2.toFixed(1),cy:geom.cy.toFixed(1),r:Math.max(24,geom.r2+6).toFixed(1)});
-      board.placeKnob(geom.x2,geom.trY+6,0,P.r,nf(P.r,2)+' m',tr(gravLang,'Distance between centres r','المسافة بين المركزين r'),C.dark?'#fbbf24':'#d97706');
+      board.setPart('dist',{x:(geom.cx-dw/2).toFixed(1),y:(geom.dy-22).toFixed(1),width:dw.toFixed(1),height:44,rx:8});
+      board.setPart('ball1',{cx:geom.x1.toFixed(1),cy:geom.cy.toFixed(1),r:Math.max(24,geom.r1+4).toFixed(1)});
+      board.setPart('ball2',{cx:geom.x2.toFixed(1),cy:geom.cy.toFixed(1),r:Math.max(24,geom.r2+4).toFixed(1)});
+      board.placeKnob(geom.x2,geom.trY+8,0,P.r,nf(P.r,2)+' m',tr(gravLang,'Distance between centres r','المسافة بين المركزين r'),C.dark?'#fbbf24':'#d97706');
       board.refreshCard();
      }
     }
@@ -923,13 +1089,14 @@ function makeLawModule(is2d){
      tk.position.set(-2.7+i*.45,-.89,.20);sc.add(tk);
     }
     const carM=new TH.MeshStandardMaterial({color:0x64748b,metalness:.45,roughness:.42});
-    g.car1=new TH.Mesh(new TH.BoxGeometry(.52,.22,.48),carM);
-    g.car2=new TH.Mesh(new TH.BoxGeometry(.52,.22,.48),carM);
+    g.car1=new TH.Mesh(new TH.BoxGeometry(.52,.22,.48),carM);g.car1.userData.part='ball1';
+    g.car2=new TH.Mesh(new TH.BoxGeometry(.52,.22,.48),carM);g.car2.userData.part='ball2';
     const post1=new TH.Mesh(new TH.CylinderGeometry(.055,.07,.45,14),carM);post1.position.y=.25;g.car1.add(post1);
     const post2=new TH.Mesh(new TH.CylinderGeometry(.055,.07,.45,14),carM);post2.position.y=.25;g.car2.add(post2);
     sc.add(g.car1,g.car2);
     g.b1=new TH.Mesh(new TH.SphereGeometry(1,30,22),new TH.MeshStandardMaterial({color:0x0a6a88,metalness:.55,roughness:.28}));
     g.b2=new TH.Mesh(new TH.SphereGeometry(1,30,22),new TH.MeshStandardMaterial({color:0xc27832,metalness:.55,roughness:.28}));
+    g.b1.userData.part='ball1';g.b2.userData.part='ball2';
     sc.add(g.b1,g.b2);
     g.arch=new TH.Group();
     const wireM=new TH.MeshStandardMaterial({color:0x94a3b8,metalness:.6,roughness:.35});
@@ -937,10 +1104,15 @@ function makeLawModule(is2d){
     const crossArm=new TH.Mesh(new TH.BoxGeometry(2.3,.035,.035),new TH.MeshStandardMaterial({color:0xb8913a,metalness:.65,roughness:.3}));
     crossArm.position.set(0,.12,-.35);
     g.arch.add(topMast,crossArm);sc.add(g.arch);
-    g.a1=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),.6,0xd9534f,.20,.14);
-    g.a2=new TH.ArrowHelper(new TH.Vector3(-1,0,0),new TH.Vector3(),.6,0xd9534f,.20,.14);
+    g.a1=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),.6,0xd9534f,.20,.14);g.a1.userData.part='force';g.a1.line.raycast=()=>{};
+    g.a2=new TH.ArrowHelper(new TH.Vector3(-1,0,0),new TH.Vector3(),.6,0xd9534f,.20,.14);g.a2.userData.part='force';g.a2.line.raycast=()=>{};
     sc.add(g.a1,g.a2);
-    g.rLine=polyLine(TH,0x0a6a88,2,.9);sc.add(g.rLine);
+    const hitM=mkHitMat(TH);
+    g.fHit1=new TH.Mesh(new TH.CylinderGeometry(.11,.11,1,10),hitM);g.fHit1.rotation.z=Math.PI/2;g.fHit1.userData.part='force';
+    g.fHit2=new TH.Mesh(new TH.CylinderGeometry(.11,.11,1,10),hitM);g.fHit2.rotation.z=Math.PI/2;g.fHit2.userData.part='force';
+    g.distHit=new TH.Mesh(new TH.CylinderGeometry(.10,.10,1,10),hitM);g.distHit.rotation.z=Math.PI/2;g.distHit.userData.part='dist';
+    sc.add(g.fHit1,g.fHit2,g.distHit);
+    g.rLine=polyLine(TH,0x0a6a88,2,.9);g.rLine.userData.part='dist';sc.add(g.rLine);
     g.l1=label3(TH,'m₁','#0a6a88',.28);
     g.l2=label3(TH,'m₂','#b45309',.28);
     g.lF=label3(TH,'Fg','#d9534f',.30);
@@ -965,11 +1137,22 @@ function makeLawModule(is2d){
     g.a1.setColor(new TH.Color(fHex));g.a2.setColor(new TH.Color(fHex));
     setArrow(TH,g.a1,x1+rad1+.02,yB,0,1,0,aLen,0);
     setArrow(TH,g.a2,x2-rad2-.02,yB,0,-1,0,aLen,0);
+    const fHitLen=Math.max(.14,aLen-.04);
+    g.fHit1.position.set(x1+rad1+.05+fHitLen/2,yB,0);g.fHit1.scale.set(1,fHitLen,1);
+    g.fHit2.position.set(x2-rad2-.05-fHitLen/2,yB,0);g.fHit2.scale.set(1,fHitLen,1);
     setLine(g.rLine,[[x1,-.62,.34],[x2,-.62,.34]]);
+    g.distHit.position.set(0,-.62,.34);g.distHit.scale.set(1,Math.max(.5,sep),1);
     relabel(g.l1,`m₁ = ${nf(P.m1,2)} kg`,dark?'#56c3df':'#0a6a88',bg);g.l1.position.set(x1,yB+rad1+.34,0);
     relabel(g.l2,`m₂ = ${nf(P.m2,2)} kg`,dark?'#fbbf24':'#9a581c',bg);g.l2.position.set(x2,yB+rad2+.34,0);
     relabel(g.lF,'Fg = '+K.fDisp+(S.ref?' ('+S.ref.tag+')':''),dark?'#ff8a80':'#c0392b',bg);g.lF.position.set(0,yB+Math.max(rad1,rad2)+.72,0);
     relabel(g.lR,'r = '+nf(P.r,2)+' m',dark?'#56c3df':'#0a6a88',bg);g.lR.position.set(0,-.62,.52);
+    if(card3d)card3d.refreshCard();
+   },
+   tap(id,S,P,info){
+    const host=$(hostSel),kit=KITS[specId];if(!host||!kit)return;
+    if(!card3d)card3d=create3DCard(host,specId,lawCardCfg(hostSel,specId,kit));
+    if(!id){card3d.closeCard();return}
+    card3d.openCard(id,info.x,info.y);
    },
    observer(){return {pos:[0,1.15,5.5],look:[0,-.12,0]}},
    zoom(){return {pos:[0,.55,3.5],look:[0,-.1,0]}},
@@ -1102,8 +1285,11 @@ function enhanceCan(hostSel,specId,is2d,kit,L){
   tip:is2d?{
    en:'Tap the cannon, Earth or a shot path to change speed or see what it means.',
    ar:'انقر المدفع أو الأرض أو مسار القذيفة لتغيير السرعة أو لمعرفة معناه.'
-  }:null,
-  hideSliders:is2d?['v0']:[],
+  }:{
+   en:'Tap the cannon, Earth or a shot path in the 3D view to change speed.',
+   ar:'انقر المدفع أو الأرض أو مسار القذيفة في العرض ثلاثي الأبعاد لتغيير السرعة.'
+  },
+  hideSliders:['v0'],
   buildPrimary(gCtl){
    const row=document.createElement('div');row.className='grav-fire-row';
    const bFire=document.createElement('button');bFire.type='button';bFire.className='btn primary';bFire.dataset.act='fire';
@@ -1150,12 +1336,15 @@ function enhanceCan(hostSel,specId,is2d,kit,L){
 }
 function drawCan2DScene(x,V,C,S,P,hi,is2d,geomOut){
  drawStars2D(x,V,C.dark);
- const cx=V.w*.50,cy=V.h*.52;
- const maxRe=Math.max(P.v0,S.cur?S.cur.v0:3)>7.9?2.15:1.68;
- const pxPerM=Math.min(V.w-44,V.h-44)*.44/(maxRe*RE);
- const RePx=RE*pxPerM,toX=mx=>cx+mx*pxPerM,toY=my=>cy-my*pxPerM;
+ const isPhone=V.w<560;
+ const maxRe=Math.max(P.v0,S.cur?S.cur.v0:3)>7.9?2.05:1.68;
+ /* Earth diameter >= 40% of board height on both laptop and phone */
+ const RePx=Math.min(V.w*.25,V.h*(maxRe>1.9?.21:.228));
+ const pxPerM=RePx/RE;
+ const cx=V.w*.50,cy=V.h*(maxRe>1.9?.46:.54);
+ const toX=mx=>cx+mx*pxPerM,toY=my=>cy-my*pxPerM;
  drawEarth2D(x,cx,cy,RePx,0,false,C.dark);
- const mTopY=toY(R_MTN),mBaseY=toY(RE*.94),mHalfW=Math.max(12,RePx*.22);
+ const mTopY=toY(R_MTN),mBaseY=toY(RE*.94),mHalfW=Math.max(15,RePx*.24);
  x.save();
  /* Mountain & snow cap */
  x.fillStyle='#57534e';
@@ -1164,37 +1353,40 @@ function drawCan2DScene(x,V,C,S,P,hi,is2d,geomOut){
  x.beginPath();x.moveTo(cx-mHalfW*.38,mTopY+(mBaseY-mTopY)*.38);x.lineTo(cx,mTopY+2);x.lineTo(cx+mHalfW*.38,mTopY+(mBaseY-mTopY)*.38);x.closePath();x.fill();
  /* Cannon barrel */
  x.fillStyle=hi==='cannon'?(C.accent||'#0A6A88'):(C.dark?'#e2e8f0':'#1e293b');
- x.fillRect(cx-2,mTopY-4,16,6);
- x.fillStyle='#b45309';x.beginPath();x.arc(cx,mTopY+2,4.2,0,TAU);x.fill();
+ x.fillRect(cx-3,mTopY-5,isPhone?18:22,8);
+ x.fillStyle='#b45309';x.beginPath();x.arc(cx,mTopY+2,isPhone?5:6,0,TAU);x.fill();
 
  /* Launch-speed drag vector on 2D screen */
- const vMinX=cx+24,vMaxX=Math.min(V.w-28,cx+Math.max(96,RePx*1.35));
+ const vMinX=cx+(isPhone?26:34),vMaxX=Math.min(V.w-26,cx+Math.max(96,RePx*1.35));
  const vFrac=(P.v0-1.50)/(8.80-1.50);
  const vTipX=vMinX+vFrac*(vMaxX-vMinX),vY=mTopY-1;
  if(geomOut){
   geomOut.cx=cx;geomOut.cy=cy;geomOut.RePx=RePx;geomOut.mTopY=mTopY;
   geomOut.vMinX=vMinX;geomOut.vMaxX=vMaxX;geomOut.vTipX=vTipX;geomOut.vY=vY;
   geomOut.pathD='';geomOut.bx=cx;geomOut.by=mTopY;
+  geomOut.earthDiaPx=Math.round(RePx*2);geomOut.boardW=Math.round(V.w);geomOut.boardH=Math.round(V.h);
+  if(is2d)GRAV_GEOM.cannon={earthDiaPx:geomOut.earthDiaPx,boardW:geomOut.boardW,boardH:geomOut.boardH};
  }
  if(is2d){
-  x.strokeStyle=alpha2(C.ok||'#1E8A55',.75);x.lineWidth=2.4;x.setLineDash([4,3]);
-  x.beginPath();x.moveTo(cx+14,vY);x.lineTo(vTipX,vY);x.stroke();x.setLineDash([]);
-  x.fillStyle=C.ok||'#1E8A55';x.font='700 11px "IBM Plex Mono",monospace';x.textAlign='center';
-  const lblX=Math.max(46,Math.min(V.w-46,(cx+14+vTipX)/2));
-  x.fillText('v₀ = '+nf(P.v0,2)+' km/s',lblX,Math.max(15,vY-16));
+  x.strokeStyle=alpha2(C.ok||'#1E8A55',.8);x.lineWidth=3;x.setLineDash([5,3]);
+  x.beginPath();x.moveTo(cx+18,vY);x.lineTo(vTipX,vY);x.stroke();x.setLineDash([]);
+  x.fillStyle=C.ok||'#1E8A55';x.font=isPhone?'700 14px "IBM Plex Mono",monospace':'700 15px "IBM Plex Mono",monospace';x.textAlign='center';
+  const vTxt='v₀ = '+nf(P.v0,2)+' km/s',vTw=x.measureText(vTxt).width/2;
+  const lblX=Math.max(vTw+8,Math.min(V.w-vTw-8,(cx+18+vTipX)/2));
+  x.fillText(vTxt,lblX,Math.max(18,vY-18));
  }
 
  /* Saved shot trails */
  S.trails.forEach(trObj=>{
-  x.strokeStyle=alpha2(trObj.col,.72);x.lineWidth=2;x.setLineDash([4,3]);
+  x.strokeStyle=alpha2(trObj.col,.75);x.lineWidth=2.4;x.setLineDash([5,3]);
   x.beginPath();trObj.pts.forEach((p,i)=>{const xx=toX(p[0]),yy=toY(p[1]);i===0?x.moveTo(xx,yy):x.lineTo(xx,yy)});x.stroke();x.setLineDash([]);
-  if(trObj.landPt){x.fillStyle=trObj.col;x.beginPath();x.arc(toX(trObj.landPt[0]),toY(trObj.landPt[1]),4,0,TAU);x.fill()}
+  if(trObj.landPt){x.fillStyle=trObj.col;x.beginPath();x.arc(toX(trObj.landPt[0]),toY(trObj.landPt[1]),4.5,0,TAU);x.fill()}
  });
 
  /* Current shot trail + ball + Fg & v arrows */
  const c=S.cur;
  if(c){
-  x.strokeStyle=c.col;x.lineWidth=2.6;
+  x.strokeStyle=c.col;x.lineWidth=3.2;
   x.beginPath();c.pts.forEach((p,i)=>{const xx=toX(p[0]),yy=toY(p[1]);i===0?x.moveTo(xx,yy):x.lineTo(xx,yy)});x.stroke();
   const bx=toX(c.x),by=toY(c.y);
   if(geomOut){
@@ -1213,21 +1405,57 @@ function drawCan2DScene(x,V,C,S,P,hi,is2d,geomOut){
   }
   if(c.status!=='landed'){
    const r=Math.hypot(c.x,c.y)||1;
-   arrow(x,bx,by,bx-(c.x/r)*26,by+(c.y/r)*26,C.hot||'#D9534F',2.2);
-   const vm=Math.hypot(c.vx,c.vy)||1,vPx=Math.min(36,14+(vm/1e3)*2.4);
-   arrow(x,bx,by,bx+(c.vx/vm)*vPx,by-(c.vy/vm)*vPx,C.ok||'#1E8A55',2.2);
+   arrow(x,bx,by,bx-(c.x/r)*30,by+(c.y/r)*30,C.hot||'#D9534F',2.6);
+   const vm=Math.hypot(c.vx,c.vy)||1,vPx=Math.min(42,16+(vm/1e3)*2.8);
+   arrow(x,bx,by,bx+(c.vx/vm)*vPx,by-(c.vy/vm)*vPx,C.ok||'#1E8A55',2.6);
   }
-  x.fillStyle=c.col;x.strokeStyle='#fff';x.lineWidth=1.6;
-  x.beginPath();x.arc(bx,by,5.5,0,TAU);x.fill();x.stroke();
+  x.fillStyle=c.col;x.strokeStyle='#fff';x.lineWidth=2;
+  x.beginPath();x.arc(bx,by,isPhone?6.5:7.5,0,TAU);x.fill();x.stroke();
  }
  x.restore();
 }
 
 const GC={};
+function canCardCfg(hostSel,specId,kit){
+ return {
+  buildCard(part,L,stepper){
+   const A=ar(L);
+   if(part==='cannon')return {title:A?'مدفع نيوتن':'Newton’s cannon',body:stepper('v0',A?'سرعة الإطلاق':'launch speed','v₀')};
+   if(part==='earth')return {title:A?'الأرض':'Earth',body:'<p class="grav-card-num" dir="ltr" data-out="earth"></p>'};
+   return {title:A?'مسار القذيفة':'Shot path',body:'<p class="grav-card-kind" data-out="kind"></p><p class="grav-card-num" dir="ltr" data-out="path"></p>'};
+  },
+  refreshCard(part,L,set){
+   const A=ar(L),c=kit.state.cur;
+   set('means',{
+    cannon:A?'يطلق القذيفة أفقيًا من قمة جبل شاهق فوق الغلاف الجوي.':'Fires horizontally from a high mountain above the air.',
+    earth:A?'تجذب الأرض كل قذيفة نحو مركزها.':'Earth’s gravity pulls every cannonball toward its centre.',
+    path:A?'يعتمد نوع المسار على سرعة الإطلاق v₀ مقارنة بالسرعة المدارية 7.54 × 10³ m/s.':'The path depends on launch speed v₀ compared with orbital speed 7.54 × 10³ m/s.'
+   }[part]);
+   set('v0',nf(kit.P.v0,2)+' km/s');
+   set('earth','mE = 5.97 × 10²⁴ kg\nrE = 6.38 × 10⁶ m');
+   const kindTxt=!c?'–':c.status==='landed'?(A?'تسقط وتعود إلى الأرض (سرعة أقل من المدارية).':'Falls back to Earth (below orbital speed).')
+    :c.status==='circular'?(A?'مدار دائري مغلق حول الأرض!':'Circular orbit around Earth!')
+    :c.status==='ellipse'?(A?'مدار إهليلجي مغلق حول الأرض!':'Elliptical orbit around Earth!')
+    :c.status==='escaped'?(A?'تفلت بعيدًا في الفضاء!':'Escapes into space!')
+    :(kit.P.v0<V_CIRC_MTN-.15?(A?'قوس سقوط: ستعود الكرة إلى الأرض.':'Sub-orbital arc: falls back to Earth.'):Math.abs(kit.P.v0-V_CIRC_MTN)<=.15?(A?'مدار دائري: تسقط حول الأرض باستمرار.':'Circular orbit: falling around Earth.'):(A?'مدار إهليلجي: تبتعد ثم تعود حول الأرض.':'Elliptical orbit around Earth.'));
+   set('kind',kindTxt);
+   set('path',`v₀ = ${sciS(kit.P.v0*1e3,2)} m/s\nv_orbit = ${sciS(V_CIRC_MTN*1e3,2)} m/s`);
+   return {v0:{now:kit.P.v0,min:1.50,max:8.80}};
+  },
+  step(k,dir){
+   if(k==='v0'){
+    const nv=+(clamp(kit.P.v0+dir*0.50,1.50,8.80)).toFixed(2);
+    kit.state.__noAutoFire=false;
+    setKitParams(hostSel,specId,kit,{v0:nv});
+    kit.play(true);
+   }
+  }
+ };
+}
 function makeCanModule(is2d){
  const hostSel=is2d?'#p-cannon':'#p-cannon3d',specId=is2d?'cannon':'cannon3d';
- const geom={cx:200,cy:200,RePx:80,mTopY:80,vMinX:220,vMaxX:340,vTipX:250,vY:80,pathD:'',bx:200,by:80};
- let board=null;
+ const geom={cx:200,cy:200,RePx:100,mTopY:80,vMinX:220,vMaxX:340,vTipX:250,vY:80,pathD:'',bx:200,by:80};
+ let board=null,card3d=null;
  return {
   init(P){const S={t:0,trails:[],cur:null,__noAutoFire:false};canFire(S,P.v0,false);return S},
   onParam(id,v,S,P){if(id==='v0'&&!S.__noAutoFire)canFire(S,P.v0,true)},
@@ -1251,6 +1479,7 @@ function makeCanModule(is2d){
     const host=$(hostSel),kit=KITS[specId];
     if(host&&kit){
      if(!board){
+      const cc=canCardCfg(hostSel,specId,kit);
       board=createTapBoard(host,specId,{
        parts:[
         {id:'earth',tag:'circle',aria:{en:'Earth: tap to see mass and radius',ar:'الأرض: انقر لمعرفة كتلتها ونصف قطرها'}},
@@ -1279,38 +1508,7 @@ function makeCanModule(is2d){
          kit.play(true);
         }
        },
-       buildCard(part,L,stepper){
-        const A=ar(L);
-        if(part==='cannon')return {title:A?'مدفع نيوتن':'Newton’s cannon',body:stepper('v0',A?'سرعة الإطلاق':'launch speed','v₀')};
-        if(part==='earth')return {title:A?'الأرض':'Earth',body:'<p class="grav-card-num" dir="ltr" data-out="earth"></p>'};
-        return {title:A?'مسار القذيفة':'Shot path',body:'<p class="grav-card-kind" data-out="kind"></p><p class="grav-card-num" dir="ltr" data-out="path"></p>'};
-       },
-       refreshCard(part,L,set){
-        const A=ar(L),c=kit.state.cur;
-        set('means',{
-         cannon:A?'يطلق القذيفة أفقيًا من قمة جبل شاهق فوق الغلاف الجوي.':'Fires horizontally from a high mountain above the air.',
-         earth:A?'تجذب الأرض كل قذيفة نحو مركزها.':'Earth’s gravity pulls every cannonball toward its centre.',
-         path:A?'يعتمد نوع المسار على سرعة الإطلاق v₀ مقارنة بالسرعة المدارية 7.54 × 10³ m/s.':'The path depends on launch speed v₀ compared with orbital speed 7.54 × 10³ m/s.'
-        }[part]);
-        set('v0',nf(kit.P.v0,2)+' km/s');
-        set('earth','mE = 5.97 × 10²⁴ kg\nrE = 6.38 × 10⁶ m');
-        const kindTxt=!c?'–':c.status==='landed'?(A?'تسقط وتعود إلى الأرض (سرعة أقل من المدارية).':'Falls back to Earth (below orbital speed).')
-         :c.status==='circular'?(A?'مدار دائري مغلق حول الأرض!':'Circular orbit around Earth!')
-         :c.status==='ellipse'?(A?'مدار إهليلجي مغلق حول الأرض!':'Elliptical orbit around Earth!')
-         :c.status==='escaped'?(A?'تفلت بعيدًا في الفضاء!':'Escapes into space!')
-         :(kit.P.v0<V_CIRC_MTN-.15?(A?'قوس سقوط: ستعود الكرة إلى الأرض.':'Sub-orbital arc: falls back to Earth.'):Math.abs(kit.P.v0-V_CIRC_MTN)<=.15?(A?'مدار دائري: تسقط حول الأرض باستمرار.':'Circular orbit: falling around Earth.'):(A?'مدار إهليلجي: تبتعد ثم تعود حول الأرض.':'Elliptical orbit around Earth.'));
-        set('kind',kindTxt);
-        set('path',`v₀ = ${sciS(kit.P.v0*1e3,2)} m/s\nv_orbit = ${sciS(V_CIRC_MTN*1e3,2)} m/s`);
-        return {v0:{now:kit.P.v0,min:1.50,max:8.80}};
-       },
-       step(k,dir){
-        if(k==='v0'){
-         const nv=+(clamp(kit.P.v0+dir*0.50,1.50,8.80)).toFixed(2);
-         kit.state.__noAutoFire=false;
-         setKitParams(hostSel,specId,kit,{v0:nv});
-         kit.play(true);
-        }
-       }
+       buildCard:cc.buildCard,refreshCard:cc.refreshCard,step:cc.step
       });
      }
      if(board){
@@ -1330,9 +1528,9 @@ function makeCanModule(is2d){
     lights(TH,sc);const g=GC;
     const R=1.55;g.R=R;g.scale=R/RE;
     g.stars=makeStars3D(TH,180,32);sc.add(g.stars);
-    g.earth=makeEarth3D(TH,R);sc.add(g.earth);
+    g.earth=makeEarth3D(TH,R);g.earth.userData.part='earth';sc.add(g.earth);
     const peakY=R_MTN*g.scale,mH=peakY-R*.84;
-    g.mtn=new TH.Group();
+    g.mtn=new TH.Group();g.mtn.userData.part='cannon';
     const rock=new TH.Mesh(new TH.ConeGeometry(.38,mH,22),new TH.MeshStandardMaterial({color:0x6b635b,roughness:.85}));
     rock.position.y=R*.84+mH*.5;
     const snow=new TH.Mesh(new TH.ConeGeometry(.145,mH*.38,20),new TH.MeshStandardMaterial({color:0xf8fafc,roughness:.6}));
@@ -1344,15 +1542,22 @@ function makeCanModule(is2d){
     });
     const barrel=new TH.Mesh(new TH.CylinderGeometry(.040,.056,.27,16),new TH.MeshStandardMaterial({color:0x1e293b,metalness:.75,roughness:.28}));
     barrel.rotation.z=-Math.PI/2;barrel.position.set(.085,peakY+.055,0);
-    g.mtn.add(rock,snow,barrel);sc.add(g.mtn);
+    const hitM=mkHitMat(TH);
+    const canHit=new TH.Mesh(new TH.SphereGeometry(.18,12,10),hitM);canHit.position.set(.04,peakY+.04,0);
+    g.mtn.add(rock,snow,barrel,canHit);sc.add(g.mtn);
     g.saved=TRAIL_COLS.map(col=>{
-     const ln=polyLine(TH,new TH.Color(col).getHex(),325,.75);
-     const dot=new TH.Mesh(new TH.SphereGeometry(.042,12,10),new TH.MeshBasicMaterial({color:col}));
+     const ln=polyLine(TH,new TH.Color(col).getHex(),325,.75);ln.userData.part='path';
+     const dot=new TH.Mesh(new TH.SphereGeometry(.042,12,10),new TH.MeshBasicMaterial({color:col}));dot.userData.part='path';
      dot.visible=false;sc.add(ln,dot);return {ln,dot};
     });
-    g.curLine=polyLine(TH,0xd97706,325,1);sc.add(g.curLine);
+    g.curLine=polyLine(TH,0xd97706,325,1);g.curLine.userData.part='path';sc.add(g.curLine);
     g.ball=new TH.Mesh(new TH.SphereGeometry(.066,18,14),new TH.MeshStandardMaterial({color:0xf59e0b,emissive:0x451a03,metalness:.4,roughness:.3}));
-    sc.add(g.ball);
+    g.ball.userData.part='path';sc.add(g.ball);
+    g.pathHits=[];
+    const phGeo=new TH.SphereGeometry(.13,8,8);
+    for(let i=0;i<24;i++){
+     const m=new TH.Mesh(phGeo,hitM);m.visible=false;m.userData.part='path';sc.add(m);g.pathHits.push(m);
+    }
     g.aG=new TH.ArrowHelper(new TH.Vector3(0,-1,0),new TH.Vector3(),.4,0xd9534f,.14,.10);
     g.aV=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),.5,0x1e8a55,.14,.10);
     sc.add(g.aG,g.aV);
@@ -1375,6 +1580,16 @@ function makeCanModule(is2d){
      setLine(g.curLine,c.pts.map(p=>[p[0]*scK,p[1]*scK,.02]));
      const bx=c.x*scK,by=c.y*scK;
      g.ball.position.set(bx,by,.02);g.ball.visible=true;
+     /* Update invisible hit spheres along the current path outside the cannon barrel */
+     const pts=c.pts,nP=pts.length;
+     const iStart=Math.min(nP-1,Math.max(2,Math.floor(nP*.25)));
+     for(let i=0;i<g.pathHits.length;i++){
+      const m=g.pathHits[i];
+      if(nP>3&&iStart<nP){
+       const idx=Math.min(nP-1,iStart+Math.floor((i/Math.max(1,g.pathHits.length-1))*(nP-1-iStart)));
+       m.visible=true;m.position.set(pts[idx][0]*scK,pts[idx][1]*scK,.02);
+      }else m.visible=false;
+     }
      if(c.status!=='landed'){
       const r=Math.hypot(c.x,c.y)||1;
       setArrow(TH,g.aG,bx,by,.02,-c.x/r,-c.y/r,.42,0);
@@ -1385,6 +1600,13 @@ function makeCanModule(is2d){
     relabel(g.lCan,`v₀ = ${nf(P.v0,2)} km/s`,dark?'#e2e8f0':'#1e293b',bg);
     g.lCan.position.set(-.68,R_MTN*scK+.14,0);
     g.lCan.visible=(hi==='cannon'||S.trails.length===0);
+    if(card3d)card3d.refreshCard();
+   },
+   tap(id,S,P,info){
+    const host=$(hostSel),kit=KITS[specId];if(!host||!kit)return;
+    if(!card3d)card3d=create3DCard(host,specId,canCardCfg(hostSel,specId,kit));
+    if(!id){card3d.closeCard();return}
+    card3d.openCard(id,info.x,info.y);
    },
    observer(S,P){const d=P.v0>7.9?6.8:5.5;return {pos:[0,.2,d],look:[0,.05,0]}},
    zoom(){return {pos:[.6,1.55,2.6],look:[.2,1.45,0]}},
@@ -1499,8 +1721,11 @@ function enhanceSat(hostSel,specId,is2d,kit,L){
   tip:is2d?{
    en:'Tap the satellite, its orbit or Earth to change altitude or see what it means.',
    ar:'انقر القمر الصناعي أو مداره أو الأرض لتغيير الارتفاع أو لمعرفة معناه.'
-  }:null,
-  hideSliders:is2d?['h','spd']:['spd'],
+  }:{
+   en:'Tap the satellite, its orbit or Earth in the 3D view to change altitude.',
+   ar:'انقر القمر الصناعي أو مداره أو الأرض في العرض ثلاثي الأبعاد لتغيير الارتفاع.'
+  },
+  hideSliders:['h','spd'],
   buildMore(body){
    const row=document.createElement('div');row.className='grav-actions';
    SAT_PRESETS.forEach(pr=>{
@@ -1542,10 +1767,12 @@ function enhanceSat(hostSel,specId,is2d,kit,L){
 }
 function drawSat2DScene(x,V,C,S,P,hi,is2d,geomOut){
  drawStars2D(x,V,C.dark);
+ const isPhone=V.w<560;
  const cx=V.w*.50,cy=V.h*.50;
- const maxPx=Math.min(V.w-56,V.h-56)*.45;
- const RePx=Math.max(22,maxPx*.30);
- const rInner=RePx*1.32,rOuter=Math.max(rInner+24,maxPx);
+ /* Earth diameter >= 40% of board height on both laptop and phone */
+ const RePx=Math.min(V.w*.235,V.h*.218);
+ const maxPx=Math.min(V.w*.46,V.h*.46)-8;
+ const rInner=RePx*1.25,rOuter=Math.max(rInner+24,maxPx);
  const orbPx=rInner+satHToFrac(P.h)*(rOuter-rInner);
  const K=satCalc(P);
 
@@ -1553,29 +1780,34 @@ function drawSat2DScene(x,V,C,S,P,hi,is2d,geomOut){
  x.save();x.direction='ltr';
  /* Gold beacon on Earth's equator */
  const gx=cx+Math.cos(-S.earthAng)*RePx*.94,gy=cy+Math.sin(-S.earthAng)*RePx*.94;
- x.fillStyle='#f59e0b';x.strokeStyle='#fff';x.lineWidth=1.4;
- x.beginPath();x.arc(gx,gy,4.5,0,TAU);x.fill();x.stroke();
+ x.fillStyle='#f59e0b';x.strokeStyle='#fff';x.lineWidth=1.8;
+ x.beginPath();x.arc(gx,gy,isPhone?5:6.5,0,TAU);x.fill();x.stroke();
 
  /* Circular orbit dashed ring */
- x.strokeStyle=alpha2(C.accent||'#0A6A88',.65);x.lineWidth=1.8;x.setLineDash([6,4]);
+ x.strokeStyle=alpha2(C.accent||'#0A6A88',.72);x.lineWidth=2.4;x.setLineDash([7,5]);
  x.beginPath();x.arc(cx,cy,orbPx,0,TAU);x.stroke();x.setLineDash([]);
 
  const sa=-S.satAng,sx=cx+Math.cos(sa)*orbPx,sy=cy+Math.sin(sa)*orbPx;
- if(geomOut){geomOut.cx=cx;geomOut.cy=cy;geomOut.RePx=RePx;geomOut.orbPx=orbPx;geomOut.rInner=rInner;geomOut.rOuter=rOuter;geomOut.sx=sx;geomOut.sy=sy;geomOut.sa=sa}
+ if(geomOut){
+  geomOut.cx=cx;geomOut.cy=cy;geomOut.RePx=RePx;geomOut.orbPx=orbPx;geomOut.rInner=rInner;geomOut.rOuter=rOuter;geomOut.sx=sx;geomOut.sy=sy;geomOut.sa=sa;
+  geomOut.earthDiaPx=Math.round(RePx*2);geomOut.boardW=Math.round(V.w);geomOut.boardH=Math.round(V.h);
+  if(is2d)GRAV_GEOM.sat={earthDiaPx:geomOut.earthDiaPx,boardW:geomOut.boardW,boardH:geomOut.boardH};
+ }
 
  /* Radius line r from Earth's centre */
- x.strokeStyle=K.isGeo?'#f59e0b':alpha2(C.accent||'#0A6A88',.55);
- x.lineWidth=K.isGeo?2:1.4;x.setLineDash([4,3]);
+ x.strokeStyle=K.isGeo?'#f59e0b':alpha2(C.accent||'#0A6A88',.65);
+ x.lineWidth=K.isGeo?2.4:1.8;x.setLineDash([5,4]);
  x.beginPath();x.moveTo(cx,cy);x.lineTo(sx,sy);x.stroke();x.setLineDash([]);
 
  const ux=Math.cos(sa),uy=Math.sin(sa),tx=Math.sin(sa),ty=-Math.cos(sa);
  /* Inward Fg arrow & tangential v arrow */
- arrow(x,sx,sy,sx-ux*24,sy-uy*24,C.hot||'#D9534F',2.4);
- const vLen=Math.max(18,Math.min(40,(K.v/7800)*36));
- arrow(x,sx,sy,sx+tx*vLen,sy+ty*vLen,C.ok||'#1E8A55',2.4);
+ arrow(x,sx,sy,sx-ux*(isPhone?26:34),sy-uy*(isPhone?26:34),C.hot||'#D9534F',2.8);
+ const vLen=Math.max(22,Math.min(48,(K.v/7800)*(isPhone?36:46)));
+ arrow(x,sx,sy,sx+tx*vLen,sy+ty*vLen,C.ok||'#1E8A55',2.8);
 
- /* Satellite body & solar panels */
- x.save();x.translate(sx,sy);x.rotate(sa);
+ /* Satellite body & solar panels (scaled for classroom visibility) */
+ const satS=isPhone?1.15:1.45;
+ x.save();x.translate(sx,sy);x.rotate(sa);x.scale(satS,satS);
  x.fillStyle='#1d4ed8';x.strokeStyle='#93c5fd';x.lineWidth=1;
  x.fillRect(-4,-16,8,11);x.fillRect(-4,5,8,11);
  x.fillStyle='#eab308';x.fillRect(-5,-5,10,10);
@@ -1583,20 +1815,22 @@ function drawSat2DScene(x,V,C,S,P,hi,is2d,geomOut){
 
  /* Free-fall astronaut beside satellite when active */
  if(S.freefall){
-  const ax=sx+tx*22+ux*12,ay=sy+ty*22+uy*12;
-  x.fillStyle=C.ink;x.beginPath();x.arc(ax,ay-6,4,0,TAU);x.fill();
-  x.strokeStyle=C.ink;x.lineWidth=1.8;
-  x.beginPath();x.moveTo(ax,ay-2);x.lineTo(ax,ay+7);x.moveTo(ax-6,ay+1);x.lineTo(ax+6,ay+1);x.stroke();
-  arrow(x,ax,ay,ax-ux*18,ay-uy*18,C.hot||'#D9534F',1.8);
+  const ax=sx+tx*26+ux*14,ay=sy+ty*26+uy*14;
+  x.fillStyle=C.ink;x.beginPath();x.arc(ax,ay-6,4.5,0,TAU);x.fill();
+  x.strokeStyle=C.ink;x.lineWidth=2;
+  x.beginPath();x.moveTo(ax,ay-2);x.lineTo(ax,ay+8);x.moveTo(ax-6,ay+1);x.lineTo(ax+6,ay+1);x.stroke();
+  arrow(x,ax,ay,ax-ux*20,ay-uy*20,C.hot||'#D9534F',2);
  }
 
- /* Clean high-contrast pill label for r placed below the orbit circle (never over Earth or satellite) */
+ /* Clean high-contrast pill label for r (>=14px, never overlaps Earth or leaves board) */
  const rTxt='r = '+sciS(K.r,2)+' m';
- x.font='700 11px "IBM Plex Mono",monospace';
- const tw=x.measureText(rTxt).width,pw=tw+14,ph=22;
- const lx=cx,ly=Math.min(V.h-16,cy+orbPx+22);
- x.fillStyle=C.surface||'#fff';x.strokeStyle=C.line||'#cbd5e1';x.lineWidth=1;
- x.beginPath();x.roundRect?x.roundRect(lx-pw/2,ly-ph/2,pw,ph,6):x.rect(lx-pw/2,ly-ph/2,pw,ph);x.fill();x.stroke();
+ x.font=isPhone?'700 14px "IBM Plex Mono",monospace':'700 15px "IBM Plex Mono",monospace';
+ const tw=x.measureText(rTxt).width,pw=tw+16,ph=26;
+ const fitsBottom=cy+orbPx+ph+10<=V.h;
+ const lx=fitsBottom?cx:Math.max(pw/2+10,V.w-pw/2-12);
+ const ly=fitsBottom?(cy+orbPx+ph/2+6):(ph/2+10);
+ x.fillStyle=C.surface||'#fff';x.strokeStyle=C.line||'#cbd5e1';x.lineWidth=1.2;
+ x.beginPath();x.roundRect?x.roundRect(lx-pw/2,ly-ph/2,pw,ph,7):x.rect(lx-pw/2,ly-ph/2,pw,ph);x.fill();x.stroke();
  x.fillStyle=K.isGeo?(C.brass||'#B8913A'):(C.accent||'#0A6A88');x.textAlign='center';x.textBaseline='middle';
  x.fillText(rTxt,lx,ly);
  x.restore();
@@ -1620,19 +1854,54 @@ function makeSatellite3D(TH){
  const helm=new TH.Mesh(new TH.SphereGeometry(.075,16,14),suitM);helm.position.y=.15;
  const visor=new TH.Mesh(new TH.SphereGeometry(.056,14,12),visorM);visor.position.set(.03,.15,.025);
  astro.add(torso,helm,visor);astro.position.set(.32,.18,.28);astro.visible=false;
- g.add(bus,dish,wingL,wingR,spar,astro);
+ const hitSph=new TH.Mesh(new TH.SphereGeometry(.55,12,10),mkHitMat(TH));
+ g.add(bus,dish,wingL,wingR,spar,astro,hitSph);
  g.userData.astro=astro;
  return g;
 }
+function satCardCfg(hostSel,specId,kit){
+ return {
+  buildCard(part,L,stepper){
+   const A=ar(L);
+   if(part==='sat')return {title:A?'القمر الصناعي':'Satellite',body:stepper('h',A?'الارتفاع':'altitude','h')};
+   if(part==='orbit')return {title:A?'المدار الدائري':'Circular orbit',body:'<p class="grav-card-num" dir="ltr" data-out="orbit"></p>'};
+   return {title:A?'الأرض':'Earth',body:'<p class="grav-card-num" dir="ltr" data-out="earth"></p>'};
+  },
+  refreshCard(part,L,set){
+   const A=ar(L),K=satCalc(kit.P);
+   set('means',{
+    sat:A?'يدور حول الأرض في سقوط حر مستمر. اضغط − و + لتغيير ارتفاعه.':'Orbits Earth in continuous free fall. Use − and + to change altitude.',
+    orbit:A?'المدار سقوط حر مستمر حول الأرض؛ تعتمد السرعة والزمن الدوري على r = Rₑ + h من مركز الأرض.':'An orbit is continuous free fall around Earth; v and T depend on r = Rₑ + h from Earth’s centre.',
+    earth:A?'نقيس نصف القطر المداري r من مركز الأرض، وليس من السطح فقط.':'Orbital radius r is measured from Earth’s centre, not from the surface.'
+   }[part]);
+   set('h',kit.P.h>=10000?sciS(kit.P.h,2)+' km':sig3(kit.P.h)+' km');
+   let orbTxt=`v = ${sciS(K.v,2)} m/s\nT = ${K.tRead}`;
+   if(K.isEx2)orbTxt+=` (5.34 × 10³ s)`;
+   else if(K.isPrac)orbTxt+=` (Moon scale ≈ 88.5 min)`;
+   orbTxt+=`\nr = ${sciS(K.r,2)} m`;
+   set('orbit',orbTxt);
+   set('earth','mE = 5.97 × 10²⁴ kg\nrE = 6.38 × 10⁶ m');
+   return {h:{now:kit.P.h,min:SAT_HMIN,max:SAT_HMAX}};
+  },
+  step(k,dir){
+   if(k==='h'){
+    const h=kit.P.h,inc=h<1000?50:h<5000?250:2000;
+    const nh=clamp(h+dir*inc,SAT_HMIN,SAT_HMAX);
+    kit.state.freefall=false;
+    setKitParams(hostSel,specId,kit,{h:nh});
+   }
+  }
+ };
+}
 function makeSatModule(is2d){
  const hostSel=is2d?'#p-sat':'#p-sat3d',specId=is2d?'sat':'sat3d';
- const geom={cx:200,cy:180,RePx:50,orbPx:80,rInner:70,rOuter:160,sx:270,sy:180,sa:0};
- let board=null;
+ const geom={cx:200,cy:180,RePx:80,orbPx:110,rInner:100,rOuter:180,sx:310,sy:180,sa:0};
+ let board=null,card3d=null;
  return {
-  init(){return {t:0,satAng:.35,earthAng:.35,freefall:false,dragging:false}},
+  init(){return {t:0,satAng:-1.15,earthAng:-1.15,freefall:false,dragging:false}},
   onParam(id,v,S){if(id==='h'&&Math.abs(v-35847)<=80)S.satAng=S.earthAng},
   act(name,S){
-   if(name==='lockGeo'){S.earthAng=.35;S.satAng=.35;S.freefall=false}
+   if(name==='lockGeo'){S.earthAng=-1.15;S.satAng=-1.15;S.freefall=false}
    if(name==='normal'){S.freefall=false}
    if(name==='freefall'){S.freefall=true}
   },
@@ -1662,6 +1931,7 @@ function makeSatModule(is2d){
     const host=$(hostSel),kit=KITS[specId];
     if(host&&kit){
      if(!board){
+      const cc=satCardCfg(hostSel,specId,kit);
       board=createTapBoard(host,specId,{
        dragParts:['sat'],
        parts:[
@@ -1691,45 +1961,16 @@ function makeSatModule(is2d){
          setKitParams(hostSel,specId,kit,{h:nh});
         }
        },
-       buildCard(part,L,stepper){
-        const A=ar(L);
-        if(part==='sat')return {title:A?'القمر الصناعي':'Satellite',body:stepper('h',A?'الارتفاع':'altitude','h')};
-        if(part==='orbit')return {title:A?'المدار الدائري':'Circular orbit',body:'<p class="grav-card-num" dir="ltr" data-out="orbit"></p>'};
-        return {title:A?'الأرض':'Earth',body:'<p class="grav-card-num" dir="ltr" data-out="earth"></p>'};
-       },
-       refreshCard(part,L,set){
-        const A=ar(L),K=satCalc(kit.P);
-        set('means',{
-         sat:A?'يدور حول الأرض في سقوط حر مستمر. اسحبه للخارج أو اضغط − و + لتغيير ارتفاعه.':'Orbits Earth in continuous free fall. Drag outward or use − and + to change altitude.',
-         orbit:A?'المدار سقوط حر مستمر حول الأرض؛ تعتمد السرعة والزمن الدوري على r = Rₑ + h من مركز الأرض.':'An orbit is continuous free fall around Earth; v and T depend on r = Rₑ + h from Earth’s centre.',
-         earth:A?'نقيس نصف القطر المداري r من مركز الأرض، وليس من السطح فقط.':'Orbital radius r is measured from Earth’s centre, not from the surface.'
-        }[part]);
-        set('h',kit.P.h>=10000?sciS(kit.P.h,2)+' km':sig3(kit.P.h)+' km');
-        let orbTxt=`v = ${sciS(K.v,2)} m/s\nT = ${K.tRead}`;
-        if(K.isEx2)orbTxt+=` (5.34 × 10³ s)`;
-        else if(K.isPrac)orbTxt+=` (Moon scale ≈ 88.5 min)`;
-        orbTxt+=`\nr = ${sciS(K.r,2)} m`;
-        set('orbit',orbTxt);
-        set('earth','mE = 5.97 × 10²⁴ kg\nrE = 6.38 × 10⁶ m');
-        return {h:{now:kit.P.h,min:SAT_HMIN,max:SAT_HMAX}};
-       },
-       step(k,dir){
-        if(k==='h'){
-         const h=kit.P.h,inc=h<1000?50:h<5000?250:2000;
-         const nh=clamp(h+dir*inc,SAT_HMIN,SAT_HMAX);
-         kit.state.freefall=false;
-         setKitParams(hostSel,specId,kit,{h:nh});
-        }
-       }
+       buildCard:cc.buildCard,refreshCard:cc.refreshCard,step:cc.step
       });
      }
      if(board){
       board.syncBox();
-      board.setPart('earth',{cx:geom.cx.toFixed(1),cy:geom.cy.toFixed(1),r:Math.max(22,geom.RePx).toFixed(1)});
+      board.setPart('earth',{cx:geom.cx.toFixed(1),cy:geom.cy.toFixed(1),r:Math.max(24,geom.RePx).toFixed(1)});
       board.setPart('orbit',{cx:geom.cx.toFixed(1),cy:geom.cy.toFixed(1),r:geom.orbPx.toFixed(1),fill:'none',stroke:'transparent','stroke-width':22});
       board.setPart('sat',{cx:geom.sx.toFixed(1),cy:geom.sy.toFixed(1),r:24});
       const hTxt=P.h>=10000?sciS(P.h,2)+' km':P.h+' km';
-      const kx=geom.sx+Math.cos(geom.sa)*24,ky=geom.sy+Math.sin(geom.sa)*24;
+      const kx=geom.sx+Math.cos(geom.sa)*26,ky=geom.sy+Math.sin(geom.sa)*26;
       board.placeKnob(kx,ky,(geom.sa*180/Math.PI),P.h,hTxt,tr(gravLang,'Satellite altitude h','ارتفاع القمر الصناعي h'),C.accent||'#0A6A88');
       board.refreshCard();
      }
@@ -1741,14 +1982,16 @@ function makeSatModule(is2d){
    build(TH,sc){
     lights(TH,sc);const g=GS;
     g.stars=makeStars3D(TH,200,45);sc.add(g.stars);
-    g.earth=makeEarth3D(TH,1.0);sc.add(g.earth);
+    g.earth=makeEarth3D(TH,1.0);g.earth.userData.part='earth';sc.add(g.earth);
     const axis=new TH.Mesh(new TH.CylinderGeometry(.015,.015,2.45,10),new TH.MeshBasicMaterial({color:0x94a3b8,transparent:true,opacity:.45}));
     sc.add(axis);
     g.beacon=new TH.Mesh(new TH.SphereGeometry(.058,14,12),new TH.MeshBasicMaterial({color:0xf59e0b}));
     g.beacon.position.set(1.03,0,0);g.earth.add(g.beacon);
-    g.orbRing=polyLine(TH,0x0a6a88,97,.78);sc.add(g.orbRing);
+    g.orbRing=polyLine(TH,0x0a6a88,97,.78);g.orbRing.userData.part='orbit';sc.add(g.orbRing);
+    g.orbHit=new TH.Mesh(new TH.TorusGeometry(1,.06,8,56),mkHitMat(TH));
+    g.orbHit.rotation.x=Math.PI/2;g.orbHit.userData.part='orbit';sc.add(g.orbHit);
     g.rLine=polyLine(TH,0xf59e0b,2,.85);sc.add(g.rLine);
-    g.sat=makeSatellite3D(TH);sc.add(g.sat);
+    g.sat=makeSatellite3D(TH);g.sat.userData.part='sat';sc.add(g.sat);
     g.aG=new TH.ArrowHelper(new TH.Vector3(-1,0,0),new TH.Vector3(),.5,0xd9534f,.15,.11);
     g.aG2=new TH.ArrowHelper(new TH.Vector3(-1,0,0),new TH.Vector3(),.4,0xd9534f,.13,.09);
     g.aV=new TH.ArrowHelper(new TH.Vector3(0,0,-1),new TH.Vector3(),.6,0x1e8a55,.15,.11);
@@ -1762,6 +2005,7 @@ function makeSatModule(is2d){
     const rv=satVisRatio3D(K.r);
     const ringPts=[];for(let i=0;i<=96;i++){const a=(i/96)*TAU;ringPts.push([Math.cos(a)*rv,0,-Math.sin(a)*rv])}
     setLine(g.orbRing,ringPts);
+    g.orbHit.scale.set(rv,rv,1);
     const sx=Math.cos(S.satAng)*rv,sz=-Math.sin(S.satAng)*rv;
     g.sat.position.set(sx,0,sz);g.sat.rotation.y=S.satAng;
     const showFF=S.freefall||hi==='freefall';
@@ -1780,6 +2024,13 @@ function makeSatModule(is2d){
     relabel(g.lR,'r = '+sciS(K.r,2)+' m',K.isGeo?(dark?'#fbbf24':'#b45309'):(dark?'#56c3df':'#0a6a88'),bg);
     g.lR.position.set(sx*.65,.52,sz*.65);
     g.lR.visible=!showFF;
+    if(card3d)card3d.refreshCard();
+   },
+   tap(id,S,P,info){
+    const host=$(hostSel),kit=KITS[specId];if(!host||!kit)return;
+    if(!card3d)card3d=create3DCard(host,specId,satCardCfg(hostSel,specId,kit));
+    if(!id){card3d.closeCard();return}
+    card3d.openCard(id,info.x,info.y);
    },
    observer(S,P){
     const rv=satVisRatio3D(satCalc(P).r),d=Math.max(4.2,rv*2.3);
@@ -1865,8 +2116,11 @@ function enhanceFld(hostSel,specId,is2d,kit,L){
   tip:is2d?{
    en:'Tap the gold probe or a field arrow to change distance or see what it means.',
    ar:'انقر المجس الذهبي أو أحد أسهم المجال لتغيير البُعد أو لمعرفة معناه.'
-  }:null,
-  hideSliders:is2d?['rRe','mp']:['mp'],
+  }:{
+   en:'Tap the gold probe or a field arrow in the 3D view to change distance.',
+   ar:'انقر المجس الذهبي أو أحد أسهم المجال في العرض ثلاثي الأبعاد لتغيير البُعد.'
+  },
+  hideSliders:['rRe','mp'],
   buildMore(body){
    const row=document.createElement('div');row.className='grav-actions';
    [[1.00,'Surface (1 Rₑ)','السطح ('+LRI('1 Rₑ')+')'],
@@ -1893,24 +2147,41 @@ function enhanceFld(hostSel,specId,is2d,kit,L){
   }
  });
 }
-function drawFld2DScene(x,V,C,S,P,hi,geomOut){
+/* Smooth visual radial mapping for Field 2D so Earth diameter stays >= 40% of board height while r = 1..5 Rₑ fits cleanly */
+function fldRToPx(rRe,RePx,rMaxPx){
+ const u=clamp((rRe-1)/4,0,1);
+ return RePx+Math.pow(u,.72)*(rMaxPx-RePx);
+}
+function fldPxToR(dist,RePx,rMaxPx){
+ const v=clamp((dist-RePx)/Math.max(10,rMaxPx-RePx),0,1);
+ return 1+4*Math.pow(v,1/.72);
+}
+function drawFld2DScene(x,V,C,S,P,hi,geomOut,is2d){
  drawStars2D(x,V,C.dark);
+ const isPhone=V.w<560;
  const cx=V.w*.50,cy=V.h*.50;
- const maxSpan=Math.min(V.w-44,V.h-44)*.46;
- const RePx=Math.max(18,maxSpan/5.15);
- if(geomOut){geomOut.cx=cx;geomOut.cy=cy;geomOut.RePx=RePx}
+ /* Earth diameter >= 40% of board height on both laptop and phone */
+ const RePx=Math.min(V.w*.225,V.h*.215);
+ const rMaxPx=Math.max(RePx+42,Math.min(V.w*.46,V.h*.46)-8);
+ const toRad=rr=>fldRToPx(rr,RePx,rMaxPx);
+ if(geomOut){
+  geomOut.cx=cx;geomOut.cy=cy;geomOut.RePx=RePx;geomOut.rMaxPx=rMaxPx;
+  geomOut.earthDiaPx=Math.round(RePx*2);geomOut.boardW=Math.round(V.w);geomOut.boardH=Math.round(V.h);
+  if(is2d)GRAV_GEOM.field={earthDiaPx:geomOut.earthDiaPx,boardW:geomOut.boardW,boardH:geomOut.boardH};
+ }
 
- /* Reference rings at 2 Rₑ and 3 Rₑ (labels placed between arrow spokes with clean halo) */
+ /* Reference rings at 2 Rₑ and 3 Rₑ (labels >= 14px placed between arrow spokes with clean halo) */
  x.save();x.direction='ltr';
  [2,3].forEach(n=>{
-  x.strokeStyle=alpha2(C.ink,.18);x.lineWidth=1;x.setLineDash([4,4]);
-  x.beginPath();x.arc(cx,cy,n*RePx,0,TAU);x.stroke();x.setLineDash([]);
-  const la=75*Math.PI/180,lx=cx+Math.cos(la)*n*RePx,ly=cy+Math.sin(la)*n*RePx;
+  const rad=toRad(n);
+  x.strokeStyle=alpha2(C.ink,.22);x.lineWidth=1.3;x.setLineDash([5,4]);
+  x.beginPath();x.arc(cx,cy,rad,0,TAU);x.stroke();x.setLineDash([]);
+  const la=75*Math.PI/180,lx=cx+Math.cos(la)*rad,ly=cy+Math.sin(la)*rad;
   const txt=n+' Rₑ';
-  x.font='700 10px "IBM Plex Mono",monospace';
-  const tw=x.measureText(txt).width+8;
+  x.font='700 14px "IBM Plex Mono",monospace';
+  const tw=x.measureText(txt).width+10,th=20;
   x.fillStyle=C.stage||'#fff';
-  x.beginPath();x.roundRect?x.roundRect(lx-tw/2,ly-8,tw,16,4):x.rect(lx-tw/2,ly-8,tw,16);x.fill();
+  x.beginPath();x.roundRect?x.roundRect(lx-tw/2,ly-th/2,tw,th,5):x.rect(lx-tw/2,ly-th/2,tw,th);x.fill();
   x.fillStyle=C.muted;x.textAlign='center';x.textBaseline='middle';
   x.fillText(txt,lx,ly);
  });
@@ -1918,41 +2189,68 @@ function drawFld2DScene(x,V,C,S,P,hi,geomOut){
 
  drawEarth2D(x,cx,cy,RePx,0,false,C.dark);
  x.save();x.direction='ltr';
- /* 3 concentric rings of inward field arrows */
- [[1.45,12,.85],[2.35,12,.62],[3.45,12,.42]].forEach(([rr,cnt,al])=>{
-  const len=Math.max(8,RePx*.72/(rr*rr)*1.75);
+ /* 3 concentric rings of inward field arrows, length scaling with 1/r² */
+ [[1.45,12,.88],[2.40,12,.66],[3.70,12,.46]].forEach(([rr,cnt,al])=>{
+  const ringR=toRad(rr);
+  const len=Math.max(isPhone?10:13,Math.min((rMaxPx-RePx)*.24,(isPhone?26:38)/(rr*rr)*1.85));
   for(let i=0;i<cnt;i++){
-   const a=(i/cnt)*TAU,ox=cx+Math.cos(a)*rr*RePx,oy=cy-Math.sin(a)*rr*RePx;
-   arrow(x,ox,oy,ox-Math.cos(a)*len,oy+Math.sin(a)*len,alpha2(C.accent||'#0A6A88',al),1.8);
+   const a=(i/cnt)*TAU,ox=cx+Math.cos(a)*ringR,oy=cy-Math.sin(a)*ringR;
+   arrow(x,ox,oy,ox-Math.cos(a)*len,oy+Math.sin(a)*len,alpha2(C.accent||'#0A6A88',al),isPhone?2:2.4);
   }
  });
 
  /* Probe & live inward g vector */
- const px=cx+Math.cos(S.ang)*P.rRe*RePx,py=cy-Math.sin(S.ang)*P.rRe*RePx;
+ const pRad=toRad(P.rRe);
+ const px=cx+Math.cos(S.ang)*pRad,py=cy-Math.sin(S.ang)*pRad;
  if(geomOut){geomOut.px=px;geomOut.py=py}
- const K=fldCalc(P),gLen=Math.max(11,Math.min(RePx*1.05,(K.g/9.8)*RePx*.92));
- arrow(x,px,py,px-Math.cos(S.ang)*gLen,py+Math.sin(S.ang)*gLen,C.hot||'#D9534F',3);
- x.fillStyle='#f59e0b';x.strokeStyle=hi==='probe'?(C.accent||'#0A6A88'):'#fff';x.lineWidth=2.4;
- x.beginPath();x.arc(px,py,9,0,TAU);x.fill();x.stroke();
+ const K=fldCalc(P),gLen=Math.max(16,Math.min(RePx*.95,(K.g/9.8)*RePx*.75));
+ arrow(x,px,py,px-Math.cos(S.ang)*gLen,py+Math.sin(S.ang)*gLen,C.hot||'#D9534F',3.4);
+ x.fillStyle='#f59e0b';x.strokeStyle=hi==='probe'?(C.accent||'#0A6A88'):'#fff';x.lineWidth=2.6;
+ x.beginPath();x.arc(px,py,isPhone?10:12,0,TAU);x.fill();x.stroke();
 
- /* Clamped g label beside probe with clean pill so arrows and handle never obscure it */
+ /* Clamped g label beside probe (>=14px with clean pill so arrows and handle never obscure it) */
  const gTxt='g = '+K.gDisp;
- x.font='700 11px "IBM Plex Mono",monospace';
- const tw=x.measureText(gTxt).width,pw=tw+12,ph=20;
+ x.font=isPhone?'700 14px "IBM Plex Mono",monospace':'700 15px "IBM Plex Mono",monospace';
+ const tw=x.measureText(gTxt).width,pw=tw+14,ph=26;
  const lx=clamp(px+(Math.cos(S.ang)>=0?36:-36-pw),6,V.w-pw-6);
- const ly=clamp(py-32,6,V.h-ph-6);
- x.fillStyle=C.surface||'#fff';x.strokeStyle=C.line||'#cbd5e1';x.lineWidth=1;
- x.beginPath();x.roundRect?x.roundRect(lx,ly,pw,ph,5):x.rect(lx,ly,pw,ph);x.fill();x.stroke();
+ const ly=clamp(py-38,6,V.h-ph-6);
+ x.fillStyle=C.surface||'#fff';x.strokeStyle=C.line||'#cbd5e1';x.lineWidth=1.2;
+ x.beginPath();x.roundRect?x.roundRect(lx,ly,pw,ph,6):x.rect(lx,ly,pw,ph);x.fill();x.stroke();
  x.fillStyle=C.hot||'#D9534F';x.textAlign='left';x.textBaseline='middle';
- x.fillText(gTxt,lx+6,ly+ph/2);
+ x.fillText(gTxt,lx+7,ly+ph/2);
  x.restore();
 }
 
 const GFL={};
+function fldCardCfg(hostSel,specId,kit){
+ return {
+  buildCard(part,L,stepper){
+   const A=ar(L);
+   if(part==='probe')return {title:A?'مجس المجال':'Field probe',body:stepper('rRe',A?'البُعد عن المركز':'distance from the centre','r')+'<p class="grav-card-num" dir="ltr" data-out="g"></p>'};
+   return {title:A?'سهم المجال g':'Field arrow g',body:'<p class="grav-card-num" dir="ltr" data-out="g"></p>'};
+  },
+  refreshCard(part,L,set){
+   const A=ar(L),K=fldCalc(kit.P);
+   set('means',{
+    probe:A?'يقيس شدة مجال الجاذبية g = GmE/r² عند هذا البُعد عن مركز الأرض.':'Measures Earth’s field strength g = GmE/r² at this distance from the centre.',
+    arrow:A?'شدة المجال g: القوة المؤثرة في كل 1 kg هنا، وتتجه نحو مركز الأرض.':'Field strength g: the force on each 1 kg here, pointing toward Earth’s centre.'
+   }[part]);
+   set('rRe',nf(kit.P.rRe,2)+' Rₑ');
+   set('g',`g = ${K.gDisp}  (r = ${sciS(K.r,2)} m)`);
+   return {rRe:{now:kit.P.rRe,min:1.00,max:5.00}};
+  },
+  step(k,dir){
+   if(k==='rRe'){
+    const nr=+(clamp(kit.P.rRe+dir*0.25,1.00,5.00)).toFixed(2);
+    setKitParams(hostSel,specId,kit,{rRe:nr});
+   }
+  }
+ };
+}
 function makeFldModule(is2d){
  const hostSel=is2d?'#p-field':'#p-field3d',specId=is2d?'field':'field3d';
- const geom={cx:200,cy:180,RePx:34,px:240,py:160};
- let board=null;
+ const geom={cx:200,cy:180,RePx:80,rMaxPx:170,px:280,py:160};
+ let board=null,card3d=null;
  return {
   init(){return {t:0,ang:.32,dragR:null,dragging:false}},
   ownsPointer(S){return !!S.dragging},
@@ -1970,11 +2268,12 @@ function makeFldModule(is2d){
    ];
   },
   draw2d(x,V,C,S,P,hi){
-   drawFld2DScene(x,V,C,S,P,hi,geom);
+   drawFld2DScene(x,V,C,S,P,hi,geom,is2d);
    if(is2d){
     const host=$(hostSel),kit=KITS[specId];
     if(host&&kit){
      if(!board){
+      const cc=fldCardCfg(hostSel,specId,kit);
       board=createTapBoard(host,specId,{
        dragParts:['probe'],
        parts:[
@@ -1987,7 +2286,7 @@ function makeFldModule(is2d){
          const px=e.clientX-rect.left,py=e.clientY-rect.top;
          const dx=px-geom.cx,dy=geom.cy-py;
          kit.state.ang=Math.atan2(dy,dx);
-         const nr=+(clamp(Math.hypot(dx,dy)/geom.RePx,1.00,5.00)).toFixed(2);
+         const nr=+(clamp(fldPxToR(Math.hypot(dx,dy),geom.RePx,geom.rMaxPx),1.00,5.00)).toFixed(2);
          setKitParams(hostSel,specId,kit,{rRe:nr});
         },
         onKey(dir,shift){
@@ -1996,35 +2295,16 @@ function makeFldModule(is2d){
          setKitParams(hostSel,specId,kit,{rRe:nr});
         }
        },
-       buildCard(part,L,stepper){
-        const A=ar(L);
-        if(part==='probe')return {title:A?'مجس المجال':'Field probe',body:stepper('rRe',A?'البُعد عن المركز':'distance from the centre','r')+'<p class="grav-card-num" dir="ltr" data-out="g"></p>'};
-        return {title:A?'سهم المجال g':'Field arrow g',body:'<p class="grav-card-num" dir="ltr" data-out="g"></p>'};
-       },
-       refreshCard(part,L,set){
-        const A=ar(L),K=fldCalc(kit.P);
-        set('means',{
-         probe:A?'يقيس شدة مجال الجاذبية g = GmE/r² عند هذا البُعد عن مركز الأرض.':'Measures Earth’s field strength g = GmE/r² at this distance from the centre.',
-         arrow:A?'شدة المجال g: القوة المؤثرة في كل 1 kg هنا، وتتجه نحو مركز الأرض.':'Field strength g: the force on each 1 kg here, pointing toward Earth’s centre.'
-        }[part]);
-        set('rRe',nf(kit.P.rRe,2)+' Rₑ');
-        set('g',`g = ${K.gDisp}  (r = ${sciS(K.r,2)} m)`);
-        return {rRe:{now:kit.P.rRe,min:1.00,max:5.00}};
-       },
-       step(k,dir){
-        if(k==='rRe'){
-         const nr=+(clamp(kit.P.rRe+dir*0.25,1.00,5.00)).toFixed(2);
-         setKitParams(hostSel,specId,kit,{rRe:nr});
-        }
-       }
+       buildCard:cc.buildCard,refreshCard:cc.refreshCard,step:cc.step
       });
      }
      if(board){
       board.syncBox();
-      /* Tappable field-arrow band spanning the inner and middle rings of field arrows */
-      board.setPart('arrow',{cx:geom.cx.toFixed(1),cy:geom.cy.toFixed(1),r:(geom.RePx*2.15).toFixed(1),fill:'none',stroke:'transparent','stroke-width':(geom.RePx*1.7).toFixed(1)});
+      /* Tappable field-arrow band spanning from Earth's surface outward across the field arrow rings */
+      const midR=(geom.RePx+geom.rMaxPx)*.54,bandW=Math.max(44,(geom.rMaxPx-geom.RePx)*.82);
+      board.setPart('arrow',{cx:geom.cx.toFixed(1),cy:geom.cy.toFixed(1),r:midR.toFixed(1),fill:'none',stroke:'transparent','stroke-width':bandW.toFixed(1)});
       board.setPart('probe',{cx:geom.px.toFixed(1),cy:geom.py.toFixed(1),r:24});
-      const kx=geom.px+Math.cos(S.ang)*22,ky=geom.py-Math.sin(S.ang)*22;
+      const kx=geom.px+Math.cos(S.ang)*24,ky=geom.py-Math.sin(S.ang)*24;
       board.placeKnob(kx,ky,(-S.ang*180/Math.PI),P.rRe,nf(P.rRe,2)+' Rₑ',tr(gravLang,'Probe distance r','بُعد المجس r'),'#f59e0b');
       board.refreshCard();
      }
@@ -2038,25 +2318,33 @@ function makeFldModule(is2d){
     g.R=0.82;
     g.stars=makeStars3D(TH,180,36);sc.add(g.stars);
     g.earth=makeEarth3D(TH,g.R);sc.add(g.earth);
+    const hitM=mkHitMat(TH);
     g.fArrows=[];
     [[1.48,12,0x0a6a88],[2.40,12,0x2b8cbe],[3.50,12,0x64a6bd]].forEach(([rr,cnt,hex])=>{
      const len=Math.max(.15,g.R*.82/(rr*rr)*1.85);
      for(let i=0;i<cnt;i++){
       const a=(i/cnt)*TAU,ux=Math.cos(a),uy=Math.sin(a);
       const arw=new TH.ArrowHelper(new TH.Vector3(-ux,-uy,0),new TH.Vector3(ux*rr*g.R,uy*rr*g.R,0),len,hex,Math.min(.14,len*.38),Math.min(.10,len*.26));
+      arw.userData.part='arrow';arw.line.raycast=()=>{};
+      const hCyl=new TH.Mesh(new TH.CylinderGeometry(.16,.16,Math.max(.36,len+.15),8),hitM);
+      hCyl.position.y=len*.5;arw.add(hCyl);
       sc.add(arw);g.fArrows.push({arw,rr});
      }
     });
     [[0,0,1.55],[0,0,-1.55],[0,0,2.55],[0,0,-2.55]].forEach(([x,y,z])=>{
      const rr=Math.abs(z),len=Math.max(.16,g.R*.82/(rr*rr)*1.85),sg=z>0?-1:1;
      const arw=new TH.ArrowHelper(new TH.Vector3(0,0,sg),new TH.Vector3(0,0,z*g.R),len,0x2b8cbe,.13,.09);
+     arw.userData.part='arrow';arw.line.raycast=()=>{};
+     const hCyl=new TH.Mesh(new TH.CylinderGeometry(.16,.16,Math.max(.36,len+.15),8),hitM);
+     hCyl.position.y=len*.5;arw.add(hCyl);
      sc.add(arw);g.fArrows.push({arw,rr});
     });
-    g.probe=new TH.Group();
+    g.probe=new TH.Group();g.probe.userData.part='probe';
     const body=new TH.Mesh(new TH.SphereGeometry(.125,20,16),new TH.MeshStandardMaterial({color:0xf59e0b,emissive:0x451a03,metalness:.45,roughness:.28}));
     const ring=new TH.Mesh(new TH.TorusGeometry(.17,.018,10,24),new TH.MeshStandardMaterial({color:0xfef3c7,metalness:.5,roughness:.3}));
-    g.probe.add(body,ring);sc.add(g.probe);
-    g.aG=new TH.ArrowHelper(new TH.Vector3(-1,0,0),new TH.Vector3(),.8,0xd9534f,.18,.13);
+    const pHit=new TH.Mesh(new TH.SphereGeometry(.32,12,10),hitM);
+    g.probe.add(body,ring,pHit);sc.add(g.probe);
+    g.aG=new TH.ArrowHelper(new TH.Vector3(-1,0,0),new TH.Vector3(),.8,0xd9534f,.18,.13);g.aG.userData.part='arrow';g.aG.line.raycast=()=>{};
     g.rLine=polyLine(TH,0xf59e0b,2,.55);
     g.lG=label3(TH,'g = 9.8 N/kg','#d9534f',.28);
     sc.add(g.aG,g.rLine,g.lG);
@@ -2074,6 +2362,13 @@ function makeFldModule(is2d){
     setLine(g.rLine,[[0,0,0],[px,py,0]]);
     relabel(g.lG,'g = '+K.gDisp,dark?'#ff8a80':'#c0392b',bg);
     g.lG.position.set(px+ux*.35,py+uy*.35+.24,.08);
+    if(card3d)card3d.refreshCard();
+   },
+   tap(id,S,P,info){
+    const host=$(hostSel),kit=KITS[specId];if(!host||!kit)return;
+    if(!card3d)card3d=create3DCard(host,specId,fldCardCfg(hostSel,specId,kit));
+    if(!id){card3d.closeCard();return}
+    card3d.openCard(id,info.x,info.y);
    },
    observer(){return {pos:[0,.25,9.0],look:[0,0,0]}},
    zoom(S,P){
@@ -2114,7 +2409,7 @@ const FLD2D_SPEC={id:'field',lang:'en',no3d:true,title:SCREEN_TITLES.field,
 
 function bindProbeDrag3D(){
  const kit=KITS.field3d;if(!kit||kit.__bound)return;kit.__bound=true;
- const el=kit.el;let pid=null;
+ const el=kit.el;let pid=null,startX=0,startY=0,moved=false;
  const ray3d=e=>{
   const cam=kit.camera,TH=window.THREE;if(!cam||!TH)return null;
   const r=el.getBoundingClientRect(),nx=((e.clientX-r.left)/r.width)*2-1,ny=-((e.clientY-r.top)/r.height)*2+1;
@@ -2125,22 +2420,34 @@ function bindProbeDrag3D(){
   const pt=new TH.Vector3();const ok=rc.ray.intersectPlane(new TH.Plane(new TH.Vector3(0,0,1),0),pt);
   return ok?{hit:dist<46,rRe:Math.hypot(pt.x,pt.y)/R,ang:Math.atan2(pt.y,pt.x)}:null;
  };
- const stopDrag=()=>{kit.state.dragging=false;pid=null};
+ const stopDrag=()=>{kit.state.dragging=false;pid=null;moved=false};
  el.addEventListener('pointerdown',e=>{
   if(tab!=='field3d'||!kit.is3d)return;
+  if(e.target.closest&&e.target.closest('.grav-card'))return;
   const h=ray3d(e);if(!h||!h.hit)return;
   e.stopImmediatePropagation();e.preventDefault();
-  pid=e.pointerId;kit.state.dragging=true;try{el.setPointerCapture(pid)}catch(_){}
+  pid=e.pointerId;startX=e.clientX;startY=e.clientY;moved=false;
+  kit.state.dragging=true;try{el.setPointerCapture(pid)}catch(_){}
  },true);
  el.addEventListener('pointermove',e=>{
   if(!kit.state.dragging||e.pointerId!==pid)return;
   e.stopImmediatePropagation();
+  if(!moved){
+   if(Math.hypot(e.clientX-startX,e.clientY-startY)<5)return;
+   moved=true;
+   if(TAP_BOARDS.field3d)TAP_BOARDS.field3d.closeCard();
+  }
   const h=ray3d(e);if(!h)return;
   kit.state.ang=h.ang;
   kit.state.dragR=+(clamp(h.rRe,1.00,5.00)).toFixed(2);
  },true);
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,e=>{
-  if(pid==null||e.pointerId===pid)stopDrag();
+  if(pid==null||e.pointerId!==pid)return;
+  const wasTap=ev==='pointerup'&&!moved&&Math.hypot(e.clientX-startX,e.clientY-startY)<5;
+  stopDrag();
+  if(wasTap&&FLD3D_SPEC.module.three&&FLD3D_SPEC.module.three.tap){
+   FLD3D_SPEC.module.three.tap('probe',kit.state,kit.P,{x:e.clientX,y:e.clientY,host:$('#p-field3d'),scene:el,lang:gravLang});
+  }
  },true));
  addEventListener('blur',stopDrag);
 }
