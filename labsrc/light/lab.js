@@ -412,9 +412,7 @@ function preset(id,i){
 }
 for(const id in scenes){
  preset(id,0);
- const title=names[id];
- names[id+'3d']=bi(title.en+' 3D',title.ar+' ثلاثي الأبعاد');
- names[id]=bi(title.en+' 2D',title.ar+' ثنائي الأبعاد');
+ names[id+'3d']=names[id];
 }
 function dispose(root){
  const assets=new Set();
@@ -436,14 +434,18 @@ function stage(id,area){
  }
  function camera(mode){
   const el=board(),aspect=el.clientWidth/Math.max(1,el.clientHeight);
-  const {width,height,yaw,pitch}=view;
+  const portrait=id==='filters'&&aspect<.9&&mode===0&&area.classList.contains('sk-expanded');
+  const {width,height,yaw,pitch}=portrait?{...view,yaw:.8,pitch:.65,width:8.65}:view;
   const a=mode===1?0:mode===2?.62:-yaw,b=mode===1?.03:mode===2?.55:pitch;
-  const d=Math.max(height,width/Math.max(.4,aspect))*1.14+1;
+  const full=area.classList.contains('sk-expanded');
+  const d=Math.max(height,width/Math.max(.2,aspect))*(full?1.09:1.14)+(full?.55:1);
   return {pos:[Math.sin(a)*d*Math.cos(b),Math.sin(b)*d,Math.cos(a)*d*Math.cos(b)],look:[0,0,0]};
  }
  return {
   build(T,sc){
    scene=sc;
+   // Our cameras fit width and height already. Skip the kit's second portrait zoom.
+   board().querySelector('canvas.stage').setAttribute('data-bench3d','');
    const sun=new T.DirectionalLight(0xffefd9,.94),rim=new T.DirectionalLight(0x99d7ff,.65);
    sun.position.set(-4,7,6);rim.position.set(4,2,-6);
    sc.add(new T.HemisphereLight(0xf4faff,0xa2b5d4,.85),sun,rim);
@@ -484,6 +486,7 @@ function mount(area,id){
  scene.insertAdjacentHTML('beforeend','<div class="diagram" dir="ltr"></div>');
  scene.insertAdjacentHTML('afterend','<div class="key"></div>');
  if(help)area.querySelector('.panel').prepend(help);
+ viewSwitch.mount(area);
  area.dataset.ready='true';
 }
 // The guide injects its own help button at the panel root. Keep a single
@@ -510,7 +513,7 @@ function placeCard(){
  const {x,y}=activePart;
  const left=x*w+(x<.5?-card.offsetWidth-48:48);
  card.style.left=Math.max(8,Math.min(w-card.offsetWidth-8,left))+'px';
- card.style.top=Math.max(8,Math.min(h-card.offsetHeight-8,y*h-card.offsetHeight/2))+'px';
+ card.style.top=Math.max(scene.closest(".view-full")?70:8,Math.min(h-card.offsetHeight-8,y*h-card.offsetHeight/2))+'px';
 }
 function openPart(key,x,y,source,keyboard=false){
  const scene=host().querySelector('.scene'),r=scene.getBoundingClientRect();
@@ -527,7 +530,7 @@ function openPart(key,x,y,source,keyboard=false){
   }).join('');
  refreshCard();placeCard();
  if(keyboard)(card.querySelector('[data-step]:enabled')||card.querySelector('[data-close]')).focus({preventScroll:true});
- if(card.classList.contains('docked')&&!host().classList.contains('sk-expanded')){
+ if(card.classList.contains('docked')&&!host().closest('.view-full')){
   scene.scrollIntoView({block:'start',behavior:'instant'});
  }
 }
@@ -635,6 +638,7 @@ function drawAll(){
  panel.innerHTML=panelHTML(id,s);
  if(help)panel.prepend(help);
  if(open)panel.querySelector('details').open=true;
+ viewSwitch.label();
  paint();
 }
 function choose(i){
@@ -795,6 +799,7 @@ function language(value){
 }
 
 LAB.onScreen=()=>{
+ viewSwitch.changed();
  requestAnimationFrame(revealCurrentTab);
  if(innerWidth<=860)window.scrollTo(0,0);
  window.Tour?.dismissOffer();
@@ -809,6 +814,104 @@ addEventListener('DOMContentLoaded',()=>{
  });
  $('.lg-nav .home').addEventListener('click',()=>queueMicrotask(()=>language(lang)));
 });
+
+
+
+// VIEW SWITCH — the guide keeps both deep links, but shows one topic button.
+// Fullscreen belongs to the common stage so changing views never needs a
+// second browser permission or a second fullscreen transition.
+const viewSwitch=(()=>{
+ const key='light:view',stage=$('.screens');
+ let initial=true,mode='3d',routing=false,expanded=false,scroll=0;
+ try{if(localStorage.getItem(key)==='2d')mode='2d'}catch{}
+ function route(id){
+  routing=true;
+  try{$('.lg-nav [data-ph="'+id+'"]').click()}finally{routing=false}
+ }
+ function label(){
+  if(tab==='chal')return;
+  const area=host(),pill=area.querySelector('.opt-view');
+  if(!pill)return;
+  pill.setAttribute('aria-label',tr('View','العرض'));
+  for(const b of pill.children){
+   const flat=b.dataset.view==='2d';
+   b.setAttribute('aria-pressed',String(flat!==spatial()));
+   b.title=flat?tr('Flat drawing','رسم مسطّح'):tr('3D model','نموذج ثلاثي الأبعاد');
+  }
+  const full=area.querySelector('.opt-full-btn');
+  const name=expanded?tr('Exit full screen','الخروج من ملء الشاشة'):tr('Full screen','ملء الشاشة');
+  full.title=name;full.setAttribute('aria-label',name);
+  for(const b of document.querySelectorAll('.lg-nav [data-ph]'))
+   b.setAttribute('aria-current',String(b.dataset.ph===topic()+'3d'));
+ }
+ function mount(area){
+  const scene=area.querySelector('.scene');
+  const row=document.createElement('div');row.className='opt-bar';
+  row.innerHTML='<button class="opt-full-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>'+
+   '<div class="opt-view" role="group"><button type="button" data-view="2d">2D</button><button type="button" data-view="3d">3D</button></div>';
+  if(spatial()){
+   scene.append(row);
+   // Keep the kit's native icon and route it to this lab's fullscreen stage.
+   area.querySelector('.sk-expand').onclick=toggle;
+   area.querySelector('.sk-fs-exit').onclick=toggle;
+  }else scene.before(row);
+  row.querySelector('.opt-full-btn').onclick=toggle;
+  row.onpointerdown=e=>e.stopPropagation();
+  row.onclick=e=>{
+   const v=e.target.closest('[data-view]')?.dataset.view;
+   if(!v||(v==='3d')===spatial())return;
+   route(topic()+(v==='3d'?'3d':''));
+   host().querySelector('[data-view="'+v+'"]').focus({preventScroll:true});
+  };
+ }
+ function sync(){
+  for(const a of stage.querySelectorAll('.sk-expanded')){
+   if(!expanded||a!==host())a.classList.remove('sk-expanded','sk-clean');
+  }
+  if(expanded&&spatial()&&tab!=='chal'){
+   host().classList.add('sk-expanded');
+   FloatingLab.connect(host());
+  }
+  label();
+  window.dispatchEvent(new Event('resize'));
+ }
+ function finish(){
+  if(!expanded)return;
+  closePart();expanded=false;stage.classList.remove('view-full');sync();
+  (host().querySelector('.sk-expand:not([hidden])')||host().querySelector('.opt-full-btn'))?.focus({preventScroll:true});
+  window.scrollTo(0,scroll);
+ }
+ async function toggle(){
+  if(expanded){
+   if(document.fullscreenElement===stage)await document.exitFullscreen();
+   finish();return;
+  }
+  closePart();scroll=window.scrollY;expanded=true;stage.classList.add('view-full');sync();
+  try{if(document.fullscreenEnabled)await stage.requestFullscreen()}catch{/* CSS fills mobile browsers without native fullscreen. */}
+ }
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)finish()});
+ document.addEventListener('keydown',e=>{
+  if(expanded&&e.key==='Escape'&&!document.fullscreenElement&&!host().dataset.tool)finish();
+ });
+ document.addEventListener('click',e=>{
+  if(routing)return;
+  if(e.target.closest('.topbar [data-tool="fs"]')&&tab!=='chal'&&!$('.lg-home')){
+   e.preventDefault();e.stopPropagation();toggle();return;
+  }
+  const id=e.target.closest('.lg-nav [data-ph],.lg-home [data-ph]')?.dataset.ph;
+  if(id?.endsWith('3d')&&mode==='2d'&&scenes[id.slice(0,-2)]){
+   e.preventDefault();e.stopPropagation();route(id.slice(0,-2));
+  }
+ },true);
+ function changed(){
+  if(tab!=='chal'&&(!initial||location.hash)){
+   mode=spatial()?'3d':'2d';
+   try{localStorage.setItem(key,mode)}catch{}
+  }
+  initial=false;sync();
+ }
+ return {mount,changed,label};
+})();
 
 
 themeLabel();
