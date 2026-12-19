@@ -41,7 +41,7 @@ PREP = {
   'projectile-circular-lab': "(()=>{const go=(k,n)=>{if(!window[k])drawAll();const K=window[k];if(K){K.goBeat(n);K.state.t=K.state.stop!=null?K.state.stop-.001:K.state.T}};if(tab==='launch')go('__prLaunch',3);if(tab==='circle')go('__prCircle',5);if(tab==='relative')go('__prRelative',4)})()",
   'momentum-lab': "(()=>{const go=(k,n)=>{if(!window[k])drawAll();const K=window[k];if(K){K.goBeat(n);K.state.t=K.state.end-.001}};if(tab==='stop')go('__moStop',2);if(tab==='track')go('__moTrack',1);if(tab==='crash')go('__moCrash',1)})()",
   'optics-lab': "(()=>{const k=window.opticsKits?.[tab];if(k){k.goBeat(tab==='mirrors'?2:0);k.state.travel=k.state.model.end}})()",
-  'fluids-lab': "(()=>{const k=window.fluidKits?.[tab];if(k){k.goBeat(tab==='buoyancy'?3:0);for(let i=0;i<5000&&!k.state.done;i++)specs[tab].module.step(0.02,k.P,k.state);k.setActive(true)}})()",
+  'fluids-lab': "(()=>{try{const k=window.fluidKits?.[tab];if(k&&k.goBeat)k.goBeat(0)}catch(e){}})()",
   'waveoptics-lab': "(()=>{const k=window.waveKits?.[tab];if(k){k.state.travel=k.state.end;k.setActive(true)}})()",
   'magnetism-lab': "(()=>{try{drawAll()}catch(e){}})()",
   'shm-lab': "(()=>{try{drawAll()}catch(e){}})()",
@@ -97,12 +97,12 @@ async def main(only):
             if stage:
                 screens = await pg.evaluate("(window.LAB && LAB.screens || []).map(s => s.id)")
                 for sid in screens:
-                    await pg.evaluate(f"document.querySelector('.lg-nav [data-ph=\"{sid}\"]').click()"); await pg.wait_for_timeout(1400)
+                    await pg.evaluate(f"(()=>{{try{{Object.keys(localStorage).filter(k=>k.endsWith(':view')).forEach(k=>localStorage.removeItem(k))}}catch(e){{}};location.hash='{sid}'}})()"); await pg.wait_for_timeout(1400)
                     if lab in PREP: await pg.evaluate(PREP[lab]); await pg.wait_for_timeout(2000)
                     png = await shot_screen(pg)
                     cover(png, 320, 200).save(f'{OUT}/{lab}-{sid}.jpg', quality=82, optimize=True)
                 card = CARD.get(lab) or ('lab' if 'lab' in screens else screens[0])
-                await pg.evaluate(f"document.querySelector('.lg-nav [data-ph=\"{card}\"]').click()"); await pg.wait_for_timeout(1400)
+                await pg.evaluate(f"(()=>{{try{{Object.keys(localStorage).filter(k=>k.endsWith(':view')).forEach(k=>localStorage.removeItem(k))}}catch(e){{}};location.hash='{card}'}})()"); await pg.wait_for_timeout(1400)
                 if lab in PREP: await pg.evaluate(PREP[lab]); await pg.wait_for_timeout(2000)
                 png = await shot_screen(pg)
             else:
