@@ -62,14 +62,14 @@ function atomPalette(dark){
 let lifeLang='en', chalLang='en', syncingLang=false;
 const SCREEN_TITLES={
  home:{en:'Home',ar:'الرئيسية'},
- prot3d:{en:'Proteins 3D',ar:'البروتينات ثلاثي الأبعاد'},
- prot:{en:'Proteins 2D',ar:'البروتينات ثنائي الأبعاد'},
- enz3d:{en:'Enzymes 3D',ar:'الإنزيمات ثلاثي الأبعاد'},
- enz:{en:'Enzymes 2D',ar:'الإنزيمات ثنائي الأبعاد'},
- carb3d:{en:'Carbs & Lipids 3D',ar:'الكربوهيدرات والدهون ثلاثي الأبعاد'},
- carb:{en:'Carbs & Lipids 2D',ar:'الكربوهيدرات والدهون ثنائي الأبعاد'},
- dna3d:{en:'DNA 3D',ar:'الحمض النووي ثلاثي الأبعاد'},
- dna:{en:'DNA 2D',ar:'الحمض النووي ثنائي الأبعاد'},
+ prot3d:{en:'Proteins',ar:'البروتينات'},
+ prot:{en:'Proteins',ar:'البروتينات'},
+ enz3d:{en:'Enzymes',ar:'الإنزيمات'},
+ enz:{en:'Enzymes',ar:'الإنزيمات'},
+ carb3d:{en:'Carbs & Lipids',ar:'الكربوهيدرات والدهون'},
+ carb:{en:'Carbs & Lipids',ar:'الكربوهيدرات والدهون'},
+ dna3d:{en:'DNA',ar:'الحمض النووي'},
+ dna:{en:'DNA',ar:'الحمض النووي'},
  chal:{en:'Challenge',ar:'التحدي'}
 };
 const KITS={};
@@ -99,7 +99,9 @@ function syncChromeLang(L){
   const t=SCREEN_TITLES[b.dataset.ph],bold=b.querySelector('b');
   if(t&&bold)bold.textContent=t[L];
  });
+ if(window.LAB&&LAB.screens){LAB.screens.forEach(entry=>{if(SCREEN_TITLES[entry.id])entry.name=SCREEN_TITLES[entry.id][L]})}
  document.title=(A?'كيمياء الحياة':'The Chemistry of Life')+' — Science Labs';
+ if(viewSwitch)viewSwitch.label();
 }
 function syncLanguage(L){
  if(syncingLang)return;
@@ -3354,6 +3356,7 @@ window.__lifeScreen=function(id){
  Object.keys(KITS).forEach(k=>{if(KITS[k])KITS[k].setActive(k===id)});
  Object.keys(TAP_BOARDS).forEach(k=>{if(k!==id&&TAP_BOARDS[k])TAP_BOARDS[k].close()});
  if(id==='chal'&&!chalCur)nextQ();
+ if(viewSwitch)viewSwitch.mount();
  requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
  setTimeout(()=>window.dispatchEvent(new Event('resize')),160);
 };
@@ -3375,3 +3378,102 @@ const initHash=(location.hash||'').replace('#','');
 const startTab=MODS[initHash]||initHash==='chal'?initHash:'prot3d';
 window.__lifeScreen(startTab);
 syncChromeLang(lifeLang);
+
+/* VIEW SWITCH (Mr Khaled, Dec 19): one page per topic. Each topic shows ONE view at a time, 2D or 3D,
+   with a 2D/3D switch on the view and in full screen. The lab still has a screen for each view
+   (so old links like #prot keep working), but the bar shows one button per topic. */
+var viewSwitch=(()=>{
+ const to2={prot3d:'prot',enz3d:'enz',carb3d:'carb',dna3d:'dna'};
+ const to3={prot:'prot3d',enz:'enz3d',carb:'carb3d',dna:'dna3d'};
+ const KEY='life:view',root=document.documentElement,t=(en,arb)=>tr(lifeLang,en,arb);
+ let mode='3d';try{mode=localStorage.getItem(KEY)==='2d'?'2d':'3d'}catch(e){}
+ const screen=()=>root.dataset.screen||'';
+ const save=v=>{mode=v;try{localStorage.setItem(KEY,v)}catch(e){}};
+ const isFull=()=>!!(document.fullscreenElement||document.querySelector('.screen.sk-expanded')||root.classList.contains('lf-full'));
+ function fireResize(){
+  requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+  setTimeout(()=>window.dispatchEvent(new Event('resize')),120);
+ }
+ function pill(){
+  const g=document.createElement('div');g.className='lf-view';g.setAttribute('role','group');
+  g.innerHTML='<button type="button" data-view="2d">2D</button><button type="button" data-view="3d">3D</button>';
+  g.addEventListener('pointerdown',e=>e.stopPropagation());
+  g.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)go(b.dataset.view)});
+  return g;
+ }
+ function fullButton(){
+  const b=document.createElement('button');b.type='button';b.className='lf-full-btn';
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span></span>';
+  b.addEventListener('pointerdown',e=>e.stopPropagation());
+  b.onclick=()=>{if(isFull())leave();else enter2d()};
+  return b;
+ }
+ function stage(){return document.querySelector('.screen[data-mode="2d"]:not([hidden]) .play')}
+ function enter2d(){
+  const st=stage();if(!st)return;
+  root.classList.add('lf-full');st.classList.add('lf-full-on');
+  if(document.fullscreenEnabled&&st.requestFullscreen)st.requestFullscreen().catch(()=>{});
+  label();fireResize();
+ }
+ async function leave(){
+  if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}
+  document.querySelectorAll('dialog[open]').forEach(d=>{if(d.querySelector('.screen.sk-expanded'))d.close()});
+  root.classList.remove('lf-full');document.querySelectorAll('.lf-full-on').forEach(e=>e.classList.remove('lf-full-on'));
+  label();fireResize();
+ }
+ async function go(v){
+  const cur=screen(),next=v==='2d'?to2[cur]||(to3[cur]&&cur):to3[cur]||(to2[cur]&&cur);
+  save(v);if(!next||next===cur){label();return}
+  const full=isFull();
+  if(full)await leave();
+  if(location.hash.slice(1)!==next)location.hash=next;
+  await new Promise(r=>setTimeout(r,100));
+  mount();
+  if(full){
+   if(v==='3d')document.querySelector('.screen:not([hidden]) .sk-expand')?.click();
+   else enter2d();
+  }
+  label();
+ }
+ function label(){
+  const cur=screen();
+  if(to2[cur])save('3d');else if(to3[cur])save('2d');
+  document.querySelectorAll('.lf-view').forEach(g=>{
+   g.setAttribute('aria-label',t('View','العرض'));
+   g.querySelectorAll('[data-view]').forEach(b=>{
+    const on=b.dataset.view===mode;b.setAttribute('aria-pressed',String(on));
+    b.title=b.dataset.view==='2d'?t('Flat drawing','رسم مسطّح'):t('3D model','نموذج ثلاثي الأبعاد');
+   });
+  });
+  const full=root.classList.contains('lf-full');
+  document.querySelectorAll('.lf-full-btn').forEach(b=>{
+   const s=full?t('Exit full screen','الخروج من ملء الشاشة'):t('Full screen','ملء الشاشة');
+   const sp=b.querySelector('span');if(sp)sp.textContent=s;
+   const path=b.querySelector('path');
+   if(path)path.setAttribute('d',full?'M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
+   b.setAttribute('aria-label',s);b.title=s;
+  });
+ }
+ function mount(){
+  document.querySelectorAll('.screen[data-mode="3d"] .scene').forEach(sc=>{if(!sc.querySelector('.lf-view'))sc.append(pill())});
+  document.querySelectorAll('.screen[data-mode="2d"] .scene').forEach(sc=>{
+   if(sc.previousElementSibling?.classList.contains('lf-bar'))return;
+   const row=document.createElement('div');row.className='lf-bar';row.append(pill(),fullButton());sc.before(row);
+  });
+  label();
+ }
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('.lg-nav [data-ph],.lg-home [data-ph]');if(!b)return;
+  const id=b.dataset.ph,want=mode==='2d'?to2[id]:to3[id];
+  if(want&&want!==id){e.preventDefault();e.stopPropagation();document.querySelector('.lg-home')?.remove();location.hash=want}
+ },true);
+ document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement&&root.classList.contains('lf-full')){
+   root.classList.remove('lf-full');document.querySelectorAll('.lf-full-on').forEach(e=>e.classList.remove('lf-full-on'));label();fireResize();
+  }
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('lf-full')&&!document.fullscreenElement)leave()});
+ new MutationObserver(()=>{mount()}).observe(root,{attributes:true,attributeFilter:['data-screen','lang']});
+ return {mount,label};
+})();
+setTimeout(viewSwitch.mount,0);
