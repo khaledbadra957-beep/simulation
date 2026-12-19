@@ -2,8 +2,143 @@
 .stage-ui .sk-wrap .scene{background:radial-gradient(ellipse at 42% 38%,#315562,#122a36 76%);border-color:#365765}
 .stage-ui .sk-wrap .scene canvas.stage{background:transparent}
 .sk-wrap .panel[dir="rtl"] dd{unicode-bidi:plaintext}
-.stage-ui .sk-wrap .sk-badge{top:auto;bottom:9px;right:9px;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
-.sk-wrap .scene .sk-badge,.sk-wrap .scene .sk-hint{background:#142c38ed;color:#e6f5f5;border-radius:6px;padding:3px 7px}
+.stage-ui .sk-wrap .scene .sk-hint{background:#142c38ed;color:#e6f5f5;border-radius:6px;padding:3px 7px}
 #quizLang{margin-inline-start:auto;min-height:44px}
-#p-film[data-mode="1"] .field:has(#sk-film-nm),#p-grating[data-mode="0"] .field:has(#sk-grating-line){display:none}
+#p-film[data-mode="1"] .field:has(#sk-film-nm),#p-film3d[data-mode="1"] .field:has(#sk-film3d-nm),
+#p-grating[data-mode="0"] .field:has(#sk-grating-line),#p-grating3d[data-mode="0"] .field:has(#sk-grating3d-line){display:none}
 @media(max-width:639px){.sk-wrap .sk-hint{display:none}}
+
+/* Calm 3D screens: hide Graphs / Graphics / floating badge; keep story, camera, Pause/Restart, full-screen 3D */
+.wo-3d .sk-graphs,.wo-3d .sk-quality,.wo-3d .sk-badge{display:none!important}
+.wo-3d .scene{position:relative;overflow:hidden}
+
+/* Calm 2D screens: flat drawing only, no 3D switches, camera, or badge */
+.wo-2d .sk-graphs,.wo-2d .sk-quality,.wo-2d .sk-badge,.wo-2d .sk-expand,.wo-2d .transport .seg{display:none!important}
+.wo-2d .scene{position:relative;min-height:430px;overflow:hidden;touch-action:pan-y}
+@media (max-width:720px){.wo-2d .scene{min-height:340px}}
+.wo-2d .scene canvas{touch-action:pan-y}
+
+/* Tap overlay for 2D interactive parts & draggable handles */
+.wo-ov{position:absolute;inset:0;pointer-events:none;z-index:4}
+.wo-hit,.wo-handle{position:absolute;pointer-events:auto;margin:0;padding:0;background:transparent;border:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;transform:translate(-50%,-50%)}
+.wo-hit{min-width:44px;min-height:44px;border-radius:12px}
+.wo-hit:focus-visible{outline:3px solid #7de2f0;outline-offset:2px;background:rgba(125,226,240,.16)}
+.wo-handle{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:grab}
+.wo-handle:active{cursor:grabbing}
+.wo-handle::after{content:'';width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #2dd4bf;box-shadow:0 2px 8px rgba(0,0,0,.35);transition:transform .12s ease}
+.wo-handle:hover::after,.wo-handle:focus-visible::after{transform:scale(1.18)}
+.wo-handle:focus-visible{outline:3px solid #7de2f0;outline-offset:2px}
+
+/* Note + letter key directly under every drawing */
+.wo-below{margin:10px 0 0;display:flex;flex-direction:column;gap:5px}
+.wo-note{margin:0;font:500 14px/1.45 var(--sans,system-ui);color:var(--ink)}
+.wo-key{margin:0;font:500 13px/1.5 var(--sans,system-ui);color:var(--muted)}
+.wo-key b{color:var(--ink);font-family:var(--mono,"IBM Plex Mono",monospace);font-weight:700}
+
+/* Calm panel: tip line + at most 2 compact buttons + collapsed More settings */
+.wo-tip{margin:0 0 8px;padding:9px 11px;border-radius:10px;background:color-mix(in srgb,var(--accent) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent) 24%,transparent);font:500 13.5px/1.45 var(--sans,system-ui);color:var(--ink)}
+.wo-acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.wo-acts .btn{min-height:44px;padding:8px 12px;font-size:13.5px;border-radius:10px}
+
+.wo-more{margin:6px 0 0;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--surface,#fff) 94%,var(--bg,#f5f7f9))}
+.wo-more>summary{cursor:pointer;list-style:none;padding:9px 12px;min-height:44px;display:flex;align-items:center;justify-content:space-between;font:600 13.5px/1.3 var(--sans,system-ui);color:var(--ink);user-select:none}
+.wo-more>summary::before,.wo-more>summary::-webkit-details-marker{display:none!important;content:none!important}
+.wo-more>summary::after{content:'▾';font-size:14px;color:var(--muted);transition:transform .15s ease}
+.wo-more[open]>summary::after{transform:rotate(180deg)}
+.wo-more-body{padding:6px 12px 12px;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line)}
+.wo-more-body .field{margin:0;padding:2px 0;display:flex;flex-direction:column;gap:2px}
+.wo-more-body .field-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wo-more-body .field-head label{font-size:13px;font-weight:600;color:var(--ink)}
+.wo-more-body .field-head output{font-size:12.5px;font-family:var(--mono,"IBM Plex Mono",monospace);color:var(--muted)}
+.wo-more-body .field input[type="range"]{width:100%;min-height:36px;margin:0}
+
+.wo-calc{margin-top:4px;padding:9px 10px;border-radius:9px;background:color-mix(in srgb,var(--ink) 4%,transparent);border:1px solid var(--line);font:500 12.5px/1.55 var(--mono,"IBM Plex Mono",monospace);color:var(--ink)}
+.wo-calc-h{font:700 12.5px/1.35 var(--sans,system-ui);color:var(--muted);margin:0 0 4px}
+.wo-calc-lines{margin:0;white-space:pre-line}
+
+/* Tap-a-part floating / docked card */
+.wo-card{position:absolute;z-index:12;width:min(286px,calc(100% - 20px));background:var(--surface,#fff);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--accent) 42%,var(--line));border-radius:14px;padding:12px 13px;box-shadow:0 12px 30px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
+.wo-card[hidden]{display:none!important}
+.wo-card.tr{top:12px;right:12px}
+.wo-card.tl{top:12px;left:12px}
+.wo-card.br{bottom:12px;right:12px}
+.wo-card.bl{bottom:12px;left:12px}
+.wo-card.dock{position:relative;top:auto;right:auto;bottom:auto;left:auto;width:100%;margin:10px 0 0;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.wo-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.wo-card-t{margin:0;font:700 15px/1.25 var(--sans,system-ui);color:var(--ink)}
+.wo-card-x{flex:0 0 auto;min-width:44px;min-height:44px;margin:-8px -8px -8px 0;border:0;border-radius:10px;background:transparent;color:var(--muted);font:600 22px/1 system-ui;cursor:pointer;display:grid;place-items:center}
+.wo-card-x:hover,.wo-card-x:focus-visible{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent);outline:none}
+.wo-card[dir="rtl"] .wo-card-x{margin:-8px 0 -8px -8px}
+.wo-card-d{margin:0;font:500 13.5px/1.45 var(--sans,system-ui);color:var(--muted)}
+.wo-card-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;border-top:1px solid var(--line)}
+.wo-card-v{font:700 14px/1.3 var(--mono,"IBM Plex Mono",monospace);color:var(--ink)}
+.wo-card-btns{display:flex;gap:6px;flex-wrap:wrap}
+.wo-card-b{min-width:44px;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg,#f5f7f9);color:var(--ink);font:700 16px/1 var(--sans,system-ui);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.wo-card-b.txt{font-size:13px;font-weight:600;padding:0 11px}
+.wo-card-b:hover,.wo-card-b:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+.wo-card-b[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.wo-card-ro{padding-top:4px;border-top:1px solid var(--line);font:600 13.5px/1.45 var(--mono,"IBM Plex Mono",monospace);color:var(--accent)}
+
+@media (max-width:560px){
+ .wo-3d .sk-wrap,.wo-2d .sk-wrap{max-width:100%}
+ .wo-acts .btn{flex:1 1 auto}
+}
+
+/* Full screen tap cards: stay visible above floating tools on desktop and dock cleanly below 3D scene on phone */
+html body .fc-live.sk-expanded .wo-below{display:none!important}
+html body .screen.sk-expanded .wo-card{z-index:40}
+html body .screen.sk-expanded .wo-card.tr,html body .screen.sk-expanded .wo-card.tl{top:64px}
+html body .fc-live.sk-expanded .play:has(.wo-card.dock:not([hidden]))>:is(.scene,.mb-split){flex:1 1 0!important;min-height:0!important;height:auto!important}
+html body .fc-live.sk-expanded .play>.wo-card.dock:not([hidden]){display:flex!important;margin:0;max-height:46vh;overflow:auto;z-index:40;flex:none}
+html body .fc-live:has(.wo-card:not([hidden])) .fc-ui :is(.fc-dot,.fc-bottom,.fc-checks){display:none!important}
+
+/* One page per topic: the bar and the home picker show one button per topic (the 3D id); the 2D twin is reached with the 2D/3D switch. */
+.lg-nav [data-ph="double"],.lg-nav [data-ph="film"],.lg-nav [data-ph="single"],.lg-nav [data-ph="grating"],
+.lg-home [data-ph="double"],.lg-home [data-ph="film"],.lg-home [data-ph="single"],.lg-home [data-ph="grating"]{display:none!important}
+html[data-screen="double"] .lg-nav [data-ph="double3d"],html[data-screen="film"] .lg-nav [data-ph="film3d"],
+html[data-screen="single"] .lg-nav [data-ph="single3d"],html[data-screen="grating"] .lg-nav [data-ph="grating3d"]{color:var(--accent)}
+html[data-screen="double"] .lg-nav [data-ph="double3d"] .th,html[data-screen="film"] .lg-nav [data-ph="film3d"] .th,
+html[data-screen="single"] .lg-nav [data-ph="single3d"] .th,html[data-screen="grating"] .lg-nav [data-ph="grating3d"] .th{border-color:var(--accent)}
+
+/* The 2D/3D switch */
+.wo-view{position:absolute;z-index:6;top:8px;left:60px;display:inline-flex;padding:3px;gap:2px;border-radius:999px;
+ background:var(--surface,#fff);border:1px solid var(--line,#c9d6dc);box-shadow:0 2px 8px #0002;direction:ltr}
+.wo-view button{min-width:52px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--ink,#123);font:800 15px/1 var(--body,system-ui);cursor:pointer}
+.wo-view button[aria-pressed="true"]{background:var(--accent,#0a6a88);color:#fff}
+.wo-view button:focus-visible{outline:3px solid var(--accent,#0a6a88);outline-offset:2px}
+
+/* Full-screen buttons: icon-only on both 3D and 2D normal views */
+.wo-3d .scene .sk-expand{font-size:0;gap:0;min-width:44px;width:44px;padding:0;justify-content:center}
+.wo-3d .scene .sk-expand svg{width:20px;height:20px}
+.wo-full-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:44px;min-height:44px;padding:0;border-radius:10px;
+ border:1px solid var(--line,#c9d6dc);background:var(--surface,#fff);color:var(--ink,#123);font:700 14px/1 var(--body,system-ui);cursor:pointer}
+.wo-full-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wo-full-btn span{display:none}
+.wo-full-btn:focus-visible{outline:3px solid var(--accent,#0a6a88);outline-offset:2px}
+
+/* The 2D switch row sits just above the 2D drawing, never on it */
+.wo-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 6px;min-height:44px}
+.wo-bar>.wo-view,.wo-bar>.wo-full-btn{position:static;transform:none;top:auto;left:auto;right:auto;box-shadow:none}
+
+/* Full screen on the 2D drawing */
+.wo-2d .play.wo-full-on{position:fixed!important;inset:0;z-index:90;margin:0!important;padding:10px 12px 12px!important;background:var(--bg,#f6f8f9);
+ display:flex!important;flex-direction:column!important;max-width:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;overflow:auto;box-sizing:border-box}
+.wo-2d .play.wo-full-on>.wo-bar{justify-content:center;position:relative;flex:none;margin:0 0 8px}
+.wo-2d .play.wo-full-on>.wo-bar>.wo-full-btn{position:absolute;left:0;width:auto;padding:0 12px}
+.wo-2d .play.wo-full-on>.wo-bar>.wo-full-btn span{display:inline}
+.wo-2d .play.wo-full-on>.scene{flex:1 1 0!important;min-height:0!important;height:auto!important;width:100%!important;max-height:none!important}
+.wo-2d .play.wo-full-on>.scene canvas{width:100%!important;height:100%!important}
+.wo-2d .play.wo-full-on>.wo-below,.wo-2d .play.wo-full-on>.transport{display:none!important}
+.wo-2d .play.wo-full-on>.wo-card.dock:not([hidden]){flex:none;max-height:44vh;overflow:auto;margin:8px 0 0}
+.wo-2d .play:fullscreen{background:var(--bg,#f6f8f9)}
+html.wo-full .lg-nav{z-index:1}
+
+/* In 3D full screen the floating tools use the top row; the switch sits centered under it, above the tools layer. */
+.screen.sk-expanded .wo-view,.screen:fullscreen .wo-view{z-index:30;top:62px;left:50%;transform:translateX(-50%)}
+
+@media (max-width:560px){
+ .wo-view button{min-width:46px;padding:0 10px}
+ .screen.sk-expanded .wo-view,.screen:fullscreen .wo-view{top:10px}
+ .wo-2d .play.wo-full-on>.wo-bar>.wo-full-btn{width:44px;padding:0}
+ .wo-2d .play.wo-full-on>.wo-bar>.wo-full-btn span{display:none}
+}
