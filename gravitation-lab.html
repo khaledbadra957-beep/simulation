@@ -323,6 +323,64 @@ html.stage-ui body .grav-actions .btn[aria-pressed="true"]:hover:not(:disabled){
  .screen[data-mode] input[type="range"]{min-height:44px;height:44px}
  .grav-actions .btn,.grav-kepler a,.grav-fire-row .btn,.grav-more>summary,.grav-calc>summary{min-height:44px;padding:8px 12px}
 }
+
+/* Full screen tap cards: stay visible above floating tools on desktop and dock cleanly below 3D scene on phone */
+html body .fc-live.sk-expanded .grav-below{display:none!important}
+html body .screen.sk-expanded .grav-card{z-index:40}
+html body .fc-live.sk-expanded .play:has(.grav-card.grav-card-dock:not([hidden]))>:is(.scene,.mb-split){flex:1 1 0!important;min-height:0!important;height:auto!important}
+html body .fc-live.sk-expanded .play>.grav-card.grav-card-dock:not([hidden]){display:block!important;margin:0;max-height:46vh;overflow:auto;z-index:40;flex:none}
+html body .fc-live:has(.grav-card:not([hidden])) .fc-ui :is(.fc-dot,.fc-bottom,.fc-checks){display:none!important}
+
+/* One page per topic: the bar and the home picker show one button per topic (the 3D id); the 2D twin is reached with the 2D/3D switch. */
+.lg-nav [data-ph="law"],.lg-nav [data-ph="cannon"],.lg-nav [data-ph="sat"],.lg-nav [data-ph="field"],
+.lg-home [data-ph="law"],.lg-home [data-ph="cannon"],.lg-home [data-ph="sat"],.lg-home [data-ph="field"]{display:none!important}
+html[data-screen="law"] .lg-nav [data-ph="law3d"],html[data-screen="cannon"] .lg-nav [data-ph="cannon3d"],
+html[data-screen="sat"] .lg-nav [data-ph="sat3d"],html[data-screen="field"] .lg-nav [data-ph="field3d"]{color:var(--accent)}
+html[data-screen="law"] .lg-nav [data-ph="law3d"] .th,html[data-screen="cannon"] .lg-nav [data-ph="cannon3d"] .th,
+html[data-screen="sat"] .lg-nav [data-ph="sat3d"] .th,html[data-screen="field"] .lg-nav [data-ph="field3d"] .th{border-color:var(--accent)}
+
+/* The 2D/3D switch */
+.gr-view{position:absolute;z-index:6;top:8px;left:60px;display:inline-flex;padding:3px;gap:2px;border-radius:999px;
+ background:var(--surface,#fff);border:1px solid var(--line,#c9d6dc);box-shadow:0 2px 8px #0002;direction:ltr}
+.gr-view button{min-width:52px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--ink,#123);font:800 15px/1 var(--body,system-ui);cursor:pointer}
+.gr-view button[aria-pressed="true"]{background:var(--accent,#0a6a88);color:#fff}
+.gr-view button:focus-visible{outline:3px solid var(--accent,#0a6a88);outline-offset:2px}
+
+/* Full-screen buttons: icon-only on both 3D and 2D normal views */
+.screen[data-mode="3d"] .scene .sk-expand{font-size:0;gap:0;min-width:44px;width:44px;padding:0;justify-content:center}
+.screen[data-mode="3d"] .scene .sk-expand svg{width:20px;height:20px}
+.gr-full-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:44px;min-height:44px;padding:0;border-radius:10px;
+ border:1px solid var(--line,#c9d6dc);background:var(--surface,#fff);color:var(--ink,#123);font:700 14px/1 var(--body,system-ui);cursor:pointer}
+.gr-full-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.gr-full-btn span{display:none}
+.gr-full-btn:focus-visible{outline:3px solid var(--accent,#0a6a88);outline-offset:2px}
+
+/* The 2D switch row sits just above the 2D drawing, never on it */
+.gr-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 6px;min-height:44px}
+.gr-bar>.gr-view,.gr-bar>.gr-full-btn{position:static;transform:none;top:auto;left:auto;right:auto;box-shadow:none}
+
+/* Full screen on the 2D drawing */
+.screen[data-mode="2d"] .play.gr-full-on{position:fixed!important;inset:0;z-index:90;margin:0!important;padding:10px 12px 12px!important;background:var(--bg,#f6f8f9);
+ display:flex!important;flex-direction:column!important;max-width:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;overflow:auto;box-sizing:border-box}
+.screen[data-mode="2d"] .play.gr-full-on>.gr-bar{justify-content:center;position:relative;flex:none;margin:0 0 8px}
+.screen[data-mode="2d"] .play.gr-full-on>.gr-bar>.gr-full-btn{position:absolute;left:0;width:auto;padding:0 12px}
+.screen[data-mode="2d"] .play.gr-full-on>.gr-bar>.gr-full-btn span{display:inline}
+.screen[data-mode="2d"] .play.gr-full-on>.scene{flex:1 1 0!important;min-height:0!important;height:auto!important;width:100%!important;max-height:none!important;aspect-ratio:auto!important}
+.screen[data-mode="2d"] .play.gr-full-on>.scene canvas{width:100%!important;height:100%!important}
+.screen[data-mode="2d"] .play.gr-full-on>.grav-below,.screen[data-mode="2d"] .play.gr-full-on>.transport{display:none!important}
+.screen[data-mode="2d"] .play.gr-full-on>.grav-card.grav-card-dock:not([hidden]){flex:none;max-height:44vh;overflow:auto;margin:8px 0 0}
+.screen[data-mode="2d"] .play:fullscreen{background:var(--bg,#f6f8f9)}
+html.gr-full .lg-nav{z-index:1}
+
+/* In 3D full screen the floating tools use the top row; the switch sits centered under it, above the tools layer. */
+.screen.sk-expanded .gr-view,.screen:fullscreen .gr-view{z-index:30;top:62px;left:50%;transform:translateX(-50%)}
+
+@media (max-width:560px){
+ .gr-view button{min-width:46px;padding:0 10px}
+ .screen.sk-expanded .gr-view,.screen:fullscreen .gr-view{top:10px}
+ .screen[data-mode="2d"] .play.gr-full-on>.gr-bar>.gr-full-btn{width:44px;padding:0}
+ .screen[data-mode="2d"] .play.gr-full-on>.gr-bar>.gr-full-btn span{display:none}
+}
 </style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
 
 <header class="topbar">
@@ -363,7 +421,7 @@ html.stage-ui body .grav-actions .btn[aria-pressed="true"]:hover:not(:disabled){
 <p class="vh">Newton's law of universal gravitation Fg = Gm₁m₂/r² with Cavendish's 7.26 kg spheres 0.30 m apart (3.9 × 10⁻⁸ N), Newton's cannon on a tall mountain firing into circular and elliptical orbits, circular satellite orbits v = √(GmE/r) and T = 2π√(r³/(GmE)) from 225 km (Example 2) and Landsat 8 to geosynchronous orbit and astronauts in free fall, and Earth's gravitational field g = GmE/r². Inspire Physics Grade 10, Module 7, Lessons 1–2.</p>
 <script src="look3d.js" data-auto></script>
 <script src="sim-kit.js"></script>
-<script>window.LAB = { screens: [ { id: 'law3d', name: 'Gravitation 3D', tab: 'law3d' }, { id: 'law', name: 'Gravitation 2D', tab: 'law' }, { id: 'cannon3d', name: 'Cannon 3D', tab: 'cannon3d' }, { id: 'cannon', name: 'Cannon 2D', tab: 'cannon' }, { id: 'sat3d', name: 'Satellites 3D', tab: 'sat3d' }, { id: 'sat', name: 'Satellites 2D', tab: 'sat' }, { id: 'field3d', name: 'Field 3D', tab: 'field3d' }, { id: 'field', name: 'Field 2D', tab: 'field' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.screen:not([hidden]) .scene', title: 'Explore', text: 'Drag the round handles on 2D screens or turn the 3D scene.' }, { el: '.screen:not([hidden]) .panel .grav-more', title: 'More settings', text: 'Open More settings for presets and how to calculate.' } ], reset: function(){ if (typeof window.__gravReset === 'function') window.__gravReset(); }, onScreen: function(id){ if (typeof window.__gravScreen === 'function') window.__gravScreen(id); setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
+<script>window.LAB = { screens: [ { id: 'law3d', name: 'Gravitation', tab: 'law3d' }, { id: 'law', name: 'Gravitation 2D', tab: 'law' }, { id: 'cannon3d', name: 'Cannon', tab: 'cannon3d' }, { id: 'cannon', name: 'Cannon 2D', tab: 'cannon' }, { id: 'sat3d', name: 'Satellites', tab: 'sat3d' }, { id: 'sat', name: 'Satellites 2D', tab: 'sat' }, { id: 'field3d', name: 'Field', tab: 'field3d' }, { id: 'field', name: 'Field 2D', tab: 'field' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.screen:not([hidden]) .scene', title: 'Explore', text: 'Drag the round handles on 2D screens or turn the 3D scene.' }, { el: '.screen:not([hidden]) .panel .grav-more', title: 'More settings', text: 'Open More settings for presets and how to calculate.' } ], reset: function(){ if (typeof window.__gravReset === 'function') window.__gravReset(); }, onScreen: function(id){ if (typeof window.__gravScreen === 'function') window.__gravScreen(id); setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -477,14 +535,14 @@ function alpha2(c,a){
 let gravLang='en', chalLang='en', syncingLang=false;
 const SCREEN_TITLES={
  home:{en:'Home',ar:'الرئيسية'},
- law3d:{en:'Gravitation 3D',ar:'الجذب ثلاثي الأبعاد'},
- law:{en:'Gravitation 2D',ar:'الجذب ثنائي الأبعاد'},
- cannon3d:{en:'Cannon 3D',ar:'المدفع ثلاثي الأبعاد'},
- cannon:{en:'Cannon 2D',ar:'المدفع ثنائي الأبعاد'},
- sat3d:{en:'Satellites 3D',ar:'الأقمار ثلاثي الأبعاد'},
- sat:{en:'Satellites 2D',ar:'الأقمار ثنائي الأبعاد'},
- field3d:{en:'Field 3D',ar:'المجال ثلاثي الأبعاد'},
- field:{en:'Field 2D',ar:'المجال ثنائي الأبعاد'},
+ law3d:{en:'Gravitation',ar:'الجذب'},
+ law:{en:'Gravitation',ar:'الجذب'},
+ cannon3d:{en:'Cannon',ar:'المدفع'},
+ cannon:{en:'Cannon',ar:'المدفع'},
+ sat3d:{en:'Satellites',ar:'الأقمار'},
+ sat:{en:'Satellites',ar:'الأقمار'},
+ field3d:{en:'Field',ar:'المجال'},
+ field:{en:'Field',ar:'المجال'},
  chal:{en:'Challenge',ar:'التحدي'}
 };
 const KITS={};
@@ -514,6 +572,8 @@ function syncChromeLang(L){
   const t=SCREEN_TITLES[b.dataset.ph],bold=b.querySelector('b');
   if(t&&bold)bold.textContent=t[L];
  });
+ if(window.LAB&&LAB.screens){LAB.screens.forEach(entry=>{if(SCREEN_TITLES[entry.id])entry.name=SCREEN_TITLES[entry.id][L]})}
+ if(viewSwitch)viewSwitch.label();
 }
 function syncLanguage(L,origin){
  if(syncingLang)return;
@@ -3004,6 +3064,7 @@ window.__gravScreen=function(id){
  Object.values(TAP_BOARDS).forEach(tb=>{if(tb)tb.closeCard(false)});
  syncChromeLang(gravLang);
  if(id==='chal'&&chalRenderedLang!==chalLang){lastG=-1;nextQ();chalRenderedLang=chalLang}
+ if(viewSwitch)viewSwitch.mount();
 };
 
 function drawAll(){
@@ -3031,6 +3092,105 @@ function syncTopbarA11y(){
 const thTool=$('[data-tool="theme"]');if(thTool)thTool.addEventListener('click',()=>setTimeout(()=>{syncTopbarA11y();syncChromeLang(gravLang)},20));
 addEventListener('resize',drawAll);
 readColors();nextQ();themeLabel();syncTopbarA11y();drawAll();
+
+/* VIEW SWITCH (Mr Khaled, Dec 19): one page per topic. Each topic shows ONE view at a time, 2D or 3D,
+   with a 2D/3D switch on the view and in full screen. The lab still has a screen for each view
+   (so old links like #law keep working), but the bar shows one button per topic. */
+var viewSwitch=(()=>{
+ const to2={law3d:'law',cannon3d:'cannon',sat3d:'sat',field3d:'field'};
+ const to3={law:'law3d',cannon:'cannon3d',sat:'sat3d',field:'field3d'};
+ const KEY='grav:view',root=document.documentElement,t=(en,arb)=>tr(gravLang,en,arb);
+ let mode='3d';try{mode=localStorage.getItem(KEY)==='2d'?'2d':'3d'}catch(e){}
+ const screen=()=>root.dataset.screen||'';
+ const save=v=>{mode=v;try{localStorage.setItem(KEY,v)}catch(e){}};
+ const isFull=()=>!!(document.fullscreenElement||document.querySelector('.screen.sk-expanded')||root.classList.contains('gr-full'));
+ function fireResize(){
+  requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+  setTimeout(()=>window.dispatchEvent(new Event('resize')),120);
+ }
+ function pill(){
+  const g=document.createElement('div');g.className='gr-view';g.setAttribute('role','group');
+  g.innerHTML='<button type="button" data-view="2d">2D</button><button type="button" data-view="3d">3D</button>';
+  g.addEventListener('pointerdown',e=>e.stopPropagation());
+  g.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)go(b.dataset.view)});
+  return g;
+ }
+ function fullButton(){
+  const b=document.createElement('button');b.type='button';b.className='gr-full-btn';
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span></span>';
+  b.addEventListener('pointerdown',e=>e.stopPropagation());
+  b.onclick=()=>{if(isFull())leave();else enter2d()};
+  return b;
+ }
+ function stage(){return document.querySelector('.screen[data-mode="2d"]:not([hidden]) .play')}
+ function enter2d(){
+  const st=stage();if(!st)return;
+  root.classList.add('gr-full');st.classList.add('gr-full-on');
+  if(document.fullscreenEnabled&&st.requestFullscreen)st.requestFullscreen().catch(()=>{});
+  label();fireResize();
+ }
+ async function leave(){
+  if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}
+  document.querySelectorAll('dialog[open]').forEach(d=>{if(d.querySelector('.screen.sk-expanded'))d.close()});
+  root.classList.remove('gr-full');document.querySelectorAll('.gr-full-on').forEach(e=>e.classList.remove('gr-full-on'));
+  label();fireResize();
+ }
+ async function go(v){
+  const cur=screen(),next=v==='2d'?to2[cur]||(to3[cur]&&cur):to3[cur]||(to2[cur]&&cur);
+  save(v);if(!next||next===cur){label();return}
+  const full=isFull();
+  if(full)await leave();
+  if(location.hash.slice(1)!==next)location.hash=next;
+  await new Promise(r=>setTimeout(r,100));
+  mount();
+  if(full){
+   if(v==='3d')document.querySelector('.screen:not([hidden]) .sk-expand')?.click();
+   else enter2d();
+  }
+  label();
+ }
+ function label(){
+  const cur=screen();
+  if(to2[cur])save('3d');else if(to3[cur])save('2d');
+  document.querySelectorAll('.gr-view').forEach(g=>{
+   g.setAttribute('aria-label',t('View','العرض'));
+   g.querySelectorAll('[data-view]').forEach(b=>{
+    const on=b.dataset.view===mode;b.setAttribute('aria-pressed',String(on));
+    b.title=b.dataset.view==='2d'?t('Flat drawing','رسم مسطّح'):t('3D model','نموذج ثلاثي الأبعاد');
+   });
+  });
+  const full=root.classList.contains('gr-full');
+  document.querySelectorAll('.gr-full-btn').forEach(b=>{
+   const s=full?t('Exit full screen','الخروج من ملء الشاشة'):t('Full screen','ملء الشاشة');
+   const sp=b.querySelector('span');if(sp)sp.textContent=s;
+   const path=b.querySelector('path');
+   if(path)path.setAttribute('d',full?'M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
+   b.setAttribute('aria-label',s);b.title=s;
+  });
+ }
+ function mount(){
+  document.querySelectorAll('.screen[data-mode="3d"] .scene').forEach(sc=>{if(!sc.querySelector('.gr-view'))sc.append(pill())});
+  document.querySelectorAll('.screen[data-mode="2d"] .scene').forEach(sc=>{
+   if(sc.previousElementSibling?.classList.contains('gr-bar'))return;
+   const row=document.createElement('div');row.className='gr-bar';row.append(pill(),fullButton());sc.before(row);
+  });
+  label();
+ }
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('.lg-nav [data-ph],.lg-home [data-ph]');if(!b)return;
+  const id=b.dataset.ph,want=mode==='2d'?to2[id]:to3[id];
+  if(want&&want!==id){e.preventDefault();e.stopPropagation();document.querySelector('.lg-home')?.remove();location.hash=want}
+ },true);
+ document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement&&root.classList.contains('gr-full')){
+   root.classList.remove('gr-full');document.querySelectorAll('.gr-full-on').forEach(e=>e.classList.remove('gr-full-on'));label();fireResize();
+  }
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('gr-full')&&!document.fullscreenElement)leave()});
+ new MutationObserver(()=>{mount()}).observe(root,{attributes:true,attributeFilter:['data-screen','lang']});
+ return {mount,label};
+})();
+setTimeout(viewSwitch.mount,0);
 
 </script>
 <script src="tour.js" defer></script>
