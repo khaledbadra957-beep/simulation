@@ -1,11 +1,132 @@
-/* OWN NUMBERS */ /* Display sizes and instrument palette. */
-.stage-ui .sk-wrap .scene{background:radial-gradient(ellipse at 42% 38%,#315562,#122a36 76%);border-color:#365765}
+/* OWN NUMBERS */ /* Fluids calm layout, tap cards, drag handles, and hidden extra SimKit chrome. */
+.stage-ui .sk-wrap .scene{background:radial-gradient(ellipse at 42% 38%,#315562,#122a36 76%);border-color:#365765;position:relative;overflow:hidden}
 .stage-ui .sk-wrap .scene canvas.stage{background:transparent}
 .sk-wrap .panel[dir="rtl"] dd{unicode-bidi:plaintext}
-.stage-ui .sk-wrap .sk-badge{top:auto;bottom:9px;right:9px;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
-.sk-wrap .scene .sk-badge,.sk-wrap .scene .sk-hint{background:#142c38ed;color:#e6f5f5;border-radius:6px;padding:3px 7px}
+.sk-wrap .scene .sk-hint{background:#142c38ed;color:#e6f5f5;border-radius:6px;padding:3px 7px}
 #quizLang{margin-inline-start:auto;min-height:44px}
-#p-pressure:not([data-mode="2"]) .field:has(#sk-pressure-depth),
-#p-buoyancy:not([data-mode="4"]) .field:has(#sk-buoyancy-sample),
-#p-flow[data-mode="2"] .field:has(#sk-flow-ratio){display:none}
 @media(max-width:639px){.sk-wrap .sk-hint{display:none}}
+
+/* Hide noisy SimKit controls (Graphs, Graphics, floating badge); keep 3D camera + full-screen 3D */
+.sk-wrap .sk-graphs,.sk-wrap .sk-quality,.sk-wrap .sk-badge{display:none!important}
+.fl-2d .sk-expand,.fl-2d .transport .seg,.fl-2d .sk-hint{display:none!important}
+
+/* Conditional backup sliders inside More settings */
+#p-pressure3d:not([data-mode="2"]) .field:has([id$="-depth"]),
+#p-pressure:not([data-mode="2"]) .field:has([id$="-depth"]),
+#p-buoyancy3d:not([data-mode="4"]) .field:has([id$="-sample"]),
+#p-buoyancy:not([data-mode="4"]) .field:has([id$="-sample"]),
+#p-flow3d[data-mode="2"] .field:has([id$="-ratio"]),
+#p-flow[data-mode="2"] .field:has([id$="-ratio"]){display:none}
+
+/* One-line note + symbol key under every drawing */
+.fl-below{padding:8px 4px 2px;display:flex;flex-direction:column;gap:4px}
+.fl-note{margin:0;font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.4}
+.fl-key{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.fl-key b{color:var(--ink);font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:700}
+
+/* Calm panel: tip line + at most 2 compact buttons + collapsed More settings */
+.fl-tip{margin:0 0 10px;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line));font-size:13px;line-height:1.45;color:var(--ink)}
+.fl-acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.fl-acts .btn{min-height:44px;padding:6px 12px;font-size:13.5px;font-weight:600}
+.fl-more{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.fl-more-sum{list-style:none;cursor:pointer;padding:10px 12px;font-size:13.5px;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center;justify-content:space-between;user-select:none}
+.fl-more-sum::before,.fl-more-sum::-webkit-details-marker{display:none!important;content:none!important}
+.fl-more-sum::after{content:"▾";font-size:12px;opacity:.75;transition:transform .15s}
+.fl-more[open] .fl-more-sum::after{transform:rotate(180deg)}
+.fl-more-body{padding:6px 12px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.fl-more-body .field{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;margin:0}
+.fl-more-body .field input[type="range"]{grid-column:1 / -1;min-height:36px}
+.fl-calc{margin-top:4px;padding-top:8px;border-top:1px dashed var(--line)}
+.fl-calc-h{margin:0 0 4px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.fl-calc-lines{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted);white-space:pre-line}
+
+/* 2D interactive overlay: tap targets & draggable round handles (>= 44 px) */
+.fl-ov{position:absolute;inset:0;pointer-events:none;z-index:6}
+.fl-hit,.fl-handle{position:absolute;pointer-events:auto;background:transparent;border:0;padding:0;margin:0;cursor:pointer;transform:translate(-50%,-50%);min-width:44px;min-height:44px;border-radius:10px;touch-action:none}
+.fl-hit:focus-visible,.fl-handle:focus-visible{outline:3px solid #63e2d8;outline-offset:2px}
+.fl-handle{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:grab}
+.fl-handle:active{cursor:grabbing}
+.fl-handle::after{content:"";width:18px;height:18px;border-radius:50%;background:#ffffff;border:3px solid #0d9488;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+
+/* Calm Tap Card (matches Gravitation .grav-card / Wave Optics .wo-card) */
+.fl-card{position:absolute;z-index:12;width:min(308px,calc(100% - 20px));background:var(--surface,#ffffff);color:var(--ink,#10222a);border:1.5px solid color-mix(in srgb,var(--accent,#0b7a8a) 38%,var(--line,#cbd5e1));border-radius:14px;box-shadow:0 14px 32px rgba(4,16,24,.34);padding:12px 14px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.fl-card[hidden]{display:none!important}
+.fl-card.tr{top:10px;right:10px}.fl-card.tl{top:10px;left:10px}.fl-card.br{bottom:10px;right:10px}.fl-card.bl{bottom:10px;left:10px}
+.fl-card.dock{position:static;width:100%;margin:10px 0 4px;box-shadow:0 6px 18px rgba(4,16,24,.14)}
+.fl-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fl-card-t{margin:0;font-size:15px;font-weight:700;color:var(--ink)}
+.fl-card-x{min-width:44px;min-height:44px;border-radius:10px;border:0;background:transparent;color:var(--ink);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.fl-card-x:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.fl-card-d{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.fl-card-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--line)}
+.fl-card-v{font-size:14px;font-weight:700;color:var(--ink);font-family:"IBM Plex Mono",ui-monospace,monospace}
+.fl-card-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.fl-card-b{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#f8fafc);color:var(--ink);font-size:18px;font-weight:700;cursor:pointer;padding:0 10px;display:inline-flex;align-items:center;justify-content:center}
+.fl-card-b.txt{font-size:13px;font-weight:600;padding:0 10px}
+.fl-card-b[aria-pressed="true"]{background:var(--accent,#0b7a8a);color:#fff;border-color:var(--accent,#0b7a8a)}
+.fl-card-ro{font-size:13.5px;font-weight:600;color:var(--ink);padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--accent) 9%,var(--bg));font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+@media(max-width:639px){
+ .fl-2d .scene{aspect-ratio:4/3;min-height:260px}
+}
+
+/* Full screen tap cards: stay visible above floating tools on desktop and dock cleanly below 3D scene on phone */
+html body .fc-live.sk-expanded .fl-below{display:none!important}
+html body .screen.sk-expanded .fl-card{z-index:40}
+html body .screen.sk-expanded .fl-card.tr,html body .screen.sk-expanded .fl-card.tl{top:64px}
+html body .fc-live.sk-expanded .play:has(.fl-card.dock:not([hidden]))>:is(.scene,.mb-split){flex:1 1 0!important;min-height:0!important;height:auto!important}
+html body .fc-live.sk-expanded .play>.fl-card.dock:not([hidden]){display:flex!important;margin:0;max-height:46vh;overflow:auto;z-index:40;flex:none}
+html body .fc-live:has(.fl-card:not([hidden])) .fc-ui :is(.fc-dot,.fc-bottom,.fc-checks){display:none!important}
+
+/* One page per topic: the bar and the home picker show one button per topic (the 3D id); the 2D twin is reached with the 2D/3D switch. */
+.lg-nav [data-ph="pressure"],.lg-nav [data-ph="lift"],.lg-nav [data-ph="buoyancy"],.lg-nav [data-ph="flow"],.lg-nav [data-ph="solids"],
+.lg-home [data-ph="pressure"],.lg-home [data-ph="lift"],.lg-home [data-ph="buoyancy"],.lg-home [data-ph="flow"],.lg-home [data-ph="solids"]{display:none!important}
+html[data-screen="pressure"] .lg-nav [data-ph="pressure3d"],html[data-screen="lift"] .lg-nav [data-ph="lift3d"],
+html[data-screen="buoyancy"] .lg-nav [data-ph="buoyancy3d"],html[data-screen="flow"] .lg-nav [data-ph="flow3d"],
+html[data-screen="solids"] .lg-nav [data-ph="solids3d"]{color:var(--accent)}
+html[data-screen="pressure"] .lg-nav [data-ph="pressure3d"] .th,html[data-screen="lift"] .lg-nav [data-ph="lift3d"] .th,
+html[data-screen="buoyancy"] .lg-nav [data-ph="buoyancy3d"] .th,html[data-screen="flow"] .lg-nav [data-ph="flow3d"] .th,
+html[data-screen="solids"] .lg-nav [data-ph="solids3d"] .th{border-color:var(--accent)}
+
+/* The 2D/3D switch */
+.fl-view{position:absolute;z-index:6;top:8px;left:60px;display:inline-flex;padding:3px;gap:2px;border-radius:999px;
+ background:var(--surface,#fff);border:1px solid var(--line,#c9d6dc);box-shadow:0 2px 8px #0002;direction:ltr}
+.fl-view button{min-width:52px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--ink,#123);font:800 15px/1 var(--body,system-ui);cursor:pointer}
+.fl-view button[aria-pressed="true"]{background:var(--accent,#0a6a88);color:#fff}
+.fl-view button:focus-visible{outline:3px solid var(--accent,#0a6a88);outline-offset:2px}
+
+/* Full-screen buttons: icon-only on both 3D and 2D normal views */
+.fl-3d .scene .sk-expand{font-size:0;gap:0;min-width:44px;width:44px;padding:0;justify-content:center}
+.fl-3d .scene .sk-expand svg{width:20px;height:20px}
+.fl-full-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:44px;min-height:44px;padding:0;border-radius:10px;
+ border:1px solid var(--line,#c9d6dc);background:var(--surface,#fff);color:var(--ink,#123);font:700 14px/1 var(--body,system-ui);cursor:pointer}
+.fl-full-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fl-full-btn span{display:none}
+.fl-full-btn:focus-visible{outline:3px solid var(--accent,#0a6a88);outline-offset:2px}
+
+/* The 2D switch row sits just above the 2D drawing, never on it */
+.fl-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 6px;min-height:44px}
+.fl-bar>.fl-view,.fl-bar>.fl-full-btn{position:static;transform:none;top:auto;left:auto;right:auto;box-shadow:none}
+
+/* Full screen on the 2D drawing */
+.fl-2d .play.fl-full-on{position:fixed!important;inset:0;z-index:90;margin:0!important;padding:10px 12px 12px!important;background:var(--bg,#f6f8f9);
+ display:flex!important;flex-direction:column!important;max-width:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;overflow:auto;box-sizing:border-box}
+.fl-2d .play.fl-full-on>.fl-bar{justify-content:center;position:relative;flex:none;margin:0 0 8px}
+.fl-2d .play.fl-full-on>.fl-bar>.fl-full-btn{position:absolute;left:0;width:auto;padding:0 12px}
+.fl-2d .play.fl-full-on>.fl-bar>.fl-full-btn span{display:inline}
+.fl-2d .play.fl-full-on>.scene{flex:1 1 0!important;min-height:0!important;height:auto!important;width:100%!important;max-height:none!important;aspect-ratio:auto!important}
+.fl-2d .play.fl-full-on>.scene canvas{width:100%!important;height:100%!important}
+.fl-2d .play.fl-full-on>.fl-below,.fl-2d .play.fl-full-on>.transport{display:none!important}
+.fl-2d .play.fl-full-on>.fl-card.dock:not([hidden]){flex:none;max-height:44vh;overflow:auto;margin:8px 0 0}
+.fl-2d .play:fullscreen{background:var(--bg,#f6f8f9)}
+html.fl-full .lg-nav{z-index:1}
+
+/* In 3D full screen the floating tools use the top row; the switch sits centered under it, above the tools layer. */
+.screen.sk-expanded .fl-view,.screen:fullscreen .fl-view{z-index:30;top:62px;left:50%;transform:translateX(-50%)}
+
+@media (max-width:560px){
+ .fl-view button{min-width:46px;padding:0 10px}
+ .screen.sk-expanded .fl-view,.screen:fullscreen .fl-view{top:10px}
+ .fl-2d .play.fl-full-on>.fl-bar>.fl-full-btn{width:44px;padding:0}
+ .fl-2d .play.fl-full-on>.fl-bar>.fl-full-btn span{display:none}
+}

@@ -4,30 +4,17 @@
  "desc": "Measure pressure under a stool, lift a dental chair, weigh submerged granite and follow a dye pulse through a narrow pipe. Grade 11, Module 12. / مختبر الضغط والطفو والجريان.",
  "tag": "Physics · G11",
  "tabs": [
-  [
-   "pressure",
-   "Pressure"
-  ],
-  [
-   "lift",
-   "Hydraulic lift"
-  ],
-  [
-   "buoyancy",
-   "Buoyancy"
-  ],
-  [
-   "flow",
-   "Flow"
-  ],
-  [
-   "solids",
-   "Solids"
-  ],
-  [
-   "chal",
-   "Challenge"
-  ]
+  ["pressure3d", "Pressure 3D"],
+  ["pressure", "Pressure 2D"],
+  ["lift3d", "Hydraulic lift 3D"],
+  ["lift", "Hydraulic lift 2D"],
+  ["buoyancy3d", "Buoyancy 3D"],
+  ["buoyancy", "Buoyancy 2D"],
+  ["flow3d", "Flow 3D"],
+  ["flow", "Flow 2D"],
+  ["solids3d", "Solids 3D"],
+  ["solids", "Solids 2D"],
+  ["chal", "Challenge"]
  ],
  "colors": [
   "hot"
@@ -54,11 +41,11 @@
   "start": ".sk-wrap .transport .btn.primary"
  },
  "ph": {
-  "intro": "[data-tab=\"pressure\"]",
+  "intro": "[data-tab=\"pressure3d\"]",
   "game": "[data-tab=\"chal\"]",
   "ex": "[data-tab=\"buoyancy\"]"
  },
- "prep": "(()=>{const k=window.fluidKits?.[tab];if(k){k.goBeat(tab==='buoyancy'?3:0);for(let i=0;i<5000&&!k.state.done;i++)specs[tab].module.step(0.02,k.P,k.state);k.setActive(true)}})()",
+ "prep": "(()=>{const k=window.fluidKits?.[tab];if(k){k.goBeat(tab.startsWith('buoyancy')?3:0);for(let i=0;i<5000&&!k.state.done;i++)specs[tab].module.step(0.02,k.P,k.state);k.setActive(true)}})()",
  "cardscreen": "buoyancy",
  "guide": {
   "big": "Pressure depends on area and depth. A fluid pushes up on an immersed object. / يعتمد الضغط على المساحة والعمق. يؤثر المائع بقوة دفع إلى أعلى في الجسم المغمور.",
