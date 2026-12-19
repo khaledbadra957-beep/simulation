@@ -2,4 +2,122 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hot:#FF7B73}}
 :root[data-theme="dark"]{--hot:#FF7B73}
 
+.stage-ui .sk-wrap .scene{position:relative;overflow:hidden}
+.sk-wrap .panel[dir="rtl"] dd{unicode-bidi:plaintext}
 
+/* Hide noisy SimKit controls (Graphs, Graphics, floating badge); keep 3D camera + full-screen 3D */
+.sk-wrap .sk-graphs,.sk-wrap .sk-quality,.sk-wrap .sk-badge{display:none!important}
+.mo-2d .sk-expand,.mo-2d .transport .seg,.mo-2d .sk-hint{display:none!important}
+
+/* One-line note + symbol key under every drawing */
+.mo-below{padding:8px 4px 2px;display:flex;flex-direction:column;gap:4px}
+.mo-note{margin:0;font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.4}
+.mo-key{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.mo-key b{color:var(--ink);font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:700}
+
+/* Calm panel: tip line + at most 2 compact buttons + collapsed More settings */
+.mo-tip{margin:0 0 10px;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line));font-size:13px;line-height:1.45;color:var(--ink)}
+.mo-acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.mo-acts .btn{min-height:44px;padding:6px 12px;font-size:13.5px;font-weight:600}
+.mo-more{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.mo-more-sum{list-style:none;cursor:pointer;padding:10px 12px;font-size:13.5px;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center;justify-content:space-between;user-select:none}
+.mo-more-sum::before,.mo-more-sum::-webkit-details-marker{display:none!important;content:none!important}
+.mo-more-sum::after{content:"▾";font-size:12px;opacity:.75;transition:transform .15s}
+.mo-more[open] .mo-more-sum::after{transform:rotate(180deg)}
+.mo-more-body{padding:6px 12px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.mo-more-body .field{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;margin:0}
+.mo-more-body .field input[type="range"]{grid-column:1 / -1;min-height:36px}
+.mo-calc{margin-top:4px;padding-top:8px;border-top:1px dashed var(--line)}
+.mo-calc-h{margin:0 0 4px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.mo-calc-lines{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted);white-space:pre-line}
+
+/* 2D interactive overlay: tap targets & draggable round handles (>= 44 px) */
+.mo-ov{position:absolute;inset:0;pointer-events:none;z-index:6}
+.mo-hit,.mo-handle{position:absolute;pointer-events:auto;background:transparent;border:0;padding:0;margin:0;cursor:pointer;transform:translate(-50%,-50%);min-width:44px;min-height:44px;border-radius:10px;touch-action:none}
+.mo-hit:focus-visible,.mo-handle:focus-visible{outline:3px solid #63e2d8;outline-offset:2px}
+.mo-handle{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:grab}
+.mo-handle:active{cursor:grabbing}
+.mo-handle::after{content:"";width:18px;height:18px;border-radius:50%;background:#ffffff;border:3px solid #0d9488;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+
+/* Calm Tap Card */
+.mo-card{position:absolute;z-index:12;width:min(312px,calc(100% - 20px));background:var(--surface,#ffffff);color:var(--ink,#10222a);border:1.5px solid color-mix(in srgb,var(--accent,#0b7a8a) 38%,var(--line,#cbd5e1));border-radius:14px;box-shadow:0 14px 32px rgba(4,16,24,.34);padding:12px 14px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.mo-card[hidden]{display:none!important}
+.mo-card.tr{top:10px;right:10px}.mo-card.tl{top:10px;left:10px}.mo-card.br{bottom:10px;right:10px}.mo-card.bl{bottom:10px;left:10px}
+.mo-card.dock{position:static;width:100%;margin:10px 0 4px;box-shadow:0 6px 18px rgba(4,16,24,.14)}
+.mo-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mo-card-t{margin:0;font-size:15px;font-weight:700;color:var(--ink)}
+.mo-card-x{min-width:44px;min-height:44px;border-radius:10px;border:0;background:transparent;color:var(--ink);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.mo-card-x:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.mo-card-d{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.mo-card-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--line)}
+.mo-card-v{font-size:14px;font-weight:700;color:var(--ink);font-family:"IBM Plex Mono",ui-monospace,monospace}
+.mo-card-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.mo-card-b{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#f8fafc);color:var(--ink);font-size:18px;font-weight:700;cursor:pointer;padding:0 10px;display:inline-flex;align-items:center;justify-content:center}
+.mo-card-b.txt{font-size:13px;font-weight:600;padding:0 10px}
+.mo-card-b[aria-pressed="true"]{background:var(--accent,#0b7a8a);color:#fff;border-color:var(--accent,#0b7a8a)}
+.mo-card-ro{font-size:13.5px;font-weight:600;color:var(--ink);padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--accent) 9%,var(--bg));font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+@media(max-width:639px){
+ .mo-2d .scene{aspect-ratio:4/3;min-height:260px}
+}
+
+/* Full screen tap cards: stay visible above floating tools on desktop and dock cleanly below 3D scene on phone */
+html body .fc-live.sk-expanded .mo-below{display:none!important}
+html body .screen.sk-expanded .mo-card{z-index:40}
+html body .screen.sk-expanded .mo-card.tr,html body .screen.sk-expanded .mo-card.tl{top:64px}
+html body .fc-live.sk-expanded .play:has(.mo-card.dock:not([hidden]))>:is(.scene,.mb-split){flex:1 1 0!important;min-height:0!important;height:auto!important}
+html body .fc-live.sk-expanded .play>.mo-card.dock:not([hidden]){display:flex!important;margin:0;max-height:46vh;overflow:auto;z-index:40;flex:none}
+html body .fc-live:has(.mo-card:not([hidden])) .fc-ui :is(.fc-dot,.fc-bottom,.fc-checks){display:none!important}
+
+/* One page per topic: the bar and the home picker show one button per topic (the 3D id); the 2D twin is reached with the 2D/3D switch. */
+.lg-nav [data-ph="stop"],.lg-nav [data-ph="track"],.lg-nav [data-ph="crash"],.lg-nav [data-ph="recoil"],.lg-nav [data-ph="spin"],
+.lg-home [data-ph="stop"],.lg-home [data-ph="track"],.lg-home [data-ph="crash"],.lg-home [data-ph="recoil"],.lg-home [data-ph="spin"]{display:none!important}
+html[data-screen="stop"] .lg-nav [data-ph="stop3d"],html[data-screen="track"] .lg-nav [data-ph="track3d"],
+html[data-screen="crash"] .lg-nav [data-ph="crash3d"],html[data-screen="recoil"] .lg-nav [data-ph="recoil3d"],
+html[data-screen="spin"] .lg-nav [data-ph="spin3d"]{color:var(--accent)}
+html[data-screen="stop"] .lg-nav [data-ph="stop3d"] .th,html[data-screen="track"] .lg-nav [data-ph="track3d"] .th,
+html[data-screen="crash"] .lg-nav [data-ph="crash3d"] .th,html[data-screen="recoil"] .lg-nav [data-ph="recoil3d"] .th,
+html[data-screen="spin"] .lg-nav [data-ph="spin3d"] .th{border-color:var(--accent)}
+
+/* The 2D/3D switch */
+.mo-view{position:absolute;z-index:6;top:8px;left:60px;display:inline-flex;padding:3px;gap:2px;border-radius:999px;
+ background:var(--surface,#fff);border:1px solid var(--line,#c9d6dc);box-shadow:0 2px 8px #0002;direction:ltr}
+.mo-view button{min-width:52px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--ink,#123);font:800 15px/1 var(--body,system-ui);cursor:pointer}
+.mo-view button[aria-pressed="true"]{background:var(--accent,#0a6a88);color:#fff}
+.mo-view button:focus-visible{outline:3px solid var(--accent,#0a6a88);outline-offset:2px}
+
+/* Full-screen buttons: icon-only on both 3D and 2D normal views */
+.mo-3d .scene .sk-expand{font-size:0;gap:0;min-width:44px;width:44px;padding:0;justify-content:center}
+.mo-3d .scene .sk-expand svg{width:20px;height:20px}
+.mo-full-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:44px;min-height:44px;padding:0;border-radius:10px;
+ border:1px solid var(--line,#c9d6dc);background:var(--surface,#fff);color:var(--ink,#123);font:700 14px/1 var(--body,system-ui);cursor:pointer}
+.mo-full-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mo-full-btn span{display:none}
+.mo-full-btn:focus-visible{outline:3px solid var(--accent,#0a6a88);outline-offset:2px}
+
+/* The 2D switch row sits just above the 2D drawing, never on it */
+.mo-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 6px;min-height:44px}
+.mo-bar>.mo-view,.mo-bar>.mo-full-btn{position:static;transform:none;top:auto;left:auto;right:auto;box-shadow:none}
+
+/* Full screen on the 2D drawing */
+.mo-2d .play.mo-full-on{position:fixed!important;inset:0;z-index:90;margin:0!important;padding:10px 12px 12px!important;background:var(--bg,#f6f8f9);
+ display:flex!important;flex-direction:column!important;max-width:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;overflow:auto;box-sizing:border-box}
+.mo-2d .play.mo-full-on>.mo-bar{justify-content:center;position:relative;flex:none;margin:0 0 8px}
+.mo-2d .play.mo-full-on>.mo-bar>.mo-full-btn{position:absolute;left:0;width:auto;padding:0 12px}
+.mo-2d .play.mo-full-on>.mo-bar>.mo-full-btn span{display:inline}
+.mo-2d .play.mo-full-on>.scene{flex:1 1 0!important;min-height:0!important;height:auto!important;width:100%!important;max-height:none!important;aspect-ratio:auto!important}
+.mo-2d .play.mo-full-on>.scene canvas{width:100%!important;height:100%!important}
+.mo-2d .play.mo-full-on>.mo-below,.mo-2d .play.mo-full-on>.transport{display:none!important}
+.mo-2d .play.mo-full-on>.mo-card.dock:not([hidden]){flex:none;max-height:44vh;overflow:auto;margin:8px 0 0}
+.mo-2d .play:fullscreen{background:var(--bg,#f6f8f9)}
+html.mo-full .lg-nav{z-index:1}
+
+/* In 3D full screen the floating tools use the top row; the switch sits centered under it, above the tools layer. */
+.screen.sk-expanded .mo-view,.screen:fullscreen .mo-view{z-index:30;top:62px;left:50%;transform:translateX(-50%)}
+
+@media (max-width:560px){
+ .mo-view button{min-width:46px;padding:0 10px}
+ .screen.sk-expanded .mo-view,.screen:fullscreen .mo-view{top:10px}
+ .mo-2d .play.mo-full-on>.mo-bar>.mo-full-btn{width:44px;padding:0}
+ .mo-2d .play.mo-full-on>.mo-bar>.mo-full-btn span{display:none}
+}
