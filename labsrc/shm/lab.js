@@ -19,15 +19,16 @@ const isoAr=(L,s)=>L==='ar'?LRI(s):String(s);
 
 /* ---------- Bottom bar & header Arabic / English sync ---------- */
 const TAB_NAMES={
+ home:{en:'Home',ar:'الرئيسية'},
  intro:{en:'Intro',ar:'مقدمة'},
- hooke3d:{en:"Hooke's law 3D",ar:'قانون هوك ثلاثي الأبعاد'},
- hooke:{en:"Hooke's law 2D",ar:'قانون هوك ثنائي الأبعاد'},
- spring3d:{en:'Mass on a spring 3D',ar:'كتلة على نابض ثلاثي الأبعاد'},
- spring:{en:'Mass on a spring 2D',ar:'كتلة على نابض ثنائي الأبعاد'},
- pend3d:{en:'Simple pendulum 3D',ar:'البندول البسيط ثلاثي الأبعاد'},
- pend:{en:'Simple pendulum 2D',ar:'البندول البسيط ثنائي الأبعاد'},
- res3d:{en:'Resonance 3D',ar:'الرنين ثلاثي الأبعاد'},
- res:{en:'Resonance 2D',ar:'الرنين ثنائي الأبعاد'},
+ hooke3d:{en:"Hooke's law",ar:'قانون هوك'},
+ hooke:{en:"Hooke's law",ar:'قانون هوك'},
+ spring3d:{en:'Mass on a spring',ar:'كتلة على نابض'},
+ spring:{en:'Mass on a spring',ar:'كتلة على نابض'},
+ pend3d:{en:'Simple pendulum',ar:'البندول البسيط'},
+ pend:{en:'Simple pendulum',ar:'البندول البسيط'},
+ res3d:{en:'Resonance',ar:'الرنين'},
+ res:{en:'Resonance',ar:'الرنين'},
  chal:{en:'Challenge',ar:'التحدي'}
 };
 let uiLang='en';
@@ -52,6 +53,8 @@ function syncChromeLang(L){
   const id=b.getAttribute('data-tab'),t=TAB_NAMES[id];
   if(t)b.textContent=t[L];
  });
+ if(window.LAB&&LAB.screens){LAB.screens.forEach(entry=>{if(TAB_NAMES[entry.id])entry.name=TAB_NAMES[entry.id][L]})}
+ if(viewSwitch)viewSwitch.label();
 }
 
 /* ---------- Shared 2D drawing & 3D helpers ---------- */
@@ -1932,8 +1935,109 @@ function drawAll(){
 }
 window.__shmScreen=function(id){
  drawAll();
+ if(viewSwitch)viewSwitch.mount();
  requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
  setTimeout(()=>window.dispatchEvent(new Event('resize')),160);
 };
 addEventListener('resize',drawAll);
 readColors();nextQ();themeLabel();drawAll();
+
+/* VIEW SWITCH (Mr Khaled, Dec 19): one page per topic. Each topic shows ONE view at a time, 2D or 3D,
+   with a 2D/3D switch on the view and in full screen. The lab still has a screen for each view
+   (so old links like #hooke keep working), but the bar shows one button per topic. */
+var viewSwitch=(()=>{
+ const to2={hooke3d:'hooke',spring3d:'spring',pend3d:'pend',res3d:'res'};
+ const to3={hooke:'hooke3d',spring:'spring3d',pend:'pend3d',res:'res3d'};
+ const KEY='shm:view',root=document.documentElement,t=(en,arb)=>tr(uiLang,en,arb);
+ let mode='3d';try{mode=localStorage.getItem(KEY)==='2d'?'2d':'3d'}catch(e){}
+ const screen=()=>root.dataset.screen||'';
+ const save=v=>{mode=v;try{localStorage.setItem(KEY,v)}catch(e){}};
+ const isFull=()=>!!(document.fullscreenElement||document.querySelector('.screen.sk-expanded')||root.classList.contains('sh-full'));
+ function fireResize(){
+  requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+  setTimeout(()=>window.dispatchEvent(new Event('resize')),120);
+ }
+ function pill(){
+  const g=document.createElement('div');g.className='sh-view';g.setAttribute('role','group');
+  g.innerHTML='<button type="button" data-view="2d">2D</button><button type="button" data-view="3d">3D</button>';
+  g.addEventListener('pointerdown',e=>e.stopPropagation());
+  g.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)go(b.dataset.view)});
+  return g;
+ }
+ function fullButton(){
+  const b=document.createElement('button');b.type='button';b.className='sh-full-btn';
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span></span>';
+  b.addEventListener('pointerdown',e=>e.stopPropagation());
+  b.onclick=()=>{if(isFull())leave();else enter2d()};
+  return b;
+ }
+ function stage(){return document.querySelector('.screen.shm-2d:not([hidden]) .play')}
+ function enter2d(){
+  const st=stage();if(!st)return;
+  root.classList.add('sh-full');st.classList.add('sh-full-on');
+  if(document.fullscreenEnabled&&st.requestFullscreen)st.requestFullscreen().catch(()=>{});
+  label();fireResize();
+ }
+ async function leave(){
+  if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}
+  document.querySelectorAll('dialog[open]').forEach(d=>{if(d.querySelector('.screen.sk-expanded'))d.close()});
+  root.classList.remove('sh-full');document.querySelectorAll('.sh-full-on').forEach(e=>e.classList.remove('sh-full-on'));
+  label();fireResize();
+ }
+ async function go(v){
+  const cur=screen(),base=cur==='intro'?'hooke3d':cur;
+  const next=v==='2d'?to2[base]||(to3[base]&&base):to3[base]||(to2[base]&&base);
+  save(v);if(!next||next===cur){label();return}
+  const full=isFull();
+  if(full)await leave();
+  if(location.hash.slice(1)!==next)location.hash=next;
+  await new Promise(r=>setTimeout(r,100));
+  mount();
+  if(full){
+   if(v==='3d')document.querySelector('.screen:not([hidden]) .sk-expand')?.click();
+   else enter2d();
+  }
+  label();
+ }
+ function label(){
+  const cur=screen();
+  if(cur==='intro'||to2[cur])save('3d');else if(to3[cur])save('2d');
+  document.querySelectorAll('.sh-view').forEach(g=>{
+   g.setAttribute('aria-label',t('View','العرض'));
+   g.querySelectorAll('[data-view]').forEach(b=>{
+    const on=b.dataset.view===mode;b.setAttribute('aria-pressed',String(on));
+    b.title=b.dataset.view==='2d'?t('Flat drawing','رسم مسطّح'):t('3D model','نموذج ثلاثي الأبعاد');
+   });
+  });
+  const full=root.classList.contains('sh-full');
+  document.querySelectorAll('.sh-full-btn').forEach(b=>{
+   const s=full?t('Exit full screen','الخروج من ملء الشاشة'):t('Full screen','ملء الشاشة');
+   const sp=b.querySelector('span');if(sp)sp.textContent=s;
+   const path=b.querySelector('path');
+   if(path)path.setAttribute('d',full?'M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
+   b.setAttribute('aria-label',s);b.title=s;
+  });
+ }
+ function mount(){
+  document.querySelectorAll('.screen.shm-3d .scene').forEach(sc=>{if(!sc.querySelector('.sh-view'))sc.append(pill())});
+  document.querySelectorAll('.screen.shm-2d .scene').forEach(sc=>{
+   if(sc.previousElementSibling?.classList.contains('sh-bar'))return;
+   const row=document.createElement('div');row.className='sh-bar';row.append(pill(),fullButton());sc.before(row);
+  });
+  label();
+ }
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('.lg-nav [data-ph],.lg-home [data-ph]');if(!b)return;
+  const id=b.dataset.ph,want=mode==='2d'?to2[id]:to3[id];
+  if(want&&want!==id){e.preventDefault();e.stopPropagation();document.querySelector('.lg-home')?.remove();location.hash=want}
+ },true);
+ document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement&&root.classList.contains('sh-full')){
+   root.classList.remove('sh-full');document.querySelectorAll('.sh-full-on').forEach(e=>e.classList.remove('sh-full-on'));label();fireResize();
+  }
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('sh-full')&&!document.fullscreenElement)leave()});
+ new MutationObserver(()=>{mount()}).observe(root,{attributes:true,attributeFilter:['data-screen','lang']});
+ return {mount,label};
+})();
+setTimeout(viewSwitch.mount,0);
