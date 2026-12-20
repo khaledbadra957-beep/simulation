@@ -4,22 +4,13 @@
  "desc": "Drop one ball and throw another, follow a plate off a kitchen counter, whirl a stopper on a string and let go, and walk inside a moving bus, in 3D. Inspire Physics Module 6 examples in English or Arabic.",
  "tag": "Physics · G10",
  "tabs": [
-  [
-   "launch",
-   "Projectiles"
-  ],
-  [
-   "circle",
-   "Circular motion"
-  ],
-  [
-   "relative",
-   "Relative velocity"
-  ],
-  [
-   "chal",
-   "Challenge"
-  ]
+  ["launch3d", "Projectiles 3D"],
+  ["launch", "Projectiles 2D"],
+  ["circle3d", "Circular motion 3D"],
+  ["circle", "Circular motion 2D"],
+  ["relative3d", "Relative velocity 3D"],
+  ["relative", "Relative velocity 2D"],
+  ["chal", "Challenge"]
  ],
  "colors": [
   "hot"
@@ -46,11 +37,11 @@
   "start": ".sk-wrap .transport .btn.primary"
  },
  "ph": {
-  "intro": "[data-tab=\"launch\"]",
+  "intro": "[data-tab=\"launch3d\"]",
   "game": "[data-tab=\"chal\"]",
   "ex": "[data-tab=\"circle\"]"
  },
- "prep": "(()=>{const go=(k,n)=>{if(!window[k])drawAll();const K=window[k];if(K){K.goBeat(n);K.state.t=K.state.stop!=null?K.state.stop-.001:K.state.T}};if(tab==='launch')go('__prLaunch',3);if(tab==='circle')go('__prCircle',5);if(tab==='relative')go('__prRelative',4)})()",
+ "prep": "(()=>{const id=tab==='intro'?'launch3d':tab;if(!window.prKits?.[id])drawAll();const K=window.prKits?.[id];if(K){if(id.endsWith('3d'))K.goBeat(id.startsWith('launch')?3:id.startsWith('circle')?5:4);K.state.t=K.state.stop!=null?K.state.stop-.001:K.state.T}})()",
  "cardscreen": "launch",
  "guide": {
   "big": "A projectile moves across at constant speed while it falls freely, so the two motions can be worked out separately. On a circle the velocity points along the tangent and the acceleration points to the centre: ac = v²/r. To change frames, add the velocities tip to tail.",
