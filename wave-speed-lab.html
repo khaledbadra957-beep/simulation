@@ -192,6 +192,49 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
  #p-race .panel>.group:first-child{order:1}
  #p-race .scene{aspect-ratio:1/1;max-height:70vh}
 }
+
+/* ===== Real lab: the student's own readings, with a margin of error (like Titration tab 4) ===== */
+#p-real>.solo-in{width:min(1180px,100%)}
+#p-real h3{margin:0;font:700 15px/1.25 var(--body)}
+#p-real .card{background:var(--surface);border:1px solid var(--line)}
+#p-real .exhead .transport{gap:8px}
+#p-real .seg button{min-height:40px}
+.rlgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.rlf{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;min-width:0}
+.rlf.rlwide{grid-column:1/-1}
+.rlf[hidden],.rlgrid[hidden]{display:none}
+.rlf input,.rlf select,.rltable input{font:600 15px var(--data);font-variant-numeric:tabular-nums;padding:7px 9px;border-radius:8px;border:1.5px solid var(--line);background:var(--stage);color:var(--ink);min-width:0;width:100%;min-height:40px}
+.rlf select{font-family:var(--body);font-weight:600}
+.rlunc summary,.rlmath summary{cursor:pointer;font-weight:700;color:var(--muted);min-height:40px;display:flex;align-items:center;gap:6px}
+.rlunc .rlgrid{margin-top:8px}
+.rltable td{padding:4px 6px;vertical-align:middle}
+.rltable input{width:5.6em;padding:5px 7px;text-align:right}
+.rltable input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--accent)}
+.rltable tr.out td[data-v]{color:var(--muted);text-decoration:line-through}
+.rltable tr.odd td[data-v]{color:var(--bad);font-weight:700}
+.rltable .del{border:0;background:none;color:var(--muted);font-size:1.2rem;min-width:40px;min-height:40px;cursor:pointer}
+.rlres{margin:0;font-family:var(--data);font-size:1.4rem;font-weight:600;font-variant-numeric:tabular-nums}
+.rlres small{display:block;font-family:var(--body);font-size:14px;font-weight:400;color:var(--muted);margin-top:2px}
+.rlres.empty{font-family:var(--body);font-size:15px;font-weight:400;color:var(--muted)}
+.rlbars{display:flex;flex-direction:column;gap:5px}
+.rlbar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px}
+.rlbar i{display:block;height:10px;border-radius:5px;background:var(--brass)}
+.rlbar.big i{background:var(--brass-edge)}
+.rlbar b{font-family:var(--data);font-weight:600;text-align:right}
+.rlcv{display:block;width:100%;height:110px}
+#rlGraph{height:240px}
+.rlerr{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.rlerr li{display:flex;gap:10px;align-items:baseline;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--stage)}
+.rlerr li .dir{font-family:var(--data);font-weight:700;min-width:4.6em;white-space:nowrap}
+.rlerr li.hi .dir{color:var(--bad)} .rlerr li.lo .dir{color:var(--accent)}
+#rlMath{margin-top:6px;font-size:13.5px}
+#p-real[dir=rtl] .rlf input,#p-real[dir=rtl] .rltable input,#p-real[dir=rtl] .rlres,#p-real[dir=rtl] #rlMath{direction:ltr}
+#p-real[dir=rtl] .rlres{text-align:right}
+#p-real .status.ok,#p-real .status.bad{padding-inline:42px 12px}
+#p-real[dir=rtl] .rlres small{direction:rtl}
+#p-real[dir=rtl] :is(p,li,span,h2,h3,summary,label){line-height:1.65}
+@media (max-width:560px){.rlgrid{grid-template-columns:minmax(0,1fr)}.rltable input{width:3.3em;padding:5px 4px;font-size:14px}.rltable th,.rltable td{padding:4px 2px;font-size:13px}.rltable th{white-space:normal;line-height:1.2}.rltable .del{min-width:32px}.rltable input[type=checkbox]{width:20px;height:20px}.rlbar{grid-template-columns:7em minmax(0,1fr) 3.8em}#p-real .tablewrap{border:0;background:none}.rltable .lc,.rltable [data-l]{display:none}#p-real .card{padding:12px 10px}}
+@media (max-width:380px){.rltable input:not([type=checkbox]){width:2.7em}}
 </style><link rel="stylesheet" href="site.css">
 </head><body>
 <header class="topbar">
@@ -365,6 +408,70 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
   </aside>
  </section>
 
+
+ <!-- ===== Real lab: your own measurements, with a margin of error ===== -->
+ <section class="screen solo" id="p-real" data-screens="real" hidden>
+  <div class="solo-in">
+   <div class="exhead"><h2 data-t>Real lab</h2>
+    <div class="transport">
+     <div class="seg" role="group" aria-label="Method" id="rlMethod"><button type="button" data-m="time" aria-pressed="true" data-t>Time a pulse</button><button type="button" data-m="fl" aria-pressed="false" data-t>Frequency × wavelength</button></div>
+     <button class="btn small" id="rlLang" type="button"><span lang="ar" dir="rtl">عربي</span></button>
+    </div>
+   </div>
+   <div class="grid2">
+    <div class="col">
+     <div class="card">
+      <h3 data-t>1 · Your set-up</h3>
+      <p class="note" id="rlHow"></p>
+      <div class="rlgrid" id="rlSetT">
+       <label class="rlf"><span data-t>Length of the rope or spring, d (m)</span><input id="rlD" inputmode="decimal" autocomplete="off" placeholder="4.00"></label>
+       <label class="rlf"><span data-t>Lengths the pulse travels, n</span><select id="rlN"><option value="1" data-t>1 · one way</option><option value="2" data-t>2 · there and back</option><option value="3">3</option><option value="4" data-t>4 · there and back twice</option></select></label>
+      </div>
+      <div class="rlgrid" id="rlSetF" hidden>
+       <label class="rlf rlwide"><span data-t>What did you count?</span><select id="rlKind"><option value="loop" data-t>Loops of a standing wave (λ = 2 × distance ÷ loops)</option><option value="gap" data-t>Gaps between crests (λ = distance ÷ gaps)</option></select></label>
+      </div>
+      <div class="rlgrid">
+       <label class="rlf rlwide"><span data-t>True value from the teacher (if known), m/s</span><input id="rlTrue" inputmode="decimal" autocomplete="off" placeholder="optional"></label>
+      </div>
+      <details class="rlunc"><summary data-t>Reading errors</summary>
+       <div class="rlgrid">
+        <label class="rlf"><span data-t>Ruler ± (m)</span><input id="rlUd" inputmode="decimal" autocomplete="off"></label>
+        <label class="rlf" id="rlUtF"><span data-t>Your timing ± (s)</span><input id="rlUt" inputmode="decimal" autocomplete="off"></label>
+        <label class="rlf" id="rlUfF" hidden><span data-t>Frequency ± (Hz)</span><input id="rlUf" inputmode="decimal" autocomplete="off"></label>
+       </div>
+      </details>
+     </div>
+     <div class="card">
+      <div class="benchhead"><h3 data-t>2 · Your readings</h3><button class="btn small" id="rlAdd" type="button" data-t>+ Trial</button></div>
+      <div class="tablewrap"><table class="rltable"><thead id="rlHead"></thead><tbody id="rlTb"></tbody></table></div>
+      <p class="note" id="rlNote"></p>
+     </div>
+    </div>
+    <div class="col">
+     <div class="card">
+      <h3 data-t>3 · Your result</h3>
+      <p class="rlres empty" id="rlRes" aria-live="polite"></p>
+      <div class="rlbars" id="rlBars"></div>
+      <canvas class="rlcv" id="rlLine" aria-label="Number line: your speed with its margin of error, and the true value"></canvas>
+      <p class="status" id="rlVerdict" aria-live="polite" hidden></p>
+      <details class="rlmath"><summary data-t>Show the maths</summary><pre class="sol" id="rlMath" dir="ltr"></pre></details>
+     </div>
+     <div class="card" id="rlGraphCard" hidden>
+      <h3 data-t>λ against 1/f</h3>
+      <p class="note" data-t>The slope of the line is the wave speed v.</p>
+      <canvas class="rlcv" id="rlGraph" aria-label="Graph of wavelength against one over frequency, with the best line through zero"></canvas>
+     </div>
+     <div class="card" id="rlWhy" hidden>
+      <h3 data-t>What could explain it?</h3>
+      <p class="note" id="rlWhyLead"></p>
+      <ul class="rlerr" id="rlErr"></ul>
+     </div>
+     <div class="transport"><button class="btn small" id="rlDemo" type="button" data-t>Practice data</button><button class="btn small" id="rlClear" type="button" data-t>Clear my data</button><span class="note" data-t>Saved on this device only.</span></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
  <!-- ===== Exercise ===== -->
  <section class="screen solo" id="p-ex" data-screens="ex" hidden>
   <div class="solo-in">
@@ -401,7 +508,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
   </div>
  </section>
 </main>
-<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'lab', simple: true }, { id: 'lab', name: 'String lab', tab: 'lab' }, { id: 'race', name: 'Pulse race', tab: 'race' }, { id: 'sound', name: 'Sound', tab: 'sound' }, { id: 'ex', name: 'Exercise' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ] };</script>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'lab', simple: true }, { id: 'lab', name: 'String lab', tab: 'lab' }, { id: 'race', name: 'Pulse race', tab: 'race' }, { id: 'sound', name: 'Sound', tab: 'sound' }, { id: 'real', name: 'Real lab' }, { id: 'ex', name: 'Exercise' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ] };</script>
 <script src="guided-layout.js"></script><script src="lab-viz.js"></script><script src="parts.js"></script>
 <script>
 (()=>{
@@ -902,6 +1009,192 @@ waveGuide = GuidedLayout.mount($('#p-lab'), {
 });
 
 
+})();
+</script>
+<script>
+/* =========================================================
+   REAL LAB — the student's own readings, with a margin of error
+   Method 1 · Time a pulse:   v = n × d ÷ t̄           (n = lengths travelled)
+   Method 2 · f and λ:         λ = 2 × distance ÷ loops  or  distance ÷ gaps,  v = f λ
+                               best v = slope of λ against 1/f (line through 0)
+   Margin of error = the bigger of: the reading errors (ruler % + timing or frequency %)
+                     and the spread of the trials (half the range of v).
+   ========================================================= */
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const num=s=>{const v=parseFloat(String(s??'').replace(',','.').replace('−','-'));return isFinite(v)?v:NaN};
+const fx=(x,d)=>Number(x).toFixed(d);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='wave-real-v1';
+const blankT=()=>({t:'',out:false}), blankF=()=>({f:'',x:'',c:'',out:false});
+const rl={m:'time',
+ time:{d:'',n:'1',tru:'',ud:'0.01',ut:'0.1',rows:[blankT(),blankT(),blankT()]},
+ fl:{kind:'loop',tru:'',ud:'0.01',uf:'1',rows:[blankF(),blankF(),blankF()]}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.time&&s.fl){rl.m=s.m==='fl'?'fl':'time';Object.assign(rl.time,s.time);Object.assign(rl.fl,s.fl)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rl))}catch(e){}};
+const P=()=>rl[rl.m];
+
+/* ---------- English / Arabic ---------- */
+let lang='en';try{lang=localStorage.getItem('site-lang')==='ar'?'ar':'en'}catch(e){}
+const tr=(en,ar)=>lang==='ar'?ar:en;
+const AR={
+ 'Real lab':'المختبر الحقيقي','Time a pulse':'قياس زمن نبضة','Frequency × wavelength':'التردّد × الطول الموجي',
+ '1 · Your set-up':'1 · تجهيزك','Length of the rope or spring, d (m)':'طول الحبل أو النابض، d (m)',
+ 'Lengths the pulse travels, n':'عدد الأطوال التي تقطعها النبضة، n','1 · one way':'1 · ذهاب فقط','2 · there and back':'2 · ذهاب وعودة',
+ '4 · there and back twice':'4 · ذهاب وعودة مرتين','What did you count?':'ماذا عددت؟',
+ 'Loops of a standing wave (λ = 2 × distance ÷ loops)':'حلقات الموجة الموقوفة (λ = 2 × المسافة ÷ عدد الحلقات)',
+ 'Gaps between crests (λ = distance ÷ gaps)':'المسافات بين القمم (λ = المسافة ÷ عدد المسافات)',
+ 'True value from the teacher (if known), m/s':'القيمة الصحيحة من المعلّم (إن وُجدت)، m/s','Reading errors':'أخطاء القراءة',
+ 'Ruler ± (m)':'المسطرة ± (m)','Your timing ± (s)':'دقّة توقيتك ± (s)','Frequency ± (Hz)':'التردّد ± (Hz)',
+ '2 · Your readings':'2 · قراءاتك','+ Trial':'+ محاولة','3 · Your result':'3 · نتيجتك','Show the maths':'اعرض الحسابات',
+ 'λ against 1/f':'λ مقابل 1/f','The slope of the line is the wave speed v.':'ميل الخط يساوي سرعة الموجة v.',
+ 'What could explain it?':'ما الذي قد يفسّر ذلك؟','Practice data':'بيانات للتدريب','Clear my data':'امسح بياناتي',
+ 'Saved on this device only.':'تُحفظ على هذا الجهاز فقط.'};
+function translate(){const sec=$('#p-real');sec.dir=lang==='ar'?'rtl':'ltr';sec.lang=lang;
+ $$('#p-real [data-t]').forEach(el=>{if(!el.dataset.en)el.dataset.en=el.textContent;el.textContent=lang==='ar'?(AR[el.dataset.en]||el.dataset.en):el.dataset.en});
+ $('#rlTrue').placeholder=tr('optional','اختياري');
+ $('#rlLang').innerHTML=lang==='ar'?'English':'<span lang="ar" dir="rtl">عربي</span>'}
+
+/* ---------- mistakes that push the speed up (+1) or down (−1) ---------- */
+const ERR={time:[
+ [+1,'Started the stopwatch late, after the pulse had left.','بدأتَ ساعة الإيقاف متأخرًا بعد انطلاق النبضة.'],
+ [+1,'Stopped the stopwatch early: you guessed when the pulse would arrive.','أوقفتَ ساعة الإيقاف مبكرًا لأنك توقّعتَ وقت وصول النبضة.'],
+ [+1,'Measured the length longer than the path of the pulse.','قِستَ طولًا أكبر من المسار الذي قطعته النبضة.'],
+ [+1,'Counted more lengths (n) than the pulse really travelled.','عددتَ أطوالًا (n) أكثر مما قطعته النبضة فعلًا.'],
+ [+1,'The rope was tighter than in the teacher’s set-up (more tension, faster wave).','كان الحبل مشدودًا أكثر مما في تجهيز المعلّم (شدّ أكبر، موجة أسرع).'],
+ [-1,'Started the stopwatch early, before the pulse left.','بدأتَ ساعة الإيقاف مبكرًا قبل انطلاق النبضة.'],
+ [-1,'Stopped the stopwatch late (your reaction time at the end).','أوقفتَ ساعة الإيقاف متأخرًا (زمن ردّ فعلك في النهاية).'],
+ [-1,'Measured the length shorter than the path of the pulse.','قِستَ طولًا أقل من المسار الذي قطعته النبضة.'],
+ [-1,'Used one length (n = 1), but the pulse went there and back.','استخدمتَ طولًا واحدًا (n = 1) بينما ذهبت النبضة وعادت.'],
+ [-1,'The rope was looser than in the teacher’s set-up (less tension, slower wave).','كان الحبل أقل شدًّا مما في تجهيز المعلّم (شدّ أقل، موجة أبطأ).']],
+fl:[
+ [+1,'Counted fewer loops (or gaps) than there are in the distance.','عددتَ حلقات (أو مسافات) أقل من الموجودة فعلًا في المسافة.'],
+ [+1,'Read the distance too long: the ruler did not start at a node or a crest.','قرأتَ مسافة أطول من الحقيقية: لم تبدأ المسطرة عند عقدة أو قمّة.'],
+ [+1,'The frequency dial reads higher than the real frequency.','مؤشّر التردّد يقرأ قيمة أعلى من التردّد الحقيقي.'],
+ [+1,'The string was tighter than in the teacher’s set-up.','كان الوتر مشدودًا أكثر مما في تجهيز المعلّم.'],
+ [-1,'Counted more loops (or gaps) than there are in the distance.','عددتَ حلقات (أو مسافات) أكثر من الموجودة فعلًا في المسافة.'],
+ [-1,'Read the distance too short.','قرأتَ مسافة أقصر من الحقيقية.'],
+ [-1,'The frequency dial reads lower than the real frequency.','مؤشّر التردّد يقرأ قيمة أقل من التردّد الحقيقي.'],
+ [-1,'The string was looser than in the teacher’s set-up.','كان الوتر أقل شدًّا مما في تجهيز المعلّم.']]};
+
+/* ---------- set-up fields ---------- */
+const FIELDS={time:[['#rlD','d'],['#rlN','n'],['#rlTrue','tru'],['#rlUd','ud'],['#rlUt','ut']],fl:[['#rlKind','kind'],['#rlTrue','tru'],['#rlUd','ud'],['#rlUf','uf']]};
+['#rlD','#rlN','#rlKind','#rlTrue','#rlUd','#rlUt','#rlUf'].forEach(id=>$(id).addEventListener(/SELECT/.test($(id).tagName)?'change':'input',e=>{
+ const f=FIELDS[rl.m].find(z=>z[0]===id);if(f){P()[f[1]]=e.target.value;calc()}}));
+function fill(){const p=P();FIELDS[rl.m].forEach(([id,k])=>{$(id).value=p[k]});
+ const t=rl.m==='time';$('#rlSetT').hidden=!t;$('#rlSetF').hidden=t;$('#rlUtF').hidden=!t;$('#rlUfF').hidden=t;
+ $$('#rlMethod button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===rl.m));rows()}
+$$('#rlMethod button').forEach(b=>b.onclick=()=>{rl.m=b.dataset.m;fill();calc()});
+
+/* ---------- the readings table ---------- */
+function rows(){const t=rl.m==='time',p=P(),loop=rl.fl.kind==='loop';
+ $('#rlHead').innerHTML='<tr><th>#</th>'+(t?`<th>${tr('Time t (s)','الزمن t (s)')}</th>`:`<th>f (Hz)</th><th>${tr('Distance (m)','المسافة (m)')}</th><th>${loop?tr('Loops','الحلقات'):tr('Gaps','المسافات')}</th><th class="lc">λ (m)</th>`)+`<th>v (m/s)</th><th>${tr('Leave out','استبعاد')}</th><th></th></tr>`;
+ const tb=$('#rlTb');tb.innerHTML='';
+ p.rows.forEach((r,i)=>{const tr_=document.createElement('tr'),n=i+1;
+  const inp=(k,lab)=>`<td><input data-k="${k}" value="${esc(r[k])}" inputmode="decimal" autocomplete="off" aria-label="${lab} ${n}"></td>`;
+  tr_.innerHTML=`<td>${n}</td>`+(t?inp('t',tr('Time, trial','الزمن، المحاولة')):inp('f',tr('Frequency, trial','التردّد، المحاولة'))+inp('x',tr('Distance, trial','المسافة، المحاولة'))+inp('c',tr('Count, trial','العدد، المحاولة'))+'<td class="mono" data-l></td>')+
+   `<td class="mono" data-v></td><td><input type="checkbox" data-k="out" ${r.out?'checked':''} aria-label="${tr('Leave out trial','استبعد المحاولة')} ${n}"></td><td><button class="del" type="button" aria-label="${tr('Delete trial','احذف المحاولة')} ${n}">×</button></td>`;
+  tr_.querySelectorAll('input').forEach(el=>el.addEventListener(el.type==='checkbox'?'change':'input',()=>{r[el.dataset.k]=el.type==='checkbox'?el.checked:el.value;calc()}));
+  tr_.querySelector('.del').onclick=()=>{p.rows.splice(i,1);if(!p.rows.length)p.rows.push(t?blankT():blankF());rows();calc()};
+  tb.appendChild(tr_)})}
+$('#rlAdd').onclick=()=>{const p=P();if(p.rows.length>=10)return;p.rows.push(rl.m==='time'?blankT():blankF());rows();calc();const ins=$$('#rlTb tr:last-child input:not([type=checkbox])');ins[0]&&ins[0].focus()};
+$('#rlKind').addEventListener('change',()=>{rows();calc()});
+
+/* ---------- maths ---------- */
+let out=null;
+const digits=U=>U>0?Math.min(4,Math.max(1,1-Math.floor(Math.log10(U)))):2;
+function calc(){save();const t=rl.m==='time',p=P(),trs=$$('#rlTb tr'),ud=Math.abs(num(p.ud))||0,tru=num(p.tru);
+ const pts=[];let v=NaN,pr=0,pread=0,label2='',maths=[];
+ if(t){const d=num(p.d),n=Math.max(1,num(p.n)||1),ut=Math.abs(num(p.ut))||0;
+  p.rows.forEach((r,i)=>{const tt=num(r.t),cell=trs[i].querySelector('[data-v]');trs[i].className='';
+   if(isFinite(tt)&&tt>0&&d>0){const vi=n*d/tt;cell.textContent=fx(vi,2);if(r.out)trs[i].classList.add('out');else pts.push({i,v:vi,t:tt})}else cell.textContent=''});
+  if(pts.length&&d>0){const tm=pts.reduce((s,z)=>s+z.t,0)/pts.length;v=n*d/tm;pr=ud/d*100;pread=ut/tm*100;label2=tr('Timing','التوقيت');
+   maths=[`t̄ = (${pts.map(z=>fx(z.t,2)).join(' + ')}) ÷ ${pts.length} = ${fx(tm,3)} s`,`v = n × d ÷ t̄ = ${n} × ${fx(d,2)} ÷ ${fx(tm,3)} = ${fx(v,3)} m/s`,
+    `${tr('Ruler','المسطرة')}:  ${ud} ÷ ${fx(d,2)} × 100 = ${fx(pr,2)} %`,`${tr('Timing','التوقيت')}:  ${ut} ÷ ${fx(tm,3)} × 100 = ${fx(pread,2)} %`]}}
+ else{const loop=p.kind==='loop',uf=Math.abs(num(p.uf))||0;
+  p.rows.forEach((r,i)=>{const f=num(r.f),x=num(r.x),c=num(r.c),cl=trs[i].querySelector('[data-l]'),cv=trs[i].querySelector('[data-v]');trs[i].className='';
+   if(f>0&&x>0&&c>0){const lam=(loop?2:1)*x/c,vi=f*lam;cl.textContent=fx(lam,3);cv.textContent=fx(vi,2);if(r.out)trs[i].classList.add('out');else pts.push({i,v:vi,f,x,lam})}else{cl.textContent='';cv.textContent=''}});
+  if(pts.length){const fs=new Set(pts.map(z=>z.f)),fm=pts.reduce((s,z)=>s+z.f,0)/pts.length,xm=pts.reduce((s,z)=>s+z.x,0)/pts.length;
+   const slope=fs.size>=2;v=slope?pts.reduce((s,z)=>s+z.lam/z.f,0)/pts.reduce((s,z)=>s+1/(z.f*z.f),0):pts.reduce((s,z)=>s+z.v,0)/pts.length;
+   pr=ud/xm*100;pread=uf/fm*100;label2=tr('Frequency','التردّد');
+   maths=[`λ = ${loop?tr('2 × distance ÷ loops','2 × المسافة ÷ الحلقات'):tr('distance ÷ gaps','المسافة ÷ المسافات')}   v = f × λ`,...pts.map(z=>`f = ${z.f} Hz:  λ = ${fx(z.lam,3)} m,  v = ${fx(z.v,2)} m/s`),
+    slope?`v = ${tr('slope of λ against 1/f','ميل λ مقابل 1/f')} = Σ(λ/f) ÷ Σ(1/f²) = ${fx(v,3)} m/s`:`v = ${tr('mean','المتوسط')} = ${fx(v,3)} m/s`,
+    `${tr('Ruler','المسطرة')}:  ${ud} ÷ ${fx(xm,3)} × 100 = ${fx(pr,2)} %`,`${tr('Frequency','التردّد')}:  ${uf} ÷ ${fx(fm,1)} × 100 = ${fx(pread,2)} %`]}}
+ // spread of the trials, and a trial far from the others
+ let ps=0,odd=[];
+ if(pts.length>=2){const vs=pts.map(z=>z.v);ps=(Math.max(...vs)-Math.min(...vs))/2/v*100}
+ if(pts.length>=3){const s=pts.map(z=>z.v).sort((a,b)=>a-b),med=s.length%2?s[s.length>>1]:(s[s.length/2-1]+s[s.length/2])/2;
+  odd=pts.filter(z=>Math.abs(z.v-med)/med>0.10);odd.forEach(z=>trs[z.i].classList.add('odd'))}
+ // note under the table
+ let note='';
+ if(!pts.length)note=t?tr('Type each time. Do at least 3 trials.','أدخل كل زمن. نفّذ ثلاث محاولات على الأقل.'):tr('Type f, the distance and the count for each trial.','أدخل التردّد والمسافة والعدد لكل محاولة.');
+ else if(odd.length)note=tr(`Trial ${odd.map(z=>z.i+1).join(', ')} is far from the others (more than 10%). Check it, or tick Leave out.`,`المحاولة ${odd.map(z=>z.i+1).join('، ')} بعيدة عن غيرها (أكثر من 10%). راجعها أو اختر استبعاد.`);
+ else if(pts.length<3)note=tr('Do at least 3 trials.','نفّذ ثلاث محاولات على الأقل.');
+ else if(!t&&new Set(pts.map(z=>z.f)).size<3)note=tr('Change f and repeat: 3 or more frequencies make a good graph.','غيّر التردّد وكرّر القياس: ثلاثة ترددات أو أكثر تعطي رسمًا جيدًا.');
+ else if(t&&pread>Math.max(ps,5))note=tr('Tip: let the pulse travel more lengths (n), so the time is longer. Then your timing error is a smaller part of it.','نصيحة: اجعل النبضة تقطع أطوالًا أكثر (n) ليصبح الزمن أطول، فيصغر أثر خطأ التوقيت.');
+ $('#rlNote').textContent=note;
+ $('#rlHow').textContent=t?tr('Send a pulse along the rope or spring and time it with a stopwatch.','أرسل نبضة على طول الحبل أو النابض، وقِس زمنها بساعة إيقاف.'):tr('Set the vibrator to a frequency f. Measure across several loops or crests. Change f and repeat.','اضبط المهتزّ على تردّد f، ثم قِس المسافة عبر عدة حلقات أو قمم. غيّر f وكرّر القياس.');
+ // result
+ out=null;$('#rlVerdict').hidden=true;$('#rlWhy').hidden=true;$('#rlBars').innerHTML='';
+ if(!isFinite(v)){$('#rlRes').textContent=tr('Enter at least one trial.','أدخل محاولة واحدة على الأقل.');$('#rlRes').classList.add('empty');$('#rlMath').textContent='';draw();return}
+ const pread2=pr+pread,pct=Math.max(pread2,ps),U=v*pct/100,dd=digits(U);
+ $('#rlRes').classList.remove('empty');
+ $('#rlRes').innerHTML=`v = ${fx(v,dd)} ± ${fx(U,dd)} m/s<small>${tr(`Margin of error ± ${fx(pct,1)}%: the bigger of the reading errors (${fx(pread2,1)}%) and the spread of your trials (${fx(ps,1)}%).`,`هامش الخطأ ± ${fx(pct,1)}%: الأكبر بين أخطاء القراءة (${fx(pread2,1)}%) وانتشار محاولاتك (${fx(ps,1)}%).`)}</small>`;
+ const bars=[[tr('Ruler','المسطرة'),pr],[label2,pread],[tr('Spread','الانتشار'),ps]],mx=Math.max(pr,pread,ps,0.01);
+ $('#rlBars').innerHTML=bars.map(([n,q],k)=>`<div class="rlbar${(k<2?pread2>=ps:ps>pread2)?' big':''}"><span>${n}</span><i style="width:${Math.max(2,q/mx*100)}%"></i><b dir="ltr">${fx(q,1)}%</b></div>`).join('');
+ maths.push(`${tr('Spread','الانتشار')}:  (v max − v min) ÷ 2 ÷ v × 100 = ${fx(ps,2)} %`,`${tr('Margin','الهامش')} = ${tr('bigger of','الأكبر بين')} ${fx(pread2,2)} % ${tr('and','و')} ${fx(ps,2)} % = ${fx(pct,2)} %  →  ± ${fx(U,dd)} m/s`);
+ $('#rlMath').textContent=maths.map(l=>l.replace(/([\u0600-\u06FF][\u0600-\u06FF ]*)/g,'$1\u200E')).join('\n');   // LRM keeps the numbers in order after an Arabic label
+ out={v,U,dd,pct,tru:tru>0?tru:null,pts};
+ if(out.tru){const err=(v-tru)/tru*100,inside=Math.abs(v-tru)<=U,st=$('#rlVerdict'),hi=err>0;st.hidden=false;st.className='status '+(inside?'ok':'bad');
+  st.textContent=inside?tr(`Within your margin of error. Your error ${fx(Math.abs(err),1)}% ≤ margin ${fx(pct,1)}%: random error explains the difference.`,`ضمن هامش الخطأ. خطؤك ${fx(Math.abs(err),1)}% ≤ الهامش ${fx(pct,1)}%: الخطأ العشوائي يفسّر الفرق.`)
+   :tr(`Outside your margin of error. Your value is ${fx(Math.abs(err),1)}% too ${hi?'high':'low'} (margin only ${fx(pct,1)}%): something systematic happened.`,`خارج هامش الخطأ. قيمتك ${hi?'أعلى':'أقل'} بنسبة ${fx(Math.abs(err),1)}% (والهامش ${fx(pct,1)}% فقط): حدث خطأ منهجي.`);
+  $('#rlWhy').hidden=false;
+  $('#rlWhyLead').textContent=inside?tr('No experiment is perfect. Small differences come from timing and from reading the ruler.','لا توجد تجربة كاملة. الفروق الصغيرة سببها التوقيت وقراءة المسطرة.')
+   :tr(`Your result is too ${hi?'high':'low'}. These mistakes push it that way:`,`نتيجتك ${hi?'مرتفعة':'منخفضة'} أكثر من اللازم. هذه الأخطاء تدفعها في هذا الاتجاه:`);
+  $('#rlErr').innerHTML=inside?'':ERR[rl.m].filter(e=>e[0]===(hi?1:-1)).map(e=>`<li class="${hi?'hi':'lo'}"><span class="dir">${hi?tr('↑ high','↑ أعلى'):tr('↓ low','↓ أقل')}</span><span>${lang==='ar'?e[2]:e[1]}</span></li>`).join('')}
+ draw()}
+
+/* ---------- drawing ---------- */
+function fit(c){const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w,h}}
+const txt=(x,s,px,py,col,size,al='left',bold)=>{x.direction='ltr';x.fillStyle=col;x.font=/[\u0600-\u06FF]/.test(s)?`700 ${size+1}px "Noto Sans Arabic",Tahoma,sans-serif`:`${bold?'700':'600'} ${size}px "IBM Plex Mono",ui-monospace,monospace`;x.textAlign=al;x.fillText(s,px,py)};
+function draw(){if($('#p-real').hidden)return;drawLine();drawGraph()}
+function drawLine(){const cv=$('#rlLine'),{x,w,h}=fit(cv);x.clearRect(0,0,w,h);const ink=css('--ink'),mut=css('--muted'),line=css('--line'),acc=css('--accent'),rose=css('--rose'),brass=css('--brass');
+ if(!out){txt(x,tr('Your speed ± margin appears here.','تظهر هنا سرعتك ± الهامش.'),w/2,h/2+4,mut,13,'center');return}
+ const {v,U,tru,dd}=out,ctr=tru??v,span=Math.max(2.2*U,(tru?Math.abs(v-tru):0)*1.5,v*0.02),lo=ctr-span,hi=ctr+span,X=q=>22+(q-lo)/(hi-lo)*(w-44),y=h*0.56;
+ x.strokeStyle=line;x.lineWidth=1.5;x.beginPath();x.moveTo(14,y);x.lineTo(w-14,y);x.stroke();
+ for(let i=0;i<=4;i++){const q=lo+(hi-lo)*i/4,px=X(q);x.beginPath();x.moveTo(px,y-4);x.lineTo(px,y+4);x.stroke();txt(x,fx(q,dd),px,y+24,mut,12,i===0?'left':i===4?'right':'center')}
+ x.globalAlpha=.45;x.fillStyle=brass;x.fillRect(X(v-U),y-14,X(v+U)-X(v-U),28);x.globalAlpha=1;
+ x.strokeStyle=ink;x.lineWidth=2;x.beginPath();x.moveTo(X(v-U),y-10);x.lineTo(X(v-U),y+10);x.moveTo(X(v+U),y-10);x.lineTo(X(v+U),y+10);x.moveTo(X(v-U),y);x.lineTo(X(v+U),y);x.stroke();
+ x.fillStyle=acc;x.beginPath();x.arc(X(v),y,6,0,7);x.fill();
+ const near=tru&&Math.abs(X(v)-X(tru))<44,side=near?(X(v)>=X(tru)?1:-1):0;txt(x,tr('you','أنت'),X(v)+side*10,y-22,acc,12,side>0?'left':side<0?'right':'center',1);
+ if(tru){x.strokeStyle=rose;x.lineWidth=2.5;x.beginPath();x.moveTo(X(tru),y-28);x.lineTo(X(tru),y+12);x.stroke();txt(x,tr('true','الصحيحة'),X(tru),13,rose,12,'center',1)}}
+function drawGraph(){const card=$('#rlGraphCard'),pts=out?out.pts:[],show=rl.m==='fl'&&pts.length>=2&&new Set(pts.map(z=>z.f)).size>=2;card.hidden=!show;if(!show)return;
+ const cv=$('#rlGraph'),{x,w,h}=fit(cv),L=50,R=16,T=14,B=36;x.clearRect(0,0,w,h);const ink=css('--ink'),mut=css('--muted'),grid=css('--line'),acc=css('--accent'),rose=css('--rose');
+ const xm=Math.max(...pts.map(z=>1/z.f))*1.15,ym=Math.max(...pts.map(z=>z.lam),out.v*xm)*1.1,X=q=>L+q/xm*(w-L-R),Y=q=>h-B-q/ym*(h-T-B);
+ x.strokeStyle=grid;x.lineWidth=1;
+ for(let i=0;i<=4;i++){const q=ym*i/4;x.beginPath();x.moveTo(L,Y(q));x.lineTo(w-R,Y(q));x.stroke();txt(x,fx(q,2),L-6,Y(q)+4,mut,11,'right')}
+ for(let i=0;i<=4;i++){const q=xm*i/4;x.beginPath();x.moveTo(X(q),T);x.lineTo(X(q),h-B);x.stroke();txt(x,fx(q,3),X(q),h-B+15,mut,11,'center')}
+ txt(x,'1/f (s)',w-R,h-4,mut,12,'right',1);txt(x,'λ (m)',L+4,T+10,mut,12,'left',1);
+ x.strokeStyle=acc;x.lineWidth=2.5;x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(xm),Y(out.v*xm));x.stroke();
+ txt(x,`slope = v = ${fx(out.v,out.dd)} m/s`,X(xm*0.04),T+30,acc,13,'left',1);
+ x.fillStyle=rose;pts.forEach(z=>{x.beginPath();x.arc(X(1/z.f),Y(z.lam),5,0,7);x.fill()})}
+
+/* ---------- buttons ---------- */
+$('#rlClear').onclick=()=>{if(!confirm(tr('Clear all your readings?','هل تريد مسح كل قراءاتك؟')))return;
+ Object.assign(rl.time,{d:'',n:'1',tru:'',rows:[blankT(),blankT(),blankT()]});Object.assign(rl.fl,{kind:'loop',tru:'',rows:[blankF(),blankF(),blankF()]});fill();calc()};
+// practice numbers: made up for trying the tab, not from the book
+$('#rlDemo').onclick=()=>{if(rl.m==='time')Object.assign(rl.time,{d:'4.00',n:'2',tru:'3.10',rows:[{t:'2.62',out:false},{t:'2.55',out:false},{t:'2.71',out:false},{t:'2.58',out:false}]});
+ else Object.assign(rl.fl,{kind:'loop',tru:'12.0',rows:[{f:'10',x:'1.82',c:'3',out:false},{f:'15',x:'1.58',c:'4',out:false},{f:'20',x:'1.52',c:'5',out:false},{f:'25',x:'1.43',c:'6',out:false}]});
+ fill();calc();$('#rlNote').textContent=tr('Practice numbers (made up, not from the book). Clear them before you type your own.','أرقام للتدريب (غير حقيقية وليست من الكتاب). امسحها قبل أن تكتب قراءاتك.')};
+$('#rlLang').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('site-lang',lang)}catch(e){}translate();rows();calc()};
+
+new ResizeObserver(draw).observe($('#rlLine'));new ResizeObserver(draw).observe($('#rlGraph'));
+new MutationObserver(draw).observe($('#p-real'),{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+translate();fill();calc();
 })();
 </script>
 <script src="tour.js" defer></script>

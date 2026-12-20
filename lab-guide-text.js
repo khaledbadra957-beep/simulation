@@ -637,7 +637,8 @@
         'Double the frequency. What happens to λ? To v?',
         'Pulse race: a bigger pulse vs a smaller pulse on the same string. Which arrives first?',
         'Make string A tighter. Now which arrives first?',
-        'Sound tab: does a higher note travel faster?'
+        'Sound tab: does a higher note travel faster?',
+        'Real lab: time a real pulse on a rope or spring, or measure λ at 3 frequencies. Compare your v ± margin with your teacher’s value.'
       ],
       words: [['Wavelength λ', 'length of one full wave'], ['Frequency f', 'waves per second, Hz'], ['Wave speed v', 'v = f λ'], ['Tension', 'how tightly the string is pulled']],
       goals: ['Measure λ and T and calculate v = f λ.', 'Show that v depends on the medium, not on f or amplitude.', 'Explain why λ changes when f changes.'],
