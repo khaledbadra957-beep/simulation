@@ -1,9 +1,12 @@
 <main class="screens">
- <section class="screen" id="p-launch" data-screens="intro launch" role="tabpanel" aria-label="Projectiles"></section>
- <section class="screen" id="p-circle" data-screens="circle" role="tabpanel" hidden aria-label="Circular motion"></section>
- <section class="screen" id="p-relative" data-screens="relative" role="tabpanel" hidden aria-label="Relative velocity"></section>
+ <section class="screen pr-3d" id="p-launch3d" data-screens="intro launch3d" role="tabpanel" aria-label="Projectiles 3D / المقذوفات ثلاثي الأبعاد"></section>
+ <section class="screen pr-2d" id="p-launch" data-screens="launch" role="tabpanel" hidden aria-label="Projectiles 2D / المقذوفات ثنائي الأبعاد"></section>
+ <section class="screen pr-3d" id="p-circle3d" data-screens="circle3d" role="tabpanel" hidden aria-label="Circular motion 3D / الحركة الدائرية ثلاثي الأبعاد"></section>
+ <section class="screen pr-2d" id="p-circle" data-screens="circle" role="tabpanel" hidden aria-label="Circular motion 2D / الحركة الدائرية ثنائي الأبعاد"></section>
+ <section class="screen pr-3d" id="p-relative3d" data-screens="relative3d" role="tabpanel" hidden aria-label="Relative velocity 3D / السرعة النسبية ثلاثي الأبعاد"></section>
+ <section class="screen pr-2d" id="p-relative" data-screens="relative" role="tabpanel" hidden aria-label="Relative velocity 2D / السرعة النسبية ثنائي الأبعاد"></section>
  <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" hidden><div class="solo-in">
-  <div class="benchhead"><h2>Challenge</h2><span class="mono" id="score">Score 0 / 0</span></div>
+  <div class="benchhead"><h2 id="quizHeading">Challenge</h2><span class="mono" id="score">Score 0 / 0</span></div>
   <p class="q" id="qText"></p><div class="opts" id="qOpts"></div><p class="status" id="qStatus" aria-live="polite" hidden></p>
   <div class="transport"><button class="btn primary" id="qNext" type="button">Next question</button></div>
  </div></section>
@@ -12,4 +15,4 @@
 <script src="look3d.js" data-auto></script>
 <script src="model-kit.js"></script>
 <script src="sim-kit.js"></script>
-<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'launch', simple: true }, { id: 'launch', name: 'Projectiles', tab: 'launch' }, { id: 'circle', name: 'Circular motion', tab: 'circle' }, { id: 'relative', name: 'Relative velocity', tab: 'relative' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the lab scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or follow the motion where available.' } ], onScreen: function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
+<script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', tab: 'launch3d', simple: true }, { id: 'launch3d', name: 'Projectiles', tab: 'launch3d' }, { id: 'launch', name: 'Projectiles 2D', tab: 'launch' }, { id: 'circle3d', name: 'Circular motion', tab: 'circle3d' }, { id: 'circle', name: 'Circular motion 2D', tab: 'circle' }, { id: 'relative3d', name: 'Relative velocity', tab: 'relative3d' }, { id: 'relative', name: 'Relative velocity 2D', tab: 'relative' }, { id: 'chal', name: 'Challenge', tab: 'chal' } ], tour: [ { el: '.sk-wrap .sk-nav', title: 'The story', text: 'Press Next to follow the lab scene by scene.' }, { el: '.sk-wrap .transport .seg', title: 'Camera', text: 'Watch from the side, zoom in, or follow the motion where available.' } ], onScreen: function(id){ if(window.__prScreen) window.__prScreen(id); setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 30); } };</script>
