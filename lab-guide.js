@@ -909,7 +909,12 @@
     ] },
     'wave-speed-lab.html': {
       intro: WAVE_INTRO,
-      lab: WAVE_INTRO.concat([['Open Tools. Use the Ruler to measure λ and the Stopwatch to time a pulse. Type your answer in Measure and record.', 'افتح Tools. استخدم المسطرة (Ruler) لقياس λ والساعة (Stopwatch) لقياس زمن النبضة. اكتب إجابتك في Measure and record.']])
+      lab: WAVE_INTRO.concat([['Open Tools. Use the Ruler to measure λ and the Stopwatch to time a pulse. Type your answer in Measure and record.', 'افتح Tools. استخدم المسطرة (Ruler) لقياس λ والساعة (Stopwatch) لقياس زمن النبضة. اكتب إجابتك في Measure and record.']]),
+      real: [
+        ['Choose a method: Time a pulse (v = n × d ÷ t) or Frequency × wavelength (v = f λ).', 'اختر طريقة: قياس زمن نبضة (v = n × d ÷ t) أو التردّد × الطول الموجي (v = f λ).'],
+        ['Type your real readings. Do at least 3 trials. Tick Leave out for a bad trial.', 'اكتب قراءاتك الحقيقية. نفّذ ثلاث محاولات على الأقل. اختر استبعاد للمحاولة الخاطئة.'],
+        ['Type your teacher’s value. Inside the margin: random error. Outside: look at the list of mistakes.', 'اكتب قيمة المعلّم. داخل الهامش: خطأ عشوائي. خارجه: انظر إلى قائمة الأخطاء.']
+      ]
     },
     'generators-lab.html': {
       wire: [["Press Play or drag the wire. Use 0.11 V for current.","اضغط تشغيل أو اسحب السلك. استخدم القيمة المقرّبة 0.11 V لحساب التيار."]],
