@@ -1,8 +1,12 @@
 <main class="screens">
- <section class="screen" id="p-wire" data-screens="wire" role="tabpanel" aria-label="Moving wire"></section>
- <section class="screen" id="p-ac" data-screens="ac" role="tabpanel" aria-label="AC generator" hidden></section>
- <section class="screen" id="p-lenz" data-screens="lenz" role="tabpanel" aria-label="Lenz’s law" hidden></section>
- <section class="screen" id="p-transformer" data-screens="transformer" role="tabpanel" aria-label="Transformer" hidden></section>
+ <section class="screen gn-3d" id="p-wire3d" data-screens="wire3d" role="tabpanel" aria-label="Moving wire"></section>
+ <section class="screen gn-2d" id="p-wire" data-screens="wire" role="tabpanel" aria-label="Moving wire" hidden></section>
+ <section class="screen gn-3d" id="p-ac3d" data-screens="ac3d" role="tabpanel" aria-label="AC generator" hidden></section>
+ <section class="screen gn-2d" id="p-ac" data-screens="ac" role="tabpanel" aria-label="AC generator" hidden></section>
+ <section class="screen gn-3d" id="p-lenz3d" data-screens="lenz3d" role="tabpanel" aria-label="Lenz’s law" hidden></section>
+ <section class="screen gn-2d" id="p-lenz" data-screens="lenz" role="tabpanel" aria-label="Lenz’s law" hidden></section>
+ <section class="screen gn-3d" id="p-transformer3d" data-screens="transformer3d" role="tabpanel" aria-label="Transformer" hidden></section>
+ <section class="screen gn-2d" id="p-transformer" data-screens="transformer" role="tabpanel" aria-label="Transformer" hidden></section>
  <section class="screen solo" id="p-chal" data-screens="chal" role="tabpanel" aria-label="Challenge" hidden>
   <div class="solo-in" id="chalBox">
    <div class="benchhead"><h2 id="chalH2"></h2><span class="mono" id="score"></span><button class="btn" id="qLang" type="button"></button></div>
@@ -19,15 +23,22 @@
 <script>
 window.LAB = {
  screens: [
-  {id:'wire',name:'Moving wire',tab:'wire'},
-  {id:'ac',name:'AC generator',tab:'ac'},
-  {id:'lenz',name:'Lenz’s law',tab:'lenz'},
-  {id:'transformer',name:'Transformer',tab:'transformer'},
+  {id:'wire3d',name:'Moving wire',tab:'wire3d'},
+  {id:'wire',name:'Moving wire (2D)',tab:'wire'},
+  {id:'ac3d',name:'AC generator',tab:'ac3d'},
+  {id:'ac',name:'AC generator (2D)',tab:'ac'},
+  {id:'lenz3d',name:'Lenz’s law',tab:'lenz3d'},
+  {id:'lenz',name:'Lenz’s law (2D)',tab:'lenz'},
+  {id:'transformer3d',name:'Transformer',tab:'transformer3d'},
+  {id:'transformer',name:'Transformer (2D)',tab:'transformer'},
   {id:'chal',name:'Challenge',tab:'chal'}
  ],
+ onScreen: function(id){
+  if (window.__gnScreen) window.__gnScreen(id);
+ },
  tour: [
   {el:'.sk-nav',title:'Guided scenes',text:'Select Next to explore each change.'},
-  {el:'.transport',title:'Your view',text:'Pause or switch to a diagram.'}
+  {el:'.transport',title:'Your view',text:'Pause or switch between 2D and 3D.'}
  ]
 };
 </script>
