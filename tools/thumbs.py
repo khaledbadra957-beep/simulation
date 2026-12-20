@@ -99,11 +99,13 @@ async def main(only):
                 screens = await pg.evaluate("(window.LAB && LAB.screens || []).map(s => s.id)")
                 for sid in screens:
                     await pg.evaluate(f"(()=>{{try{{Object.keys(localStorage).filter(k=>k.endsWith(':view')).forEach(k=>localStorage.removeItem(k))}}catch(e){{}};location.hash='{sid}'}})()"); await pg.wait_for_timeout(1400)
+                    await pg.evaluate("document.querySelector('.lg-home')?.remove()"); await pg.wait_for_timeout(300)   # the lab's home menu can cover the first screen
                     if lab in PREP: await pg.evaluate(PREP[lab]); await pg.wait_for_timeout(2000)
                     png = await shot_screen(pg)
                     cover(png, 320, 200).save(f'{OUT}/{lab}-{sid}.jpg', quality=82, optimize=True)
                 card = CARD.get(lab) or ('lab' if 'lab' in screens else screens[0])
                 await pg.evaluate(f"(()=>{{try{{Object.keys(localStorage).filter(k=>k.endsWith(':view')).forEach(k=>localStorage.removeItem(k))}}catch(e){{}};location.hash='{card}'}})()"); await pg.wait_for_timeout(1400)
+                await pg.evaluate("document.querySelector('.lg-home')?.remove()"); await pg.wait_for_timeout(300)
                 if lab in PREP: await pg.evaluate(PREP[lab]); await pg.wait_for_timeout(2000)
                 png = await shot_screen(pg)
             else:
