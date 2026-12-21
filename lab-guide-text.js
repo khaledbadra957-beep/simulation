@@ -93,16 +93,16 @@
     'esterification-lab.html': {
       big: 'Acid + alcohol ⇌ ester + water is slow, limited and athermic. The class of the alcohol sets the yield; excess reagent or removing water raises it.',
       tryThis: [
-        'Tab 1: build ethyl ethanoate. Which atoms make the water? (Look at the boxes.)',
+        'Name it: build ethyl ethanoate. Which atoms make the water? (Look at the boxes.)',
         'Name three esters before revealing the name.',
-        'Tab 2: run 1 mol + 1 mol with a primary alcohol at room temperature. Note the time and yield.',
+        'Equilibrium: run 1 mol + 1 mol with a primary alcohol at room temperature. Note the time and yield.',
         'Repeat with heat and H₂SO₄. What changed and what stayed the same?',
         'Repeat with 2 mol of acid, then with water removed. Compare the yields.',
-        'Tab 3: solve Mr Khaled’s example without opening the solutions.'
+        'Step by step: solve Mr Khaled’s example without opening the solutions.'
       ],
       words: [['Ester', 'R–COO–R′, alkyl alkanoate'], ['Yield', 'n obtained ÷ n theoretical × 100'], ['ATSR', 'according to the stoichiometric ratio'], ['Limited', 'stops at equilibrium, not at completion']],
       goals: ['Write and name the ester from a given acid and alcohol.', 'Build the mole table (t₀, Δn, t_eq) and calculate the yield.', 'Explain the yields 67 %, 60 % and ≈5 % by alcohol class.', 'Separate kinetic factors (heat, catalyst) from factors that change the yield (excess, removing a product).'],
-      flow: [['3 min', 'Predict', 'Show the banana smell ester. What two molecules made it?'], ['4 min', 'Explore', 'Tab 1 naming quiz in pairs.'], ['5 min', 'Explain', 'Tab 2: four runs on the board, fill the runs table together.'], ['3 min', 'Apply', 'Tab 3 exercise, steps 1–5.']],
+      flow: [['3 min', 'Predict', 'Show the banana smell ester. What two molecules made it?'], ['4 min', 'Explore', 'Name it: the naming quiz in pairs.'], ['5 min', 'Explain', 'Equilibrium: four runs on the board, then compare them in “Your runs”.'], ['3 min', 'Apply', 'Step by step: steps 1–5.']],
       mis: [['Heating or a catalyst increases the yield.', 'The runs table shows the same yield, only a shorter time.'], ['The name starts with the acid.', 'Alkyl (alcohol) first, then alkanoate (acid).'], ['Theoretical yield uses the reagent in excess.', 'ATSR with the limiting reagent.']],
       qs: ['Why does removing water push the reaction to completion?', 'Why do tertiary alcohols give almost no ester?', 'How is saponification different from hydrolysis?']
     },
@@ -626,7 +626,7 @@
       ],
       words: [['Torque τ', 'turning effect, N·m'], ['Lever arm', 'perpendicular distance from pivot to the force line'], ['Pivot', 'the axis of rotation'], ['Equilibrium', 'clockwise τ = counter-clockwise τ']],
       goals: ['Calculate τ = F r sin θ.', 'Explain the lever arm.', 'Apply balanced torques to a seesaw.'],
-      flow: [['2 min', 'Predict', 'Why are door handles far from the hinges?'], ['5 min', 'Explore', 'Door tab presets.'], ['5 min', 'Explain', 'Seesaw: m₁r₁ = m₂r₂.'], ['3 min', 'Apply', 'Challenge tab.']],
+      flow: [['2 min', 'Predict', 'Why are door handles far from the hinges?'], ['5 min', 'Explore', 'Door: the five “Try” buttons.'], ['5 min', 'Explain', 'Seesaw: m₁r₁ = m₂r₂.'], ['3 min', 'Apply', 'Challenge screen.']],
       mis: [['A bigger force always gives a bigger torque.', 'Not if r is tiny or θ = 0.'], ['Torque and force are the same.', 'Torque also depends on where and how you push.'], ['A seesaw balances when both sides have the same mass.', 'It balances when the torques are equal: m₁ r₁ = m₂ r₂, so a lighter child sits further out.']],
       qs: ['Why are spanners long?', 'Where would you push to open a door with the least force?']
     },
