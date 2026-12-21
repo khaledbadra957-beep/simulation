@@ -1,11 +1,4 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="light">
-<head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
+<!doctype html><html lang="en" class="stage-ui"><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Capacitors · Grade 12 Physics · Module 18, Lesson 4</title>
 <meta name="description" content="Explore charge, voltage and capacitance. Test capacitor circuits and a flash lamp. Inspire Physics Grade 12, Module 18, Lesson 4.">
 <!-- og -->
@@ -19,267 +12,145 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Capacitors: a picture of the lab">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <!-- /og -->
-<link rel="icon" href="data:,">
-<script defer src="lab-guide.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
+<script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{min-height:100%;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
-button,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-
-/* TOP BAR */
-.topbar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;max-width:100%}
-.brand{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 240px}
-.crumb{font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:.03em;color:var(--accent);word-break:break-word}
-.brand h1{font-size:20px;font-weight:800;line-height:1.25}
-.toggles{display:flex;flex-wrap:wrap;gap:8px}
-.tbtn{min-height:44px;min-width:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--muted);background:var(--surface2);font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.tbtn:hover{border-color:var(--accent)}
-.tbtn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
-
-/* TABS BAR */
-.tabs{background:var(--surface);border-bottom:1px solid var(--line);padding:8px 14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:100%;-webkit-overflow-scrolling:touch}
-.tab{flex:1 1 150px;justify-content:center;text-align:center;gap:2px;flex-direction:column;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--muted);background:var(--surface2);color:var(--muted);font-size:14px;font-weight:700;cursor:pointer;white-space:normal;display:inline-flex;align-items:center}
-.tab:hover{color:var(--ink);border-color:var(--accent)}
-.tab.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-
-/* MAIN LAYOUT */
-.shell{max-width:1660px;width:100%;margin:0 auto;padding:14px 14px 20px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,430px);gap:14px;align-items:start}
-.shell.ch-mode{grid-template-columns:minmax(0,1fr);max-width:940px}
-
-/* STAGE & VIEWPORT */
-.stage{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--sh-card);min-width:0}
-.stage-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 14px;background:var(--surface2);border-bottom:1px solid var(--line)}
-.caption{font-size:14px;color:var(--muted);flex:1 1 220px}
-.sacts{display:flex;flex-wrap:wrap;gap:8px}
-.mbtn{min-height:44px;min-width:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--muted);background:var(--surface);font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.mbtn:hover,.mbtn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
-.mbtn:disabled{color:var(--muted);border-style:dashed;cursor:not-allowed}
-
-.gl-alert{display:none;padding:10px 14px;background:var(--hint-bg);border-bottom:1px solid var(--hint-fg);color:var(--ink);font-size:14px;font-weight:600}
+/* Stage layout (DESIGN.md §1, §6). Colours, type and controls come from site.css.
+   The four experiments share one screen section, because they share one 3D scene; lab-guide.js calls LAB.onScreen to switch. */
+.cap{flex:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0;font-size:14px;line-height:1.4;color:var(--muted)}
+.cap h2{margin:0;font:700 16px/1.3 var(--body);color:var(--ink)}
+.cap .chip{align-self:center}
+.gl-alert{display:none;flex:none;padding:8px 12px;border-radius:var(--r-ctl);background:var(--hint-bg);border:1px solid var(--hint-border);color:var(--hint-fg);font-size:14px;font-weight:700}
 .gl-alert.show{display:block}
-
-.vp{position:relative;width:100%;height:clamp(320px,52vh,540px);background:var(--sunk);overflow:hidden;touch-action:none;user-select:none}
-#glCanvas,#c2d{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* the 3D scene, or the 2D diagram */
+.vp{touch-action:none;user-select:none;cursor:grab}
+.vp:focus-visible{outline-offset:-3px}
 #c2d{display:none}
-.vp.s2d #glCanvas{display:none}
-.vp.s2d #c2d{display:block}
+.vp.s2d{touch-action:auto;cursor:default}
+.vp.s2d #glCanvas{display:none!important}.vp.s2d #c2d{display:block}
 .labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.vp.s2d .labels,.vp.nolbl .labels{display:none}
-.lbl3d{position:absolute;transform:translate(-50%,-100%);padding:4px 9px;border-radius:7px;font-size:14px;font-weight:700;background:var(--surface);color:var(--ink);border:1px solid var(--muted);white-space:nowrap;box-shadow:var(--sh-card)}
-.hint{position:absolute;bottom:10px;inset-inline-start:12px;font-size:14px;font-weight:600;color:var(--ink);background:var(--surface);padding:5px 11px;border-radius:999px;border:1px solid var(--line);pointer-events:none;max-width:calc(100% - 24px)}
-.vp.s2d .hint{display:none}
-
-/* OSCILLOSCOPE */
-.scope-wrap{border-top:1px solid var(--line);padding:12px 14px;display:none}
-.scope-wrap.show{display:block}
-.scope-hd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:14px}
-.leg{display:flex;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:14px}
-.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-inline-end:5px;vertical-align:middle}
-#scope{width:100%;height:160px;display:block;border-radius:8px;background:var(--sunk);border:1px solid var(--line)}
-
-/* GUIDED MODE */
-.guide{border-top:1px solid var(--line);padding:12px 14px;background:var(--surface2)}
-.g-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.g-badge{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:5px 11px;border-radius:999px}
-.g-nav{display:flex;gap:8px;flex-wrap:wrap}
-.g-txt{font-size:15px;margin-bottom:10px}
-.g-q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
-.g-qt{font-size:15px;font-weight:700;margin-bottom:10px}
+.vp.s2d .labels,.vp.nolbl .labels,.vp.s2d .hint{display:none}
+.lbl3d{position:absolute;transform:translate(-50%,-100%);padding:4px 9px;border-radius:7px;font-size:14px;font-weight:700;line-height:1.35;background:var(--surface);color:var(--ink);border:1px solid var(--border-strong);white-space:nowrap}
+.hint{position:absolute;bottom:10px;inset-inline-start:12px;font-size:13px;line-height:1.35;font-weight:700;color:var(--muted);background:var(--surface);padding:5px 11px;border-radius:12px;border:1px solid var(--line);pointer-events:none;max-width:calc(100% - 24px)}
+#runBar{display:contents}
+.transport .sp{flex:1 1 auto}
+.stage-ui .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+/* under the scene: the graph and the guided question, side by side */
+.dock{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px}
+.dock.one{grid-template-columns:minmax(0,1fr)}
+.dock>*{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--sh-card);padding:10px 14px;min-width:0}
+.dock h2{margin:0;font:700 15px/1.25 var(--body)}
+.book{display:flex;align-items:center;justify-content:space-between;gap:6px 16px}
+.book svg{flex:1 1 150px;width:100%;max-width:300px;color:var(--muted);font:14px var(--body)}
+.book p{margin:4px 0 0;font-size:14px;line-height:1.4}
+.book .formula-line{font:700 15px/1.4 var(--data);color:var(--accent)}
+.scope-wrap{display:none;flex-direction:column;gap:6px}.scope-wrap.show{display:flex}
+.scope-hd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px 10px}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font:600 13px/1.4 var(--data);direction:ltr}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-inline-end:5px}
+#scope{flex:1 1 auto;width:100%;height:130px;display:block;border-radius:8px;border:1px solid var(--line)}
+.guide{display:flex;flex-direction:column;gap:6px}
+.g-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.g-badge{font:700 14px/1.3 var(--body);color:var(--accent);unicode-bidi:isolate}
+.g-nav{display:flex;gap:6px;flex-wrap:wrap}
+.g-txt{margin:0;font-size:14.5px;line-height:1.4}
+.g-qt{font-size:14.5px;line-height:1.4;font-weight:700}
 .g-opts{display:flex;flex-wrap:wrap;gap:8px}
-.g-opt{min-height:44px;padding:9px 14px;border-radius:10px;border:1px solid var(--muted);background:var(--surface2);font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;text-align:start}
-.g-opt:hover{border-color:var(--accent)}
-.g-opt.ok{background:var(--ok-bg);border-color:var(--ok-fg);color:var(--ok-fg);font-weight:700}
-.g-opt.no{background:var(--bad-bg);border-color:var(--bad-fg);color:var(--bad-fg);font-weight:700}
-.g-fb{margin-top:8px;font-size:14px;color:var(--muted);min-height:20px}
-
-/* SIDE PANEL & SMARTBOARD SLIDERS */
-.side{display:flex;flex-direction:column;gap:12px;min-width:0}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--sh-card);min-width:0;max-width:100%}
-.ctitle{font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
-.cg{margin-bottom:14px}
-.cg:last-child{margin-bottom:0}
-.crow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;font-weight:600;margin-bottom:4px}
-.cval{font-family:var(--mono);font-size:15px;font-weight:800;color:var(--accent);direction:ltr;unicode-bidi:isolate}
-
-input[type="range"]{
-  -webkit-appearance:none;appearance:none;width:100%;min-height:44px;padding:14px 0;
-  background:transparent;cursor:pointer;touch-action:none;
-}
-input[type="range"]::-webkit-slider-runnable-track{
-  height:10px;border-radius:999px;background:var(--sunk);border:1px solid var(--muted);
-}
-input[type="range"]::-webkit-slider-thumb{
-  -webkit-appearance:none;appearance:none;width:28px;height:28px;border-radius:50%;
-  background:var(--accent);border:3px solid var(--surface);box-shadow:var(--sh-card);margin-top:-10px;
-}
-input[type="range"]::-moz-range-track{
-  height:10px;border-radius:999px;background:var(--sunk);border:1px solid var(--muted);
-}
-input[type="range"]::-moz-range-thumb{
-  width:28px;height:28px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:var(--sh-card);
-}
-
-.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.pill{min-height:44px;padding:9px 13px;border-radius:10px;border:1px solid var(--muted);background:var(--surface2);font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.pill:hover{border-color:var(--accent)}
-.pill.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.arow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.pbtn{flex:1 1 130px;min-height:44px;padding:10px 14px;border-radius:10px;border:none;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.sbtn{min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--muted);background:var(--surface2);font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.sbtn:hover{border-color:var(--accent);color:var(--accent)}
-
-/* READOUTS */
+.g-fb{font-size:14px;line-height:1.4;color:var(--muted);min-height:1.4em}
+.g-opt,.ch-opt{min-height:44px;padding:8px 14px;border-radius:var(--r-ctl);border:1.5px solid var(--border-strong);background:var(--surface);color:var(--ink);font:700 14px/1.3 var(--body);cursor:pointer;text-align:start}
+.g-opt{min-height:38px;padding:5px 12px}
+:is(.g-opt,.ch-opt):hover:not(:disabled){border-color:var(--accent);background:var(--bg-subtle)}
+:is(.g-opt,.ch-opt).ok{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok-fg)}
+:is(.g-opt,.ch-opt).no{background:var(--bad-bg);border-color:var(--bad-border);color:var(--bad-fg)}
+.g-opt.ok::after,.ch-opt.ok::after{content:"✓"}.g-opt.no::after,.ch-opt.no::after{content:"✕"}
+.g-opt::after{margin-inline-start:6px}
+/* controls and readings */
+.slider input[type=range]{width:100%;margin:0}
+.field-head label{flex:1;line-height:1.25}
+.field-head output{font:600 14px/1 var(--data);direction:ltr;unicode-bidi:isolate}
+.lb{font-weight:700;font-size:14.5px;line-height:1.25}
+.stage-ui .seg.stack{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
+.stage-ui .seg.stack button{white-space:normal;line-height:1.2;padding:6px}
 .kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.kbox{background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
-.kbox.full{grid-column:1/-1;border-color:var(--accent)}
-.klbl{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:3px}
-.knum{font-family:var(--mono);font-size:17px;font-weight:800;direction:ltr;unicode-bidi:isolate;text-align:start;word-break:break-word}
-.kbox.full .knum{font-size:20px;color:var(--accent)}
-.eq{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--sunk);border:1px solid var(--line);font-family:var(--mono);font-size:14px;line-height:1.65;direction:ltr;unicode-bidi:isolate;overflow-x:auto;max-width:100%}
-.eqb{color:var(--accent);font-weight:800}
+.kbox{background:var(--bg-subtle);border:1px solid var(--line);border-radius:var(--r-ctl);padding:6px 10px;min-width:0}
+.kbox.full{grid-column:1/-1}
+.kbox:is(.main,.full:first-child){border:1.5px solid var(--accent)}
+.klbl{font-size:13px;line-height:1.3;color:var(--muted)}
+.knum{font:600 16px/1.35 var(--data);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;text-align:start;overflow-wrap:anywhere}
+.kbox:is(.main,.full:first-child) .knum{color:var(--accent)}.kbox.full:first-child .knum{font-size:21px}
+.eq{padding:8px 11px;border-radius:var(--r-ctl);background:var(--bg-subtle);font:500 13px/1.55 var(--data);direction:ltr;unicode-bidi:isolate;text-align:left;overflow-wrap:anywhere}
+.eqb{color:var(--accent);font-weight:700}
 .coral{color:var(--bad-fg)}.em{color:var(--ok-fg)}.amb{color:var(--hint-fg)}
-
-/* CHALLENGE */
-.ch-wrap{display:none;min-width:0}
-.ch-mode .ch-wrap{display:block}
-.ch-mode .stage,.ch-mode .side{display:none}
-.ch-hd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;font-size:15px}
-.ptrack{height:10px;border-radius:999px;background:var(--sunk);border:1px solid var(--muted);overflow:hidden;margin-bottom:16px}
+/* challenge */
+.ch-hd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.ptrack{height:10px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);overflow:hidden}
 .pfill{height:100%;background:var(--accent);transition:width .2s}
-.ch-q{font-size:18px;font-weight:800;margin-bottom:14px}
-.ch-opts{display:grid;gap:10px;margin-bottom:14px}
-.ch-opt{min-height:48px;text-align:start;padding:11px 14px;border-radius:10px;border:1px solid var(--muted);background:var(--surface2);cursor:pointer;font-size:15px;font-weight:600;display:flex;align-items:center;gap:10px;width:100%}
-.ch-opt:hover:not(:disabled){border-color:var(--accent)}
-.ch-opt.ok{background:var(--ok-bg);border-color:var(--ok-fg);color:var(--ok-fg);font-weight:800}
-.ch-opt.no{background:var(--bad-bg);border-color:var(--bad-fg);color:var(--bad-fg);font-weight:700}
-.ch-key{width:28px;height:28px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--line);font-family:var(--mono);font-size:14px;font-weight:800;flex:0 0 auto}
-.ch-fb{padding:12px 14px;border-radius:10px;background:var(--sunk);border:1px solid var(--line);font-size:14px;margin-bottom:14px;display:none}
-.ch-fb.show{display:block}
-.ch-end{text-align:center;padding:24px 12px}
-.ch-big{font-family:var(--mono);font-size:44px;font-weight:800;color:var(--accent);margin:10px 0;direction:ltr}
-
-/* FOOTER */
-.footer{max-width:1660px;margin:0 auto;padding:12px 14px 22px;font-size:14px;font-weight:600;color:var(--muted);border-top:1px solid var(--line);text-align:center}
-
-@media(max-width:980px){.shell{grid-template-columns:minmax(0,1fr);padding:10px 10px 18px}.vp{height:330px}}
-@media(max-width:480px){
-  .topbar,.tabs{padding:8px 10px}
-  .brand h1{font-size:18px}
-  .vp{height:280px}
-  .kgrid{grid-template-columns:minmax(0,1fr)}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
-}
-[hidden]{display:none!important}
-.tab small{font-size:13px;font-weight:500}
-.toggles .lg-btn{position:static;min-height:44px;box-shadow:none}
-.home,.related a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:var(--accent);font-weight:700;text-underline-offset:3px}
-.related{display:flex;justify-content:center;align-items:center;gap:0 16px;flex-wrap:wrap;padding:0 12px}
-.vp.s2d{touch-action:auto}
-.hint{border-radius:12px}
-.book{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-evenly;gap:8px;padding:10px 16px;flex-wrap:wrap}
-.book svg{width:min(100%,300px);color:var(--muted);font:14px var(--body)}
-.book h2{font-size:17px}
-.book p{margin-top:4px}
-.book .formula-line{font:700 15px var(--mono);color:var(--accent)}
-.g-opt{min-width:44px}
-.toggles .lg-help.lg-float{position:static;box-shadow:none;min-height:44px;align-self:stretch}
-html[lang="en"] .lg-help .ar,html[lang="ar"] .lg-help span:nth-child(2){display:none}
+.ch-q{font-size:1.15rem;line-height:1.5;font-weight:700}
+.ch-opts{display:grid;gap:10px}
+.ch-opt{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;font-size:15px}.ch-opt::after{margin-inline-start:auto}
+.ch-key{width:28px;height:28px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;background:var(--sunk);border:1px solid var(--line);font:600 14px/1 var(--data);flex:none}
+.ch-fb{padding:10px 12px;border-radius:var(--r-ctl);background:var(--bg-subtle);border:1px solid var(--line);font-size:14.5px;line-height:1.5;display:none}.ch-fb.show{display:block}
+.ch-end{text-align:center;padding:20px 12px}.ch-end h2{margin:0}
+.ch-big{font:600 44px/1.2 var(--data);color:var(--accent);margin:10px 0;direction:ltr}
+#chNx{align-self:flex-start}
+.related{display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;font-size:14px}.related a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:700;text-underline-offset:3px}
+.src{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+/* Arabic: right to left for words, left to right for numbers and formulas */
+html[lang="en"] .tb-lang,html[lang="ar"] body,html[lang="ar"] :is(h1,h2,label,button,summary,.klbl,.lb,.g-badge,.lbl3d,.ch-q){font-family:Tahoma,"Noto Sans Arabic",var(--body)}
+html[lang="ar"] body{line-height:1.65}
+html[lang="ar"] .tb-lang{font-family:var(--body)}
 .lg-panel{direction:ltr}
-.g-badge{unicode-bidi:isolate}
-html[lang="ar"] :is(.crumb,.ctitle,.g-badge){font-family:var(--body);letter-spacing:normal}
-.eq{overflow-wrap:anywhere;overflow-x:visible}
-.leg{direction:ltr}
-.home{white-space:nowrap}
-html[data-theme="dark"]{color-scheme:dark}
-@media(max-width:980px){
-  .topbar{position:static}
-  .toggles{gap:6px;justify-content:center}
-  .tbtn,.toggles .lg-btn{padding:6px 10px}
-  .tab{flex-basis:30%;padding:6px;font-size:14px}
-  .tabs{gap:5px}
-  .book{text-align:center}
-  .lbl3d{font-size:13px;padding:3px 6px}
-  .hint{font-size:13px}
+[dir="rtl"] .tb-back svg{transform:scaleX(-1)}[dir="rtl"] .knum{text-align:right}
+@media (min-width:861px) and (pointer:fine){html.stage-ui body .panel .slider input[type=range]{height:24px;min-height:24px}.stage-ui .panel .slider{gap:0}html.stage-ui body .panel .group{gap:6px;padding-block:8px 9px}.panel .seg.stack button{min-height:34px}.eq{padding-block:6px;line-height:1.45}html body .panel .slider .nb{min-height:34px;padding-block:3px}}
+@media (min-width:1700px){#scope{height:170px}.lbl3d{font-size:17px}.g-txt,.g-qt,.g-fb,.book p{font-size:16px}}
+@media (min-width:861px) and (max-height:760px){#scope{height:96px}.dock>*{padding-block:7px}.book svg{max-width:220px}}
+@media (max-width:860px){
+ html.stage-ui .play,html.stage-ui .dock{display:contents}
+ .cap,.gl-alert,.scene,.transport,.scope-wrap{order:1}html.stage-ui .panel{order:2}.book,.guide{order:3}
+ html.stage-ui .scene{aspect-ratio:1/1;max-height:56vh}
+ .book{flex-wrap:wrap}.g-opt{min-height:44px}.stage-ui .btn.small{min-height:44px}
+ .transport .sp{flex-basis:100%;height:0}html.stage-ui body .transport{gap:8px 6px}html.stage-ui body .transport .btn{flex:1 1 auto;padding:0 5px;font-size:14px;min-width:0}html.stage-ui[lang=ar] body .transport .btn{flex-basis:40%}
+ .lbl3d{font-size:13px;padding:3px 6px}
+ html[lang=ar] body .tb-lang{font-size:0}html[lang=ar] body .tb-lang::after{content:"EN";font-size:15px}
 }
-@media(max-width:560px){
-  .home{font-size:14px}
-  .brand{flex-basis:210px}
-  .toggles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
-  .toggles .lg-help.lg-float,.toggles .lg-btn,.toggles .tbtn{padding:4px;justify-content:center;font-size:13px;gap:4px}
-  .vp{height:310px}
-  .tab{flex-basis:45%}
-  .mbtn{padding:6px 10px}
-}
-/* This lab has one five-tab navigation. Keep the shared Guide and Help. */
-html body > :is(.lg-nav,.lg-home){display:none!important}
-html body{padding-bottom:0!important}
-html[lang="ar"] body,html[lang="ar"] h1{font-family:var(--arabic)}
-html body .toggles .lg-btn{color:var(--on-accent);background:var(--accent)}
-html body .toggles .lg-btn .q{background:var(--on-accent);color:var(--accent)}
-html body :is(.toggles .lg-help,.lh-x,.lg-x,.lg-act,.lg-pres){border-color:var(--muted)}
-html body .lg-panel{background:var(--surface);color:var(--ink);box-shadow:var(--sh-dialog)}
-html body .lg-tab,html body .lg-body :is(h3,.lg-prog,.t,small),html body .lg-list input:checked+span{opacity:1;color:var(--muted)}
-html body .lg-flow li{background:var(--sunk)}
-html body .lg-panel :is(.lg-big,.lg-qs .a){background:var(--accent-soft);border-color:var(--accent)}
-html body .lg-panel .lg-watch li{border-color:var(--hint-fg)}
-html body .lg-panel .lg-watch li b{color:var(--hint-fg)}
-html body .lg-list input{accent-color:var(--accent);outline:1px solid var(--muted);outline-offset:1px}
-html body .lg-list input:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-html body .lg-tab[aria-selected=true]{border-color:var(--accent);color:var(--accent)}
-html body .lg-act.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-html body :is(.lg-btn,.lg-help,.lg-panel button,.lh-x):focus-visible{outline-color:var(--focus)}
-</style>
-<link rel="stylesheet" href="site.css">
-</head>
-<body>
+</style><link rel="stylesheet" href="site.css">
+</head><body>
 
 <header class="topbar">
-  <a class="home" href="index.html" id="homeLink">← All labs</a>
-  <div class="brand">
-    <span class="crumb" id="elCrumb">Grade 12 Physics · Module 18 · Lesson 4 · Applications of Electric Fields: Capacitors</span>
-    <h1 id="elTitle">Capacitors 3D Interactive Lab</h1>
-  </div>
-  <div class="toggles" role="group" id="topToggles">
-    <button class="tbtn" id="btnLang" type="button" aria-label="Switch language to Arabic">العربية</button>
-    <button class="tbtn" id="btnTheme" type="button" aria-label="Switch to dark mode">Dark</button>
-    <button class="tbtn" id="btnSound" type="button" aria-pressed="false" aria-label="Toggle sound effects">Sound: OFF</button>
-    <button class="tbtn on" id="btn3D" type="button" aria-pressed="true" aria-label="Toggle 3D or simple 2D graphics">3D: ON</button>
-  </div>
+ <a class="tb-back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+ <h1 id="elTitle">Capacitors</h1>
+ <span class="tb-tag" id="elTag">Physics · G12</span>
+ <span class="tb-space"></span>
+ <button class="tb-btn tb-lang" id="btnLang" type="button">عربي</button>
+ <button class="tb-btn" type="button" data-tool="fs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Full screen</span></button>
+ <button class="tb-btn" type="button" data-tool="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span>Dark</span></button>
 </header>
 
-<nav class="tabs" id="tabsBar" role="tablist" aria-label="Lab sections">
-  <button class="tab active" data-t="0" type="button" role="tab" aria-selected="true"></button>
-  <button class="tab" data-t="1" type="button" role="tab" aria-selected="false"></button>
-  <button class="tab" data-t="2" type="button" role="tab" aria-selected="false"></button>
-  <button class="tab" data-t="3" type="button" role="tab" aria-selected="false"></button>
-  <button class="tab" data-t="4" type="button" role="tab" aria-selected="false"></button>
-</nav>
-
-<main class="shell" id="shell">
-  <section class="stage" aria-label="Interactive apparatus stage">
-    <div class="stage-top">
-      <div class="caption" id="elCap"></div>
-      <div class="sacts">
-        <button class="mbtn on" id="btnLbl" type="button" aria-pressed="true"></button>
-        <button class="mbtn" id="btnCam" type="button"></button>
-      </div>
-    </div>
-
-    <div class="gl-alert" id="glAlert" role="status" aria-live="polite"></div>
-
-    <div class="vp" id="vp" tabindex="0" role="application" aria-label="3D simulation viewport. Drag or use arrow keys to rotate, plus and minus to zoom, R to reset view.">
-      <canvas id="glCanvas" aria-hidden="true"></canvas>
-      <canvas id="c2d" aria-hidden="true"></canvas>
-      <div class="labels" id="labels" aria-hidden="true"></div>
-      <div class="hint" id="elHint" aria-hidden="true"></div>
-    </div>
-
-    <!-- Fixed book data, independent of the adjustable plate model. -->
-    <section class="book" id="book" aria-labelledby="graphTitle">
+<main class="screens" id="main">
+<!-- ===== THE FOUR EXPERIMENTS (one 3D scene) ===== -->
+<section class="screen" id="p-lab" data-screens="lab rc group lamp">
+ <div class="play">
+  <div class="cap"><h2 id="elTab"></h2><span id="elCap"></span><span class="chip" id="elFurther" hidden></span></div>
+  <div class="gl-alert" id="glAlert" role="status" aria-live="polite"></div>
+  <div class="scene vp" id="vp" tabindex="0" role="application" aria-label="3D simulation viewport. Drag or use arrow keys to rotate, plus and minus to zoom, R to reset view.">
+   <canvas id="glCanvas" aria-hidden="true"></canvas>
+   <canvas id="c2d" aria-hidden="true"></canvas>
+   <div class="labels" id="labels" aria-hidden="true"></div>
+   <div class="hint" id="elHint" aria-hidden="true"></div>
+  </div>
+  <div class="transport"><span id="runBar"></span><span class="sp"></span>
+   <button class="btn" id="btnLbl" type="button" aria-pressed="true"></button>
+   <button class="btn" id="btnCam" type="button"></button>
+   <button class="btn" id="btn3D" type="button" aria-pressed="true"></button>
+   <button class="btn" id="btnSound" type="button" aria-pressed="false"></button>
+  </div>
+  <div class="dock" id="dock">
+   <!-- Fixed book data, independent of the adjustable plate model. -->
+   <section class="book" id="book" aria-labelledby="graphTitle">
       <div>
         <h2 id="graphTitle"></h2>
         <p id="graphNote"></p>
@@ -297,64 +168,47 @@ html body :is(.lg-btn,.lg-help,.lg-panel button,.lh-x):focus-visible{outline-col
           <text x="39" y="130">0</text><text x="246" y="130">12</text><text x="160" y="132">ΔV (V)</text>
         </g>
       </svg>
-    </section>
-
-    <div class="scope-wrap" id="scopeWrap">
-      <div class="scope-hd">
-        <strong id="scopeTitle"></strong>
-        <div class="leg">
-          <span><span class="dot" style="background:var(--accent)"></span><span id="leg1">u_C(t) [V]</span></span>
-          <span><span class="dot" style="background:var(--bad-fg)"></span><span id="leg2">i(t) [mA]</span></span>
-          <span><span class="dot" style="background:var(--hint-fg)"></span><span id="leg3">τ &amp; 5τ</span></span>
-        </div>
-      </div>
-      <canvas id="scope" role="img" aria-label="Live oscilloscope curve"></canvas>
+   </section>
+   <div class="scope-wrap" id="scopeWrap">
+    <div class="scope-hd"><h2 id="scopeTitle"></h2>
+     <div class="leg">
+      <span><span class="dot" style="background:var(--accent)"></span><span id="leg1">u_C(t) [V]</span></span>
+      <span><span class="dot" id="dot2"></span><span id="leg2">i(t) [mA]</span></span>
+      <span><span class="dot" style="background:var(--hint-fg)"></span><span id="leg3">τ &amp; 5τ</span></span>
+     </div>
     </div>
-
-    <div class="guide" aria-label="Guided exploration">
-      <div class="g-top">
-        <span class="g-badge" id="gBadge"></span>
-        <div class="g-nav">
-          <button class="mbtn" id="gApply" type="button"></button>
-          <button class="mbtn" id="gBack" type="button"></button>
-          <button class="mbtn" id="gNext" type="button"></button>
-        </div>
-      </div>
-      <p class="g-txt" id="gTxt"></p>
-      <div class="g-q">
-        <div class="g-qt" id="gQt"></div>
-        <div class="g-opts" id="gOpts"></div>
-        <div class="g-fb" id="gFb" aria-live="polite"></div>
-      </div>
+    <canvas id="scope" role="img" aria-label="Live oscilloscope curve"></canvas>
+   </div>
+   <section class="guide" aria-label="Guided exploration">
+    <div class="g-top"><span class="g-badge" id="gBadge"></span>
+     <div class="g-nav"><button class="btn small" id="gApply" type="button"></button><button class="btn small" id="gBack" type="button"></button><button class="btn small" id="gNext" type="button"></button></div>
     </div>
-  </section>
+    <p class="g-txt" id="gTxt"></p>
+    <div class="g-qt" id="gQt"></div>
+    <div class="g-opts" id="gOpts"></div>
+    <div class="g-fb" id="gFb" aria-live="polite"></div>
+   </section>
+  </div>
+ </div>
+ <aside class="panel">
+  <section class="group" id="ctrlCard"></section>
+  <section class="group" id="readCard" aria-live="polite"></section>
+ </aside>
+</section>
 
-  <aside class="side">
-    <div class="card" id="ctrlCard"></div>
-    <div class="card" id="readCard" aria-live="polite"></div>
-  </aside>
-
-  <section class="card ch-wrap" id="chWrap" aria-label="Capacitors challenge"></section>
+<!-- ===== CHALLENGE ===== -->
+<section class="screen solo" id="p-chal" data-screens="chal" hidden>
+ <div class="solo-in"><div class="group" id="chWrap" role="group" aria-label="Capacitors challenge"></div>
+  <nav class="related" aria-labelledby="seeAlso"><strong id="seeAlso">See also</strong><a id="fieldsLink" href="hands-on-fields.html">Electric Fields</a><a id="circuitsLink" href="hands-on-circuits.html">Circuit Builder</a></nav>
+  <p class="src" id="elCrumb"></p>
+ </div>
+</section>
 </main>
 
-<nav class="related" aria-labelledby="seeAlso">
-  <strong id="seeAlso">See also</strong>
-  <a id="fieldsLink" href="hands-on-fields.html">Electric Fields</a>
-  <a id="circuitsLink" href="hands-on-circuits.html">Circuit Builder</a>
-</nav>
-<footer class="footer">Designed and built by Mr Khaled</footer>
-
-<script src="lab-fullscreen.js"></script>
 <script>
- (()=>{
-  const shell=document.getElementById('shell'),side=shell.querySelector('.side'),stage=shell.querySelector('.stage');
-  const extras=[...stage.querySelectorAll('.guide,.book,.scope-wrap')];
-  new MutationObserver(()=>{
-   const parent=shell.classList.contains('lab-wide')?side:stage;
-   if(extras[0].parentNode!==parent){parent.append(...extras);window.dispatchEvent(new Event('resize'))}
-  }).observe(shell,{attributeFilter:['class']});
-  window.LabFullscreen?.(shell,shell.querySelector('.sacts'),side);
- })();
+/* links made before this page had its own screens (#intro, #game) still open the right one */
+(function(){var m={intro:'lab',game:'chal'}[location.hash.slice(1)];if(m)history.replaceState(null,'',location.pathname+location.search+'#'+m)})();
+window.LAB={screens:[{id:'lab',name:'Plates'},{id:'rc',name:'RC circuit'},{id:'group',name:'Series & parallel'},{id:'lamp',name:'Flash lamp'},{id:'chal',name:'Challenge'}]};
 </script>
 <script src="model-kit.js"></script>
 <script src="vendor/three.min.js"></script>
@@ -373,8 +227,13 @@ const DIELS = [
 
 const rmQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
+const root = document.documentElement;
+function isDark() { const v = root.getAttribute('data-theme'); return v ? v === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+const SCREENS = LAB.screens.map(q => q.id);   // S.tab is the place in this list; 4 is the Challenge
+let booted = false;
+
 const S = {
-  lang:'en', theme:'light', sound:false, simple2D:false, glOK:false, glLostMsg:'',
+  lang:'en', theme:isDark() ? 'dark' : 'light', sound:false, simple2D:false, glOK:false, glLostMsg:'',
   labels:true, tab:0, reducedMotion: !!rmQuery.matches,
   gIdx:[0,0,0,0], gAns:{},
   pp:{ S:200, d:2.0, diel:'air', U:12 },
@@ -388,8 +247,8 @@ const S = {
 const T = {
   en:{
     crumb:'Grade 12 Physics · Module 18 · Lesson 4 · Applications of Electric Fields: Capacitors',
-    title:'Capacitors 3D Interactive Lab',
-    lang:'العربية', dark:'Dark', light:'Light', sndOn:'Sound: ON', sndOff:'Sound: OFF',
+    title:'Capacitors', tag:'Physics · G12', nav:['Plates','RC circuit','Series & parallel','Flash lamp','Challenge'],
+    lang:'عربي', sndOn:'Sound: ON', sndOff:'Sound: OFF',
     g3:'3D: ON', g2:'Simple 2D', lbl:'Labels', cam:'Reset View',
     hint:'Drag or use arrows to rotate. Zoom with + or −. Press R to reset.',
     hintRM:'Reduced motion. Arrows rotate the view. Zoom with + or −. Press R to reset.',
@@ -407,7 +266,7 @@ const T = {
     scRC:'Live RC Oscilloscope — u_C(t) & i(t)', scEn:'Lamp Discharge — u_C(t) & Power P(t)',
     area:'Plate Area S', sep:'Plate Separation d', diel:'Dielectric Slab', volt:'Source Voltage U',
     emf:'Generator EMF E', res:'Resistor R', cap:'Capacitor C', sw:'Knife Switch', rlamp:'Lamp Resistance R',
-    chg:'Pos 1 · Charge', dis:'Pos 2 · Discharge', play:'Play', pause:'Pause', rst:'Reset',
+    chg:'Pos 1 · Charge', dis:'Pos 2 · Discharge', play:'Play', pause:'Pause', rst:'Restart',
     ser:'Series', par:'Parallel', rechg:'Recharge', flash:'Discharge into Lamp',
     cOut:'Capacitance C', qOut:'Charge q', eOut:'Stored Energy Eₑ', efOut:'Electric Field E',
     tauOut:'Time Constant τ = RC', stOut:'Near Steady State 5τ', ucOut:'Voltage u_C(t)', iOut:'Current i(t)',
@@ -415,12 +274,11 @@ const T = {
     pOut:'Lamp Power P = u_C²/R', dOut:'Energy Delivered', e0Out:'Stored Energy Eₑ (t=0)',
     l3:{ pos:'+ Plate', neg:'− Plate', diel:'Dielectric', sup:'DC Supply', res:'Resistor R', cap:'Capacitor C', sw:'2-Way Switch', c1:'Capacitor C₁', c2:'Capacitor C₂', lamp:'Filament Lamp' },
     aria:{
-      lang:'Switch language to Arabic', themeDark:'Switch to dark mode', themeLight:'Switch to light mode',
+      lang:'Switch language to Arabic',
       sound:'Toggle sound effects', g3d:'Toggle between 3D view and simple 2D graphics',
       lbl:'Toggle 3D apparatus labels', cam:'Reset 3D camera view',
       vp:'Use arrows to rotate. Zoom with + or −. Press R to reset.',
-      apply:'Apply these scene settings', back:'Previous guided scene', next:'Next guided scene',
-      tabs:'Lab sections'
+      apply:'Apply these scene settings', back:'Previous guided scene', next:'Next guided scene'
     },
     chT:'Capacitors Challenge', chOf:(a,b)=>`Question ${a} of ${b}`, chSc:s=>`Score: ${s}`,
     chNext:'Next Question', chEnd:'See Score', chRe:'Restart Challenge', chDone:'Challenge Complete!',
@@ -428,8 +286,8 @@ const T = {
   },
   ar:{
     crumb:'فيزياء الصف الثاني عشر · الوحدة 18 · الدرس 4 · تطبيقات المجالات الكهربائية: المكثفات',
-    title:'مختبر المكثفات التفاعلي ثلاثي الأبعاد',
-    lang:'English', dark:'داكن', light:'فاتح', sndOn:'الصوت: يعمل', sndOff:'الصوت: صامت',
+    title:'المكثفات', tag:'فيزياء · الصف 12', nav:['اللوحان','دائرة RC','توالٍ وتوازٍ','مصباح الوميض','التحدّي'],
+    lang:'English', sndOn:'الصوت: يعمل', sndOff:'الصوت: صامت',
     g3:'ثلاثي الأبعاد', g2:'مبسّط 2D', lbl:'التسميات', cam:'إعادة ضبط العرض',
     hint:'اسحب أو استخدم الأسهم للتدوير. استخدم + أو − للتكبير والتصغير وR لإعادة ضبط العرض.',
     hintRM:'تقليل الحركة مفعّل. الأسهم للتدوير، و+ أو − للتكبير والتصغير، وR لإعادة ضبط العرض.',
@@ -455,12 +313,11 @@ const T = {
     pOut:'قدرة المصباح P', dOut:'الطاقة المنقولة', e0Out:'الطاقة المخزّنة Eₑ (t=0)',
     l3:{ pos:'اللوح الموجب (+)', neg:'اللوح السالب (−)', diel:'اللوح العازل', sup:'مولّد مستمر', res:'مقاومة R', cap:'مكثف C', sw:'مفتاح مزدوج', c1:'مكثف C₁', c2:'مكثف C₂', lamp:'مصباح بفتيلة' },
     aria:{
-      lang:'التبديل إلى اللغة الإنجليزية', themeDark:'التبديل إلى الوضع الداكن', themeLight:'التبديل إلى الوضع الفاتح',
+      lang:'التبديل إلى اللغة الإنجليزية',
       sound:'تشغيل أو إيقاف الصوت', g3d:'التبديل بين العرض ثلاثي الأبعاد والرسوم المبسّطة',
       lbl:'إظهار أو إخفاء التسميات', cam:'إعادة ضبط زاوية الكاميرا',
       vp:'مساحة العرض ثلاثي الأبعاد. اسحب أو استخدم الأسهم للتدوير و + أو − للتقريب و R لإعادة الزاوية.',
-      apply:'تطبيق إعدادات هذا المشهد الموجّه', back:'المشهد الموجّه السابق', next:'المشهد الموجّه التالي',
-      tabs:'أقسام المختبر'
+      apply:'تطبيق إعدادات هذا المشهد الموجّه', back:'المشهد الموجّه السابق', next:'المشهد الموجّه التالي'
     },
     chT:'تحدّي المكثفات', chOf:(a,b)=>`السؤال ${a} من ${b}`, chSc:s=>`النتيجة: ${s}`,
     chNext:'السؤال التالي', chEnd:'عرض النتيجة', chRe:'إعادة التحدّي', chDone:'اكتمل التحدّي!',
@@ -676,8 +533,8 @@ function setRC(mode, reset) {
     S.rc.hist = [{ t: 0, uC: S.rc.uC, i: S.rc.i }];
     S.rc.run = true;
   }
-  beep(mode === 'charge' ? 540 : 350, 0.07, 'triangle');
-  renderCtrl(); renderRead(); renderOnce();
+  if (booted) beep(mode === 'charge' ? 540 : 350, 0.07, 'triangle');
+  renderCtrl(); renderRun(); renderRead(); renderOnce();
 }
 
 function rechargeLamp(rebuildCtrl = true) {
@@ -1203,8 +1060,9 @@ function projectLabels() {
 function draw2D() {
   const c = document.getElementById('c2d'), ctx = c.getContext('2d');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const W = c.width / dpr, H = c.height / dpr;
-  ctx.save(); ctx.scale(dpr, dpr);
+  const K = Math.max(1, Math.min(c.width / dpr / 480, c.height / dpr / 270));
+  const W = c.width / dpr / K, H = c.height / dpr / K;
+  ctx.save(); ctx.scale(dpr * K, dpr * K);
   const colors = colorsFor(S.theme === 'dark');
   ctx.fillStyle = colors.stage; ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = colors.grid;
@@ -1292,10 +1150,7 @@ function draw2D() {
 
 /* ==== 8. OSCILLOSCOPE ==== */
 function drawScope() {
-  const wrap = document.getElementById('scopeWrap');
-  const show = (S.tab === 1 || S.tab === 3);
-  wrap.classList.toggle('show', show);
-  if (!show) return;
+  if (S.tab !== 1 && S.tab !== 3) return;
   const c = document.getElementById('scope');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const W = c.clientWidth || 480, H = c.clientHeight || 160;
@@ -1376,15 +1231,15 @@ function renderChrome() {
   const L = T[S.lang], A = L.aria;
   document.documentElement.lang = S.lang;
   document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
-  document.documentElement.dataset.theme = S.theme;
   const ar = S.lang === 'ar';
   document.title = L.title + ' · ' + L.crumb;
-  document.getElementById('homeLink').textContent = ar ? '→ جميع المختبرات' : '← All labs';
   document.getElementById('seeAlso').textContent = ar ? 'انظر أيضًا' : 'See also';
   document.getElementById('fieldsLink').textContent = ar ? 'المجالات الكهربائية' : 'Electric Fields';
   document.getElementById('circuitsLink').textContent = ar ? 'بناء الدوائر الكهربائية' : 'Circuit Builder';
   document.getElementById('chWrap').setAttribute('aria-label', L.chT);
   document.getElementById('book').hidden = S.tab !== 0;
+  document.getElementById('scopeWrap').classList.toggle('show', S.tab === 1 || S.tab === 3);
+  document.getElementById('dock').classList.toggle('one', S.tab === 2);
   document.getElementById('graphTitle').textContent = ar ? 'الشحنة بدلالة فرق الجهد' : 'Charge against voltage';
   document.getElementById('graphNote').textContent = ar ? 'يمثّل ميل المستقيم في مثال الكتاب السعة الكهربائية.' : 'The book graph’s slope gives capacitance.';
   document.getElementById('farad').textContent = ar ? 'وحدة السعة هي الفاراد.' : 'Capacitance is measured in farads.';
@@ -1392,14 +1247,17 @@ function renderChrome() {
 
   document.getElementById('elCrumb').textContent = L.crumb;
   document.getElementById('elTitle').textContent = L.title;
+  document.getElementById('elTag').textContent = L.tag;
+  LAB.screens.forEach((q, i) => {
+    q.name = L.nav[i];
+    const b = document.querySelector('.lg-nav [data-ph="' + q.id + '"]'); if (b) b.lastChild.textContent = q.name;
+  });
   const bLang = document.getElementById('btnLang'); bLang.textContent = L.lang; bLang.setAttribute('aria-label', A.lang);
-  const bThm = document.getElementById('btnTheme'); bThm.textContent = S.theme === 'dark' ? L.light : L.dark;
-  bThm.setAttribute('aria-label', S.theme === 'dark' ? A.themeLight : A.themeDark);
   const bSnd = document.getElementById('btnSound'); bSnd.textContent = S.sound ? L.sndOn : L.sndOff;
-  bSnd.classList.toggle('on', S.sound); bSnd.setAttribute('aria-pressed', String(S.sound)); bSnd.setAttribute('aria-label', A.sound);
+  bSnd.setAttribute('aria-pressed', String(S.sound)); bSnd.setAttribute('aria-label', A.sound);
   const b3d = document.getElementById('btn3D'); b3d.textContent = (S.simple2D || !S.glOK) ? L.g2 : L.g3;
-  b3d.classList.toggle('on', !S.simple2D && S.glOK); b3d.setAttribute('aria-pressed', String(!S.simple2D && S.glOK)); b3d.setAttribute('aria-label', A.g3d);
-  const bLbl = document.getElementById('btnLbl'); bLbl.textContent = L.lbl; bLbl.classList.toggle('on', S.labels);
+  b3d.setAttribute('aria-pressed', String(!S.simple2D && S.glOK)); b3d.setAttribute('aria-label', A.g3d);
+  const bLbl = document.getElementById('btnLbl'); bLbl.textContent = L.lbl;
   bLbl.setAttribute('aria-pressed', String(S.labels)); bLbl.setAttribute('aria-label', A.lbl);
   const bCam = document.getElementById('btnCam'); bCam.textContent = L.cam; bCam.setAttribute('aria-label', A.cam);
   const vp = document.getElementById('vp'); vp.setAttribute('aria-label', A.vp);
@@ -1408,28 +1266,20 @@ function renderChrome() {
   bCam.disabled = bLbl.disabled = S.simple2D;
   vp.tabIndex = S.simple2D ? -1 : 0;
   vp.setAttribute('role', S.simple2D ? 'img' : 'application');
-  if (S.simple2D) vp.setAttribute('aria-label', L.tabs[S.tab] + ' · ' + L.g2);
+  const name = L.tabs[S.tab].replace(/^\d · /, '');
+  if (S.simple2D) vp.setAttribute('aria-label', name + ' · ' + L.g2);
   document.getElementById('elHint').textContent = S.reducedMotion ? L.hintRM : L.hint;
-  document.getElementById('tabsBar').setAttribute('aria-label', A.tabs);
   showGLAlert(S.glLostMsg);
 
-  document.querySelectorAll('#tabsBar .tab').forEach((b, i) => {
-    b.textContent = L.tabs[i];
-    if (i >= 1 && i <= 3) {
-      const tag = document.createElement('small');
-      tag.textContent = L.further;
-      b.appendChild(tag);
-    }
-    b.classList.toggle('active', i === S.tab);
-    b.setAttribute('aria-selected', String(i === S.tab));
-    b.setAttribute('aria-label', L.tabs[i] + (i >= 1 && i <= 3 ? ' · ' + L.further : ''));
-  });
-  document.getElementById('shell').classList.toggle('ch-mode', S.tab === 4);
   if (S.tab < 4) {
+    document.getElementById('elTab').textContent = name;
+    document.getElementById('elFurther').textContent = L.further;
+    document.getElementById('elFurther').hidden = S.tab === 0;
     document.getElementById('elCap').textContent = L.caps[S.tab];
+    document.getElementById('dot2').style.background = S.tab === 1 ? 'var(--bad-fg)' : 'var(--hint-fg)';
     document.getElementById('scopeTitle').textContent = S.tab === 1 ? L.scRC : L.scEn;
     document.getElementById('leg2').textContent = S.tab === 1 ? 'i(t) [mA]' : 'P(t) [mW]';
-    renderGuided(); renderCtrl(); renderRead();
+    renderGuided(); renderCtrl(); renderRun(); renderRead();
   } else {
     renderChallenge();
   }
@@ -1460,114 +1310,88 @@ function renderGuided() {
   document.getElementById('gFb').textContent = picked !== undefined ? feedback(picked === g.ans) + (S.lang === 'ar' ? mathText(g.fAr) : g.fEn) : '';
 }
 
-function bindSlider(el, id, valId, fmt, onChange) {
-  const inp = el.querySelector('#' + id), out = el.querySelector('#' + valId);
-  inp.oninput = e => {
-    const v = +e.target.value;
-    out.textContent = fmt(v);
-    inp.setAttribute('aria-valuenow', String(v));
-    inp.setAttribute('aria-valuetext', fmt(v));
-    onChange(v);
-  };
+/* [slider, reading, value now, set it, min, max, step, text, label] */
+const SLIDERS = [
+  [['sArea','vArea',()=>S.pp.S,v=>S.pp.S=v,50,400,10,v=>`${v} cm²`,L=>L.area],
+   ['sSep','vSep',()=>S.pp.d,v=>S.pp.d=v,0.5,5.0,0.1,v=>`${v.toFixed(1)} mm`,L=>L.sep],
+   ['sVolt','vVolt',()=>S.pp.U,v=>S.pp.U=v,2,24,1,v=>`${v} V`,L=>L.volt]],
+  [['rE','vRE',()=>S.rc.E,v=>S.rc.E=v,4,24,1,v=>`${v} V`,L=>L.emf],
+   ['rR','vRR',()=>S.rc.R,v=>S.rc.R=v,2,30,1,v=>`${v} kΩ`,L=>L.res],
+   ['rC','vRC',()=>S.rc.C,v=>S.rc.C=v,20,250,10,v=>`${v} µF`,L=>L.cap]],
+  [['gC1','vGC1',()=>S.grp.C1,v=>S.grp.C1=v,10,120,5,v=>`${v} µF`,()=>'C₁'],
+   ['gC2','vGC2',()=>S.grp.C2,v=>S.grp.C2=v,10,120,5,v=>`${v} µF`,()=>'C₂'],
+   ['gU','vGU',()=>S.grp.U,v=>S.grp.U=v,4,24,1,v=>`${v} V`,L=>L.volt]],
+  [['eC','vEC',()=>S.en.C,v=>S.en.C=v,200,2500,100,v=>`${v} µF`,L=>L.cap],
+   ['eU','vEU',()=>S.en.U,v=>S.en.U=v,4,24,1,v=>`${v} V`,L=>L.volt],
+   ['eR','vER',()=>S.en.R,v=>S.en.R=v,200,1200,50,v=>`${v} Ω`,L=>L.rlamp]]
+];
+/* the buttons that go with the sliders: label, columns, [value, words, id], value now, choose */
+const CHOICES = [
+  { first:false, title:L=>L.diel, list:()=>DIELS.map(d => [d.id, S.lang === 'ar' ? d.ar : d.en, 'd-' + d.id]), now:()=>S.pp.diel,
+    pick:v => { S.pp.diel = v; beep(460, 0.05); renderCtrl(); renderRead(); renderOnce(); } },
+  { first:true, title:L=>L.sw, list:L=>[['charge', L.chg, 'bChg'], ['discharge', L.dis, 'bDis']], now:()=>S.rc.mode, pick:v => setRC(v, false) },
+  { first:true, title:null, list:L=>[['series', L.ser, 'bSer'], ['parallel', L.par, 'bPar']], now:()=>S.grp.mode,
+    pick:v => { S.grp.mode = v; beep(v === 'series' ? 420 : 560, 0.05); renderCtrl(); renderRead(); renderOnce(); } },
+  null
+];
+function sliderMoved() {
+  if (S.tab === 3) { rechargeLamp(false); return; }
+  if (S.tab === 1 && S.reducedMotion) populateStaticRC();
+  renderRead(); renderOnce();
 }
-
 function renderCtrl() {
-  const L = T[S.lang], el = document.getElementById('ctrlCard');
-  if (S.tab === 0) {
-    el.innerHTML = `
-      <div class="ctitle">${L.ctrl}</div>
-      <div class="cg"><div class="crow"><label for="sArea">${L.area}</label><span class="cval" id="vArea">${S.pp.S} cm²</span></div>
-        <input type="range" id="sArea" min="50" max="400" step="10" value="${S.pp.S}" aria-label="${L.area}" aria-valuetext="${S.pp.S} cm²"></div>
-      <div class="cg"><div class="crow"><label for="sSep">${L.sep}</label><span class="cval" id="vSep">${S.pp.d.toFixed(1)} mm</span></div>
-        <input type="range" id="sSep" min="0.5" max="5.0" step="0.1" value="${S.pp.d}" aria-label="${L.sep}" aria-valuetext="${S.pp.d.toFixed(1)} mm"></div>
-      <div class="cg"><div class="crow"><label for="sVolt">${L.volt}</label><span class="cval" id="vVolt">${S.pp.U} V</span></div>
-        <input type="range" id="sVolt" min="2" max="24" step="1" value="${S.pp.U}" aria-label="${L.volt}" aria-valuetext="${S.pp.U} V"></div>
-      <div class="cg"><div class="crow"><span>${L.diel}</span></div>
-        <div class="pills" role="group" aria-label="${L.diel}">${DIELS.map(d => {
-          const lb = S.lang==='ar'?d.ar:d.en;
-          return `<button type="button" class="pill ${S.pp.diel===d.id?'active':''}" data-d="${d.id}" aria-pressed="${S.pp.diel===d.id}" aria-label="${lb}">${lb}</button>`;
-        }).join('')}</div></div>`;
-    bindSlider(el, 'sArea', 'vArea', v => `${v} cm²`, v => { S.pp.S = v; renderRead(); renderOnce(); });
-    bindSlider(el, 'sSep',  'vSep',  v => `${v.toFixed(1)} mm`, v => { S.pp.d = v; renderRead(); renderOnce(); });
-    bindSlider(el, 'sVolt', 'vVolt', v => `${v} V`, v => { S.pp.U = v; renderRead(); renderOnce(); });
-    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { S.pp.diel = b.dataset.d; beep(460,0.05); renderCtrl(); renderRead(); renderOnce(); });
-  } else if (S.tab === 1) {
-    el.innerHTML = `
-      <div class="ctitle">${L.ctrl}</div>
-      <div class="cg"><div class="crow"><span>${L.sw}</span></div>
-        <div class="pills" role="group" aria-label="${L.sw}">
-          <button type="button" class="pill ${S.rc.mode==='charge'?'active':''}" id="bChg" aria-pressed="${S.rc.mode==='charge'}" aria-label="${L.chg}">${L.chg}</button>
-          <button type="button" class="pill ${S.rc.mode==='discharge'?'active':''}" id="bDis" aria-pressed="${S.rc.mode==='discharge'}" aria-label="${L.dis}">${L.dis}</button>
-        </div></div>
-      <div class="cg"><div class="crow"><label for="rE">${L.emf}</label><span class="cval" id="vRE">${S.rc.E} V</span></div>
-        <input type="range" id="rE" min="4" max="24" step="1" value="${S.rc.E}" aria-label="${L.emf}" aria-valuetext="${S.rc.E} V"></div>
-      <div class="cg"><div class="crow"><label for="rR">${L.res}</label><span class="cval" id="vRR">${S.rc.R} kΩ</span></div>
-        <input type="range" id="rR" min="2" max="30" step="1" value="${S.rc.R}" aria-label="${L.res}" aria-valuetext="${S.rc.R} kΩ"></div>
-      <div class="cg"><div class="crow"><label for="rC">${L.cap}</label><span class="cval" id="vRC">${S.rc.C} µF</span></div>
-        <input type="range" id="rC" min="20" max="250" step="10" value="${S.rc.C}" aria-label="${L.cap}" aria-valuetext="${S.rc.C} µF"></div>
-      <div class="arow">
-        ${S.reducedMotion ? '' : `<button type="button" class="pbtn" id="bRun" aria-label="${S.rc.run ? L.pause : L.play}">${S.rc.run ? L.pause : L.play}</button>`}
-        <button type="button" class="sbtn" id="bRst" aria-label="${L.rst}">${L.rst}</button>
-      </div>`;
-    el.querySelector('#bChg').onclick = () => setRC('charge', false);
-    el.querySelector('#bDis').onclick = () => setRC('discharge', false);
-    const onRCParam = () => { if (S.reducedMotion) populateStaticRC(); renderRead(); renderOnce(); };
-    bindSlider(el, 'rE', 'vRE', v => `${v} V`,  v => { S.rc.E = v; onRCParam(); });
-    bindSlider(el, 'rR', 'vRR', v => `${v} kΩ`, v => { S.rc.R = v; onRCParam(); });
-    bindSlider(el, 'rC', 'vRC', v => `${v} µF`, v => { S.rc.C = v; onRCParam(); });
-    const bRun = el.querySelector('#bRun');
-    if (bRun) bRun.onclick = () => { S.rc.run = !S.rc.run; renderCtrl(); };
-    el.querySelector('#bRst').onclick = () => setRC(S.rc.mode, true);
-  } else if (S.tab === 2) {
-    el.innerHTML = `
-      <div class="ctitle">${L.ctrl}</div>
-      <div class="cg"><div class="pills" role="group" aria-label="${L.ctrl}">
-        <button type="button" class="pill ${S.grp.mode==='series'?'active':''}" id="bSer" aria-pressed="${S.grp.mode==='series'}" aria-label="${L.ser}">${L.ser}</button>
-        <button type="button" class="pill ${S.grp.mode==='parallel'?'active':''}" id="bPar" aria-pressed="${S.grp.mode==='parallel'}" aria-label="${L.par}">${L.par}</button>
-      </div></div>
-      <div class="cg"><div class="crow"><label for="gC1">C₁</label><span class="cval" id="vGC1">${S.grp.C1} µF</span></div>
-        <input type="range" id="gC1" min="10" max="120" step="5" value="${S.grp.C1}" aria-label="C₁" aria-valuetext="${S.grp.C1} µF"></div>
-      <div class="cg"><div class="crow"><label for="gC2">C₂</label><span class="cval" id="vGC2">${S.grp.C2} µF</span></div>
-        <input type="range" id="gC2" min="10" max="120" step="5" value="${S.grp.C2}" aria-label="C₂" aria-valuetext="${S.grp.C2} µF"></div>
-      <div class="cg"><div class="crow"><label for="gU">${L.volt}</label><span class="cval" id="vGU">${S.grp.U} V</span></div>
-        <input type="range" id="gU" min="4" max="24" step="1" value="${S.grp.U}" aria-label="${L.volt}" aria-valuetext="${S.grp.U} V"></div>`;
-    el.querySelector('#bSer').onclick = () => { S.grp.mode='series'; beep(420,0.05); renderCtrl(); renderRead(); renderOnce(); };
-    el.querySelector('#bPar').onclick = () => { S.grp.mode='parallel'; beep(560,0.05); renderCtrl(); renderRead(); renderOnce(); };
-    bindSlider(el, 'gC1', 'vGC1', v => `${v} µF`, v => { S.grp.C1 = v; renderRead(); renderOnce(); });
-    bindSlider(el, 'gC2', 'vGC2', v => `${v} µF`, v => { S.grp.C2 = v; renderRead(); renderOnce(); });
-    bindSlider(el, 'gU',  'vGU',  v => `${v} V`,  v => { S.grp.U  = v; renderRead(); renderOnce(); });
-  } else if (S.tab === 3) {
-    el.innerHTML = `
-      <div class="ctitle">${L.ctrl}</div>
-      <div class="cg"><div class="crow"><label for="eC">${L.cap}</label><span class="cval" id="vEC">${S.en.C} µF</span></div>
-        <input type="range" id="eC" min="200" max="2500" step="100" value="${S.en.C}" aria-label="${L.cap}" aria-valuetext="${S.en.C} µF"></div>
-      <div class="cg"><div class="crow"><label for="eU">${L.volt}</label><span class="cval" id="vEU">${S.en.U} V</span></div>
-        <input type="range" id="eU" min="4" max="24" step="1" value="${S.en.U}" aria-label="${L.volt}" aria-valuetext="${S.en.U} V"></div>
-      <div class="cg"><div class="crow"><label for="eR">${L.rlamp}</label><span class="cval" id="vER">${S.en.R} Ω</span></div>
-        <input type="range" id="eR" min="200" max="1200" step="50" value="${S.en.R}" aria-label="${L.rlamp}" aria-valuetext="${S.en.R} Ω"></div>
-      <div class="arow">
-        <button type="button" class="pbtn" id="bFire" aria-label="${L.flash}">${L.flash}</button>
-        <button type="button" class="sbtn" id="bRechg" aria-label="${L.rechg}">${L.rechg}</button>
-      </div>`;
-    bindSlider(el, 'eC', 'vEC', v => `${v} µF`, v => { S.en.C = v; rechargeLamp(false); });
-    bindSlider(el, 'eU', 'vEU', v => `${v} V`,  v => { S.en.U = v; rechargeLamp(false); });
-    bindSlider(el, 'eR', 'vER', v => `${v} Ω`,  v => { S.en.R = v; rechargeLamp(false); });
-    el.querySelector('#bFire').onclick = fireLamp;
-    el.querySelector('#bRechg').onclick = () => { beep(600, 0.06); rechargeLamp(true); };
+  if (S.tab > 3) return;
+  const L = T[S.lang], el = document.getElementById('ctrlCard'), sl = SLIDERS[S.tab], ch = CHOICES[S.tab];
+  const key = S.tab + S.lang;
+  if (el.dataset.key !== key) {
+    el.dataset.key = key;
+    const seg = ch ? `${ch.title ? `<div class="lb">${ch.title(L)}</div>` : ''}<div class="seg stack" role="group" aria-label="${ch.title ? ch.title(L) : L.ctrl}">${ch.list(L).map(([v, words, id]) =>
+      `<button type="button" id="${id}" data-v="${v}">${words}</button>`).join('')}</div>` : '';
+    el.innerHTML = `<h2>${L.ctrl}</h2>${ch && ch.first ? seg : ''}${sl.map(([id, out, get, , min, max, step, fmt, label]) =>
+      `<div class="field slider"><div class="field-head"><label for="${id}">${label(L)}</label><output id="${out}">${fmt(get())}</output></div>
+        <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${get()}"></div>`).join('')}${ch && !ch.first ? seg : ''}`;
+    sl.forEach(([id, out, , set, , , , fmt]) => {
+      const inp = document.getElementById(id);
+      inp.oninput = () => { const v = +inp.value; set(v); document.getElementById(out).textContent = fmt(v); inp.setAttribute('aria-valuetext', fmt(v)); sliderMoved(); };
+    });
+    if (ch) el.querySelectorAll('.seg button').forEach(b => b.onclick = () => ch.pick(b.dataset.v));
   }
+  sl.forEach(([id, out, get, , , , , fmt]) => {
+    const inp = document.getElementById(id), o = document.getElementById(out), v = get();
+    if (+inp.value !== v) inp.value = v;
+    if (o.textContent !== fmt(v)) o.textContent = fmt(v);
+    inp.setAttribute('aria-valuetext', fmt(v));
+  });
+  if (ch) el.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === ch.now())));
+}
+/* the buttons that run the experiment, under the scene */
+function renderRun() {
+  const L = T[S.lang], el = document.getElementById('runBar'), key = S.tab + S.lang + S.reducedMotion;
+  if (el.dataset.key !== key) {
+    el.dataset.key = key;
+    el.innerHTML = S.tab === 1 ? (S.reducedMotion ? '' : '<button type="button" class="btn primary" id="bRun"></button>') + `<button type="button" class="btn" id="bRst">${L.rst}</button>`
+      : S.tab === 3 ? `<button type="button" class="btn primary" id="bFire">${L.flash}</button><button type="button" class="btn" id="bRechg">${L.rechg}</button>` : '';
+    const on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = f; };
+    on('bRun', () => { S.rc.run = !S.rc.run; renderRun(); });
+    on('bRst', () => setRC(S.rc.mode, true));
+    on('bFire', fireLamp);
+    on('bRechg', () => { beep(600, 0.06); rechargeLamp(true); });
+  }
+  const run = document.getElementById('bRun'); if (run) run.textContent = S.rc.run ? L.pause : L.play;
 }
 
 function renderRead() {
+  if (S.tab > 3) return;
   const L = T[S.lang], el = document.getElementById('readCard');
   if (S.tab === 0) {
     const p = calcPP();
     el.innerHTML = `
-      <div class="ctitle">${L.read}</div>
+      <h2>${L.read}</h2>
       <div class="kgrid">
-        <div class="kbox full"><div class="klbl">${L.cOut}</div><div class="knum">${fC(p.C)}</div></div>
+        <div class="kbox main"><div class="klbl">${L.cOut}</div><div class="knum">${fC(p.C)}</div></div>
         <div class="kbox"><div class="klbl">${L.qOut}</div><div class="knum em">${fQ(p.q)}</div></div>
         <div class="kbox"><div class="klbl">${L.eOut}</div><div class="knum amb">${fE(p.E)}</div></div>
-        <div class="kbox full"><div class="klbl">${L.efOut}</div><div class="knum">${(p.Ef/1e3).toFixed(2)} kV/m</div></div>
+        <div class="kbox"><div class="klbl">${L.efOut}</div><div class="knum">${(p.Ef/1e3).toFixed(2)} kV/m</div></div>
       </div>
       <div class="eq"><span class="eqb">C = ε₀·εᵣ·S / d</span><br>
       = (8.85×10⁻¹²)(${p.d.er})(${p.Sm.toFixed(4)} m²) / (${p.dm.toFixed(4)} m)<br>
@@ -1575,7 +1399,7 @@ function renderRead() {
   } else if (S.tab === 1) {
     const r = calcRC();
     el.innerHTML = `
-      <div class="ctitle">${L.read}</div>
+      <h2>${L.read}</h2>
       <div class="kgrid">
         <div class="kbox"><div class="klbl">${L.tauOut}</div><div class="knum amb">${r.tau.toFixed(2)} s</div></div>
         <div class="kbox"><div class="klbl">${L.stOut}</div><div class="knum">${(5*r.tau).toFixed(2)} s</div></div>
@@ -1588,7 +1412,7 @@ function renderRead() {
   } else if (S.tab === 2) {
     const g = calcGrp();
     el.innerHTML = `
-      <div class="ctitle">${L.read}</div>
+      <h2>${L.read}</h2>
       <div class="kgrid">
         <div class="kbox full"><div class="klbl">${L.ceqOut}</div><div class="knum">${g.Ceq.toFixed(2)} µF</div></div>
         <div class="kbox"><div class="klbl">${L.qtotOut}</div><div class="knum em">${g.qtot.toFixed(1)} µC</div></div>
@@ -1603,7 +1427,7 @@ function renderRead() {
   } else if (S.tab === 3) {
     const e = calcEn();
     el.innerHTML = `
-      <div class="ctitle">${L.read}</div>
+      <h2>${L.read}</h2>
       <div class="kgrid">
         <div class="kbox full"><div class="klbl">${L.e0Out}</div><div class="knum">${e.E0.toFixed(2)} mJ</div></div>
         <div class="kbox"><div class="klbl">${L.ucOut}</div><div class="knum em">${S.en.uC.toFixed(2)} V</div></div>
@@ -1621,8 +1445,8 @@ function renderChallenge() {
     el.innerHTML = `<div class="ch-end">
       <h2>${L.chDone}</h2>
       <div class="ch-big">${S.ch.score} / ${QS.length}</div>
-      <p style="color:var(--muted);margin-bottom:18px;font-size:15px">${L.chMsg(S.ch.score, QS.length)}</p>
-      <button type="button" class="pbtn" id="chRe" style="max-width:240px" aria-label="${L.chRe}">${L.chRe}</button>
+      <p class="note" style="margin-bottom:16px">${L.chMsg(S.ch.score, QS.length)}</p>
+      <button type="button" class="btn primary" id="chRe" aria-label="${L.chRe}">${L.chRe}</button>
     </div>`;
     el.querySelector('#chRe').onclick = () => { S.ch = { i:0, score:0, pick:null, done:false }; renderChallenge(); };
     return;
@@ -1631,8 +1455,8 @@ function renderChallenge() {
   const pct = ((S.ch.i + (S.ch.pick !== null ? 1 : 0)) / QS.length) * 100;
   el.innerHTML = `
     <div class="ch-hd">
-      <strong>${L.chT} · ${L.chOf(S.ch.i + 1, QS.length)}</strong>
-      <span class="g-badge">${L.chSc(S.ch.score)}</span>
+      <h2>${L.chT} · ${L.chOf(S.ch.i + 1, QS.length)}</h2>
+      <span class="val">${L.chSc(S.ch.score)}</span>
     </div>
     <div class="ptrack" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><div class="pfill" style="width:${pct}%"></div></div>
     <div class="ch-q">${S.lang === 'ar' ? mathText(q.ar) : q.en}</div>
@@ -1647,7 +1471,7 @@ function renderChallenge() {
         <span class="ch-key">${key}</span><span dir="auto">${o}</span></button>`;
     }).join('')}</div>
     <div class="ch-fb ${S.ch.pick!==null?'show':''}" aria-live="polite">${S.ch.pick === null ? '' : feedback(S.ch.pick === q.ans) + (S.lang==='ar'?mathText(q.eAr):q.eEn)}</div>
-    ${S.ch.pick!==null?`<button type="button" class="pbtn" id="chNx" style="max-width:240px" aria-label="${S.ch.i===QS.length-1?L.chEnd:L.chNext}">${S.ch.i===QS.length-1?L.chEnd:L.chNext}</button>`:''}`;
+    ${S.ch.pick!==null?`<button type="button" class="btn primary" id="chNx" aria-label="${S.ch.i===QS.length-1?L.chEnd:L.chNext}">${S.ch.i===QS.length-1?L.chEnd:L.chNext}</button>`:''}`;
   el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
     const p = +b.dataset.o; S.ch.pick = p;
     if (p === q.ans) { S.ch.score++; beep(760, 0.08); } else beep(230, 0.1, 'sawtooth');
@@ -1680,7 +1504,7 @@ function resizeAll() {
 }
 
 function renderOnce() {
-  if (S.tab >= 4) return;
+  if (S.tab >= 4 || !booted) return;
   if (S.simple2D || !S.glOK) draw2D();
   else update3DScene(0);
   drawScope();
@@ -1700,25 +1524,15 @@ function remember(key, value) {
 
 function bindEvents() {
   document.getElementById('btnLang').onclick = () => { S.lang = S.lang === 'en' ? 'ar' : 'en'; remember('site-lang', S.lang); renderChrome(); renderOnce(); };
-  document.getElementById('btnTheme').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; remember('site-theme', S.theme); applyTheme3D(); renderChrome(); renderOnce(); };
   document.getElementById('btnSound').onclick = () => { S.sound = !S.sound; if (S.sound) beep(520, 0.06); renderChrome(); };
   document.getElementById('btn3D').onclick = () => { if (S.glOK) S.simple2D = !S.simple2D; renderChrome(); renderOnce(); };
   document.getElementById('btnLbl').onclick = () => { S.labels = !S.labels; renderChrome(); renderOnce(); };
   document.getElementById('btnCam').onclick = resetView;
 
-  const tabBtns = Array.from(document.querySelectorAll('#tabsBar .tab'));
-  tabBtns.forEach((b, idx) => {
-    b.onclick = () => { S.tab = idx; meterKey = ''; beep(480, 0.04); renderChrome(); resizeAll(); };
-    b.onkeydown = e => {
-      const rtl = S.lang === 'ar';
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        const dir = (e.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1);
-        const next = (idx + dir + tabBtns.length) % tabBtns.length;
-        tabBtns[next].focus(); tabBtns[next].click();
-      }
-    };
-  });
+  // the top-bar Dark button (lab-guide.js) sets data-theme; the 3D scene and the graphs follow it
+  const follow = () => { const n = isDark() ? 'dark' : 'light'; if (n === S.theme) return; S.theme = n; applyTheme3D(); renderOnce(); };
+  new MutationObserver(follow).observe(root, { attributeFilter: ['data-theme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', follow);
 
   document.getElementById('gBack').onclick = () => { if (S.gIdx[S.tab] > 0) { S.gIdx[S.tab]--; renderGuided(); } };
   document.getElementById('gNext').onclick = () => { if (S.gIdx[S.tab] < GUIDED[S.tab].length - 1) { S.gIdx[S.tab]++; renderGuided(); } };
@@ -1788,6 +1602,7 @@ function bindEvents() {
     else if (!S.reducedMotion) startLoop();
   });
   window.addEventListener('resize', resizeAll);
+  new ResizeObserver(resizeAll).observe(document.getElementById('vp'));   // the dock below can grow with a longer answer
 }
 
 let lastT = performance.now(), uiTick = 0, rafId = 0;
@@ -1802,7 +1617,7 @@ function startLoop() {
 function loop(now) {
   if (document.hidden || S.reducedMotion) { rafId = 0; return; }
   rafId = requestAnimationFrame(loop);
-  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  const dt = Math.max(0, Math.min(0.05, (now - lastT) / 1000)); lastT = now;
 
   if (S.tab === 1 && S.rc.run) {
     const { tau, Ro } = calcRC(), maxT = Math.max(5.5 * tau, 0.5);
@@ -1835,32 +1650,35 @@ function loop(now) {
   }
 }
 
-/* ==== 11. BOOT ON WINDOW LOAD ==== */
+/* ==== 11. SCREENS, RESET, START ==== */
+LAB.onScreen = id => {
+  S.tab = Math.max(0, SCREENS.indexOf(id)); meterKey = ''; orb.drag = false;
+  if (booted) { beep(480, 0.04); renderChrome(); resizeAll(); }
+};
+/* the round Reset button: put this screen back to the start */
+LAB.reset = () => {
+  if (S.tab === 4) { S.ch = { i:0, score:0, pick:null, done:false }; renderChallenge(); return; }
+  S.gIdx[S.tab] = 0;
+  Object.keys(S.gAns).forEach(k => { if (k.startsWith(S.tab + '-')) delete S.gAns[k]; });
+  if (S.tab === 0) S.pp = { S:200, d:2.0, diel:'air', U:12 };
+  else if (S.tab === 1) { Object.assign(S.rc, { E:12, R:10, C:100 }); setRC('charge', true); }
+  else if (S.tab === 2) S.grp = { mode:'series', C1:60, C2:30, U:12 };
+  else { Object.assign(S.en, { C:1000, U:12, R:500 }); rechargeLamp(true); }
+  meterKey = ''; resetView(); renderChrome(); renderOnce();
+};
 window.onload = function () {
-  try {
-    if (localStorage.getItem('site-lang') === 'ar') S.lang = 'ar';
-    if (localStorage.getItem('site-theme') === 'dark') S.theme = 'dark';
-  } catch (_) {}
-  // Select the full view through the guide's existing phase control.
-  document.querySelector('.lg-nav [data-ph="lab"]')?.click();
-  const help = document.querySelector('.lg-help');
-  if (help) document.getElementById('topToggles').appendChild(help);
-  const guide = document.querySelector('.lg-btn');
-  if (guide) {
-    guide.lang = 'en';
-    guide.dir = 'ltr';
-    // The shared script finishes placing the guide on its next task.
-    setTimeout(() => document.getElementById('topToggles').appendChild(guide), 0);
-  }
+  try { if (localStorage.getItem('site-lang') === 'ar') S.lang = 'ar'; } catch (_) {}
   init3D();
   bindEvents();
   setRC('charge', true);
   rechargeLamp(false);
+  booted = true;
   renderChrome();
   resizeAll();
   if (!S.reducedMotion) startLoop(); else renderOnce();
 };
 })();
 </script>
+<script src="lab-guide.js" defer></script>
 </body>
 </html>

@@ -35,6 +35,7 @@ def labs():
 
 def page_title(src):
     t = html.unescape(re.search(r'<title>([^<]*)</title>', src).group(1))
+    t = re.sub(r' · Grade \d.*$', '', t)  # the grade and module have their own lines on the picture
     return re.sub(r'^Hands-On Lab:\s*', '', t)
 
 def page_desc(stem, src, inf):
@@ -138,6 +139,7 @@ async def main(only):
                 alt = 'Four of the science simulations by Mr Khaled'
             else:
                 inf = info[stem]; title = page_title(src)
+                if 'hand-kit' not in src and 'getUserMedia' not in src: inf['cam'] = False  # no camera on this page
                 desc = page_desc(stem, src, inf)
                 doc = card_html(stem, inf, title)
                 alt = f'{title}: a picture of the lab'

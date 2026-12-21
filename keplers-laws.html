@@ -1,5 +1,4 @@
-<!doctype html><html><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-</head><body>
+<!doctype html><html lang="en" class="stage-ui"><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kepler's Laws Lab</title>
 <meta name="description" content="Drag a planet to make your own orbit and test all three of Kepler&#x27;s laws, from Mars moving backward to Jupiter&#x27;s moons.">
 <!-- og -->
@@ -17,428 +16,343 @@
 <!-- /og -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
+<script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
-/* Page: title, five tabs that follow the lesson, then a PhET-style black stage for each part.
-   On wide screens the grey control panels float over the stage (left: graphs and values, right: checkboxes,
-   bottom: play controls). On narrow screens they stack under the stage. Lesson text and questions sit below. */
-:root{
-  --bg:#F3F4F9; --surface:#FFFFFF; --ink:#151A3A; --muted:#545A78; --line:#D7DAE8;
-  --accent:#A86406; --amber:#F2A93B;
-  --display:"Source Serif 4",Georgia,"Times New Roman",serif;
-  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0B0E22; --surface:#151A38; --ink:#E9EBF7; --muted:#A3A8C6; --line:#2A3058;
-    --accent:#F2B04E; --amber:#F2A93B; color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0B0E22; --surface:#151A38; --ink:#E9EBF7; --muted:#A3A8C6; --line:#2A3058;
-  --accent:#F2B04E; --amber:#F2A93B; color-scheme:dark;
-}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
-.wrap{max-width:1200px;margin-inline:auto;padding-inline:clamp(16px,3vw,32px);padding-block:28px 48px;display:flex;flex-direction:column;gap:16px}
-.eyebrow{margin:0;font-family:var(--mono);font-size:.8125rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-h1{margin:.2em 0 .2em;font-family:var(--display);font-weight:700;font-size:clamp(2rem,5vw,3rem);line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
-p{margin:0}
-.lede{max-width:70ch;color:var(--muted);font-size:1.05rem}
-:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-@media (max-width:900px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:520px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.tab{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;
-  padding:9px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:1px;min-width:0}
-.tab small{font-family:var(--mono);font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.tab b{font-size:.98rem;line-height:1.25}
-.tab:hover{border-color:var(--ink)}
-.tab[aria-selected="true"]{border-color:var(--amber);box-shadow:inset 0 -4px 0 var(--amber)}
-.panel{display:flex;flex-direction:column;gap:14px}
-
-/* ---------- PhET-style stage ---------- */
-.sim{position:relative;background:#000;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;gap:8px;
-  padding-bottom:10px;color:#fff;font:14px/1.3 var(--body)}
-.sim .stagecv{display:block;width:100%;background:#000;touch-action:none;order:0}
-.sim .ovl,.sim .ovr{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;padding:0 8px;align-items:start}
-.sim .ovb{order:1;align-self:center}
-.sim .sw-box{order:2;align-self:center}
-.sim .ovr{order:3}
-.sim .ovl{order:4}
-.sim.wide{display:block;padding:0}
-.sim.wide .ovl{position:absolute;left:10px;top:10px;width:224px;display:flex;flex-direction:column;align-items:stretch;padding:0}
-.sim.wide .ovr{position:absolute;right:10px;top:10px;width:212px;display:flex;flex-direction:column;align-items:stretch;padding:0}
-.sim.wide .ovb{position:absolute;bottom:10px;left:calc(234px + (100% - 456px) / 2);transform:translateX(-50%)}
-.sim.wide .sw-box{position:absolute;left:244px;bottom:12px}
-.sim.flow .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px}
-.sim.flow canvas{display:block;width:100%;background:#000}
-@media (max-width:640px){.sim.flow .pair{grid-template-columns:minmax(0,1fr)}}
-.prow{display:flex;flex-wrap:wrap;gap:8px;padding:0 10px;align-items:flex-start}
-.prow > .pp{flex:1 1 240px}
-.prow > .ovb{flex:0 0 auto;align-self:center;margin-inline:auto}
-
-.pp{background:#142127;border:1px solid #2E434B;border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:5px;min-width:0;color:#E6EEF0}
-.pp h4{margin:0 0 2px;font-size:15px;font-weight:700;text-align:center}
-.pp hr{border:0;border-top:1px solid #2E434B;margin:3px 0;width:100%}
-.pp p{font-size:13.5px}
-.pp canvas{display:block;width:100%}
-.ck{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:26px}
-.ck input{width:18px;height:18px;margin:0;flex:none;accent-color:#56C3DF;cursor:pointer}
-.ck > span{flex:1}
-.ck.sub{padding-left:25px}
-.ck.off{opacity:.4;cursor:default}
-.ic{width:30px;height:14px;flex:none}
-.sqb{font:700 13.5px var(--body);color:#E6EEF0;background:#1A2A31;border:1.5px solid #3A515A;border-radius:999px;padding:6px 12px;cursor:pointer}
-.sqb:hover{border-color:#56C3DF;color:#56C3DF}
-.sqb:disabled{opacity:.4;cursor:default;border-color:#3A515A;color:#E6EEF0}
-.pp select,.pp input[type=number]{font:14px var(--body);color:#E6EEF0;background:#0F1B20;border:1.5px solid #3A515A;border-radius:8px;padding:4px 6px;width:100%;min-width:0}
-.pp input[type=range]{width:100%;margin:0;height:24px;accent-color:#56C3DF}
-.vals{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0}
-.vals dt{font-weight:700}
-.vals dd{margin:0;text-align:right;font-family:var(--data,ui-monospace,monospace);font-size:13.5px}
-.stepper{display:flex;align-items:center;justify-content:center;gap:12px}
-.stepper output{font-size:20px;font-weight:700;min-width:2ch;text-align:center}
-.stepper .sqb{width:30px;padding:3px 0}
-.phead{display:flex;align-items:center;justify-content:center;position:relative;min-height:22px}
-.coll{position:absolute;left:0;top:0;width:24px;height:24px;padding:0;font:700 15px/1 var(--body);color:#E6EEF0;background:#1A2A31;border:1.5px solid #3A515A;border-radius:6px;cursor:pointer}
-.ratio{margin:0;text-align:center;font:13px var(--data,ui-monospace,monospace)}
-.gwrap{display:grid;grid-template-columns:32px minmax(0,1fr);gap:4px}
-.vbtns{display:flex;flex-direction:column;justify-content:space-around;gap:4px}
-.hbtns{display:flex;justify-content:space-around;gap:4px;padding-left:36px}
-.pw{font:700 13px var(--body);color:#E6EEF0;background:#1A2A31;border:1.5px solid #3A515A;border-radius:6px;padding:3px 0;cursor:pointer;min-width:30px}
+/* Stage layout (DESIGN.md §1, §6). Colours, type and controls come from site.css.
+   Space is black in light and dark mode, so the scene and the graphs that float on it keep their own colours:
+   a orange, b green, c purple, velocity green, gravity blue. The swatches in the panel show the same colours. */
+.cap{flex:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0;font-size:14px;line-height:1.4;color:var(--muted)}
+.cap h2{margin:0;font:700 16px/1.3 var(--body);color:var(--ink)}
+.scene .cvbox{position:absolute;inset:0}
+.scene .cvbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.scene .pair{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#262a30}
+.scene .pair .cvbox{position:relative;inset:auto;background:#0a0b0d;min-width:0}
+/* graphs and the stopwatch float on the dark scene */
+.over{background:rgba(20,33,39,.94);border:1px solid #2E434B;border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:6px;color:#E6EEF0;font-size:14px;line-height:1.35}
+.over h3{margin:0;font:700 14.5px/1.3 var(--body);text-align:center;color:#fff}
+.over canvas{display:block;width:100%}
+.ovl{position:absolute;left:12px;top:12px;bottom:12px;width:242px;display:flex;flex-direction:column;gap:10px;z-index:1;overflow:auto;pointer-events:none}
+.ovl>*{pointer-events:auto;flex:none}
+.sw-box{margin-top:auto}
+.over .ck{display:flex;align-items:center;gap:8px;min-height:28px;cursor:pointer}
+.over .ck input{width:18px;height:18px;margin:0;flex:none;accent-color:#56C3DF}
+.sqb,.pw,.coll{font:700 13.5px/1.2 var(--body);color:#E6EEF0;background:#1A2A31;border:1.5px solid #4A636D;border-radius:8px;min-height:34px;padding:4px 12px;cursor:pointer}
+.sqb:hover,.pw:hover,.coll:hover{border-color:#56C3DF;color:#9BE0F2}
+.pw{padding:4px 0;min-width:34px}
 .pw[aria-pressed="true"]{background:#56C3DF;border-color:#56C3DF;color:#06222B}
-.ticks{position:relative;height:16px;font-size:.8125rem;color:#C9D4D8;margin:0 8px}
-.ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
-.okmsg{margin:0;color:#7CFF7C;font-weight:700;font-size:13px}
-.tmsg{margin:0;color:#C9D4D8;font-size:.8125rem}
-.omsg{margin:0;color:#FF8A80;font-weight:700;font-size:13px}
-.omsg:empty,.okmsg:empty,.tmsg:empty{display:none}
-.zoomrow{display:flex;align-items:center;gap:6px}
-.zb{width:28px;height:28px;flex:none;border-radius:50%;padding:0;font:700 16px/1 var(--body);color:#E6EEF0;background:#1A2A31;border:1.5px solid #3A515A;cursor:pointer}
-.resetRow{display:flex;justify-content:flex-end}
-.resetAll{width:46px;height:46px;border-radius:50%;padding:0;border:0;cursor:pointer;display:grid;place-items:center;background:#F59E5B}
-.resetAll:hover{background:#F8B37D}
-.resetAll svg{width:60%;height:60%}
-.playbar{display:flex;align-items:center;gap:14px}
-.pbtns{display:flex;align-items:center;gap:8px}
-.rb{width:40px;height:40px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;background:#56C3DF;color:#06222B}
-.rb:hover{background:#7FD3E9}
-.rb:focus-visible,.resetAll:focus-visible,.sqb:focus-visible,.pw:focus-visible{outline:3px solid #F59E5B;outline-offset:2px}
-.rb.big{width:54px;height:54px}
-.rb svg{width:56%;height:56%}
-.spd{display:flex;flex-direction:column;gap:0;font-size:13px}
-.spd label{display:flex;align-items:center;gap:5px;cursor:pointer}
-.spd input{margin:0;accent-color:#56C3DF}
-.swread{font:600 16px var(--data,ui-monospace,monospace);background:#0F1B20;color:#E6EEF0;border:1.5px solid #3A515A;border-radius:8px;padding:2px 8px;text-align:right;min-width:120px}
-.swbtns{display:flex;gap:6px}
-.swbtns .sqb{flex:1}
-.status{align-self:flex-start;font-weight:700;padding:.3em .8em;border-radius:999px;border:2px solid #3A515A;color:#C9D4D8}
-.status.hot{background:#F2A93B;border-color:#F2A93B;color:#1D1400}
-.pp table.data{width:100%;border-collapse:collapse;font-size:13px}
-.pp table.data th,.pp table.data td{padding:5px 5px;border-bottom:1px solid #555;text-align:right}
-.pp table.data th{color:#BBB;font-weight:700;font-size:.8125rem}
-.pp table.data th:first-child,.pp table.data td:first-child{text-align:left}
-.pp table.data td{font-family:ui-monospace,Menlo,Consolas,monospace;color:#FFF}
-.pp table.data td:first-child{font-family:var(--body);font-weight:700}
-.pp table.data td:last-child{color:#FFE36E}
-.tablewrap{overflow-x:auto}
+.over :focus-visible{outline-color:#F59E5B}
+.phead{display:flex;align-items:center;justify-content:center;position:relative;min-height:30px}
+.coll{position:absolute;left:0;top:0;width:30px;min-height:30px;padding:0}
+.ratio{margin:0;text-align:center;font:500 13px/1.4 var(--data)}
+.gwrap{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px}
+.vbtns{display:flex;flex-direction:column;justify-content:space-around;gap:4px}
+.hbtns{display:flex;justify-content:space-around;gap:4px;padding-left:38px}
+.swrow{display:flex;align-items:center;gap:6px}.swrow .sqb{padding:4px 8px}
+.swread{flex:1;font:600 14px/1.2 var(--data);white-space:nowrap;background:#0F1B20;border:1.5px solid #3A515A;border-radius:8px;padding:8px 7px;text-align:right}
+/* play controls: one bar that moves to the open screen */
+.playbar,.pbtns,.zoomrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.playbar .btn{padding:0 13px}.playbar .btn svg{width:20px;height:20px;flex:none}
+.stage-ui .btn.go{background:var(--accent-primary);border-color:var(--accent-primary);color:var(--accent-on-primary);min-width:98px}
+.stage-ui .btn.go:hover{background:var(--accent-primary-hover);border-color:var(--accent-primary-hover)}
+.spd label{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 11px;border-radius:7px;font:700 14px/1 var(--body);color:var(--muted);cursor:pointer}
+.spd input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.spd label:has(input:checked){background:var(--surface);color:var(--accent-primary);box-shadow:inset 0 -2px 0 var(--accent-primary),0 0 0 1px var(--line)}
+.spd label:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:1px}
+.zoomrow{flex-wrap:nowrap}.zoomrow span{font-weight:700;font-size:14px;color:var(--muted)}
+.stage-ui .zoomrow .btn{width:44px;padding:0;font-size:18px}
+.zoomrow input{width:104px;margin:0}
+.two{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px!important}
+.stage-ui .panel .chk label{gap:8px;font-size:14px;line-height:1.2}
+.chk label.off{opacity:.45;cursor:default}
+.chk label.wide{grid-column:1/-1}
+.ic{width:32px;height:18px;flex:none;margin-inline-start:auto;background:#0a0b0d;border-radius:5px;padding:2px 4px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--border-strong);margin-inline-end:6px;vertical-align:-1px}
+.read{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.cell{grid-column:span 2;background:var(--bg-subtle);border:1px solid var(--line);border-radius:var(--r-ctl);padding:6px 9px;min-width:0}
+.cell.half{grid-column:span 3}
+.cell .k{font-size:13px;line-height:1.3;color:var(--muted)}
+.cell .v{font:600 15px/1.35 var(--data);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stage-ui .status.hot{background:var(--hint-bg);color:var(--hint-fg);border-color:var(--hint-border)}
+.stage-ui .panel select,.calc input{font:600 15px/1.2 var(--body);color:var(--ink);background:var(--surface);border:1.5px solid var(--border-strong);border-radius:var(--r-ctl);min-height:40px;padding:4px 8px;width:100%;min-width:0}
+.calc input{font-family:var(--data)}
+.okmsg,.tmsg,.omsg{margin:0;font-size:13.5px;line-height:1.35}
+.okmsg{color:var(--ok-fg);font-weight:700}.okmsg::before{content:"✓ "}.tmsg{color:var(--muted)}.omsg{color:var(--bad-fg);font-weight:700}
+:is(.okmsg,.tmsg,.omsg):empty{display:none}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:14.5px}
+.stepper>span{display:flex;align-items:center;gap:8px}
+.stage-ui .stepper .btn{width:38px;padding:0}
+.stepper b{font:600 17px/1 var(--data);min-width:2ch;text-align:center}
+.slider input[type=range]{width:100%;margin:0}
+.ticks{position:relative;height:17px;font-size:13px;color:var(--muted);margin:0 9px}
+.ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.ticks span:last-child{transform:translateX(-85%)}
+.data{width:100%;border-collapse:collapse;font-size:13.5px}
+.data :is(th,td){padding:4px 3px;border-bottom:1px solid var(--line);text-align:right}
+.data th{color:var(--muted);font-size:13px;line-height:1.25;vertical-align:bottom}
+.data :is(th,td):first-child{text-align:left}
+.data td{font-family:var(--data)}.data td:first-child{font:700 13.5px var(--body)}
+.data td:last-child{color:var(--accent);font-weight:600}
+.calc{display:flex;flex-direction:column;gap:8px}
 .calc .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.calc label{display:flex;flex-direction:column;gap:3px;font-size:.8125rem;font-weight:700}
-.steps{font:13px ui-monospace,Menlo,Consolas,monospace;background:#151515;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
-.steps b{font-family:var(--body);color:#FFE36E}
+.calc label{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;font-size:13.5px;font-weight:700}
+.steps{font:500 13px/1.4 var(--data);background:var(--bg-subtle);border-radius:var(--r-ctl);padding:8px 10px;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.steps b{font-family:var(--body);color:var(--accent)}
+.qs ol{margin:4px 0 0;padding-inline-start:1.3em;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.stage-ui .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.stage-ui .solo .btn{white-space:normal;line-height:1.25}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
+.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 18px}
+.exgrid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14.5px}
+.exgrid label>span:last-child{display:flex;align-items:center;gap:6px;font:600 14px var(--data);color:var(--muted)}
+.exgrid :is(input,select){font:600 16px var(--data);width:8em;max-width:100%;min-height:44px;padding:6px 10px;border:1.5px solid var(--border-strong);border-radius:var(--r-ctl);background:var(--surface);color:var(--ink)}
+.exgrid select{width:100%;font-family:var(--body)}
+.exgrid input[aria-invalid="true"]{border-color:var(--bad)}
+.exq h3{margin:0 0 6px;font-size:1rem}.exq p{margin:0 0 6px}.exq ol{margin:0;padding-inline-start:1.4em}
+.src{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+#p-moons{--panel-w:348px}
+@media (min-width:861px) and (pointer:fine){html.stage-ui body .panel .slider input[type=range]{height:24px;min-height:24px}html.stage-ui body .panel .group{gap:7px;padding-block:9px 10px}.stage-ui .panel .chk label{min-height:28px}html body .panel .slider .nb{min-height:34px;padding-block:3px}}
+@media (min-width:1700px){.ovl{width:280px}.over,.data{font-size:15px}.ratio{font-size:14.5px}}
+@media (max-width:860px){
+ html.stage-ui .scene{aspect-ratio:auto;max-height:none;display:flex;flex-direction:column}
+ .scene .cvbox,.scene .pair .cvbox{position:relative;inset:auto;aspect-ratio:1/1;flex:none}
+ .scene .pair{position:static;grid-template-columns:minmax(0,1fr)}.scene .pair .cvbox+.cvbox{aspect-ratio:4/3}
+ .ovl{position:static;width:auto;overflow:visible}.ovl:not(:has(.over:not([hidden]))){display:none}.over{padding:12px 14px}
+ .over canvas{max-width:320px;margin-inline:auto}.gwrap canvas{max-width:none}
+ .sqb,.pw{min-height:44px;min-width:44px}.gwrap{grid-template-columns:44px minmax(0,1fr)}.hbtns{padding-left:48px}
+ .coll{width:44px;min-height:44px}.phead{min-height:44px}.swrow{justify-content:center}.over .ck{min-height:44px}
+ .playbar{width:100%;justify-content:center}.zoomrow{flex:1 1 100%;justify-content:center}.zoomrow input{flex:1;max-width:190px}
+ .spd label{min-height:44px}.stage-ui .stepper .btn{width:44px}.stage-ui .btn.small{min-height:44px}.stage-ui .panel .chk label{min-height:44px}
+}
+</style><link rel="stylesheet" href="site.css">
+</head><body>
 
-/* ---------- lesson text under the stage ---------- */
-.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px;align-items:start}
-.below.one{grid-template-columns:minmax(0,1fr)}
-@media (max-width:820px){.below{grid-template-columns:minmax(0,1fr)}}
-.law{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:12px;padding:14px 16px;
-  font-family:var(--display);font-size:1.1rem;font-weight:600;line-height:1.38}
-.law small{display:block;margin-top:6px;font-family:var(--body);font-weight:400;font-size:.93rem;color:var(--muted)}
-.excard+.excard{margin-top:14px}.exhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.exbtns{display:flex;gap:8px;flex-wrap:wrap}
-.exb{font:700 14px var(--body);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}.exb.pri,.exb[aria-pressed="true"]{background:#0A6A88;color:#fff;border-color:transparent}
-.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 18px}.exgrid[hidden]{display:none}
-.exgrid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}.exgrid label>span{display:flex;align-items:center;gap:6px;font:600 14px var(--mono,monospace);color:var(--muted)}
-.exgrid input,.exgrid select{font:600 15px var(--mono,monospace);width:7.5em;padding:7px 9px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}.exgrid select{width:100%}.exgrid input[aria-invalid="true"]{border-color:#C0392B}
-.try{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
-.try h3{margin:0 0 6px;font-family:var(--display);font-size:1.15rem}
-.try ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:5px;max-width:84ch}
-.foot{font-size:.84rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;max-width:92ch}
-#main{display:inherit;flex-direction:column;grid-template-columns:minmax(0,1fr);row-gap:inherit}
-</style>
-<link rel="stylesheet" href="site.css">
+<header class="topbar">
+ <a class="tb-back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+ <h1>Kepler’s Laws</h1>
+ <span class="tb-tag">Physics · G10</span>
+ <span class="tb-space"></span>
+ <button class="tb-btn" type="button" data-tool="fs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Full screen</span></button>
+ <button class="tb-btn" type="button" data-tool="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span>Dark</span></button>
+</header>
 
-<div class="wrap" id="app">
-<style>.mk-home{display:flex;width:fit-content;align-items:center;gap:6px;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:inherit;opacity:.78;text-decoration:none;padding:8px 14px;border:1.5px solid currentColor;border-radius:999px;margin:0 0 6px}.mk-home:hover,.mk-home:focus-visible{opacity:1}</style><a class="mk-home" href="index.html"><span aria-hidden="true">&larr;</span> All simulations</a>
-  <header>
-    <p class="eyebrow">Grade 10 Physics · Module 7, Lesson 1 · Planetary Motion and Gravitation</p>
-    <h1>Kepler's Laws Lab</h1>
-    <p class="lede">Start with the puzzle of Mars moving backward, then test each of Kepler's three laws. Drag the planet, or the “V” handle on its green velocity arrow, to make your own orbit.</p>
-  </header>
-
-  <main id="main">
-  <div class="tabs" role="tablist" aria-label="Parts of the lab">
-    <button class="tab" role="tab" id="t-retro" aria-controls="p-retro" aria-selected="true"><small>Session 1 warm-up</small><b>Why does Mars go backward?</b></button>
-    <button class="tab" role="tab" id="t-first" aria-controls="p-first" aria-selected="false" tabindex="-1"><small>Session 1 · Law of Ellipses</small><b>First Law</b></button>
-    <button class="tab" role="tab" id="t-second" aria-controls="p-second" aria-selected="false" tabindex="-1"><small>Session 2 · Law of Equal Areas</small><b>Second Law</b></button>
-    <button class="tab" role="tab" id="t-third" aria-controls="p-third" aria-selected="false" tabindex="-1"><small>Session 3 · Law of Periods</small><b>Third Law</b></button>
-    <button class="tab" role="tab" id="t-moons" aria-controls="p-moons" aria-selected="false" tabindex="-1"><small>Session 3 · worked example</small><b>Jupiter's moons</b></button>
-    <button class="tab" role="tab" id="t-ex" aria-controls="p-ex" aria-selected="false" tabindex="-1"><small>Practice</small><b>Your exercise</b></button>
-  </div>
-
-  <!-- ================= WARM-UP: RETROGRADE ================= -->
-  <section class="panel" id="p-retro" role="tabpanel" aria-labelledby="t-retro">
-    <div class="sim flow">
-      <div class="pair">
-        <canvas id="cRetro" role="img" aria-label="Top view of the Sun, Earth and Mars, with a line of sight from Earth through Mars to the distant stars"></canvas>
-        <canvas id="cRetroPlot" role="img" aria-label="Graph of where Mars appears among the stars against time"></canvas>
-      </div>
-      <div class="prow">
-        <div class="pp">
-          <span class="status" id="retroStatus">Mars appears to move forward</span>
-          <p>Earth (inner orbit) moves faster than Mars (outer orbit). Follow the line of sight from Earth through Mars to the distant stars.</p>
-          <label class="ck"><input type="checkbox" id="rLine" checked><span>Line of sight</span></label>
-          <label class="ck"><input type="checkbox" id="rTrail" checked><span>Mark where Mars appears among the stars</span></label>
-        </div>
-        <div class="pp">
-          <dl class="vals">
-            <dt>Time</dt><dd id="rTime">0.00 years</dd>
-            <dt>Mars seen moving</dt><dd id="rDir">forward</dd>
-            <dt>Earth's period</dt><dd>1.00 year</dd>
-            <dt>Mars's period</dt><dd>1.88 years</dd>
-          </dl>
-        </div>
-        <div class="ovb" id="ovb-retro"></div>
-      </div>
-    </div>
-    <div class="below one">
-      <div class="try">
-        <h3>Think-pair-share</h3>
-        <ol>
+<main class="screens" id="main">
+<!-- ===== WARM-UP: RETROGRADE ===== -->
+<section class="screen" id="p-retro" data-screens="retro">
+ <div class="play">
+  <div class="cap"><h2>Why does Mars go backward?</h2><span>Earth (inner orbit) moves faster than Mars (outer orbit). Follow the line of sight from Earth through Mars to the distant stars.</span></div>
+  <div class="scene dark"><div class="pair">
+   <div class="cvbox"><canvas id="cRetro" role="img" aria-label="Top view of the Sun, Earth and Mars, with a line of sight from Earth through Mars to the distant stars"></canvas></div>
+   <div class="cvbox"><canvas id="cRetroPlot" role="img" aria-label="Graph of where Mars appears among the stars against time"></canvas></div>
+  </div></div>
+  <div class="transport" id="ovb-retro"></div>
+ </div>
+ <aside class="panel">
+  <section class="group"><h2>What you see from Earth</h2>
+   <div class="status" id="retroStatus">Mars appears to move forward</div>
+   <div class="read">
+    <div class="cell half"><div class="k">Time</div><div class="v" id="rTime">0.00 years</div></div>
+    <div class="cell half"><div class="k">Mars seen moving</div><div class="v" id="rDir">forward</div></div>
+    <div class="cell half"><div class="k">Earth's period</div><div class="v">1.00 year</div></div>
+    <div class="cell half"><div class="k">Mars's period</div><div class="v">1.88 years</div></div>
+   </div>
+  </section>
+  <section class="group"><h2>Show</h2><div class="chk">
+   <label class="ck"><input type="checkbox" id="rLine" checked><span>Line of sight</span></label>
+   <label class="ck"><input type="checkbox" id="rTrail" checked><span>Mark where Mars appears among the stars</span></label>
+  </div></section>
+  <section class="group qs"><h2>Think-pair-share</h2><ol>
           <li>Pause the moment the graph turns amber. Where is Earth compared with Mars?</li>
           <li>Look at the view from above. Does Mars ever really move backward along its orbit?</li>
           <li>Why could a model with Earth fixed at the centre not explain this easily?</li>
-        </ol>
-      </div>
-    </div>
-  </section>
+        </ol></section>
+ </aside>
+</section>
 
-  <!-- ================= FIRST LAW ================= -->
-  <section class="panel" id="p-first" role="tabpanel" aria-labelledby="t-first" hidden>
-    <div class="sim lawsim">
-      <canvas class="stagecv" id="cFirst" role="img" aria-label="A planet on an elliptical orbit around a star. Drag the planet or its velocity arrow to change the orbit."></canvas>
-      <div class="ovl">
-        <div class="pp" id="eccPanel" hidden>
-          <h4>Eccentricity = c / a</h4>
-          <canvas id="cEcc" role="img" aria-label="Eccentricity scale from 0 to 1 comparing this orbit with Earth, Mercury, Eris, Nereid and Halley's comet"></canvas>
-        </div>
-        <div class="pp">
-          <h4>Orbit values</h4>
-          <dl class="vals">
-            <dt style="color:#FF8C1A">a</dt><dd id="f1a">–</dd>
-            <dt style="color:#A7E86A">b</dt><dd id="f1b">–</dd>
-            <dt style="color:#D1A8FF">c</dt><dd id="f1c">–</dd>
-            <dt>e = c/a</dt><dd id="f1e">–</dd>
-            <dt style="color:#E2C291">d₁ + d₂</dt><dd id="f1d">–</dd>
-          </dl>
-        </div>
-      </div>
-      <div class="ovr" id="ovr-first">
-        <div class="pp">
-          <label class="ck"><input type="checkbox" id="f1Foci"><span>Foci</span><svg class="ic" viewBox="0 0 30 14" aria-hidden="true"><path d="M10 2l10 10M20 2L10 12" stroke="#4C8BFF" stroke-width="2.6"/></svg></label>
-          <label class="ck sub off"><input type="checkbox" id="f1String" disabled><span>String</span><svg class="ic" viewBox="0 0 30 14" aria-hidden="true"><path d="M2 7h26" stroke="#E2C291" stroke-width="2.4" stroke-dasharray="4 3"/></svg></label>
-          <label class="ck"><input type="checkbox" id="f1Axes"><span>Axes</span></label>
-          <label class="ck sub off"><input type="checkbox" id="f1Semi" disabled><span>Semiaxes</span></label>
-          <label class="ck"><input type="checkbox" id="f1Ecc"><span>Eccentricity</span></label>
-        </div>
-      </div>
-      <div class="ovb" id="ovb-first"></div>
-      <div class="sw-box" id="swb-first"></div>
-    </div>
-    <div class="below">
-      <p class="law">“The orbit of a planet is an ellipse, with the Sun at one focus.”<small>Eccentricity e = c / a tells how stretched the ellipse is: 0 is a circle, close to 1 is very stretched.</small></p>
-      <div class="try">
-        <h3>Try this</h3>
-        <ol>
+<!-- ===== FIRST LAW ===== -->
+<section class="screen" id="p-first" data-screens="first" hidden>
+ <div class="play">
+  <div class="cap"><h2>First law: ellipses</h2><span>“The orbit of a planet is an ellipse, with the Sun at one focus.” Drag the planet, or the V on its green arrow.</span></div>
+  <div class="scene dark"><div class="cvbox"><canvas class="stagecv" id="cFirst" role="img" aria-label="A planet on an elliptical orbit around a star. Drag the planet or its velocity arrow to change the orbit."></canvas></div>
+   <div class="ovl"><div class="over" id="eccPanel" hidden>
+    <h3>Eccentricity = c / a</h3>
+    <canvas id="cEcc" role="img" aria-label="Eccentricity scale from 0 to 1 comparing this orbit with Earth, Mercury, Eris, Nereid and Halley's comet"></canvas>
+   </div><div class="sw-box" id="swb-first"></div></div>
+  </div>
+  <div class="transport" id="ovb-first"></div>
+ </div>
+ <aside class="panel">
+  <section class="group"><h2>The ellipse</h2>
+   <div class="chk two">
+    <label class="ck"><input type="checkbox" id="f1Foci"><span>Foci</span><svg class="ic" viewBox="0 0 30 14" aria-hidden="true"><path d="M10 2l10 10M20 2L10 12" stroke="#4C8BFF" stroke-width="2.6"/></svg></label>
+    <label class="ck off"><input type="checkbox" id="f1String" disabled><span>String</span><svg class="ic" viewBox="0 0 30 14" aria-hidden="true"><path d="M2 7h26" stroke="#E2C291" stroke-width="2.4" stroke-dasharray="4 3"/></svg></label>
+    <label class="ck"><input type="checkbox" id="f1Axes"><span>Axes</span></label>
+    <label class="ck off"><input type="checkbox" id="f1Semi" disabled><span>Semiaxes</span></label>
+    <label class="ck wide"><input type="checkbox" id="f1Ecc"><span>Eccentricity</span></label>
+   </div>
+   <div class="read">
+    <div class="cell"><div class="k"><i class="sw" style="background:#FF8C1A"></i>a</div><div class="v" id="f1a">–</div></div>
+    <div class="cell"><div class="k"><i class="sw" style="background:#A7E86A"></i>b</div><div class="v" id="f1b">–</div></div>
+    <div class="cell"><div class="k"><i class="sw" style="background:#D1A8FF"></i>c</div><div class="v" id="f1c">–</div></div>
+    <div class="cell half"><div class="k">e = c/a</div><div class="v" id="f1e">–</div></div>
+    <div class="cell half"><div class="k"><i class="sw" style="background:#E2C291"></i>d₁ + d₂</div><div class="v" id="f1d">–</div></div>
+   </div>
+   <p class="note">e tells how stretched the ellipse is: 0 is a circle, close to 1 is very stretched.</p>
+  </section>
+  <section class="group qs"><details><summary>Try this: 4 questions</summary><ol>
           <li>Turn on Foci, then String. Watch d₁ + d₂ while the planet moves. Does the total change? This is your pins-and-string ellipse lab.</li>
           <li>Drag the velocity arrow until the two foci meet. What is e now, and what shape is the orbit?</li>
           <li>Turn on Eccentricity. Pick Earth, then Mercury, as the Target Orbit and press “Put my planet on this orbit”. Which is more stretched? Compare with the slides (e = 0.1 and e = 0.7).</li>
           <li>Turn on Axes. Is the star at the centre of the ellipse?</li>
-        </ol>
-      </div>
-    </div>
-  </section>
+        </ol></details></section>
+ </aside>
+</section>
 
-  <!-- ================= SECOND LAW ================= -->
-  <section class="panel" id="p-second" role="tabpanel" aria-labelledby="t-second" hidden>
-    <div class="sim lawsim">
-      <canvas class="stagecv" id="cSecond" role="img" aria-label="A planet sweeping out coloured areas in equal times. Drag the planet or its velocity arrow to change the orbit."></canvas>
-      <div class="ovl">
-        <div class="pp">
-          <h4>Period Divisions</h4>
-          <div class="stepper">
-            <button type="button" class="sqb" id="divDn" aria-label="Fewer divisions">◀</button>
-            <output id="divOut" aria-live="polite">4</output>
-            <button type="button" class="sqb" id="divUp" aria-label="More divisions">▶</button>
-          </div>
-          <label class="ck"><input type="checkbox" id="s2Area"><span>Area Values</span></label>
-          <label class="ck"><input type="checkbox" id="s2Time"><span>Time Values</span></label>
-          <label class="ck"><input type="checkbox" id="s2SpeedG"><span>Speed Graph</span></label>
-        </div>
-        <div class="pp">
-          <div class="phead"><button type="button" class="coll" id="areaColl" aria-expanded="true" aria-controls="areaBody" aria-label="Hide the swept area graph">−</button><h4>Swept Area</h4></div>
-          <div id="areaBody" style="display:flex;flex-direction:column;gap:6px">
-            <canvas id="cArea" role="img" aria-label="Bar chart of the area swept in each equal-time division"></canvas>
-            <button type="button" class="sqb" id="erase2">Erase and sweep again</button>
-          </div>
-        </div>
-        <div class="pp" id="speedPanel" hidden>
-          <h4>Speed</h4>
-          <canvas id="cSpeed" role="img" aria-label="Graph of the planet's speed through one orbit"></canvas>
-        </div>
-      </div>
-      <div class="ovr" id="ovr-second">
-        <div class="pp">
-          <label class="ck"><input type="checkbox" id="s2Apo"><span>Apoapsis</span><svg class="ic" viewBox="0 0 30 14" aria-hidden="true"><path d="M10 2l10 10M20 2L10 12" stroke="#00E5FF" stroke-width="2.6"/></svg></label>
-          <label class="ck"><input type="checkbox" id="s2Peri"><span>Periapsis</span><svg class="ic" viewBox="0 0 30 14" aria-hidden="true"><path d="M10 2l10 10M20 2L10 12" stroke="#FFE600" stroke-width="2.6"/></svg></label>
-        </div>
-      </div>
-      <div class="ovb" id="ovb-second"></div>
-      <div class="sw-box" id="swb-second"></div>
+<!-- ===== SECOND LAW ===== -->
+<section class="screen" id="p-second" data-screens="second" hidden>
+ <div class="play">
+  <div class="cap"><h2>Second law: equal areas</h2><span>“An imaginary line from the Sun to a planet sweeps out equal areas in equal intervals of time.”</span></div>
+  <div class="scene dark"><div class="cvbox"><canvas class="stagecv" id="cSecond" role="img" aria-label="A planet sweeping out coloured areas in equal times. Drag the planet or its velocity arrow to change the orbit."></canvas></div>
+   <div class="ovl">
+    <div class="over">
+     <div class="phead"><button type="button" class="coll" id="areaColl" aria-expanded="true" aria-controls="areaBody" aria-label="Hide the swept area graph">−</button><h3>Swept area</h3></div>
+     <div id="areaBody" style="display:flex;flex-direction:column;gap:6px">
+      <canvas id="cArea" role="img" aria-label="Bar chart of the area swept in each equal-time division"></canvas>
+      <button type="button" class="sqb" id="erase2">Erase and sweep again</button>
+     </div>
     </div>
-    <div class="below">
-      <p class="law">“An imaginary line from the Sun to a planet sweeps out equal areas in equal intervals of time.”<small>Near the star the planet moves fast; far away it moves slowly.</small></p>
-      <div class="try">
-        <h3>Speed detective</h3>
-        <ol>
+    <div class="over" id="speedPanel" hidden>
+     <h3>Speed</h3>
+     <canvas id="cSpeed" role="img" aria-label="Graph of the planet's speed through one orbit"></canvas>
+    </div>
+    <div class="sw-box" id="swb-second"></div>
+   </div>
+  </div>
+  <div class="transport" id="ovb-second"></div>
+ </div>
+ <aside class="panel">
+  <section class="group"><h2>Equal times</h2>
+   <div class="stepper"><span id="divLbl">Period divisions</span><span><button type="button" class="btn small" id="divDn" aria-label="Fewer divisions">−</button><b id="divOut" aria-live="polite">4</b><button type="button" class="btn small" id="divUp" aria-label="More divisions">+</button></span></div>
+   <div class="chk two">
+    <label class="ck"><input type="checkbox" id="s2Area"><span>Area values</span></label>
+    <label class="ck"><input type="checkbox" id="s2Time"><span>Time values</span></label>
+    <label class="ck"><input type="checkbox" id="s2Apo"><span>Apoapsis</span><svg class="ic" viewBox="0 0 30 14" aria-hidden="true"><path d="M10 2l10 10M20 2L10 12" stroke="#00E5FF" stroke-width="2.6"/></svg></label>
+    <label class="ck"><input type="checkbox" id="s2Peri"><span>Periapsis</span><svg class="ic" viewBox="0 0 30 14" aria-hidden="true"><path d="M10 2l10 10M20 2L10 12" stroke="#FFE600" stroke-width="2.6"/></svg></label>
+    <label class="ck wide"><input type="checkbox" id="s2SpeedG"><span>Speed graph</span></label>
+   </div>
+   <p class="note">Near the star the planet moves fast; far away it moves slowly.</p>
+  </section>
+  <section class="group qs"><details><summary>Speed detective: 5 questions</summary><ol>
           <li>Before you press play: where will the planet move fastest? Slowest? Turn on Periapsis and Apoapsis, then watch.</li>
           <li>Turn on Area Values. Are the coloured areas equal, even though their shapes are different?</li>
           <li>Turn on Time Values. How long does each division take?</li>
           <li>Turn on Gravity Force. Where is the pull strongest? How does that connect to the speed?</li>
           <li>Tick Always Circular. What happens to the shapes of the areas and to the speed graph?</li>
-        </ol>
-      </div>
-    </div>
-  </section>
+        </ol></details></section>
+ </aside>
+</section>
 
-  <!-- ================= THIRD LAW ================= -->
-  <section class="panel" id="p-third" role="tabpanel" aria-labelledby="t-third" hidden>
-    <div class="sim lawsim">
-      <canvas class="stagecv" id="cThird" role="img" aria-label="A planet orbiting a star with its semi-major axis and period shown. Drag the planet or its velocity arrow to change the orbit."></canvas>
-      <div class="ovl">
-        <div class="pp">
-          <h4 id="graphTitle">T vs a Graph</h4>
-          <p class="ratio" id="ratio" aria-live="polite"></p>
-          <div class="gwrap">
-            <div class="vbtns" role="group" aria-label="Power of the period T" id="yPow">
-              <button type="button" class="pw" data-v="3" aria-pressed="false">T³</button>
-              <button type="button" class="pw" data-v="2" aria-pressed="false">T²</button>
-              <button type="button" class="pw" data-v="1" aria-pressed="true">T</button>
-            </div>
-            <canvas id="cGraph" role="img" aria-label="Graph of the period against the semi-major axis for the planets and your orbits"></canvas>
-          </div>
-          <div class="hbtns" role="group" aria-label="Power of the semi-major axis a" id="xPow">
-            <button type="button" class="pw" data-v="1" aria-pressed="true">a</button>
-            <button type="button" class="pw" data-v="2" aria-pressed="false">a²</button>
-            <button type="button" class="pw" data-v="3" aria-pressed="false">a³</button>
-          </div>
-          <label class="ck"><input type="checkbox" id="t3Planets" checked><span>Show the planets' data</span></label>
-          <button type="button" class="sqb" id="t3Erase">Erase my orbits</button>
-        </div>
-        <div class="pp">
-          <h4>Star Mass</h4>
-          <input type="range" id="mass" min="0.5" max="2" step="0.05" value="1" aria-label="Star mass, in Sun masses">
-          <div class="ticks" aria-hidden="true"><span style="left:0">0.5</span><span style="left:33.33%">Our Sun</span><span style="left:66.67%">1.5</span><span style="left:100%">2.0</span></div>
-        </div>
-      </div>
-      <div class="ovr" id="ovr-third">
-        <div class="pp">
-          <label class="ck"><input type="checkbox" id="t3Axis"><span>Semi-major Axis (a)</span><svg class="ic" viewBox="0 0 30 14" aria-hidden="true"><path d="M2 7h26" stroke="#FF8C1A" stroke-width="3"/></svg></label>
-          <label class="ck"><input type="checkbox" id="t3Per"><span>Period (T)</span><svg class="ic" viewBox="0 0 30 14" aria-hidden="true"><path d="M3 12Q15 -4 27 12" fill="none" stroke="#FFE36E" stroke-width="3"/></svg></label>
-        </div>
-      </div>
-      <div class="ovb" id="ovb-third"></div>
-      <div class="sw-box" id="swb-third"></div>
+<!-- ===== THIRD LAW ===== -->
+<section class="screen" id="p-third" data-screens="third" hidden>
+ <div class="play">
+  <div class="cap"><h2>Third law: periods</h2><span>(T₁ / T₂)² = (r₁ / r₂)³. The square of the period is proportional to the cube of the average distance (the semi-major axis, a).</span></div>
+  <div class="scene dark"><div class="cvbox"><canvas class="stagecv" id="cThird" role="img" aria-label="A planet orbiting a star with its semi-major axis and period shown. Drag the planet or its velocity arrow to change the orbit."></canvas></div>
+   <div class="ovl"><div class="over">
+    <h3 id="graphTitle">T vs a Graph</h3>
+    <p class="ratio" id="ratio" aria-live="polite"></p>
+    <div class="gwrap">
+     <div class="vbtns" role="group" aria-label="Power of the period T" id="yPow">
+      <button type="button" class="pw" data-v="3" aria-pressed="false">T³</button>
+      <button type="button" class="pw" data-v="2" aria-pressed="false">T²</button>
+      <button type="button" class="pw" data-v="1" aria-pressed="true">T</button>
+     </div>
+     <canvas id="cGraph" role="img" aria-label="Graph of the period against the semi-major axis for the planets and your orbits"></canvas>
     </div>
-    <div class="below">
-      <p class="law">(T₁ / T₂)² = (r₁ / r₂)³<small>The square of the period is proportional to the cube of the average distance (the semi-major axis, a). For our Sun, T² / a³ = 1 when T is in years and a is in AU.</small></p>
-      <div class="try">
-        <h3>Find the pattern</h3>
-        <ol>
+    <div class="hbtns" role="group" aria-label="Power of the semi-major axis a" id="xPow">
+     <button type="button" class="pw" data-v="1" aria-pressed="true">a</button>
+     <button type="button" class="pw" data-v="2" aria-pressed="false">a²</button>
+     <button type="button" class="pw" data-v="3" aria-pressed="false">a³</button>
+    </div>
+    <label class="ck"><input type="checkbox" id="t3Planets" checked><span>Show the planets' data</span></label>
+    <button type="button" class="sqb" id="t3Erase">Erase my orbits</button>
+   </div><div class="sw-box" id="swb-third"></div></div>
+  </div>
+  <div class="transport" id="ovb-third"></div>
+ </div>
+ <aside class="panel">
+  <section class="group"><h2>Measure the orbit</h2>
+   <div class="chk">
+    <label class="ck"><input type="checkbox" id="t3Axis"><span>Semi-major axis (a)</span><svg class="ic" viewBox="0 0 30 14" aria-hidden="true"><path d="M2 7h26" stroke="#FF8C1A" stroke-width="3"/></svg></label>
+    <label class="ck"><input type="checkbox" id="t3Per"><span>Period (T)</span><svg class="ic" viewBox="0 0 30 14" aria-hidden="true"><path d="M3 12Q15 -4 27 12" fill="none" stroke="#FFE36E" stroke-width="3"/></svg></label>
+   </div>
+   <p class="note">For our Sun, T² / a³ = 1 when T is in years and a is in AU.</p>
+  </section>
+  <section class="group">
+   <div class="field slider"><div class="field-head"><label for="mass">Star mass</label><output id="massOut">1.00 × Sun</output></div><input type="range" id="mass" min="0.5" max="2" step="0.05" value="1"></div>
+   <div class="ticks" aria-hidden="true"><span style="left:0">0.5</span><span style="left:33.33%">Our Sun</span><span style="left:66.67%">1.5</span><span style="left:100%">2.0</span></div>
+  </section>
+  <section class="group qs"><details><summary>Find the pattern: 4 questions</summary><ol>
           <li>Drag the planet to make three or four different orbits. Each new orbit leaves a point on the graph.</li>
           <li>Try the T and a buttons. Which pair gives a straight line through the origin?</li>
           <li>Turn on Period (T) and Semi-major Axis (a). Check that T² ÷ a³ stays the same for every orbit.</li>
           <li>Move the Star Mass slider. Does T² ÷ a³ stay the same? What does that tell you?</li>
-        </ol>
-      </div>
-    </div>
-  </section>
+        </ol></details></section>
+ </aside>
+</section>
 
-  <!-- ================= JUPITER'S MOONS ================= -->
-  <section class="panel" id="p-moons" role="tabpanel" aria-labelledby="t-moons" hidden>
-    <div class="sim flow">
-      <div class="pair">
-        <canvas id="cMoons" role="img" aria-label="Jupiter with its four large moons orbiting on one shared clock"></canvas>
-        <canvas id="cTR" role="img" aria-label="Graph of period squared against radius cubed for the moons, forming a straight line"></canvas>
-      </div>
-      <div class="prow">
-        <div class="pp">
-          <label class="ck"><input type="checkbox" id="mHide"><span>Card sort: hide the distances</span></label>
-          <label class="ck"><input type="checkbox" id="mMine"><span>Add my own moon</span></label>
-          <div id="mineField" hidden>
-            <label for="rMine" style="font-weight:700">My moon's distance, r = <output id="rMineOut" for="rMine">13.0</output></label>
-            <input type="range" id="rMine" min="3" max="22" step="0.1" value="13">
-          </div>
-          <div class="tablewrap">
-            <table class="data">
-              <thead><tr><th scope="col">Moon</th><th scope="col">r (×10⁵ km)</th><th scope="col">T (days)</th><th scope="col">Orbits</th><th scope="col">T² ÷ r³</th></tr></thead>
-              <tbody id="mBody"></tbody>
-            </table>
-          </div>
-          <p id="mClock" style="color:#BBB">Shared clock: 0.0 days</p>
-        </div>
-        <div class="pp calc">
-          <h4>Sketch → Analyze → Solve → Evaluate</h4>
-          <div class="row">
-            <label>Known r₁<input id="cr1" type="number" step="any" min="0" value="4.2"></label>
-            <label>Known T₁<input id="cT1" type="number" step="any" min="0" value="1.8"></label>
-          </div>
-          <div class="row">
-            <label>I know the second…<select id="cMode"><option value="T" selected>period T₂</option><option value="r">distance r₂</option></select></label>
-            <label><span id="cKnownLbl">Known T₂</span><input id="cK" type="number" step="any" min="0" value="3.55"></label>
-          </div>
-          <div class="steps" id="cSteps" aria-live="polite"></div>
-          <p style="color:#BBB">Loaded with the worked example: Io (r = 4.2 units, T = 1.8 days) and Europa (T = 3.55 days).</p>
-        </div>
-        <div class="ovb" id="ovb-moons"></div>
-      </div>
-    </div>
-    <div class="below one">
-      <div class="try">
-        <h3>Mystery moons</h3>
-        <ol>
+<!-- ===== JUPITER'S MOONS ===== -->
+<section class="screen" id="p-moons" data-screens="moons" hidden>
+ <div class="play">
+  <div class="cap"><h2>Jupiter's moons</h2><span>Four moons, one shared clock. Which pattern joins their distances and periods?</span></div>
+  <div class="scene dark"><div class="pair">
+   <div class="cvbox"><canvas id="cMoons" role="img" aria-label="Jupiter with its four large moons orbiting on one shared clock"></canvas></div>
+   <div class="cvbox"><canvas id="cTR" role="img" aria-label="Graph of period squared against radius cubed for the moons, forming a straight line"></canvas></div>
+  </div></div>
+  <div class="transport" id="ovb-moons"></div>
+ </div>
+ <aside class="panel">
+  <section class="group"><div class="gh"><h2>The moons</h2><p class="note" id="mClock">Shared clock: 0.0 days</p></div>
+   <div class="chk two">
+    <label class="ck"><input type="checkbox" id="mHide"><span>Card sort: hide the distances</span></label>
+    <label class="ck"><input type="checkbox" id="mMine"><span>Add my own moon</span></label>
+   </div>
+   <div class="field slider" id="mineField" hidden><div class="field-head"><label for="rMine">My moon's distance r (×10⁵ km)</label><output id="rMineOut">13.0</output></div><input type="range" id="rMine" min="3" max="22" step="0.1" value="13"></div>
+   <table class="data">
+    <thead><tr><th scope="col">Moon</th><th scope="col">r (×10⁵ km)</th><th scope="col">T (days)</th><th scope="col">Orbits</th><th scope="col">T² ÷ r³</th></tr></thead>
+    <tbody id="mBody"></tbody>
+   </table>
+  </section>
+  <section class="group calc"><h2>Sketch → Analyze → Solve → Evaluate</h2>
+   <div class="row">
+    <label>Known r₁<input id="cr1" type="number" step="any" min="0" value="4.2"></label>
+    <label>Known T₁<input id="cT1" type="number" step="any" min="0" value="1.8"></label>
+   </div>
+   <div class="row">
+    <label>I know the second…<select id="cMode"><option value="T" selected>period T₂</option><option value="r">distance r₂</option></select></label>
+    <label><span id="cKnownLbl">Known T₂</span><input id="cK" type="number" step="any" min="0" value="3.55"></label>
+   </div>
+   <div class="steps" id="cSteps" aria-live="polite"></div>
+   <p class="note">Loaded with the worked example: Io (r = 4.2 units, T = 1.8 days) and Europa (T = 3.55 days).</p>
+  </section>
+  <section class="group qs"><details><summary>Mystery moons: 4 questions</summary><ol>
           <li>Turn on the card sort. Using the periods only, rank the moons from closest to farthest. Then turn it off to check.</li>
           <li>Look at the T² ÷ r³ column. What do you notice for all four moons?</li>
           <li>Add your own moon and move it outward. Doubling the distance makes the period how many times longer?</li>
           <li>Exit ticket: a moon at r = 6.0 has T = 4.5 days. A second moon orbits at r = 12.0. Find its period by hand, then check with the solver.</li>
-        </ol>
-      </div>
-    </div>
-  </section>
+        </ol></details></section>
+ </aside>
+</section>
 
-  <!-- ================= YOUR EXERCISE ================= -->
-  <section class="panel" id="p-ex" role="tabpanel" aria-labelledby="t-ex" hidden>
-    <div class="try excard">
-      <div class="exhead"><h3 style="margin:0">Your exercise, solved in the lab</h3><span class="exbtns"><button type="button" class="exb" id="exEg">Example</button><button type="button" class="exb pri" id="exSolve">▶ Solve it in the lab</button></span></div>
-      <div class="exbtns" role="group" aria-label="Kind of exercise" style="margin:12px 0">
-        <button type="button" class="exb" data-exk="sun" aria-pressed="true">Planet around the Sun: T² = a³</button>
-        <button type="button" class="exb" data-exk="two" aria-pressed="false">Two orbits: (T₁/T₂)² = (r₁/r₂)³</button>
-        <button type="button" class="exb" data-exk="ecc" aria-pressed="false">Eccentricity from perihelion and aphelion</button>
-      </div>
-      <div class="exgrid" data-exf="sun">
+<!-- ===== YOUR EXERCISE ===== -->
+<section class="screen solo" id="p-ex" data-screens="ex" hidden>
+ <div class="solo-in"><div class="group">
+  <div class="head"><h2>Your exercise, solved in the lab</h2><div class="presets"><button class="btn" type="button" id="exEg">Example</button><button class="btn primary" type="button" id="exSolve">▶ Solve it in the lab</button></div></div>
+  <div class="presets" role="group" aria-label="Kind of exercise">
+   <button type="button" class="btn" data-exk="sun" aria-pressed="true">Planet around the Sun: T² = a³</button>
+   <button type="button" class="btn" data-exk="two" aria-pressed="false">Two orbits: (T₁/T₂)² = (r₁/r₂)³</button>
+   <button type="button" class="btn" data-exk="ecc" aria-pressed="false">Eccentricity from perihelion and aphelion</button>
+  </div>
+  <div class="exgrid" data-exf="sun">
         <label>I know <select id="exKnow"><option value="a">a, distance (AU)</option><option value="T">T, period (years)</option></select></label>
         <label><span id="exKL">a =</span><span><input id="exV" inputmode="decimal" value="2.8"> <span id="exU">AU</span></span></label>
       </div>
@@ -452,72 +366,65 @@ p{margin:0}
         <label>Closest distance (perihelion) <span><input id="exRp" inputmode="decimal" value="0.31"> AU</span></label>
         <label>Farthest distance (aphelion) <span><input id="exRa" inputmode="decimal" value="0.47"> AU</span></label>
       </div>
-      <p id="exMsg" style="margin:8px 0 0;color:var(--muted)"></p>
-    </div>
-    <div class="try excard"><h3>Your exercise</h3><p id="exText" style="margin:0 0 6px"></p><ol id="exQs" style="margin:0"></ol></div>
-    <div id="ovb-ex" hidden></div><div id="swb-ex" hidden></div>
-  </section>
+  <p class="note" id="exMsg"></p>
+  <div class="exq"><h3>Your exercise</h3><p id="exText"></p><ol id="exQs"></ol></div>
+ </div>
+ <p class="src">Grade 10 Physics · Module 7, Lesson 1 · Planetary Motion and Gravitation. The look and controls follow the layout of PhET Interactive Simulations' Kepler's Laws (University of Colorado Boulder, phet.colorado.edu); this is a separate lesson tool built for this class. Orbits follow Kepler's equation and Newton's gravity exactly, in astronomical units (AU) and years, so speeds and times are real. Planets and moons are drawn larger than scale so you can see them.</p></div>
+</section>
 
-  <!-- shared pieces: moved into whichever tab is open -->
-  <div id="parking" hidden>
-    <div class="playbar" id="playbar">
-      <div class="pbtns">
-        <button type="button" class="rb" id="restart" aria-label="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V1L7 5.5 12 10V7a5 5 0 1 1-5 5H4.5A7.5 7.5 0 1 0 12 4z" fill="#1E1E1E"/></svg></button>
-        <button type="button" class="rb big" id="play" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true" id="playIcon"></svg></button>
-        <button type="button" class="rb" id="step" aria-label="Step forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7z M16 5h3v14h-3z" fill="#1E1E1E"/></svg></button>
-      </div>
-      <div class="spd" role="radiogroup" aria-label="Simulation speed">
-        <label><input type="radio" name="spd" value="2.2"> Fast</label>
-        <label><input type="radio" name="spd" value="1" checked> Normal</label>
-        <label><input type="radio" name="spd" value="0.4"> Slow</label>
-      </div>
-    </div>
-
-    <div class="pp" id="swPanel" hidden>
-      <div class="swread" id="swTime" aria-live="off">0.00 years</div>
-      <div class="swbtns"><button type="button" class="sqb" id="swGo">Start</button><button type="button" class="sqb" id="swReset">Reset</button></div>
-    </div>
-
-    <div class="pp" id="targetPanel">
-      <h4><label for="target">Target Orbit</label></h4>
-      <select id="target">
-        <option value="none" selected>None</option>
-        <option value="Mercury">Mercury</option>
-        <option value="Venus">Venus</option>
-        <option value="Earth">Earth</option>
-        <option value="Mars">Mars</option>
-        <option value="Jupiter">Jupiter</option>
-      </select>
-      <button type="button" class="sqb" id="snap" disabled>Put my planet on this orbit</button>
-      <p class="tmsg" id="matchMsg" aria-live="polite"></p>
-    </div>
-
-    <div class="pp" id="commonPanel">
-      <label class="ck"><input type="checkbox" id="oCirc"><span>Always Circular</span></label>
-      <hr>
-      <label class="ck"><input type="checkbox" id="oSpeed"><span>Speed (km/s)</span></label>
-      <label class="ck"><input type="checkbox" id="oVel" checked><span>Velocity</span><svg class="ic" viewBox="0 0 30 14" aria-hidden="true"><path d="M2 7h19" stroke="#33FF33" stroke-width="3"/><path d="M19 1.5L29 7l-10 5.5z" fill="#33FF33"/></svg></label>
-      <label class="ck"><input type="checkbox" id="oGrav"><span>Gravity Force</span><svg class="ic" viewBox="0 0 30 14" aria-hidden="true"><path d="M2 7h19" stroke="#4C8BFF" stroke-width="3"/><path d="M19 1.5L29 7l-10 5.5z" fill="#4C8BFF"/></svg></label>
-      <hr>
-      <div class="zoomrow">
-        <button type="button" class="zb" id="zoomOut" aria-label="Zoom out">−</button>
-        <input type="range" id="zoom" min="0" max="100" step="1" value="43" aria-label="Zoom">
-        <button type="button" class="zb" id="zoomIn" aria-label="Zoom in">+</button>
-      </div>
-      <label class="ck"><input type="checkbox" id="oGrid"><span>Grid</span></label>
-      <label class="ck"><input type="checkbox" id="oSw"><span>Stopwatch</span></label>
-      <p class="omsg" id="orbitMsg" aria-live="polite"></p>
-    </div>
-
-    <div class="resetRow" id="resetRow">
-      <button type="button" class="resetAll" id="resetAll" aria-label="Reset all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V1L7 5.5 12 10V7a5 5 0 1 1-5 5H4.5A7.5 7.5 0 1 0 12 4z" fill="#FFFFFF"/></svg></button>
-    </div>
+<!-- shared pieces: selectTab() moves them into whichever screen is open -->
+<div id="parking" hidden>
+ <div class="playbar" id="playbar">
+  <div class="pbtns">
+   <button type="button" class="btn" id="restart" aria-label="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V1L7 5.5 12 10V7a5 5 0 1 1-5 5H4.5A7.5 7.5 0 1 0 12 4z" fill="currentColor"/></svg></button>
+   <button type="button" class="btn go" id="play"><svg viewBox="0 0 24 24" aria-hidden="true" id="playIcon"></svg><span id="playTxt">Pause</span></button>
+   <button type="button" class="btn" id="step" aria-label="Step forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7z M16 5h3v14h-3z" fill="currentColor"/></svg></button>
   </div>
-
-  </main>
-  <p class="foot">The look and controls follow the layout of PhET Interactive Simulations' Kepler's Laws (University of Colorado Boulder, phet.colorado.edu); this is a separate lesson tool built for this class. Orbits follow Kepler's equation and Newton's gravity exactly, in astronomical units (AU) and years, so speeds and times are real. Planets and moons are drawn larger than scale so you can see them.</p>
+  <div class="seg spd" role="radiogroup" aria-label="Simulation speed">
+   <label><input type="radio" name="spd" value="0.4"> Slow</label>
+   <label><input type="radio" name="spd" value="1" checked> Normal</label>
+   <label><input type="radio" name="spd" value="2.2"> Fast</label>
+  </div>
+ </div>
+ <div class="zoomrow" id="zoomBox"><span>Zoom</span>
+  <button type="button" class="btn" id="zoomOut" aria-label="Zoom out">−</button>
+  <input type="range" id="zoom" min="0" max="100" step="1" value="43" aria-label="Zoom">
+  <button type="button" class="btn" id="zoomIn" aria-label="Zoom in">+</button>
+ </div>
+ <div class="over" id="swPanel" hidden>
+  <div class="swrow"><div class="swread" id="swTime" aria-live="off">0.00 years</div><button type="button" class="sqb" id="swGo">Start</button><button type="button" class="sqb" id="swReset">Reset</button></div>
+ </div>
+ <section class="group" id="targetPanel"><h2><label for="target">Target orbit</label></h2>
+  <select id="target">
+   <option value="none" selected>None</option>
+   <option value="Mercury">Mercury</option>
+   <option value="Venus">Venus</option>
+   <option value="Earth">Earth</option>
+   <option value="Mars">Mars</option>
+   <option value="Jupiter">Jupiter</option>
+  </select>
+  <button type="button" class="btn small" id="snap" disabled>Put my planet on this orbit</button>
+  <p class="tmsg" id="matchMsg" aria-live="polite"></p>
+ </section>
+ <section class="group" id="commonPanel"><h2>Show</h2>
+  <div class="chk two">
+   <label class="ck"><input type="checkbox" id="oVel" checked><span>Velocity</span><svg class="ic" viewBox="0 0 30 14" aria-hidden="true"><path d="M2 7h19" stroke="#33FF33" stroke-width="3"/><path d="M19 1.5L29 7l-10 5.5z" fill="#33FF33"/></svg></label>
+   <label class="ck"><input type="checkbox" id="oGrav"><span>Gravity</span><svg class="ic" viewBox="0 0 30 14" aria-hidden="true"><path d="M2 7h19" stroke="#4C8BFF" stroke-width="3"/><path d="M19 1.5L29 7l-10 5.5z" fill="#4C8BFF"/></svg></label>
+   <label class="ck"><input type="checkbox" id="oSpeed"><span>Speed (km/s)</span></label>
+   <label class="ck"><input type="checkbox" id="oGrid"><span>Grid</span></label>
+   <label class="ck"><input type="checkbox" id="oCirc"><span>Always circular</span></label>
+   <label class="ck"><input type="checkbox" id="oSw"><span>Stopwatch</span></label>
+  </div>
+  <p class="omsg" id="orbitMsg" aria-live="polite"></p>
+ </section>
 </div>
+</main>
 
+<script>
+/* links made before this page had its own screens (#intro, #lab, #game) still open the right one */
+(function(){var m={intro:'retro',lab:'first',game:'ex'}[location.hash.slice(1)];if(m)history.replaceState(null,'',location.pathname+location.search+'#'+m)})();
+window.LAB={screens:[{id:'retro',name:'Mars puzzle'},{id:'first',name:'First law'},{id:'second',name:'Second law'},{id:'third',name:'Third law'},{id:'moons',name:'Moons'},{id:'ex',name:'Exercise'}]};
+</script>
 <script src="parts.js"></script>
 <script>
 (function(){
@@ -536,7 +443,8 @@ function stage(id, sizer){
   var cv = $(id), s = { cv: cv, ctx: cv.getContext('2d'), W: 0, H: 0 };
   s.fit = function(){
     var w = cv.clientWidth; if (!w) return;
-    var h = Math.round(sizer(w, s)); if (cv.style.height !== h + 'px') cv.style.height = h + 'px';
+    var h; if (sizer){ h = Math.round(sizer(w, s)); if (cv.style.height !== h + 'px') cv.style.height = h + 'px'; } else h = cv.clientHeight;
+    cv._ts = !sizer && window.innerWidth >= 1700 ? 1.25 : 1;   // larger words on a classroom board
     var d = Math.min(window.devicePixelRatio || 1, 2.5), pw = Math.round(w * d), ph = Math.round(h * d);
     if (cv.width !== pw || cv.height !== ph){ cv.width = pw; cv.height = ph; }
     s.ctx.setTransform(d, 0, 0, d, 0, 0); s.W = w; s.H = h; draw();
@@ -545,11 +453,7 @@ function stage(id, sizer){
   stages.push(s); return s;
 }
 function ratio(r, minH){ return function(w){ return Math.max(minH || 0, w * r); }; }
-var WIDE = 860;
-function lawSizer(w, s){
-  var wide = w >= WIDE; s.cv.parentNode.classList.toggle('wide', wide);
-  return wide ? Math.max(600, Math.min(720, w * 0.56)) : Math.max(340, w);
-}
+var WIDE = 700;   // wide enough for the graphs to float beside the orbit
 function clear(s){ s.ctx.clearRect(0, 0, s.W, s.H); }
 function dot(c, x, y, r, col){ c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = col; c.fill(); }
 function shade(hex){ var n = parseInt(hex.slice(1), 16); return 'rgb(' + ((n >> 16 & 255) * .5 | 0) + ',' + ((n >> 8 & 255) * .5 | 0) + ',' + ((n & 255) * .5 | 0) + ')'; }
@@ -563,7 +467,7 @@ function star(c, x, y, r){
   c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 2.6, 0, TAU); c.fill(); ball(c, x, y, r, C.sun);
 }
 function label(c, t, x, y, o){
-  o = o || {}; c.font = (o.w || '400') + ' ' + (o.s || 13) + 'px ' + (o.f || SANS);
+  o = o || {}; c.font = (o.w || '400') + ' ' + Math.max(12, o.s || 13) * (c.canvas._ts || 1) + 'px ' + (o.f || SANS);
   c.fillStyle = o.c || C.text; c.textAlign = o.a || 'left'; c.textBaseline = o.b || 'middle'; c.fillText(t, x, y);
 }
 function line(c, x1, y1, x2, y2, col, w, dash){
@@ -638,11 +542,11 @@ function zoomOf(v){ return ZMAX * Math.pow(ZMIN / ZMAX, v / 100); }
 function sliderOf(z){ return 100 * Math.log(z / ZMAX) / Math.log(ZMIN / ZMAX); }
 function setZoom(z){ O.zoom = Math.max(ZMIN, Math.min(ZMAX, z)); $('zoom').value = Math.round(sliderOf(O.zoom)); }
 
-/* view: star in the middle of the open space between the panels */
+/* view: star in the middle of the open space (beside the graph that floats on the left, if the screen has one) */
 function view(s){
-  var wide = s.W >= WIDE, half, cx, cy;
-  if (wide){ half = Math.min(s.H / 2 - 70, (s.W - 456) / 2 - 10); cx = 234 + (s.W - 456) / 2; cy = s.H / 2; }
-  else { half = Math.min(s.W / 2 - 16, s.H / 2 - 48); cx = s.W / 2; cy = s.H / 2 + 14; }
+  var wide = s.W >= WIDE, left = wide && s !== st1 ? (window.innerWidth >= 1700 ? 292 : 254) : 0, half, cx = left + (s.W - left) / 2, cy;
+  if (wide){ half = Math.min(s.H / 2 - 50, (s.W - left) / 2 - 16); cy = s.H / 2; }
+  else { half = Math.min(s.W / 2 - 16, s.H / 2 - 48); cy = s.H / 2 + 14; }
   var sc = half / O.zoom;
   return { sc: sc, cx: cx, cy: cy, half: half, wide: wide, X: function(x){ return cx + x * sc; }, Y: function(y){ return cy - y * sc; } };
 }
@@ -659,7 +563,7 @@ function drawGrid(s, V){
     if (px >= 0 && px <= s.W){ c.beginPath(); c.moveTo(px, 0); c.lineTo(px, s.H); c.stroke(); }
     if (py >= 0 && py <= s.H){ c.beginPath(); c.moveTo(0, py); c.lineTo(s.W, py); c.stroke(); }
   }
-  label(c, 'Grid: ' + step + ' AU', V.cx + V.half, s.H - 14, { a: 'right', c: C.dim, s: 12 });
+  if (V.wide) label(c, 'Grid: ' + step + ' AU', s.W - 14, s.H - 14, { a: 'right', c: C.dim, s: 12 }); else label(c, 'Grid: ' + step + ' AU', 10, s.H - 12, { c: C.dim, s: 12 });
 }
 var K1 = null;
 function drawBase(s, extra){
@@ -695,7 +599,9 @@ function drawBase(s, extra){
       var a1 = Math.atan2(vys, vxs), a2 = Math.atan2(fys, fxs), d = a2 - a1; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;
       c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.5; c.beginPath(); c.arc(px, py, 24, a1, a1 + d, d < 0); c.stroke();
       var st = Math.abs(phi - 90) < 2 ? 'steady speed (gravity ⊥ v)' : phi < 90 ? 'speeding up (gravity pulls forward)' : 'slowing down (gravity pulls back)';
-      label(c, 'φ = ' + Math.round(phi) + '° between gravity and velocity: ' + st, (c.canvas.clientWidth || 800) / 2, 26, { a: 'center', c: phi < 88 ? '#8CFF8C' : phi > 92 ? '#FFB36B' : C.text, w: '700', s: 13 });
+      var phc = { a: 'center', c: phi < 88 ? '#8CFF8C' : phi > 92 ? '#FFB36B' : C.text, w: '700', s: 13 };
+      if (V.wide) label(c, 'φ = ' + Math.round(phi) + '° between gravity and velocity: ' + st, V.cx, s.H - 18, phc);
+      else { label(c, 'φ = ' + Math.round(phi) + '° between gravity and velocity', s.W / 2, s.H - 48, phc); label(c, st, s.W / 2, s.H - 31, phc); }
     }
   }
   if (s === st1) K1 = { V: V, p: p, px: px, py: py, tv: $('oVel').checked ? [px + p.vx * KV(V), py - p.vy * KV(V)] : null };
@@ -709,7 +615,8 @@ function setupDrag(s){
   function handles(){ var V = view(s), p = orbPos(O.M), px = V.X(p.x), py = V.Y(p.y), k = KV(V); return { V: V, p: p, px: px, py: py, tx: px + p.vx * k, ty: py - p.vy * k }; }
   cv.addEventListener('pointerdown', function(ev){
     var h = handles(), m = pt(ev);
-    var hitTip = $('oVel').checked && Math.hypot(m.x - h.tx, m.y - h.ty) < 18, hitP = Math.hypot(m.x - h.px, m.y - h.py) < 18;
+    var hr = ev.pointerType === 'touch' ? 28 : 18, dT = Math.hypot(m.x - h.tx, m.y - h.ty), dP = Math.hypot(m.x - h.px, m.y - h.py);
+    var hitTip = $('oVel').checked && dT < hr && (dT < 18 || dT <= dP), hitP = dP < hr;
     if (!hitTip && !hitP) return;
     drag = { what: hitTip ? 'vel' : 'pos', p: { x: h.p.x, y: h.p.y, vx: h.p.vx, vy: h.p.vy } };
     try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -734,13 +641,15 @@ function setupDrag(s){
     if (o.bad) flash(o.bad + ' The orbit was not changed.'); else { setOrbit(o); flash(''); }
     drag = null; preview = null; s.cv.style.cursor = 'default'; draw();
   }
+  cv.addEventListener('touchstart', function(ev){ var h = handles(), m = pt(ev.touches[0]);
+    if (Math.hypot(m.x - h.px, m.y - h.py) < 28 || ($('oVel').checked && Math.hypot(m.x - h.tx, m.y - h.ty) < 28)) ev.preventDefault(); }, { passive: false });
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
 }
 var flashT = 0;
 function flash(t){ $('orbitMsg').textContent = t; clearTimeout(flashT); if (t) flashT = setTimeout(function(){ $('orbitMsg').textContent = ''; }, 6000); }
 
 /* ---------- First Law ---------- */
-var st1 = stage('cFirst', lawSizer), stEcc = stage('cEcc', function(w){ return Math.min(260, Math.max(200, w * 1.15)); });
+var st1 = stage('cFirst', null), stEcc = stage('cEcc', function(w){ return Math.min(260, Math.max(200, w * 1.15)); });
 setupDrag(st1);
 function geom(){
   var cw = Math.cos(O.w), sw = Math.sin(O.w), ae = O.a * O.e, b = O.a * Math.sqrt(1 - O.e * O.e);
@@ -781,7 +690,7 @@ function drawFirst(){
   }});
 }
 /* ---------- parts + "Find the part" on the First-Law orbit (parts.js) ---------- */
-if (window.LabParts) window.__lp = LabParts.attach({ key: 'kepler-first', wrap: $('cFirst').parentElement, stage: $('cFirst'), bar: document.querySelector('#ovr-first .pp'), max: 5, parts: function () {
+if (window.LabParts) window.__lp = LabParts.attach({ key: 'kepler-first', wrap: $('cFirst').parentElement, stage: $('cFirst'), bar: $('ovb-first'), max: 5, parts: function () {
   var k = K1; if (!k || !$('cFirst').getClientRects().length) return []; var V = k.V, G = geom(), L = [], rs = 14 + 5 * (O.mass - 1), pt = function (x, y, r) { return [V.X(x) - r, V.Y(y) - r, V.X(x) + r, V.Y(y) + r]; };
   var orb = []; for (var t = 0; t < 24; t++) { if (O.e > 0.02 && (t === 0 || t === 12)) continue; var th = t / 24 * TAU, ex = G.cx + O.a * Math.cos(th) * G.cw - G.b * Math.sin(th) * G.sw, ey = G.cy + O.a * Math.cos(th) * G.sw + G.b * Math.sin(th) * G.cw; orb.push(pt(ex, ey, 9)); }
   var e0 = orb[6]; L.push({ id: 'orbit', name: 'Orbit (ellipse)', what: 'The path of the planet. Kepler’s first law: it is an ellipse with the star at one focus.', hint: 'The white oval line.', q: 'Find the orbit.', x: (e0[0] + e0[2]) / 2 + 18, y: (e0[1] + e0[3]) / 2 - 14, boxes: orb });
@@ -826,7 +735,7 @@ function firstText(){
 }
 
 /* ---------- Second Law ---------- */
-var st2 = stage('cSecond', lawSizer), stArea = stage('cArea', ratio(0.72, 130)), stSp = stage('cSpeed', ratio(0.7, 120));
+var st2 = stage('cSecond', null), stArea = stage('cArea', ratio(0.72, 130)), stSp = stage('cSpeed', ratio(0.7, 120));
 setupDrag(st2);
 var N = 4;
 function wedgeCol(k){ var L = N > 1 ? 80 - 35 * k / (N - 1) : 70; return 'hsl(300,100%,' + L.toFixed(1) + '%)'; }
@@ -866,7 +775,12 @@ function drawSecond(){
     function mark(M, col, name){
       var q = orbPos(M), r = Math.hypot(q.x, q.y), x = V.X(q.x), y = V.Y(q.y);
       cross(c, x, y, col, 8);
-      var sx = q.x >= 0 ? 1 : -1, al = sx > 0 ? 'left' : 'right';
+      var sx = q.x >= 0 ? 1 : -1, al = sx > 0 ? 'left' : 'right', end = x + sx * 98;
+      if (end < 0 || end > s.W){   // no room beside the cross (phone): write below it, on a dark edge
+        var lx = Math.max(44, Math.min(s.W - 44, x)); c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = '#0a0b0d';
+        [[name, 24, '700', 13], ['r = ' + r.toFixed(2) + ' AU', 40, '400', 12]].forEach(function(q2){ c.font = q2[2] + ' ' + q2[3] + 'px ' + SANS; c.textAlign = 'center'; c.textBaseline = 'middle'; c.strokeText(q2[0], lx, y + q2[1]); label(c, q2[0], lx, y + q2[1], { a: 'center', c: col, w: q2[2], s: q2[3] }); });
+        return;
+      }
       label(c, name, x + sx * 14, y + 2, { a: al, c: col, w: '700', s: 13 });
       label(c, 'r = ' + r.toFixed(2) + ' AU', x + sx * 14, y + 17, { a: al, c: col, s: 12 });
     }
@@ -877,7 +791,7 @@ function drawSecond(){
 }
 function drawAreaChart(P){
   var s = stArea, c = s.ctx; if (!s.W || $('areaBody').hidden) return; clear(s);
-  var m = { l: 34, r: 6, t: 8, b: 20 }, pw = s.W - m.l - m.r, ph = s.H - m.t - m.b;
+  var m = { l: 46, r: 6, t: 10, b: 20 }, pw = s.W - m.l - m.r, ph = s.H - m.t - m.b;
   var full = Math.PI * O.a * O.a * Math.sqrt(1 - O.e * O.e) / N, top = full * 1.3;
   line(c, m.l, m.t, m.l, m.t + ph, '#FFF', 1.5); line(c, m.l, m.t + ph, m.l + pw, m.t + ph, '#FFF', 1.5);
   var yf = m.t + ph - full / top * ph;
@@ -892,7 +806,7 @@ function drawAreaChart(P){
 }
 function drawSpeed(){
   var s = stSp, c = s.ctx; if (!s.W || $('speedPanel').hidden) return; clear(s);
-  var m = { l: 34, r: 8, t: 10, b: 20 }, pw = s.W - m.l - m.r, ph = s.H - m.t - m.b;
+  var m = { l: 46, r: 8, t: 10, b: 20 }, pw = s.W - m.l - m.r, ph = s.H - m.t - m.b;
   var spAt = function(M){ var p = orbPos(M); return Math.hypot(p.vx, p.vy) * AUYR; };
   var vmax = spAt(0), top = Math.max(10, Math.ceil(vmax * 1.15 / 10) * 10);
   var X = function(f){ return m.l + f * pw; }, Y = function(v){ return m.t + (1 - v / top) * ph; };
@@ -906,7 +820,7 @@ function drawSpeed(){
 }
 
 /* ---------- Third Law ---------- */
-var st3 = stage('cThird', lawSizer), stG = stage('cGraph', ratio(0.92, 140));
+var st3 = stage('cThird', null), stG = stage('cGraph', ratio(0.92, 140));
 setupDrag(st3);
 var PX = 1, PY = 1, SUP = ['', '', '²', '³'];
 function drawThird(){
@@ -963,7 +877,7 @@ powGroup('xPow', function(v){ PX = v; }); powGroup('yPow', function(v){ PY = v; 
 function setPow(id, v){ Array.prototype.forEach.call($(id).querySelectorAll('button'), function(o){ o.setAttribute('aria-pressed', +o.dataset.v === v ? 'true' : 'false'); }); }
 
 /* ================= WARM-UP: RETROGRADE ================= */
-var stR = stage('cRetro', ratio(1, 260)), stRP = stage('cRetroPlot', ratio(1, 260));
+var stR = stage('cRetro', null), stRP = stage('cRetroPlot', null);
 var RE = 1, RM = 1.524, TM = 1.881, TSPAN = 2.2, thM0 = -TAU / TM, tR = 0, RPTS = [];
 function rA(t){ var aE = TAU * t, aM = thM0 + TAU * t / TM, ex = RE * Math.cos(aE), ey = RE * Math.sin(aE), mx = RM * Math.cos(aM), my = RM * Math.sin(aM);
   return { ex: ex, ey: ey, mx: mx, my: my, lam: Math.atan2(my - ey, mx - ex) }; }
@@ -1017,7 +931,7 @@ function retroText(){
 }
 
 /* ================= JUPITER'S MOONS ================= */
-var stM = stage('cMoons', ratio(0.8, 260), null), stTR = stage('cTR', ratio(0.8, 260)), tM = 0;
+var stM = stage('cMoons', null), stTR = stage('cTR', null), tM = 0;
 var MOONS = [ { n: 'Io', r: 4.22, T: 1.769, c: '#FFD36E' }, { n: 'Europa', r: 6.71, T: 3.551, c: '#E6E8F5' },
   { n: 'Ganymede', r: 10.70, T: 7.155, c: '#B9C2E0' }, { n: 'Callisto', r: 18.83, T: 16.689, c: '#9AA0BC' } ];
 var K3 = MOONS.reduce(function(s, m){ return s + m.T * m.T / Math.pow(m.r, 3); }, 0) / MOONS.length;
@@ -1053,7 +967,7 @@ function moonsText(){
   var hide = $('mHide').checked;
   $('mBody').innerHTML = moonList().map(function(o){ var k = o.T * o.T / Math.pow(o.r, 3);
     return '<tr><td>' + o.n + '</td><td>' + (hide ? '?' : o.r.toFixed(2)) + '</td><td>' + o.T.toFixed(2) + '</td><td>' + Math.floor(tM / o.T) + '</td><td>' + (hide ? '?' : k.toFixed(4)) + '</td></tr>'; }).join('');
-  $('mClock').textContent = 'Shared clock: ' + tM.toFixed(1) + ' days'; $('rMineOut').textContent = (+$('rMine').value).toFixed(1);
+  $('mClock').textContent = 'Shared clock: ' + tM.toFixed(1) + ' days'; setOut('rMineOut', (+$('rMine').value).toFixed(1));
 }
 function calc(){
   var r1 = parseFloat($('cr1').value), T1 = parseFloat($('cT1').value), K = parseFloat($('cK').value), mode = $('cMode').value, out = $('cSteps');
@@ -1071,24 +985,24 @@ function calc(){
 ['cr1', 'cT1', 'cK'].forEach(function(id){ $(id).addEventListener('input', calc); }); $('cMode').addEventListener('change', calc);
 
 /* ================= tabs, shared controls, loop ================= */
-var TABS = ['retro', 'first', 'second', 'third', 'moons', 'ex'], LAWS = { first: 1, second: 1, third: 1 }, tab = 'retro', playing = !reduce, rate = 1;
+var LAWS = { first: 1, second: 1, third: 1 }, tab = 'retro', playing = !reduce, rate = 1;
 function refit(){ stages.forEach(function(s){ s.fit(); }); }
-function selectTab(name, focus){
-  tab = name;
-  TABS.forEach(function(t){ var b = $('t-' + t), on = t === name; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; $('p-' + t).hidden = !on; if (on && focus) b.focus(); });
-  $('ovb-' + name).appendChild($('playbar'));
-  var park = $('parking');
-  if (LAWS[name]){ var r = $('ovr-' + name); r.appendChild($('targetPanel')); r.appendChild($('commonPanel')); r.appendChild($('resetRow')); $('swb-' + name).appendChild($('swPanel')); }
-  else { park.appendChild($('targetPanel')); park.appendChild($('commonPanel')); park.appendChild($('resetRow')); park.appendChild($('swPanel')); }
+/* lab-guide.js shows the screens (window.LAB.screens) and calls onScreen; here the shared controls move to the open one */
+function selectTab(name){
+  tab = name; var law = LAWS[name], park = $('parking');
+  (name === 'ex' ? park : $('ovb-' + name)).prepend($('playbar'));
+  if (law){ $('playbar').after($('zoomBox')); document.querySelector('#p-' + name + ' .qs').before($('targetPanel'), $('commonPanel')); $('swb-' + name).append($('swPanel')); }
+  else park.append($('zoomBox'), $('targetPanel'), $('commonPanel'), $('swPanel'));
   refit(); draw();
 }
-TABS.forEach(function(t, i){ var b = $('t-' + t);
-  b.addEventListener('click', function(){ selectTab(t); });
-  b.addEventListener('keydown', function(ev){ if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft'){ ev.preventDefault(); selectTab(TABS[(i + (ev.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length], true); } });
-});
+LAB.onScreen = selectTab;
+/* on a phone the graphs come after the play buttons, so the buttons stay next to the orbit */
+var small = matchMedia('(max-width:860px)');
+function placeGraphs(){ document.querySelectorAll('.ovl').forEach(function(g){ var p = g.closest('.play'); p.querySelector(small.matches ? '.transport' : '.cvbox').after(g); }); refit(); }
+small.addEventListener('change', placeGraphs); placeGraphs();
 function syncPlay(){
-  $('playIcon').innerHTML = playing ? '<path d="M6 4h4.5v16H6z M13.5 4H18v16h-4.5z" fill="#1E1E1E"/>' : '<path d="M7 4l13 8-13 8z" fill="#1E1E1E"/>';
-  $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  $('playIcon').innerHTML = playing ? '<path d="M6 4h4.5v16H6z M13.5 4H18v16h-4.5z" fill="currentColor"/>' : '<path d="M7 4l13 8-13 8z" fill="currentColor"/>';
+  $('playTxt').textContent = playing ? 'Pause' : 'Play';
 }
 function syncSubs(){
   [['f1Foci', 'f1String'], ['f1Axes', 'f1Semi']].forEach(function(pr){
@@ -1152,19 +1066,24 @@ $('t3Per').addEventListener('change', function(){ resetPeriod(); draw(); });
   .forEach(function(id){ $(id).addEventListener('change', draw); });
 $('rMine').addEventListener('input', draw);
 
-function resetAll(){
-  Array.prototype.forEach.call(document.querySelectorAll('#app input'), function(i){
-    if (i.type === 'checkbox' || i.type === 'radio') i.checked = i.defaultChecked; else i.value = i.defaultValue;
+/* the round Reset button: put this screen back to the start. The three law screens share one planet, so it goes back too. */
+LAB.reset = function(){
+  $('p-' + tab).querySelectorAll('input:not(.nb),select').forEach(function(i){
+    if (i.tagName === 'SELECT') Array.prototype.forEach.call(i.options, function(o){ o.selected = o.defaultSelected; });
+    else if (i.type === 'checkbox' || i.type === 'radio') i.checked = i.defaultChecked; else i.value = i.defaultValue;
   });
-  Array.prototype.forEach.call(document.querySelectorAll('#app select'), function(sel){
-    Array.prototype.forEach.call(sel.options, function(o){ o.selected = o.defaultSelected; });
-  });
-  rate = 1; O.mass = 1; O.target = 'none'; N = 4; PX = 1; PY = 1; setPow('xPow', 1); setPow('yPow', 1);
-  swT = 0; swRun = false; trail = []; tR = 0; tM = 0;
-  if ($('areaBody').hidden) $('areaColl').click();
-  setOrbit(DEF); setZoom(2.3); flash(''); playing = !reduce; syncPlay(); syncSubs(); calc(); refit(); draw();
-}
-$('resetAll').addEventListener('click', resetAll);
+  if (tab === 'ex'){ document.querySelector('[data-exk="sun"]').click(); return; }
+  rate = 1; playing = !reduce;
+  if (tab === 'retro') tR = 0;
+  else if (tab === 'moons'){ tM = 0; calc(); }
+  else {
+    O.mass = 1; $('mass').value = 1; O.target = 'none'; swT = 0; swRun = false; trail = [];
+    if (tab === 'second'){ N = 4; if ($('areaBody').hidden) $('areaColl').click(); }
+    if (tab === 'third'){ PX = 1; PY = 1; setPow('xPow', 1); setPow('yPow', 1); }
+    setOrbit(DEF); setZoom(2.3); flash('');
+  }
+  syncPlay(); syncSubs(); refit(); draw();
+};
 
 function advance(sec){ // sec = seconds of screen time
   if (tab === 'retro'){ tR += sec / 6; if (tR > TSPAN) tR = 0; }
@@ -1175,7 +1094,9 @@ function advance(sec){ // sec = seconds of screen time
     O.M += TAU * yrs / T; if (swRun) swT += yrs;
   }
 }
+function setOut(id, v){ var e = $(id); if (e.textContent !== v) e.textContent = v; }
 function commonText(){
+  setOut('massOut', O.mass.toFixed(2) + ' × Sun');
   var mm = $('matchMsg');
   if (O.target === 'none'){ mm.textContent = ''; mm.className = 'tmsg'; }
   else {
@@ -1190,7 +1111,7 @@ function draw(){
   else if (tab === 'first'){ drawFirst(); drawEcc(); firstText(); commonText(); }
   else if (tab === 'second'){ drawSecond(); drawSpeed(); commonText(); }
   else if (tab === 'third'){ drawThird(); drawGraph(); commonText(); }
-  else { drawMoons(); drawTR(); moonsText(); }
+  else if (tab === 'moons'){ drawMoons(); drawTR(); moonsText(); }
 }
 var last = 0;
 function frame(now){
@@ -1246,9 +1167,9 @@ exRead();
 function exSolve(){
   var X = exRead(); if (!X || !window.Tour) return;
   function calcB(t){ return '<div class="t-calc">' + t + '</div>'; }
-  function go(name){ var b = document.querySelector('.lg-nav [data-ph="lab"]'); if (b && document.documentElement.getAttribute('data-phase') !== 'lab') b.click(); selectTab(name); }
+  function go(name){ var b = document.querySelector('.lg-nav [data-ph="' + name + '"]'); if (b && tab !== name) b.click(); }
   function check(id, on){ var e = $(id); if (e.checked !== on && !e.disabled){ e.checked = on; e.dispatchEvent(new Event('change', { bubbles: true })); } }
-  function ckEl(id){ return function(){ return $(id).closest('.pp'); }; }
+  function ckEl(id){ return function(){ return $(id).closest('.group,.over'); }; }
   var steps = [];
   if (X.k === 'sun'){
     var a = X.a, T = X.T;
@@ -1257,7 +1178,7 @@ function exSolve(){
     steps.push({ el: ckEl('t3Axis'), title: 'Show a and T', interactive: true, html: '<p>Turn on <b>Semi-major Axis (a)</b> and <b>Period (T)</b>.</p>', wait: function(){ return $('t3Axis').checked && $('t3Per').checked; }, doIt: function(){ check('t3Axis', true); check('t3Per', true); }, done: 'a = ' + r3(a) + ' AU is drawn. The period timer starts.' });
     steps.push({ el: function(){ return $('cThird'); }, title: 'Time one full orbit', html: '<p>Watch the yellow arc: it counts the years until the planet is back where it started.</p>', wait: function(){ return O.M - periodStart >= TAU - 1e-9; }, doIt: function(){ O.M = periodStart + TAU + 1e-6; draw(); }, done: function(){ return 'Period T = ' + period(O.a).toFixed(2) + ' years.'; } });
     steps.push({ el: function(){ return $('cThird'); }, title: X.know === 'a' ? 'Calculate T' : 'Calculate a', html: calcB(X.know === 'a' ? 'T² = a³\nT² = ' + r3(a) + '³ = ' + r4(a * a * a) + '\nT = √' + r4(a * a * a) + '\nT = ' + T.toFixed(2) + ' years' : 'a³ = T²\na³ = ' + X.v + '² = ' + r4(X.v * X.v) + '\na = ∛' + r4(X.v * X.v) + '\na = ' + a.toFixed(2) + ' AU') + '<p>' + (a > 1 ? 'Farther than Earth, so the year is longer than Earth’s.' : a < 1 ? 'Closer than Earth, so the year is shorter than Earth’s.' : 'The same as Earth.') + '</p>' });
-    steps.push({ el: function(){ return $('yPow').closest('.pp'); }, title: 'T² against a³', interactive: true, html: '<p>Choose <b>T²</b> and <b>a³</b>. Every orbit, the planets’ and yours, lies on one straight line through the origin: T² ÷ a³ = 1.</p>',
+    steps.push({ el: function(){ return $('yPow').closest('.group,.over'); }, title: 'T² against a³', interactive: true, html: '<p>Choose <b>T²</b> and <b>a³</b>. Every orbit, the planets’ and yours, lies on one straight line through the origin: T² ÷ a³ = 1.</p>',
       wait: function(){ return PX === 3 && PY === 2; }, doIt: function(){ $('xPow').querySelector('[data-v="3"]').click(); $('yPow').querySelector('[data-v="2"]').click(); }, done: function(){ return 'T² ÷ a³ = ' + (T * T / (a * a * a)).toFixed(2) + '.'; } });
     steps.push({ title: 'Your answers', html: calcB((X.know === 'a' ? 'T = √(a³) = ' + T.toFixed(2) + ' years' : 'a = ∛(T²) = ' + a.toFixed(2) + ' AU') + '\nT² ÷ a³ = ' + r4(T * T) + ' ÷ ' + r4(a * a * a) + ' = 1.00') + '<p>Compare them with your own working.</p>' });
   } else if (X.k === 'two'){
@@ -1265,8 +1186,8 @@ function exSolve(){
     var setUp = function(){ go('moons'); };
     var setCalc = function(){ $('cr1').value = X.R1; $('cT1').value = X.T1; $('cMode').value = X.mode === 'r' ? 'r' : 'T'; $('cK').value = X.K; calc(); };
     steps.push({ title: 'Solve it in the lab', html: '<p>' + $('exText').innerHTML + '</p><p>Both moons orbit the same planet, so T² ÷ r³ is the same for both: (T₁/T₂)² = (r₁/r₂)³. Units cancel, so any units work as long as they match.</p>', onShow: setUp });
-    steps.push({ el: function(){ return $('mBody').closest('.pp'); }, title: 'The pattern', html: '<p>Look at the last column for Jupiter’s four moons: T² ÷ r³ is the same for all of them. That is Kepler’s third law.</p>' });
-    steps.push({ el: function(){ return $('cr1').closest('.pp'); }, title: 'Put in your numbers', interactive: true, html: '<p>Type r₁ = ' + X.R1 + ', T₁ = ' + X.T1 + ', choose “' + (X.mode === 'r' ? 'distance r₂' : 'period T₂') + '” and type ' + X.K + '.</p>',
+    steps.push({ el: function(){ return $('mBody').closest('.group,.over'); }, title: 'The pattern', html: '<p>Look at the last column for Jupiter’s four moons: T² ÷ r³ is the same for all of them. That is Kepler’s third law.</p>' });
+    steps.push({ el: function(){ return $('cr1').closest('.group,.over'); }, title: 'Put in your numbers', interactive: true, html: '<p>Type r₁ = ' + X.R1 + ', T₁ = ' + X.T1 + ', choose “' + (X.mode === 'r' ? 'distance r₂' : 'period T₂') + '” and type ' + X.K + '.</p>',
       wait: function(){ return Math.abs(+$('cr1').value - X.R1) < 1e-9 && Math.abs(+$('cT1').value - X.T1) < 1e-9 && $('cMode').value === (X.mode === 'r' ? 'r' : 'T') && Math.abs(+$('cK').value - X.K) < 1e-9; }, doIt: setCalc, done: 'The solver shows every step.' });
     steps.push({ el: function(){ return $('cSteps'); }, title: X.mode === 'r' ? 'Find T₂' : 'Find r₂', html: calcB(X.mode === 'r' ? '(T₂/T₁)² = (r₂/r₁)³\nT₂ = T₁ × (r₂/r₁)^(3/2)\nT₂ = ' + X.T1 + ' × (' + X.K + ' ÷ ' + X.R1 + ')^(3/2)\nT₂ = ' + X.T1 + ' × ' + f.toFixed(3) + '\nT₂ = ' + r3(ans) : '(r₂/r₁)³ = (T₂/T₁)²\nr₂ = r₁ × (T₂/T₁)^(2/3)\nr₂ = ' + X.R1 + ' × (' + X.K + ' ÷ ' + X.T1 + ')^(2/3)\nr₂ = ' + X.R1 + ' × ' + f.toFixed(3) + '\nr₂ = ' + r3(ans)) + '<p>' + (X.mode === 'r' ? (X.K > X.R1 ? 'Farther out, so a longer period.' : 'Closer in, so a shorter period.') : (X.K > X.T1 ? 'A longer period, so farther out.' : 'A shorter period, so closer in.')) + '</p>' });
     steps.push({ el: function(){ return $('cSteps'); }, title: 'Check T² ÷ r³', html: calcB('Moon 1: ' + X.T1 + '² ÷ ' + X.R1 + '³ = ' + r3(X.T1 * X.T1 / Math.pow(X.R1, 3)) + '\nMoon 2: ' + r3(T2) + '² ÷ ' + r3(r2) + '³ = ' + r3(T2 * T2 / Math.pow(r2, 3))) + '<p>The same: ✓</p>' });
@@ -1277,7 +1198,7 @@ function exSolve(){
     steps.push({ title: 'Solve it in the lab', html: '<p>' + $('exText').innerHTML + '</p><p>We draw the same ellipse with the star at one focus, then find a, c and e.</p>', onShow: setUp });
     steps.push({ el: function(){ return $('cFirst'); }, title: 'The orbit', html: '<p>The planet is closest (' + X.rp + ' AU) on the right and farthest (' + X.ra + ' AU) on the left. The star is not at the centre: it sits at one focus.</p>' });
     steps.push({ el: ckEl('f1Axes'), title: 'Show the axes and foci', interactive: true, html: '<p>Turn on <b>Foci</b>, <b>Axes</b> and <b>Semiaxes</b>.</p>', wait: function(){ return $('f1Foci').checked && $('f1Axes').checked && $('f1Semi').checked; }, doIt: function(){ check('f1Foci', true); check('f1Axes', true); check('f1Semi', true); }, done: 'a (orange), b (green) and c (purple) are drawn.' });
-    steps.push({ el: function(){ return $('f1a').closest('.pp'); }, title: 'a and c', html: calcB('2a = perihelion + aphelion = ' + X.rp + ' + ' + X.ra + ' = ' + r3(X.rp + X.ra) + ' AU\na = ' + r3(A) + ' AU\nc = a − perihelion = ' + r3(A) + ' − ' + X.rp + ' = ' + r3(c) + ' AU') + '<p>c is the distance from the centre of the ellipse to the star.</p>', done: function(){ return 'Lab: a = ' + $('f1a').textContent + ', c = ' + $('f1c').textContent + '.'; }, wait: function(){ return true; } });
+    steps.push({ el: function(){ return $('f1a').closest('.group,.over'); }, title: 'a and c', html: calcB('2a = perihelion + aphelion = ' + X.rp + ' + ' + X.ra + ' = ' + r3(X.rp + X.ra) + ' AU\na = ' + r3(A) + ' AU\nc = a − perihelion = ' + r3(A) + ' − ' + X.rp + ' = ' + r3(c) + ' AU') + '<p>c is the distance from the centre of the ellipse to the star.</p>', done: function(){ return 'Lab: a = ' + $('f1a').textContent + ', c = ' + $('f1c').textContent + '.'; }, wait: function(){ return true; } });
     steps.push({ el: ckEl('f1Ecc'), title: 'Eccentricity', interactive: true, html: calcB('e = c / a = ' + r3(c) + ' / ' + r3(A) + '\ne = ' + e.toFixed(3)) + '<p>Turn on <b>Eccentricity</b> to compare it with real orbits. ' + (e < 0.1 ? 'Close to 0: almost a circle, like Earth (0.017).' : e < 0.3 ? 'A little stretched, like Mercury (0.206).' : 'Very stretched, more like a comet.') + '</p>', wait: function(){ return $('f1Ecc').checked; }, doIt: function(){ check('f1Ecc', true); }, done: function(){ return 'Lab: e = ' + $('f1e').textContent + '.'; } });
     steps.push({ title: 'Your answers', html: calcB('a = (' + X.rp + ' + ' + X.ra + ') / 2 = ' + r3(A) + ' AU\nc = a − perihelion = ' + r3(c) + ' AU\ne = c / a = ' + e.toFixed(3)) + '<p>Compare them with your own working.</p>' });
   }
