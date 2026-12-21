@@ -141,15 +141,15 @@
       big: 'Planets move on ellipses with the Sun at one focus, sweep equal areas in equal times, and T² is proportional to a³.',
       tryThis: [
         'Warm-up: mark where Mars appears each week. Why does it seem to go backward?',
-        'First law: change the eccentricity. Where is the Sun?',
+        'First law: drag the planet to change the ellipse. Where is the Sun?',
         'Second law: compare the swept areas. Where is the planet fastest?',
         'Third law: find which column makes T² ÷ a³ the same for every planet.',
         'Jupiter’s moons: predict a moon’s period from its distance.'
       ],
       words: [['Ellipse', 'an oval with two foci'], ['Eccentricity', 'how stretched the ellipse is'], ['Periapsis / apoapsis', 'closest / furthest point'], ['Period T', 'time for one orbit']],
       goals: ['Describe an elliptical orbit and the position of the Sun.', 'Explain why a planet moves faster near periapsis.', 'Use T² ∝ a³ to compare orbits.'],
-      flow: [['3 min', 'Predict', 'Retrograde Mars puzzle.'], ['5 min', 'Explore', 'First and second law tabs.'], ['4 min', 'Explain', 'Equal areas → speed changes.'], ['3 min', 'Apply', 'Third law with Jupiter’s moons.']],
-      mis: [['Orbits are circles.', 'Eccentricity slider shows real ellipses.'], ['Seasons come from distance to the Sun.', 'Earth’s orbit is almost circular.'], ['A planet moves at the same speed all the way round.', 'It is fastest near the Sun (perihelion): equal areas in equal times.'], ['The Sun is at the centre of the orbit.', 'The Sun is at one focus; the centre of the ellipse is empty.']],
+      flow: [['3 min', 'Predict', 'Retrograde Mars puzzle.'], ['5 min', 'Explore', 'First law and Second law screens.'], ['4 min', 'Explain', 'Equal areas → speed changes.'], ['3 min', 'Apply', 'Third law with Jupiter’s moons.']],
+      mis: [['Orbits are circles.', 'Orbits are ellipses. Turn on Eccentricity to compare the planets.'], ['Seasons come from distance to the Sun.', 'Earth’s orbit is almost circular.'], ['A planet moves at the same speed all the way round.', 'It is fastest near the Sun (perihelion): equal areas in equal times.'], ['The Sun is at the centre of the orbit.', 'The Sun is at one focus; the centre of the ellipse is empty.']],
       qs: ['Why does a comet speed up near the Sun?', 'A planet twice as far: how much longer is its year?']
     },
     'kinetics-lab.html': {

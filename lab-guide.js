@@ -902,10 +902,24 @@
   ];
   var HELP = {
     'capacitors-lab.html': { lab: [
-      ['Choose a tab. Adjust the sliders in Controls.', 'اختر علامة تبويب ثم حرّك أشرطة التحكم في قسم الإعدادات.'],
+      ['Choose a screen at the bottom. Then move the sliders.', 'اختر شاشة من الأسفل، ثم حرّك أشرطة التحكم.'],
       ['Focus the 3D view. Rotate with arrows. Zoom with + or −. Press R to reset.', 'حدّد العرض ثلاثي الأبعاد. استخدم الأسهم للتدوير، و+ أو − للتكبير والتصغير، وR لإعادة ضبط العرض.'],
       ['Switch off 3D for a diagram.', 'أوقف العرض ثلاثي الأبعاد لرؤية الرسم التخطيطي.'],
       ['Try each guided scene. Then answer ten challenge questions.', 'جرّب كل مشهد موجّه ثم أجب عن أسئلة التحدّي العشرة.']
+    ], rc: [
+      ['Choose Charge or Discharge on the knife switch. Watch the voltage and the current.', 'اختر الشحن أو التفريغ من المفتاح، وراقب الجهد والتيار.'],
+      ['Pause stops the clock. Restart draws the curves again.', 'زر «إيقاف» يوقف الزمن، وزر «إعادة» يرسم المنحنيين من جديد.'],
+      ['Change R or C. The time constant is τ = RC.', 'غيّر R أو C. ثابت الزمن هو τ = RC.'],
+      ['Answer the guided question under the view.', 'أجب عن السؤال الموجَّه أسفل العرض.']
+    ], group: [
+      ['Choose Series or Parallel.', 'اختر التوصيل على التوالي أو على التوازي.'],
+      ['Change C₁, C₂ and the voltage. Compare the charge and the voltage on each capacitor.', 'غيّر C₁ وC₂ والجهد، وقارن بين الشحنة والجهد على كل مكثف.'],
+      ['Answer the guided question under the view.', 'أجب عن السؤال الموجَّه أسفل العرض.']
+    ], lamp: [
+      ['Press Discharge into Lamp. The lamp flashes and the voltage falls.', 'اضغط «تفريغ في المصباح». يومض المصباح وينخفض الجهد.'],
+      ['Press Recharge to charge the capacitor again.', 'اضغط «إعادة الشحن» لشحن المكثف من جديد.'],
+      ['Change C, U or R. The stored energy is ½CU².', 'غيّر C أو U أو R. الطاقة المخزّنة هي ½CU².'],
+      ['Answer the guided question under the view.', 'أجب عن السؤال الموجَّه أسفل العرض.']
     ] },
     'wave-speed-lab.html': {
       intro: WAVE_INTRO,
