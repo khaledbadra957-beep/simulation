@@ -1,5 +1,7 @@
 MODEL: GPT-6.3 Astra · High
 
+> **Update, 21 December 2026:** Claude did the pilot (Torque and Esterification) because Mr Khaled asked for it. Do not redo those two. Ask Mr Khaled who does the other 8 pages before you start.
+
 TASK U: Move the 10 oldest lab pages to the shared lab screen ("stage" layout, DESIGN.md sections 1 and 6).
 
 These 10 pages are hand-written (no `labsrc/` folder), so edit the `.html` directly. They load `site.css` and `lab-guide.js`, but they do not use `<html class="stage-ui">` or `window.LAB.screens`. So they still have their own tab row, their own Reset and their own layout, and they do not look like the other labs.

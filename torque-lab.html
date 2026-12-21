@@ -1,5 +1,4 @@
-<!doctype html><html><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-</head><body>
+<!doctype html><html lang="en" class="stage-ui"><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Torque Lab</title>
 <meta name="description" content="Push a door with any force, distance and angle, see the lever arm and τ = F r sin θ live, balance a seesaw and solve torque challenges.">
 <!-- og -->
@@ -19,320 +18,260 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
+<script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
-/* Layout: header, three tabs (Turn the door · Balance the seesaw · Challenge). One framed bench per tab:
-   an SVG stage on top, controls and live readouts below. The force arrow is coral, the lever arm is a
-   dashed teal line with a right-angle mark, clockwise torque blue and counter-clockwise amber,
-   the same convention on every tab. Same type family as the other labs in the collection. */
-:root{
-  --bg:#EEF0F3; --surface:#F9FAFB; --stage:#FFFFFF; --ink:#16202A; --muted:#55606B; --line:#CDD3DA; --grid:#E5E9EE;
-  --accent:#1F5FA8; --accent-ink:#FFFFFF; --force:#D64545; --arm:#0E8C8C; --cw:#2F6FD0; --ccw:#C7811A;
-  --wood:#C9A66B; --wood-dark:#8F6E3A; --steel:#7A8794; --ok:#1E8A55;
-  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
-  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --data:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0E141A; --surface:#151E26; --stage:#101820; --ink:#E6EDF3; --muted:#97A5B2; --line:#2C3A46; --grid:#1D2833;
-  --accent:#6FA8F0; --accent-ink:#0A1A2C; --force:#FF7B7B; --arm:#4FD1C5; --cw:#7FB0FF; --ccw:#F2B45A;
-  --wood:#B8925A; --wood-dark:#7A5C2E; --steel:#9AA8B5; --ok:#4ACB8A; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0E141A; --surface:#151E26; --stage:#101820; --ink:#E6EDF3; --muted:#97A5B2; --line:#2C3A46; --grid:#1D2833;
-  --accent:#6FA8F0; --accent-ink:#0A1A2C; --force:#FF7B7B; --arm:#4FD1C5; --cw:#7FB0FF; --ccw:#F2B45A;
-  --wood:#B8925A; --wood-dark:#7A5C2E; --steel:#9AA8B5; --ok:#4ACB8A; color-scheme:dark}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
-.wrap{max-width:1100px;margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left,0px));padding-block:clamp(18px,3.5vw,40px);display:flex;flex-direction:column;gap:22px}
-@media (min-width:700px){.wrap{padding-inline:max(32px,env(safe-area-inset-left,0px))}}
-header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
-.eyebrow{margin:0;font-family:var(--data);font-size:.8125rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-h1{margin:.15em 0 .2em;font-family:var(--display);font-weight:800;font-size:clamp(2rem,5vw,3.1rem);line-height:1.02;letter-spacing:-.02em}
-h2{margin:0;font-family:var(--display);font-weight:600;font-size:1.25rem}
-.lede{margin:0;max-width:62ch;color:var(--muted)}
-.tools{display:flex;gap:8px;flex-wrap:wrap}
-button{font:inherit;cursor:pointer}
-.btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:700}
-.btn:hover{border-color:var(--accent)}
-.btn:focus-visible,.tab:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1.5px solid var(--line)}
-.tab{border:0;background:none;color:var(--muted);padding:10px 14px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1.5px}
-.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
-.bench{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:clamp(12px,2vw,20px);display:flex;flex-direction:column;gap:14px}
-.bench.fs{position:fixed;inset:0;z-index:50;border-radius:0;overflow:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
-.benchhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-svg.stage{width:100%;height:auto;background:var(--stage);border:1.5px solid var(--line);border-radius:12px;display:block;touch-action:none}
-.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
-@media (max-width:760px){.grid2{grid-template-columns:1fr}}
-.ctrl{display:flex;flex-direction:column;gap:12px}
-.slider label{display:flex;justify-content:space-between;font-weight:700;gap:8px}
-.slider output{font-family:var(--data);font-weight:600}
-input[type=range]{width:100%;accent-color:var(--accent)}
-.presets{display:flex;gap:6px;flex-wrap:wrap}
-.presets .btn{font-size:.85rem;padding:6px 10px}
-.presets .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.presets label{display:flex;align-items:center;gap:6px}
+/* Stage layout (DESIGN.md §1, §6). Colours, type and controls come from site.css; only this lab's roles are set here:
+   red = force, dashed teal = lever arm, amber = counter-clockwise, blue = clockwise, the same on every screen. */
+:root{--force:#C73B3B;--arm:#0B7C7C;--cw:#2A67C4;--ccw:#A3650A;--wood-dark:#8F6E3A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--force:#FF7B7B;--arm:#4FD1C5;--cw:#7FB0FF;--ccw:#F2B45A;--wood-dark:#7A5C2E}}
+:root[data-theme="dark"]{--force:#FF7B7B;--arm:#4FD1C5;--cw:#7FB0FF;--ccw:#F2B45A;--wood-dark:#7A5C2E}
+html body .tb-lang{font-family:Tahoma,"Noto Sans Arabic",var(--body)}
+/* one line above the scene: the question, then what you are looking at */
+.cap{flex:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0;font-size:14px;line-height:1.4;color:var(--muted)}
+.cap h2{margin:0;font:700 16px/1.3 var(--body);color:var(--ink)}
+.scene svg.stage{position:absolute;inset:0;width:100%;height:100%;display:block;direction:ltr;touch-action:pan-y}
+.scene [data-side],.scene [data-it],.scene [data-shelf],.scene [data-horse]{touch-action:none}
+.field-head output{font:600 14px/1 var(--data)}
+.slider input[type=range]{width:100%;margin:0}
+.stage-ui .field-head{flex-wrap:nowrap}.field-head label{flex:1;line-height:1.25}
+@media (min-width:861px) and (pointer:fine){html.stage-ui body .panel .slider input[type=range]{height:24px;min-height:24px}.stage-ui .panel .slider{gap:0}html.stage-ui body .panel .group{gap:7px;padding-block:9px 10px}.stage-ui .panel .chk label{min-height:28px}html body .panel .slider .nb{min-height:34px;padding-block:3px}}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.stage-ui .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.stage-ui .panel .btn{white-space:normal;line-height:1.2;text-align:center}
+.stage-ui .seg.stack{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
+.stage-ui .seg.stack button{white-space:normal;line-height:1.2;padding:6px}
 .read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.cell{background:var(--stage);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0}
-.cell .k{font-size:.8125rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
-.cell .v{font-family:var(--data);font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.cell.big{grid-column:1/-1;border-color:var(--accent)}
-.cell.big .v{font-size:1.6rem}
-.eq{font-family:var(--data);background:var(--stage);border:1.5px dashed var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:normal;overflow-wrap:anywhere}
-.note{color:var(--muted);font-size:.95rem}
-.status{font-weight:700;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--stage)}
-.status.ok{border-color:var(--ok);color:var(--ok)}
-.q{font-size:1.1rem;font-weight:700}
-.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 18px;margin:12px 0 4px}
-.exgrid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}.exgrid span{display:flex;align-items:center;gap:6px;font:600 14px var(--data);color:var(--muted)}
-.exgrid input,.exgrid select{font:600 15px var(--data);width:7.5em;padding:7px 9px;border:1.5px solid var(--line);border-radius:9px;background:var(--stage);color:var(--ink)}.exgrid select{width:auto;max-width:100%}
-.exgrid input[aria-invalid="true"]{border-color:#C0392B}[data-exk][aria-pressed="true"]{background:var(--accent,#0F6E73);color:#fff;border-color:transparent}
-.exq{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--stage);margin-top:10px}.exq h3{margin:0 0 6px;font-size:1rem}.exq p{margin:0 0 6px}.exq ol{margin:0;padding-left:1.4em}
+.cell{background:var(--bg-subtle);border:1px solid var(--line);border-radius:var(--r-ctl);padding:8px 10px;min-width:0}
+.cell .k{font-size:13px;line-height:1.3;color:var(--muted)}
+.cell .v{font:600 16px/1.35 var(--data);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cell .v.words{font:700 15px/1.45 var(--body)}
+.cell.big{grid-column:1/-1;border:1.5px solid var(--accent)}
+.cell.big .v{font-size:22px}
+.eq,.sol{margin:0;font:500 13.5px/1.6 var(--data);background:var(--bg-subtle);border-radius:var(--r-ctl);padding:10px 12px;white-space:pre-line;overflow-wrap:anywhere;direction:ltr;text-align:left}
+.sol{white-space:pre-wrap}
+.group details .eq,.group details .note{margin-top:4px}
+.transport .status{flex:1 1 260px}
+.transport .grow-note{flex:1 1 220px;min-width:0}
+.sub{display:flex;flex-direction:column;gap:10px}
+.shapes{display:flex;flex-direction:column;gap:8px}
+.shape-card{border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:var(--r-ctl);background:var(--bg-subtle);padding:7px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 6px;align-items:baseline}
+.sh-name{font-weight:700}.sh-form,.sh-sub{font:500 13px/1.45 var(--data);color:var(--muted)}.sh-val{font:600 14px/1.4 var(--data);color:var(--c);white-space:nowrap}
+.shape-card .w{grid-column:1/-1}
+.solo-in .q{margin:0;font-size:1.15rem;line-height:1.5;font-weight:700}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
+.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 18px}
+.exgrid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14.5px}
+.exgrid span{display:flex;align-items:center;gap:6px;font:600 14px var(--data);color:var(--muted)}
+.exgrid input,.exgrid select,.ans input{font:600 16px var(--data);width:8em;max-width:100%;min-height:44px;padding:6px 10px;border:1.5px solid var(--border-strong);border-radius:var(--r-ctl);background:var(--surface);color:var(--ink)}
+.exgrid select{width:100%;font-family:var(--body)}
+.exgrid input[aria-invalid="true"]{border-color:var(--bad)}
+.exq h3{margin:0 0 6px;font-size:1rem}.exq p{margin:0 0 6px}.exq ol{margin:0;padding-inline-start:1.4em}
 .ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.ans input{font:inherit;font-family:var(--data);width:9em;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--stage);color:var(--ink)}
-.sol{font-family:var(--data);white-space:pre-wrap;background:var(--stage);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto}
-.eq{white-space:pre-line;line-height:1.55}
-svg.stage{direction:ltr}
-.status.bad{border-color:var(--force);color:var(--force)}
-.read3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-@media (max-width:600px){.read3{grid-template-columns:1fr}}
-.shape-card{background:var(--stage);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.shape-card .sh-name{font-weight:700;font-size:.95rem;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
-[dir="rtl"] .shape-card .sh-name{align-items:flex-end}
-.shape-card .sh-form{font-family:var(--data);font-size:.82rem;color:var(--muted)}
-.shape-card .sh-val{font-family:var(--data);font-size:1.05rem;font-weight:600}
-.shape-card .sh-sub{font-family:var(--data);font-size:.84rem;color:var(--muted)}
-[dir="rtl"] .eyebrow{font-family:var(--body);letter-spacing:0;text-transform:none}
-[dir="rtl"] .cell .v,[dir="rtl"] .slider output,[dir="rtl"] .eq,[dir="rtl"] .sol,[dir="rtl"] .ans input,[dir="rtl"] .shape-card .sh-form,[dir="rtl"] .shape-card .sh-val,[dir="rtl"] .shape-card .sh-sub{direction:ltr;unicode-bidi:isolate}
-[dir="rtl"] .cell .v,[dir="rtl"] .shape-card .sh-val,[dir="rtl"] .shape-card .sh-sub{text-align:right}
-[dir="rtl"] .cell .k{text-transform:none;letter-spacing:0}
-footer{color:var(--muted);font-size:.85rem}
-@media (prefers-reduced-motion: reduce){*{transition:none!important}}
-#main{display:inherit;flex-direction:column;grid-template-columns:minmax(0,1fr);row-gap:inherit}
-</style>
-<link rel="stylesheet" href="site.css">
+.panel .ans input{width:5.5em}
+.src{margin:0;font-size:13px;color:var(--muted)}
+/* Arabic: right to left for words, left to right for numbers and equations */
+[dir="rtl"]{line-height:1.65;font-family:Tahoma,"Noto Sans Arabic",var(--body)}
+[dir="rtl"] :is(h2,label,button,summary,.k,.note,.status,.words,.sh-name,.q){font-family:Tahoma,"Noto Sans Arabic",var(--body)!important}
+[dir="rtl"] .sh-val{text-align:right}
+@media (max-width:860px){html[data-lab-lang=ar] body .tb-lang{font-size:0}html[data-lab-lang=ar] body .tb-lang::after{content:"EN";font-size:15px}}
+[dir="rtl"] :is(.cell .v,output,.sh-form,.sh-val,.sh-sub,.ans input){direction:ltr;unicode-bidi:isolate}
+[dir="rtl"] :is(.cell .v,.sh-sub){text-align:right}
+html.stage-ui [dir="rtl"] :is(.status.ok,.status.bad){padding-inline:42px 12px}
+@media (max-width:860px){.scene.tall{aspect-ratio:1/1}.stage-ui .btn.small{min-height:44px}}
+</style><link rel="stylesheet" href="site.css">
+</head><body>
 
-<div class="wrap">
-<style>.mk-home{display:flex;width:fit-content;align-items:center;gap:6px;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:inherit;opacity:.78;text-decoration:none;padding:8px 14px;border:1.5px solid currentColor;border-radius:999px;margin:0 0 6px}.mk-home:hover,.mk-home:focus-visible{opacity:1}</style><a class="mk-home" href="index.html"><span aria-hidden="true">&larr;</span> All simulations</a>
- <header id="topHdr">
-  <div>
-   <p class="eyebrow" id="eyebrow">Grade 10 Physics · Module 8 · Lessons 2–3 · Rotational dynamics</p>
-   <h1 id="pageH1">Torque Lab</h1>
-   <p class="lede" id="pageLede">Push a door, balance a seesaw and a ladder on sawhorses, test when tall objects tip, and spin three shapes with the same torque (τ = Iα).</p>
-  </div>
-  <div class="tools">
-   <button class="btn" id="langBtn" type="button" lang="ar">عربي</button>
-   <button class="btn" id="fsBtn" type="button">Full screen</button>
-   <button class="btn" id="themeBtn" type="button">Dark mode</button>
-  </div>
- </header>
+<header class="topbar">
+ <a class="tb-back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+ <h1 id="pageH1">Torque Lab</h1>
+ <span class="tb-tag">Physics · G10</span>
+ <span class="tb-space"></span>
+ <button class="tb-btn tb-lang" id="langBtn" type="button" lang="ar">عربي</button>
+ <button class="tb-btn" type="button" data-tool="fs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Full screen</span></button>
+ <button class="tb-btn" type="button" data-tool="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span>Dark</span></button>
+</header>
 
- <main id="main">
- <div class="tabs" role="tablist" id="tabBar">
-  <button class="tab" role="tab" aria-selected="true" data-tab="door" id="tab-door">1 · Turn the door</button>
-  <button class="tab" role="tab" aria-selected="false" data-tab="see" id="tab-see">2 · Balance the seesaw</button>
-  <button class="tab" role="tab" aria-selected="false" data-tab="lever" id="tab-lever">3 · Lever lab: predict</button>
-  <button class="tab" role="tab" aria-selected="false" data-tab="bal" id="tab-bal">4 · Balance</button>
-  <button class="tab" role="tab" aria-selected="false" data-tab="spin" id="tab-spin">5 · Spin</button>
-  <button class="tab" role="tab" aria-selected="false" data-tab="chal" id="tab-chal">6 · Challenge</button>
-  <button class="tab" role="tab" aria-selected="false" data-tab="ex" id="tab-ex">Your exercise</button>
+<main class="screens" id="main">
+<!-- ===== DOOR ===== -->
+<section class="screen" id="p-door" data-screens="door">
+ <div class="play">
+  <div class="cap"><h2>Where and how should you push?</h2><span>Top view of a door. The hinge is the axis of rotation.</span></div>
+  <div class="scene"><svg class="stage" id="doorSvg" viewBox="0 0 800 500" role="img" aria-label="Door seen from above with a force arrow"></svg></div>
+  <div class="transport"><button class="btn primary" id="pushBtn" type="button">Push the door</button><span class="note grow-note" id="pushNote" aria-live="polite"></span></div>
  </div>
+ <aside class="panel">
+  <section class="group"><h2>Your push</h2>
+   <div class="field slider"><div class="field-head"><label for="sF">Force F</label><output id="oF"></output></div><input id="sF" type="range" min="0" max="100" step="1" value="40"></div>
+   <div class="field slider"><div class="field-head"><label for="sR">Distance from hinge r</label><output id="oR"></output></div><input id="sR" type="range" min="0.05" max="0.90" step="0.01" value="0.80"></div>
+   <div class="field slider"><div class="field-head"><label for="sT">Angle θ between force and door</label><output id="oT"></output></div><input id="sT" type="range" min="0" max="180" step="1" value="90"></div>
+  </section>
+  <section class="group"><h2>Torque</h2>
+   <div class="read">
+    <div class="cell big"><div class="k">Torque τ = F r sin θ</div><div class="v" id="rTau"></div></div>
+    <div class="cell"><div class="k">Lever arm L = r sin θ</div><div class="v" id="rL"></div></div>
+    <div class="cell"><div class="k">Effect</div><div class="v words" id="rE"></div></div>
+   </div>
+   <details class="more"><summary>Show the maths</summary><div class="eq" id="doorEq"></div></details>
+  </section>
+  <section class="group"><h2>Try</h2>
+   <div class="presets" role="group" aria-label="Book cases">
+    <button class="btn small" type="button" data-p="0.10,90">Near the hinge</button>
+    <button class="btn small" type="button" data-p="0.45,90">Middle</button>
+    <button class="btn small" type="button" data-p="0.80,90">At the knob, 90°</button>
+    <button class="btn small" type="button" data-p="0.80,45">At the knob, 45°</button>
+    <button class="btn small" type="button" data-p="0.80,180">Toward the hinge</button>
+   </div>
+  </section>
+ </aside>
+</section>
 
- <!-- ===== TAB 1: DOOR ===== -->
- <section class="bench" id="p-door">
-  <div class="benchhead"><h2>Where and how should you push?</h2><span class="note">Top view of a door. The hinge is the axis of rotation.</span></div>
-  <svg class="stage" id="doorSvg" viewBox="0 0 800 500" aria-label="Door seen from above with a force arrow"></svg>
-  <div class="grid2">
-   <div class="ctrl">
-    <div class="slider"><label for="sF">Force F <output id="oF"></output></label><input id="sF" type="range" min="0" max="100" step="1" value="40"></div>
-    <div class="slider"><label for="sR">Distance from hinge r <output id="oR"></output></label><input id="sR" type="range" min="0.05" max="0.90" step="0.01" value="0.80"></div>
-    <div class="slider"><label for="sT">Angle θ between force and door <output id="oT"></output></label><input id="sT" type="range" min="0" max="180" step="1" value="90"></div>
-    <div class="presets" aria-label="Book cases">
-     <button class="btn" type="button" data-p="0.10,90">Near the hinge</button>
-     <button class="btn" type="button" data-p="0.45,90">Middle</button>
-     <button class="btn" type="button" data-p="0.80,90">At the knob, 90°</button>
-     <button class="btn" type="button" data-p="0.80,45">At the knob, 45°</button>
-     <button class="btn" type="button" data-p="0.80,180">Toward the hinge</button>
-    </div>
+<!-- ===== SEESAW ===== -->
+<section class="screen" id="p-see" data-screens="see" hidden>
+ <div class="play">
+  <div class="cap"><h2>Balance the seesaw</h2><span>Drag a child along the beam, or use the sliders. g = 9.8 N/kg</span></div>
+  <div class="scene"><svg class="stage" id="seeSvg" viewBox="0 0 800 380" role="img" aria-label="Seesaw with two children"></svg></div>
+  <div class="transport"><div class="status" id="seeStatus" aria-live="polite"></div></div>
+ </div>
+ <aside class="panel">
+  <section class="group"><h2>Left child</h2>
+   <div class="field slider"><div class="field-head"><label for="m1">Left child mass</label><output id="om1"></output></div><input id="m1" type="range" min="20" max="80" step="1" value="56"></div>
+   <div class="field slider"><div class="field-head"><label for="d1">Left distance from pivot</label><output id="od1"></output></div><input id="d1" type="range" min="0" max="1.80" step="0.01" value="1.00"></div>
+  </section>
+  <section class="group"><h2>Right child</h2>
+   <div class="field slider"><div class="field-head"><label for="m2">Right child mass</label><output id="om2"></output></div><input id="m2" type="range" min="20" max="80" step="1" value="43"></div>
+   <div class="field slider"><div class="field-head"><label for="d2">Right distance from pivot</label><output id="od2"></output></div><input id="d2" type="range" min="0" max="1.80" step="0.01" value="1.00"></div>
+  </section>
+  <section class="group"><h2>Torques</h2>
+   <div class="read">
+    <div class="cell"><div class="k">Counter-clockwise τ (left)</div><div class="v" id="tL" style="color:var(--ccw)"></div></div>
+    <div class="cell"><div class="k">Clockwise τ (right)</div><div class="v" id="tR" style="color:var(--cw)"></div></div>
+    <div class="cell big"><div class="k">Net torque</div><div class="v" id="tN"></div></div>
    </div>
-   <div class="ctrl">
-    <div class="read">
-     <div class="cell"><div class="k">Lever arm L = r sin θ</div><div class="v" id="rL"></div></div>
-     <div class="cell"><div class="k">Effect</div><div class="v" id="rE" style="font-family:var(--body);font-size:1.05rem"></div></div>
-     <div class="cell big"><div class="k">Torque τ = F r sin θ</div><div class="v" id="rTau"></div></div>
-    </div>
-    <div class="eq" id="doorEq"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn primary" id="pushBtn" type="button">Push the door</button><span class="note" id="pushNote"></span></div>
-   </div>
-  </div>
- </section>
+   <details class="more"><summary>Why?</summary><p class="note">Balanced when r₁F<sub>g1</sub> − r₂F<sub>g2</sub> = 0. The heavier child must sit closer to the pivot.</p></details>
+  </section>
+ </aside>
+</section>
 
- <!-- ===== TAB 2: SEESAW ===== -->
- <section class="bench" id="p-see" hidden>
-  <div class="benchhead"><h2>Balance the seesaw</h2><span class="note">Drag a child along the beam, or use the sliders. g = 9.8 N/kg</span></div>
-  <svg class="stage" id="seeSvg" viewBox="0 0 800 380" aria-label="Seesaw with two children"></svg>
-  <div class="grid2">
-   <div class="ctrl">
-    <div class="slider"><label for="m1">Left child mass <output id="om1"></output></label><input id="m1" type="range" min="20" max="80" step="1" value="56"></div>
-    <div class="slider"><label for="d1">Left distance from pivot <output id="od1"></output></label><input id="d1" type="range" min="0" max="1.80" step="0.01" value="1.00"></div>
-    <div class="slider"><label for="m2">Right child mass <output id="om2"></output></label><input id="m2" type="range" min="20" max="80" step="1" value="43"></div>
-    <div class="slider"><label for="d2">Right distance from pivot <output id="od2"></output></label><input id="d2" type="range" min="0" max="1.80" step="0.01" value="1.00"></div>
-   </div>
-   <div class="ctrl">
-    <div class="read">
-     <div class="cell"><div class="k">Counter-clockwise τ (left)</div><div class="v" id="tL" style="color:var(--ccw)"></div></div>
-     <div class="cell"><div class="k">Clockwise τ (right)</div><div class="v" id="tR" style="color:var(--cw)"></div></div>
-     <div class="cell big"><div class="k">Net torque</div><div class="v" id="tN"></div></div>
-    </div>
-    <div class="status" id="seeStatus"></div>
-    <p class="note">Balanced when r₁F<sub>g1</sub> − r₂F<sub>g2</sub> = 0. The heavier child must sit closer to the pivot.</p>
-   </div>
+<!-- ===== LEVER LAB ===== -->
+<section class="screen" id="p-lever" data-screens="lever" hidden>
+ <div class="play">
+  <div class="cap"><h2>Will it tip? Predict, then remove the supports</h2><span>Drag bricks from the shelf onto the marks. Drag a brick off the plank to take it away.</span></div>
+  <div class="scene"><svg class="stage" id="levSvg" viewBox="0 0 800 430" role="img" aria-label="Plank on a pivot with two supports, marks every 0.25 m and a shelf of bricks"></svg></div>
+  <div class="transport">
+   <button class="btn primary" id="supBtn" type="button">Remove the supports</button>
+   <button class="btn" id="levClear" type="button">Clear the plank</button>
+   <button class="btn" id="levMyst" type="button">New mystery bricks</button>
   </div>
- </section>
+ </div>
+ <aside class="panel">
+  <section class="group"><h2>Predict</h2>
+   <div id="predBox" class="sub">
+    <p class="note">With the supports in place, predict what happens when you remove them:</p>
+    <div class="presets"><button class="btn small" type="button" data-pr="L">Left side goes down</button><button class="btn small" type="button" data-pr="0">Stays balanced</button><button class="btn small" type="button" data-pr="R">Right side goes down</button></div>
+   </div>
+   <div class="status" id="levMsg" aria-live="polite">Put some bricks on the plank, make a prediction, then remove the supports.</div>
+  </section>
+  <section class="group"><h2>Torques</h2>
+   <div class="read">
+    <div class="cell"><div class="k">Left torque Στ</div><div class="v" id="lvL" style="color:var(--ccw)"></div></div>
+    <div class="cell"><div class="k">Right torque Στ</div><div class="v" id="lvR" style="color:var(--cw)"></div></div>
+   </div>
+   <div class="chk" role="group" aria-label="Show">
+    <label><input type="checkbox" id="lvRuler" checked> Distances</label>
+    <label><input type="checkbox" id="lvForce" checked> Weight arrows</label>
+    <label><input type="checkbox" id="lvSum"> Torque sums</label>
+   </div>
+  </section>
+  <section class="group"><h2>Mystery brick</h2>
+   <p class="note">Balance the mystery brick with known bricks, then use m₁ r₁ = m₂ r₂ to find its mass.</p>
+   <div class="ans"><label for="mystIn">Mystery brick A mass</label><input id="mystIn" inputmode="decimal" autocomplete="off"><span class="note">kg</span><button class="btn" id="mystChk" type="button">Check</button></div>
+   <div class="status" id="mystMsg" aria-live="polite" hidden></div>
+  </section>
+ </aside>
+</section>
 
- <!-- ===== TAB 3: LEVER LAB ===== -->
- <section class="bench" id="p-lever" hidden>
-  <div class="benchhead"><h2>Will it tip? Predict, then remove the supports</h2><span class="note">Drag bricks from the shelf onto the marks. Drag a brick off the plank to take it away.</span></div>
-  <svg class="stage" id="levSvg" viewBox="0 0 800 430" aria-label="Plank on a pivot with two supports, marks every 0.25 m and a shelf of bricks"></svg>
-  <div class="grid2">
-   <div class="ctrl">
-    <div class="presets">
-     <button class="btn primary" id="supBtn" type="button">Remove the supports</button>
-     <button class="btn" id="levClear" type="button">Clear the plank</button>
-     <button class="btn" id="levMyst" type="button">New mystery bricks</button>
-    </div>
-    <div class="presets" role="group" aria-label="Show">
-     <label class="note"><input type="checkbox" id="lvRuler" checked> Distances</label>
-     <label class="note"><input type="checkbox" id="lvForce" checked> Weight arrows</label>
-     <label class="note"><input type="checkbox" id="lvSum"> Torque sums</label>
-    </div>
-    <div id="predBox">
-     <p class="q" style="font-size:1rem;margin:0 0 6px">With the supports in place, predict what happens when you remove them:</p>
-     <div class="presets"><button class="btn" type="button" data-pr="L">Left side goes down</button><button class="btn" type="button" data-pr="0">Stays balanced</button><button class="btn" type="button" data-pr="R">Right side goes down</button></div>
-    </div>
-    <div class="status" id="levMsg">Put some bricks on the plank, make a prediction, then remove the supports.</div>
-   </div>
-   <div class="ctrl">
-    <div class="read">
-     <div class="cell"><div class="k">Left torque Στ</div><div class="v" id="lvL" style="color:var(--ccw)"></div></div>
-     <div class="cell"><div class="k">Right torque Στ</div><div class="v" id="lvR" style="color:var(--cw)"></div></div>
-    </div>
-    <div class="ans"><label for="mystIn" class="note">Mystery brick A mass</label><input id="mystIn" inputmode="decimal" autocomplete="off"><span class="note">kg</span><button class="btn" id="mystChk" type="button">Check</button></div>
-    <div class="status" id="mystMsg" hidden></div>
-    <p class="note">Balance the mystery brick with known bricks, then use m₁ r₁ = m₂ r₂ to find its mass.</p>
-   </div>
+<!-- ===== BALANCE (EQUILIBRIUM & TIPPING) ===== -->
+<section class="screen" id="p-bal" data-screens="bal" hidden>
+ <div class="play">
+  <div class="cap" data-lang><h2 id="balTitle">Equilibrium and tipping</h2><span id="balLadHint">Drag either sawhorse along the 1.80 m ladder, or use the sliders. Weight acts at the middle (0.90 m).</span></div>
+  <div class="scene"><svg class="stage" id="balSvg" viewBox="0 0 800 380" role="img" aria-label="Equilibrium ladder on two sawhorses or tilting box and tall truck"></svg></div>
+  <div class="transport" id="balLadBar" data-lang>
+   <button class="btn primary" type="button" id="bEx5">Book Example 5</button>
+   <button class="btn" type="button" id="bSym">Symmetric (0.30 m &amp; 0.30 m)</button>
+   <button class="btn" type="button" id="bTipTest">Both left of CM (tips)</button>
   </div>
- </section>
+  <div class="transport" id="balTipBar" data-lang hidden>
+   <button class="btn primary" type="button" id="tPlay">Tilt slowly ▶</button>
+   <button class="btn" type="button" id="tReset">Back to 0°</button>
+  </div>
+ </div>
+ <aside class="panel" data-lang>
+  <section class="group"><h2 id="balSetH">Set up</h2>
+   <div class="seg stack" role="group" aria-label="Balance scene">
+    <button type="button" data-bm="ladder" id="bmLad" aria-pressed="true">Ladder on sawhorses (Ex. 5)</button>
+    <button type="button" data-bm="tip" id="bmTip" aria-pressed="false">Tipping: box &amp; tall truck</button>
+   </div>
+   <div id="balLadCtrl" class="sub">
+    <div class="field slider"><div class="field-head"><label for="bDa"><span id="lbDa">Sawhorse A from left end (d<sub>A</sub>)</span></label><output id="obDa"></output></div><input id="bDa" type="range" min="0.05" max="1.30" step="0.01" value="0.60"></div>
+    <div class="field slider"><div class="field-head"><label for="bDb"><span id="lbDb">Sawhorse B from right end (d<sub>B</sub>)</span></label><output id="obDb"></output></div><input id="bDb" type="range" min="0.05" max="1.30" step="0.01" value="0.15"></div>
+    <div class="field slider"><div class="field-head"><label for="bM"><span id="lbM">Ladder mass m</span></label><output id="obM"></output></div><input id="bM" type="range" min="2.0" max="15.0" step="0.1" value="5.8"></div>
+   </div>
+   <div id="balTipCtrl" class="sub" hidden>
+    <div class="seg stack" style="--n:3" role="group" aria-label="Object shape">
+     <button type="button" data-tobj="wide" id="toWide" aria-pressed="true">Wide box (low CM)</button>
+     <button type="button" data-tobj="tall" id="toTall" aria-pressed="false">Tall box</button>
+     <button type="button" data-tobj="truck" id="toTruck" aria-pressed="false">Tall truck (high CM)</button>
+    </div>
+    <div class="field slider"><div class="field-head"><label for="tAng"><span id="ltAng">Tilt angle θ</span></label><output id="otAng"></output></div><input id="tAng" type="range" min="0" max="60" step="0.5" value="0"></div>
+    <p class="note" id="balTipHint">An object tips when the vertical line from its center of mass passes outside the base edge. Taller objects tip at a smaller angle.</p>
+   </div>
+  </section>
+  <section class="group"><h2 id="balResH">Forces and torques</h2>
+   <div class="read" id="balRead">
+    <div class="cell"><div class="k" id="bkNetF">Net force ΣF</div><div class="v" id="bvNetF"></div></div>
+    <div class="cell"><div class="k" id="bkNetT">Net torque Στ</div><div class="v" id="bvNetT"></div></div>
+    <div class="cell"><div class="k" id="bkA">Sawhorse A force F<sub>A</sub></div><div class="v" id="bvA" style="color:var(--ccw)"></div></div>
+    <div class="cell"><div class="k" id="bkB">Sawhorse B force F<sub>B</sub></div><div class="v" id="bvB" style="color:var(--cw)"></div></div>
+   </div>
+   <div class="status" id="balStatus"></div>
+   <details class="more"><summary id="balMathS">Show the maths</summary><div class="eq" id="balEq"></div></details>
+  </section>
+ </aside>
+</section>
 
- <!-- ===== TAB 4: BALANCE (EQUILIBRIUM & TIPPING) ===== -->
- <section class="bench" id="p-bal" hidden>
-  <div class="benchhead">
-   <h2 id="balTitle">Equilibrium and tipping</h2>
-   <div class="presets" role="group" aria-label="Balance scene">
-    <button class="btn" type="button" data-bm="ladder" id="bmLad" aria-pressed="true">Ladder on sawhorses (Ex. 5)</button>
-    <button class="btn" type="button" data-bm="tip" id="bmTip" aria-pressed="false">Tipping: box &amp; tall truck</button>
-   </div>
+<!-- ===== SPIN (MOMENT OF INERTIA) ===== -->
+<section class="screen" id="p-spin" data-screens="spin" hidden>
+ <div class="play">
+  <div class="cap" data-lang><h2 id="spinTitle">Moment of inertia: same mass, radius and torque</h2><span id="spinSub">τ = Iα · Smaller I speeds up faster.</span></div>
+  <div class="scene"><svg class="stage" id="spinSvg" viewBox="0 0 800 370" role="img" aria-label="Hoop, solid cylinder and solid sphere spinning under the same torque"></svg></div>
+  <div class="transport" data-lang>
+   <button class="btn primary" type="button" id="spGo">Spin them up ▶</button>
+   <button class="btn" type="button" id="spRst">Back to t = 0</button>
+   <button class="btn" type="button" id="sp3s">After 3.0 s</button>
   </div>
-  <svg class="stage" id="balSvg" viewBox="0 0 800 380" aria-label="Equilibrium ladder on two sawhorses or tilting box and tall truck"></svg>
-  <div class="grid2">
-   <div class="ctrl">
-    <div id="balLadCtrl" class="ctrl">
-     <div class="slider"><label for="bDa"><span id="lbDa">Sawhorse A from left end (d<sub>A</sub>)</span> <output id="obDa"></output></label><input id="bDa" type="range" min="0.05" max="1.30" step="0.01" value="0.60"></div>
-     <div class="slider"><label for="bDb"><span id="lbDb">Sawhorse B from right end (d<sub>B</sub>)</span> <output id="obDb"></output></label><input id="bDb" type="range" min="0.05" max="1.30" step="0.01" value="0.15"></div>
-     <div class="slider"><label for="bM"><span id="lbM">Ladder mass m</span> <output id="obM"></output></label><input id="bM" type="range" min="2.0" max="15.0" step="0.1" value="5.8"></div>
-     <div class="presets">
-      <button class="btn primary" type="button" id="bEx5">Book Example 5</button>
-      <button class="btn" type="button" id="bSym">Symmetric (0.30 m &amp; 0.30 m)</button>
-      <button class="btn" type="button" id="bTipTest">Both left of CM (tips)</button>
-     </div>
-     <p class="note" id="balLadHint">Drag either sawhorse along the 1.80 m ladder, or use the sliders. Weight acts at the middle (0.90 m).</p>
-    </div>
-    <div id="balTipCtrl" class="ctrl" hidden>
-     <div class="presets" role="group" aria-label="Object shape">
-      <button class="btn" type="button" data-tobj="wide" id="toWide" aria-pressed="true">Wide box (low CM)</button>
-      <button class="btn" type="button" data-tobj="tall" id="toTall" aria-pressed="false">Tall box</button>
-      <button class="btn" type="button" data-tobj="truck" id="toTruck" aria-pressed="false">Tall truck (high CM)</button>
-     </div>
-     <div class="slider"><label for="tAng"><span id="ltAng">Tilt angle θ</span> <output id="otAng"></output></label><input id="tAng" type="range" min="0" max="60" step="0.5" value="0"></div>
-     <div class="presets">
-      <button class="btn primary" type="button" id="tPlay">Tilt slowly ▶</button>
-      <button class="btn" type="button" id="tReset">Reset to 0°</button>
-     </div>
-     <p class="note" id="balTipHint">An object tips when the vertical line from its center of mass passes outside the base edge. Taller objects tip at a smaller angle.</p>
-    </div>
+ </div>
+ <aside class="panel" data-lang>
+  <section class="group"><h2 id="spSetH">Same for all three</h2>
+   <div class="field slider"><div class="field-head"><label for="spM"><span id="lspM">Mass m (all three)</span></label><output id="ospM"></output></div><input id="spM" type="range" min="0.5" max="10.0" step="0.5" value="4.0"></div>
+   <div class="field slider"><div class="field-head"><label for="spR"><span id="lspR">Radius r (all three)</span></label><output id="ospR"></output></div><input id="spR" type="range" min="0.10" max="0.60" step="0.05" value="0.50"></div>
+   <div class="field slider"><div class="field-head"><label for="spT"><span id="lspT">Applied torque τ</span></label><output id="ospT"></output></div><input id="spT" type="range" min="0.5" max="10.0" step="0.5" value="2.0"></div>
+  </section>
+  <section class="group"><h2 id="spResH">Angular acceleration</h2>
+   <div class="shapes">
+    <div class="shape-card" style="--c:var(--force)"><span class="sh-name" id="snHoop">Hoop</span><span class="sh-form">I = mr²</span><span class="sh-val" id="svHoopA"></span><span class="sh-sub" id="svHoopI"></span><span class="sh-sub w" id="svHoopW"></span></div>
+    <div class="shape-card" style="--c:var(--arm)"><span class="sh-name" id="snCyl">Solid cylinder</span><span class="sh-form">I = ½mr²</span><span class="sh-val" id="svCylA"></span><span class="sh-sub" id="svCylI"></span><span class="sh-sub w" id="svCylW"></span></div>
+    <div class="shape-card" style="--c:var(--cw)"><span class="sh-name" id="snSph">Solid sphere</span><span class="sh-form">I = ⅖mr²</span><span class="sh-val" id="svSphA"></span><span class="sh-sub" id="svSphI"></span><span class="sh-sub w" id="svSphW"></span></div>
    </div>
-   <div class="ctrl">
-    <div class="read" id="balRead">
-     <div class="cell"><div class="k" id="bkNetF">Net force ΣF</div><div class="v" id="bvNetF"></div></div>
-     <div class="cell"><div class="k" id="bkNetT">Net torque Στ</div><div class="v" id="bvNetT"></div></div>
-     <div class="cell"><div class="k" id="bkA">Sawhorse A force F<sub>A</sub></div><div class="v" id="bvA" style="color:var(--ccw)"></div></div>
-     <div class="cell"><div class="k" id="bkB">Sawhorse B force F<sub>B</sub></div><div class="v" id="bvB" style="color:var(--cw)"></div></div>
-    </div>
-    <div class="status" id="balStatus"></div>
-    <div class="eq" id="balEq"></div>
-   </div>
-  </div>
- </section>
+   <details class="more"><summary id="spMathS">Show the maths</summary><div class="eq" id="spinEq"></div></details>
+   <details class="more"><summary id="spWhyS">Why?</summary><p class="note" id="spinHint">All three have the same mass m, radius r, and torque τ. Mass closer to the center means smaller I, so the solid sphere accelerates fastest.</p></details>
+  </section>
+ </aside>
+</section>
 
- <!-- ===== TAB 5: SPIN (MOMENT OF INERTIA) ===== -->
- <section class="bench" id="p-spin" hidden>
-  <div class="benchhead">
-   <h2 id="spinTitle">Moment of inertia: same mass, radius and torque</h2>
-   <span class="note" id="spinSub">τ = Iα · Smaller I speeds up faster.</span>
-  </div>
-  <svg class="stage" id="spinSvg" viewBox="0 0 800 370" aria-label="Hoop, solid cylinder and solid sphere spinning under the same torque"></svg>
-  <div class="grid2">
-   <div class="ctrl">
-    <div class="slider"><label for="spM"><span id="lspM">Mass m (all three)</span> <output id="ospM"></output></label><input id="spM" type="range" min="0.5" max="10.0" step="0.5" value="4.0"></div>
-    <div class="slider"><label for="spR"><span id="lspR">Radius r (all three)</span> <output id="ospR"></output></label><input id="spR" type="range" min="0.10" max="0.60" step="0.05" value="0.50"></div>
-    <div class="slider"><label for="spT"><span id="lspT">Applied torque τ</span> <output id="ospT"></output></label><input id="spT" type="range" min="0.5" max="10.0" step="0.5" value="2.0"></div>
-    <div class="presets">
-     <button class="btn primary" type="button" id="spGo">Spin them up ▶</button>
-     <button class="btn" type="button" id="spRst">Reset (t = 0)</button>
-     <button class="btn" type="button" id="sp3s">After 3.0 s</button>
-    </div>
-    <p class="note" id="spinHint">All three have the same mass m, radius r, and torque τ. Mass closer to the center means smaller I, so the solid sphere accelerates fastest.</p>
-   </div>
-   <div class="ctrl">
-    <div class="read3">
-     <div class="shape-card" style="border-color:var(--force)">
-      <div class="sh-name"><span id="snHoop">Hoop</span><span class="sh-form">I = mr²</span></div>
-      <div class="sh-val" id="svHoopA" style="color:var(--force)"></div>
-      <div class="sh-sub" id="svHoopI"></div>
-      <div class="sh-sub" id="svHoopW"></div>
-     </div>
-     <div class="shape-card" style="border-color:var(--arm)">
-      <div class="sh-name"><span id="snCyl">Solid cylinder</span><span class="sh-form">I = ½mr²</span></div>
-      <div class="sh-val" id="svCylA" style="color:var(--arm)"></div>
-      <div class="sh-sub" id="svCylI"></div>
-      <div class="sh-sub" id="svCylW"></div>
-     </div>
-     <div class="shape-card" style="border-color:var(--cw)">
-      <div class="sh-name"><span id="snSph">Solid sphere</span><span class="sh-form">I = ⅖mr²</span></div>
-      <div class="sh-val" id="svSphA" style="color:var(--cw)"></div>
-      <div class="sh-sub" id="svSphI"></div>
-      <div class="sh-sub" id="svSphW"></div>
-     </div>
-    </div>
-    <div class="eq" id="spinEq"></div>
-   </div>
-  </div>
- </section>
-
- <!-- ===== TAB 6: CHALLENGE ===== -->
- <section class="bench" id="p-chal" hidden>
-  <div class="benchhead"><h2 id="chalTitle">Challenge</h2><span class="note" id="score">Score 0 / 0</span></div>
-  <p class="q" id="cq"></p>
-  <div class="ans"><label for="cin" class="note" id="cAnsLbl">Your answer</label><input id="cin" inputmode="decimal" autocomplete="off"><span id="cunit" class="note"></span>
-   <button class="btn primary" id="cCheck" type="button">Check</button><button class="btn" id="cShow" type="button">Show solution</button><button class="btn" id="cNext" type="button">Next question</button></div>
-  <div class="status" id="cres" hidden></div>
-  <div class="sol" id="csol" hidden></div>
- </section>
-
- <!-- ===== TAB 5: YOUR EXERCISE ===== -->
- <section class="bench" id="p-ex" hidden>
-  <div class="benchhead"><h2>Your exercise, solved in the lab</h2><div class="presets"><button class="btn" type="button" id="exEg">Example</button><button class="btn primary" type="button" id="exSolve">▶ Solve it in the lab</button></div></div>
+<!-- ===== YOUR EXERCISE ===== -->
+<section class="screen solo" id="p-ex" data-screens="ex" hidden>
+ <div class="solo-in"><div class="group">
+  <div class="head"><h2>Your exercise, solved in the lab</h2><div class="presets"><button class="btn" type="button" id="exEg">Example</button><button class="btn primary" type="button" id="exSolve">▶ Solve it in the lab</button></div></div>
   <div class="presets" role="group" aria-label="Kind of exercise"><button class="btn" type="button" data-exk="door" aria-pressed="true">Door or wrench: find τ</button><button class="btn" type="button" data-exk="see" aria-pressed="false">Seesaw: balance it</button></div>
   <div class="exgrid" id="exDoor">
    <label>Force F <span><input id="exF" inputmode="decimal" value="40"> N</span></label>
@@ -348,12 +287,28 @@ footer{color:var(--muted);font-size:.85rem}
   </div>
   <p class="note" id="exMsg"></p>
   <div class="exq"><h3>Your exercise</h3><p id="exText"></p><ol id="exQs"></ol></div>
- </section>
+ </div></div>
+</section>
 
- </main>
- <footer id="pageFoot">Designed and built by Mr Khaled for his physics and chemistry students · Values follow Inspire Physics Module 8 Lessons 2–3 (τ = F r sin θ, equilibrium ΣF = 0 &amp; Στ = 0, Example 5 ladder, and τ = Iα).</footer>
-</div>
+<!-- ===== CHALLENGE ===== -->
+<section class="screen solo" id="p-chal" data-screens="chal" hidden>
+ <div class="solo-in" data-lang><div class="group">
+  <div class="head"><h2 id="chalTitle">Challenge</h2><span class="val" id="score">Score 0 / 0</span></div>
+  <p class="q" id="cq"></p>
+  <div class="ans"><label for="cin" class="note" id="cAnsLbl">Your answer</label><input id="cin" inputmode="decimal" autocomplete="off"><span id="cunit" class="note ltr"></span>
+   <button class="btn primary" id="cCheck" type="button">Check</button><button class="btn" id="cShow" type="button">Show solution</button><button class="btn" id="cNext" type="button">Next question</button></div>
+  <div class="status" id="cres" aria-live="polite" hidden></div>
+  <div class="sol" id="csol" hidden></div>
+ </div>
+ <p class="src" dir="ltr">Values follow Inspire Physics Module 8 Lessons 2–3 (τ = F r sin θ, equilibrium ΣF = 0 &amp; Στ = 0, Example 5 ladder, and τ = Iα).</p></div>
+</section>
+</main>
 
+<script>
+/* links made before this page had its own screens (#intro, #lab, #game) still open the right one */
+(function(){var m={intro:'door',lab:'door',game:'chal'}[location.hash.slice(1)];if(m)history.replaceState(null,'',location.pathname+location.search+'#'+m)})();
+window.LAB={screens:[{id:'door',name:'Door'},{id:'see',name:'Seesaw'},{id:'lever',name:'Lever lab'},{id:'bal',name:'Balance'},{id:'spin',name:'Spin'},{id:'ex',name:'Exercise'},{id:'chal',name:'Challenge'}]};
+</script>
 <script src="parts.js"></script>
 <script>
 (()=>{
@@ -361,7 +316,21 @@ const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg';
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const f1=(x,d=2)=>Number(x).toFixed(d);
 const LRI=s=>'\u2066'+String(s).replace(/ /g,'\u00a0')+'\u2069';
-function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+const MONO='"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace',SANS='"Atkinson Hyperlegible",system-ui,sans-serif';
+let TS=1,TMIN=0;   // text scale: on a phone the drawing is small, so its words are drawn larger
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,k==='font-size'?(tag==='text'?Math.max(attrs[k]*TS,TMIN):attrs[k]*TS):k==='font-family'?(attrs[k]==='IBM Plex Mono'?MONO:attrs[k]==='Atkinson Hyperlegible'?SANS:attrs[k]):attrs[k]);if(parent)parent.appendChild(e);return e}
+/* start a drawing: the viewBox (closer in on a phone), the text scale, then the gradients */
+const phone=()=>matchMedia('(max-width:860px)').matches;
+function begin(s,full,small){s.innerHTML='';const vb=phone()?small:full;s.setAttribute('viewBox',vb.join(' '));
+ const r=s.getBoundingClientRect(),k=r.width?Math.min(r.width/vb[2],r.height/vb[3]):1;TS=Math.max(1,Math.min(1.75,12/(14*k)));TMIN=phone()?11.5/k:0;rdefs(s)}
+/* an invisible, finger-sized area around something you can drag */
+const grab=(g,x,y,w,h)=>el('rect',{x,y,width:w,height:h,fill:'transparent'},g);
+/* a pointer event in drawing units, also when the drawing does not fill its box */
+function svgPt(s,ev){const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(s.getScreenCTM().inverse());return [p.x,p.y]}
+/* the scene box is wider or taller than the drawing: carry the top and bottom colours to its edges */
+const WIDE={x:-1600,width:4000};
+function edge(s,top,yTop,bot,yBot){el('rect',{...WIDE,y:yTop-1600,height:1600.5,fill:top},s);el('rect',{...WIDE,y:yBot-.5,height:1600,fill:bot},s)}
+const ENDS={sky:()=>dkT()?'#0E2030':'#B9E0F6',wall:()=>dkT()?'#15262D':'#F6F9F8',grass:()=>dkT()?'#1A2C17':'#5C9845',bench:()=>dkT()?'#0F181C':'#A3AEAC'};
 const dkT=()=>{const t=document.documentElement.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 function rdefs(s){const d=el('defs',{},s),dk=dkT(),i=s.id;
  d.innerHTML=`<linearGradient id="${i}W" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2B57C"/><stop offset=".5" stop-color="#C38E52"/><stop offset="1" stop-color="#8E5E2D"/></linearGradient>
@@ -381,21 +350,16 @@ function grain(g,x,y,w,h,n,seed){for(let k=0;k<n;k++){const yy=y+h*(k+.5)/n,a=1.
 let lang='en';
 const ar=()=>lang==='ar', tr=(e,a)=>lang==='ar'?a:e;
 const root=document.documentElement;
-function curDark(){const t=root.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
-function setThemeLabel(){$('#themeBtn').textContent=curDark()?tr('Light mode','الوضع الفاتح'):tr('Dark mode','الوضع الداكن')}
-try{const t=localStorage.getItem('tq-theme');if(t)root.setAttribute('data-theme',t)}catch(e){}
-setThemeLabel();
-$('#themeBtn').onclick=()=>{const n=curDark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('tq-theme',n)}catch(e){}setThemeLabel();drawDoor();drawSee();drawLev();drawBal();drawSpin()};
-// tabs
+// screens: lab-guide.js shows them (window.LAB.screens) and calls onScreen
 let tab='door';
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));
- ['door','see','lever','bal','spin','chal','ex'].forEach(t=>$('#p-'+t).hidden=t!==tab);if(tab==='see')drawSee();if(tab==='door')drawDoor();if(tab==='lever')drawLev();if(tab==='bal')drawBal();if(tab==='spin')drawSpin()});
-// full screen on the active bench
-$('#fsBtn').onclick=async()=>{const b=$('#p-'+tab);const on=!b.classList.contains('fs');document.querySelectorAll('.bench').forEach(x=>x.classList.remove('fs'));
- if(on){b.classList.add('fs');try{await b.requestFullscreen?.()}catch(e){}}else{try{document.fullscreenElement&&await document.exitFullscreen()}catch(e){}}
- $('#fsBtn').textContent=on?tr('Exit full screen','إنهاء ملء الشاشة'):tr('Full screen','ملء الشاشة')};
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){document.querySelectorAll('.bench').forEach(x=>x.classList.remove('fs'));$('#fsBtn').textContent=tr('Full screen','ملء الشاشة')}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.bench').forEach(x=>x.classList.remove('fs'));$('#fsBtn').textContent=tr('Full screen','ملء الشاشة')}});
+const DRAW={door:()=>drawDoor(),see:()=>drawSee(),lever:()=>drawLev(),bal:()=>drawBal(),spin:()=>drawSpin()};
+const redraw=()=>{if(DRAW[tab])DRAW[tab]()};
+const goTo=id=>{const b=document.querySelector('.lg-nav [data-ph="'+id+'"]');if(b&&tab!==id)b.click()};
+LAB.onScreen=id=>{tab=id;redraw()};
+new MutationObserver(redraw).observe(root,{attributes:true,attributeFilter:['data-theme']});   // Dark button
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+addEventListener('resize',redraw);
+const setIn=(id,v)=>{const e=$('#'+id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))};
 
 /* ===== DOOR ===== */
 const D={F:40,r:.8,th:90,ang:0,anim:null};
@@ -403,12 +367,12 @@ const HX=170,HY=330,LEN=340; // hinge position, door length in px for 1.0 m (doo
 const PXM=LEN/1.0;
 function arrowHead(g,x1,y1,x2,y2,col,w){const a=Math.atan2(y2-y1,x2-x1),h=14+w;el('path',{d:`M${x2},${y2} L${x2-h*Math.cos(a-0.4)},${y2-h*Math.sin(a-0.4)} L${x2-h*Math.cos(a+0.4)},${y2-h*Math.sin(a+0.4)}Z`,fill:col},g)}
 function drawDoor(){
- const s=$('#doorSvg');s.innerHTML='';const grid=css('--grid'),ink=css('--ink'),muted=css('--muted');rdefs(s);el('rect',{x:0,y:0,width:800,height:500,fill:'url(#doorSvgF)'},s);
- for(let x=0;x<=800;x+=40)el('line',{x1:x,y1:0,x2:x,y2:500,stroke:ink,'stroke-opacity':.06,'stroke-width':1},s);
- for(let y=0;y<=500;y+=40)el('line',{x1:0,y1:y,x2:800,y2:y,stroke:ink,'stroke-opacity':.06,'stroke-width':1},s);
+ const s=$('#doorSvg');begin(s,[0,0,800,500],[76,30,560,480]);const grid=css('--muted'),ink=css('--ink'),muted=css('--muted');el('rect',{...WIDE,y:-1600,height:3600,fill:'url(#doorSvgF)'},s);
+ for(let x=-400;x<=1200;x+=40)el('line',{x1:x,y1:-400,x2:x,y2:900,stroke:ink,'stroke-opacity':.06,'stroke-width':1},s);
+ for(let y=-400;y<=900;y+=40)el('line',{x1:-400,y1:y,x2:1200,y2:y,stroke:ink,'stroke-opacity':.06,'stroke-width':1},s);
  // wall
- el('rect',{x:0,y:HY+12,width:HX-14,height:26,fill:'url(#doorSvgH)',stroke:'rgba(0,0,0,.3)'},s);el('rect',{x:HX+0.9*PXM+20,y:HY+12,width:800-(HX+0.9*PXM+20),height:26,fill:'url(#doorSvgH)',stroke:'rgba(0,0,0,.3)'},s);el('rect',{x:HX-14,y:HY+12,width:0.9*PXM+34,height:26,fill:'url(#doorSvgH)',opacity:.35},s);
- el('text',{x:24,y:HY+56,fill:muted,'font-family':'Atkinson Hyperlegible','font-size':14},s).textContent='wall';
+ el('rect',{x:-1600,y:HY+12,width:HX-14+1600,height:26,fill:'url(#doorSvgH)',stroke:'rgba(0,0,0,.3)'},s);el('rect',{x:HX+0.9*PXM+20,y:HY+12,width:1600,height:26,fill:'url(#doorSvgH)',stroke:'rgba(0,0,0,.3)'},s);el('rect',{x:HX-14,y:HY+12,width:0.9*PXM+34,height:26,fill:'url(#doorSvgH)',opacity:.35},s);
+ el('text',{x:phone()?92:24,y:HY+56,fill:muted,'font-family':'Atkinson Hyperlegible','font-size':14},s).textContent='wall';
  // door swing arc
  el('path',{d:`M${HX+0.9*PXM},${HY} A${0.9*PXM},${0.9*PXM} 0 0 0 ${HX},${HY-0.9*PXM}`,fill:'none',stroke:grid,'stroke-width':2,'stroke-dasharray':'6 6'},s);
  const a=-D.ang*Math.PI/180; // door angle (opens upward = counter-clockwise on screen)
@@ -468,24 +432,24 @@ doorRead();
 /* ===== SEESAW ===== */
 const S={m1:56,d1:1.0,m2:43,d2:1.0,drag:null};const CX=400,CY=250,PX2=180; // px per metre
 function drawSee(){
- const s=$('#seeSvg');s.innerHTML='';const ink=css('--ink'),muted=css('--muted');
+ const s=$('#seeSvg');begin(s,[0,0,800,380],[50,-60,700,480]);const ink=css('--ink'),muted=css('--muted');
  const g1=S.m1*9.8*S.d1,g2=S.m2*9.8*S.d2,net=g1-g2; // + = counter-clockwise (left down)
  const tilt=Math.max(-11,Math.min(11,net/40)); // degrees, left down = negative screen rotation
- rdefs(s);el('rect',{x:0,y:0,width:800,height:CY+70,fill:'url(#seeSvgSKY)'},s);el('rect',{x:0,y:CY+70,width:800,height:80,fill:'url(#seeSvgGR)'},s);
- for(let k=0;k<70;k++){const gx=(k*113)%800,gy=CY+72+((k*37)%40);el('path',{d:`M${gx} ${gy} l-2 -7 M${gx+3} ${gy} l1 -9 M${gx+6} ${gy} l3 -6`,stroke:dkT()?'#3E6A38':'#4F8A3A','stroke-width':1.3,'stroke-linecap':'round'},s)}
+ edge(s,ENDS.sky(),0,ENDS.grass(),CY+150);el('rect',{...WIDE,y:0,height:CY+70,fill:'url(#seeSvgSKY)'},s);el('rect',{...WIDE,y:CY+70,height:80,fill:'url(#seeSvgGR)'},s);
+ for(let k=0;k<140;k++){const gx=(k*113)%1600-400,gy=CY+72+((k*37)%40);el('path',{d:`M${gx} ${gy} l-2 -7 M${gx+3} ${gy} l1 -9 M${gx+6} ${gy} l3 -6`,stroke:dkT()?'#3E6A38':'#4F8A3A','stroke-width':1.3,'stroke-linecap':'round'},s)}
  el('ellipse',{cx:CX,cy:CY+72,rx:60,ry:6,fill:'rgba(0,0,0,.25)'},s);el('path',{d:`M${CX-36},${CY+70} L${CX-6},${CY+6} L${CX+6},${CY+6} L${CX+36},${CY+70}Z`,fill:'url(#seeSvgS)',stroke:'rgba(0,0,0,.4)'},s);el('circle',{cx:CX,cy:CY,r:8,fill:'url(#seeSvgK)',stroke:'rgba(0,0,0,.5)'},s);
  const g=el('g',{transform:`rotate(${-tilt} ${CX} ${CY})`},s);
  el('rect',{x:CX-1.9*PX2,y:CY-6,width:3.8*PX2,height:14,rx:6,fill:'url(#seeSvgW)',stroke:css('--wood-dark'),'stroke-width':1.5},g);grain(g,CX-1.9*PX2,CY-6,3.8*PX2,14,3,7);el('rect',{x:CX-1.9*PX2,y:CY-6,width:3.8*PX2,height:14,rx:6,fill:'url(#seeSvgG)',opacity:.6},g);
  for(let i=-18;i<=18;i++){if(i%2)continue;el('line',{x1:CX+i/10*PX2,y1:CY+8,x2:CX+i/10*PX2,y2:CY+(i%10?13:18),stroke:css('--wood-dark'),'stroke-width':1.5},g)}
  const kid=(x,m,col,side)=>{const kg=el('g',{transform:`translate(${x},${CY-6})`,style:'cursor:grab','data-side':side},g);
-  const sc=0.75+m/160;el('circle',{cx:0,cy:-62*sc,r:13*sc,fill:col},kg);el('rect',{x:-12*sc,y:-48*sc,width:24*sc,height:42*sc,rx:8*sc,fill:col},kg);
+  const sc=0.75+m/160;grab(kg,-46,-100,92,100);el('circle',{cx:0,cy:-62*sc,r:13*sc,fill:col},kg);el('rect',{x:-12*sc,y:-48*sc,width:24*sc,height:42*sc,rx:8*sc,fill:col},kg);
   el('text',{x:0,y:-84*sc,'text-anchor':'middle',fill:ink,'font-family':'IBM Plex Mono','font-size':14,'font-weight':600},kg).textContent=`${m} kg`;
   el('line',{x1:0,y1:2,x2:0,y2:46+m*0.6,stroke:css('--force'),'stroke-width':4},kg);arrowHead(kg,0,2,0,46+m*0.6,css('--force'),2);
-  el('text',{x:8,y:44,fill:css('--force'),'font-family':'IBM Plex Mono','font-size':12},kg).textContent=`${Math.round(m*9.8)} N`;return kg};
+  el('text',{x:side==='L'?-9:9,y:44,'text-anchor':side==='L'?'end':'start',fill:css('--force'),'font-family':'IBM Plex Mono','font-size':12},kg).textContent=`${Math.round(m*9.8)} N`;return kg};
  kid(CX-S.d1*PX2,S.m1,css('--ccw'),'L');kid(CX+S.d2*PX2,S.m2,css('--cw'),'R');
  // distance labels
- el('text',{x:CX-S.d1*PX2/2,y:CY+52,'text-anchor':'middle',fill:css('--ccw'),'font-family':'IBM Plex Mono','font-size':14,'font-weight':600},s).textContent=`r₁ = ${f1(S.d1)} m`;
- el('text',{x:CX+S.d2*PX2/2,y:CY+52,'text-anchor':'middle',fill:css('--cw'),'font-family':'IBM Plex Mono','font-size':14,'font-weight':600},s).textContent=`r₂ = ${f1(S.d2)} m`;
+ const far=30+44*TS;el('text',{x:CX-Math.max(far,S.d1*PX2/2),y:CY+(phone()?116:52),stroke:phone()?css('--surface'):'none','stroke-width':5*TS,'stroke-linejoin':'round','paint-order':'stroke','text-anchor':'middle',fill:css('--ccw'),'font-family':'IBM Plex Mono','font-size':14,'font-weight':600},s).textContent=`r₁ = ${f1(S.d1)} m`;
+ el('text',{x:CX+Math.max(far,S.d2*PX2/2),y:CY+(phone()?116:52),stroke:phone()?css('--surface'):'none','stroke-width':5*TS,'stroke-linejoin':'round','paint-order':'stroke','text-anchor':'middle',fill:css('--cw'),'font-family':'IBM Plex Mono','font-size':14,'font-weight':600},s).textContent=`r₂ = ${f1(S.d2)} m`;
  // rotation hint arcs
  if(Math.abs(net)>5){const ccw=net>0;const R=70;el('path',{d:ccw?`M${CX+R},${CY-60} A${R},${R} 0 0 0 ${CX-R},${CY-60}`:`M${CX-R},${CY-60} A${R},${R} 0 0 1 ${CX+R},${CY-60}`,fill:'none',stroke:ccw?css('--ccw'):css('--cw'),'stroke-width':4},s);
   const ex=ccw?CX-R:CX+R;arrowHead(s,ex+(ccw?6:-6),CY-72,ex,CY-60,ccw?css('--ccw'):css('--cw'),2)}
@@ -497,7 +461,7 @@ function drawSee(){
 [['m1','m1'],['d1','d1'],['m2','m2'],['d2','d2']].forEach(([id,k])=>$('#'+id).addEventListener('input',()=>{S[k]=+$('#'+id).value;drawSee()}));
 // dragging kids along the beam
 const seeSvg=$('#seeSvg');
-function svgX(ev){const r=seeSvg.getBoundingClientRect();return (ev.clientX-r.left)/r.width*800}
+const svgX=ev=>svgPt(seeSvg,ev)[0];
 seeSvg.addEventListener('pointerdown',ev=>{const k=ev.target.closest('[data-side]');if(!k)return;S.drag=k.dataset.side;seeSvg.setPointerCapture(ev.pointerId)});
 seeSvg.addEventListener('pointermove',ev=>{if(!S.drag)return;let d=Math.round((S.drag==='L'?(CX-svgX(ev)):(svgX(ev)-CX))/PX2*100)/100;d=Math.max(0,Math.min(1.8,d));
  if(S.drag==='L'){S.d1=d;$('#d1').value=d}else{S.d2=d;$('#d2').value=d}drawSee()});
@@ -510,11 +474,11 @@ const SHELF=[{k:'b5',m:5,c:'#C0503A'},{k:'b10',m:10,c:'#B5762F'},{k:'b20',m:20,c
 function newMyst(){LV.myst={A:5*Math.floor(2+Math.random()*7),B:5*Math.floor(1+Math.random()*6)};LV.items=LV.items.filter(i=>!i.myst);$('#mystMsg').hidden=true;$('#mystIn').value='';drawLev()}
 const massOf=it=>it.myst?LV.myst[it.k]:it.m;
 function torques(){let L=0,R=0;for(const it of LV.items){const t=massOf(it)*9.8*Math.abs(it.d);if(it.d<0)L+=t;else R+=t}return [L,R]}
-function lvSvgPt(ev){const svg=$('#levSvg'),r=svg.getBoundingClientRect();return [(ev.clientX-r.left)/r.width*800,(ev.clientY-r.top)/r.height*430]}
-function brick(g,x,y,it,label){const m=massOf(it),w=24+Math.sqrt(m)*5,h=18+Math.sqrt(m)*3;const b=el('g',{transform:`translate(${x},${y})`,style:'cursor:grab','data-it':it.id||'','data-shelf':it.shelf||''},g);
+const lvSvgPt=ev=>svgPt($('#levSvg'),ev);
+function brick(g,x,y,it,label){const m=massOf(it),w=24+Math.sqrt(m)*5,h=18+Math.sqrt(m)*3;const b=el('g',{transform:`translate(${x},${y})`,style:'cursor:grab','data-it':it.id||'','data-shelf':it.shelf||''},g);if(it.shelf)grab(b,-50,-66,100,92);
  el('rect',{x:-w/2,y:-h,width:w,height:h,rx:3,fill:it.c,stroke:'#00000055','stroke-width':1.5},b);el('rect',{x:-w/2,y:-h,width:w,height:h,rx:3,fill:'url(#levSvgG)'},b);el('rect',{x:-w/2+3,y:-h+2,width:w-6,height:2,rx:1,fill:'#fff',opacity:.45},b);el('text',{x:0,y:-h/2+5,'text-anchor':'middle',fill:'#fff','font-family':'IBM Plex Mono','font-size':13,'font-weight':600},b).textContent=label;return {b,h}}
-function drawLev(){const s=$('#levSvg');s.innerHTML='';const ink=css('--ink'),muted=css('--muted');
- rdefs(s);el('rect',{x:0,y:0,width:800,height:LY+90,fill:'url(#levSvgWALL)'},s);el('rect',{x:0,y:LY+90,width:800,height:140,fill:'url(#levSvgBEN)'},s);el('rect',{x:0,y:LY+90,width:800,height:1.5,fill:'rgba(255,255,255,.7)'},s);
+function drawLev(){const s=$('#levSvg');begin(s,[0,0,800,430],[32,-60,736,500]);const ink=css('--ink'),muted=css('--muted');
+ edge(s,ENDS.wall(),0,ENDS.bench(),LY+230);el('rect',{...WIDE,y:0,height:LY+90,fill:'url(#levSvgWALL)'},s);el('rect',{...WIDE,y:LY+90,height:140,fill:'url(#levSvgBEN)'},s);el('rect',{...WIDE,y:LY+90,height:1.5,fill:'rgba(255,255,255,.7)'},s);
  // pivot
  el('ellipse',{cx:LX,cy:LY+91,rx:44,ry:5,fill:'rgba(0,0,0,.25)'},s);el('path',{d:`M${LX-32},${LY+90} L${LX-5},${LY+8} L${LX+5},${LY+8} L${LX+32},${LY+90}Z`,fill:'url(#levSvgS)',stroke:'rgba(0,0,0,.4)'},s);
  // supports
@@ -524,18 +488,18 @@ function drawLev(){const s=$('#levSvg');s.innerHTML='';const ink=css('--ink'),mu
  el('rect',{x:LX-2.1*LP,y:LY-7,width:4.2*LP,height:14,rx:5,fill:'url(#levSvgW)',stroke:css('--wood-dark'),'stroke-width':1.5},g);grain(g,LX-2.1*LP,LY-7,4.2*LP,14,3,11);el('rect',{x:LX-2.1*LP,y:LY-7,width:4.2*LP,height:14,rx:5,fill:'url(#levSvgG)',opacity:.6},g);
  for(let i=-8;i<=8;i++){if(!i)continue;const x=LX+i*0.25*LP;el('line',{x1:x,y1:LY-7,x2:x,y2:LY+(i%4?3:7),stroke:css('--wood-dark'),'stroke-width':2},g);
   if($('#lvRuler').checked&&i%2===0)el('text',{x,y:LY+24,'text-anchor':'middle',fill:muted,'font-family':'IBM Plex Mono','font-size':11},g).textContent=Math.abs(i*0.25)+''}
- if($('#lvRuler').checked)el('text',{x:LX+2.1*LP-4,y:LY+38,'text-anchor':'end',fill:muted,'font-family':'IBM Plex Mono','font-size':11},g).textContent='distance from pivot (m)';
+ if($('#lvRuler').checked)el('text',{x:LX+1.66*LP,y:LY+(phone()?82:42),'text-anchor':'end',fill:muted,'font-family':'IBM Plex Mono','font-size':11},g).textContent=phone()?'distance (m)':'distance from pivot (m)';
  // stacked items per position
- const stacks={};for(const it of LV.items){const k=it.d.toFixed(2);const y0=stacks[k]||0;const {h}=brick(g,LX+it.d*LP,LY-7-y0,it,it.myst?it.k:massOf(it)+' kg');stacks[k]=y0+h;
+ const stacks={};for(const it of LV.items){const k=it.d.toFixed(2);const y0=stacks[k]||0;const {h}=brick(g,LX+it.d*LP,LY-7-y0,it,it.myst?it.k:massOf(it)+(phone()?'':' kg'));stacks[k]=y0+h;
   if($('#lvForce').checked&&y0===0){const tot=LV.items.filter(q=>q.d===it.d).reduce((a,q)=>a+massOf(q),0);const L=20+tot*1.6;const ra=LV.ang*Math.PI/180,dx=it.d*LP,x=LX+dx*Math.cos(ra)-7*Math.sin(ra),y=LY+dx*Math.sin(ra)+7*Math.cos(ra);el('line',{x1:x,y1:y,x2:x,y2:y+L,stroke:css('--force'),'stroke-width':3},s);arrowHead(s,x,y,x,y+L,css('--force'),1);el('text',{x:x+6,y:y+L,fill:css('--force'),'font-family':'IBM Plex Mono','font-size':11},s).textContent=LV.items.some(q=>q.myst&&q.d===it.d)?'? N':Math.round(tot*9.8)+' N'}}
  // shelf
- el('text',{x:24,y:LY+118,fill:muted,'font-family':'Atkinson Hyperlegible','font-size':13,'font-weight':700},s).textContent='Shelf (drag up):';
- SHELF.forEach((it,i)=>{brick(s,170+i*110,LY+185,{...it,shelf:it.k},it.myst?it.k+' = ?':it.m+' kg')});
+ el('text',{x:phone()?44:24,y:LY+118,fill:muted,'font-family':'Atkinson Hyperlegible','font-size':13,'font-weight':700},s).textContent=phone()?'Shelf, masses in kg (drag up):':'Shelf (drag up):';
+ SHELF.forEach((it,i)=>{brick(s,170+i*110,LY+185,{...it,shelf:it.k},it.myst?it.k+(phone()?'':' = ?'):it.m+(phone()?'':' kg'))});
  // torque sums on the stage
  const [Lt,Rt]=torques();
  if($('#lvSum').checked){const fmt=side=>{const its=LV.items.filter(q=>side<0?q.d<0:q.d>0);if(!its.length)return '0';return its.map(q=>`${q.myst?q.k:massOf(q)}×9.8×${Math.abs(q.d)}`).join(' + ')};
-  el('text',{x:20,y:28,fill:css('--ccw'),'font-family':'IBM Plex Mono','font-size':13,'font-weight':600},s).textContent=`left Στ = ${fmt(-1)}${LV.items.some(q=>q.myst&&q.d<0)?'':' = '+f1(Lt,1)+' N·m'}`;
-  el('text',{x:780,y:52,'text-anchor':'end',fill:css('--cw'),'font-family':'IBM Plex Mono','font-size':13,'font-weight':600},s).textContent=`right Στ = ${fmt(1)}${LV.items.some(q=>q.myst&&q.d>0)?'':' = '+f1(Rt,1)+' N·m'}`}
+  el('text',{x:phone()?40:20,y:phone()?-24:28,fill:css('--ccw'),'font-family':'IBM Plex Mono','font-size':13,'font-weight':600},s).textContent=`left Στ = ${fmt(-1)}${LV.items.some(q=>q.myst&&q.d<0)?'':' = '+f1(Lt,1)+' N·m'}`;
+  el('text',{x:phone()?760:780,y:phone()?8:52,'text-anchor':'end',fill:css('--cw'),'font-family':'IBM Plex Mono','font-size':13,'font-weight':600},s).textContent=`right Στ = ${fmt(1)}${LV.items.some(q=>q.myst&&q.d>0)?'':' = '+f1(Rt,1)+' N·m'}`}
  const hid=LV.items.some(q=>q.myst);$('#lvL').textContent=hid&&LV.items.some(q=>q.myst&&q.d<0)?'? (mystery)':f1(Lt,1)+' N·m';$('#lvR').textContent=hid&&LV.items.some(q=>q.myst&&q.d>0)?'? (mystery)':f1(Rt,1)+' N·m';
  $('#supBtn').textContent=LV.sup?'Remove the supports':'Put the supports back';$('#predBox').hidden=!LV.sup}
 let idc=0;
@@ -559,7 +523,7 @@ $('#levMyst').onclick=newMyst;
 ['lvRuler','lvForce','lvSum'].forEach(id=>$('#'+id).onchange=drawLev);
 $('#mystChk').onclick=()=>{const v=parseFloat(($('#mystIn').value||'').replace(',','.'));const m=$('#mystMsg');m.hidden=false;const ok=Math.abs(v-LV.myst.A)<0.01;m.className='status'+(ok?' ok':'');
  m.textContent=ok?`Correct! Brick A is ${LV.myst.A} kg.`:'Not yet. Balance A against known bricks (supports removed, plank stays level), then m_A × r_A = m × r.'};
-LV.items=[{k:'b10',m:10,c:'#B5762F',id:'i0',d:-1.5},{k:'b20',m:20,c:'#7A5C2E',id:'i00',d:0.75}];newMyst();window.__LV=LV;
+const lvStart=()=>[{k:'b10',m:10,c:'#B5762F',id:'i0',d:-1.5},{k:'b20',m:20,c:'#7A5C2E',id:'i00',d:0.75}];LV.items=lvStart();newMyst();window.__LV=LV;
 
 /* ===== BALANCE (EQUILIBRIUM & TIPPING — Inspire Physics Module 8 Lesson 2–3) ===== */
 /* Book Example 5: 5.8 kg uniform ladder, 1.80 m long, weight at middle (0.90 m), g = 9.8 m/s² -> W = 56.8 N.
@@ -575,7 +539,7 @@ const TIP_OBJS={
 };
 function balIsEx5(){return Math.abs(BAL.m-5.8)<.01&&Math.abs(BAL.dA-.60)<.005&&Math.abs(BAL.dB-.15)<.005}
 function drawBal(){
- const s=$('#balSvg');s.innerHTML='';const ink=css('--ink'),muted=css('--muted');rdefs(s);
+ const s=$('#balSvg');begin(s,[0,0,800,380],BAL.mode==='ladder'?[62,-50,676,470]:[120,-40,560,440]);const ink=css('--ink'),muted=css('--muted');
  if(BAL.mode==='ladder'){
   const W=BAL.m*9.8,L=BAL.L,xcm=L/2,xA=BAL.dA,xB=L-BAL.dB,D=xB-xA;
   const rW=xcm-xA,okEq=xA<=xcm+1e-6&&xB>=xcm-1e-6;
@@ -584,13 +548,13 @@ function drawBal(){
   else if(xA>xcm){fA=W;fB=0;netT=W*(xA-xcm);tilt=-9}
   else{fA=0;fB=W;netT=-W*(xcm-xB);tilt=9}
   /* Background */
-  el('rect',{x:0,y:0,width:800,height:300,fill:'url(#balSvgWALL)'},s);
-  el('rect',{x:0,y:300,width:800,height:80,fill:'url(#balSvgBEN)'},s);
-  el('line',{x1:0,y1:300,x2:800,y2:300,stroke:css('--line'),'stroke-width':1.5},s);
+  edge(s,ENDS.wall(),0,ENDS.bench(),380);el('rect',{...WIDE,y:0,height:300,fill:'url(#balSvgWALL)'},s);
+  el('rect',{...WIDE,y:300,height:80,fill:'url(#balSvgBEN)'},s);
+  el('line',{x1:-1600,y1:300,x2:2400,y2:300,stroke:css('--line'),'stroke-width':1.5},s);
   const pxA=BX0+xA*BPX,pxB=BX0+xB*BPX,pxM=BX0+xcm*BPX;
   /* Sawhorses (draggable!) */
   const horse=(px,id,col,lbl)=>{
-   const hg=el('g',{style:'cursor:grab','data-horse':id},s);
+   const hg=el('g',{style:'cursor:grab','data-horse':id},s);grab(hg,px-46,200,92,104);
    el('ellipse',{cx:px,cy:302,rx:28,ry:5,fill:'rgba(0,0,0,.2)'},hg);
    el('path',{d:`M${px-22},300 L${px-8},206 L${px+8},206 L${px+22},300 L${px+13},300 L${px+4},224 L${px-4},224 L${px-13},300Z`,fill:'url(#balSvgS)',stroke:'rgba(0,0,0,.35)','stroke-width':1.2},hg);
    el('rect',{x:px-18,y:198,width:36,height:10,rx:3,fill:col,stroke:'rgba(0,0,0,.3)'},hg);
@@ -619,14 +583,14 @@ function drawBal(){
   el('line',{x1:pxM,y1:BY+8,x2:pxM,y2:BY+8+wLen,stroke:css('--force'),'stroke-width':4.5,'stroke-linecap':'round'},s);
   arrowHead(s,pxM,BY+8,pxM,BY+8+wLen,css('--force'),2);
   el('text',{x:pxM+10,y:BY+12+wLen*.65,fill:css('--force'),'font-family':'IBM Plex Mono','font-size':14,'font-weight':700},s).textContent=`W = ${f1(W,1)} N`;
-  el('text',{x:pxM,y:BY-42,'text-anchor':'middle',fill:css('--force'),'font-family':ar()?'system-ui':'Atkinson Hyperlegible','font-size':12,'font-weight':700},s).textContent=tr('Middle (CM)','المنتصف (مركز الكتلة)');
+  el('text',{x:pxM,y:BY-(phone()?54:42),'text-anchor':'middle',fill:css('--force'),'font-family':ar()?'system-ui':'Atkinson Hyperlegible','font-size':12,'font-weight':700},s).textContent=tr('Middle (CM)',phone()?'مركز الكتلة':'المنتصف (مركز الكتلة)');
   /* Upward support force arrows F_A and F_B (start above ruler labels so 0.6m is never covered) */
   const fArrow=(px,F,col,sub,side)=>{
    if(F<=0.05)return;
    const fl=Math.min(100,28+F*1.15),y0=BY-36;
    el('line',{x1:px,y1:y0,x2:px,y2:y0-fl,stroke:col,'stroke-width':4.5,'stroke-linecap':'round'},s);
    arrowHead(s,px,y0,px,y0-fl,col,2);
-   const t=el('text',{x:px+(side<0?-10:10),y:y0-fl+12,'text-anchor':side<0?'end':'start',fill:col,'font-family':'IBM Plex Mono','font-size':14,'font-weight':700},s);
+   const t=el('text',{...(phone()?{x:px,y:y0-fl-10,'text-anchor':'middle'}:{x:px+(side<0?-10:10),y:y0-fl+12,'text-anchor':side<0?'end':'start'}),fill:col,'font-family':'IBM Plex Mono','font-size':14,'font-weight':700},s);
    el('tspan',{},t).textContent='F';
    el('tspan',{dy:3,'font-size':10},t).textContent=sub;
    el('tspan',{dy:-3},t).textContent=` = ${f1(F,1)} N`;
@@ -639,7 +603,7 @@ function drawBal(){
    el('line',{x1,y1:y,x2,y2:y,stroke:col,'stroke-width':1.6},s);
    el('line',{x1,y1:y-5,x2:x1,y2:y+5,stroke:col,'stroke-width':1.6},s);
    el('line',{x1:x2,y1:y-5,x2:x2,y2:y+5,stroke:col,'stroke-width':1.6},s);
-   const t=el('text',{x:(x1+x2)/2,y:y+16,'text-anchor':'middle',fill:col,'font-family':'IBM Plex Mono','font-size':12,'font-weight':600},s);
+   const t=el('text',{...(phone()&&sub==='B'?{x:732,'text-anchor':'end'}:{x:(x1+x2)/2,'text-anchor':'middle'}),y:y+8+8*TS,fill:col,'font-family':'IBM Plex Mono','font-size':12,'font-weight':600},s);
    el('tspan',{},t).textContent=sym;
    if(sub){el('tspan',{dy:3,'font-size':9},t).textContent=sub;el('tspan',{dy:-3},t).textContent=val}
    else el('tspan',{},t).textContent=val;
@@ -655,8 +619,8 @@ function drawBal(){
   $('#bvNetF').style.color=okEq?css('--ok'):css('--force');
   $('#bvNetT').textContent=okEq?'0.0 N·m ✓':f1(Math.abs(netT),1)+' N·m';
   $('#bvNetT').style.color=okEq?css('--ok'):css('--force');
-  $('#bvA').textContent=f1(fA,1)+' N'+(balIsEx5()?' (≈ 41 N)':'');
-  $('#bvB').textContent=f1(fB,1)+' N'+(balIsEx5()?' (≈ 16 N)':'');
+  $('#bvA').textContent=f1(fA,1)+' N'+(balIsEx5()?' (≈\u00a041\u00a0N)':'');
+  $('#bvB').textContent=f1(fB,1)+' N'+(balIsEx5()?' (≈\u00a016\u00a0N)':'');
   const st=$('#balStatus');
   if(okEq){
    st.className='status ok';
@@ -683,9 +647,9 @@ function drawBal(){
  const th=BAL.ang,rad=th*Math.PI/180,tipped=th>thTip+0.05;
  const extraTip=tipped?Math.min(34,(th-thTip)*2.4):0;
  /* Background sky + ground */
- el('rect',{x:0,y:0,width:800,height:325,fill:'url(#balSvgSKY)'},s);
- el('rect',{x:0,y:325,width:800,height:55,fill:'url(#balSvgGR)'},s);
- el('line',{x1:0,y1:325,x2:800,y2:325,stroke:css('--line'),'stroke-width':1.5},s);
+ edge(s,ENDS.sky(),0,ENDS.grass(),380);el('rect',{...WIDE,y:0,height:325,fill:'url(#balSvgSKY)'},s);
+ el('rect',{...WIDE,y:325,height:55,fill:'url(#balSvgGR)'},s);
+ el('line',{x1:-1600,y1:325,x2:2400,y2:325,stroke:css('--line'),'stroke-width':1.5},s);
  /* Ramp hinged at (RX, RY) going up-right at -th */
  const RX=215,RY=325,RLEN=390;
  const cosT=Math.cos(rad),sinT=Math.sin(rad);
@@ -745,10 +709,10 @@ function drawBal(){
  /* CM dot */
  el('circle',{cx:cmx,cy:cmy,r:8.5,fill:css('--ccw'),stroke:'#fff','stroke-width':2.5},s);
  el('circle',{cx:cmx,cy:cmy,r:3,fill:'#fff'},s);
- el('text',{x:cmx+14,y:cmy-8,fill:ink,'font-family':ar()?'system-ui':'Atkinson Hyperlegible','font-size':13,'font-weight':700},s).textContent=tr('Center of mass (CM)','مركز الكتلة');
+ el('text',{x:cmx+14,y:cmy-8,fill:ink,stroke:css('--surface'),'stroke-width':4*TS,'stroke-linejoin':'round','paint-order':'stroke','font-family':ar()?'system-ui':'Atkinson Hyperlegible','font-size':13,'font-weight':700},s).textContent=tr('Center of mass (CM)','مركز الكتلة');
  /* Top-right status pill inside stage */
  const tag=tipped?tr('CM outside base → TIPS!','مركز الكتلة خارج القاعدة ← ينقلب!'):tr('CM inside base → STABLE','مركز الكتلة داخل القاعدة ← متزن');
- el('text',{x:780,y:32,'text-anchor':'end',fill:plumbCol,'font-family':ar()?'system-ui':'Atkinson Hyperlegible','font-size':16,'font-weight':700},s).textContent=tag;
+ el('text',{x:phone()?668:780,y:phone()?0:32,'text-anchor':'end',fill:plumbCol,'font-family':ar()?'system-ui':'Atkinson Hyperlegible','font-size':16,'font-weight':700},s).textContent=tag;
  /* Update readouts */
  $('#otAng').textContent=f1(th,1)+'°';
  $('#bkA').textContent=tr('Tilt angle θ','زاوية الميل θ');
@@ -772,7 +736,7 @@ function drawBal(){
 function setBalMode(m){
  cancelAnimationFrame(BAL.anim);BAL.anim=null;BAL.mode=m;
  document.querySelectorAll('[data-bm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bm===m));
- $('#balLadCtrl').hidden=m!=='ladder';$('#balTipCtrl').hidden=m!=='tip';
+ $('#balLadCtrl').hidden=$('#balLadBar').hidden=$('#balLadHint').hidden=m!=='ladder';$('#balTipCtrl').hidden=$('#balTipBar').hidden=m!=='tip';
  drawBal();
 }
 document.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>setBalMode(b.dataset.bm));
@@ -793,7 +757,7 @@ $('#bTipTest').onclick=()=>{BAL.m=5.8;BAL.dA=0.25;BAL.dB=1.10;$('#bM').value=5.8
 /* Drag sawhorses on SVG stage */
 const balSvg=$('#balSvg');
 balSvg.addEventListener('pointerdown',ev=>{if(BAL.mode!=='ladder')return;const h=ev.target.closest('[data-horse]');if(!h)return;BAL.drag=h.dataset.horse;balSvg.setPointerCapture(ev.pointerId)});
-balSvg.addEventListener('pointermove',ev=>{if(!BAL.drag)return;const r=balSvg.getBoundingClientRect(),sx=(ev.clientX-r.left)/r.width*800,xm=(sx-BX0)/BPX;
+balSvg.addEventListener('pointermove',ev=>{if(!BAL.drag)return;const xm=(svgPt(balSvg,ev)[0]-BX0)/BPX;
  if(BAL.drag==='A'){BAL.dA=Math.max(0.05,Math.min(1.30,Math.round(xm*100)/100));$('#bDa').value=BAL.dA;clampHorses('A')}
  else{BAL.dB=Math.max(0.05,Math.min(1.30,Math.round((BAL.L-xm)*100)/100));$('#bDb').value=BAL.dB;clampHorses('B')}
  drawBal()});
@@ -824,16 +788,16 @@ const SHAPES=[
  {id:'Sph',en:'Solid sphere',ar:'كرة مصمتة',form:'I = ⅖mr²',c:0.4,colVar:'--cw'}
 ];
 function drawSpin(){
- const s=$('#spinSvg');s.innerHTML='';const ink=css('--ink'),muted=css('--muted'),dk=dkT();rdefs(s);
- el('rect',{x:0,y:0,width:800,height:370,fill:'url(#spinSvgWALL)'},s);
+ const s=$('#spinSvg');begin(s,[0,0,800,370],[24,-20,752,400]);const ink=css('--ink'),muted=css('--muted'),dk=dkT();
+ edge(s,ENDS.wall(),0,dk?'#0E1A1F':'#E1E9E8',370);el('rect',{...WIDE,y:0,height:370,fill:'url(#spinSvgWALL)'},s);
  /* Sphere radial gradients */
  const d=s.querySelector('defs');
  d.innerHTML+=`<radialGradient id="spSphG" cx=".34" cy=".30" r=".68"><stop offset="0" stop-color="#A8CEFF"/><stop offset=".55" stop-color="${css('--cw')}"/><stop offset="1" stop-color="#17386A"/></radialGradient>
   <radialGradient id="spCylG" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#8AE6DC"/><stop offset=".6" stop-color="${css('--arm')}"/><stop offset="1" stop-color="#095252"/></radialGradient>`;
  /* Timer pill top-right */
- el('rect',{x:656,y:12,width:130,height:28,rx:8,fill:css('--stage'),stroke:css('--line')},s);
- el('text',{x:721,y:31,'text-anchor':'middle',fill:ink,'font-family':'IBM Plex Mono','font-size':13,'font-weight':700},s).textContent=`t = ${f1(SP.t,2)} s`;
- el('text',{x:16,y:28,fill:muted,'font-family':'IBM Plex Mono','font-size':12.5,'font-weight':600},s).textContent=`m = ${f1(SP.m,1)} kg · r = ${f1(SP.r,2)} m · τ = ${f1(SP.tau,1)} N·m`;
+ const P0=phone();el('rect',{x:P0?630:656,y:P0?-12:12,width:P0?138:130,height:28,rx:8,fill:css('--stage'),stroke:css('--line')},s);
+ el('text',{x:P0?699:721,y:P0?9:31,'text-anchor':'middle',fill:ink,'font-family':'IBM Plex Mono','font-size':13,'font-weight':700},s).textContent=`t = ${f1(SP.t,2)} s`;
+ el('text',{x:P0?32:16,y:P0?9:28,fill:muted,'font-family':'IBM Plex Mono','font-size':12.5,'font-weight':600},s).textContent=`m = ${f1(SP.m,1)} kg · r = ${f1(SP.r,2)} m · τ = ${f1(SP.tau,1)} N·m`;
 
  const mr2=SP.m*SP.r*SP.r,Rpx=48+(SP.r-0.10)*60;
  const xs=[145,400,655],cy=146;
@@ -870,13 +834,13 @@ function drawSpin(){
   /* Label + speed bar + 2-line alpha/omega under each shape */
   const yLbl=250;
   el('text',{x:cx,y:yLbl,'text-anchor':'middle',fill:ink,'font-family':ar()?'system-ui':'Atkinson Hyperlegible','font-size':14,'font-weight':700},s).textContent=tr(sh.en,sh.ar);
-  el('text',{x:cx,y:yLbl+18,'text-anchor':'middle',fill:muted,'font-family':'IBM Plex Mono','font-size':12},s).textContent=`${sh.form} = ${f1(I,2)} kg·m²`;
+  el('text',{x:cx,y:yLbl+(P0?30:18),'text-anchor':'middle',fill:muted,'font-family':'IBM Plex Mono','font-size':12},s).textContent=P0?`I = ${f1(I,2)} kg·m²`:`${sh.form} = ${f1(I,2)} kg·m²`;
   /* Horizontal omega speed bar */
-  const bwMax=176,bx=cx-bwMax/2,by=yLbl+28,bw=wSphMax>1e-6?Math.max(4,(w/wSphMax)*bwMax):4;
+  const bwMax=176,bx=cx-bwMax/2,by=yLbl+(P0?42:28),bw=wSphMax>1e-6?Math.max(4,(w/wSphMax)*bwMax):4;
   el('rect',{x:bx,y:by,width:bwMax,height:14,rx:4,fill:dk?'#1D2833':'#E5E9EE'},s);
   el('rect',{x:bx,y:by,width:bw,height:14,rx:4,fill:col},s);
-  el('text',{x:cx,y:by+31,'text-anchor':'middle',fill:col,'font-family':'IBM Plex Mono','font-size':12.5,'font-weight':700},s).textContent=`α = ${f1(alpha,2)} rad/s²`;
-  el('text',{x:cx,y:by+48,'text-anchor':'middle',fill:ink,'font-family':'IBM Plex Mono','font-size':12,'font-weight':600},s).textContent=`ω(${f1(SP.t,1)} s) = ${f1(w,1)} rad/s`;
+  el('text',{x:cx,y:by+(P0?42:31),'text-anchor':'middle',fill:col,'font-family':'IBM Plex Mono','font-size':12.5,'font-weight':700},s).textContent=`α = ${f1(alpha,2)} rad/s²`;
+  el('text',{x:cx,y:by+(P0?72:48),'text-anchor':'middle',fill:ink,'font-family':'IBM Plex Mono','font-size':12,'font-weight':600},s).textContent=(P0?'ω':`ω(${f1(SP.t,1)} s)`)+` = ${f1(w,1)} rad/s`;
   /* Update shape cards */
   $('#sv'+sh.id+'A').textContent=`α = ${f1(alpha,2)} rad/s²`;
   $('#sv'+sh.id+'I').textContent=`I = ${f1(I,3)} kg·m²`;
@@ -980,19 +944,14 @@ $('#cin').addEventListener('keydown',e=>{if(e.key==='Enter')$('#cCheck').click()
 function applyLang(){
  const A=ar();
  $('#langBtn').textContent=A?'English':'عربي';$('#langBtn').setAttribute('lang',A?'en':'ar');
- setThemeLabel();
- $('#fsBtn').textContent=document.querySelector('.bench.fs')?tr('Exit full screen','إنهاء ملء الشاشة'):tr('Full screen','ملء الشاشة');
- ['#topHdr','#tabBar','#p-bal','#p-spin','#p-chal'].forEach(sel=>{const n=$(sel);if(n){n.setAttribute('dir',A?'rtl':'ltr');n.setAttribute('lang',A?'ar':'en')}});
- $('#eyebrow').textContent=tr('Grade 10 Physics · Module 8 · Lessons 2–3 · Rotational dynamics','الفيزياء · الصف العاشر · الوحدة 8 · الدروس 2–3 · ديناميكا الدوران');
+ document.querySelectorAll('[data-lang]').forEach(n=>{n.setAttribute('dir',A?'rtl':'ltr');n.setAttribute('lang',A?'ar':'en')});
  $('#pageH1').textContent=tr('Torque Lab','مختبر العزم');
- $('#pageLede').textContent=tr('Push a door, balance a seesaw and a ladder on sawhorses, test when tall objects tip, and spin three shapes with the same torque (τ = Iα).','ادفع بابًا، ووازن أرجوحة وسلمًا على حاملين، واختبر انقلاب الأجسام الطويلة، وأدِر ثلاثة أشكال بالعزم نفسه ('+LRI('τ = Iα')+').');
- $('#tab-door').textContent=tr('1 · Turn the door','1 · تدوير الباب');
- $('#tab-see').textContent=tr('2 · Balance the seesaw','2 · اتزان الأرجوحة');
- $('#tab-lever').textContent=tr('3 · Lever lab: predict','3 · مختبر الرافعة');
- $('#tab-bal').textContent=tr('4 · Balance','4 · الاتزان');
- $('#tab-spin').textContent=tr('5 · Spin','5 · الدوران');
- $('#tab-chal').textContent=tr('6 · Challenge','6 · التحدي');
- $('#tab-ex').textContent=tr('Your exercise','تمرينك');
+ /* names of the screens in the bottom bar and on the Home screen */
+ root.dataset.labLang=lang;
+ const NAMES={door:['Door','تدوير الباب'],see:['Seesaw','اتزان الأرجوحة'],lever:['Lever lab','مختبر الرافعة'],bal:['Balance','الاتزان'],spin:['Spin','الدوران'],ex:['Exercise','تمرينك'],chal:['Challenge','التحدي']};
+ LAB.screens.forEach(q=>{q.name=tr(...NAMES[q.id]);const b=document.querySelector('.lg-nav [data-ph="'+q.id+'"]');if(b)b.lastChild.textContent=q.name});
+ $('#balSetH').textContent=tr('Set up','الإعداد');$('#balResH').textContent=tr('Forces and torques','القوى والعزوم');$('#balMathS').textContent=$('#spMathS').textContent=tr('Show the maths','أظهر الحساب');
+ $('#spSetH').textContent=tr('Same for all three','القيم نفسها للثلاثة');$('#spResH').textContent=tr('Angular acceleration','التسارع الزاوي');$('#spWhyS').textContent=tr('Why?','لماذا؟');
  /* Balance tab labels */
  $('#balTitle').textContent=tr('Equilibrium and tipping','الاتزان والانقلاب');
  $('#bmLad').textContent=tr('Ladder on sawhorses (Ex. 5)','سلم على حاملين (مثال 5)');
@@ -1009,7 +968,7 @@ function applyLang(){
  $('#toTruck').textContent=tr('Tall truck (high CM)','شاحنة عالية (مركز كتلة مرتفع)');
  $('#ltAng').textContent=tr('Tilt angle θ','زاوية الميل '+LRI('θ'));
  $('#tPlay').textContent=tr('Tilt slowly ▶','أمل ببطء ▶');
- $('#tReset').textContent=tr('Reset to 0°','إعادة إلى '+LRI('0°'));
+ $('#tReset').textContent=tr('Back to 0°','إعادة إلى '+LRI('0°'));
  $('#balTipHint').textContent=tr('An object tips when the vertical line from its center of mass passes outside the base edge. Taller objects tip at a smaller angle.','ينقلب الجسم عندما يخرج الخط الرأسي النازل من مركز كتلته عن حافة القاعدة. الأجسام الأطول تنقلب عند زاوية أصغر.');
  $('#bkNetF').textContent=tr('Net force ΣF','محصلة القوى '+LRI('ΣF'));
  $('#bkNetT').textContent=tr('Net torque Στ','محصلة العزوم '+LRI('Στ'));
@@ -1020,7 +979,7 @@ function applyLang(){
  $('#lspR').textContent=tr('Radius r (all three)','نصف القطر '+LRI('r')+' (للثلاثة)');
  $('#lspT').textContent=tr('Applied torque τ','العزم المؤثر '+LRI('τ'));
  $('#spGo').textContent=SP.playing?tr('Pause','إيقاف مؤقت'):tr('Spin them up ▶','أدِرها جميعًا ▶');
- $('#spRst').textContent=tr('Reset (t = 0)','إعادة ('+LRI('t = 0')+')');
+ $('#spRst').textContent=tr('Back to t = 0','إعادة ('+LRI('t = 0')+')');
  $('#sp3s').textContent=tr('After 3.0 s','بعد '+LRI('3.0 s'));
  $('#spinHint').textContent=tr('All three have the same mass m, radius r, and torque τ. Mass closer to the center means smaller I, so the solid sphere accelerates fastest.','للثلاثة الكتلة '+LRI('m')+' ونصف القطر '+LRI('r')+' والعزم '+LRI('τ')+' نفسها. كلما اقتربت الكتلة من المركز قل '+LRI('I')+' فتتسارع الكرة المصمتة أسرع.');
  $('#snHoop').textContent=tr('Hoop','حلقة');
@@ -1037,7 +996,6 @@ function applyLang(){
 $('#langBtn').onclick=()=>{lang=lang==='en'?'ar':'en';applyLang()};
 window.__setLang=l=>{lang=l;applyLang()};
 newQ();
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{setThemeLabel();drawDoor();drawSee();drawLev();drawBal();drawSpin()});
 
 /* ===== YOUR EXERCISE: solved step by step in the lab (tour.js) ===== */
 let exK='door';
@@ -1066,11 +1024,10 @@ function exRead(){const m=$('#exMsg'),clr=t=>{m.textContent=t;$('#exText').textC
 $('#exEg').onclick=()=>{if(exK==='door'){$('#exF').value=50;$('#exR').value=0.25;$('#exT').value=90}else{$('#exFind').value='d2';$('#exM1').value=30;$('#exD1').value=1.5;$('#exM2').value=45}exRead()};
 /* ---------- parts + "Find the part" (parts.js) ---------- */
 if(window.LabParts){
- const lpWrap=sel=>{const sv=$(sel),w=document.createElement('div');sv.parentNode.insertBefore(w,sv);w.appendChild(sv);return w};
- const wD=lpWrap('#doorSvg'),wS=lpWrap('#seeSvg');
+ const wD=$('#doorSvg').parentNode,wS=$('#seeSvg').parentNode;
  const rot=(x,y,cx,cy,deg)=>{const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c]};
  const bb=pts=>[Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))];
- window.__lp=LabParts.attach({key:'torque-door',wrap:wD,stage:$('#doorSvg'),bar:$('#p-door .benchhead'),max:5,parts:()=>{const sv=$('#doorSvg');if(!sv.getClientRects().length)return [];const {X,Y,B}=LabParts.svgMap(sv,wD),L=[],R=(x,y)=>rot(x,y,HX,HY,-D.ang);
+ window.__lp=LabParts.attach({key:'torque-door',wrap:wD,stage:$('#doorSvg'),bar:$('#p-door .transport'),max:5,parts:()=>{const sv=$('#doorSvg');if(!sv.getClientRects().length)return [];const {X,Y,B}=LabParts.svgMap(sv,wD),L=[],R=(x,y)=>rot(x,y,HX,HY,-D.ang);
   const a=-D.ang*Math.PI/180,px=HX+D.r*PXM*Math.cos(a),py=HY+D.r*PXM*Math.sin(a),th=D.th*Math.PI/180,dir=a-th,fl=20+D.F*1.6,fx=Math.cos(dir),fy=Math.sin(dir),sx=px-fx*fl,sy=py-fy*fl;
   const door=bb([R(HX,HY-9),R(HX+0.9*PXM,HY-9),R(HX+0.9*PXM,HY+9),R(HX,HY+9)]),hd=bb([R(HX+0.8*PXM-30,HY-22),R(HX+0.8*PXM+10,HY-22),R(HX+0.8*PXM+10,HY+22),R(HX+0.8*PXM-30,HY+22)]);
   L.push({id:'hinge',name:'Hinge (axis of rotation)',what:'The door turns about this line. Distances (r) and lever arms are measured from here.',hint:'Where the door is fixed to the wall.',q:'Find the axis of rotation.',x:X(HX-22),y:Y(HY-40),boxes:[B(HX-14,HY-14,HX+22,HY+14)]});
@@ -1081,7 +1038,7 @@ if(window.LabParts){
   const Lm=D.r*Math.sin(th);if(Math.abs(Lm)>0.004&&D.F>0){const t=((HX-px)*fx+(HY-py)*fy),qx=px+fx*t,qy=py+fy*t;L.push({id:'arm',name:'Lever arm',what:'The perpendicular distance from the axis to the line of the force: lever arm = r sin θ. Torque = F × lever arm.',hint:'The dashed line from the hinge to the line of the force.',q:'Find the lever arm.',x:X((HX+qx)/2-16),y:Y((HY+qy)/2-16),boxes:[B(Math.min(HX,qx)-6,Math.min(HY,qy)-6,Math.max(HX,qx)+6,Math.max(HY,qy)+6)]})}
   L.push({id:'wall',name:'Wall',what:'The door frame is fixed in the wall; the door swings open into the room.',hint:'Along the bottom.',q:'Find the wall.',x:X(40),y:Y(HY+70),boxes:[B(0,HY+12,HX-14,HY+38)]});
   return L}});
- window.__lp2=LabParts.attach({key:'torque-seesaw',wrap:wS,stage:$('#seeSvg'),bar:$('#p-see .benchhead'),max:5,parts:()=>{const sv=$('#seeSvg');if(!sv.getClientRects().length)return [];const {X,Y,B}=LabParts.svgMap(sv,wS),L=[];
+ window.__lp2=LabParts.attach({key:'torque-seesaw',wrap:wS,stage:$('#seeSvg'),bar:$('#p-see .transport'),max:5,parts:()=>{const sv=$('#seeSvg');if(!sv.getClientRects().length)return [];const {X,Y,B}=LabParts.svgMap(sv,wS),L=[];
   const net=S.m1*9.8*S.d1-S.m2*9.8*S.d2,tilt=Math.max(-11,Math.min(11,net/40)),R=(x,y)=>rot(x,y,CX,CY,-tilt);
   const plank=bb([R(CX-1.9*PX2,CY-6),R(CX+1.9*PX2,CY-6),R(CX+1.9*PX2,CY+8),R(CX-1.9*PX2,CY+8)]);
   L.push({id:'pivot',name:'Pivot (fulcrum)',what:'The seesaw turns about this point. Each child’s torque is weight × distance from here.',hint:'The triangle under the middle of the plank.',q:'Find the pivot.',x:X(CX+52),y:Y(CY+50),boxes:[B(CX-36,CY-8,CX+36,CY+70)]});
@@ -1093,7 +1050,7 @@ if(window.LabParts){
 
 exRead();
 function exSolve(){const X=exRead();if(!X||!window.Tour)return;
- const calc=t=>'<div class="t-calc">'+t+'</div>',go=t=>()=>{const b=document.querySelector('.lg-nav [data-ph="lab"]');if(b&&document.documentElement.getAttribute('data-phase')!=='lab')b.click();$('#tab-'+t).click()};
+ const calc=t=>'<div class="t-calc">'+t+'</div>',go=t=>()=>goTo(t);
  const setR=(id,v)=>{const e=$('#'+id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},box=id=>()=>$('#'+id).closest('.slider');
  const steps=[];
  if(X.k==='door'){const {F,r,t}=X,L=r*Math.sin(t*Math.PI/180),tau=F*L,s=Math.sin(t*Math.PI/180);
@@ -1118,6 +1075,18 @@ function exSolve(){const X=exRead();if(!X||!window.Tour)return;
   steps.push({title:'Your answers',html:calc(`τ₁ = m₁ g r₁ = ${f1(t1,1)} N·m\n`+(find==='d2'?`r₂ = m₁ r₁ / m₂ = ${f1(ans,2)} m`:`m₂ = m₁ r₁ / r₂ = ${f1(ans,1)} kg`))+'<p>Compare them with your own working.</p>'})}
  setTimeout(()=>Tour.start(steps,{label:'Exercise',skipText:'Stop',doneText:'Finish',lazy:true}),80)}
 $('#exSolve').onclick=exSolve;
+
+/* the round Reset button: put this screen back to the start */
+LAB.reset=()=>({
+ door(){cancelAnimationFrame(D.anim);setIn('sF',40);setIn('sR',.8);setIn('sT',90)},
+ see(){setIn('m1',56);setIn('d1',1);setIn('m2',43);setIn('d2',1)},
+ lever(){LV.items=lvStart();LV.sup=true;LV.ang=LV.vel=0;LV.pred=null;$$pr();$('#lvRuler').checked=$('#lvForce').checked=true;$('#lvSum').checked=false;
+  $('#levMsg').className='status';$('#levMsg').textContent='Put some bricks on the plank, make a prediction, then remove the supports.';newMyst()},
+ bal(){if(BAL.mode==='tip'){$('#toWide').click();$('#tReset').click()}else $('#bEx5').click()},
+ spin(){stopSpin();SP.t=SP.tMax;setIn('spM',4);setIn('spR',.5);setIn('spT',2)},
+ ex(){Object.entries({exF:40,exR:.6,exT:60,exFind:'d2',exM1:56,exD1:1.2,exM2:42,exD2:1.4}).forEach(([k,v])=>$('#'+k).value=v);exRead()},
+ chal(){score=tries=0;newQ()}
+})[tab]?.();
 })();
 </script>
 
