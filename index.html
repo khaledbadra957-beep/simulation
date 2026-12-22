@@ -219,10 +219,29 @@ body .tour-tip { transition:none; }
 .top {background:var(--surface)}
 .hero-band { background:linear-gradient(115deg,light-dark(#fff,#080d18),light-dark(#eaf3f8,#102430)); }
 html[dir="rtl"] .hero-band { background:linear-gradient(245deg,light-dark(#fff,#080d18),light-dark(#eaf3f8,#102430)); }
-.hero-art { display:block; width:100%; aspect-ratio:992/568; background:var(--hero-art) center/contain no-repeat; }
-:root { --hero-art:url("img/hero/hero-prism-light.webp"); }
-@media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) { --hero-art:url("img/hero/hero-atom-dark.webp"); } }
-:root[data-theme="dark"] { --hero-art:url("img/hero/hero-atom-dark.webp"); }
+/* the Roller Coaster lab, filmed from its own 3D ride. The KE and GPE bars are live: they follow the cart's height in the film. */
+.hero-lab { min-width:0; margin:0; position:relative; }
+.hero-view { display:block; position:relative; aspect-ratio:5/3; box-sizing:border-box; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--hero-art) center/cover no-repeat; box-shadow:var(--sh-dialog); }
+.hero-view:hover { border-color:var(--accent); }
+.hero-view video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.e-bars { position:absolute; top:12px; right:12px; display:grid; grid-template-columns:repeat(3,1fr); gap:0 6px; width:clamp(168px,27%,214px); box-sizing:border-box; padding:10px 10px 8px; border-radius:10px; border:1px solid var(--line); background:color-mix(in srgb,var(--surface) 92%,transparent); color:var(--ink); text-align:center; }
+.e-bars i { display:block; position:relative; height:clamp(56px,7vw,104px); margin-inline:8px; border-bottom:2px solid var(--border-strong); overflow:hidden; }
+.e-bars i::before { content:""; position:absolute; inset:0; background:var(--bar); transform:scaleY(var(--v,1)); transform-origin:bottom; }
+.e-bars .ke { --bar:light-dark(#2F6FD0,#7FB0FF); --v:.43; }
+.e-bars .gpe { --bar:light-dark(#1E8A55,#4ACB8A); --v:.57; }
+.e-bars .tot i::before { background:none; border:2px solid var(--ink); border-bottom:0; }
+.e-bars b { display:block; margin-top:4px; font-size:15px; line-height:1.3; }
+.e-bars small { display:block; font-size:13px; line-height:1.3; color:var(--muted); font-variant-numeric:tabular-nums; }
+.hero-cap { display:flex; flex-wrap:wrap; align-items:center; gap:0 12px; margin-top:6px; font-size:16px; }
+.hero-cap a { display:inline-flex; align-items:center; min-height:44px; color:var(--ink); font-weight:700; text-decoration:underline; text-decoration-color:var(--border-strong); text-underline-offset:4px; }
+.hero-cap a:hover { color:var(--accent); }
+.hero-cap span { color:var(--muted); }
+.hero-play { margin-inline-start:auto; min-width:44px; min-height:44px; padding:0 14px; border:1px solid var(--border-strong); border-radius:8px; background:transparent; color:var(--ink); font:700 15px/1 var(--sans); cursor:pointer; }
+.hero-play:hover { border-color:var(--accent); }
+.hero-play[hidden] { display:none; }
+:root { --hero-art:url("img/hero/hero-coaster-light.webp"); }
+@media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) { --hero-art:url("img/hero/hero-coaster-dark.webp"); } }
+:root[data-theme="dark"] { --hero-art:url("img/hero/hero-coaster-dark.webp"); }
 .try-it { background:var(--surface); text-align:center; }
 .try-it .instrument { max-width:600px; margin:12px auto 0; }
 .top {min-height:76px;gap:24px}
@@ -232,7 +251,7 @@ html[dir="rtl"] .hero-band { background:linear-gradient(245deg,light-dark(#fff,#
 .sitenav a,.foot-nav a,.brand {min-width:44px;min-height:44px;text-align:center}
 .hero {grid-template-columns:minmax(0,43fr) minmax(0,57fr);align-items:center;padding-block:36px 44px;gap:24px}
 @media(min-width:1200px) {
-  .hero { grid-template-columns:minmax(0,2fr) minmax(0,3fr); padding-block:clamp(42px,4.6vw,76px); gap:0; }
+  .hero { grid-template-columns:minmax(0,2fr) minmax(0,3fr); padding-block:clamp(42px,4.6vw,76px); gap:40px; }
 }
 .hero h1 {font-size:clamp(46px,5.9vw,88px);line-height:1;letter-spacing:-.04em}
 .hero .lede {max-width:43ch;font-size:clamp(18px,1.4vw,22px);margin:18px 0 24px;text-wrap:pretty}
@@ -277,8 +296,12 @@ html[dir="rtl"] .hero-band { background:linear-gradient(245deg,light-dark(#fff,#
   .hero {grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);padding-block:24px;gap:0 6px}
   .hero-txt {display:contents}
   .hero .lede,.hero-btns,.newest {grid-column:1/-1}
-  .hero h1 {grid-column:1;grid-row:1;font-size:clamp(28px,7.6vw,62px)}
-  .hero-art {grid-column:2;grid-row:1}
+    .hero h1 {grid-column:1/-1;font-size:clamp(40px,11vw,62px)}
+  .hero-lab {grid-column:1/-1;margin-top:16px}
+  .hero-cap {font-size:15px}
+  .e-bars {top:8px;right:8px;width:clamp(144px,27%,200px);padding:8px 6px 6px;gap:0 2px}
+  .e-bars i {height:clamp(34px,9vw,80px)}
+  .e-bars b {margin-top:2px;font-size:13px}
   .hero .newest {justify-self:start}
   .hero .lede {margin:12px 0 16px;font-size:16px}
   .hero-btns {gap:8px}
@@ -394,7 +417,7 @@ html[dir=rtl] .newest .kick { padding:0 0 0 12px; }
   .home-page .card:is(:hover,:focus-within) { transform:none; }
 }
 </style>
-<noscript><style>.topbtns,.filters,.search-g,.newest,.instrument label,.toggle-wave,.browse,#top-labs,.skip-to-library { display:none; }</style></noscript>
+<noscript><style>.topbtns,.filters,.search-g,.newest,.instrument label,.toggle-wave,.hero-play,.browse,#top-labs,.skip-to-library { display:none; }</style></noscript>
 </head>
 <body class="home-page">
 <div class="wrap">
@@ -425,7 +448,11 @@ html[dir=rtl] .newest .kick { padding:0 0 0 12px; }
     <div class="hero-btns"><a class="btn-pri" href="#labs" data-ar="تصفّح المختبرات">Explore the labs</a><a class="btn-sec" href="lab-room.html"><svg class="ic-flask" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9.5 3h5M10.5 3v6L5.8 17.2A2 2 0 0 0 7.5 20h9a2 2 0 0 0 1.7-2.8L13.5 9V3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 15h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg> <span data-ar="المختبر الافتراضي">Virtual Science Lab</span></a></div>
     <a class="newest" id="newest" href="#"><span class="kick" data-ar="جديد">New</span><b id="nTitle"></b></a>
   </div>
-  <span class="hero-art" aria-hidden="true"></span>
+  <figure class="hero-lab" id="heroLab">
+    <a class="hero-view" href="roller-coaster-lab.html" tabindex="-1" aria-hidden="true"><video muted loop playsinline preload="none" width="1280" height="768"></video>
+      <span class="e-bars" dir="ltr"><span class="ke"><i></i><b data-ar="حركية">KE</b><small>42 kJ</small></span><span class="gpe"><i></i><b data-ar="وضع">GPE</b><small>56 kJ</small></span><span class="tot"><i></i><b data-ar="الكلية">Total</b><small>98 kJ</small></span></span></a>
+    <figcaption class="hero-cap"><a href="roller-coaster-lab.html" data-ar="افتح مختبر قطار الملاهي">Open the Roller Coaster lab</a><span data-ar="الصف 10 · فيزياء">Grade 10 · Physics</span><button type="button" class="hero-play">Pause</button></figcaption>
+  </figure>
 </section>
 </div>
 
@@ -701,6 +728,57 @@ html[dir=rtl] .newest .kick { padding:0 0 0 12px; }
 </footer>
 </div>
 
+<script>
+/* Hero film of the Roller Coaster lab (start 20 m, second hill 15 m, 500 kg, no friction). H = the cart's height in the film, 15 values a second.
+   GPE = mgh, and KE is the rest of the total, because nothing is lost to friction. */
+(function heroCoaster() {
+  const H = [11.32,10.57,9.79,8.97,8.13,7.27,6.38,5.47,4.55,3.62,2.71,1.83,1.04,0.4,0.04,0.06,0.38,0.94,1.64,2.42,3.25,4.1,4.95,5.79,6.62,7.43,8.22,8.97,9.7,10.39,11.05,11.66,12.24,12.77,13.26,13.7,14.08,14.4,14.66,14.85,14.96,15,14.94,14.79,14.55,14.23,13.84,13.39,12.89,12.33,11.73,11.09,10.4,9.68,8.92,8.12,7.3,6.45,5.58,4.69,3.8,2.91,2.05,1.25,0.58,0.12,0.01,0.19,0.58,1.13,1.76,2.43,3.11,3.78,4.4,4.96,5.43,5.78,5.97,5.98,5.75,5.33,4.77,4.11,3.39,2.64,3.4,5.88,8.65,11.7,14.97,18.28,19.93,19.91,19.89,19.86,19.82,19.78,19.73,19.68,19.61,19.52,19.43,19.31,19.18,19.02,18.85,18.65,18.42,18.16,17.88,17.56,17.21,16.83,16.42,15.97,15.49,14.97,14.42,13.83,13.21,12.55,11.86], RATE = 15, TOTAL = 98, TOP = 20;
+  const box = document.getElementById('heroLab'), film = box.querySelector('video'), button = box.querySelector('.hero-play');
+  const ke = box.querySelector('.ke'), gpe = box.querySelector('.gpe');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)'), systemDark = matchMedia('(prefers-color-scheme: dark)');
+  let playing = !reduced.matches && !(navigator.connection && navigator.connection.saveData), visible = true, frame = 0;
+  function bars(time) {
+    const at = time * RATE, i = Math.floor(at) % H.length, h = H[i] + (H[(i + 1) % H.length] - H[i]) * (at % 1);
+    const part = Math.min(1, h / TOP), g = Math.round(TOTAL * part);
+    gpe.style.setProperty('--v', part); ke.style.setProperty('--v', 1 - part);
+    gpe.lastElementChild.textContent = g + ' kJ'; ke.lastElementChild.textContent = TOTAL - g + ' kJ';
+  }
+  // the bars change with each film frame that is shown, so they always match the cart
+  const byFrame = 'requestVideoFrameCallback' in film;
+  function next() { frame = byFrame ? film.requestVideoFrameCallback(tick) : requestAnimationFrame(tick); }
+  function tick(now, shown) { bars(shown ? shown.mediaTime : film.currentTime); next(); }
+  function stop() { if (byFrame) film.cancelVideoFrameCallback(frame); else cancelAnimationFrame(frame); }
+  function source() {   // one film per theme; only the one in use is downloaded
+    const theme = document.documentElement.dataset.theme, name = 'img/hero/hero-coaster-' + ((theme ? theme === 'dark' : systemDark.matches) ? 'dark' : 'light') + '.mp4';
+    if (film.getAttribute('src') === name) return;
+    const at = film.currentTime; film.src = name;
+    if (at) film.addEventListener('loadedmetadata', () => { film.currentTime = at; }, { once: true });
+  }
+  function sync() {
+    stop();
+    button.textContent = playing ? T('Pause', 'إيقاف مؤقت') : T('Play', 'تشغيل');
+    if (playing && visible && !document.hidden) {
+      source();
+      const started = film.play();
+      if (started) started.catch(error => {
+        if (error.name === 'AbortError') return;                       // paused again before it started
+        if (error.name === 'NotSupportedError') button.hidden = true;   // this browser cannot play the film: keep the still picture
+        playing = false; sync();
+      });
+      next();
+    } else film.pause();
+  }
+  button.onclick = () => { playing = !playing; sync(); };
+  document.addEventListener('site-lang', sync);
+  document.addEventListener('visibilitychange', sync);
+  reduced.addEventListener('change', () => { playing = !reduced.matches; sync(); });
+  const retheme = () => { if (film.getAttribute('src')) { source(); sync(); } };
+  new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  systemDark.addEventListener('change', retheme);
+  if ('IntersectionObserver' in window) new IntersectionObserver(entries => { visible = entries[0].isIntersecting; sync(); }).observe(box);
+  sync();
+})();
+</script>
 <script>
 (function standingWave() {
   const instrument = document.querySelector('.instrument');
@@ -1767,7 +1845,7 @@ var CONTACT = {
     Tour.start(steps(), L());
   }
   document.getElementById('tourBtn').onclick = run;
-  setTimeout(function () { Tour.offer({ key: 'home', near: '#tourBtn', title: T('New here?', 'جديد هنا؟'), text: T('A 30-second tour shows how to find a lab and share it with your class.', 'جولة مدتها 30 ثانية تريك كيف تجد مختبرًا وتشاركه مع صفك.'), start: run, goText: T('Show me', 'أرني'), noText: T('No thanks', 'لا، شكرًا') }); }, 1200);
+  setTimeout(function () { Tour.offer({ key: 'home', near: '#tourBtn', corner: matchMedia('(max-width:899px) and (min-height:600px)').matches, /* upright phones: bottom corner, so it never covers the page title */ title: T('New here?', 'جديد هنا؟'), text: T('A 30-second tour shows how to find a lab and share it with your class.', 'جولة مدتها 30 ثانية تريك كيف تجد مختبرًا وتشاركه مع صفك.'), start: run, goText: T('Show me', 'أرني'), noText: T('No thanks', 'لا، شكرًا') }); }, 1200);
 })();
 </script>
 

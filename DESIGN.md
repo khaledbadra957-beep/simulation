@@ -131,7 +131,7 @@ Test at 1440×900, 1920×1080 and 390×844, in light and dark. Check: no page sc
 
 ## 9. Science Simulations front end, proposed 12 December 2026, waiting for Mr Khaled
 
-Show the prism in the light hero and the atom in the dark hero. Place the standing wave under the lab library in “Try it here”. A student can change the amplitude of a standing wave and watch a single rose bead move while the ends stay fixed. Pause holds the string at its current position. The illustration mirrors in Arabic. Keep text and readings upright.
+Show the Roller Coaster lab in the hero: a short silent film of its own 3D ride, light and dark, with live KE, GPE and total bars, a Pause button and a link to the lab (no stock-style art). It stays still for reduced motion and data saver. Place the standing wave under the lab library in “Try it here”. A student can change the amplitude of a standing wave and watch a single rose bead move while the ends stay fixed. Pause holds the string at its current position. The hero film does not mirror in Arabic, because it contains readings and signs. Keep text and readings upright.
 
 Put the lab search, grade and subject choices together directly below the hero. Give topics a compact index beside the experiments on large screens and a single disclosure on phones. Keep module and lesson order under each grade, real thumbnails, camera links, Share and QR, Top labs, the newest lab and the teacher’s bilingual sections. Include every experiment link in the static page.
 
