@@ -932,6 +932,7 @@
       ['Worked examples and Table are at the top of the screen.', 'الأمثلة المحلولة (Worked examples) والجدول (Table) في أعلى الشاشة.']
     ], cal: [
       ['Choose a metal. Set the masses and the starting temperatures.', 'اختر فلزًّا، ثم حدّد الكتلتين ودرجتي الحرارة الابتدائيتين.'],
+      ['In 3D, drag the picture to turn it. Tap a part to read its name. Press 2D for the flat drawing.', 'في العرض 3D اسحب الصورة لتدويرها، والمس أي جزء لتقرأ اسمه. اضغط 2D لعرض الرسم المسطّح.'],
       ['Press Drop the metal in. Watch both curves meet at one temperature.', 'اضغط Drop the metal in، وراقب المنحنيين حتى يلتقيا عند درجة حرارة واحدة.'],
       ['Read the steps. The heat lost by the metal equals the heat gained by the water.', 'اقرأ خطوات الحل. الحرارة التي يفقدها الفلز تساوي الحرارة التي يكتسبها الماء.']
     ], thermo: [
