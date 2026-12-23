@@ -36,11 +36,11 @@
         'Squeeze to ½ volume. Which side has fewer gas particles?',
         'Heat by 50 K, then cool by 50 K. Watch the colour and the value of Kc.',
         'Add a catalyst. Did the amounts change? Did anything get faster?',
-        'Tab 2: make Q < K, then Q > K, and press “Let it reach equilibrium” each time.'
+        'Q, K and ICE table: make Q < K, then Q > K, and press “Let it reach equilibrium” each time.'
       ],
       words: [['Dynamic equilibrium', 'both reactions continue at equal rates'], ['Kc', 'the ratio of product to reactant concentrations at equilibrium'], ['Q', 'the same ratio at any moment'], ['Le Châtelier', 'a system shifts to reduce a disturbance']],
       goals: ['Describe equilibrium as dynamic, with equal forward and reverse rates.', 'Predict shifts for changes in concentration, pressure (volume) and temperature.', 'Explain why only temperature changes the value of K, and why a catalyst changes neither K nor the position.', 'Compare Q with K to predict the direction of a reaction and use an ICE table.'],
-      flow: [['3 min', 'Predict', 'Show the brown flask. Ask: when the colour stops changing, has the reaction stopped?'], ['5 min', 'Explore', 'Tab 1 in pairs with prediction on: each pair tries 4 different disturbances.'], ['4 min', 'Explain', 'Rates graph on the board: forward and reverse lines meet. Link to Q and K.'], ['3 min', 'Apply', 'Tab 2: one H₂/I₂ ICE table together, then the Challenge tab.']],
+      flow: [['3 min', 'Predict', 'Show the brown flask. Ask: when the colour stops changing, has the reaction stopped?'], ['5 min', 'Explore', 'Dynamic equilibrium in pairs, with prediction on: each pair tries 4 different disturbances.'], ['4 min', 'Explain', 'Rates graph on the board: forward and reverse lines meet. Link to Q and K.'], ['3 min', 'Apply', 'Q, K and ICE table: solve one H₂/I₂ example together, then the Challenge.']],
       mis: [['At equilibrium the reaction stops.', 'Green and rose flashes keep happening; both rate lines stay above zero.'], ['At equilibrium the amounts are equal.', 'The concentration graph settles at different values.'], ['A catalyst shifts equilibrium to the products.', 'Adding the catalyst leaves the amounts unchanged; it only speeds up both reactions.']],
       qs: ['Why does adding NO₂ end with more NO₂ than before, but less than you added?', 'Why does K change with temperature but not with pressure?', 'What would happen if you could remove N₂O₄ as it formed?']
     },
@@ -577,7 +577,7 @@
       ],
       words: [['Activation energy Ea', 'minimum energy for a successful collision'], ['Rate', '−Δ[A] ÷ Δt'], ['Catalyst', 'lowers Ea, not used up'], ['Rate law', 'rate = k[A]^m[B]^n']],
       goals: ['Explain rate using collision theory.', 'Explain why a small temperature rise has a big effect (energy distribution).', 'Describe the effect of surface area and catalysts.', 'Find orders and k by the method of initial rates.'],
-      flow: [['2 min', 'Predict', 'Why do we keep milk in the fridge?'], ['6 min', 'Explore', 'Collision box: four kept runs.'], ['4 min', 'Explain', 'Energy view: shaded area beyond Ea.'], ['3 min', 'Apply', 'Rate law tab, one reaction.']],
+      flow: [['2 min', 'Predict', 'Why do we keep milk in the fridge?'], ['6 min', 'Explore', 'Collision box: four kept runs.'], ['4 min', 'Explain', 'Energy view: shaded area beyond Ea.'], ['3 min', 'Apply', 'Rate law, one reaction.']],
       mis: [['Higher temperature only makes more collisions.', 'The share that react rises far more.'], ['A catalyst gives particles more energy.', 'It lowers Ea; the curve does not change.'], ['Doubling a concentration always doubles the rate.', 'Only if the reaction is first order in it: zero order, no change; second order, 4 times.']],
       qs: ['Why does powdered sugar burn faster than a sugar cube?', 'Why does the rate fall as the reaction goes on?']
     },

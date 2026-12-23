@@ -901,6 +901,30 @@
     ['Frequency alone does not change the speed. Check it: v = f × λ stays the same when only f changes.', 'التردد وحده لا يغيّر السرعة. تحقّق: v = f × λ تبقى نفسها عندما يتغيّر f فقط.']
   ];
   var HELP = {
+    'reaction-rates-lab.html': { box: [
+      ['Watch the particles. A green flash is a collision that makes AB.', 'راقب الجسيمات. الوميض الأخضر يعني تصادمًا أنتج \u2066AB\u2069.'],
+      ['Change the temperature, or add a catalyst. Read the share that react.', 'غيّر درجة الحرارة أو أضف محفّزًا، ثم اقرأ نسبة التصادمات التي تتفاعل (Share that react).'],
+      ['For a new concentration, move the slider, then press New run.', 'لتجربة تركيز جديد، حرّك المنزلق ثم اضغط New run.'],
+      ['Press Keep this run to compare it with the next one on the graph.', 'اضغط Keep this run لتقارن هذه التجربة بالتجربة التالية على الرسم البياني.']
+    ], energy: [
+      ['Raise Temperature 2. The shaded area is the particles with enough energy to react.', 'ارفع Temperature 2. المساحة المظلّلة تمثّل الجسيمات التي تملك طاقة كافية للتفاعل.'],
+      ['Tick Add a catalyst. The Ea line moves left, but the curve does not change.', 'اختر Add a catalyst. يتحرّك خط طاقة التنشيط Ea إلى اليسار، لكن المنحنى لا يتغيّر.'],
+      ['Press Step through one collision. Follow the ball over the hump.', 'اضغط Step through one collision، وتابع الكرة وهي تعبر قمة المنحنى.']
+    ], law: [
+      ['Choose a reaction. Set the two concentrations and press Run trial.', 'اختر تفاعلًا، ثم حدّد التركيزين واضغط Run trial.'],
+      ['Change only one concentration and run again. Do this for each reactant.', 'غيّر تركيزًا واحدًا فقط وأعد التجربة، ثم كرّر ذلك مع المتفاعل الآخر.'],
+      ['Tap two rows of the table to compare them.', 'اضغط على صفّين في الجدول للمقارنة بينهما.'],
+      ['Fill in m, n and k, then press Check.', 'أدخل قيم \u2066m\u2069 و\u2066n\u2069 و\u2066k\u2069، ثم اضغط Check.']
+    ] },
+    'chemical-equilibrium-lab.html': { box: [
+      ['Wait about 20 seconds, until the amounts stop changing. That is equilibrium.', 'انتظر نحو 20 ثانية حتى تتوقف الكميات عن التغيّر. هذا هو الاتزان.'],
+      ['Choose a change, for example Add NO₂. Then predict the shift.', 'اختر تغييرًا، مثل \u2066Add\u00a0NO₂\u2069، ثم توقّع اتجاه الإزاحة.'],
+      ['Watch the graph settle again. Switch it to Forward and reverse rates.', 'راقب الرسم البياني حتى يستقر من جديد، ثم اعرض سرعتي التفاعل الأمامي والعكسي (Forward and reverse rates).']
+    ], qk: [
+      ['Choose a reaction and set the starting concentrations.', 'اختر تفاعلًا وحدّد التراكيز الابتدائية.'],
+      ['Compare Q with K. If Q is smaller, the reaction goes right. If Q is bigger, it goes left.', 'قارن بين \u2066Q\u2069 و\u2066K\u2069. إذا كانت \u2066Q\u2069 أصغر اتجه التفاعل إلى اليمين، وإذا كانت أكبر اتجه إلى اليسار.'],
+      ['Press Let it reach equilibrium. Read x and the last row of the ICE table.', 'اضغط Let it reach equilibrium، ثم اقرأ قيمة \u2066x\u2069 والصف الأخير من جدول \u2066ICE\u2069.']
+    ] },
     'enthalpy-lab.html': { heat: [
       ['Choose two samples and their masses.', 'اختر عيّنتين وحدّد كتلة كل منهما.'],
       ['Press Start heating. Both samples get the same heat every second.', 'اضغط Start heating. تحصل العيّنتان على كمية الحرارة نفسها كل ثانية.'],
