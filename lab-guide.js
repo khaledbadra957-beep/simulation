@@ -901,6 +901,37 @@
     ['Frequency alone does not change the speed. Check it: v = f × λ stays the same when only f changes.', 'التردد وحده لا يغيّر السرعة. تحقّق: v = f × λ تبقى نفسها عندما يتغيّر f فقط.']
   ];
   var HELP = {
+    'enthalpy-lab.html': { heat: [
+      ['Choose two samples and their masses.', 'اختر عيّنتين وحدّد كتلة كل منهما.'],
+      ['Press Start heating. Both samples get the same heat every second.', 'اضغط Start heating. تحصل العيّنتان على كمية الحرارة نفسها كل ثانية.'],
+      ['Compare the thermometers. The sample with the smaller c × m warms more.', 'قارن بين مقياسي الحرارة. العيّنة ذات الناتج \u2066c\u00a0×\u00a0m\u2069 الأصغر ترتفع درجة حرارتها أكثر.'],
+      ['Worked examples and Table are at the top of the screen.', 'الأمثلة المحلولة (Worked examples) والجدول (Table) في أعلى الشاشة.']
+    ], cal: [
+      ['Choose a metal. Set the masses and the starting temperatures.', 'اختر فلزًّا، ثم حدّد الكتلتين ودرجتي الحرارة الابتدائيتين.'],
+      ['Press Drop the metal in. Watch both curves meet at one temperature.', 'اضغط Drop the metal in، وراقب المنحنيين حتى يلتقيا عند درجة حرارة واحدة.'],
+      ['Read the steps. The heat lost by the metal equals the heat gained by the water.', 'اقرأ خطوات الحل. الحرارة التي يفقدها الفلز تساوي الحرارة التي يكتسبها الماء.']
+    ], thermo: [
+      ['Choose a process. A down arrow means heat is released. An up arrow means heat is absorbed.', 'اختر عملية. السهم إلى الأسفل يعني انطلاق حرارة، والسهم إلى الأعلى يعني امتصاص حرارة.'],
+      ['Change the mass. Read how the moles n and the heat q change.', 'غيّر الكتلة، ولاحظ كيف يتغيّر عدد المولات n وكمية الحرارة q.']
+    ], hess: [
+      ['Look at the target equation. Then press Reverse or a multiply button on the given equations.', 'انظر إلى المعادلة المطلوبة، ثم اضغط Reverse أو أحد أزرار الضرب في المعادلات المعطاة.'],
+      ['Reverse changes the sign of ΔH. Multiply also multiplies ΔH.', 'عكس المعادلة يغيّر إشارة ΔH، وضرب المعادلة يضرب ΔH أيضًا.'],
+      ['The side panel adds your equations and tells you what is still wrong.', 'اللوحة الجانبية تجمع معادلاتك وتوضّح لك ما يحتاج إلى تصحيح.']
+    ], form: [
+      ['Type an equation and press Calculate, or choose a reaction.', 'اكتب معادلة واضغط Calculate، أو اختر تفاعلًا من القائمة.'],
+      ['Add the ΔH°f values of the products. Subtract the sum for the reactants.', 'اجمع قيم \u2066ΔH°f\u2069 للنواتج، ثم اطرح منها مجموع قيم المتفاعلات.'],
+      ['Type your answers and press Check. Show the steps gives the full solution.', 'اكتب إجاباتك واضغط Check. يعرض الزر Show the steps الحل كاملًا.']
+    ] },
+    'entropy-lab.html': { spr: [
+      ['Press Remove the wall. The gas spreads into both halves.', 'اضغط Remove the wall. ينتشر الغاز في نصفي الصندوق.'],
+      ['Change the number of particles. With more particles, it is much less likely that all go back to the left.', 'غيّر عدد الجسيمات. كلما زاد عددها قلّ كثيرًا احتمال عودتها كلها إلى اليسار.'],
+      ['Read Ω, the number of ways. Entropy S = k ln Ω grows when Ω grows.', 'اقرأ Ω، وهو عدد طرائق الترتيب. تزداد الإنتروبي \u2066S\u00a0=\u00a0k\u00a0ln\u00a0Ω\u2069 كلما زاد Ω.'],
+      ['Open Count the ways to see every arrangement of 2 to 5 particles.', 'افتح Count the ways لترى كل ترتيبات 2 إلى 5 جسيمات.']
+    ], chg: [
+      ['Choose a change. Compare the particles before and after.', 'اختر تغيّرًا، وقارن بين الجسيمات قبله وبعده.'],
+      ['Predict: does the entropy go up (ΔS > 0) or down (ΔS < 0)?', 'توقّع: هل تزداد الإنتروبي (\u2066ΔS\u00a0>\u00a00\u2069) أم تقل (\u2066ΔS\u00a0<\u00a00\u2069)؟'],
+      ['Then move the temperature. ΔG = ΔH − TΔS. The change is spontaneous when ΔG < 0.', 'ثم غيّر درجة الحرارة. \u2066ΔG\u00a0=\u00a0ΔH\u00a0−\u00a0TΔS\u2069. يكون التغيّر تلقائيًّا عندما يكون \u2066ΔG\u00a0<\u00a00\u2069.']
+    ] },
     'capacitors-lab.html': { lab: [
       ['Choose a screen at the bottom. Then move the sliders.', 'اختر شاشة من الأسفل، ثم حرّك أشرطة التحكم.'],
       ['Focus the 3D view. Rotate with arrows. Zoom with + or −. Press R to reset.', 'حدّد العرض ثلاثي الأبعاد. استخدم الأسهم للتدوير، و+ أو − للتكبير والتصغير، وR لإعادة ضبط العرض.'],

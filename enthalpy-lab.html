@@ -1,6 +1,4 @@
-<!doctype html><html><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-</head><body>
+<!doctype html><html lang="en" class="stage-ui"><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Enthalpy Lab</title>
 <meta name="description" content="Heat, calorimetry, thermochemical equations, Hess&#x27;s law and enthalpies of formation, worked step by step.">
 <!-- og -->
@@ -16,344 +14,301 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <!-- /og -->
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
+<script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
-/* Layout: title, five tabs that follow Inspire Chemistry Module 14 (heat, calorimetry, thermochemical
-   equations, Hess's law, enthalpies of formation). Each tab: a simulation (left) with controls and a live
-   step-by-step solution (right), then worked examples revealed one step at a time
-   (Analyze -> Solve -> Evaluate, as in the book). Orange = heat out / hot, blue = heat in / cold. */
-:root{
-  --bg:#F3F5F9; --surface:#FFFFFF; --sunk:#EDF0F6; --ink:#16213A; --muted:#566079; --line:#D6DBE6;
-  --accent:#0B7A72; --on-accent:#FFFFFF; --hot:#C2410C; --hot-soft:#FCE5D7; --cold:#1F5FCF; --cold-soft:#DCE7FA;
-  --ok:#11743A; --bad:#B42318; --metal:#8C93A6; --water:#9CC7F0;
-  --display:"Source Serif 4",Georgia,"Times New Roman",serif;
-  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0D1322; --surface:#161E33; --sunk:#111829; --ink:#E7EBF5; --muted:#A1AAC4; --line:#2A3452;
-    --accent:#3CC2B6; --on-accent:#05211E; --hot:#FB8A4C; --hot-soft:#3B2216; --cold:#7DAEFF; --cold-soft:#16294B;
-    --ok:#4ADE80; --bad:#FF8A80; --metal:#7C849A; --water:#2E5F92; color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0D1322; --surface:#161E33; --sunk:#111829; --ink:#E7EBF5; --muted:#A1AAC4; --line:#2A3452;
-  --accent:#3CC2B6; --on-accent:#05211E; --hot:#FB8A4C; --hot-soft:#3B2216; --cold:#7DAEFF; --cold-soft:#16294B;
-  --ok:#4ADE80; --bad:#FF8A80; --metal:#7C849A; --water:#2E5F92; color-scheme:dark;
-}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
-.wrap{max-width:1200px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px;display:flex;flex-direction:column;gap:18px}
-.eyebrow{margin:0;font-family:var(--mono);font-size:.8125rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-h1{margin:.15em 0 .2em;font-family:var(--display);font-weight:700;font-size:clamp(2rem,5vw,3rem);line-height:1.05;text-wrap:balance}
-h2,h3{margin:0;text-wrap:balance}
-p{margin:0}
-.lede{max-width:68ch;color:var(--muted);font-size:1.05rem}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-@media (max-width:900px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:520px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.tab{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:1px;min-width:0}
-.tab small{font-family:var(--mono);font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.tab b{font-size:.98rem;line-height:1.25}
-.tab:hover{border-color:var(--ink)}
-.tab[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 -4px 0 var(--accent)}
-
-.panel{display:flex;flex-direction:column;gap:16px}
-.lab{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
-@media (max-width:880px){.lab{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.card h3{font-family:var(--mono);font-size:.8125rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-.law{font-family:var(--display);font-size:1.12rem;font-weight:600;line-height:1.35;border-left:4px solid var(--accent);padding:.2em 0 .2em .8em}
-.stage svg{display:block;width:100%;height:auto}
-.caption{font-size:.87rem;color:var(--muted)}
+/* Stage layout (DESIGN.md §1, §6). Colours, type and controls come from site.css.
+   Every screen has the same parts: a title line with a Lab / Worked examples / Table switch, the picture, the run buttons, and a panel with
+   the controls and the step-by-step solution. Orange = heat out / hot, blue = heat in / cold. */
+:root{--mono:var(--data);--hot:#B93C0A;--cold:#1F5FCF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hot:#FB8A4C;--cold:#7DAEFF}}
+:root[data-theme="dark"]{--hot:#FB8A4C;--cold:#7DAEFF}
+.cap{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0}
+.cap h2{margin:0;font:700 16px/1.3 var(--body);color:var(--ink)}
+.cap .views{margin-inline-start:auto}
+.view{display:contents}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.transport .caption{flex:1 1 220px}
+.caption,.src{margin:0;font-size:14px;line-height:1.45;color:var(--muted)}
+.src{font-size:13px}
+.law{margin:0;font:600 15px/1.5 var(--data);color:var(--accent)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media (max-width:420px){.grid2{grid-template-columns:minmax(0,1fr)}}
-.field{display:flex;flex-direction:column;gap:3px;min-width:0}
-.field label,.flabel{font-weight:700;font-size:.9rem}
-.field-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-output,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
-select,input[type=number],input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:.35em .5em;width:100%;min-width:0}
-input[type=range]{width:100%;margin:0;height:26px;accent-color:var(--accent)}
-.btn{font:inherit;font-weight:700;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:.45em 1em;cursor:pointer}
-.btn:hover{border-color:var(--ink)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.btn.small{font-size:.85rem;padding:.3em .7em}
-.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn:disabled{opacity:.45;cursor:default}
-
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.field{min-width:0}.pair .field-head label{line-height:1.2}
+.flabel,.field>label{font-weight:700;font-size:14.5px}
+.stage-ui .field input[type=range]{width:100%;margin:0}
+.stage-ui :is(.panel,.dock,.sheet,.exgrid) :is(select,input:not([type]),input[type=text],input[type=number]:not(.nb)){font:600 15px/1.2 var(--body);color:var(--ink);background:var(--surface);border:1.5px solid var(--border-strong);border-radius:var(--r-ctl);min-height:40px;padding:4px 8px;width:100%;min-width:0}
+.stage-ui :is(input[type=number]:not(.nb),#fEq,#exEq){font-family:var(--data)}
+.stage-ui .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 /* step-by-step solutions */
 .steps{display:flex;flex-direction:column;gap:8px}
-.step{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--sunk);display:flex;flex-direction:column;gap:4px}
-.step .tag{font-family:var(--mono);font-size:.8125rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
-.step .math{font-family:var(--mono);font-size:.95rem;overflow-x:auto;line-height:2}
-.step.new{animation:pop .35s ease}
-@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion: reduce){.step.new{animation:none}}
-.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 .15em}
+.step{border:1px solid var(--line);border-radius:var(--r-ctl);padding:8px 11px;background:var(--bg-subtle);display:flex;flex-direction:column;gap:3px;font-size:14.5px;line-height:1.45;min-width:0}
+.step .tag{font:700 13px/1.35 var(--body);color:var(--accent)}
+.step .math{font:500 14px/1.75 var(--data);overflow-wrap:break-word}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.3;margin:0 .15em}
 .fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em}
 .fr>span:last-child{padding:0 .2em}
 .ans{font-weight:700;color:var(--accent)}
-.hot{color:var(--hot)} .cold{color:var(--cold)}
-.known{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;font-family:var(--mono);font-size:.92rem}
-.worked{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;align-items:start}
-@media (max-width:880px){.worked{grid-template-columns:minmax(0,1fr)}}
-.problem{font-size:1.02rem;background:var(--sunk);border-radius:10px;padding:12px 14px}
+.hot{color:var(--hot)}.cold{color:var(--cold)}
+.known{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font:500 13.5px/1.5 var(--data)}.panel .known{grid-template-columns:minmax(0,1fr)}
+/* worked examples and tables: they take the place of the picture */
+.sheet{flex:1 1 auto;min-height:0;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.sheet h2{margin:0;font:700 16px/1.3 var(--body)}
+.worked{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:16px;align-items:start}
 .exlist{display:flex;flex-direction:column;gap:6px}
-.exlist .btn{text-align:left;font-weight:400}
-.exlist .btn[aria-pressed="true"]{font-weight:700}
-.progress{font-family:var(--mono);font-size:.8125rem;color:var(--muted)}
-
-table.data{width:100%;border-collapse:collapse;font-size:.88rem}
-table.data th,table.data td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
-table.data th{font-size:.8125rem;color:var(--muted);font-weight:700}
-table.data th:first-child,table.data td:first-child{text-align:left}
-table.data td{font-family:var(--mono)}
-table.data td:first-child{font-family:var(--body)}
+.stage-ui .exlist .btn{justify-content:flex-start;text-align:start;white-space:normal;line-height:1.25;padding:8px 12px}
+.eg{display:flex;flex-direction:column;gap:10px;min-width:0}
+.problem{margin:0;font-size:16px;line-height:1.5;background:var(--bg-subtle);border:1px solid var(--line);border-radius:var(--r-ctl);padding:11px 14px}
+.eg .step{font-size:15.5px}.eg .math{font-size:15px}
+.progress{font:500 14px/1 var(--data);color:var(--muted)}
 .tablewrap{overflow-x:auto}
-
-/* Hess's law */
-.eqs{display:flex;flex-direction:column;gap:10px}
-.eq{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
-.eq .orig{font-size:.85rem;color:var(--muted)}
-.eq .now{font-family:var(--mono);font-size:1rem;overflow-x:auto;white-space:nowrap}
-.eq .dh{font-family:var(--mono);font-weight:600}
-.target{border:2px dashed var(--accent);border-radius:12px;padding:10px 12px;font-family:var(--mono);overflow-x:auto;white-space:nowrap}
-.sum{font-family:var(--mono);overflow-wrap:anywhere;line-height:2}
-.x{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
-.verdict{font-weight:700;padding:.5em .8em;border-radius:10px}
-.verdict.good{background:var(--cold-soft);color:var(--ok)}
-.verdict.wait{background:var(--sunk);color:var(--muted)}
-.verdict.bad{background:var(--hot-soft);color:var(--bad)}
-.verdict .cnt{margin:.3em 0 .5em;padding-left:1.2em;font-weight:500}
-.verdict .sub{font-weight:500}
-.eqin{display:flex;gap:8px}
-.eqin input{flex:1;font-family:var(--mono)}
-#fEq{font-family:var(--mono)}
-.eqchip{font:inherit;font-size:.85rem;color:var(--accent);background:none;border:1px dashed var(--accent);border-radius:999px;padding:.05em .6em;cursor:pointer;margin:2px 0}
-table.data td .sub{font-size:.8125rem;color:var(--muted);font-family:var(--body)}
-table.data td .miss{color:var(--bad)}
+table.data{width:100%;border-collapse:collapse;font-size:14px;line-height:1.35}
+table.data :is(th,td){padding:5px 6px;border-bottom:1px solid var(--line);text-align:end;font-variant-numeric:tabular-nums}
+table.data th{font-size:13px;color:var(--muted);font-weight:700}
+table.data td{font-family:var(--data)}
+table.data td:first-child{font-family:var(--body)}
+table.data :is(th,td):first-child{text-align:start}
+table.data .sub{font:400 13px/1.35 var(--body);color:var(--muted)}
+table.data .miss{color:var(--bad)}
 table.data td.nm{font-family:var(--body);color:var(--muted)}
-.hfin{max-width:8em}
-.feq{font-family:var(--mono);font-size:.82rem;margin-top:4px;line-height:1.5;overflow-wrap:anywhere;color:var(--ink)}
+.sheet table.data{max-width:760px;font-size:15px}
+.sheet #tblForm{max-width:none}.sheet #tblForm th{position:sticky;top:-14px;background:var(--surface)}
+.feq{font:500 14px/1.5 var(--data);margin-top:4px;overflow-wrap:anywhere;color:var(--ink)}
 .feq .dh{color:var(--accent);font-weight:600;white-space:nowrap}
 .feq .x2{color:var(--muted)}
-.feq .eqchip{display:table;font-family:var(--body);font-size:.8125rem;margin-top:2px}
-.tablewrap.tall{max-height:420px;overflow-y:auto}
-.tablewrap.tall th{position:sticky;top:0;background:var(--surface)}
-.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 18px}.exgrid[hidden]{display:none}
-.exgrid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}.exgrid label.wide{grid-column:1/-1}.exgrid label[hidden]{display:none}.exgrid span{display:flex;align-items:center;gap:6px;font:600 14px var(--mono);color:var(--muted)}
-.exgrid input{font:600 15px var(--mono);width:7.5em;padding:7px 9px;border:1.5px solid var(--line);border-radius:9px;background:var(--sunk,var(--surface));color:var(--ink)}.exgrid label.wide input{width:100%}.exgrid input[aria-invalid="true"]{border-color:#C0392B}
-[data-exk][aria-pressed="true"]{background:var(--accent);color:#fff;border-color:transparent}.exqs{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px}
-.check{display:flex;gap:6px;align-items:center}
-.check input{max-width:9em}
-.mark{font-weight:700}
-.mark.ok{color:var(--ok)} .mark.no{color:var(--bad)}
-.foot{font-size:.84rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;max-width:92ch}
-
-/* svg classes (colors come from tokens so both themes work) */
-.s-ink{fill:var(--ink)} .s-muted{fill:var(--muted)} .s-line{stroke:var(--line)} .s-inkline{stroke:var(--ink)}
-.s-paper{fill:var(--surface,#fff)}
-.s-hot{fill:var(--hot)} .s-cold{fill:var(--cold)} .s-hotl{stroke:var(--hot)} .s-coldl{stroke:var(--cold)}
-.s-water{fill:var(--water)} .s-metal{fill:var(--metal)} .s-surface{fill:var(--surface)} .s-sunk{fill:var(--sunk)} .s-accent{fill:var(--accent)} .s-accentl{stroke:var(--accent)}
+.eqchip{font:700 13px/1.2 var(--body);color:var(--accent);background:none;border:1px dashed var(--accent);border-radius:999px;padding:5px 11px;min-height:30px;cursor:pointer}
+.eqchip:hover{background:var(--accent-soft)}
+.feq .eqchip{display:table;margin-top:4px}
+/* Hess's law: the equations are the picture */
+.board{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.target,.eq{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--sh-card);padding:12px 16px}
+.target{border:2px dashed var(--accent);font:600 18px/1.5 var(--data);box-shadow:none}
+.target .caption{font-weight:700}
+.eqs{display:flex;flex-direction:column;gap:10px}
+.eq{display:flex;flex-direction:column;gap:8px}
+.eq .orig{font-size:14px;color:var(--muted)}
+.eq .now{font:500 18px/1.5 var(--data)}
+.eq .dh{font-weight:700;white-space:nowrap}
+.sum{font:500 14.5px/1.8 var(--data);overflow-wrap:anywhere}
+.x{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
+.verdict{font-weight:700;font-size:14.5px;line-height:1.45;padding:9px 12px;border-radius:var(--r-ctl);border:1px solid var(--line)}
+.verdict.good{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok-fg)}
+.verdict.wait{background:var(--bg-subtle);color:var(--muted)}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad-border);color:var(--bad-fg)}
+.verdict .cnt{margin:.3em 0 .5em;padding-inline-start:1.2em;font-weight:500}
+.verdict .sub{font-weight:500}
+#hHints{margin:0;padding-inline-start:1.2em}
+/* formation: the equation box sits under the diagram */
+.dock{flex:none;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px}
+.dock .group{min-width:0}
+.eqin{display:flex;gap:8px}.eqin input{flex:1}
+.check{display:flex;gap:8px;align-items:center;font-size:14.5px;font-weight:700}
+.check label{flex:1}.stage-ui .panel .check input{width:7.5em}
+.mark{min-width:1em;font-weight:700}.mark.ok{color:var(--ok)}.mark.no{color:var(--bad)}
+/* your exercise */
+.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 18px}
+.exgrid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14.5px}.exgrid label.wide{grid-column:1/-1}
+.exgrid span{display:flex;align-items:center;gap:6px;font:600 14px var(--data);color:var(--muted)}
+.stage-ui .exgrid :is(input,select){min-height:44px}.stage-ui .exgrid span input{width:8em;font:600 16px var(--data)}
+.stage-ui .exgrid input[aria-invalid="true"]{border-color:var(--bad)}
+#exText{margin:0;font-size:16px;line-height:1.5}.exqs{margin:0;padding-inline-start:1.4em;display:flex;flex-direction:column;gap:4px}
+/* drawings */
+.s-ink{fill:var(--ink)}.s-muted{fill:var(--muted)}.s-line{stroke:var(--line)}.s-inkline{stroke:var(--ink)}
+.s-paper,.s-surface{fill:var(--surface)}.s-sunk{fill:var(--sunk)}
+.s-hot{fill:var(--hot)}.s-cold{fill:var(--cold)}.s-hotl{stroke:var(--hot)}.s-coldl{stroke:var(--cold)}
+.s-accent{fill:var(--accent)}.s-accentl{stroke:var(--accent)}
 .s-text{fill:var(--ink);font-family:var(--body);font-size:13px}
-.s-mono{fill:var(--ink);font-family:var(--mono);font-size:12px}
+.s-mono{fill:var(--ink);font-family:var(--data);font-size:12px}
 .s-small{fill:var(--muted);font-family:var(--body);font-size:11px}
-.flow{animation:flow 1.6s linear infinite}
-.flow.in{animation-direction:reverse}
+/* on a phone the picture is about half its drawn size, so its words are drawn twice as large */
+.nar .s-text{font-size:24px}.nar .s-mono{font-size:22px}.nar .s-small{font-size:23px}
+.s-b{fill:var(--ink)}
+.flow{animation:flow 1.6s linear infinite}.flow.in{animation-direction:reverse}
 @keyframes flow{to{stroke-dashoffset:-24}}
-@media (prefers-reduced-motion: reduce){.flow{animation:none}}
-#main{display:inherit;flex-direction:column;grid-template-columns:minmax(0,1fr);row-gap:inherit}
-</style>
-<link rel="stylesheet" href="site.css">
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+@media (min-width:861px) and (pointer:fine){html.stage-ui body .panel .field input[type=range]{height:24px;min-height:24px}html.stage-ui body .panel .group{gap:8px;padding-block:10px 11px}}
+@media (min-width:1700px){.target,.eq .now{font-size:22px}.eg .step,.problem{font-size:18px}.eg .math{font-size:17px}.sheet table.data{font-size:17px}}
+@media (min-width:861px) and (max-height:760px){.dock .group{padding-block:8px;gap:6px}}
+@media (max-width:860px){
+ .cap .views{margin-inline-start:0;width:100%}
+ html.stage-ui .stage-ui .view,.dock{grid-template-columns:minmax(0,1fr)}
+ .worked{grid-template-columns:minmax(0,1fr)}.sheet{overflow:visible;padding:12px}
+ .stage-ui .btn.small,.eqchip,.stage-ui .views button{min-height:44px}
+ html.stage-ui body .transport .btn{flex:1 1 40%}.transport .caption{flex-basis:100%;order:1}
+ .eq .row{gap:6px}html.stage-ui body .eq .btn{padding:0 9px;min-width:0}
+ .target,.eq .now{font-size:15.5px}.eg .step{font-size:15px}.eg .math{font-size:14px}
+ .stage-ui :is(.panel,.dock,.sheet) :is(select,input[type=text]){min-height:44px;font-size:16px}
+}
+</style><link rel="stylesheet" href="site.css">
+</head><body>
 
-<div class="wrap">
-<style>.mk-home{display:flex;width:fit-content;align-items:center;gap:6px;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:inherit;opacity:.78;text-decoration:none;padding:8px 14px;border:1.5px solid currentColor;border-radius:999px;margin:0 0 6px}.mk-home:hover,.mk-home:focus-visible{opacity:1}</style><a class="mk-home" href="index.html"><span aria-hidden="true">&larr;</span> All simulations</a>
-  <header>
-    <p class="eyebrow">Grade 11 Chemistry · Module 14 · Energy and Chemical Change</p>
-    <h1>Enthalpy Lab</h1>
-    <p class="lede">Heat samples, run a calorimeter, burn fuels, combine equations with Hess's law and use enthalpies of formation. Every tab solves your numbers step by step, and the worked examples reveal one step at a time: Analyze, Solve, Evaluate.</p>
-  </header>
+<header class="topbar">
+ <a class="tb-back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+ <h1>Enthalpy Lab</h1>
+ <span class="tb-tag">Chemistry · G11</span>
+ <span class="tb-space"></span>
+ <button class="tb-btn" type="button" data-tool="fs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Full screen</span></button>
+ <button class="tb-btn" type="button" data-tool="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span>Dark</span></button>
+</header>
 
-  <main id="main">
-  <div class="tabs" role="tablist" aria-label="Parts of the lab">
-    <button class="tab" role="tab" id="t-heat" aria-controls="p-heat" aria-selected="true"><small>Lesson 1 · Energy</small><b>Heat and specific heat</b></button>
-    <button class="tab" role="tab" id="t-cal" aria-controls="p-cal" aria-selected="false" tabindex="-1"><small>Lesson 2 · Heat</small><b>Calorimetry</b></button>
-    <button class="tab" role="tab" id="t-thermo" aria-controls="p-thermo" aria-selected="false" tabindex="-1"><small>Lesson 3</small><b>Thermochemical equations</b></button>
-    <button class="tab" role="tab" id="t-hess" aria-controls="p-hess" aria-selected="false" tabindex="-1"><small>Lesson 4</small><b>Hess's law</b></button>
-    <button class="tab" role="tab" id="t-form" aria-controls="p-form" aria-selected="false" tabindex="-1"><small>Lesson 4</small><b>Enthalpy of formation</b></button>
-    <button class="tab" role="tab" id="t-ex" aria-controls="p-ex" aria-selected="false" tabindex="-1"><small>Practice</small><b>Your exercise</b></button>
+<main class="screens" id="main">
+<!-- ===== 1. HEAT ===== -->
+<section class="screen" id="p-heat" data-screens="heat">
+ <div class="play">
+  <div class="cap"><h2>Two samples, same burners, same heat</h2><span class="chip">Lesson 1</span><div class="seg views" role="group" aria-label="What to show"><button type="button" data-v="lab" aria-pressed="true">Lab</button><button type="button" data-v="eg" aria-pressed="false">Worked examples</button><button type="button" data-v="tbl" aria-pressed="false">Table</button></div></div>
+  <div class="view" data-view="lab">
+   <div class="scene"><svg id="svgHeat" viewBox="0 0 640 330" role="img" aria-label="Two samples on identical burners with thermometers showing their temperatures"></svg></div>
+   <div class="transport">
+    <button class="btn primary" id="heatGo" type="button">Start heating</button>
+    <button class="btn" id="heatReset" type="button">Start again</button>
+    <span class="caption">Each burner gives 200 J every second. Heating stops at 100 °C.</span>
+   </div>
   </div>
-
-  <!-- ================= 1. HEAT ================= -->
-  <section class="panel" id="p-heat" role="tabpanel" aria-labelledby="t-heat">
-    <div class="lab">
-      <div class="card stage">
-        <h3>Two samples, same burners, same heat</h3>
-        <svg id="svgHeat" viewBox="0 0 640 330" role="img" aria-label="Two samples on identical burners with thermometers showing their temperatures"></svg>
-        <div class="row">
-          <button class="btn primary" id="heatGo">Start heating</button>
-          <button class="btn" id="heatReset">Reset</button>
-          <span class="caption">Each burner gives 200 J every second. Heating stops at 100 °C.</span>
-        </div>
-      </div>
-      <div class="card">
-        <p class="law">q = c × m × ΔT</p>
-        <div class="grid2">
-          <div class="field"><label for="hA">Sample A</label><select id="hA"></select></div>
-          <div class="field"><label for="hB">Sample B</label><select id="hB"></select></div>
-          <div class="field"><div class="field-head"><label for="mA">Mass A</label><output id="mAo">100 g</output></div><input type="range" id="mA" min="10" max="500" step="5" value="100"></div>
-          <div class="field"><div class="field-head"><label for="mB">Mass B</label><output id="mBo">100 g</output></div><input type="range" id="mB" min="10" max="500" step="5" value="100"></div>
-        </div>
-        <h3>Your numbers, step by step</h3>
-        <div class="steps" id="heatLive" aria-live="polite"></div>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Worked examples</h3>
-      <div class="worked" id="wkHeat"></div>
-    </div>
-    <div class="card">
-      <h3>Specific heats (J/(g·°C)) at 298 K</h3>
-      <div class="tablewrap"><table class="data" id="tblC"></table></div>
-    </div>
+  <div class="sheet" data-view="eg" hidden><div class="worked" id="wkHeat"></div></div>
+  <div class="sheet" data-view="tbl" hidden><h2>Specific heats (J/(g·°C)) at 298 K</h2><div class="tablewrap"><table class="data" id="tblC"></table></div></div>
+ </div>
+ <aside class="panel">
+  <section class="group"><h2>Your samples</h2>
+   <p class="law">q = c × m × ΔT</p>
+   <div class="pair">
+    <div class="field"><label for="hA">Sample A</label><select id="hA"></select></div>
+    <div class="field"><label for="hB">Sample B</label><select id="hB"></select></div>
+    <div class="field"><div class="field-head"><label for="mA">Mass A</label><output id="mAo">100 g</output></div><input type="range" id="mA" min="10" max="500" step="5" value="100"></div>
+    <div class="field"><div class="field-head"><label for="mB">Mass B</label><output id="mBo">100 g</output></div><input type="range" id="mB" min="10" max="500" step="5" value="100"></div>
+   </div>
   </section>
+  <section class="group"><h2>Your numbers, step by step</h2><div class="steps" id="heatLive" aria-live="polite"></div></section>
+ </aside>
+</section>
 
-  <!-- ================= 2. CALORIMETRY ================= -->
-  <section class="panel" id="p-cal" role="tabpanel" aria-labelledby="t-cal" hidden>
-    <div class="lab">
-      <div class="card stage">
-        <h3>Coffee-cup calorimeter</h3>
-        <svg id="svgCal" viewBox="0 0 640 330" role="img" aria-label="A hot metal sample dropped into water in an insulated cup, with a graph of both temperatures against time"></svg>
-        <div class="row">
-          <button class="btn primary" id="calGo">Drop the metal in</button>
-          <button class="btn" id="calReset">Reset</button>
-          <span class="caption">Assume no heat escapes the cup: heat lost by the metal = heat gained by the water.</span>
-        </div>
-      </div>
-      <div class="card">
-        <p class="law">q<sub>lost by metal</sub> = q<sub>gained by water</sub></p>
-        <div class="grid2">
-          <div class="field"><label for="cMetal">Metal</label><select id="cMetal"></select></div>
-          <div class="field"><div class="field-head"><label for="cmM">Metal mass</label><output id="cmMo">50.0 g</output></div><input type="range" id="cmM" min="10" max="200" step="1" value="50"></div>
-          <div class="field"><div class="field-head"><label for="cTM">Metal starts at</label><output id="cTMo">100.0 °C</output></div><input type="range" id="cTM" min="50" max="200" step="1" value="100"></div>
-          <div class="field"><div class="field-head"><label for="cmW">Water mass</label><output id="cmWo">100.0 g</output></div><input type="range" id="cmW" min="50" max="250" step="1" value="100"></div>
-          <div class="field"><div class="field-head"><label for="cTW">Water starts at</label><output id="cTWo">25.0 °C</output></div><input type="range" id="cTW" min="15" max="35" step="0.5" value="25"></div>
-        </div>
-        <h3>Your numbers, step by step</h3>
-        <div class="steps" id="calLive" aria-live="polite"></div>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Worked examples</h3>
-      <div class="worked" id="wkCal"></div>
-    </div>
+<!-- ===== 2. CALORIMETRY ===== -->
+<section class="screen" id="p-cal" data-screens="cal" hidden>
+ <div class="play">
+  <div class="cap"><h2>Coffee-cup calorimeter</h2><span class="chip">Lesson 2</span><div class="seg views" role="group" aria-label="What to show"><button type="button" data-v="lab" aria-pressed="true">Lab</button><button type="button" data-v="eg" aria-pressed="false">Worked examples</button></div></div>
+  <div class="view" data-view="lab">
+   <div class="scene"><svg id="svgCal" viewBox="0 0 640 330" role="img" aria-label="A hot metal sample dropped into water in an insulated cup, with a graph of both temperatures against time"></svg></div>
+   <div class="transport">
+    <button class="btn primary" id="calGo" type="button">Drop the metal in</button>
+    <button class="btn" id="calReset" type="button">Start again</button>
+    <span class="caption">No heat escapes the cup: heat lost by the metal = heat gained by the water.</span>
+   </div>
+  </div>
+  <div class="sheet" data-view="eg" hidden><div class="worked" id="wkCal"></div></div>
+ </div>
+ <aside class="panel">
+  <section class="group"><h2>Metal and water</h2>
+   <p class="law">q<sub>lost by metal</sub> = q<sub>gained by water</sub></p>
+   <div class="field"><label for="cMetal">Metal</label><select id="cMetal"></select></div>
+   <div class="pair">
+    <div class="field"><div class="field-head"><label for="cmM">Metal mass</label><output id="cmMo">50.0 g</output></div><input type="range" id="cmM" min="10" max="200" step="1" value="50"></div>
+    <div class="field"><div class="field-head"><label for="cTM">Metal starts at</label><output id="cTMo">100.0 °C</output></div><input type="range" id="cTM" min="50" max="200" step="1" value="100"></div>
+    <div class="field"><div class="field-head"><label for="cmW">Water mass</label><output id="cmWo">100.0 g</output></div><input type="range" id="cmW" min="50" max="250" step="1" value="100"></div>
+    <div class="field"><div class="field-head"><label for="cTW">Water starts at</label><output id="cTWo">25.0 °C</output></div><input type="range" id="cTW" min="15" max="35" step="0.5" value="25"></div>
+   </div>
   </section>
+  <section class="group"><h2>Your numbers, step by step</h2><div class="steps" id="calLive" aria-live="polite"></div></section>
+ </aside>
+</section>
 
-  <!-- ================= 3. THERMOCHEMICAL EQUATIONS ================= -->
-  <section class="panel" id="p-thermo" role="tabpanel" aria-labelledby="t-thermo" hidden>
-    <div class="lab">
-      <div class="card stage">
-        <h3>Enthalpy diagram</h3>
-        <svg id="svgThermo" viewBox="0 0 640 330" role="img" aria-label="Enthalpy diagram showing reactants and products and the heat exchanged with the surroundings"></svg>
-      </div>
-      <div class="card">
-        <p class="law">q = n × ΔH &nbsp; with &nbsp; n = <span class="fr"><span>mass</span><span>molar mass</span></span></p>
-        <div class="field"><label for="tProc">Process</label><select id="tProc"></select></div>
-        <div class="field"><div class="field-head"><label for="tMass">Mass of substance</label><output id="tMasso">50.0 g</output></div><input type="range" id="tMass" min="1" max="500" step="0.5" value="50"></div>
-        <h3>Your numbers, step by step</h3>
-        <div class="steps" id="thermoLive" aria-live="polite"></div>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Worked examples</h3>
-      <div class="worked" id="wkThermo"></div>
-    </div>
-    <div class="card">
-      <h3>Standard enthalpies of combustion, ΔH°<sub>comb</sub> (kJ/mol, 25 °C, 1 atm)</h3>
-      <div class="tablewrap"><table class="data" id="tblComb"></table></div>
-    </div>
+<!-- ===== 3. THERMOCHEMICAL EQUATIONS ===== -->
+<section class="screen" id="p-thermo" data-screens="thermo" hidden>
+ <div class="play">
+  <div class="cap"><h2>Thermochemical equations</h2><span class="chip">Lesson 3</span><div class="seg views" role="group" aria-label="What to show"><button type="button" data-v="lab" aria-pressed="true">Lab</button><button type="button" data-v="eg" aria-pressed="false">Worked examples</button><button type="button" data-v="tbl" aria-pressed="false">Table</button></div></div>
+  <div class="view" data-view="lab">
+   <div class="scene"><svg id="svgThermo" viewBox="0 0 640 330" role="img" aria-label="Enthalpy diagram showing reactants and products and the heat exchanged with the surroundings"></svg></div>
+  </div>
+  <div class="sheet" data-view="eg" hidden><div class="worked" id="wkThermo"></div></div>
+  <div class="sheet" data-view="tbl" hidden><h2>Standard enthalpies of combustion, ΔH°<sub>comb</sub> (kJ/mol, 25 °C, 1 atm)</h2><div class="tablewrap"><table class="data" id="tblComb"></table></div></div>
+ </div>
+ <aside class="panel">
+  <section class="group"><h2>Process and mass</h2>
+   <p class="law">q = n × ΔH, &nbsp;n = <span class="fr"><span>mass</span><span>molar mass</span></span></p>
+   <div class="field"><label for="tProc">Process</label><select id="tProc"></select></div>
+   <div class="field"><div class="field-head"><label for="tMass">Mass of substance</label><output id="tMasso">50.0 g</output></div><input type="range" id="tMass" min="1" max="500" step="0.5" value="50"></div>
   </section>
+  <section class="group"><h2>Your numbers, step by step</h2><div class="steps" id="thermoLive" aria-live="polite"></div></section>
+ </aside>
+</section>
 
-  <!-- ================= 4. HESS'S LAW ================= -->
-  <section class="panel" id="p-hess" role="tabpanel" aria-labelledby="t-hess" hidden>
-    <div class="lab">
-      <div class="card">
-        <div class="row" style="justify-content:space-between">
-          <h3>Build the target equation</h3>
-          <div class="field" style="min-width:12em"><label for="hProb" class="flabel">Problem</label><select id="hProb"></select></div>
-        </div>
-        <div class="target" id="hTarget"></div>
-        <p class="caption">Reverse an equation (the sign of ΔH flips) or multiply it (ΔH is multiplied too) until the equations add up to the target.</p>
-        <div class="eqs" id="hEqs"></div>
-      </div>
-      <div class="card">
-        <p class="law">If equations add up to the target, their ΔH values add up to ΔH of the target.</p>
-        <h3>Sum of your equations</h3>
-        <div class="sum" id="hSum"></div>
-        <div id="hVerdict" class="verdict wait" aria-live="polite"></div>
-        <ul class="caption" id="hHints" style="margin:0;padding-left:1.2em"></ul>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Worked examples</h3>
-      <div class="worked" id="wkHess"></div>
-    </div>
+<!-- ===== 4. HESS'S LAW ===== -->
+<section class="screen" id="p-hess" data-screens="hess" hidden>
+ <div class="play">
+  <div class="cap"><h2>Hess’s law: build the target equation</h2><span class="chip">Lesson 4</span><div class="seg views" role="group" aria-label="What to show"><button type="button" data-v="lab" aria-pressed="true">Lab</button><button type="button" data-v="eg" aria-pressed="false">Worked examples</button></div></div>
+  <div class="view" data-view="lab">
+   <div class="board">
+    <div class="target" id="hTarget"></div>
+    <p class="caption">Reverse an equation (the sign of ΔH flips) or multiply it (ΔH is multiplied too) until the equations add up to the target.</p>
+    <div class="eqs" id="hEqs"></div>
+   </div>
+  </div>
+  <div class="sheet" data-view="eg" hidden><div class="worked" id="wkHess"></div></div>
+ </div>
+ <aside class="panel">
+  <section class="group"><h2>Problem</h2>
+   <div class="field"><label for="hProb">Find ΔH for</label><select id="hProb"></select></div>
+   <p class="caption">If equations add up to the target, their ΔH values add up to ΔH of the target.</p>
   </section>
-
-  <!-- ================= 5. ENTHALPY OF FORMATION ================= -->
-  <section class="panel" id="p-form" role="tabpanel" aria-labelledby="t-form" hidden>
-    <div class="lab">
-      <div class="card stage">
-        <h3>Enthalpy diagram through the elements</h3>
-        <svg id="svgForm" viewBox="0 0 640 360" role="img" aria-label="Enthalpy levels of the elements, the reactants and the products, with the enthalpy change of the reaction"></svg>
-      </div>
-      <div class="card">
-        <p class="law">ΔH°<sub>rxn</sub> = ΣΔH°<sub>f</sub>(products) − ΣΔH°<sub>f</sub>(reactants)</p>
-        <div class="field"><label for="fEq">Type any equation</label>
-          <div class="eqin"><input type="text" id="fEq" placeholder="C2H4(g) + 3O2(g) -> 2CO2(g) + 2H2O(l)" spellcheck="false" autocomplete="off" autocapitalize="off"><button class="btn primary" id="fEqGo" type="button">Calculate</button></div>
-          <p class="caption">Use -> or = as the arrow. States are optional: (s) (l) (g) (aq). Ions: Ca^2+ or Ca2+. Try: <button class="eqchip" type="button" data-eq="C2H5OH(l) + 3O2(g) -> 2CO2(g) + 3H2O(l)">ethanol burning</button> <button class="eqchip" type="button" data-eq="Fe2O3 + CO -> Fe + CO2">blast furnace (unbalanced)</button> <button class="eqchip" type="button" data-eq="Ag+(aq) + Cl-(aq) -> AgCl(s)">AgCl precipitate</button></p>
-          <div id="fEqMsg" class="verdict" aria-live="polite" hidden></div>
-        </div>
-        <div class="field"><label for="fRxn">Reaction</label><select id="fRxn"></select></div>
-        <div class="tablewrap"><table class="data" id="fUsed"></table></div>
-        <h3>Try it yourself</h3>
-        <div class="check"><label for="fP" style="flex:1">ΣΔH°<sub>f</sub>(products)</label><input type="number" id="fP" step="any"><span class="mark" id="fPm"></span></div>
-        <div class="check"><label for="fR" style="flex:1">ΣΔH°<sub>f</sub>(reactants)</label><input type="number" id="fR" step="any"><span class="mark" id="fRm"></span></div>
-        <div class="check"><label for="fH" style="flex:1">ΔH°<sub>rxn</sub> (kJ)</label><input type="number" id="fH" step="any"><span class="mark" id="fHm"></span></div>
-        <div class="row"><button class="btn primary" id="fCheck">Check my answers</button><button class="btn" id="fShow">Show the steps</button></div>
-        <div class="steps" id="formLive" aria-live="polite"></div>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Worked examples</h3>
-      <div class="worked" id="wkForm"></div>
-    </div>
-    <div class="card">
-      <h3>Table of standard enthalpies of formation, ΔH°<sub>f</sub> (kJ/mol, 25 °C, 1 atm)</h3>
-      <p class="caption">Each substance shows its <b>formation equation</b>: 1 mol of the substance made from its elements in their standard states, so fractions such as ½O₂ can appear. Doubling the equation doubles ΔH°. For ions, values are measured relative to H⁺(aq) = 0, so H⁺(aq) and H₂(g) appear in the equation. Your own equations use this table. Values come from Wikipedia's “Standard enthalpy of formation” table (CRC Handbook and NIST data); a few common ions and liquids were added from the CRC Handbook. The ready-made reactions above use the book's rounded values (for example CO₂ = −394), so answers can differ by a few kJ. An element in its standard state (O₂, H₂, N₂, Cl₂, Br₂(l), I₂(s), C graphite, Fe, Al…) has ΔH°<sub>f</sub> = 0. The table is built into the page, so it works offline.</p>
-      <div class="row"><input type="text" id="fSearch" placeholder="Search: CO2, ethanol, sulfate…" aria-label="Search the table" spellcheck="false" autocomplete="off" style="flex:1;min-width:12em"><span class="caption" id="tblCount"></span></div>
-      <div class="tablewrap tall"><table class="data" id="tblForm"></table></div>
-    </div>
+  <section class="group"><h2>Sum of your equations</h2>
+   <div class="sum" id="hSum"></div>
+   <div id="hVerdict" class="verdict wait" aria-live="polite"></div>
+   <ul class="caption" id="hHints"></ul>
   </section>
+ </aside>
+</section>
 
-  <!-- ================= YOUR EXERCISE ================= -->
-  <section class="panel" id="p-ex" role="tabpanel" aria-labelledby="t-ex" hidden>
-    <div class="card">
-      <div class="row" style="justify-content:space-between"><h3 style="margin:0">Your exercise, solved in the lab</h3><div class="row"><button class="btn" type="button" id="exEg">Example</button><button class="btn primary" type="button" id="exSolve">▶ Solve it in the lab</button></div></div>
-      <div class="row" role="group" aria-label="Kind of exercise">
-        <button class="btn small" type="button" data-exk="heat" aria-pressed="true">q = c m ΔT</button>
-        <button class="btn small" type="button" data-exk="cal" aria-pressed="false">Calorimetry</button>
-        <button class="btn small" type="button" data-exk="thermo" aria-pressed="false">q = n ΔH</button>
-        <button class="btn small" type="button" data-exk="form" aria-pressed="false">ΔH from ΔH°f</button>
-      </div>
+<!-- ===== 5. ENTHALPY OF FORMATION ===== -->
+<section class="screen" id="p-form" data-screens="form" hidden>
+ <div class="play">
+  <div class="cap"><h2>Enthalpy of formation</h2><span class="chip">Lesson 4</span><div class="seg views" role="group" aria-label="What to show"><button type="button" data-v="lab" aria-pressed="true">Lab</button><button type="button" data-v="eg" aria-pressed="false">Worked examples</button><button type="button" data-v="tbl" aria-pressed="false">Table</button></div></div>
+  <div class="view" data-view="lab">
+   <div class="scene"><svg id="svgForm" viewBox="0 0 640 360" role="img" aria-label="Enthalpy levels of the elements, the reactants and the products, with the enthalpy change of the reaction"></svg></div>
+   <div class="dock">
+    <section class="group field"><label for="fEq">Type any equation</label>
+     <div class="eqin"><input type="text" id="fEq" placeholder="C2H4(g) + 3O2(g) -> 2CO2(g) + 2H2O(l)" spellcheck="false" autocomplete="off" autocapitalize="off"><button class="btn primary" id="fEqGo" type="button">Calculate</button></div>
+     <div class="row"><span class="caption">Try:</span><button class="eqchip" type="button" data-eq="C2H5OH(l) + 3O2(g) -> 2CO2(g) + 3H2O(l)">ethanol burning</button><button class="eqchip" type="button" data-eq="Fe2O3 + CO -> Fe + CO2">blast furnace (unbalanced)</button><button class="eqchip" type="button" data-eq="Ag+(aq) + Cl-(aq) -> AgCl(s)">AgCl precipitate</button></div>
+     <div id="fEqMsg" class="verdict" aria-live="polite" hidden></div>
+    </section>
+    <section class="group">
+     <div class="field"><label for="fRxn">Or choose a reaction</label><select id="fRxn"></select></div>
+     <p class="caption">Typing: use -> or = as the arrow. States are optional: (s) (l) (g) (aq). Ions: Ca^2+ or Ca2+.</p>
+    </section>
+   </div>
+  </div>
+  <div class="sheet" data-view="eg" hidden><div class="worked" id="wkForm"></div></div>
+  <div class="sheet" data-view="tbl" hidden><h2>Standard enthalpies of formation, ΔH°<sub>f</sub> (kJ/mol, 25 °C, 1 atm)</h2>
+   <div class="row"><input type="text" id="fSearch" placeholder="Search: CO2, ethanol, sulfate…" aria-label="Search the table" spellcheck="false" autocomplete="off" style="flex:1;min-width:12em"><span class="caption" id="tblCount"></span></div>
+   <div><table class="data" id="tblForm"></table></div>
+   <p class="caption">Each substance shows its <b>formation equation</b>: 1 mol of the substance made from its elements in their standard states, so fractions such as ½O₂ can appear. Doubling the equation doubles ΔH°. For ions, values are measured relative to H⁺(aq) = 0, so H⁺(aq) and H₂(g) appear in the equation. Your own equations use this table. Values come from Wikipedia's “Standard enthalpy of formation” table (CRC Handbook and NIST data); a few common ions and liquids were added from the CRC Handbook. The ready-made reactions above use the book's rounded values (for example CO₂ = −394), so answers can differ by a few kJ. An element in its standard state (O₂, H₂, N₂, Cl₂, Br₂(l), I₂(s), C graphite, Fe, Al…) has ΔH°<sub>f</sub> = 0. The table is built into the page, so it works offline.</p>
+  </div>
+ </div>
+ <aside class="panel">
+  <section class="group"><h2>ΔH°<sub>f</sub> values</h2>
+   <p class="law">ΔH°<sub>rxn</sub> = ΣΔH°<sub>f</sub>(products) − ΣΔH°<sub>f</sub>(reactants)</p>
+   <div class="tablewrap"><table class="data" id="fUsed"></table></div>
+  </section>
+  <section class="group"><h2>Try it yourself</h2>
+   <div class="check"><label for="fP">ΣΔH°<sub>f</sub>(products)</label><input type="number" id="fP" step="any"><span class="mark" id="fPm"></span></div>
+   <div class="check"><label for="fR">ΣΔH°<sub>f</sub>(reactants)</label><input type="number" id="fR" step="any"><span class="mark" id="fRm"></span></div>
+   <div class="check"><label for="fH">ΔH°<sub>rxn</sub> (kJ)</label><input type="number" id="fH" step="any"><span class="mark" id="fHm"></span></div>
+   <div class="row"><button class="btn primary" id="fCheck" type="button">Check</button><button class="btn" id="fShow" type="button">Show the steps</button></div>
+   <div class="steps" id="formLive" aria-live="polite"></div>
+  </section>
+ </aside>
+</section>
+
+<!-- ===== YOUR EXERCISE ===== -->
+<section class="screen solo" id="p-ex" data-screens="ex" hidden>
+ <div class="solo-in">
+  <section class="group">
+   <div class="gh"><h2>Your exercise, solved in the lab</h2><span class="row"><button class="btn" type="button" id="exEg">Example</button><button class="btn primary" type="button" id="exSolve">Solve it in the lab</button></span></div>
+   <div class="row" role="group" aria-label="Kind of exercise">
+    <button class="btn small" type="button" data-exk="heat" aria-pressed="true">q = c m ΔT</button>
+    <button class="btn small" type="button" data-exk="cal" aria-pressed="false">Calorimetry</button>
+    <button class="btn small" type="button" data-exk="thermo" aria-pressed="false">q = n ΔH</button>
+    <button class="btn small" type="button" data-exk="form" aria-pressed="false">ΔH from ΔH°f</button>
+   </div>
       <div class="exgrid" data-exf="heat">
         <label>Substance <select id="exS"></select></label>
         <label>Mass m <span><input id="exM" inputmode="decimal" value="150"> g</span></label>
@@ -376,15 +331,19 @@ table.data td.nm{font-family:var(--body);color:var(--muted)}
       <div class="exgrid" data-exf="form" hidden>
         <label class="wide">Equation <input id="exEq" type="text" value="C2H5OH(l) + 3O2(g) -> 2CO2(g) + 3H2O(l)" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
       </div>
-      <p class="caption" id="exMsg"></p>
-    </div>
-    <div class="card"><h3>Your exercise</h3><p id="exText" style="margin:0"></p><ol id="exQs" class="exqs"></ol></div>
+   <p class="caption" id="exMsg"></p>
   </section>
+  <section class="group"><h2>Your exercise</h2><p id="exText"></p><ol id="exQs" class="exqs"></ol></section>
+  <p class="src">Values follow the tables in Inspire Chemistry (Module 14) rounded as the book does; the “type any equation” tool uses the fuller ΔH°<sub>f</sub> table (Wikipedia/CRC). Worked examples follow the book's Analyze → Solve → Evaluate format. Answers are given to three significant figures.</p>
+ </div>
+</section>
+</main>
 
-  </main>
-  <p class="foot">Values follow the tables in Inspire Chemistry (Module 14) rounded as the book does; the “type any equation” tool uses the fuller ΔH°<sub>f</sub> table (Wikipedia/CRC). Worked examples follow the book's Analyze → Solve → Evaluate format. Answers are given to three significant figures.</p>
-</div>
-
+<script>
+/* links made before this page had its own screens (#intro, #lab) still open the right one */
+(function(){var m={intro:'heat',lab:'heat'}[location.hash.slice(1)];if(m)history.replaceState(null,'',location.pathname+location.search+'#'+m)})();
+window.LAB={screens:[{id:'heat',name:'Specific heat'},{id:'cal',name:'Calorimeter'},{id:'thermo',name:'Heat of a reaction'},{id:'hess',name:'Hess’s law'},{id:'form',name:'Formation'},{id:'ex',name:'Your exercise'}]};
+</script>
 <script src="lab-svg.js"></script><script src="parts.js"></script>
 <script>
 (function(){
@@ -416,14 +375,22 @@ function knownHTML(known, unknown){
   return '<div class="known"><div><b>Known</b><br>' + known.join('<br>') + '</div><div><b>Unknown</b><br>' + unknown.join('<br>') + '</div></div>';
 }
 
+/* ---------- drawings ---------- */
+var phone = matchMedia('(max-width:560px)');
+/* the drawing height is the one for the screen; a phone gets a little more room for larger words */
+function fitSvg(id, h, hPhone){ var s = $(id), vb = '0 0 640 ' + (phone.matches ? hPhone : h); if (s.getAttribute('viewBox') !== vb) s.setAttribute('viewBox', vb); s.classList.toggle('nar', phone.matches); return phone.matches; }
+/* the lab bench goes on past the edges of the drawing, so it always fills the scene */
+function wideBench(h, y){ var dk = LabSVG.dark();
+  return '<rect x="-640" y="-600" width="1920" height="601" fill="' + (dk ? '#15262D' : '#F6F9F8') + '"/><rect x="-640" y="' + (h - 1) + '" width="1920" height="600" fill="' + (dk ? '#0F181C' : '#A3AEAC') + '"/><g transform="translate(-640 0)">' + LabSVG.bench(1920, h, y) + '</g>'; }
+
 /* ---------- worked-example widget ---------- */
 function worked(hostId, examples){
   var host = $(hostId), cur = 0, shown = 1;
-  host.innerHTML = '<div class="exlist"></div><div class="card" style="padding:14px"><p class="problem"></p><div class="steps"></div>' +
-    '<div class="row"><button class="btn primary nx">Next step</button><button class="btn all">Show all steps</button><button class="btn rs">Start again</button><span class="progress"></span></div></div>';
+  host.innerHTML = '<div class="exlist"></div><div class="eg"><p class="problem"></p><div class="steps"></div>' +
+    '<div class="row"><button type="button" class="btn primary nx">Next step</button><button type="button" class="btn all">Show all steps</button><button type="button" class="btn rs">First step</button><span class="progress"></span></div></div>';
   var list = host.querySelector('.exlist'), prob = host.querySelector('.problem'), st = host.querySelector('.steps');
   var nx = host.querySelector('.nx'), all = host.querySelector('.all'), rs = host.querySelector('.rs'), pg = host.querySelector('.progress');
-  list.innerHTML = examples.map(function(e, i){ return '<button class="btn" data-i="' + i + '" aria-pressed="' + (i === 0) + '">' + e.title + '</button>'; }).join('');
+  list.innerHTML = examples.map(function(e, i){ return '<button type="button" class="btn" data-i="' + i + '" aria-pressed="' + (i === 0) + '">' + e.title + '</button>'; }).join('');
   function render(newest){
     var ex = examples[cur];
     prob.innerHTML = ex.problem;
@@ -476,7 +443,7 @@ function heatLens(cx, cy, R, S, k){
     s += '<g class="heat-particle"><circle cx="' + bx + '" cy="' + by + '" r="6" stroke="#00000044"/><circle cx="' + (bx - 2) + '" cy="' + (by - 2.2) + '" r="2" fill="#fff" opacity=".5"/></g>';
   }
   s += '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" class="s-inkline" stroke-width="3"/>';
-  s += '<text x="' + cx + '" y="' + (cy + R + 14) + '" text-anchor="middle" class="s-small">particles</text>';
+  s += '<text x="' + cx + '" y="' + (cy + R + (phone.matches ? 21 : 14)) + '" text-anchor="middle" class="s-small">particles</text>';
   return s;
 }
 var heatParticles = [], lensMaterials = [], lastInstrumentPaint = -Infinity, heatWasOn = false, lastHeatDark;
@@ -494,8 +461,8 @@ function animateHeatParticles(now){
   });
 }
 function drawHeat(){
-  var A = sampleState(0), B = sampleState(1), out = '';
-  out += LabSVG.defs() + LabSVG.bench(640, 330, 290);
+  var A = sampleState(0), B = sampleState(1), out = '', N = fitSvg('svgHeat', 330, 376);
+  out += LabSVG.defs() + wideBench(N ? 376 : 330, 290);
   [A, B].forEach(function(S, k){
     var cx = k ? 470 : 150, base = 226, tnow = performance.now() / 1000;
     out += LabSVG.burner(cx, 290, heat.on && !S.full, 230, tnow + k * 3);
@@ -514,20 +481,21 @@ function drawHeat(){
     }
     out += thermo(cx + 92, 40, 200, S.T, 0, 100);
     out += '<path d="M' + (cx - 72) + ' 108 L' + (cx - 20) + ' ' + (base - 40) + '" class="s-inkline" stroke-width="1.5" stroke-dasharray="4 4" fill="none" opacity=".5"/>';
-    out += '<text x="' + cx + '" y="22" text-anchor="middle" class="s-text" font-weight="700">' + (k ? 'B' : 'A') + ': ' + esc(S.s.n) + ', ' + S.m + ' g</text>';
-    out += '<text x="' + cx + '" y="306" text-anchor="middle" class="s-mono">q = ' + sf(S.q) + ' J · T = ' + fx(S.T, 1) + ' °C</text>';
-    out += '<text x="' + cx + '" y="323" text-anchor="middle" class="s-small">' + (S.full ? 'reached 100 °C, heating stopped' : 'c = ' + S.s.c + ' J/(g·°C)') + '</text>';
+    out += '<text x="' + cx + '" y="22" text-anchor="middle" class="s-text" font-weight="700">' + (k ? 'B' : 'A') + ': ' + esc(N ? S.s.n.replace(/ \(.*/, '') : S.s.n) + ', ' + S.m + ' g</text>';
+    if (N) out += '<text x="' + cx + '" y="318" text-anchor="middle" class="s-mono">q = ' + sf(S.q) + ' J</text><text x="' + cx + '" y="343" text-anchor="middle" class="s-mono">T = ' + fx(S.T, 1) + ' °C</text>' + (S.full ? '<text x="' + cx + '" y="368" text-anchor="middle" class="s-small s-b">heating stopped</text>' : '');
+    else out += '<text x="' + cx + '" y="306" text-anchor="middle" class="s-mono">q = ' + sf(S.q) + ' J · T = ' + fx(S.T, 1) + ' °C</text>';
+    if (!N) out += '<text x="' + cx + '" y="323" text-anchor="middle" class="s-small s-b">' + (S.full ? 'reached 100 °C, heating stopped' : 'c = ' + S.s.c + ' J/(g·°C)') + '</text>';
   });
   out = '<defs><radialGradient id="hsh"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="htint" x1="0" x2="1"><stop offset="0" stop-color="#BEDCEB" stop-opacity=".35"/><stop offset=".5" stop-color="#E1F0F8" stop-opacity=".1"/><stop offset="1" stop-color="#AACDE1" stop-opacity=".35"/></linearGradient><linearGradient id="hhl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' + out;
   var svg=$('svgHeat');
   if(!svg.firstElementChild)svg.innerHTML='<g class="heat-instruments"></g><g></g><g></g>';
   svg.firstElementChild.innerHTML=out;
   [A,B].forEach(function(S,k){
-    if(lensMaterials[k]===S.s)return;
+    var key=S.s.n+phone.matches; if(lensMaterials[k]===key)return;
     var lens=svg.children[k+1];
     lens.innerHTML=heatLens(k?370:50,84,38,S,k);
     heatParticles[k]=lens.querySelectorAll('.heat-particle');
-    lensMaterials[k]=S.s;
+    lensMaterials[k]=key;
   });
   lastInstrumentPaint=performance.now();animateHeatParticles(lastInstrumentPaint);
   var lines = [A, B].map(function(S, k){
@@ -594,13 +562,13 @@ function calIn(){
 var TAU = 1.1, TEND = 7;
 function calTemps(I, t){ var k = Math.exp(-t / TAU); return { m: I.Tf + (I.Tm - I.Tf) * k, w: I.Tf - (I.Tf - I.Tw) * k }; }
 function drawCal(){
-  var I = calIn(), t = cal.t, inCup = cal.run || cal.done, T = inCup ? calTemps(I, t) : { m: I.Tm, w: I.Tw }, out = '';
+  var I = calIn(), t = cal.t, inCup = cal.run || cal.done, T = inCup ? calTemps(I, t) : { m: I.Tm, w: I.Tw }, out = '', N = fitSvg('svgCal', 330, 372);
   // cup
-  out += LabSVG.defs() + LabSVG.bench(640, 330, 302);
+  out += LabSVG.defs() + wideBench(N ? 372 : 330, 302);
   var calInner = '', stirA = (cal.run ? performance.now() / 300 : 0);
   if (cal.run) for (var cb = 0; cb < 6; cb++){ var cp = (performance.now() / 1400 + cb * .17) % 1; calInner += '<circle cx="' + (80 + cb * 20) + '" cy="' + (290 - cp * 120).toFixed(1) + '" r="1.6" fill="#fff" opacity=".7"/>'; }
   out += LabSVG.cup(130, 122, 300, 184, 148, { cutaway: true, level: 134, liq: '#A9D2EE', inner: calInner });
-  out += '<text x="130" y="320" text-anchor="middle" class="s-small">insulated cup, ' + I.mw + ' g water</text>';
+  out += '<text x="130" y="' + (N ? 332 : 320) + '" text-anchor="middle" class="s-small s-b">' + (N ? '' : 'insulated cup, ') + I.mw + ' g water</text>';
   out += '<rect x="' + (64 + Math.sin(stirA) * 4).toFixed(1) + '" y="70" width="4" height="214" rx="2" fill="url(#lsv-steelV)"/><ellipse cx="' + (66 + Math.sin(stirA) * 4).toFixed(1) + '" cy="282" rx="14" ry="3" fill="#B8C1C7" stroke="#59636A"/>';
   // metal block
   var by = inCup ? Math.min(250, 40 + t * 600) : 40;
@@ -608,20 +576,21 @@ function drawCal(){
   if (!inCup) out += '<path d="M130 0 V' + (by - 10) + '" stroke="#555" stroke-width="1.2"/>';
   out += LabSVG.block(105, by, 50, 40, MCOL[I.M.n] || '#9AA0A6', glow * .8);
   if (!inCup) out += LabSVG.shimmer(135, by - 16, 50, glow, performance.now() / 1000);
-  out += '<text x="130" y="' + (by - 6) + '" text-anchor="middle" class="s-small">' + esc(I.M.n) + ', ' + I.mm + ' g</text>';
+  out += '<text x="130" y="' + (by - 6) + '" text-anchor="middle" class="s-small s-b">' + esc(I.M.n) + ', ' + I.mm + ' g</text>';
   // thermometer in water
   out += LabSVG.thermometer(204, 46, 246, T.w, 0, 100, 20, true);
-  out += '<text x="' + 330 + '" y="312" class="s-mono">water ' + fx(T.w, 1) + ' °C · metal ' + fx(T.m, 1) + ' °C</text>';
+  if (N) out += '<text x="330" y="330" class="s-mono">water ' + fx(T.w, 1) + ' °C</text><text x="330" y="357" class="s-mono">metal ' + fx(T.m, 1) + ' °C</text>';
+  else out += '<text x="' + 330 + '" y="312" class="s-mono">water ' + fx(T.w, 1) + ' °C · metal ' + fx(T.m, 1) + ' °C</text>';
   // graph
   var gx = 330, gy = 40, gw = 290, gh = 230, Tmax = Math.max(I.Tm, 60), X = function(s){ return gx + s / TEND * gw; }, Y = function(v){ return gy + gh - v / Tmax * gh; };
   out += '<line x1="' + gx + '" y1="' + (gy + gh) + '" x2="' + (gx + gw) + '" y2="' + (gy + gh) + '" class="s-inkline" stroke-width="1.5"/><line x1="' + gx + '" y1="' + gy + '" x2="' + gx + '" y2="' + (gy + gh) + '" class="s-inkline" stroke-width="1.5"/>';
   for (var v = 0; v <= Tmax; v += Tmax > 120 ? 50 : 20){ out += '<text x="' + (gx - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end" class="s-small">' + v + '</text><line x1="' + gx + '" x2="' + (gx + gw) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="s-line" stroke-width="1"/>'; }
-  out += '<text x="' + (gx + gw) + '" y="' + (gy + gh + 18) + '" text-anchor="end" class="s-small">time →</text><text x="' + gx + '" y="' + (gy - 10) + '" class="s-small">T (°C)</text>';
+  out += '<text x="' + (gx + gw) + '" y="' + (gy + gh + (N ? 24 : 18)) + '" text-anchor="end" class="s-small">time →</text><text x="' + gx + '" y="' + (gy - 10) + '" class="s-small">T (°C)</text>';
   if (inCup){
     var pm = '', pw = '';
     for (var s = 0; s <= t + 1e-9; s += TEND / 120){ var Ts = calTemps(I, s); pm += (s ? 'L' : 'M') + X(s).toFixed(1) + ' ' + Y(Ts.m).toFixed(1); pw += (s ? 'L' : 'M') + X(s).toFixed(1) + ' ' + Y(Ts.w).toFixed(1); }
     out += '<path d="' + pm + '" fill="none" class="s-hotl" stroke-width="3"/><path d="' + pw + '" fill="none" class="s-coldl" stroke-width="3"/>';
-    if (cal.done){ out += '<line x1="' + gx + '" x2="' + (gx + gw) + '" y1="' + Y(I.Tf) + '" y2="' + Y(I.Tf) + '" class="s-accentl" stroke-width="1.5" stroke-dasharray="5 4"/><text x="' + (gx + gw) + '" y="' + (Y(I.Tf) - 6) + '" text-anchor="end" class="s-mono">T<tspan font-size="9" dy="3">f</tspan><tspan dy="-3"> = ' + fx(I.Tf, 1) + ' °C</tspan></text>'; }
+    if (cal.done){ out += '<line x1="' + gx + '" x2="' + (gx + gw) + '" y1="' + Y(I.Tf) + '" y2="' + Y(I.Tf) + '" class="s-accentl" stroke-width="1.5" stroke-dasharray="5 4"/><text x="' + (gx + gw) + '" y="' + (Y(I.Tf) - 6) + '" text-anchor="end" class="s-mono">T<tspan font-size="75%" dy="3">f</tspan><tspan dy="-3"> = ' + fx(I.Tf, 1) + ' °C</tspan></text>'; }
   }
   out += '<text x="' + (gx + 8) + '" y="' + (gy + 14) + '" class="s-small"><tspan class="s-hot">■</tspan> metal &nbsp; <tspan class="s-cold">■</tspan> water</text>';
   $('svgCal').innerHTML = out;
@@ -647,9 +616,11 @@ function calSteps(I){
   $('calLive').innerHTML = stepsHTML(L, L.length, -1);
 }
 function calOut(){ $('cmMo').textContent = (+$('cmM').value).toFixed(1) + ' g'; $('cTMo').textContent = (+$('cTM').value).toFixed(1) + ' °C'; $('cmWo').textContent = (+$('cmW').value).toFixed(1) + ' g'; $('cTWo').textContent = (+$('cTW').value).toFixed(1) + ' °C'; }
+/* the finished solution is long: bring it into view in the panel (the page itself never moves) */
+function seeSteps(){ var g = $('calLive').closest('.group'), p = g.closest('.panel'); if (p.scrollHeight > p.clientHeight) p.scrollTo({ top: g.offsetTop - p.offsetTop - 6, behavior: reduce ? 'auto' : 'smooth' }); }
 function calReset(){ cal.t = 0; cal.run = false; cal.done = false; $('calGo').disabled = false; drawCal(); }
 ['cMetal', 'cmM', 'cTM', 'cmW', 'cTW'].forEach(function(id){ $(id).addEventListener('input', function(){ calOut(); if (id === 'cMetal' && METALS[+this.value].c === null) pickUnknown(); calReset(); }); });
-$('calGo').addEventListener('click', function(){ cal.t = 0; cal.run = true; cal.done = false; this.disabled = true; if (reduce){ cal.t = TEND; cal.run = false; cal.done = true; } drawCal(); });
+$('calGo').addEventListener('click', function(){ cal.t = 0; cal.run = true; cal.done = false; this.disabled = true; if (reduce){ cal.t = TEND; cal.run = false; cal.done = true; } drawCal(); if (cal.done) seeSteps(); });
 $('calReset').addEventListener('click', calReset);
 
 worked('wkCal', [
@@ -709,7 +680,7 @@ $('tblComb').innerHTML = '<tr><th>Substance</th><th>Formula</th><th>ΔH°<sub>co
   PROCS.filter(function(p){ return p.kind === 'comb'; }).map(function(p){ return '<tr><td>' + p.n.replace('Combustion of ', '').replace(/, .*/, '') + '</td><td>' + p.f + '</td><td>' + sign(p.dH) + '</td></tr>'; }).join('') +
   '<tr><td colspan="3" style="text-align:left;font-family:var(--body)" class="caption">Water: ΔH<sub>vap</sub> = 40.7 kJ/mol, ΔH<sub>fus</sub> = 6.01 kJ/mol. Condensing and freezing release the same amounts.</td></tr>';
 function drawThermo(){
-  var P = PROCS[+$('tProc').value], m = +$('tMass').value, n = m / P.M, q = n * P.dH, exo = P.dH < 0;
+  var P = PROCS[+$('tProc').value], m = +$('tMass').value, n = m / P.M, q = n * P.dH, exo = P.dH < 0, N = fitSvg('svgThermo', 330, 340);
   $('tMasso').textContent = m.toFixed(1) + ' g';
   var top = 70, bot = 230, yR = exo ? top : bot, yP = exo ? bot : top, out = '';
   out += '<line x1="40" y1="40" x2="40" y2="270" class="s-inkline" stroke-width="1.5"/><path d="M34 48 L40 36 L46 48" fill="none" class="s-inkline" stroke-width="1.5"/>';
@@ -719,15 +690,17 @@ function drawThermo(){
   var col = exo ? 's-hot' : 's-cold', lcol = exo ? 's-hotl' : 's-coldl';
   out += '<line x1="250" x2="250" y1="' + yR + '" y2="' + (yP + (exo ? -12 : 12)) + '" class="' + lcol + '" stroke-width="4"/>';
   out += '<path d="M240 ' + (yP + (exo ? -14 : 14)) + ' L250 ' + yP + ' L260 ' + (yP + (exo ? -14 : 14)) + ' Z" class="' + col + '"/>';
-  out += '<text x="262" y="155" class="s-mono" font-weight="600">ΔH = ' + sign(P.dH, P.kind === 'phase' ? (Math.abs(P.dH) < 10 ? 2 : 1) : 0) + ' kJ/mol</text>';
-  out += '<text x="235" y="296" text-anchor="middle" class="s-mono">' + esc(P.eq) + '</text>';
+  if (N) out += '<text x="262" y="140" class="s-mono" font-weight="600">ΔH =</text><text x="262" y="168" class="s-mono" font-weight="600">' + sign(P.dH, P.kind === 'phase' ? (Math.abs(P.dH) < 10 ? 2 : 1) : 0) + ' kJ/mol</text>';
+  else out += '<text x="262" y="155" class="s-mono" font-weight="600">ΔH = ' + sign(P.dH, P.kind === 'phase' ? (Math.abs(P.dH) < 10 ? 2 : 1) : 0) + ' kJ/mol</text>';
+  out += '<text x="' + (N ? 320 : 235) + '" y="' + (N ? 326 : 296) + '" text-anchor="middle" class="s-mono"' + (N && P.eq.length > 46 ? ' style="font-size:' + (1010 / P.eq.length).toFixed(1) + 'px"' : '') + '>' + esc(P.eq) + '</text>';
   // surroundings box with heat flow
   out += '<rect x="460" y="70" width="150" height="160" rx="12" class="s-sunk s-inkline" stroke-width="1.5"/><text x="535" y="62" text-anchor="middle" class="s-small">surroundings</text>';
   out += '<rect x="495" y="115" width="80" height="70" rx="8" class="s-surface s-inkline" stroke-width="1.5"/><text x="535" y="155" text-anchor="middle" class="s-text">system</text>';
   for (var k = 0; k < 4; k++){ var ang = k * Math.PI / 2 + Math.PI / 4, x1 = 535 + Math.cos(ang) * 50, y1 = 150 + Math.sin(ang) * 42, x2 = 535 + Math.cos(ang) * 82, y2 = 150 + Math.sin(ang) * 72;
     out += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" class="' + lcol + ' flow' + (exo ? '' : ' in') + '" stroke-width="4" stroke-dasharray="6 6"/>'; }
-  out += '<text x="535" y="252" text-anchor="middle" class="s-text ' + (exo ? 's-hot' : 's-cold') + '" font-weight="700">' + (exo ? 'heat released: exothermic' : 'heat absorbed: endothermic') + '</text>';
-  out += '<text x="535" y="270" text-anchor="middle" class="s-small">' + (exo ? 'surroundings get warmer' : 'surroundings get colder') + '</text>';
+  if (N) out += '<text x="535" y="256" text-anchor="middle" class="s-text ' + (exo ? 's-hot' : 's-cold') + '" font-weight="700">' + (exo ? 'heat released' : 'heat absorbed') + '</text><text x="535" y="284" text-anchor="middle" class="s-text ' + (exo ? 's-hot' : 's-cold') + '" font-weight="700">' + (exo ? 'exothermic' : 'endothermic') + '</text>';
+  else out += '<text x="535" y="252" text-anchor="middle" class="s-text ' + (exo ? 's-hot' : 's-cold') + '" font-weight="700">' + (exo ? 'heat released: exothermic' : 'heat absorbed: endothermic') + '</text>';
+  if (!N) out += '<text x="535" y="270" text-anchor="middle" class="s-small">' + (exo ? 'surroundings get warmer' : 'surroundings get colder') + '</text>';
   $('svgThermo').innerHTML = out;
   var L = [
     { tag: '1 · Analyze', html: knownHTML(['mass = ' + m.toFixed(1) + ' g', 'molar mass of ' + P.f + ' = ' + P.M + ' g/mol', 'ΔH = ' + sign(P.dH, Math.abs(P.dH) < 10 ? 2 : (P.kind === 'phase' ? 1 : 0)) + ' kJ/mol'], ['q = ? kJ']) },
@@ -792,13 +765,13 @@ function manip(e, s){
 function netMap(eqList){ var m = {}; eqList.forEach(function(e){ e.re.forEach(function(t){ m[t[1]] = (m[t[1]] || 0) - t[0]; }); e.pr.forEach(function(t){ m[t[1]] = (m[t[1]] || 0) + t[0]; }); }); return m; }
 function drawHess(){
   var P = HESS[hess.p], ms = P.eqs.map(function(e, i){ return manip(e, hess.st[i]); });
-  $('hTarget').innerHTML = '<span class="caption" style="font-family:var(--body)">Target: </span>' + eqStr(P.target.re, P.target.pr) + ' &nbsp; ΔH = ?';
+  $('hTarget').innerHTML = '<span class="caption">Target: </span>' + eqStr(P.target.re, P.target.pr) + ' &nbsp; ΔH = ?';
   $('hEqs').innerHTML = P.eqs.map(function(e, i){
     var s = hess.st[i], m = ms[i];
     return '<div class="eq"><div class="orig">Given (' + 'abc'[i] + '): ' + eqStr(e.re, e.pr) + ' &nbsp; ΔH = ' + sign(e.dH) + ' kJ</div>' +
       '<div class="now">' + eqStr(m.re, m.pr) + ' &nbsp; <span class="dh ' + (m.dH < 0 ? 'hot' : 'cold') + '">ΔH = ' + sign(m.dH) + ' kJ</span></div>' +
-      '<div class="row"><button class="btn small" data-rev="' + i + '" aria-pressed="' + s.rev + '">Reverse</button><span class="caption">Multiply by</span>' +
-      MULTS.map(function(k){ return '<button class="btn small" data-mult="' + i + '" data-k="' + k + '" aria-pressed="' + (s.mult === k) + '">' + (k === 0.5 ? '½' : '×' + k) + '</button>'; }).join('') + '</div></div>';
+      '<div class="row"><button type="button" class="btn small" data-rev="' + i + '" aria-pressed="' + s.rev + '">Reverse</button><span class="caption">Multiply by</span>' +
+      MULTS.map(function(k){ return '<button type="button" class="btn small" data-mult="' + i + '" data-k="' + k + '" aria-pressed="' + (s.mult === k) + '">' + (k === 0.5 ? '½' : '×' + k) + '</button>'; }).join('') + '</div></div>';
   }).join('');
   // sum with cancellation
   var allRe = [], allPr = []; ms.forEach(function(m){ allRe = allRe.concat(m.re); allPr = allPr.concat(m.pr); });
@@ -1105,7 +1078,7 @@ function termList(list){ return list.map(function(t){ return '(' + kTxt(t[0]) + 
 function formSteps(R){
   var S = sums(R);
   return [
-    { tag: '1 · Analyze the problem', html: 'Equation: ' + eqStr(R.re, R.pr) + '<br>Look up ΔH°<sub>f</sub> for every substance' + (R.custom ? ' in the table below' : '') + '. Elements in their standard state have ΔH°<sub>f</sub> = 0.' },
+    { tag: '1 · Analyze the problem', html: 'Equation: ' + eqStr(R.re, R.pr) + '<br>Look up ΔH°<sub>f</sub> for every substance' + (R.custom ? ' in the table' : '') + '. Elements in their standard state have ΔH°<sub>f</sub> = 0.' },
     { tag: '2 · Write the equation', math: true, html: 'ΔH°<sub>rxn</sub> = ΣΔH°<sub>f</sub>(products) − ΣΔH°<sub>f</sub>(reactants)' },
     { tag: '3 · Sum the products', math: true, html: 'ΣΔH°<sub>f</sub>(products) = ' + termList(R.pr) + ' = <b>' + sgn(S.p) + ' kJ</b>' },
     { tag: '4 · Sum the reactants', math: true, html: 'ΣΔH°<sub>f</sub>(reactants) = ' + termList(R.re) + ' = <b>' + sgn(S.r) + ' kJ</b>' },
@@ -1124,11 +1097,11 @@ function usedRow(t, side, idx){
 }
 function R0(v){ return sgn(v); }
 function drawUsed(R){
-  $('fUsed').innerHTML = '<tr><th>Substance</th><th>Coefficient</th><th>ΔH°<sub>f</sub> (kJ/mol)</th><th>Side</th></tr>' +
+  $('fUsed').innerHTML = '<tr><th>Substance</th><th>Coef.</th><th>ΔH°<sub>f</sub> (kJ/mol)</th><th>Side</th></tr>' +
     R.re.map(function(t, i){ return usedRow(t, 're', i); }).join('') + R.pr.map(function(t, i){ return usedRow(t, 'pr', i); }).join('');
 }
 function drawForm(skipUsed){
-  var R = curR();
+  var R = curR(), N = fitSvg('svgForm', 360, 372);
   if (!skipUsed) drawUsed(R);
   if (!complete(R)){
     $('svgForm').innerHTML = '<text x="320" y="170" text-anchor="middle" class="s-text">Type the missing ΔH°f value(s) in the table</text><text x="320" y="196" text-anchor="middle" class="s-small">and the diagram will appear.</text>';
@@ -1139,7 +1112,7 @@ function drawForm(skipUsed){
   var Y = function(v){ return top + (hi - v) / span * (bot - top); }, out = '', exo = S.h < 0;
   out += '<line x1="60" y1="30" x2="60" y2="320" class="s-inkline" stroke-width="1.5"/><path d="M54 38 L60 26 L66 38" fill="none" class="s-inkline" stroke-width="1.5"/>';
   out += '<text x="44" y="175" transform="rotate(-90 44 175)" text-anchor="middle" class="s-small">enthalpy (kJ)</text>';
-  function level(x1, x2, v, label, cls){ out += '<line x1="' + x1 + '" x2="' + x2 + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="' + cls + '" stroke-width="3"/><text x="' + ((x1 + x2) / 2) + '" y="' + (Y(v) - 8) + '" text-anchor="middle" class="s-text">' + label + '</text><text x="' + ((x1 + x2) / 2) + '" y="' + (Y(v) + 18) + '" text-anchor="middle" class="s-mono">' + sgn(v) + ' kJ</text>'; }
+  function level(x1, x2, v, label, cls){ var under = N && Y(v) - Y(0) > 1 && Y(v) - Y(0) < 34; out += '<line x1="' + x1 + '" x2="' + x2 + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="' + cls + '" stroke-width="3"/><text x="' + ((x1 + x2) / 2) + '" y="' + (Y(v) + (under ? 26 : -8)) + '" text-anchor="middle" class="s-text">' + label + '</text><text x="' + ((x1 + x2) / 2) + '" y="' + (Y(v) + (under ? 52 : N ? 25 : 18)) + '" text-anchor="middle" class="s-mono">' + sgn(v) + ' kJ</text>'; }
   out += '<line x1="80" x2="600" y1="' + Y(0) + '" y2="' + Y(0) + '" class="s-line" stroke-width="3"/><text x="600" y="' + (Y(0) - 8) + '" text-anchor="end" class="s-small">elements in standard state, ΔH°f = 0</text>';
   level(110, 280, S.r, 'reactants', 's-inkline');
   level(400, 570, S.p, 'products', 's-inkline');
@@ -1151,7 +1124,7 @@ function drawForm(skipUsed){
   }
   out += '<text x="' + (x + 12) + '" y="' + ((y1 + y2) / 2 + 4) + '" class="s-mono" font-weight="600">ΔH°rxn = ' + sgn(S.h) + ' kJ</text>';
   var eqPlain = eqStr(R.re, R.pr).replace(/<[^>]+>/g, '');
-  out += '<text x="330" y="345" text-anchor="middle" class="s-mono"' + (eqPlain.length > 56 ? ' font-size="' + Math.max(8, Math.round(13 * 56 / eqPlain.length)) + '"' : '') + '>' + esc(eqPlain) + '</text>';
+  out += '<text x="' + (N ? 320 : 330) + '" y="' + (N ? 362 : 350) + '" text-anchor="middle" class="s-mono"' + (eqPlain.length > (N ? 46 : 84) ? ' style="font-size:' + Math.max(8, 1010 / eqPlain.length).toFixed(1) + 'px"' : '') + '>' + esc(eqPlain) + '</text>';
   $('svgForm').innerHTML = out;
   $('formLive').innerHTML = formShown ? stepsHTML(formSteps(R), 6, -1) : '';
 }
@@ -1201,7 +1174,7 @@ function runEq(){
   $('fRxn').value = 'custom';
   resetChecks(); drawForm();
   var msg = 'Balanced ✓';
-  if (missing.length) msg += '. ' + missing.map(esc).join(', ') + (missing.length > 1 ? ' are' : ' is') + ' not in the table: type ' + (missing.length > 1 ? 'their' : 'its') + ' ΔH°<sub>f</sub> in the table below.';
+  if (missing.length) msg += '. ' + missing.map(esc).join(', ') + (missing.length > 1 ? ' are' : ' is') + ' not in the table: type ' + (missing.length > 1 ? 'their' : 'its') + ' ΔH°<sub>f</sub> in the ΔH°<sub>f</sub> values table.';
   else msg += ' ΔH°<sub>rxn</sub> = <b>' + sgn(sums(CUSTOM).h) + ' kJ</b>. Try the sums yourself, then check.';
   if (assumed.length) msg += '<br><span class="sub">No state typed for ' + assumed.map(esc).join(', ') + ': the state at 25 °C was used. Add (s), (l), (g) or (aq) to change it.</span>';
   eqMsg(missing.length ? 'wait' : 'good', msg);
@@ -1245,7 +1218,7 @@ function drawTable(q){
       var E = formationEq(d), eq = '';
       if (E) eq = '<div class="feq">' + E.one + ' <span class="dh">ΔH° = ' + sgn(d.v) + ' kJ</span>' +
         (E.two ? '<div class="x2">×2: ' + E.two + ' <span class="dh">ΔH° = ' + sgn(2 * d.v) + ' kJ</span></div>' : '') +
-        '<button class="eqchip" type="button" data-try="' + esc(E.plain).replace(/"/g, '&quot;') + '">use in calculator ↑</button></div>';
+        '<button class="eqchip" type="button" data-try="' + esc(E.plain).replace(/"/g, '&quot;') + '">use in the lab</button></div>';
       else if (d.f === 'H' && d.z === 1) eq = '<div class="feq">Reference ion: ΔH°<sub>f</sub> of H⁺(aq) is set to 0 by definition.</div>';
       return '<tr><td>' + pretty(d.f, d.z, d.st) + '<div class="sub">' + esc(d.n) + '</div>' + eq + '</td><td>' + sgn(d.v) + '</td><td class="nm">' + (d.src === 'C' ? 'CRC' : 'Wikipedia') + '</td></tr>'; }).join('')
       : '<tr><td colspan="3">No match. Elements in their standard state are 0; anything else you can type in yourself.</td></tr>');
@@ -1253,7 +1226,7 @@ function drawTable(q){
 }
 $('tblForm').addEventListener('click', function(e){
   var b = e.target.closest('[data-try]'); if (!b) return;
-  $('fEq').value = b.getAttribute('data-try'); runEq(); $('fEq').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  $('fEq').value = b.getAttribute('data-try'); show('lab'); runEq();
 });
 $('fSearch').addEventListener('input', function(){ drawTable(this.value); });
 drawTable('');
@@ -1320,19 +1293,35 @@ worked('wkForm', [
 /* =====================================================================
    tabs + loop
    ===================================================================== */
-var TABS = ['heat', 'cal', 'thermo', 'hess', 'form', 'ex'], tab = 'heat';
-function selectTab(name, focus){
-  tab = name;
-  TABS.forEach(function(t){ var b = $('t-' + t), on = t === name; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; $('p-' + t).hidden = !on; if (on && focus) b.focus(); });
-  try { history.replaceState(null, '', '#' + name); } catch (e) {}
+var tab = 'heat';
+/* the picture, the worked examples or the table: one at a time, in the same place */
+function show(view){
+  var p = $('p-' + tab);
+  Array.prototype.forEach.call(p.querySelectorAll('[data-view]'), function(e){ e.hidden = e.dataset.view !== view; });
+  Array.prototype.forEach.call(p.querySelectorAll('.views button'), function(b){ b.setAttribute('aria-pressed', String(b.dataset.v === view)); });
 }
-TABS.forEach(function(t, i){ var b = $('t-' + t);
-  b.addEventListener('click', function(){ selectTab(t); });
-  b.addEventListener('keydown', function(ev){ if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft'){ ev.preventDefault(); selectTab(TABS[(i + (ev.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length], true); } });
-});
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.views button'); if (b) show(b.dataset.v); });
+function drawTab(){ if (tab === 'heat') drawHeat(); else if (tab === 'cal') drawCal(); else if (tab === 'thermo') drawThermo(); else if (tab === 'form') drawForm(true); }
+LAB.onScreen = function(id){ tab = id; show('lab'); drawTab(); };
+function openTab(id){ var b = document.querySelector('.lg-nav [data-ph="' + id + '"]'); if (b && tab !== id) b.click(); else { tab = id; show('lab'); } }
+phone.addEventListener('change', drawTab);
+/* the round Reset button: put this screen back to the start */
+LAB.reset = function(){
+  show('lab');
+  Array.prototype.forEach.call($('p-' + tab).querySelectorAll('input:not(.nb),select'), function(e){
+    if (e.tagName === 'SELECT'){ if (e.id !== 'fRxn') e.selectedIndex = Math.max(0, Array.prototype.findIndex.call(e.options, function(o){ return o.defaultSelected; })); } else e.value = e.defaultValue;
+    if (e.type === 'range') e.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  if (tab === 'heat') $('heatReset').click();
+  else if (tab === 'cal') calReset();
+  else if (tab === 'hess'){ hess.p = 0; hessReset(); drawHess(); }
+  else if (tab === 'form'){ var o = $('fRxn').querySelector('option[value="custom"]'); if (o) o.remove(); CUSTOM = null; $('fRxn').selectedIndex = 0; $('fEqMsg').hidden = true; resetChecks(); drawTable(''); drawForm(); }
+  else if (tab === 'ex') document.querySelector('[data-exk="heat"]').click();
+  if (tab === 'thermo') drawThermo();
+};
 var last = 0;
 function frame(now){
-  var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+  var dt = Math.max(0, Math.min(0.05, (now - last) / 1000 || 0)); last = now;
   if (heat.on){
     heat.q += POWER * dt * HEATX;
     if (sampleState(0).full && sampleState(1).full){ heat.on = false; $('heatGo').textContent = 'Start heating'; }
@@ -1343,7 +1332,7 @@ function frame(now){
       drawHeat();heatWasOn=heat.on;lastHeatDark=LabSVG.dark();
     } else animateHeatParticles(now);
   }
-  if (cal.run){ cal.t += dt; if (cal.t >= TEND){ cal.t = TEND; cal.run = false; cal.done = true; } if (tab === 'cal' || cal.done) drawCal(); }
+  if (cal.run){ cal.t += dt; if (cal.t >= TEND){ cal.t = TEND; cal.run = false; cal.done = true; } if (tab === 'cal' || cal.done) drawCal(); if (cal.done) seeSteps(); }
   requestAnimationFrame(frame);
 }
 
@@ -1415,7 +1404,7 @@ exRead();
 function exSolve(){
   var X = exRead(); if (!X || !window.Tour) return;
   function calc(t){ return '<div class="t-calc">' + t + '</div>'; }
-  function go(name){ var b = document.querySelector('.lg-nav [data-ph="lab"]'); if (b && document.documentElement.getAttribute('data-phase') !== 'lab') b.click(); selectTab(name); }
+  var go = openTab;
   function setV(id, v, ev){ var e = $(id); e.value = v; e.dispatchEvent(new Event(ev || 'input', { bubbles: true })); }
   function fld(id){ return function(){ return $(id).closest('.field'); }; }
   var steps = [], d1 = function(x){ return (Math.round(x * 10) / 10).toFixed(1); };
@@ -1462,18 +1451,16 @@ function exSolve(){
       doIt: function(){ $('fEq').value = X.text; runEq(); var b = $('fEqBal'); if (b) b.click(); }, done: function(){ return 'Balanced and calculated.'; } });
     steps.push({ el: '#fUsed', title: 'ΔH°f values', html: calc(X.pr.concat(X.re).map(function(t){ return t.label + ': ' + sgn(t.v) + ' kJ/mol'; }).join('\n')) + '<p>Elements in their standard state (O₂(g), C(s, graphite), …) have ΔH°<sub>f</sub> = 0.</p>' });
     steps.push({ el: '#fUsed', title: 'Products minus reactants', html: calc('ΣΔH°f(products) = ' + line(X.pr) + ' = ' + sgn(X.sp) + ' kJ\nΣΔH°f(reactants) = ' + line(X.re) + ' = ' + sgn(X.sr) + ' kJ\nΔH°rxn = ' + sgn(X.sp) + ' − (' + sgn(X.sr) + ')\nΔH°rxn = ' + sgn(X.h) + ' kJ') + '<p>' + (X.h < 0 ? 'Negative: exothermic.' : 'Positive: endothermic.') + '</p>' });
-    steps.push({ el: function(){ return $('fCheck').closest('.row'); }, title: 'Type your answers', interactive: true, html: '<p>Type the three numbers above and press <b>Check my answers</b>.</p>', wait: function(){ return /ok/.test($('fHm').className) && /ok/.test($('fPm').className) && /ok/.test($('fRm').className); },
+    steps.push({ el: function(){ return $('fCheck').closest('.row'); }, title: 'Type your answers', interactive: true, html: '<p>Type the three numbers above and press <b>Check</b>.</p>', wait: function(){ return /ok/.test($('fHm').className) && /ok/.test($('fPm').className) && /ok/.test($('fRm').className); },
       doIt: function(){ $('fP').value = X.sp; $('fR').value = X.sr; $('fH').value = X.h; $('fCheck').click(); }, done: 'All three are correct.' });
     steps.push({ title: 'Your answers', html: calc('ΣΔH°f(products) = ' + sgn(X.sp) + ' kJ\nΣΔH°f(reactants) = ' + sgn(X.sr) + ' kJ\nΔH°rxn = ' + sgn(X.h) + ' kJ (' + (X.h < 0 ? 'exothermic' : 'endothermic') + ')') + '<p>Compare them with your own working.</p>' });
   }
   setTimeout(function(){ Tour.start(steps, { label: 'Exercise', skipText: 'Stop', doneText: 'Finish', lazy: true }); }, 80);
 }
 $('exSolve').addEventListener('click', exSolve);
-var h = (location.hash || '').slice(1); if (TABS.indexOf(h) >= 0) selectTab(h);
 /* ---------- parts + "Find the part" on the two benches (parts.js) ---------- */
 if(window.LabParts){
- const lpWrap=id=>{const sv=$(id),w=document.createElement('div');sv.parentNode.insertBefore(w,sv);w.appendChild(sv);return w};
- const wH=lpWrap('svgHeat'),wC=lpWrap('svgCal');
+ const wH=$('svgHeat').parentNode,wC=$('svgCal').parentNode;
  window.__lp=LabParts.attach({key:'enthalpy-heat',wrap:wH,stage:$('svgHeat'),bar:$('heatGo').parentNode,max:5,parts:function(){var sv=$('svgHeat');if(!sv.getClientRects().length)return [];var M=LabParts.svgMap(sv,wH),X=M.X,Y=M.Y,B=M.B,L=[];
   [0,1].forEach(function(k){var cx=k?470:150,S=sampleState(k),nm=k?'B':'A',sz=34+Math.sqrt(S.m)*3.2,top=S.s.liquid?226-122:226-1-sz;
    L.push({id:'burner'+nm,name:'Burner '+nm,what:'Gives the same heat every second to each sample (200 J/s here), so the two samples can be compared fairly.',hint:'The flame under sample '+nm+'.',q:'Find the burner under sample '+nm+'.',x:X(cx-42),y:Y(272),boxes:[B(cx-26,252,cx+26,290)]});
@@ -1499,3 +1486,5 @@ requestAnimationFrame(function(t){ last = t; requestAnimationFrame(frame); });
 <script src="tour.js" defer></script>
 <script src="ex-link.js" defer></script>
 <script src="lab-guide.js" defer></script>
+</body>
+</html>

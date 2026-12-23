@@ -1,5 +1,4 @@
-<!doctype html><html><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-</head><body>
+<!doctype html><html lang="en" class="stage-ui"><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Entropy Lab</title>
 <meta name="description" content="Remove a wall and count the ways (S = k ln Ω) as a gas spreads, predict ΔS for real changes, then use ΔG = ΔH − TΔS in a spontaneity challenge.">
 <!-- og -->
@@ -17,368 +16,274 @@
 <!-- /og -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
+<script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
-/* Layout: a change picker on the left, two dark-field "microscope" vessels (before / after) on top of the work area,
-   then predict, then energy. The vessels stay dark in both themes so atom colours read the same everywhere. */
-:root {
-  --bg: #F1F3F8;
-  --surface: #FFFFFF;
-  --surface2: #E7EBF3;
-  --fg: #131926;
-  --muted: #546075;
-  --line: #D3DAE6;
-  --accent: #9B2A8F;
-  --accent-ink: #FFFFFF;
-  --pos: #0A7A6E;
-  --pos-bg: #D3F0EA;
-  --neg: #9E4708;
-  --neg-bg: #FBE3CE;
-  --vessel: #0B1220;
-  --vessel-line: #26334D;
-  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Public Sans", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0C1017; --surface: #141A24; --surface2: #1C2430; --fg: #E7ECF4; --muted: #9AA6BA; --line: #2A3446;
-    --accent: #E48ADA; --accent-ink: #1B0A19; --pos: #4FD1BC; --pos-bg: #0F3A35; --neg: #F2A25C; --neg-bg: #46280F;
-    --vessel: #070C16; --vessel-line: #26334D; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0C1017; --surface: #141A24; --surface2: #1C2430; --fg: #E7ECF4; --muted: #9AA6BA; --line: #2A3446;
-  --accent: #E48ADA; --accent-ink: #1B0A19; --pos: #4FD1BC; --pos-bg: #0F3A35; --neg: #F2A25C; --neg-bg: #46280F;
-  --vessel: #070C16; --vessel-line: #26334D; color-scheme: dark;
-}
-* { box-sizing: border-box; }
-body {
-  background: var(--bg); color: var(--fg);
-  font-family: var(--font-body); font-size: 15px; line-height: 1.5;
-  padding-inline: 16px; padding-block: 20px 40px;
-}
-.wrap { max-width: 1120px; margin-inline: auto; }
-button { font: inherit; color: inherit; cursor: pointer; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-sub, sup { line-height: 0; }
-
-header.top { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: end; justify-content: space-between; margin-bottom: 20px; }
-h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.9rem, 4vw, 2.6rem); letter-spacing: -0.02em; line-height: 1.05; margin: 0 0 6px; }
-.lede { margin: 0; max-width: 62ch; color: var(--muted); }
-.score { font-family: var(--font-mono); font-size: 13px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; white-space: nowrap; }
-
-.app { display: grid; grid-template-columns: minmax(0, 15.5rem) minmax(0, 1fr); gap: 24px; align-items: start; }
-@media (max-width: 860px) { .app { grid-template-columns: minmax(0, 1fr); } }
-
-h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; margin: 0; letter-spacing: -0.01em; }
-.eyebrow { font-family: var(--font-mono); font-size: .8125rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
-
-/* picker */
-.picker { position: sticky; top: env(safe-area-inset-top, 0px); }
-@media (max-width: 860px) { .picker { position: static; } }
-.chips { display: flex; flex-direction: column; gap: 6px; }
-@media (max-width: 860px) { .chips { flex-direction: row; flex-wrap: wrap; } }
-.chip { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-@media (max-width: 860px) { .chip { flex: 1 1 11rem; } }
-.chip:hover { border-color: var(--accent); }
-.chip[aria-current="true"] { border-color: var(--accent); background: var(--surface2); box-shadow: inset 4px 0 0 var(--accent); }
-.chip-name { font-weight: 600; font-size: 14px; }
-.chip-eq { font-family: var(--font-mono); font-size: .8125rem; color: var(--muted); overflow-wrap: anywhere; }
-
-/* work area */
-.work { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.eqline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
-.eq { font-family: var(--font-mono); font-size: 15px; color: var(--muted); }
-.stage { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
-@media (max-width: 640px) { .stage { grid-template-columns: minmax(0, 1fr); } .midarrow { transform: rotate(90deg); justify-self: center; } }
-.vessel { margin: 0; min-width: 0; }
-.vcap { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; min-height: 28px; }
-.vcap strong { font-family: var(--font-display); font-weight: 700; font-size: 1rem; }
-.vcap .sub { font-family: var(--font-mono); font-size: .8125rem; color: var(--muted); }
-canvas { display: block; width: 100%; aspect-ratio: 4 / 3; background: var(--vessel); border: 1px solid var(--vessel-line); border-radius: 10px; }
-.midarrow { font-size: 26px; color: var(--muted); line-height: 1; }
-.badge { font-family: var(--font-mono); font-size: .8125rem; font-weight: 500; border-radius: 5px; padding: 3px 8px; border: 1px solid var(--line); background: var(--surface2); color: var(--muted); }
-.badge.pos { background: var(--pos-bg); color: var(--pos); border-color: var(--pos); }
-.badge.neg { background: var(--neg-bg); color: var(--neg); border-color: var(--neg); }
-
-.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13px; color: var(--muted); }
-.legend span.k { display: inline-flex; align-items: center; gap: 6px; }
-.legend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,.35); }
-.legend .tools { margin-left: auto; }
-.btn { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-weight: 500; font-size: 14px; }
-.btn:hover { border-color: var(--accent); }
-.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
-
-.exhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.exbtns,.exkind{display:flex;gap:8px;flex-wrap:wrap}.exkind{margin:12px 0}
-[data-exk][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);border-color:transparent}
-.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 18px}.exgrid[hidden],.exgrid label[hidden]{display:none}
-.exgrid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}.exgrid label.wide{grid-column:1/-1}.exgrid span{display:flex;align-items:center;gap:6px;font:600 14px var(--mono,monospace);color:var(--muted)}
-.exgrid input,.exgrid select{font:600 15px var(--mono,monospace);width:7.5em;padding:7px 9px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg,var(--surface));color:var(--fg,inherit)}.exgrid select,.exgrid label.wide input{width:100%;max-width:100%}
-.exgrid input[aria-invalid="true"]{border-color:#C0392B}.exqs{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px}
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
-.card h2 { margin-bottom: 4px; }
-.card .hint { margin: 0 0 12px; color: var(--muted); }
-.pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-@media (max-width: 480px) { .pick { grid-template-columns: 1fr; } }
-.pick button { background: var(--surface2); border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px; text-align: left; display: flex; flex-direction: column; gap: 2px; }
-.pick button b { font-family: var(--font-mono); font-size: 18px; font-weight: 500; }
-.pick button span { font-size: 13px; color: var(--muted); }
-.pick button:hover:not(:disabled) { border-color: var(--accent); }
-.pick button[aria-pressed="true"] { border-color: var(--accent); background: var(--surface); }
-.pick button:disabled { cursor: default; opacity: 0.9; }
-
-.verdict { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
-.banner { border-radius: 8px; padding: 10px 12px; font-weight: 600; border: 1px solid var(--line); }
-.banner.pos { background: var(--pos-bg); border-color: var(--pos); color: var(--pos); }
-.banner.neg { background: var(--neg-bg); border-color: var(--neg); color: var(--neg); }
-.banner small { display: block; font-weight: 400; color: var(--fg); font-size: 14px; margin-top: 2px; }
-.ledger { display: grid; grid-template-columns: minmax(0, 1.4fr) auto auto auto minmax(0, 1fr); gap: 6px 12px; align-items: center; font-size: 14px; }
-.ledger .h { font-family: var(--font-mono); font-size: .8125rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-.ledger .n { font-family: var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
-.ledger .chg { font-weight: 600; }
-.bars { grid-column: 1 / -1; display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 4px 10px; align-items: center; font-size: 13px; }
-.bar { height: 12px; border-radius: 3px; background: var(--muted); opacity: 0.85; min-width: 3px; }
-.bar.after.pos { background: var(--pos); opacity: 1; }
-.bar.after.neg { background: var(--neg); opacity: 1; }
-.fine { font-size: .8125rem; color: var(--muted); margin: 0; }
-
-.energy-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
-@media (max-width: 760px) { .energy-grid { grid-template-columns: minmax(0, 1fr); } }
-.heat svg, .chart svg { width: 100%; height: auto; display: block; }
-.heat-note { margin: 8px 0 0; }
-.slider { display: flex; flex-direction: column; gap: 4px; margin: 14px 0 6px; }
-.slider label { display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; }
-.slider output { font-family: var(--font-mono); font-weight: 500; }
-input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; }
-.dsbars { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 6px 10px; align-items: center; font-size: 13.5px; margin-top: 8px; }
-@media (max-width: 480px) { .dsbars { grid-template-columns: minmax(0, 1fr); } }
-.dsbars .lab { font-family: var(--font-mono); font-size: .8125rem; }
-.track { position: relative; height: 20px; background: var(--surface2); border-radius: 4px; }
-.track::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: var(--muted); }
-.track .fill { position: absolute; top: 3px; bottom: 3px; border-radius: 2px; }
-.track .fill.pos { background: var(--pos); left: 50%; }
-.track .fill.neg { background: var(--neg); right: 50%; }
-.track .val { position: absolute; top: 0; font-family: var(--font-mono); font-size: .8125rem; line-height: 20px; padding-inline: 6px; color: var(--fg); }
-.gline { font-family: var(--font-mono); font-size: 13px; background: var(--surface2); border-radius: 8px; padding: 10px 12px; margin: 12px 0 8px; overflow-wrap: anywhere; }
-.chart text { font-family: var(--font-mono); font-size: 10px; fill: var(--muted); }
-.chart .axis { stroke: var(--line); }
-.chart .zero { stroke: var(--fg); stroke-width: 1.2; }
-.chart .gline-path { stroke: var(--accent); stroke-width: 2.4; fill: none; }
-.chart .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
-.chart .xmark { fill: var(--surface); stroke: var(--fg); stroke-width: 1.5; }
-.chart .lbl { fill: var(--fg); }
-table.signs { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 10px; table-layout: fixed; }
-table.signs th, table.signs td { border: 1px solid var(--line); padding: 7px 8px; text-align: center; overflow-wrap: anywhere; }
-table.signs th { background: var(--surface2); font-family: var(--font-mono); font-weight: 500; font-size: .8125rem; }
-table.signs td.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.locked { border: 1px dashed var(--line); border-radius: 10px; padding: 14px; color: var(--muted); }
-/* ---------- screens (tabs) ---------- */
-.tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1.5px solid var(--line); margin: 0 0 18px; }
-.tab { border: 0; background: none; color: var(--muted); padding: 10px 14px; font-weight: 700; font-family: var(--font-display); font-size: 15px; border-bottom: 3px solid transparent; margin-bottom: -1.5px; }
-.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
-.tab:hover { color: var(--fg); }
-/* spreading out */
-.spr-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-@media (max-width: 860px) { .spr-grid { grid-template-columns: minmax(0, 1fr); } }
-.spr-main, .spr-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-#sprCv { aspect-ratio: 2 / 1; cursor: default; }
-#sCv { aspect-ratio: 3 / 1; background: var(--surface2); border-color: var(--line); }
-#mCv { aspect-ratio: 16 / 10; background: var(--surface2); border-color: var(--line); }
-.ctrls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-.ctrls .mini { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; flex: 1 1 14rem; }
-.ctrls .mini input { flex: 1; }
-.ctrls output { font-family: var(--font-mono); min-width: 2ch; }
-.ro { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; align-items: baseline; font-size: 14px; }
-.ro dt { color: var(--muted); }
-.ro dd { margin: 0; font-family: var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.ro dd.big { font-size: 18px; color: var(--accent); font-weight: 500; }
-.formula { font-family: var(--font-mono); font-size: 13px; background: var(--surface2); border-radius: 8px; padding: 8px 10px; margin: 10px 0 0; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.seg button { border: 0; background: var(--surface); padding: 6px 12px; font-family: var(--font-mono); }
-.seg button + button { border-left: 1px solid var(--line); }
-.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-.ways { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-.wcol { flex: 1 1 7.5rem; min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: var(--surface2); display: flex; flex-direction: column; gap: 6px; align-items: center; }
-.wcol.top { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.wcol h3 { margin: 0; font-family: var(--font-mono); font-size: .8125rem; font-weight: 500; color: var(--muted); text-align: center; }
-.wcol .om { font-family: var(--font-mono); font-size: 14px; font-weight: 500; }
-.wcol svg { width: 100%; max-width: 110px; height: auto; display: block; }
-.myth { background: var(--neg-bg); border: 1px solid var(--neg); color: var(--fg); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+/* Stage layout (DESIGN.md §1, §6). Colours, type and controls come from site.css.
+   The gas box and the two vessels stay dark in both themes, so the atom colours read the same everywhere.
+   Green = entropy goes up or the change is spontaneous, orange = the opposite. */
+:root{--pos:#0A7A6E;--pos-bg:#D3F0EA;--neg:#9E4708;--neg-bg:#FBE3CE;--vessel:#0B1220;--vessel-line:#26334D}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pos:#4FD1BC;--pos-bg:#0F3A35;--neg:#F2A25C;--neg-bg:#46280F;--vessel:#070C16}}
+:root[data-theme="dark"]{--pos:#4FD1BC;--pos-bg:#0F3A35;--neg:#F2A25C;--neg-bg:#46280F;--vessel:#070C16}
+sub,sup{line-height:0}
+.cap{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0}
+.cap h2{margin:0;font:700 16px/1.3 var(--body);color:var(--ink)}
+.cap .eq{font:600 15px/1.3 var(--data);color:var(--accent)}
+.cap .views,.cap .val{margin-inline-start:auto}
+.view{display:contents}
+.fine{margin:0;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.formula{margin:0;font:600 14.5px/1.6 var(--data);color:var(--accent)}
+.stage-ui .field input[type=range]{width:100%;margin:0}
+.stage-ui .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.dock{flex:none;display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:10px}
+.dock .group{min-width:0;gap:6px;padding:10px 14px}
+.box{background:var(--vessel)!important}
+#sCv,#mCv{display:block;width:100%;height:120px}
+/* readings */
+.ro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;align-items:baseline;margin:0;font-size:14px;line-height:1.3}
+.ro dt{color:var(--muted)}
+.ro dd{margin:0;font:600 14px/1.3 var(--data);text-align:end;font-variant-numeric:tabular-nums}
+.ro dd.big{font-size:19px;color:var(--accent)}
+.ro .full{grid-column:1/-1;text-align:start;margin-top:-5px}
+/* count the ways: takes the place of the box */
+.sheet{flex:1 1 auto;min-height:0;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.sheet h2{margin:0;font:700 16px/1.3 var(--body)}.sheet p{margin:0;font-size:15px;line-height:1.5}
+.sheet .fine{font-size:14.5px}
+.ways{display:flex;flex-wrap:wrap;gap:10px}
+.wcol{flex:1 1 7.5rem;min-width:0;border:1px solid var(--line);border-radius:var(--r-ctl);padding:8px;background:var(--bg-subtle);display:flex;flex-direction:column;gap:6px;align-items:center}
+.wcol.top{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.wcol h3{margin:0;font:500 13px/1.3 var(--data);color:var(--muted);text-align:center}
+.wcol .om{font:700 15px/1.2 var(--data)}
+.wcol svg{width:100%;max-width:130px;height:auto;display:block}
+.myth{background:var(--hint-bg);border:1px solid var(--hint-border);color:var(--hint-fg);border-radius:var(--r-ctl);padding:10px 12px}
+/* before and after */
+html.stage-ui .vessels{background:none;border:0;container-type:size;display:grid;grid-template-columns:1fr auto 1fr;place-items:center;border-radius:0;--w:min(50cqw - 26px,(100cqh - 36px)*4/3)}
+.vessel{margin:0;width:var(--w)}
+.vcap{display:flex;justify-content:space-between;align-items:center;gap:8px;height:34px}
+.vcap strong{font-size:15px}
+.vessel canvas{display:block;width:100%;aspect-ratio:4/3;background:var(--vessel);border:1px solid var(--vessel-line);border-radius:var(--r-card)}
+.midarrow{font-size:26px;line-height:1;color:var(--muted)}
+.badge{font:700 13.5px/1.2 var(--body);border-radius:var(--r-pill);padding:5px 11px;border:1px solid var(--line);background:var(--bg-subtle);color:var(--muted);white-space:nowrap}
+.pos.badge,.pos.banner{background:var(--pos-bg);color:var(--pos);border-color:var(--pos)}
+.neg.badge,.neg.banner{background:var(--neg-bg);color:var(--neg);border-color:var(--neg)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--muted)}
+.legend .k{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.35)}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.chip-b{min-height:40px;padding:5px 9px;text-align:start;background:var(--surface);border:1.5px solid var(--border-strong);border-radius:var(--r-ctl);color:var(--ink);font:700 13.5px/1.2 var(--body);cursor:pointer}
+.chip-b:hover{border-color:var(--accent);background:var(--bg-subtle)}
+.chip-b[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick button{min-height:44px;background:var(--surface);border:1.5px solid var(--border-strong);border-radius:var(--r-ctl);padding:7px 11px;text-align:start;display:flex;flex-direction:column;gap:2px;cursor:pointer;color:var(--ink);font-family:var(--body)}
+.pick b{font:700 16px/1.2 var(--data)}.pick span{font-size:13px;line-height:1.3;color:var(--muted)}
+.pick button:hover:not(:disabled){border-color:var(--accent)}
+.pick button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.pick button:disabled{cursor:default}
+.answered .pick span{display:none}
+.verdict{display:flex;flex-direction:column;gap:8px}.verdict .btn{align-self:flex-start}
+.banner{border-radius:var(--r-ctl);padding:8px 12px;font-weight:700;font-size:14.5px;line-height:1.4;border:1px solid var(--line)}
+.banner small{display:block;font-weight:400;color:var(--ink);font-size:14px;margin-top:1px}
+.ledger{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:5px 8px;align-items:center;font-size:14px;line-height:1.3}
+.ledger .h{font-size:13px;color:var(--muted)}
+.ledger .n{font-family:var(--data);text-align:end}.ledger .chg{font-weight:700;white-space:nowrap}
+.bars{grid-column:1/-1;display:grid;grid-template-columns:3.4rem minmax(0,1fr);gap:4px 8px;align-items:center;font-size:13px}
+.bar{height:12px;border-radius:3px;background:var(--muted);min-width:3px}
+.bar.after.pos{background:var(--pos)}.bar.after.neg{background:var(--neg)}
+#heatSvg,#chart{width:100%;height:auto;display:block}
+#heatSvg{max-width:420px;margin:0 auto}
+.dsbars{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;align-items:center;font-size:13px}
+.dsbars .lab{white-space:nowrap;font-variant-numeric:tabular-nums}
+.track{position:relative;height:16px;background:var(--bg-subtle);border-radius:4px}
+.track::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--muted)}
+.track .fill{position:absolute;top:3px;bottom:3px;border-radius:2px}
+.track .fill.pos{background:var(--pos);left:50%}.track .fill.neg{background:var(--neg);right:50%}
+.gline{font:500 14px/1.6 var(--data);background:var(--bg-subtle);border:1px solid var(--line);border-radius:var(--r-ctl);padding:7px 11px;overflow-wrap:anywhere}
+.chart text{font:14px var(--data);fill:var(--muted)}
+.chart .axis{stroke:var(--line)}.chart .zero{stroke:var(--ink);stroke-width:1.2}
+.chart .gline-path{stroke:var(--accent);stroke-width:2.4;fill:none}
+.chart .dot{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.chart .xmark{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}.chart .lbl{fill:var(--ink)}
+.locked{border:1px dashed var(--border-strong);border-radius:var(--r-ctl);padding:12px;color:var(--muted);font-size:14px;line-height:1.45}
+:is(.signs,.cases){border-collapse:collapse;width:100%;table-layout:fixed;font-size:13.5px;line-height:1.3}
+:is(.signs,.cases) :is(th,td){border:1px solid var(--line);padding:6px 5px;text-align:center;overflow-wrap:break-word}
+:is(.signs,.cases) th{background:var(--bg-subtle);font:600 13px/1.3 var(--data)}
+:is(.signs,.cases) :is(th:first-child){width:27%}
+.signs td.on{background:var(--accent-primary);color:var(--accent-on-primary);font-weight:700}
 /* challenge */
-.chal-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-@media (max-width: 860px) { .chal-grid { grid-template-columns: minmax(0, 1fr); } }
-.qtype { font-family: var(--font-mono); font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
-.qtext { font-size: 17px; font-weight: 600; margin: 0 0 10px; }
-.qdata { font-family: var(--font-mono); font-size: 14px; background: var(--surface2); border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; overflow-wrap: anywhere; }
-.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-@media (max-width: 480px) { .opts { grid-template-columns: 1fr; } }
-.opts button { background: var(--surface2); border: 2px solid var(--line); border-radius: 10px; padding: 12px; text-align: left; font-weight: 600; }
-.opts button:hover:not(:disabled) { border-color: var(--accent); }
-.opts button.right { border-color: var(--pos); background: var(--pos-bg); color: var(--pos); }
-.opts button.wrong { border-color: var(--neg); background: var(--neg-bg); color: var(--neg); }
-.opts button:disabled { cursor: default; }
-#cMsg { margin-top: 12px; }
-#cPlot { width: 100%; height: auto; display: block; margin-top: 10px; }
-#cPlot text { font-family: var(--font-mono); font-size: 10px; fill: var(--muted); }
-.cases { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
-.cases th, .cases td { border: 1px solid var(--line); padding: 7px 8px; text-align: center; overflow-wrap: anywhere; }
-.cases th { background: var(--surface2); font-family: var(--font-mono); font-weight: 500; font-size: .8125rem; }
-[hidden] { display: none !important; }
-@media (prefers-reduced-motion: no-preference) { .chip, .btn, .pick button { transition: border-color .15s, background .15s; } }
-#main{display:inherit;flex-direction:column;grid-template-columns:minmax(0,1fr);row-gap:inherit}
-</style>
-<link rel="stylesheet" href="site.css">
+.qtype{margin:0;font-weight:700;font-size:14px;color:var(--accent)}
+.qtext{margin:0;font-size:1.15rem;line-height:1.45;font-weight:700}
+.qdata{font:500 15px/1.6 var(--data);background:var(--bg-subtle);border:1px solid var(--line);border-radius:var(--r-ctl);padding:9px 12px;overflow-wrap:anywhere}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{min-height:48px;padding:10px 14px;border:1.5px solid var(--border-strong);border-radius:var(--r-ctl);background:var(--surface);color:var(--ink);font:700 15px/1.3 var(--body);text-align:start;cursor:pointer}
+.opts button:hover:not(:disabled){border-color:var(--accent);background:var(--bg-subtle)}
+.opts button:disabled{cursor:default}
+#cPlot{width:100%;max-width:480px;height:auto;display:block}#cPlot text{font:13px var(--data);fill:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ref{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start}
+/* your exercise */
+.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 18px}
+.exgrid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14.5px}.exgrid label.wide{grid-column:1/-1}
+.exgrid span{display:flex;align-items:center;gap:6px;font:600 14px var(--data);color:var(--muted)}
+.exgrid :is(input,select){font:600 16px var(--data);min-height:44px;padding:6px 10px;border:1.5px solid var(--border-strong);border-radius:var(--r-ctl);background:var(--surface);color:var(--ink);width:100%;min-width:0}
+.exgrid span input{width:8em}.exgrid select{font-family:var(--body)}
+.exgrid input[aria-invalid="true"]{border-color:var(--bad)}
+#exText{margin:0;font-size:16px;line-height:1.5}.exqs{margin:0;padding-inline-start:1.4em;display:flex;flex-direction:column;gap:4px}
+@media (min-width:861px) and (pointer:fine){html.stage-ui body .panel .field input[type=range]{height:24px;min-height:24px}html.stage-ui body .panel .group{gap:8px;padding-block:10px 11px}}
+@media (min-width:1700px){#sCv,#mCv{height:180px}.dock .fine,.banner small{font-size:15px}.wcol svg{max-width:170px}}
+@media (min-width:861px) and (max-height:760px){#sCv,#mCv{height:84px}.dock .group{padding-block:7px}#heatSvg{max-width:290px}#chart{max-width:300px;margin:0 auto}}
+@media (max-width:860px){
+ .cap .views{margin-inline-start:0;width:100%}.cap .val{margin-inline-start:0}
+ .dock{grid-template-columns:minmax(0,1fr)}
+ .chip-b,.stage-ui .views button,#wSeg button{min-height:44px}
+ html.stage-ui body .transport .btn{flex:1 1 40%}
+ html.stage-ui .vessels{aspect-ratio:auto;height:560px;max-height:none;grid-template-columns:minmax(0,1fr);--w:min(100cqw,(50cqh - 52px)*4/3)}
+ .midarrow{transform:rotate(90deg)}
+ .opts{gap:8px}.ref{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:480px){.opts{grid-template-columns:minmax(0,1fr)}}
+</style><link rel="stylesheet" href="site.css">
+</head><body>
 
-<div class="wrap">
-<style>.mk-home{display:flex;width:fit-content;align-items:center;gap:6px;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:inherit;opacity:.78;text-decoration:none;padding:8px 14px;border:1.5px solid currentColor;border-radius:999px;margin:0 0 6px}.mk-home:hover,.mk-home:focus-visible{opacity:1}</style><a class="mk-home" href="index.html"><span aria-hidden="true">&larr;</span> All simulations</a>
-  <header class="top">
-    <div>
-      <h1>Entropy Lab</h1>
-      <p class="lede">See why particles spread out: count the ways to arrange them. Then predict ΔS for real changes, and use ΔG = ΔH − TΔS to decide when a change happens on its own.</p>
-    </div>
-    <div class="score" id="score" aria-live="polite">Predictions right: 0 of 0</div>
-  </header>
+<header class="topbar">
+ <a class="tb-back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+ <h1>Entropy Lab</h1>
+ <span class="tb-tag">Chemistry · G11</span>
+ <span class="tb-space"></span>
+ <button class="tb-btn" type="button" data-tool="fs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Full screen</span></button>
+ <button class="tb-btn" type="button" data-tool="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span>Dark</span></button>
+</header>
 
-  <main id="main">
-  <div class="tabs" role="tablist" aria-label="Screens">
-    <button type="button" class="tab" role="tab" data-tab="spr" aria-selected="true">1 · Spreading out</button>
-    <button type="button" class="tab" role="tab" data-tab="chg" aria-selected="false">2 · Changes &amp; ΔG</button>
-    <button type="button" class="tab" role="tab" data-tab="chal" aria-selected="false">3 · Spontaneous?</button>
-    <button type="button" class="tab" role="tab" data-tab="ex" aria-selected="false">Your exercise</button>
-  </div>
-
-  <section id="p-spr" aria-label="Spreading out">
-    <div class="spr-grid">
-      <div class="spr-main">
-        <canvas id="sprCv" role="img" aria-label="Gas particles in a box with a removable wall"></canvas>
-        <div class="ctrls">
-          <button type="button" class="btn primary" id="wallBtn">Remove the wall</button>
-          <button type="button" class="btn" id="sprReset">Start again: all on the left</button>
-          <label class="mini" for="nRange">Particles <input type="range" id="nRange" min="2" max="40" step="1" value="10"><output id="nOut" for="nRange">10</output></label>
-        </div>
-        <div class="card">
-          <p class="eyebrow">Entropy over time · S = k ln Ω</p>
-          <canvas id="sCv" role="img" aria-label="Graph of entropy against time"></canvas>
-          <p class="fine" id="sNote" style="margin-top:6px">Remove the wall and watch S climb to the dashed line (the most spread-out split), then wobble there. It never goes back down on its own.</p>
-        </div>
-      </div>
-      <aside class="spr-side">
-        <div class="card">
-          <p class="eyebrow">Right now</p>
-          <dl class="ro">
-            <dt>Left · Right</dt><dd id="rLR">10 · 0</dd>
-            <dt>Ways to arrange, Ω</dt><dd class="big" id="rW">1</dd>
-            <dt>Entropy, S / k = ln Ω</dt><dd id="rS">0.00</dd>
-            <dt>Most possible ways</dt><dd id="rMax">252</dd>
-            <dt>Chance all are back on the left</dt><dd id="rP">1 in 1,024</dd>
-          </dl>
-          <p class="formula">Ω = N! ÷ (N<sub>left</sub>! × N<sub>right</sub>!)</p>
-        </div>
-        <div class="card">
-          <p class="eyebrow">How likely is each split?</p>
-          <canvas id="mCv" role="img" aria-label="Bar chart of the number of ways for each split"></canvas>
-          <p class="fine" style="margin-top:6px">Bars: share of all arrangements with that many particles on the left. Dots: how often the box was really in that split (counted from 4 s after you removed the wall, once the gas has spread).</p>
-        </div>
-      </aside>
-    </div>
-
-    <section class="card" id="waysCard" style="margin-top:18px" aria-labelledby="wTitle">
-      <p class="eyebrow">Count the ways</p>
-      <h2 id="wTitle">Every arrangement of a few labelled particles</h2>
-      <p class="hint" style="margin:4px 0 10px;color:var(--muted)">Each small box is one arrangement (a microstate). Columns group them by how many are on the left (the macrostate).
-        <span class="seg" id="wSeg" role="group" aria-label="Number of particles" style="margin-left:6px;vertical-align:middle"><button type="button" data-w="2">2</button><button type="button" data-w="3">3</button><button type="button" data-w="4" aria-pressed="true">4</button><button type="button" data-w="5">5</button></span></p>
-      <div class="ways" id="ways"></div>
-      <p class="fine" id="waysNote" style="margin-top:10px;font-size:14px;color:var(--fg)"></p>
-      <p class="myth" style="margin-top:10px"><b>Not “messiness”.</b> Entropy is not about looking untidy. It counts how many arrangements of particles (and their energy) give the same thing we observe. The spread-out state wins because it has the most ways, not because nature likes mess.</p>
+<main class="screens" id="main">
+<!-- ===== SPREADING OUT ===== -->
+<section class="screen" id="p-spr" data-screens="spr">
+ <div class="play">
+  <div class="cap"><h2>A gas in a box with a wall</h2><div class="seg views" role="group" aria-label="What to show"><button type="button" data-v="lab" aria-pressed="true">Lab</button><button type="button" data-v="ways" aria-pressed="false">Count the ways</button></div></div>
+  <div class="view" data-view="lab">
+   <div class="scene box"><canvas id="sprCv" role="img" aria-label="Gas particles in a box with a removable wall"></canvas></div>
+   <div class="transport" id="sprBar">
+    <button type="button" class="btn primary" id="wallBtn">Remove the wall</button>
+    <button type="button" class="btn" id="sprReset">Start again</button>
+   </div>
+   <div class="dock">
+    <section class="group"><h2>Entropy over time: S = k ln Ω</h2>
+     <canvas id="sCv" role="img" aria-label="Graph of entropy against time"></canvas>
+     <p class="fine" id="sNote">Remove the wall. S climbs to the dashed line (the most spread-out split) and wobbles there.</p>
     </section>
+    <section class="group"><h2>How likely is each split?</h2>
+     <canvas id="mCv" role="img" aria-label="Bar chart of the number of ways for each split"></canvas>
+     <p class="fine">Bars: share of all arrangements. Dots: how often the box was really in that split (counted from 4 s after you remove the wall).</p>
+    </section>
+   </div>
+  </div>
+  <div class="sheet" id="waysCard" data-view="ways" hidden>
+   <div class="row"><h2 id="wTitle">Every arrangement of a few labelled particles</h2><span class="seg" id="wSeg" role="group" aria-label="Number of particles"><button type="button" data-w="2">2</button><button type="button" data-w="3">3</button><button type="button" data-w="4" aria-pressed="true">4</button><button type="button" data-w="5">5</button></span></div>
+   <p>Each small box is one arrangement (a microstate). Columns group them by how many are on the left (the macrostate).</p>
+   <div class="ways" id="ways"></div>
+   <p id="waysNote"></p>
+   <p class="myth"><b>Not “messiness”.</b> Entropy is not about looking untidy. It counts how many arrangements of particles (and their energy) give the same thing we observe. The spread-out state wins because it has the most ways, not because nature likes mess.</p>
+  </div>
+ </div>
+ <aside class="panel">
+  <section class="group"><h2>The box</h2>
+   <div class="field"><div class="field-head"><label for="nRange">Particles</label><output id="nOut" for="nRange">10</output></div><input type="range" id="nRange" min="2" max="40" step="1" value="10"></div>
+   <p class="fine">They all start on the left. More particles: going back to the left gets much less likely.</p>
   </section>
+  <section class="group"><h2>Right now</h2>
+   <dl class="ro">
+    <dt>Left · Right</dt><dd id="rLR">10 · 0</dd>
+    <dt>Ways to arrange, Ω</dt><dd class="big" id="rW">1</dd>
+    <dt>Entropy, S / k = ln Ω</dt><dd id="rS">0.00</dd>
+    <dt class="full" style="margin-top:0">Most possible ways</dt><dd class="full" id="rMax">252</dd>
+    <dt class="full" style="margin-top:0">Chance all are back on the left</dt><dd class="full" id="rP">1 in 1,024</dd>
+   </dl>
+   <p class="formula">Ω = N! ÷ (N<sub>left</sub>! × N<sub>right</sub>!)</p>
+  </section>
+ </aside>
+</section>
 
-  <div id="p-chg" hidden>
-  <div class="app">
-    <nav class="picker" aria-label="Choose a change">
-      <p class="eyebrow">Choose a change</p>
-      <div class="chips" id="chips"></div>
-    </nav>
-
-    <section class="work" aria-label="Simulation">
-      <div class="eqline">
-        <h2 id="eqName">Ice melts</h2>
-        <div class="eq" id="eq"></div>
-      </div>
-
-      <div class="stage">
-        <figure class="vessel">
-          <div class="vcap"><strong>Before</strong><span class="sub" id="subB"></span></div>
-          <canvas id="cB" role="img" aria-label="Before"></canvas>
-        </figure>
-        <div class="midarrow" aria-hidden="true">→</div>
-        <figure class="vessel">
-          <div class="vcap"><strong>After</strong><span class="badge" id="badgeA">ΔS = ?</span></div>
-          <canvas id="cA" role="img" aria-label="After"></canvas>
-        </figure>
-      </div>
-
-      <div class="legend">
-        <span id="legend" style="display:contents"></span>
-        <span class="tools"><button type="button" class="btn" id="playBtn">Pause</button></span>
-      </div>
-
-      <section class="card" id="predictCard" aria-labelledby="pTitle">
-        <p class="eyebrow">Predict</p>
-        <h2 id="pTitle">Does the number of ways to arrange the particles go up or down?</h2>
-        <p class="hint">Look at how many particles there are, which are gas, and how freely they can move.</p>
-        <div class="pick" id="pick">
-          <button type="button" id="pPos" aria-pressed="false"><b>ΔS &gt; 0</b><span>Entropy increases: more arrangements</span></button>
-          <button type="button" id="pNeg" aria-pressed="false"><b>ΔS &lt; 0</b><span>Entropy decreases: fewer arrangements</span></button>
-        </div>
-        <div class="verdict" id="verdict" hidden aria-live="polite">
-          <div class="banner" id="banner"></div>
-          <div class="ledger" id="ledger"></div>
-          <div><button type="button" class="btn primary" id="nextBtn">Next change →</button></div>
-        </div>
-      </section>
-
-      <section class="card" id="energyCard" aria-labelledby="eTitle">
-        <p class="eyebrow">Energy</p>
-        <h2 id="eTitle">What the heat flow does</h2>
-        <div class="energy-grid">
-          <div class="heat">
-            <svg id="heatSvg" viewBox="0 0 340 100" role="img" aria-label="Heat flow between system and surroundings"></svg>
-            <p class="fine heat-note" id="heatNote"></p>
-            <div class="slider">
-              <label for="tRange"><span>Temperature</span><output id="tOut" for="tRange">298 K · 25 °C</output></label>
-              <input type="range" id="tRange" min="200" max="1500" step="1" value="298">
-              <p class="fine" id="tNote">Raise the temperature and watch the particles speed up.</p>
-            </div>
-          </div>
-          <div id="gibbsCol">
-            <div class="locked" id="lockedNote">Make your prediction to unlock the entropy numbers and the free energy chart.</div>
-            <div id="gibbs" hidden>
-              <div class="dsbars" id="dsbars"></div>
-              <div class="gline" id="gline"></div>
-              <div class="banner" id="gverdict"></div>
-            </div>
-          </div>
-        </div>
-        <div id="gibbsBottom" hidden style="margin-top:16px">
-          <div class="energy-grid">
-            <div class="chart"><svg id="chart" viewBox="0 0 360 190" role="img" aria-label="ΔG against temperature"></svg></div>
-            <div>
-              <table class="signs" id="signs"></table>
-              <p class="fine" id="srcNote" style="margin-top:8px"></p>
-            </div>
-          </div>
-        </div>
-      </section>
-    </section>
+<!-- ===== CHANGES AND ΔG ===== -->
+<section class="screen" id="p-chg" data-screens="chg" hidden>
+ <div class="play">
+  <div class="cap"><h2 id="eqName">Ice melts</h2><span class="eq" id="eq"></span><span class="val" id="score" aria-live="polite">Predictions right: 0 of 0</span></div>
+  <div class="scene vessels">
+   <figure class="vessel"><div class="vcap"><strong>Before</strong><span class="sub" id="subB"></span></div><canvas id="cB" role="img" aria-label="Before"></canvas></figure>
+   <div class="midarrow" aria-hidden="true">→</div>
+   <figure class="vessel"><div class="vcap"><strong>After</strong><span class="badge" id="badgeA">ΔS = ?</span></div><canvas id="cA" role="img" aria-label="After"></canvas></figure>
   </div>
+  <div class="transport"><button type="button" class="btn go" id="playBtn">Pause</button><button type="button" class="btn" id="nextBtn">Next change →</button><span class="legend" id="legend"></span></div>
+  <div class="dock" style="--n:3">
+   <section class="group" id="predictCard" aria-labelledby="pTitle">
+    <h2 id="pTitle">Predict: do the ways to arrange the particles go up or down?</h2>
+    <p class="fine" id="pHint">Look at how many particles there are, which are gas, and how freely they can move.</p>
+    <div class="pick" id="pick">
+     <button type="button" id="pPos" aria-pressed="false"><b>ΔS &gt; 0</b><span>Entropy increases: more arrangements</span></button>
+     <button type="button" id="pNeg" aria-pressed="false"><b>ΔS &lt; 0</b><span>Entropy decreases: fewer arrangements</span></button>
+    </div>
+    <div class="verdict" id="verdict" hidden aria-live="polite">
+     <div class="banner" id="banner"></div>
+    </div>
+   </section>
+   <section class="group" id="energyCard" aria-labelledby="eTitle">
+    <h2 id="eTitle">What the heat flow does</h2>
+    <svg id="heatSvg" viewBox="0 6 340 92" role="img" aria-label="Heat flow between system and surroundings"></svg>
+    <p class="fine" id="heatNote"></p>
+    <div class="dsbars" id="dsbars" data-g hidden></div>
+   </section>
+   <section class="group"><h2>Free energy, ΔG</h2>
+    <div class="locked" id="lockedNote"></div>
+    <div class="chart" data-g hidden><svg id="chart" viewBox="0 0 360 200" role="img" aria-label="ΔG against temperature"></svg></div>
+   </section>
   </div>
+ </div>
+ <aside class="panel">
+  <section class="group" aria-label="Choose a change"><h2>Choose a change</h2><div class="chips" id="chips"></div></section>
+  <section class="group">
+   <div class="field"><div class="field-head"><label for="tRange">Temperature</label><output id="tOut" for="tRange">298 K</output></div><input type="range" id="tRange" min="200" max="1500" step="1" value="298"></div>
+   <p class="fine"><b id="tC">25 °C</b> · <span id="tNote"></span></p>
+  </section>
+  <section class="group" data-g hidden><h2>ΔG = ΔH − TΔS</h2>
+   <div class="gline" id="gline"></div>
+   <div class="banner" id="gverdict"></div>
+   <table class="signs" id="signs"></table>
+   <p class="fine" id="srcNote"></p>
+  </section>
+  <section class="group" id="ledgerCard" hidden><h2>Count the particles</h2><div class="ledger" id="ledger"></div></section>
+ </aside>
+</section>
 
-  <section id="p-ex" hidden aria-label="Your exercise">
-    <div class="card">
-      <div class="exhead"><h2 style="margin:0">Your exercise, solved in the lab</h2><span class="exbtns"><button type="button" class="btn" id="exEg">Example</button><button type="button" class="btn primary" id="exSolve">▶ Solve it in the lab</button></span></div>
-      <div class="exkind" role="group" aria-label="Kind of exercise"><button type="button" class="btn" data-exk="g" aria-pressed="true">ΔG = ΔH − TΔS</button><button type="button" class="btn" data-exk="w" aria-pressed="false">Ways Ω and S = k ln Ω</button></div>
+<!-- ===== SPONTANEOUS? ===== -->
+<section class="screen solo" id="p-chal" data-screens="chal" hidden>
+ <div class="solo-in">
+  <section class="group">
+   <div class="gh"><p class="qtype" id="cType">Question</p><span class="val" id="cScore">Score 0 / 0 · streak 0</span></div>
+   <p class="qtext" id="cQ"></p>
+   <div class="qdata" id="cData" hidden></div>
+   <div class="opts" id="cOpts"></div>
+   <div class="banner" id="cMsg" hidden aria-live="polite"></div>
+   <svg id="cPlot" viewBox="0 0 360 170" role="img" aria-label="ΔG against temperature" hidden></svg>
+   <div class="row"><button type="button" class="btn primary" id="cNext">Next question →</button></div>
+  </section>
+  <section class="group"><h2>Reference</h2>
+   <div class="ref">
+    <div><p class="formula">ΔG = ΔH − TΔS<br>ΔS in J/K ÷ 1000 → kJ/K<br>ΔG &lt; 0 → spontaneous</p></div>
+    <table class="cases">
+     <tr><th></th><th>ΔS &gt; 0</th><th>ΔS &lt; 0</th></tr>
+     <tr><th>ΔH &lt; 0</th><td>always</td><td>low T only</td></tr>
+     <tr><th>ΔH &gt; 0</th><td>high T only</td><td>never</td></tr>
+    </table>
+   </div>
+   <p class="fine">Switch point (when ΔH and ΔS have the same sign): T = ΔH ÷ ΔS, with ΔH in J.</p>
+   <p class="fine">ΔS &gt; 0 clues: solid → liquid → gas, a solid dissolving, more moles of gas in the products.</p>
+  </section>
+ </div>
+</section>
+
+<!-- ===== YOUR EXERCISE ===== -->
+<section class="screen solo" id="p-ex" data-screens="ex" hidden>
+ <div class="solo-in">
+  <section class="group">
+   <div class="gh"><h2>Your exercise, solved in the lab</h2><span class="row"><button type="button" class="btn" id="exEg">Example</button><button type="button" class="btn primary" id="exSolve">Solve it in the lab</button></span></div>
+   <div class="row" role="group" aria-label="Kind of exercise"><button type="button" class="btn small" data-exk="g" aria-pressed="true">ΔG = ΔH − TΔS</button><button type="button" class="btn small" data-exk="w" aria-pressed="false">Ways Ω and S = k ln Ω</button></div>
       <div class="exgrid" data-exf="g">
         <label class="wide">Reaction <select id="exR"></select></label>
         <label class="wide" id="exEqL" hidden>Equation (only for the label) <input id="exEq" type="text" value="2SO₂(g) + O₂(g) → 2SO₃(g)" autocomplete="off"></label>
@@ -390,41 +295,18 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
         <label>Number of particles N <span><input id="exN" inputmode="numeric" value="10"></span></label>
         <label>Particles on the left <span><input id="exNL" inputmode="numeric" value="5"></span></label>
       </div>
-      <p class="fine" id="exMsg"></p>
-    </div>
-    <div class="card" style="margin-top:14px"><p class="eyebrow">Your exercise</p><p id="exText" style="margin:6px 0"></p><ol id="exQs" class="exqs"></ol></div>
+   <p class="fine" id="exMsg"></p>
   </section>
+  <section class="group"><h2>Your exercise</h2><p id="exText"></p><ol id="exQs" class="exqs"></ol></section>
+ </div>
+</section>
+</main>
 
-  <section id="p-chal" hidden aria-label="Spontaneous? challenge">
-    <div class="chal-grid">
-      <div class="card">
-        <p class="qtype" id="cType">Question</p>
-        <p class="qtext" id="cQ"></p>
-        <div class="qdata" id="cData" hidden></div>
-        <div class="opts" id="cOpts"></div>
-        <div class="banner" id="cMsg" hidden aria-live="polite"></div>
-        <svg id="cPlot" viewBox="0 0 360 170" role="img" aria-label="ΔG against temperature" hidden></svg>
-        <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
-          <button type="button" class="btn primary" id="cNext">Next question →</button>
-          <span class="score" id="cScore">Score 0 / 0 · streak 0</span>
-        </div>
-      </div>
-      <aside class="card">
-        <p class="eyebrow">Reference</p>
-        <p class="formula" style="margin-top:0">ΔG = ΔH − TΔS<br>ΔS in J/K ÷ 1000 → kJ/K<br>ΔG &lt; 0 → spontaneous</p>
-        <table class="cases" style="margin-top:12px">
-          <tr><th></th><th>ΔS &gt; 0</th><th>ΔS &lt; 0</th></tr>
-          <tr><th>ΔH &lt; 0</th><td>always</td><td>low T only</td></tr>
-          <tr><th>ΔH &gt; 0</th><td>high T only</td><td>never</td></tr>
-        </table>
-        <p class="fine" style="margin-top:10px">Switch point (when ΔH and ΔS have the same sign): T = ΔH ÷ ΔS, with ΔH in J.</p>
-        <p class="fine" style="margin-top:8px">ΔS &gt; 0 clues: solid → liquid → gas, a solid dissolving, more moles of gas in the products.</p>
-      </aside>
-    </div>
-  </section>
-  </main>
-</div>
-
+<script>
+/* links made before this page had its own screens (#intro, #lab, #game) still open the right one */
+(function(){var m={intro:'spr',lab:'spr',game:'chal'}[location.hash.slice(1)];if(m)history.replaceState(null,'',location.pathname+location.search+'#'+m)})();
+window.LAB={screens:[{id:'spr',name:'Spreading out'},{id:'chg',name:'Changes & ΔG'},{id:'chal',name:'Spontaneous?'},{id:'ex',name:'Your exercise'}]};
+</script>
 <script src="parts.js"></script>
 <script>
 (function () {
@@ -629,8 +511,8 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
       }
       ctx.restore();
     });
-    ctx.fillStyle = "#9FB0C8"; ctx.font = "500 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left"; ctx.textBaseline = "top";
-    ctx.fillText("T = " + Math.round(P.T || Tcur) + " K", 10, 8);
+    ctx.fillStyle = "#9FB0C8"; ctx.font = "600 16px 'IBM Plex Mono', monospace"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillText("T = " + Math.round(P.T || Tcur) + " K", 12, 10);
   }
 
   /* ---------- sizing / loop ---------- */
@@ -645,15 +527,15 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
   var tAcc = 0, last = 0, raf = 0;
   function paint() { draw(cB, st.panels.b, st.T); draw(cA, st.panels.a, st.T); }
   function frame(ts) {
-    var dt = Math.min(.05, (ts - last) / 1000 || .016); last = ts; tAcc += dt;
-    update(st.panels.b, dt, tAcc, st.T); update(st.panels.a, dt, tAcc, st.T); paint();
+    var dt = Math.max(0, Math.min(.05, (ts - last) / 1000 || .016)); last = ts;
+    if (!$("#p-chg").hidden) { tAcc += dt; update(st.panels.b, dt, tAcc, st.T); update(st.panels.a, dt, tAcc, st.T); paint(); }
     raf = st.playing ? requestAnimationFrame(frame) : 0;
   }
   function run() { cancelAnimationFrame(raf); raf = 0; if (st.playing) { last = performance.now(); raf = requestAnimationFrame(frame); } else paint(); }
   $("#playBtn").addEventListener("click", function () {
     st.playing = !st.playing; this.textContent = st.playing ? "Pause" : "Play"; run();
   });
-  if (window.ResizeObserver) new ResizeObserver(fit).observe($(".stage"));
+  if (window.ResizeObserver) new ResizeObserver(fit).observe($(".vessels"));
   window.addEventListener("resize", fit);
 
   /* ---------- stats for the ledger ---------- */
@@ -668,11 +550,14 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
     return Object.keys(o).map(function (k) { return o[k] + " × " + k; }).join(", ");
   }
 
+  /* the numbers and the chart stay hidden until there is a prediction */
+  function showG(on) { document.querySelectorAll("[data-g]").forEach(function (e) { e.hidden = !on; }); }
+
   /* ---------- build UI for a change ---------- */
   function select(i) {
     st.i = i; st.pred = null; var s = sc();
     st.panels = { b: makePanel(s.before), a: makePanel(s.after) };
-    document.querySelectorAll(".chip").forEach(function (b, k) { b.setAttribute("aria-current", k === i ? "true" : "false"); });
+    document.querySelectorAll(".chip-b").forEach(function (b, k) { b.setAttribute("aria-current", k === i ? "true" : "false"); });
     $("#eqName").textContent = s.name; $("#eq").textContent = s.eq;
     var cool = s.dH === null;
     $("#subB").textContent = "";
@@ -687,8 +572,8 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
     var b = $("#badgeA"); b.className = "badge"; b.textContent = "ΔS = ?";
     $("#pPos").disabled = $("#pNeg").disabled = false;
     $("#pPos").setAttribute("aria-pressed", "false"); $("#pNeg").setAttribute("aria-pressed", "false");
-    $("#verdict").hidden = true;
-    $("#gibbs").hidden = true; $("#gibbsBottom").hidden = true; $("#lockedNote").hidden = false;
+    $("#verdict").hidden = true; $("#ledgerCard").hidden = true; $("#pHint").hidden = false; $("#predictCard").classList.remove("answered");
+    showG(false); $("#lockedNote").hidden = false;
     $("#lockedNote").textContent = cool ? "Make your prediction to see the verdict. This change has no ΔH or ΔS values to calculate with, since only the temperature changes."
                                         : "Make your prediction to unlock the entropy numbers and the free energy chart.";
     var tr = $("#tRange"); tr.disabled = cool;
@@ -705,13 +590,13 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
       ? '<path d="M128 52 H206" stroke="var(--accent)" stroke-width="4" fill="none"/><path d="M206 42 L224 52 L206 62 Z" fill="var(--accent)"/>'
       : '<path d="M212 52 H134" stroke="var(--accent)" stroke-width="4" fill="none"/><path d="M134 42 L116 52 L134 62 Z" fill="var(--accent)"/>';
     $("#heatSvg").innerHTML =
-      '<rect x="6" y="26" width="108" height="52" rx="8" fill="var(--surface2)" stroke="var(--line)"/>' +
-      '<text x="60" y="56" text-anchor="middle" style="fill:var(--fg);font-size:13px;font-family:var(--font-body);font-weight:600">System</text>' +
-      '<rect x="226" y="26" width="108" height="52" rx="8" fill="var(--surface2)" stroke="var(--line)"/>' +
-      '<text x="280" y="56" text-anchor="middle" style="fill:var(--fg);font-size:13px;font-family:var(--font-body);font-weight:600">Surroundings</text>' +
+      '<rect x="6" y="26" width="108" height="52" rx="8" fill="var(--bg-subtle)" stroke="var(--line)"/>' +
+      '<text x="60" y="56" text-anchor="middle" style="fill:var(--ink);font-size:14px;font-family:var(--body);font-weight:700">System</text>' +
+      '<rect x="226" y="26" width="108" height="52" rx="8" fill="var(--bg-subtle)" stroke="var(--line)"/>' +
+      '<text x="280" y="56" text-anchor="middle" style="fill:var(--ink);font-size:14px;font-family:var(--body);font-weight:700">Surroundings</text>' +
       arrow +
-      '<text x="170" y="22" text-anchor="middle" style="fill:var(--fg);font-size:11.5px;font-family:var(--font-mono)">' + lab + "</text>" +
-      '<text x="170" y="92" text-anchor="middle" style="fill:var(--muted);font-size:11px;font-family:var(--font-mono)">' + (out ? "exothermic" : "endothermic") + "</text>";
+      '<text x="170" y="22" text-anchor="middle" style="fill:var(--ink);font-size:14px;font-family:var(--data)">' + lab + "</text>" +
+      '<text x="170" y="92" text-anchor="middle" style="fill:var(--muted);font-size:14px;font-family:var(--data)">' + (out ? "exothermic" : "endothermic") + "</text>";
     $("#heatNote").textContent = out
       ? "The surroundings gain energy and warm up. Their particles move faster, so the surroundings gain entropy (ΔS of the surroundings > 0)."
       : "The surroundings lose energy and cool down. Their particles move more slowly, so the surroundings lose entropy (ΔS of the surroundings < 0).";
@@ -731,9 +616,9 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
     var bn = $("#banner"); bn.className = "banner " + (real > 0 ? "pos" : "neg");
     bn.innerHTML = (ok ? "Correct. " : "Not this time. ") + "ΔS " + (real > 0 ? "> 0" : "< 0") + ".<small></small>";
     bn.querySelector("small").textContent = s.why;
-    ledger(); $("#verdict").hidden = false;
+    ledger(); $("#verdict").hidden = false; $("#ledgerCard").hidden = false; $("#pHint").hidden = true; $("#predictCard").classList.add("answered");
     $("#lockedNote").hidden = true;
-    if (s.dH !== null) { $("#gibbs").hidden = false; $("#gibbsBottom").hidden = false; gibbs(); }
+    if (s.dH !== null) { showG(true); gibbs(); }
     else { $("#lockedNote").hidden = false; $("#lockedNote").textContent = "Only the temperature changes here, so there are no ΔH or ΔS values to calculate with. The particles have less energy to share out, so ΔS < 0."; }
   }
   $("#pPos").addEventListener("click", function () { predict(1); });
@@ -746,11 +631,11 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
       var c = y > x ? more : y < x ? less : same;
       rows.push('<div>' + label + '</div><div class="n">' + x + '</div><div aria-hidden="true">→</div><div class="n">' + y + '</div><div class="chg">' + c + "</div>");
     }
-    row("Particles in the system", a.total, z.total, "↑ more", "↓ fewer", "= same");
+    row("All particles", a.total, z.total, "↑ more", "↓ fewer", "= same");
     row("Gas particles", a.gas, z.gas, "↑ more", "↓ fewer", "= same");
     if (a.T !== null) row("Temperature (K)", a.T, z.T, "↑ higher", "↓ lower", "= same");
     var mx = Math.max(a.score, z.score), sg = z.score > a.score ? "pos" : "neg";
-    var h = '<div class="h">Measure</div><div class="h" style="text-align:right">Before</div><div></div><div class="h" style="text-align:right">After</div><div class="h">Change</div>' + rows.join("") +
+    var h = '<div class="h"></div><div class="h">Before</div><div></div><div class="h">After</div><div class="h"></div>' + rows.join("") +
       '<div class="bars"><span>Before</span><span class="bar" style="width:' + (a.score / mx * 100) + '%"></span>' +
       '<span>After</span><span class="bar after ' + sg + '" style="width:' + (z.score / mx * 100) + '%"></span></div>' +
       '<p class="fine" style="grid-column:1/-1">Bars show a teaching estimate of disorder: how many particles there are and how freely they move (solid 1, liquid 3, gas 10 per particle).</p>';
@@ -788,7 +673,7 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
       "<tr><th>ΔH &gt; 0</th>" + td(true, true, "Spontaneous at high T") + td(true, false, "Never spontaneous") + "</tr>";
   }
   function chart(s, cross) {
-    var W = 360, Hh = 190, ml = 46, mr = 12, mt = 22, mb = 30, x0 = 200, x1 = 1500, dS = s.dS / 1000;
+    var W = 360, Hh = 200, ml = 54, mr = 12, mt = 24, mb = 40, x0 = 200, x1 = 1500, dS = s.dS / 1000;
     function G(T) { return s.dH - T * dS; }
     var g1 = G(x0), g2 = G(x1), lo = Math.min(g1, g2, 0), hi = Math.max(g1, g2, 0), step = nice((hi - lo) / 4 || 1);
     lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
@@ -797,15 +682,15 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
     var o = "";
     for (var g = lo; g <= hi + 1e-9; g += step) {
       o += '<line class="' + (Math.abs(g) < 1e-9 ? "zero" : "axis") + '" x1="' + ml + '" x2="' + (W - mr) + '" y1="' + Y(g) + '" y2="' + Y(g) + '"/>' +
-           '<text x="' + (ml - 5) + '" y="' + (Y(g) + 3.5) + '" text-anchor="end">' + (Math.abs(g) < 1e-9 ? "0" : Number(g.toPrecision(3))) + "</text>";
+           '<text x="' + (ml - 5) + '" y="' + (Y(g) + 5) + '" text-anchor="end">' + (Math.abs(g) < 1e-9 ? "0" : Number(g.toPrecision(3))) + "</text>";
     }
     [200, 500, 800, 1100, 1400].forEach(function (T) {
       o += '<line class="axis" x1="' + X(T) + '" x2="' + X(T) + '" y1="' + mt + '" y2="' + (Hh - mb) + '"/>' +
-           '<text x="' + X(T) + '" y="' + (Hh - mb + 13) + '" text-anchor="middle">' + T + "</text>";
+           '<text x="' + X(T) + '" y="' + (Hh - mb + 17) + '" text-anchor="' + (T === 200 ? "start" : "middle") + '">' + T + "</text>";
     });
-    o += '<text x="' + ((ml + W - mr) / 2) + '" y="' + (Hh - 3) + '" text-anchor="middle">Temperature (K)</text>' +
-         '<text x="' + ml + '" y="10">ΔG (kJ)</text>' +
-         '<text x="' + (W - mr - 4) + '" y="' + (mt + 10) + '" text-anchor="end">ΔG &gt; 0  not spontaneous</text>' +
+    o += '<text x="' + ((ml + W - mr) / 2) + '" y="' + (Hh - 5) + '" text-anchor="middle">Temperature (K)</text>' +
+         '<text x="' + ml + '" y="14">ΔG (kJ)</text>' +
+         '<text x="' + (W - mr - 4) + '" y="' + (mt + 14) + '" text-anchor="end">ΔG &gt; 0  not spontaneous</text>' +
          '<text x="' + (W - mr - 4) + '" y="' + (Hh - mb - 5) + '" text-anchor="end">ΔG &lt; 0  spontaneous</text>';
     o += '<path class="gline-path" d="M' + X(x0) + " " + Y(g1) + " L" + X(x1) + " " + Y(g2) + '"/>';
     if (cross !== null && cross >= x0 && cross <= x1) {
@@ -819,7 +704,7 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
   /* ---------- temperature slider ---------- */
   $("#tRange").addEventListener("input", function () {
     st.T = +this.value;
-    $("#tOut").textContent = st.T + " K · " + Math.round(st.T - 273.15) + " °C";
+    $("#tOut").textContent = st.T + " K"; $("#tC").textContent = String(Math.round(st.T - 273.15)).replace("-", "−") + " °C";
     if (!st.playing) paint();
     if (st.pred !== null && sc().dH !== null) gibbs();
   });
@@ -827,8 +712,7 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
   /* ---------- init ---------- */
   var chips = $("#chips");
   SC.forEach(function (s, i) {
-    var b = document.createElement("button"); b.type = "button"; b.className = "chip";
-    b.innerHTML = '<span class="chip-name">' + s.name + '</span><span class="chip-eq">' + s.eq + "</span>";
+    var b = document.createElement("button"); b.type = "button"; b.className = "chip-b"; b.textContent = s.name; b.title = s.eq;
     b.addEventListener("click", function () { select(i); });
     chips.appendChild(b);
   });
@@ -845,18 +729,23 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
 
-  /* tabs */
+  /* screens: lab-guide.js shows them; the first one can show the box or "Count the ways" in the same place */
   var current = "spr";
-  document.querySelectorAll(".tab").forEach(function (b) {
-    b.addEventListener("click", function () {
-      current = b.dataset.tab;
-      document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
-      ["spr", "chg", "chal", "ex"].forEach(function (t) { $("#p-" + t).hidden = t !== current; });
-      $("#score").hidden = current !== "chg";
-      if (current === "spr") fitSpr();
-      window.dispatchEvent(new Event("resize"));
-    });
-  });
+  function view(v) {
+    document.querySelectorAll("#p-spr [data-view]").forEach(function (e) { e.hidden = e.dataset.view !== v; });
+    document.querySelectorAll("#p-spr .views button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === v)); });
+    if (v === "lab") fitSpr();
+  }
+  document.querySelectorAll("#p-spr .views button").forEach(function (b) { b.addEventListener("click", function () { view(b.dataset.v); }); });
+  LAB.onScreen = function (id) { current = id; if (id === "spr") view("lab"); };
+  /* the round Reset button: put this screen back to the start */
+  LAB.reset = function () {
+    function set(e, v, ev) { e.value = v; e.dispatchEvent(new Event(ev || "input", { bubbles: true })); }
+    if (current === "spr") { view("lab"); ways(4); set($("#nRange"), 10); }
+    else if (current === "chg") { var E = window.__ENTG; E.st.right = E.st.total = 0; $("#score").textContent = "Predictions right: 0 of 0"; E.select(0); set($("#tRange"), 298); }
+    else if (current === "chal") { C.right = C.n = C.streak = 0; $("#cScore").textContent = "Score 0 / 0 · streak 0"; show(); }
+    else { document.querySelectorAll("#p-ex input").forEach(function (e) { e.value = e.defaultValue; }); set($("#exR"), String(window.__ENTG.SC.findIndex(function (s) { return s.id === "caco3"; })), "change"); document.querySelector('[data-exk="g"]').click(); }
+  };
 
   /* ---- maths ---- */
   var LF = [0]; for (var i = 1; i <= 60; i++) LF[i] = LF[i - 1] + Math.log(i);
@@ -865,7 +754,7 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
   function big(x) { return x < 1e7 ? Math.round(x).toLocaleString("en-US") : x.toExponential(2).replace("e+", " × 10^"); }
 
   /* ---- particle box ---- */
-  var BW = 800, BH = 400, MID = 400, R = 13;
+  var BW = 800, BH = 400 /* follows the shape of the scene */, MID = 400, R = 13;
   var S = { N: 10, wall: true, p: [], hist: [], freq: [], samples: 0, t: 0, acc: 0, everOpen: false };
   var cv = $("#sprCv"), ctx = cv.getContext("2d"), sCv = $("#sCv"), sx = sCv.getContext("2d"), mCv = $("#mCv"), mx = mCv.getContext("2d");
   function reset() {
@@ -915,11 +804,11 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
     $("#rMax").textContent = big(W(N, m)) + "  (S/k = " + lnW(N, m).toFixed(2) + ")";
     $("#rP").textContent = "1 in " + big(Math.pow(2, N));
   }
-  function fitOne(c, ratio) {
-    var w = Math.max(200, c.getBoundingClientRect().width), d = window.devicePixelRatio || 1;
-    c.width = Math.round(w * d); c.height = Math.round(w / ratio * d);
+  function fitOne(c) {
+    var b = c.getBoundingClientRect(), d = window.devicePixelRatio || 1, w = Math.max(200, b.width), h = Math.max(60, b.height);
+    c.width = Math.round(w * d); c.height = Math.round(h * d); return h / w;
   }
-  function fitSpr() { if ($("#p-spr").hidden) return; fitOne(cv, 2); fitOne(sCv, 3); fitOne(mCv, 1.6); drawAll(); }
+  function fitSpr() { if (!cv.getClientRects().length) return; BH = Math.round(BW * fitOne(cv)); fitOne(sCv); fitOne(mCv); drawAll(); }
 
   function drawBox() {
     var k = cv.width / BW; ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -933,29 +822,30 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.x, q.y, R, 0, 6.283); ctx.fill();
     });
     var l = nLeft();
-    ctx.font = "600 22px 'IBM Plex Mono', monospace"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(231,236,244,.85)";
+    var u = Math.max(1, 0.75 / (cv.clientWidth / BW || 1));   // larger words when the box is drawn small
+    ctx.font = "600 " + Math.round(20 * u) + "px 'IBM Plex Mono', monospace"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(231,236,244,.85)";
     ctx.fillText("left: " + l, MID / 2, BH - 14); ctx.fillText("right: " + (S.N - l), MID * 1.5, BH - 14);
-    if (!S.everOpen && S.wall) { ctx.font = "500 17px 'Public Sans', sans-serif"; ctx.fillStyle = "rgba(231,236,244,.55)"; ctx.fillText("empty (vacuum)", MID * 1.5, BH / 2); }
+    if (!S.everOpen && S.wall) { ctx.font = "500 " + Math.round(19 * u) + "px 'Atkinson Hyperlegible', sans-serif"; ctx.fillStyle = "rgba(231,236,244,.55)"; ctx.fillText("empty (vacuum)", MID * 1.5, BH / 2); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
   function drawS() {
-    var w = sCv.width, h = sCv.height, d = window.devicePixelRatio || 1, ml = 34 * d, mb = 16 * d, mt = 8 * d, mr = 8 * d;
+    var w = sCv.width, h = sCv.height, d = window.devicePixelRatio || 1, ml = 40 * d, mb = 18 * d, mt = 9 * d, mr = 8 * d;
     sx.clearRect(0, 0, w, h);
     var smax = Math.max(1, lnW(S.N, Math.floor(S.N / 2))) * 1.15, span = 30;
     var X = function (t) { return ml + (t - Math.max(0, S.t - span)) / span * (w - ml - mr); };
     var Y = function (s) { return h - mb - s / smax * (h - mb - mt); };
     sx.strokeStyle = css("--line"); sx.lineWidth = d; sx.beginPath(); sx.moveTo(ml, mt); sx.lineTo(ml, h - mb); sx.lineTo(w - mr, h - mb); sx.stroke();
-    sx.fillStyle = css("--muted"); sx.font = (10 * d) + "px 'IBM Plex Mono', monospace"; sx.textAlign = "right";
-    sx.fillText("S/k", ml - 4 * d, mt + 8 * d); sx.fillText("0", ml - 4 * d, h - mb); sx.textAlign = "left"; sx.fillText("time →", ml + 4 * d, h - 3 * d);
+    sx.fillStyle = css("--muted"); sx.font = (13 * d) + "px 'IBM Plex Mono', monospace"; sx.textAlign = "right";
+    sx.fillText("0", ml - 5 * d, h - mb); sx.textAlign = "left"; sx.fillText("S/k", ml + 5 * d, mt + 4 * d); sx.textAlign = "right"; sx.fillText("time →", w - mr, h - 4 * d);
     var top = lnW(S.N, Math.floor(S.N / 2));
     sx.strokeStyle = css("--muted"); sx.setLineDash([5 * d, 5 * d]); sx.beginPath(); sx.moveTo(ml, Y(top)); sx.lineTo(w - mr, Y(top)); sx.stroke(); sx.setLineDash([]);
-    sx.textAlign = "right"; sx.fillText(top.toFixed(1), ml - 4 * d, Y(top) + 3 * d);
+    sx.textAlign = "right"; sx.fillText(top.toFixed(1), ml - 4 * d, Y(top) + 5 * d);
     sx.strokeStyle = css("--accent"); sx.lineWidth = 2.2 * d; sx.beginPath();
     S.hist.forEach(function (pt, i) { var x = X(pt[0]), y = Y(pt[1]); if (x < ml) return; i && X(S.hist[i - 1][0]) >= ml ? sx.lineTo(x, y) : sx.moveTo(x, y); });
     sx.stroke();
   }
   function drawM() {
-    var w = mCv.width, h = mCv.height, d = window.devicePixelRatio || 1, ml = 8 * d, mb = 18 * d, mt = 10 * d, N = S.N, l = nLeft();
+    var w = mCv.width, h = mCv.height, d = window.devicePixelRatio || 1, ml = 8 * d, mb = 21 * d, mt = 10 * d, N = S.N, l = nLeft();
     mx.clearRect(0, 0, w, h);
     var tot = Math.pow(2, N), pmax = W(N, Math.floor(N / 2)) / tot, fmax = 0;
     S.freq.forEach(function (f) { if (S.samples) fmax = Math.max(fmax, f / S.samples); });
@@ -966,15 +856,15 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
       mx.fillRect(x + bw * .12, h - mb - bh, bw * .76, Math.max(1, bh)); mx.globalAlpha = 1;
       if (S.samples) { var f = S.freq[k] / S.samples, fy = h - mb - f / top * (h - mb - mt); mx.fillStyle = css("--pos"); mx.beginPath(); mx.arc(x + bw / 2, fy, Math.max(2.5 * d, Math.min(5 * d, bw * .25)), 0, 6.283); mx.fill(); }
     }
-    mx.fillStyle = css("--muted"); mx.font = (10 * d) + "px 'IBM Plex Mono', monospace"; mx.textAlign = "center";
+    mx.fillStyle = css("--muted"); mx.font = (13 * d) + "px 'IBM Plex Mono', monospace"; mx.textAlign = "center";
     var every = N > 20 ? 10 : N > 10 ? 5 : 1;
-    for (var j = 0; j <= N; j += every) mx.fillText(j, ml + j * bw + bw / 2, h - 5 * d);
-    mx.textAlign = "right"; mx.fillText("on the left →", w - ml, mt + 2 * d);
+    for (var j = 0; j <= N; j += every) mx.fillText(j, ml + j * bw + bw / 2, h - 4 * d);
+    mx.textAlign = "right"; mx.fillText("on the left →", w - ml, mt + 5 * d);
   }
   function drawAll() { drawBox(); drawS(); drawM(); }
   /* ---------- parts + "Find the part" (parts.js) ---------- */
-  if (window.LabParts) { var wrapE = document.createElement('div'); cv.parentNode.insertBefore(wrapE, cv); wrapE.appendChild(cv);
-    window.__lp = LabParts.attach({ key: 'entropy-spread', wrap: wrapE, stage: cv, bar: document.querySelector('.spr-main .ctrls'), max: 4, parts: function () { if (!cv.getClientRects().length) return []; var k = cv.clientWidth / BW, L = [];
+  if (window.LabParts) { var wrapE = cv.parentNode;
+    window.__lp = LabParts.attach({ key: 'entropy-spread', wrap: wrapE, stage: cv, bar: document.querySelector('#sprBar'), max: 4, parts: function () { if (!cv.getClientRects().length) return []; var k = cv.clientWidth / BW, L = [];
       L.push({ id: 'left', name: 'Left half', what: 'Where all the gas starts. With the wall in, every particle is here: only one way to arrange them, so Ω = 1 and S = 0.', hint: 'The left side of the box.', q: 'Where does the gas start?', x: MID * 0.5 * k, y: 18, boxes: [[6 * k, 6 * k, (MID - 10) * k, (BH - 40) * k]] });
       L.push({ id: 'right', name: S.wall && !S.everOpen ? 'Right half (vacuum)' : 'Right half', what: 'Empty at first. Once the wall is gone the particles spread into it: there are far more ways to spread out than to stay on one side, so entropy increases.', hint: 'The right side of the box.', q: 'Where is the empty space?', x: MID * 1.5 * k, y: 18, boxes: [[(MID + 10) * k, 6 * k, (BW - 6) * k, (BH - 40) * k]] });
       if (S.wall) L.push({ id: 'wall', name: 'Wall (partition)', what: 'Keeps the gas on the left. Remove it and the gas spreads out by itself: a spontaneous process.', hint: 'The bar down the middle.', q: 'What keeps the gas on one side?', x: MID * k + 16, y: BH * 0.3 * k, boxes: [[(MID - 6) * k, 0, (MID + 6) * k, BH * k]] });
@@ -984,8 +874,8 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
 
   var last = 0;
   function loop(ts) {
-    var dt = Math.min(0.04, (ts - last) / 1000 || 0.016); last = ts;
-    if (!$("#p-spr").hidden) {
+    var dt = Math.max(0, Math.min(0.04, (ts - last) / 1000 || 0.016)); last = ts;
+    if (cv.getClientRects().length) {
       var sub = 3; for (var s = 0; s < sub; s++) step(dt / sub);
       S.t += dt; S.acc += dt;
       if (S.acc > 0.1) {
@@ -1002,7 +892,7 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
   $("#sprReset").addEventListener("click", reset);
   $("#nRange").addEventListener("input", function () { $("#nOut").textContent = this.value; reset(); });
   window.addEventListener("resize", fitSpr);
-  if (window.ResizeObserver) new ResizeObserver(fitSpr).observe($(".spr-grid"));
+  if (window.ResizeObserver) new ResizeObserver(fitSpr).observe($(".scene.box"));
 
   /* ---- count the ways ---- */
   var PC = ["#E45757", "#3D7BE0", "#F2B640", "#3FA34D", "#B76BE0"];
@@ -1118,14 +1008,14 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
     if (hi < 0.25 * (hi - lo)) hi = 0.3 * (hi - lo); if (-lo < 0.25 * (hi - lo)) lo = -0.3 * (hi - lo);
     var pad = (hi - lo) * 0.06 || 1; hi += pad; lo -= pad;
     var X = function (t) { return ml + t / x1 * (Wd - ml - mr); }, Y = function (g) { return mt + (hi - g) / (hi - lo) * (Hh - mt - mb); };
-    var acc = css("--accent"), pos = css("--pos"), neg = css("--neg"), fg = css("--fg"), line = css("--line");
+    var acc = "var(--accent)", pos = "var(--pos)", neg = "var(--neg)", fg = "var(--ink)", line = "var(--line)";
     var s = '<rect x="' + ml + '" y="' + mt + '" width="' + (Wd - ml - mr) + '" height="' + (Y(0) - mt) + '" fill="' + neg + '" opacity=".10"/>' +
       '<rect x="' + ml + '" y="' + Y(0) + '" width="' + (Wd - ml - mr) + '" height="' + (Hh - mb - Y(0)) + '" fill="' + pos + '" opacity=".12"/>' +
       '<line x1="' + ml + '" y1="' + Y(0) + '" x2="' + (Wd - mr) + '" y2="' + Y(0) + '" stroke="' + fg + '"/>' +
       '<line x1="' + ml + '" y1="' + mt + '" x2="' + ml + '" y2="' + (Hh - mb) + '" stroke="' + line + '"/>' +
-      '<text x="' + (ml + 4) + '" y="' + (mt + 10) + '">not spontaneous (ΔG &gt; 0)</text><text x="' + (ml + 4) + '" y="' + (Hh - mb - 4) + '">spontaneous (ΔG &lt; 0)</text>';
-    for (var t = 0; t <= x1; t += step) s += '<text x="' + X(t) + '" y="' + (Hh - 6) + '" text-anchor="' + (t === x1 ? "end" : t ? "middle" : "start") + '">' + t + ' K</text>';
-    s += '<text x="' + (ml - 4) + '" y="' + (Y(0) + 3) + '" text-anchor="end">0</text><text x="' + (ml - 4) + '" y="' + (mt + 8) + '" text-anchor="end">ΔG</text><text x="' + (Wd - mr) + '" y="' + (Hh - 6) + '" text-anchor="end"></text>';
+      '<text x="' + (ml + 4) + '" y="' + (mt + 14) + '">not spontaneous (ΔG &gt; 0)</text><text x="' + (ml + 4) + '" y="' + (Hh - mb - 4) + '">spontaneous (ΔG &lt; 0)</text>';
+    for (var t = 0; t <= x1; t += step) s += '<text x="' + X(t) + '" y="' + (Hh - 6) + '" text-anchor="' + (t === x1 ? "end" : t ? "middle" : "start") + '">' + t + (t ? '' : ' K') + '</text>';
+    s += '<text x="' + (ml - 4) + '" y="' + (Y(0) + 5) + '" text-anchor="end">0</text><text x="' + (ml - 4) + '" y="' + (mt + 12) + '" text-anchor="end">ΔG</text><text x="' + (Wd - mr) + '" y="' + (Hh - 6) + '" text-anchor="end"></text>';
     s += '<line x1="' + X(0) + '" y1="' + Y(g0) + '" x2="' + X(x1) + '" y2="' + Y(g1) + '" stroke="' + acc + '" stroke-width="2.6"/>';
     var Tc = r.H * 1000 / r.S;
     if (Tc > 0 && Tc < x1) s += '<circle cx="' + X(Tc) + '" cy="' + Y(0) + '" r="4.5" fill="none" stroke="' + fg + '" stroke-width="1.6"/><text x="' + X(Tc) + '" y="' + (Y(0) - 8) + '" text-anchor="middle" style="fill:' + fg + '">' + Math.round(Tc) + ' K</text>';
@@ -1158,8 +1048,7 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
   /* expose a tiny hook for tests */
   window.__ENT = { S: S, C: C, toggleWall: toggleWall, reset: reset, nLeft: nLeft, lnW: lnW, W: W };
 
-  $("#score").hidden = true;
-  reset(); ways(4); show(); fitSpr();
+  fitSpr(); reset(); ways(4); show(); drawAll();
   requestAnimationFrame(loop);
 
   /* ---- YOUR EXERCISE: solved step by step in the lab (tour.js) ---- */
@@ -1203,7 +1092,7 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
   function exSolve() {
     var X = exRead(); if (!X || !window.Tour) return;
     function calc(t) { return '<div class="t-calc">' + t + "</div>"; }
-    function go(t) { var b = document.querySelector('.lg-nav [data-ph="lab"]'); if (b && document.documentElement.getAttribute("data-phase") !== "lab") b.click(); var tb = document.querySelector('.tab[data-tab="' + t + '"]'); if (tb) tb.click(); }
+    function go(id) { var b = document.querySelector('.lg-nav [data-ph="' + id + '"]'); if (b && current !== id) b.click(); if (id === "spr") view("lab"); }
     var steps = [];
     if (X.k === "g") {
       var H = X.H, Sv = X.S, T = X.T, dSk = Sv / 1000, G = H - T * dSk, cross = (H > 0) === (Sv > 0) ? H / dSk : null, Ssurr = -H * 1000 / T, real = Sv > 0 ? 1 : -1;
@@ -1212,7 +1101,7 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
       var setUp = function () { go("chg"); var k = E.SC.findIndex(function (sc) { return sc.id === "mine"; }); if (k >= 0) E.SC[k] = mine; else E.SC.push(mine); E.select(E.SC.indexOf(mine)); };
       steps.push({ title: "Solve it in the lab", html: "<p>" + $("#exText").innerHTML + "</p><p>We predict ΔS, set the temperature, then use ΔG = ΔH − TΔS.</p>", onShow: setUp });
       steps.push({ el: "#pick", title: "Predict the sign of ΔS", interactive: true, html: "<p>Look at the equation: does the number of gas particles go up or down? Does a solid melt, dissolve or form? Tap your prediction.</p>", wait: function () { return E.st.pred !== null; }, doIt: function () { E.predict(real); }, done: "ΔS " + (Sv > 0 ? "> 0: more arrangements." : "< 0: fewer arrangements.") });
-      steps.push({ el: function () { return $("#tRange").closest(".slider"); }, title: "Temperature: " + T + " K", html: "<p>Set the temperature to <b>" + T + " K</b>" + (T === 298 ? " (25 °C)" : "") + ".</p>", wait: function () { return E.st.T === T; }, doIt: function () { var r = $("#tRange"); r.value = T; r.dispatchEvent(new Event("input", { bubbles: true })); }, done: "T = " + T + " K." });
+      steps.push({ el: function () { return $("#tRange").closest(".field"); }, title: "Temperature: " + T + " K", html: "<p>Set the temperature to <b>" + T + " K</b>" + (T === 298 ? " (25 °C)" : "") + ".</p>", wait: function () { return E.st.T === T; }, doIt: function () { var r = $("#tRange"); r.value = T; r.dispatchEvent(new Event("input", { bubbles: true })); }, done: "T = " + T + " K." });
       steps.push({ el: "#gline", title: "ΔG = ΔH − TΔS", html: calc("ΔS = " + num(Sv) + " J/K = " + num(dSk) + " kJ/K   (÷ 1000)\nΔG = ΔH − TΔS\nΔG = (" + num(H) + ") − (" + T + ")(" + num(dSk) + ")\nΔG = " + num(H) + " − (" + num(T * dSk) + ")\nΔG = " + sgn(G) + " kJ") + "<p>ΔS must be in kJ/K, like ΔH.</p>" });
       steps.push({ el: "#gverdict", title: "Spontaneous?", html: "<p>" + (Math.abs(G) < 0.05 ? "ΔG ≈ 0: the reaction is at equilibrium at this temperature." : G < 0 ? "ΔG < 0, so the reaction is <b>spontaneous</b> at " + T + " K." : "ΔG > 0, so the reaction is <b>not spontaneous</b> at " + T + " K.") + "</p>" });
       if (cross !== null) steps.push({ el: "#chart", title: "Crossover temperature", html: calc("ΔG = 0 when T = ΔH / ΔS\nT = " + num(H) + " / " + num(dSk) + "\nT = " + Math.round(cross) + " K") + "<p>" + (H > 0 ? "ΔH > 0 and ΔS > 0: spontaneous <b>above</b> " + Math.round(cross) + " K (high T)." : "ΔH < 0 and ΔS < 0: spontaneous <b>below</b> " + Math.round(cross) + " K (low T).") + (cross < 200 || cross > 1500 ? " That is outside the chart." : " The diamond on the chart marks it.") + "</p>" });
@@ -1223,10 +1112,10 @@ table.signs td.on { background: var(--accent); color: var(--accent-ink); font-we
       var N = X.N, NL = X.NL, w = Math.round(Math.exp(lnW(N, NL))), half = Math.floor(N / 2), wmax = W(N, half), P = Math.pow(2, N);
       var fact = function (n) { return n + "!"; };
       steps.push({ title: "Solve it in the lab", html: "<p>" + $("#exText").innerHTML + "</p><p>We put the same number of particles in the box, let them spread, then count the ways.</p>", onShow: function () { go("spr"); } });
-      steps.push({ el: function () { return $("#nRange").closest("label"); }, title: "Particles: " + N, html: "<p>Set the number of particles to <b>" + N + "</b>. They all start on the left.</p>", wait: function () { return S.N === N; }, doIt: function () { var r = $("#nRange"); r.value = N; r.dispatchEvent(new Event("input", { bubbles: true })); }, done: N + " particles, all on the left." });
+      steps.push({ el: function () { return $("#nRange").closest(".field"); }, title: "Particles: " + N, html: "<p>Set the number of particles to <b>" + N + "</b>. They all start on the left.</p>", wait: function () { return S.N === N; }, doIt: function () { var r = $("#nRange"); r.value = N; r.dispatchEvent(new Event("input", { bubbles: true })); }, done: N + " particles, all on the left." });
       steps.push({ el: "#wallBtn", title: "Remove the wall", html: "<p>Press <b>Remove the wall</b> and watch them spread out.</p>", wait: function () { return !S.wall; }, doIt: function () { if (S.wall) $("#wallBtn").click(); }, done: "The gas spreads into both halves." });
-      steps.push({ el: function () { return $("#rW").closest(".card"); }, title: "Ways for " + NL + " · " + (N - NL), html: calc("Ω = N! / (N_left! × N_right!)\nΩ = " + fact(N) + " / (" + fact(NL) + " × " + fact(N - NL) + ")\nΩ = " + big(w) + "\nS / k = ln Ω = ln " + big(w) + " = " + lnW(N, NL).toFixed(2)) + (w === 1 ? "<p>Only one way: every particle must be on one side.</p>" : "") });
-      steps.push({ el: function () { return $("#rMax").closest(".card"); }, title: "The most likely split", html: calc("Most ways: " + half + " · " + (N - half) + " → Ω = " + big(wmax) + "\nAll on the left: Ω = 1\nTotal arrangements = 2^" + N + " = " + big(P) + "\nChance all on the left = 1 / " + big(P)) + "<p>The even split has the most ways, so that is what we see. Going back to all on the left is possible, but it gets less likely every time you add a particle: it halves the chance.</p>" });
+      steps.push({ el: function () { return $("#rW").closest(".group"); }, title: "Ways for " + NL + " · " + (N - NL), html: calc("Ω = N! / (N_left! × N_right!)\nΩ = " + fact(N) + " / (" + fact(NL) + " × " + fact(N - NL) + ")\nΩ = " + big(w) + "\nS / k = ln Ω = ln " + big(w) + " = " + lnW(N, NL).toFixed(2)) + (w === 1 ? "<p>Only one way: every particle must be on one side.</p>" : "") });
+      steps.push({ el: function () { return $("#rMax").closest(".group"); }, title: "The most likely split", html: calc("Most ways: " + half + " · " + (N - half) + " → Ω = " + big(wmax) + "\nAll on the left: Ω = 1\nTotal arrangements = 2^" + N + " = " + big(P) + "\nChance all on the left = 1 / " + big(P)) + "<p>The even split has the most ways, so that is what we see. Going back to all on the left is possible, but it gets less likely every time you add a particle: it halves the chance.</p>" });
       steps.push({ title: "Your answers", html: calc("Ω(" + NL + " · " + (N - NL) + ") = " + big(w) + "\nS / k = ln Ω = " + lnW(N, NL).toFixed(2) + "\nMost likely split: " + half + " · " + (N - half) + " (Ω = " + big(wmax) + ")\nChance all on the left = 1 in " + big(P)) + "<p>Compare them with your own working.</p>" });
     }
     setTimeout(function () { Tour.start(steps, { label: "Exercise", skipText: "Stop", doneText: "Finish", lazy: true }); }, 80);
