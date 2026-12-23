@@ -19,6 +19,8 @@ def cover(png, w, h):
 
 # a good moment to photograph, per lab (runs in the page before the picture is taken)
 PREP = {
+  'enthalpy-lab': "(()=>{const h=location.hash;if(h==='#heat'&&/Start/.test(document.querySelector('#heatGo').textContent))document.querySelector('#heatGo').click();if(h==='#cal')document.querySelector('#calGo').click()})()",
+  'entropy-lab': "(()=>{document.querySelectorAll('.dock').forEach(e=>e.style.display='none');const b=document.querySelector('#wallBtn');if(location.hash==='#spr'&&/Remove/.test(b.textContent))b.click();if(location.hash==='#chg')__ENTG.select(5)})()",
   'capacitors-lab': "document.querySelector('#elHint').style.display='none'",
   # a swept fan, not the first thin slice
   'keplers-laws': "(()=>{for(let i=0;i<60;i++)document.querySelector('#step').click()})()",
@@ -58,7 +60,7 @@ PREP = {
   'pulse-at-a-boundary': "(()=>{const s=document.getElementById('scrub');document.getElementById('play').click();s.value=330;s.dispatchEvent(new Event('input'))})()",
 }
 # which screen makes the homepage card of a stage-layout lab (default: 'lab', else the first screen)
-CARD = {'keplers-laws': 'second', 'torque-lab': 'see', 'esterification-lab': 'eq', 'chemistry-of-life-lab': 'dna3d', 'gravitation-lab': 'sat3d', 'sound-lab': 'doppler', 'shm-lab': 'hooke', 'magnetism-lab': 'fields', 'waveoptics-lab': 'double', 'fluids-lab': 'buoyancy', 'optics-lab': 'mirrors', 'momentum-lab': 'stop', 'projectile-circular-lab': 'launch', 'ramp-friction-lab': 'floor', 'forces-lab': 'push', 'motion-graphs-lab': 'road', 'roller-coaster-lab': 'ride', 'mole-lab': 'sto', 'states-of-matter-lab': 'phase', 'organic-naming-lab': 'build', 'chemical-change-lab': 'signs'}
+CARD = {'enthalpy-lab': 'heat', 'entropy-lab': 'spr', 'keplers-laws': 'second', 'torque-lab': 'see', 'esterification-lab': 'eq', 'chemistry-of-life-lab': 'dna3d', 'gravitation-lab': 'sat3d', 'sound-lab': 'doppler', 'shm-lab': 'hooke', 'magnetism-lab': 'fields', 'waveoptics-lab': 'double', 'fluids-lab': 'buoyancy', 'optics-lab': 'mirrors', 'momentum-lab': 'stop', 'projectile-circular-lab': 'launch', 'ramp-friction-lab': 'floor', 'forces-lab': 'push', 'motion-graphs-lab': 'road', 'roller-coaster-lab': 'ride', 'mole-lab': 'sto', 'states-of-matter-lab': 'phase', 'organic-naming-lab': 'build', 'chemical-change-lab': 'signs'}
 
 async def shot_screen(pg):
     """The visible screen's scene; for a solo (scrolling) screen, the part of it in view."""
