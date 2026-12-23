@@ -456,7 +456,7 @@ const related=()=>`<a href="roller-coaster-lab.html">${tr('Roller Coaster Energy
 const scenes={
  work:{
   modes:true,
-  presets:[['Crate','الصندوق',{kind:'crate',mass:10,F:125,a:25,d:1}],['1 · Puck','١ · القرص',{kind:'puck',F:4.5,a:0,d:.15}],['2 · Boat','٢ · القارب',{kind:'boat',F:255,a:25,d:30}]],
+  presets:[['Crate','الصندوق',{kind:'crate',mass:10,F:125,a:25,d:1}],['Example 1: Puck','مثال ١: القرص',{kind:'puck',F:4.5,a:0,d:.15}],['Example 2: Boat','مثال ٢: القارب',{kind:'boat',F:255,a:25,d:30}]],
   fields:s=>[
    ...(s.kind==='crate'?[['mass','Practice mass m','كتلة للتدريب m',1,40,1,'kg']]:[]),
    s.kind==='puck'?['F','Force F','القوة F',0,10,.05,'N',2]:['F','Force F','القوة F',0,500,1,'N'],
@@ -466,7 +466,7 @@ const scenes={
   render:work
  },
  power:{
-  presets:[['3 · Elevator','٣ · المصعد',{F:12000,h:9,t:15}],['Forklifts','الرافعتان',{fork:true,F:12000,h:9,t:15}]],
+  presets:[['Example 3: Elevator','مثال ٣: المصعد',{F:12000,h:9,t:15}],['Forklifts','الرافعتان',{fork:true,F:12000,h:9,t:15}]],
   fields:()=>[['F','Upward force','القوة الرأسية',1000,20000,100,'N'],['h','Height','الارتفاع',1,12,.25,'m',2],['t','Lift time t','زمن الرفع t',2,30,.5,'s',1]],
   tip:s=>s.fork?tr('Both forklifts lift the same load to the same height. B takes half the time. Compare the power.','ترفع الرافعتان الحمل نفسه إلى الارتفاع نفسه. تستغرق الثانية نصف الزمن. قارن القدرتين.'):tr('Example 3. The motor lifts the elevator at constant speed. Halve the time and compare the work and power.','مثال ٣. يرفع المحرك المصعد بسرعة ثابتة. اخفض الزمن إلى النصف وقارن الشغل والقدرة.'),
   render:power
@@ -481,7 +481,7 @@ const scenes={
   render:machines
  },
  bike:{
-  presets:[['7 · Bicycle','٧ · الدراجة',{gear:4,rim:35.6}],['Double gear radius','ضاعف نصف قطر الترس',{gear:8,rim:35.6}]],
+  presets:[['Example 7: Bicycle','مثال ٧: الدراجة',{gear:4,rim:35.6}],['Double gear radius','ضاعف نصف قطر الترس',{gear:8,rim:35.6}]],
   fields:()=>[['gear','Rear gear radius','نصف قطر الترس الخلفي',2,12,.25,'cm',2],['rim','Wheel radius','نصف قطر العجلة',20,50,.1,'cm',1]],
   tip:()=>tr('Example 7. The wheel radius is 35.6 cm. A 155 N chain pull moves the rim 14.0 cm at 95.0% efficiency. Change the rear gear.','مثال ٧. نصف قطر العجلة 35.6 cm. تشدّ السلسلة بقوة 155 N فتتحرك الحافة 14.0 cm بكفاءة 95.0%. غيّر الترس الخلفي.'),
   render:bike
@@ -1064,7 +1064,7 @@ function fields(){return scenes[topic()].fields(state[topic()])}
 function panelHTML(id,s){
  const lesson=scenes[id],i=s.selected;
  const select=`<select data-story aria-label="${tr('Guided story','القصة الموجهة')}">${lesson.presets.map(([en,ar],j)=>
-  `<option value="${j}" ${j===i?'selected':''}>${j+1} · ${tr(en,ar)}</option>`).join('')}</select>`;
+  `<option value="${j}" ${j===i?'selected':''}>${tr(en,ar)}</option>`).join('')}</select>`;
  const next=spatial()?`<button class="btn" data-next>${tr('Next','التالي')}</button>`:`<button type="button" class="btn" data-lang>${tr('العربية','English')}</button>`;
  const sliders=fields().map(([key,en,ar,min,max,step,unit,dp=0])=>{
   const name=tab+'-'+key;
