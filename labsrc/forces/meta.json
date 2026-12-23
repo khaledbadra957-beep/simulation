@@ -5,16 +5,28 @@
  "tag": "Physics · G9",
  "tabs": [
   [
+   "push3d",
+   "Pushing a cart 3D"
+  ],
+  [
    "push",
-   "Pushing a cart"
+   "Pushing a cart 2D"
+  ],
+  [
+   "lift3d",
+   "Elevator 3D"
   ],
   [
    "lift",
-   "Elevator"
+   "Elevator 2D"
+  ],
+  [
+   "fall3d",
+   "Falling and drag 3D"
   ],
   [
    "fall",
-   "Falling and drag"
+   "Falling and drag 2D"
   ],
   [
    "chal",
@@ -46,11 +58,11 @@
   "start": ".sk-wrap .transport .btn.primary"
  },
  "ph": {
-  "intro": "[data-tab=\"push\"]",
+  "intro": "[data-tab=\"push3d\"]",
   "game": "[data-tab=\"chal\"]",
   "ex": "[data-tab=\"push\"]"
  },
- "prep": "(()=>{if(window.__fo1&&tab==='push'){__fo1.goBeat(0)}if(window.__fo2&&tab==='lift'){__fo2.goBeat(1)}if(window.__fo3&&tab==='fall'){__fo3.goBeat(2)}})()",
+ "prep": "(()=>{const id=tab==='intro'?'push3d':tab;if(!window.foKits?.[id])drawAll();const K=window.foKits?.[id];if(K&&id.endsWith('3d'))K.goBeat({push3d:0,lift3d:1,fall3d:2}[id])})()",
  "cardscreen": "push",
  "guide": {
   "big": "A force is a push or a pull. Draw the forces on one object and add them with their directions. The net force sets the acceleration. Third-law forces act on different objects.",
