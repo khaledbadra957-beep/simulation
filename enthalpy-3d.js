@@ -175,7 +175,7 @@
     var ripM = new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false }), rip = add(water, new T.RingGeometry(.9, 1, 48), ripM); rip.rotation.x = -Math.PI / 2; rip.renderOrder = 5;
 
     /* metal sample on its thread */
-    var metal = part('metal'), mMat = std('#C27740', .36, .35); mMat.emissive = lin('#E0480F'); 
+    var metal = part('metal'), mMat = std('#C27740', .36, .35);
     var mBody = add(metal, new T.CylinderGeometry(1, 1, 1, 56), mMat), mHook = add(metal, new T.TorusGeometry(.2, .05, 10, 24), steel);
     var thread = add(scene, new T.CylinderGeometry(.035, .035, 1, 8), threadM);
 
@@ -200,7 +200,7 @@
     function pose() {
       var z = size(S.name, S.mm), t = S.inCup ? S.t : 0, HANG = TOP + 1, fall = S.inCup ? Math.min(1, t / HIT) : 0; fall *= fall;
       var y = HANG + (FLOOR - HANG) * fall, l0 = levelOf(S.mw), l1 = levelOf(S.mw + z.V), lev = l0 + (l1 - l0) * (S.inCup ? ease((t - HIT * .8) / .2) : 0);
-      mBody.scale.set(z.r, z.h, z.r); mBody.position.y = z.h / 2; mHook.position.y = z.h + .18; metal.position.y = y; mMat.color.copy(lin(o.color[S.name] || '#9AA0A6')); mMat.emissiveIntensity = .5 * clamp((S.tm - 25) / 150, 0, 1);
+      mBody.scale.set(z.r, z.h, z.r); mBody.position.y = z.h / 2; mHook.position.y = z.h + .18; metal.position.y = y; mMat.color.copy(lin(o.color[S.name] || '#9AA0A6'));
       var a = y + z.h + .36; thread.scale.y = ARM - a; thread.position.y = (ARM + a) / 2;
       lid.position.y = TOP + .14 + (HANG + z.h + .75 - TOP - .14) * (1 - (S.inCup ? ease((t - HIT) / .8) : 0));
       if (Math.abs(lev - wLev) > .004) { wLev = lev; wBody.geometry.dispose(); wBody.geometry = new T.CylinderGeometry(R(lev) - .03, RB - .03, lev, 64, 1, true); wBody.position.y = FLOOR + lev / 2 + .01; wFace.scale.setScalar(R(lev) - .03); wFace.position.y = FLOOR + lev + .01; }
