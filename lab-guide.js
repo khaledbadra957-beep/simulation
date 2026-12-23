@@ -929,6 +929,7 @@
       ['Choose two samples and their masses.', 'اختر عيّنتين وحدّد كتلة كل منهما.'],
       ['Press Start heating. Both samples get the same heat every second.', 'اضغط Start heating. تحصل العيّنتان على كمية الحرارة نفسها كل ثانية.'],
       ['Compare the thermometers. The sample with the smaller c × m warms more.', 'قارن بين مقياسي الحرارة. العيّنة ذات الناتج \u2066c\u00a0×\u00a0m\u2069 الأصغر ترتفع درجة حرارتها أكثر.'],
+      ['In 3D, drag the picture to turn it. Tap a part to read its name. Press 2D for the flat drawing.', 'في العرض 3D اسحب الصورة لتدويرها، والمس أي جزء لتقرأ اسمه. اضغط 2D لعرض الرسم المسطّح.'],
       ['Worked examples and Table are at the top of the screen.', 'الأمثلة المحلولة (Worked examples) والجدول (Table) في أعلى الشاشة.']
     ], cal: [
       ['Choose a metal. Set the masses and the starting temperatures.', 'اختر فلزًّا، ثم حدّد الكتلتين ودرجتي الحرارة الابتدائيتين.'],
