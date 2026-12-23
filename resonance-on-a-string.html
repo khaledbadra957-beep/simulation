@@ -308,7 +308,6 @@ ol.steps li::marker{font-family:var(--data);font-weight:600;color:var(--accent)}
         <li>Hide the predicted curve and run a sweep, so the class sees the curve appear from measurements.</li>
       </ol></div>
 <script>window.LAB = { screens: [ { id: 'intro', name: 'Intro', simple: true }, { id: 'lab', name: 'Lab' }, { id: 'ex', name: 'Exercise' } ] };</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script src="lab-viz.js"></script><script src="parts.js"></script>
 <script>
 (function(){
@@ -913,9 +912,30 @@ function renderPages(){
   return [p1.c, p2.c];
 }
 
+// A small PDF file: each canvas is one A4 page (a JPEG picture), so no outside tool is needed.
+function pdfBlobOf(canvases, title, subject){
+  var enc = new TextEncoder(), parts = [], size = 0, at = [];
+  function put(d){ if (typeof d === 'string') d = enc.encode(d); parts.push(d); size += d.length; }
+  function obj(n, head, stream){ at[n] = size; put(n + ' 0 obj\n' + head + '\n'); if (stream){ put('stream\n'); put(stream); put('\nendstream\n'); } put('endobj\n'); }
+  put('%PDF-1.4\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Count ' + canvases.length + ' /Kids [' + canvases.map(function(c, i){ return (4 + i * 3) + ' 0 R'; }).join(' ') + '] >>');
+  obj(3, '<< /Title (' + title + ') /Subject (' + subject + ') >>');
+  canvases.forEach(function(c, i){
+    var n = 4 + i * 3, b = atob(c.toDataURL('image/jpeg', 0.95).split(',')[1]), jpg = new Uint8Array(b.length);
+    for (var k = 0; k < b.length; k++) jpg[k] = b.charCodeAt(k);
+    var draw = enc.encode('q 595.28 0 0 841.89 0 0 cm /P Do Q');
+    obj(n, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents ' + (n + 1) + ' 0 R /Resources << /XObject << /P ' + (n + 2) + ' 0 R >> >> >>');
+    obj(n + 1, '<< /Length ' + draw.length + ' >>', draw);
+    obj(n + 2, '<< /Type /XObject /Subtype /Image /Width ' + c.width + ' /Height ' + c.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>', jpg);
+  });
+  var start = size, xref = 'xref\n0 ' + at.length + '\n0000000000 65535 f \n';
+  for (var j = 1; j < at.length; j++) xref += ('000000000' + at[j]).slice(-10) + ' 00000 n \n';
+  put(xref + 'trailer\n<< /Size ' + at.length + ' /Root 1 0 R /Info 3 0 R >>\nstartxref\n' + start + '\n%%EOF');
+  return new Blob(parts, { type: 'application/pdf' });
+}
+
 function makePdf(){
-  var lib = window.jspdf && window.jspdf.jsPDF;
-  if (!lib) return Promise.reject({ code: 'nolib' });
   var faces = ['800 40px "Bricolage Grotesque"', '600 40px "Bricolage Grotesque"', '400 40px "Atkinson Hyperlegible"',
                '700 40px "Atkinson Hyperlegible"', '500 40px "IBM Plex Mono"', '600 40px "IBM Plex Mono"'];
   var ready = document.fonts && document.fonts.load
@@ -924,14 +944,7 @@ function makePdf(){
   return ready.then(function(){
     return new Promise(function(res){ setTimeout(res, 30); });   // let "Preparing" paint first
   }).then(function(){
-    var pages = renderPages();
-    var doc = new lib({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
-    doc.setProperties({ title: 'Resonance on a String', subject: 'Standing waves and resonance, grade 11 physics' });
-    pages.forEach(function(c, i){
-      if (i) doc.addPage();
-      doc.addImage(c, 'PNG', 0, 0, 210, 297, undefined, 'FAST');
-    });
-    return doc.output('blob');
+    return pdfBlobOf(renderPages(), 'Resonance on a String', 'Standing waves and resonance, grade 11 physics');
   });
 }
 
@@ -981,9 +994,8 @@ ui.pdf.addEventListener('click', function(){
       else if (code === 'rate_limited') setNote('A save prompt is already open. Finish it, then try again.');
       else browserDownload(pdfBlob);
     });
-  }).catch(function(err){
-    if (err && err.code === 'nolib') setNote('The PDF tool did not load. Check the internet connection and reload the page.');
-    else setNote('The PDF could not be created. Reload the page and try again.');
+  }).catch(function(){
+    setNote('The PDF could not be created. Reload the page and try again.');
   }).then(function(){
     pdfBusy = false; ui.pdf.disabled = false; setPdfLabel('Download PDF');
   });

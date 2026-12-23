@@ -73,6 +73,7 @@
 .flabel,.field>label{font-weight:700;font-size:14.5px}
 .stage-ui .field input[type=range]{width:100%;margin:0}
 .stage-ui :is(.panel,.dock,.sheet,.exgrid) :is(select,input:not([type]),input[type=text],input[type=number]:not(.nb)){font:600 15px/1.2 var(--body);color:var(--ink);background:var(--surface);border:1.5px solid var(--border-strong);border-radius:var(--r-ctl);min-height:40px;padding:4px 8px;width:100%;min-width:0}
+@media (any-pointer:coarse){.stage-ui :is(.panel,.dock,.sheet,.exgrid) :is(select,input:not([type]),input[type=text],input[type=number]:not(.nb)){min-height:44px}}
 .stage-ui :is(input[type=number]:not(.nb),#fEq,#exEq){font-family:var(--data)}
 .stage-ui .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 /* step-by-step solutions */
@@ -663,7 +664,7 @@ function drawCal(){
   var by = inCup ? Math.min(250, 40 + t * 600) : 40;
   var glow = Math.max(0, Math.min(1, (T.m - 25) / 120));
   if (!inCup) out += '<path d="M130 0 V' + (by - 10) + '" stroke="#555" stroke-width="1.2"/>';
-  out += LabSVG.block(105, by, 50, 40, MCOL[I.M.n] || '#9AA0A6', glow * .8);
+  out += LabSVG.block(105, by, 50, 40, MCOL[I.M.n] || '#9AA0A6', 0);
   if (!inCup) out += LabSVG.shimmer(135, by - 16, 50, glow, performance.now() / 1000);
   out += '<text x="130" y="' + (by - 6) + '" text-anchor="middle" class="s-small s-b">' + esc(I.M.n) + ', ' + I.mm + ' g</text>';
   // thermometer in water
