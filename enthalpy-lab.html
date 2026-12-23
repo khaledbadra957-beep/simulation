@@ -30,14 +30,20 @@
 .cap .views{margin-inline-start:auto}
 .view{display:contents}
 .scene svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-/* the 3D calorimeter (enthalpy-3d.js): the cup fills the scene, the graph is a card on the right; on a phone the graph is under the cup */
+/* the 3D pictures (enthalpy-3d.js). Calorimeter: the cup fills the scene, the graph is a card on the right; on a phone the graph is under the cup */
 .c3-view{position:absolute;inset:0;overflow:hidden;outline-offset:-3px}
 .c3-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}.c3-view canvas:active{cursor:grabbing}
-.scene:not(.c3) :is(.c3-view,.c3-key,#c3Home,#c3Load){display:none}
+.scene:not(.c3) :is(.c3-view,.c3-key,.c3-home,.c3-load){display:none}
+.scene.c3 #svgHeat{display:none}
 .c3-tags{position:absolute;inset:0;pointer-events:none}
 .c3-tags line{stroke:var(--ink);stroke-width:1.5;opacity:.6}
 .c3-tag{position:absolute;left:0;top:0;white-space:nowrap;font:400 14px/1.35 var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--hot);border-radius:8px;padding:5px 10px}
 .c3-tag.cold{border-inline-start-color:var(--cold)}.c3-tag span{font:600 16px/1.3 var(--data)}
+.c3-tag.two{border-inline-start:1px solid var(--line);text-align:center}.c3-tag i{font:500 14px/1.3 var(--data);font-style:normal}
+.c3-word{position:absolute;left:0;top:0;font:400 14px/1.2 var(--body);color:var(--ink)}
+.c3-tags line.ll{stroke-dasharray:5 4}
+#p-heat .c3-load{left:50%}
+@media (max-width:1180px){#p-heat .c3-key{bottom:auto;top:16px;left:auto;right:10px}}
 .c3-card{position:absolute;z-index:4;width:min(290px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--sh-card);padding:12px 14px;font-size:14.5px;line-height:1.45}
 .c3-card[hidden]{display:none}.c3-card h3{margin:0 0 3px;font:700 15.5px/1.35 var(--body)}.c3-card p{margin:0}
 .c3-card [lang=ar]{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);line-height:1.65}
@@ -46,14 +52,16 @@
 .stage-ui .c3-tools .btn{min-height:44px}
 .c3-key{position:absolute;z-index:1;left:12px;bottom:10px;margin:0;font:400 14px/1.35 var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 11px 3px 9px;pointer-events:none}
 .c3-key i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#F0600F;margin-inline-end:6px}
-#c3Load{position:absolute;left:30%;top:46%;transform:translate(-50%,-50%);margin:0;color:var(--muted);font-size:15px}
+.c3-load{position:absolute;left:30%;top:46%;transform:translate(-50%,-50%);margin:0;color:var(--muted);font-size:15px}
 .scene.c3 #svgCal{inset:auto 12px auto auto;top:50%;transform:translateY(-50%);width:39%;height:auto;max-height:calc(100% - 24px);aspect-ratio:352/322;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card)}
 @media (max-width:560px){
  .stage-ui #p-cal .scene.c3{aspect-ratio:auto;height:508px;max-height:none}
  .c3-view{bottom:196px}
  .scene.c3 #svgCal{inset:auto 0 0 0;top:auto;transform:none;width:100%;height:196px;max-height:none;aspect-ratio:auto;border-width:1px 0 0;border-radius:0}
  .c3-tag{font-size:13px;padding:4px 7px}.c3-tag span{font-size:14px}
- .c3-key{bottom:203px;font-size:13px}#c3Load{left:50%;top:30%}
+ .c3-key{bottom:203px;font-size:13px}.c3-load{left:50%;top:30%}
+ .stage-ui #p-heat .scene.c3{aspect-ratio:auto;height:470px;max-height:none}#p-heat .c3-view{bottom:0}
+ #p-heat .c3-tag{padding:4px 6px}
 }
 .transport .caption{flex:1 1 220px}
 .caption,.src{margin:0;font-size:14px;line-height:1.45;color:var(--muted)}
@@ -184,7 +192,9 @@ table.data td.nm{font-family:var(--body);color:var(--muted)}
  <div class="play">
   <div class="cap"><h2>Two samples, same burners, same heat</h2><span class="chip">Lesson 1</span><div class="seg views" role="group" aria-label="What to show"><button type="button" data-v="lab" aria-pressed="true">Lab</button><button type="button" data-v="eg" aria-pressed="false">Worked examples</button><button type="button" data-v="tbl" aria-pressed="false">Table</button></div></div>
   <div class="view" data-view="lab">
-   <div class="scene"><svg id="svgHeat" viewBox="0 0 640 330" role="img" aria-label="Two samples on identical burners with thermometers showing their temperatures"></svg></div>
+   <div class="scene"><svg id="svgHeat" viewBox="0 0 640 330" role="img" aria-label="Two samples on identical burners with thermometers showing their temperatures"></svg>
+    <div class="c3-tools"><div class="seg" role="group" aria-label="Picture"><button type="button" data-dim="3" aria-pressed="true">3D</button><button type="button" data-dim="2" aria-pressed="false">2D</button></div><button class="btn c3-home" type="button" hidden>Reset view</button></div>
+    <p class="c3-key"><i></i>1 dot = 50 J of heat (a model)</p><p class="c3-load" hidden>Loading 3D…</p></div>
    <div class="transport">
     <button class="btn primary" id="heatGo" type="button">Start heating</button>
     <button class="btn" id="heatReset" type="button">Start again</button>
@@ -214,8 +224,8 @@ table.data td.nm{font-family:var(--body);color:var(--muted)}
   <div class="cap"><h2>Coffee-cup calorimeter</h2><span class="chip">Lesson 2</span><div class="seg views" role="group" aria-label="What to show"><button type="button" data-v="lab" aria-pressed="true">Lab</button><button type="button" data-v="eg" aria-pressed="false">Worked examples</button></div></div>
   <div class="view" data-view="lab">
    <div class="scene"><svg id="svgCal" viewBox="0 0 640 330" role="img" aria-label="A hot metal sample dropped into water in an insulated cup, with a graph of both temperatures against time"></svg>
-    <div class="c3-tools" id="c3Tools"><div class="seg" role="group" aria-label="Picture"><button type="button" data-dim="3" aria-pressed="true">3D</button><button type="button" data-dim="2" aria-pressed="false">2D</button></div><button class="btn" id="c3Home" type="button" hidden>Reset view</button></div>
-    <p class="c3-key"><i></i>1 dot = 50 J of heat (a model)</p><p id="c3Load" hidden>Loading 3D…</p></div>
+    <div class="c3-tools"><div class="seg" role="group" aria-label="Picture"><button type="button" data-dim="3" aria-pressed="true">3D</button><button type="button" data-dim="2" aria-pressed="false">2D</button></div><button class="btn c3-home" type="button" hidden>Reset view</button></div>
+    <p class="c3-key"><i></i>1 dot = 50 J of heat (a model)</p><p class="c3-load" hidden>Loading 3D…</p></div>
    <div class="transport">
     <button class="btn primary" id="calGo" type="button">Drop the metal in</button>
     <button class="btn" id="calReset" type="button">Start again</button>
@@ -487,8 +497,43 @@ function animateHeatParticles(now){
     });
   });
 }
+/* ---- 3D pictures (enthalpy-3d.js), loaded the first time one of the two screens opens; the 2D drawings stay for devices without WebGL ---- */
+var c3 = { want: true, state: '', slow: false, heat: null, cal: null };
+try { c3.want = localStorage.getItem('enthalpy.view') !== '2d'; } catch (e){}
+function c3Scene(k){ return $(k === 'heat' ? 'svgHeat' : 'svgCal').parentNode; }
+function c3Each(f){ ['heat', 'cal'].forEach(function(k){ f(k, c3Scene(k)); }); }
+function c3Fail(){ c3.state = 'fail'; c3Each(function(k, el){ if (c3[k]){ c3[k].el.remove(); c3[k] = null; } el.querySelector('.c3-load').hidden = el.querySelector('.c3-tools').hidden = true; }); if (tab === 'heat' || tab === 'cal') drawTab(); }
+/* true when this screen shows 3D now; the first call loads it. On a slow network the 2D drawing is there while 3D loads. */
+function c3On(k){
+  var here = tab === k;
+  if (c3.want && here && !c3.state){
+    c3.state = 'loading'; setTimeout(function(){ if (c3.state === 'loading'){ c3.slow = true; drawTab(); } }, 1500);
+    (function next(L){
+      if (!L.length){ c3.state = 'ready'; c3.slow = false; drawTab(); return; }
+      var s = document.createElement('script'); s.src = L[0]; s.onload = function(){ next(L.slice(1)); }; s.onerror = c3Fail; document.head.appendChild(s);
+    })(['vendor/three.min.js', 'look3d.js', 'enthalpy-3d.js']);
+  }
+  if (c3.want && here && c3.state === 'ready' && !c3[k]){
+    var el = c3Scene(k), make = k === 'heat' ? window.Heat3D : window.Cal3D;
+    try { c3[k] = make && make(el, { dark: LabSVG.dark, still: reduce, color: MCOL, sf: sf, onLost: c3Fail, onView: function(m){ el.querySelector('.c3-home').hidden = !m; } }); } catch (e){}
+    if (!c3[k]){ c3.state = 'fail'; setTimeout(c3Fail, 0); }
+  }
+  var on = c3.want && c3.state !== 'fail' && !c3.slow, sc = c3Scene(k);
+  sc.classList.toggle('c3', on); sc.querySelector('.c3-load').hidden = !on || c3.state === 'ready';
+  Array.prototype.forEach.call(sc.querySelectorAll('[data-dim]'), function(b){ b.setAttribute('aria-pressed', String((b.dataset.dim === '3') === on)); });
+  return on;
+}
+c3Each(function(k, el){ el.querySelector('.c3-tools').addEventListener('click', function(e){
+  var b = e.target.closest('[data-dim]'); if (e.target.closest('.c3-home') && c3[k]) c3[k].home(); if (!b) return;
+  c3.want = b.dataset.dim === '3'; try { localStorage.setItem('enthalpy.view', b.dataset.dim + 'd'); } catch (x){} drawTab(); }); });
 function drawHeat(){
-  var A = sampleState(0), B = sampleState(1), out = '', N = fitSvg('svgHeat', 330, 376);
+  var A = sampleState(0), B = sampleState(1);
+  if (!c3On('heat')) drawHeat2D(A, B);
+  else if (c3.heat) c3.heat.draw({ on: heat.on, q: heat.q, s: [A, B].map(function(S){ return { name: S.s.n, m: S.m, c: S.s.c, T: S.T, q: S.q, qmax: S.s.c * S.m * (100 - T0), full: S.full, kind: S.s.liquid ? 'liquid' : /gas/.test(S.s.n) ? 'gas' : 'solid' }; }) });
+  heatSteps(A, B);
+}
+function drawHeat2D(A, B){
+  var out = '', N = fitSvg('svgHeat', 330, 376);
   out += LabSVG.defs() + wideBench(N ? 376 : 330, 290);
   [A, B].forEach(function(S, k){
     var cx = k ? 470 : 150, base = 226, tnow = performance.now() / 1000;
@@ -525,6 +570,8 @@ function drawHeat(){
     lensMaterials[k]=key;
   });
   lastInstrumentPaint=performance.now();animateHeatParticles(lastInstrumentPaint);
+}
+function heatSteps(A, B){
   var lines = [A, B].map(function(S, k){
     var dT = S.T - T0;
     return { tag: 'Sample ' + (k ? 'B' : 'A') + ' · ' + esc(S.s.n), math: true,
@@ -536,6 +583,11 @@ function drawHeat(){
   else { var hi = A.T > B.T ? 'A' : 'B', lo = hi === 'A' ? 'B' : 'A';
     msg = 'Sample <b>' + hi + '</b> warmed more. Its c × m is smaller, so each joule raises its temperature more. Sample ' + lo + ' needs more heat for each degree.'; }
   lines.push({ tag: 'What it shows', html: msg });
+  /* three samples that cannot stay like this between 20 and 100 °C: say so */
+  var has = function(w){ return A.s.n.indexOf(w) === 0 ? A : B.s.n.indexOf(w) === 0 ? B : null; }, eth = has('Ethanol');
+  if (has('Ice')) lines.push({ tag: 'Real ice melts at 0 °C', html: 'This model keeps it solid, so you can compare its c.' });
+  if (has('Water (gas)')) lines.push({ tag: 'Real steam below 100 °C', html: 'At normal pressure it turns into liquid water. This model keeps it a gas, so you can compare its c.' });
+  if (eth && eth.T >= 78) lines.push({ tag: 'Real ethanol boils at about 78 °C', html: 'This model keeps it liquid.' });
   $('heatLive').innerHTML = stepsHTML(lines, lines.length, -1);
 }
 $('heatGo').addEventListener('click', function(){ heat.on = !heat.on; this.textContent = heat.on ? 'Pause' : 'Start heating'; drawHeat(); });
@@ -588,33 +640,13 @@ function calIn(){
 }
 var TAU = 1.1, TEND = 7;
 function calTemps(I, t){ var k = Math.exp(-t / TAU); return { m: I.Tf + (I.Tm - I.Tf) * k, w: I.Tf - (I.Tf - I.Tw) * k }; }
-/* ---- 3D picture (enthalpy-3d.js), loaded the first time this screen opens; the 2D drawing stays for devices without WebGL ---- */
-var c3 = { want: true, state: '', v: null };
-try { c3.want = localStorage.getItem('enthalpy.view') !== '2d'; } catch (e){}
-function c3On(){ return c3.want && c3.state !== 'fail'; }
-function c3Load(){
-  if (c3.state) return; c3.state = 'loading'; $('c3Load').hidden = false;
-  var L = ['vendor/three.min.js', 'look3d.js', 'enthalpy-3d.js'], host = $('svgCal').parentNode;
-  function fail(){ c3.state = 'fail'; if (c3.v){ c3.v.el.remove(); c3.v = null; } $('c3Load').hidden = true; $('c3Tools').hidden = true; if (tab === 'cal') drawCal(); }
-  (function next(i){
-    if (i < L.length){ var s = document.createElement('script'); s.src = L[i]; s.onload = function(){ next(i + 1); }; s.onerror = fail; document.head.appendChild(s); return; }
-    try { c3.v = window.Cal3D && Cal3D(host, { dark: LabSVG.dark, color: MCOL, onLost: fail, onView: function(m){ $('c3Home').hidden = !m; } }); } catch (e){ c3.v = null; }
-    if (!c3.v) return fail();
-    c3.state = 'ready'; $('c3Load').hidden = true; if (tab === 'cal') drawCal();
-  })(0);
-}
-function c3Pick(d){ c3.want = d === 3; try { localStorage.setItem('enthalpy.view', d + 'd'); } catch (e){} drawCal(); }
-$('c3Tools').addEventListener('click', function(e){ var b = e.target.closest('[data-dim]'); if (b) c3Pick(+b.dataset.dim); });
-$('c3Home').addEventListener('click', function(){ if (c3.v) c3.v.home(); });
 function drawCal(){
-  var on = c3On(), sv = $('svgCal'); if (on && tab === 'cal') c3Load(); on = c3On();
-  sv.parentNode.classList.toggle('c3', on); sv.classList.toggle('c3-graph', on);
-  Array.prototype.forEach.call($('c3Tools').querySelectorAll('[data-dim]'), function(b){ b.setAttribute('aria-pressed', String((b.dataset.dim === '3') === on)); });
+  var on = c3On('cal'), sv = $('svgCal'); sv.classList.toggle('c3-graph', on);
   var I = calIn(), t = cal.t, inCup = cal.run || cal.done, T = inCup ? calTemps(I, t) : { m: I.Tm, w: I.Tw }, out = '';
   if (on){
     if (cal.done) T = { m: I.Tf, w: I.Tf };   // the end: both readings are the same
     var P = phone.matches, vb = P ? '0 0 640 338' : '284 6 352 322'; if (sv.getAttribute('viewBox') !== vb) sv.setAttribute('viewBox', vb); sv.classList.toggle('nar', P);
-    if (c3.v) c3.v.draw({ name: I.M.n, mm: I.mm, mw: I.mw, Tm: I.Tm, Tw: I.Tw, tm: T.m, tw: T.w, Q: I.mm * I.c * (I.Tm - I.Tf), t: t, tau: TAU, end: TEND, inCup: inCup });
+    if (c3.cal) c3.cal.draw({ name: I.M.n, mm: I.mm, mw: I.mw, Tm: I.Tm, Tw: I.Tw, tm: T.m, tw: T.w, Q: I.mm * I.c * (I.Tm - I.Tf), t: t, tau: TAU, end: TEND, inCup: inCup });
     sv.innerHTML = P ? calGraph(I, t, inCup, true, 62, 46, 556, 212) + '<text x="62" y="316" class="s-mono">water ' + fx(T.w, 1) + ' °C · metal ' + fx(T.m, 1) + ' °C</text>'
       : calGraph(I, t, inCup, false, 330, 40, 290, 230) + '<text x="330" y="312" class="s-mono">water ' + fx(T.w, 1) + ' °C · metal ' + fx(T.m, 1) + ' °C</text>';
     return calSteps(I);
@@ -1374,8 +1406,9 @@ LAB.reset = function(){
     if (e.tagName === 'SELECT'){ if (e.id !== 'fRxn') e.selectedIndex = Math.max(0, Array.prototype.findIndex.call(e.options, function(o){ return o.defaultSelected; })); } else e.value = e.defaultValue;
     if (e.type === 'range') e.dispatchEvent(new Event('input', { bubbles: true }));
   });
+  if (c3[tab]) c3[tab].home();
   if (tab === 'heat') $('heatReset').click();
-  else if (tab === 'cal'){ calReset(); if (c3.v) c3.v.home(); }
+  else if (tab === 'cal') calReset();
   else if (tab === 'hess'){ hess.p = 0; hessReset(); drawHess(); }
   else if (tab === 'form'){ var o = $('fRxn').querySelector('option[value="custom"]'); if (o) o.remove(); CUSTOM = null; $('fRxn').selectedIndex = 0; $('fEqMsg').hidden = true; resetChecks(); drawTable(''); drawForm(); }
   else if (tab === 'ex') document.querySelector('[data-exk="heat"]').click();
@@ -1388,14 +1421,15 @@ function frame(now){
     heat.q += POWER * dt * HEATX;
     if (sampleState(0).full && sampleState(1).full){ heat.on = false; $('heatGo').textContent = 'Start heating'; }
   }
-  if (tab === 'heat'){
+  if (tab === 'heat' && c3Scene('heat').classList.contains('c3')){ if (heat.on || heatWasOn){ drawHeat(); heatWasOn = heat.on; } }
+  else if (tab === 'heat'){
     // The particles move with the frame clock. Refresh the instrument illustration and readings separately.
     if ((heat.on || heatWasOn || LabSVG.dark() !== lastHeatDark) && now-lastInstrumentPaint>=1000/24){
       drawHeat();heatWasOn=heat.on;lastHeatDark=LabSVG.dark();
     } else animateHeatParticles(now);
   }
   if (cal.run){ cal.t += dt; if (cal.t >= TEND){ cal.t = TEND; cal.run = false; cal.done = true; } if (tab === 'cal' || cal.done) drawCal(); if (cal.done) seeSteps(); }
-  if (tab === 'cal' && c3.v && c3On()) c3.v.tick(now);
+  if (c3[tab] && c3.want) c3[tab].tick(now);
   requestAnimationFrame(frame);
 }
 
@@ -1523,16 +1557,18 @@ function exSolve(){
 $('exSolve').addEventListener('click', exSolve);
 /* ---------- parts + "Find the part" on the two benches (parts.js) ---------- */
 if(window.LabParts){
- var c3Hint={cup:'The white foam cup.',water:'The blue liquid in the cup.',metal:'The metal piece on the thread.',stirrer:'The thin metal rod with a ring, on the other side from the thermometer.',thermo:'The glass tube with a scale from 0 to 100.'};
+ /* the same parts, at their places in the 3D picture */
+ function in3D(L,v){return L.filter(function(p){var id=p.id==='tripod'||p.id==='lens'?p.id+'A':p.id,b=v.boxes(id);if(p.id==='tripod')b=b&&b.concat(v.boxes('tripodB')||[]);if(!b||!b.length)return false;var a=v.at(id);p.boxes=b;p.x=a[0];p.y=a[1];p.hint=c3Hint[p.id]||p.hint;return true})}
+ var c3Hint={lens:'The box of small balls next to sample A.',cup:'The white foam cup.',water:'The blue liquid in the cup.',metal:'The metal piece on the thread.',stirrer:'The thin metal rod with a ring, on the other side from the thermometer.',thermo:'The glass tube with a scale from 0 to 100.'};
  const wH=$('svgHeat').parentNode,wC=$('svgCal').parentNode;
- window.__lp=LabParts.attach({key:'enthalpy-heat',wrap:wH,stage:$('svgHeat'),bar:$('heatGo').parentNode,max:5,parts:function(){var sv=$('svgHeat');if(!sv.getClientRects().length)return [];var M=LabParts.svgMap(sv,wH),X=M.X,Y=M.Y,B=M.B,L=[];
+ window.__lp=LabParts.attach({key:'enthalpy-heat',wrap:wH,stage:$('svgHeat'),bar:$('heatGo').parentNode,max:5,parts:function(){var sv=$('svgHeat'),d3=wH.classList.contains('c3');if(d3?!c3.heat:!sv.getClientRects().length)return [];var M=LabParts.svgMap(sv,wH),X=M.X,Y=M.Y,B=M.B,L=[];
   [0,1].forEach(function(k){var cx=k?470:150,S=sampleState(k),nm=k?'B':'A',sz=34+Math.sqrt(S.m)*3.2,top=S.s.liquid?226-122:226-1-sz;
    L.push({id:'burner'+nm,name:'Burner '+nm,what:'Gives the same heat every second to each sample (200 J/s here), so the two samples can be compared fairly.',hint:'The flame under sample '+nm+'.',q:'Find the burner under sample '+nm+'.',x:X(cx-42),y:Y(272),boxes:[B(cx-26,252,cx+26,290)]});
    L.push({id:'sample'+nm,name:'Sample '+nm+': '+S.s.n,what:'The substance being heated. How much its temperature rises depends on its mass and its specific heat c: q = c × m × ΔT.',hint:'On the tripod above burner '+nm+'.',q:'Find sample '+nm+'.',x:X(cx-(S.s.liquid?68:sz/2+14)),y:Y(top+20),boxes:[B(cx-(S.s.liquid?55:sz/2),top,cx+(S.s.liquid?55:sz/2),225)]});
    L.push({id:'thermo'+nm,name:'Thermometer '+nm,what:'Measures the temperature of sample '+nm+'. ΔT = final − initial temperature.',hint:'The scale beside sample '+nm+'.',q:'Which thermometer shows the temperature of sample '+nm+'?',x:X(cx+92+44),y:Y(70),boxes:[B(cx+89,38,cx+123,226)]});
    if(k===0)L.push({id:'tripod',name:'Tripod',what:'Holds the sample above the flame.',hint:'The three-legged stand.',q:'What holds the sample above the flame?',x:X(cx+66),y:Y(266),boxes:[B(cx-64,232,cx-40,290),B(cx+40,232,cx+64,290)]});
    if(k===0)L.push({id:'lens',name:'Particle view',what:'A zoom into sample A: the hotter it gets, the faster its particles vibrate. Temperature measures the average kinetic energy of the particles.',hint:'The circle on the left.',q:'Where can you see the particles of sample A?',x:X(cx-100),y:Y(84-54),boxes:[B(cx-138,46,cx-62,122)]})});
-  return L}});
+  return d3?in3D(L,c3.heat):L}});
  window.__lp2=LabParts.attach({key:'enthalpy-cal',wrap:wC,stage:$('svgCal'),bar:$('calGo').parentNode,max:5,parts:function(){var sv=$('svgCal');if(!sv.getClientRects().length)return [];var M=LabParts.svgMap(sv,wC),X=M.X,Y=M.Y,B=M.B,I=calIn(),inCup=cal.run||cal.done,by=inCup?Math.min(250,40+cal.t*600):40,L=[];
   L.push({id:'cup',name:'Insulated cup (calorimeter)',what:'A polystyrene cup with a lid keeps the heat in, so the heat lost by the metal equals the heat gained by the water.',hint:'The large cup on the left.',q:'Which part stops heat escaping?',x:X(30),y:Y(250),boxes:[B(38,122,222,300)]});
   L.push({id:'water',name:'Water ('+I.mw+' g)',what:'Absorbs the heat from the metal. Its known mass and c = 4.184 J/(g·°C) let you work out q = c × m × ΔT.',hint:'The liquid in the cup.',q:'Find the water that absorbs the heat.',x:X(108),y:Y(244),boxes:[B(80,170,180,296)]});
@@ -1540,8 +1576,8 @@ if(window.LabParts){
   L.push({id:'stirrer',name:'Stirrer',what:'Mixes the water so the whole cup is at one temperature when you read it.',hint:'The thin metal rod in the cup.',q:'What mixes the water?',x:X(52),y:Y(96),boxes:[B(60,70,72,286)]});
   L.push({id:'thermo',name:'Thermometer',what:'Measures the water temperature. Read the highest steady value: that is the final temperature T_f.',hint:'The scale in the cup on the right.',q:'Which part measures the water temperature?',x:X(248),y:Y(70),boxes:[B(200,44,234,292)]});
   L.push({id:'graph',name:'Temperature graph',what:'The metal’s temperature falls (red) and the water’s rises (blue) until they meet at T_f.',hint:'On the right.',q:'Where do you see both temperatures change over time?',x:X(316),y:Y(40),boxes:[B(330,40,620,270)]});
-  if(c3On()){var G=L.pop();if(!c3.v||!c3.v.geo)return [G];
-   L=L.filter(function(p){var b=c3.v.box(p.id);if(!b)return false;var a=c3.v.at(p.id);p.boxes=[b];p.x=a[0];p.y=a[1];p.hint=c3Hint[p.id];return true});
+  if(wC.classList.contains('c3')){var G=L.pop(),v=c3.cal;if(!v||!v.info())return [G];
+   L=in3D(L,v);
    if(phone.matches)G.boxes=[B(62,46,618,258)],G.x=X(330),G.y=Y(150);G.hint=phone.matches?'Under the cup.':G.hint;L.push(G)}
   return L}})}
 
