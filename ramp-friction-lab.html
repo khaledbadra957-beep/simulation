@@ -313,6 +313,9 @@ html.rf-full .screens,html.rf-full .screen.rf-2d:not([hidden]){position:relative
  .rf-3d .sk-wrap,.rf-2d .sk-wrap{max-width:100%}
  .rf-acts .btn{flex:1 1 auto}
 }
+
+/* 2D Vectors is a still drawing: nothing to pause or restart */
+#p-vectors .transport :is(.btn.primary,.btn.primary + .btn){display:none}
 </style><script src="lab-viz.js"></script><script src="parts.js"></script><link rel="stylesheet" href="site.css"></head><body>
 
 <header class="topbar">
@@ -415,6 +418,8 @@ const word=(en,arTxt)=>({en,ar:arTxt});
 const rfClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const LRI=s=>'\u2066'+String(s).replace(/ /g,'\u00a0')+'\u2069';
 const isoAr=(L,s)=>L==='ar'?LRI(s):String(s);
+// A number with Arabic words next to it: only the number part is kept left to right, so words can move to the next line whole.
+const isoMix=(L,s)=>L==='ar'&&/[\u0600-\u06FF]/.test(s)?'\u2067'+String(s).replace(/[^\u0600-\u06FF\s][^\u0600-\u06FF]*[^\u0600-\u06FF\s]|[0-9]/g,m=>LRI(m))+'\u2069':isoAr(L,s);
 const qn=(n,d=2)=>(Math.abs(n)<.5*10**-d?0:n).toFixed(d).replace('-','−'), n1=v=>qn(v,1);
 function alpha2(c,a){const s=(c||'#888').trim().replace('#','');if(!/^[0-9a-f]{6}$/i.test(s))return c;const n=parseInt(s,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
 function fN(v){const a=Math.abs(v);return a<1e-9?'0 N':(a<.1?v.toPrecision(2):a<10?v.toFixed(2):a<100?v.toFixed(1):v.toFixed(0)).replace(/^-/,'−')+' N'}
@@ -438,7 +443,7 @@ const tabTitles={
 /* ---------- shared 2D & 3D drawing helpers ---------- */
 function arrow(x,x0,y0,x1,y1,c,w,dash){
  const len=Math.hypot(x1-x0,y1-y0);if(len<1)return;
- const a=Math.atan2(y1-y0,x1-x0),hl=Math.min(13,Math.max(8,len*.38));
+ const a=Math.atan2(y1-y0,x1-x0),hl=Math.min(13,Math.max(8,len*.38),len);
  x.save();x.strokeStyle=c;x.fillStyle=c;x.lineWidth=w||3;x.lineCap='round';
  if(dash)x.setLineDash(dash);
  x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-hl*.45*Math.cos(a),y1-hl*.45*Math.sin(a));x.stroke();
@@ -792,10 +797,11 @@ function drawFloor2D(x,V,C,S,P,L,is2d){
  // Big box (>=22% laptop, >=28% phone)
  const boxW=Math.round(rfClamp(V.w*(sm?.28:.22),sm?96:136,210));
  const boxH=Math.round(rfClamp(mainH*.32,54,96));
- const floorY=Math.round(mainH*.72);
+ const floorY=Math.round(mainH*(sm?.64:.68));
  const bMax=Math.max(8,S.x+4),padX=Math.round(Math.max(70,boxW*.68));
  const X=v=>padX+(v+1)/(bMax+1)*Math.max(40,V.w-padX*2);
- const bx=rfClamp(X(S.x),boxW/2+Math.max(54,V.w*.16),V.w-boxW/2-Math.max(46,V.w*.14));
+ const gapX=Math.max(86,V.w*(sm?.24:.16)); // free space kept on each side of the box for the arrows
+ const bx=rfClamp(X(S.x),boxW/2+gapX,V.w-boxW/2-gapX);
  const by=floorY-boxH/2;
  const boxRect={x:bx-boxW/2,y:by-boxH/2,w:boxW,h:boxH};
 
@@ -807,8 +813,8 @@ function drawFloor2D(x,V,C,S,P,L,is2d){
  x.font=`700 14px ${A?uiFont:monoFont}`;x.fillStyle=C.ink;x.textAlign='left';x.textBaseline='middle';
  const surfLabel=`${R[0][A?'ar':'en']} (μs ${R[1]}, μk ${R[2]})`;
  const surfW=x.measureText(surfLabel).width+10;
- const surfTextRect={x:14,y:floorY+2,w:Math.min(V.w-28,surfW),h:Math.max(20,surfRect.h-2)};
- x.fillText(surfLabel,16,floorY+surfRect.h/2,V.w-32);
+ const surfY=surfRect.y+surfRect.h-11,surfTextRect={x:14,y:surfY-10,w:Math.min(V.w-28,surfW),h:20};
+ x.fillText(surfLabel,16,surfY,V.w-32);
 
  const avoid=[boxRect,surfTextRect];
  // Box
@@ -816,43 +822,39 @@ function drawFloor2D(x,V,C,S,P,L,is2d){
  x.fillStyle=alpha2(C.accent||'#0A6A88',.25);x.strokeStyle=C.accent||'#0A6A88';x.lineWidth=3;
  x.beginPath();x.roundRect?x.roundRect(boxRect.x,boxRect.y,boxW,boxH,10):x.rect(boxRect.x,boxRect.y,boxW,boxH);x.fill();x.stroke();
  x.fillStyle=C.ink;x.font=`700 16px ${monoFont}`;x.textAlign='center';x.textBaseline='middle';
- x.fillText((+P.m.toFixed(1))+' kg',bx,by);
+ x.font=`700 ${sm?14:16}px ${monoFont}`;x.fillText((+P.m.toFixed(1))+' kg',bx-boxW*.26,by);
  x.restore();
 
- // Arrows on one scale
- const maxF=Math.max(S.F,fric,R[1]*N,20);
- const maxH=Math.max(48,Math.min(130,bx-boxW/2-30,V.w-(bx+boxW/2)-30));
- const fLen=f=>f<=0?0:rfClamp(f/maxF*maxH,26,maxH);
- const vMax=Math.max(32,Math.min(58,by-boxH/2-22));
- const fnLen=rfClamp(vMax*.82,24,vMax);
-
- // Normal force FN (up)
- const fnY0=by-boxH/2,fnY1=Math.max(22,fnY0-fnLen);
- arrow(x,bx-12,fnY0,bx-12,fnY1,c.norm,3.5);
- placeLbl(x,'FN '+fN(N),bx-22,fnY1+8,'right',c.norm,14,V,4,by-boxH/2+2,labels,avoid,bgPill);
-
- // Weight Fg (down)
- const fgY0=by+boxH/2,fgY1=Math.min(mainH-8,floorY+10);
- arrow(x,bx+12,fgY0,bx+12,Math.max(fgY0+22,fgY1),c.wt,3.5);
- placeLbl(x,'Fg '+fN(N),bx+24,by+boxH/2-10,'left',c.wt,14,V,by-10,floorY-2,labels,avoid,bgPill);
+ // ONE force scale for every arrow in this drawing: twice the force = twice the length.
+ const roomV=Math.min(150,by-8,surfY-12-by),roomH=gapX-32,maxP=Math.max(P.push,R[1]*N);
+ const fs=Math.min(roomV/N,roomH/maxP),fLen=f=>Math.abs(f)*fs;
+ const up=fLen(N),nDir=fn<0?-1:1;
+ // Weight Fg and normal force FN start at the middle of the box. On a level floor they are equal.
+ const fgY0=by,fgY1=by+up,fnY0=by,fnY1=by-up;
+ arrow(x,bx,fgY0,bx,fgY1,c.wt,3.5);
+ arrow(x,bx,fnY0,bx,fnY1,c.norm,3.5);
+ x.fillStyle=C.ink;x.beginPath();x.arc(bx,by,4,0,6.3);x.fill();
+ avoid.push({x:bx-5,y:fnY1,w:10,h:up*2});
+ placeLbl(x,'FN '+fN(N),bx-nDir*12,Math.min(fnY1+(sm?4:8),by-boxH/2-14),nDir>0?'right':'left',c.norm,14,V,2,by-boxH/2,labels,avoid,bgPill);
+ const fgLbl=placeLbl(x,'Fg '+fN(N),bx+12,Math.max(fgY1-4,floorY+13),'left',c.wt,14,V,floorY+2,surfY-10,labels,avoid,bgPill);
 
  // Push arrow F (blue, left of box pushing right, draggable handle at tail)
- const pTipX=bx-boxW/2-6,pLen=S.F>0?fLen(S.F):38,pTailX=Math.max(30,pTipX-pLen),pY=by-boxH*.12;
+ const pTipX=bx-boxW/2-6,pLen=S.F>0?fLen(S.F):24,pTailX=pTipX-pLen,pY=by-boxH*.12;
  if(S.F>0){
   arrow(x,pTailX,pY,pTipX,pY,c.push,4);
-  placeLbl(x,'F '+fN(S.F),pTailX,pY-22,'left',c.push,14,V,4,floorY-4,labels,avoid,bgPill);
+  placeLbl(x,'F '+fN(S.F),pTipX,pY+(sm?22:-24),'right',c.push,14,V,4,floorY-4,labels,avoid,bgPill);
  }else{
   x.save();x.setLineDash([5,4]);x.strokeStyle=alpha2(c.push,.55);x.lineWidth=2;x.beginPath();x.moveTo(pTailX,pY);x.lineTo(pTipX,pY);x.stroke();x.restore();
  }
 
  // Friction arrow Ff (gold, opposing motion along bottom)
  const showFric=fric>0&&(S.v>0||S.F>0);
- const frY=floorY-8,frX0=bx+boxW/2+4,frLen=showFric?fLen(fric):32,frX1=Math.max(20,bx+boxW/2+4-frLen);
+ const frY=floorY-8,frLen=fLen(fric);
  let frRect={x:bx,y:frY,w:44,h:44,hide:!showFric};
  if(showFric){
-  const fStartX=bx+boxW/2+Math.min(maxH,frLen)+6,fEndX=bx+boxW/2+6;
+  const fEndX=bx+boxW/2+6,fStartX=fEndX+frLen;
   arrow(x,fStartX,by+boxH*.14,fEndX,by+boxH*.14,c.fric,4);
-  placeLbl(x,'Ff '+fN(fric),fStartX+6,by-4,'left',c.fric,14,V,4,floorY-4,labels,avoid,bgPill);
+  placeLbl(x,'Ff '+fN(fric),fEndX,by+boxH*.14-22,'left',c.fric,14,V,4,floorY-4,labels,avoid,bgPill);
   frRect={x:(fStartX+fEndX)/2,y:by+boxH*.14,w:Math.max(48,fStartX-fEndX+12),h:44};
  }
 
@@ -860,10 +862,9 @@ function drawFloor2D(x,V,C,S,P,L,is2d){
  const showNet=Math.abs(fn)>.05&&!(S.stat&&S.v===0);
  let netRect={x:bx,y:by-boxH/2-18,w:44,h:44,hide:!showNet};
  if(showNet){
-  const nl=rfClamp(Math.abs(fn)/maxF*Math.min(110,V.w*.22),26,Math.min(110,V.w*.22));
-  const ny=Math.max(26,by-boxH/2-fnLen*.45-16),dir=Math.sign(fn),nx1=rfClamp(bx+dir*nl,16,V.w-16);
-  arrow(x,bx,ny,nx1,ny,c.wt,4);
-  placeLbl(x,'Fnet '+fN(Math.abs(fn))+(dir>0?' →':' ←'),nx1+6,ny,'left',c.wt,14,V,4,by-boxH/2-4,labels,avoid,bgPill);
+  const nl=fLen(fn),ny=by-boxH/2-(sm?13:22),dir=nDir,nx0=bx+dir*10,nx1=nx0+dir*nl;
+  arrow(x,nx0,ny,nx1,ny,c.wt,4);
+  placeLbl(x,'Fnet '+fN(Math.abs(fn))+(dir>0?' →':' ←'),nx0,ny-19,dir>0?'left':'right',c.wt,14,V,2,by-boxH/2,labels,avoid,bgPill);
   netRect={x:(bx+nx1)/2,y:ny,w:Math.max(50,Math.abs(nx1-bx)+16),h:44};
  }
 
@@ -895,15 +896,15 @@ function drawFloor2D(x,V,C,S,P,L,is2d){
 
  rfGeo[is2d?'floor':'floor3d']={
   w:V.w,h:V.h,mainRect:{x:0,y:0,w:V.w,h:mainH},graphRect:gRect,
-  boxRect,labels,pTipX,refScale:maxF/maxH
+  boxRect,labels,pTipX,scale:fs
  };
  if(is2d&&rfBoards.floor){
   rfBoards.floor.place({
-   push:{x:pTailX,y:pY,val:P.push,text:fN(P.push)},
+   push:{x:pTailX-13,y:pY,val:P.push,text:fN(P.push)},
    box:{x:bx,y:by,w:Math.max(60,boxW),h:Math.max(52,boxH)},
    surface:{x:V.w/2,y:floorY+surfRect.h/2,w:V.w-40,h:Math.max(44,surfRect.h)},
-   normal:{x:bx-12,y:(fnY0+fnY1)/2,w:46,h:Math.max(46,Math.abs(fnY0-fnY1))},
-   weight:{x:bx+12,y:by+boxH/2+8,w:46,h:44},
+   normal:{x:bx,y:Math.max(22,fnY1+14),w:44,h:44},
+   weight:{x:fgLbl.x+fgLbl.w/2-8,y:fgLbl.y+fgLbl.h/2,w:fgLbl.w+22,h:44},
    friction:frRect,
    net:netRect,
    graph:{x:gRect.x+gRect.w/2,y:gRect.y+gRect.h/2,w:gRect.w,h:gRect.h}
@@ -956,8 +957,6 @@ function drawRamp2D(x,V,C,S,P,L,is2d){
  x.fillStyle=alpha2(P.obj===0?'#a0703a':P.obj===1?(C.accent||'#0A6A88'):'#e07a2e',.82);
  x.strokeStyle=C.ink;x.lineWidth=2.5;
  x.beginPath();x.roundRect?x.roundRect(-objSz/2,-objSz,objSz,objSz,8):x.rect(-objSz/2,-objSz,objSz,objSz);x.fill();x.stroke();
- x.fillStyle='#ffffff';x.font=`700 ${sm?13:14}px ${monoFont}`;x.textAlign='center';x.textBaseline='middle';
- x.fillText(P.obj===0?'562 N':P.obj===1?'5 kg':'45 kg',0,-objSz/2);
  x.restore();
 
  // Force arrows on ONE honest scale
@@ -985,6 +984,9 @@ function drawRamp2D(x,V,C,S,P,L,is2d){
   ffRect={x:(cx+ffX1)/2,y:(cy+ffY1)/2,w:46,h:46};
  }
 
+ // Mass of the box or child, clear of the arrows (the crate's 562 N is already on its weight arrow)
+ if(P.obj)placeLbl(x,P.obj===1?'5 kg':'45 kg',cx+dd[0]*objSz*.8+nn[0]*objSz*.35,cy+dd[1]*objSz*.8+nn[1]*objSz*.35,'right',C.ink,14,V,6,V.h-6,labels,avoid,bgPill);
+
  // Split weight components Fx (blue downhill) and Fy (purple into ramp) when P.split=1
  let parRect={x:cx,y:cy,w:44,h:44,hide:!P.split},perpRect={x:cx,y:cy,w:44,h:44,hide:!P.split};
  if(P.split){
@@ -1003,7 +1005,7 @@ function drawRamp2D(x,V,C,S,P,L,is2d){
  }
 
  // Angle readout label near the top handle / bottom corner
- placeLbl(x,`θ = ${n1(S.ang)}°${S.firstAngle!=null?` · φ = ${n1(S.firstAngle)}°`:''}`,10,16,'left',C.accent||'#0A6A88',14,V,4,V.h-6,labels,avoid,bgPill);
+ placeLbl(x,`θ = ${n1(S.ang)}°${S.firstAngle!=null?` · φ = ${n1(S.firstAngle)}°`:''}`,is2d?10:200,16,'left',C.accent||'#0A6A88',14,V,4,V.h-6,labels,avoid,bgPill);
 
  rfGeo[is2d?'ramp':'ramp3d']={
   w:V.w,h:V.h,mainRect:{x:0,y:0,w:V.w,h:V.h},
@@ -1075,7 +1077,7 @@ function drawVec2D(x,V,C,S,P,L,is2d){
   // Interior angle arc
   if(P.ang>0&&P.ang<180){
    x.save();x.strokeStyle=cGold;x.lineWidth=2.5;
-   x.beginPath();x.arc(ax,ay,Math.min(30,sc*3.5),Math.PI,-rad(P.ang),true);x.stroke();x.restore();
+   x.beginPath();x.arc(ax,ay,Math.min(30,sc*3.5),Math.PI,2*Math.PI-rad(P.ang));x.stroke();x.restore();
   }
   // Components Rx, Ry when P.comp=1
   if(P.comp){
@@ -1277,10 +1279,10 @@ function createTapBoard(host,cardCtrl,parts){
   if(pt.drag){b.setAttribute('role','slider');b.setAttribute('aria-valuemin',String(pt.min));b.setAttribute('aria-valuemax',String(pt.max))}
   else b.setAttribute('role','button');
   let down=null,moved=false;
-  b.addEventListener('pointerdown',e=>{e.stopPropagation();down={x:e.clientX,y:e.clientY};moved=false;if(b.setPointerCapture)try{b.setPointerCapture(e.pointerId)}catch(_){}});
+  b.addEventListener('pointerdown',e=>{e.stopPropagation();down={x:e.clientX,y:e.clientY,d0:pt.start?pt.start():null};moved=false;if(b.setPointerCapture)try{b.setPointerCapture(e.pointerId)}catch(_){}});
   b.addEventListener('pointermove',e=>{
    if(!down)return;if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>=5)moved=true;
-   if(pt.drag&&moved){const rc=view.getBoundingClientRect();pt.onDrag(e.clientX-rc.left,e.clientY-rc.top,rc.width,rc.height);if(cardCtrl.openId===pt.id)cardCtrl.refresh()}
+   if(pt.drag&&moved){const rc=view.getBoundingClientRect();pt.onDrag(down.d0,e.clientX-down.x,e.clientY-down.y,e.clientX-rc.left,e.clientY-rc.top);if(cardCtrl.openId===pt.id)cardCtrl.refresh()}
   });
   b.addEventListener('pointerup',e=>{if(!down)return;const was=moved;down=null;moved=false;if(!was){const rc=view.getBoundingClientRect();cardCtrl.open(pt.id,{x:e.clientX-rc.left,y:e.clientY-rc.top},false)}});
   b.addEventListener('pointercancel',()=>{down=null;moved=false});
@@ -1416,7 +1418,7 @@ function cardDataFor(baseId,kit,partId,L){
   return {
    title:P.mode===1?(A?'المشي شمالًا':'Walk north'):(A?'الحبل 1':'Rope 1'),
    desc:P.mode===1?(A?'الخطوة الأولى في الرحلة نحو المخيم: 5.0 km شمالًا.':'First leg of the hike: 5.0 km north.'):(A?'الحبل الأول يشد الحلقة 15 N شرقًا.':'First rope pulling the ring 15 N east.'),
-   readonly:P.mode===1?isoAr(L,'5.0 km north'):isoAr(L,'15 N east')
+   readonly:P.mode===1?isoMix(L,A?'5.0 km شمالًا':'5.0 km north'):isoMix(L,A?'15 N شرقًا':'15 N east')
   };
  }
  if(partId==='vecB'){
@@ -1431,7 +1433,7 @@ function cardDataFor(baseId,kit,partId,L){
   return {
    title:P.mode===1?(A?'المتبقي إلى المخيم':'Remaining to camp'):(A?'الحبل 2':'Rope 2'),
    desc:P.mode===1?(A?'المتجه من موقعك بعد المشي إلى المخيم.':'Vector from your stop after walking north to camp.'):(A?'الحبل الثاني يشد الحلقة 20 N شمالًا.':'Second rope pulling the ring 20 N north.'),
-   readonly:P.mode===1?isoAr(L,'12.4 km, 22.0° N of W'):isoAr(L,'20 N north')
+   readonly:P.mode===1?isoMix(L,A?'12.4 km, 22.0° شمال الغرب':'12.4 km, 22.0° N of W'):isoMix(L,A?'20 N شمالًا':'20 N north')
   };
  }
  if(partId==='comp')return {
@@ -1447,12 +1449,12 @@ function cardDataFor(baseId,kit,partId,L){
     {label:A?'إظهار المركبات':'Show comp',active:P.comp===1,onClick:()=>syncKnob(kit,'comp',1)},
     {label:A?'إخفاء':'Hide',active:P.comp===0,onClick:()=>syncKnob(kit,'comp',0)}
    ]}],
-   readonly:isoAr(L,`R = ${n1(d.R)} km · ${n1(d.dir)}° N of E`)
+   readonly:isoMix(L,`R = ${n1(d.R)} km · ${n1(d.dir)}° ${A?'شمال الشرق':'N of E'}`)
   };
   return {
    title:P.mode===1?(A?'المخيم':'Camp'):(A?'القوة الموازِنة':'Equilibrant'),
    desc:P.mode===1?(A?'موقع المخيم من نقطة البداية: 15.0 km باتجاه 40.0° شمال الغرب.':'Camp from the start: 15.0 km at 40.0° north of west.'):(A?'قوة مساوية للمحصلة في المقدار ومعاكسة لها في الاتجاه لتحقيق الاتزان.':'Equal and opposite to the resultant so the ring stays in equilibrium.'),
-   readonly:P.mode===1?isoAr(L,'15.0 km, 40.0° N of W'):isoAr(L,'25 N southwest')
+   readonly:P.mode===1?isoMix(L,A?'15.0 km, 40.0° شمال الغرب':'15.0 km, 40.0° N of W'):isoMix(L,A?'25 N جنوب غرب':'25 N southwest')
   };
  }
  return null;
@@ -1461,11 +1463,8 @@ function cardDataFor(baseId,kit,partId,L){
 function parts2dFor(baseId,kit){
  if(baseId==='floor')return [
   {id:'push',en:'Push force F (drag or tap)',ar:'الدفع F (اسحب أو اضغط)',drag:true,min:0,max:150,
-   onDrag:(px)=>{
-    const g=rfGeo.floor;if(!g||!g.refScale)return;
-    const f=rfClamp(Math.round((g.pTipX-px)*g.refScale/5)*5,0,150);
-    syncKnob(kit,'push',f);
-   },
+   start:()=>({v:kit.P.push,k:rfClamp(1/rfGeo.floor.scale,.4,1.5)}),
+   onDrag:(d0,dx)=>syncKnob(kit,'push',rfClamp(Math.round((d0.v-dx*d0.k)/5)*5,0,150)),
    onKey:d=>syncKnob(kit,'push',rfClamp(kit.P.push+d*5,0,150))},
   {id:'box',en:'Box (mass m)',ar:'الصندوق (الكتلة m)'},
   {id:'surface',en:'Floor surface (μs / μk)',ar:'سطح الأرضية (μs / μk)'},
@@ -1477,7 +1476,7 @@ function parts2dFor(baseId,kit){
  ];
  if(baseId==='ramp')return [
   {id:'ramp',en:'Ramp angle θ (drag or tap)',ar:'زاوية المنحدر θ (اسحب أو اضغط)',drag:true,min:0,max:50,
-   onDrag:(px,py)=>{
+   onDrag:(d0,dx,dy,px,py)=>{
     const g=rfGeo.ramp;if(!g)return;
     const ang=rfClamp(Math.round(deg(Math.atan2(Math.max(0,g.baseY-py),Math.max(10,px-g.x0)))*2)/2,0,50);
     syncKnob(kit,'angle',ang);
@@ -1492,17 +1491,19 @@ function parts2dFor(baseId,kit){
  ];
  return [
   {id:'vecA',en:'Vector A tip (drag or tap)',ar:'رأس المتجه A (اسحب أو اضغط)',drag:true,min:5,max:30,
-   onDrag:(px)=>{
+   start:()=>({...rfGeo.vectors}),
+   onDrag:(g,dx,dy,px)=>{
     if(kit.P.mode!==0)return;
-    const g=rfGeo.vectors;if(!g||!g.sc)return;
+    if(!g||!g.sc)return;
     const a=rfClamp(Math.round((px-g.ox)/g.sc),5,30);
     syncKnob(kit,'a',a);
    },
    onKey:d=>{if(kit.P.mode===0)syncKnob(kit,'a',rfClamp(kit.P.a+d,5,30))}},
   {id:'vecB',en:'Vector B tip (drag or tap)',ar:'رأس المتجه B (اسحب أو اضغط)',drag:true,min:5,max:30,
-   onDrag:(px,py)=>{
+   start:()=>({...rfGeo.vectors}),
+   onDrag:(g,mx,my,px,py)=>{
     if(kit.P.mode!==0)return;
-    const g=rfGeo.vectors;if(!g||!g.sc)return;
+    if(!g||!g.sc)return;
     const dx=(px-g.ox)/g.sc-kit.P.a,dy=(g.oy-py)/g.sc;
     const b=rfClamp(Math.round(Math.hypot(dx,dy)),5,30);
     const ang=rfClamp(Math.round(deg(Math.atan2(Math.max(0,dy),dx))/5)*5,0,180);
@@ -1629,7 +1630,7 @@ function makeSpec(baseId,is3d){
      );
     }
     return [
-     [A?'الاحتكاك Ff':'Friction Ff',isoAr(L,fricStr)],
+     [A?'الاحتكاك Ff':'Friction Ff',isoMix(L,fricStr)],
      [A?'الدفع F':'Push F',isoAr(L,fN(S.F))],
      [A?'السرعة v':'Speed v',isoAr(L,qn(S.v,2)+' m/s')]
     ];
@@ -1671,15 +1672,15 @@ function makeSpec(baseId,is3d){
    if(P.mode===1){
     const campTxt='15.0 km, 40.0° '+(A?'شمال الغرب':'N of W'),walkTxt='5.0 km '+(A?'شمالًا':'north'),toTxt=n1(rCamp)+' km, '+n1(angCamp)+'° '+(A?'شمال الغرب':'N of W');
     calc=`${A?'المخيم':'Camp'}: ${campTxt}\n${A?'المشي':'Walk'}: ${walkTxt}\n${A?'غربًا':'West'}: ${n1(-TOCAMP[0])} km · ${A?'شمالًا':'North'}: ${n1(TOCAMP[1])} km\n${A?'إلى المخيم الآن':'To camp now'}: ${toTxt}`;
-    rows=[[A?'إلى المخيم الآن':'To camp now',isoAr(L,toTxt)],[A?'غربًا':'West',isoAr(L,n1(-TOCAMP[0])+' km')],[A?'شمالًا':'North',isoAr(L,n1(TOCAMP[1])+' km')]];
+    rows=[[A?'إلى المخيم الآن':'To camp now',isoMix(L,toTxt)],[A?'غربًا':'West',isoAr(L,n1(-TOCAMP[0])+' km')],[A?'شمالًا':'North',isoAr(L,n1(TOCAMP[1])+' km')]];
    }else if(P.mode===2){
     const r1='15 N '+(A?'شرقًا':'east'),r2='20 N '+(A?'شمالًا':'north'),res='25 N, 53° '+(A?'شمال الشرق':'N of E'),eq='25 N '+(A?'جنوب غرب':'southwest');
     calc=`${A?'الحبل 1':'Rope 1'}: ${r1} · ${A?'الحبل 2':'Rope 2'}: ${r2}\n${A?'المحصلة':'Resultant'}: ${res}\n${A?'الموازِنة':'Equilibrant'}: ${eq}`;
-    rows=[[A?'المحصلة R':'Resultant R',isoAr(L,res)],[A?'الموازِنة':'Equilibrant',isoAr(L,eq)],[A?'الحبلان':'Ropes 1 & 2',isoAr(L,`${r1}, ${r2}`)]];
+    rows=[[A?'المحصلة R':'Resultant R',isoMix(L,res)],[A?'الموازِنة':'Equilibrant',isoMix(L,eq)],[A?'الحبلان':'Ropes 1 & 2',isoMix(L,A?`${r1}، ${r2}`:`${r1}, ${r2}`)]];
    }else{
     const aTxt=P.a+' km '+(A?'شرقًا':'east'),bTxt=P.b+' km, '+P.ang+'° '+(A?'عن A':'from A'),dirT=n1(d.dir)+'° '+(A?'شمال الشرق':'N of E'),xyT=n1(d.Rv[0])+', '+n1(d.Rv[1])+' km';
     calc=`A = ${aTxt} · B = ${bTxt}\n${A?'الزاوية':'Angle'} = ${n1(d.inner)}°\nR² = ${P.a}² + ${P.b}² − 2(${P.a})(${P.b}) cos ${n1(d.inner)}°\nR = ${n1(d.R)} km · ${dirT}\nRx, Ry = ${xyT}`;
-    rows=[[A?'المحصلة R':'Resultant R',isoAr(L,n1(d.R)+' km')],[A?'اتجاه R':'Direction of R',isoAr(L,dirT)],['Rx, Ry',isoAr(L,xyT)]];
+    rows=[[A?'المحصلة R':'Resultant R',isoAr(L,n1(d.R)+' km')],[A?'اتجاه R':'Direction of R',isoMix(L,dirT)],['Rx, Ry',isoAr(L,xyT)]];
    }
    if(host&&kit){
     ensureCalmPanel(host,baseId,L,kit,{
@@ -1765,7 +1766,7 @@ function mountIfNeeded(id){
  const host=$('#p-'+id);if(!host)return;
  const is3d=id.endsWith('3d'),baseId=is3d?id.slice(0,-2):id;
  const kit=SimKit.mount(host,specs[id]);
- rfKits[id]=kit;
+ rfKits[id]=kit;kit.base={...kit.P};
  const card=makeCardCtrl(host,(partId,L)=>cardDataFor(baseId,kit,partId,L),()=>kit.draw&&kit.draw());
  card.lang=rfLang;
  rfCards[id]=card;
@@ -1850,6 +1851,12 @@ var viewSwitch=(()=>{
   root.classList.remove('rf-full');document.querySelectorAll('.rf-full-on').forEach(e=>e.classList.remove('rf-full-on'));
   label();fireResize();
  }
+ // The other view opens with the same values. From 2D to 3D only the values the student changed are taken, so an untouched story stays as written.
+ function carry(from,to){
+   const a=rfKits[from],b=rfKits[to];if(!a||!b||a===b)return;
+   for(const {id} of PARAMS[to2[to]||to])if((to2[from]||a.P[id]!==a.base[id])&&b.P[id]!==a.P[id])syncKnob(b,id,a.P[id]);
+   a.base={...a.P};b.base={...b.P};
+ }
  async function go(v){
   const cur=screen(),base=cur==='intro'?'floor3d':cur;
   const next=v==='2d'?to2[base]||(to3[base]&&base):to3[base]||(to2[base]&&base);
@@ -1858,7 +1865,7 @@ var viewSwitch=(()=>{
   if(full)await leave();
   if(location.hash.slice(1)!==next)location.hash=next;
   await new Promise(r=>setTimeout(r,100));
-  mount();
+  mount();carry(base,next);
   if(full){
    if(v==='3d')document.querySelector('.screen:not([hidden]) .sk-expand')?.click();
    else enter2d();

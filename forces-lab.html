@@ -442,7 +442,7 @@ const tabTitles={
 /* ---------- shared 2D & 3D drawing helpers ---------- */
 function arrow(x,x0,y0,x1,y1,c,w){
  const len=Math.hypot(x1-x0,y1-y0);if(len<1)return;
- const a=Math.atan2(y1-y0,x1-x0),hl=Math.min(13,Math.max(8,len*.42));
+ const a=Math.atan2(y1-y0,x1-x0),hl=Math.min(13,Math.max(8,len*.42),len);
  x.save();x.strokeStyle=c;x.fillStyle=c;x.lineWidth=w||3;x.lineCap='round';
  x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-hl*.45*Math.cos(a),y1-hl*.45*Math.sin(a));x.stroke();
  x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-hl*Math.cos(a-.48),y1-hl*Math.sin(a-.48));x.lineTo(x1-hl*Math.cos(a+.48),y1-hl*Math.sin(a+.48));x.closePath();x.fill();
@@ -740,10 +740,10 @@ function makeFallThree(specId,tapCb){
     m.position.set(x0,q.y+hh,0);if(i===1&&cm==='ride'){m.visible=false;m.userData.part=null}
     GF.hobj[i].position.set(x0,q.y+hh,0);GF.hobj[i].userData.part=m.visible?(i?'objB':'objA'):null;GF.hobj[i].visible=m.visible;
     if(m.material.emissive)m.material.emissive.setHex(hi===(i?'objB':'objA')?0x553300:0);
-    const L=.42,wgLen=q.land?0:L;
+    const perN=.5/Math.max(fobj(0,P,0).Fg,fobj(0,P,1).Fg),wgLen=q.land?0:q.Fg*perN; // same scale for A and B
     setArrow(TH,GF.wg[i],x0+.26,q.y+hh,0,0,-1,wgLen);
     setHitSeg(TH,GF.hwg[i],x0+.26,q.y+hh,0,x0+.26,q.y+hh-wgLen,0,.11,wgLen>.02?'weight':null);
-    const up=S.t===0?q.Fg:q.Fd,upLen=q.land?0:L*up/q.Fg;
+    const up=S.t===0?q.Fg:q.Fd,upLen=q.land?0:up*perN;
     setArrow(TH,GF.up[i],x0-.26,q.y+hh,0,0,1,upLen);
     setHitSeg(TH,GF.hup[i],x0-.26,q.y+hh,0,x0-.26,q.y+hh+upLen,0,.11,upLen>.02?'drag':null);
     GF.up[i].setColor(new TH.Color(S.t===0?0xb8913a:0x1e8a55));
@@ -776,7 +776,8 @@ function drawPush2D(x,V,C,S,P,L,is2d){
  const wheelR=Math.round(foClamp(cartH*.18,9,14));
  const trackPad=Math.round(Math.max(66,cartW*.65));
  const X=v=>trackPad+(v-xMin)/(xMax-xMin)*Math.max(40,V.w-trackPad*2);
- const cx=foClamp(X(m.x),cartW/2+Math.max(42,V.w*.14),V.w-cartW/2-Math.max(42,V.w*.14));
+ const gapX=Math.max(84,V.w*(sm?.235:.16)); // free space kept on each side of the cart for the push arrows
+ const cx=foClamp(X(m.x),cartW/2+gapX,V.w-cartW/2-gapX);
  const cy=trackY-wheelR-cartH/2;
 
  // Track floor & meter ticks (keep clear of Fg arrow column)
@@ -786,97 +787,92 @@ function drawPush2D(x,V,C,S,P,L,is2d){
  const st=Math.pow(10,Math.floor(Math.log10((xMax-xMin)/4))),step=(xMax-xMin)/st>16?st*5:(xMax-xMin)/st>8?st*2:st;
  let lastTx=-999;const tickRects=[];
  for(let v=Math.ceil(xMin/step)*step;v<=xMax;v+=step){
-  const px=X(v);if(px<26||px>V.w-26||px-lastTx<58)continue;lastTx=px;
+  const px=X(v);if(px<26||px>V.w-26||px-lastTx<58||Math.abs(px-cx)<30)continue;lastTx=px;
   x.beginPath();x.moveTo(px,trackY);x.lineTo(px,trackY+7);x.stroke();
   const txt=v.toFixed(0)+' m',tw=x.measureText(txt).width+6;
   x.fillText(txt,px,trackY+12);
-  tickRects.push({x:px-tw/2,y:trackY+10,w:tw,h:18});
+  tickRects.push({x:px-tw/2,y:trackY+12,w:tw,h:16});
  }
 
  // Time/mass caption strip (on narrow phones, put t inside the graph header so FN has room)
  x.font=`700 14px ${monoFont}`;x.fillStyle=C.muted;x.textAlign='left';x.textBaseline='top';
  const labels=[],cartRect={x:cx-cartW/2,y:cy-cartH/2,w:cartW,h:cartH+wheelR*2};
  const avoid=[cartRect,...tickRects];
- if(!sm)placeLbl(x,`m = ${(+P.m.toFixed(1))} kg · t = ${S.t.toFixed(1)} s`,10,16,'left',C.muted,14,V,4,mainH-4,labels,avoid);
+ if(!sm)placeLbl(x,`m = ${(+P.m.toFixed(1))} kg · t = ${S.t.toFixed(1)} s`,is2d?10:200,16,'left',C.muted,14,V,4,mainH-4,labels,avoid);
 
  // Cart body + wheels
  x.save();
  x.fillStyle=alpha2(C.accent||'#0A6A88',.24);x.strokeStyle=C.accent||'#0A6A88';x.lineWidth=3;
  x.beginPath();x.roundRect?x.roundRect(cx-cartW/2,cy-cartH/2,cartW,cartH,10):x.rect(cx-cartW/2,cy-cartH/2,cartW,cartH);x.fill();x.stroke();
  x.fillStyle=C.ink;x.font=`700 16px ${monoFont}`;x.textAlign='center';x.textBaseline='middle';
- x.fillText((+P.m.toFixed(1))+' kg',cx,cy);
+ x.font=`700 ${sm?(P.m>=100?12:14):16}px ${monoFont}`;x.fillText((+P.m.toFixed(1))+' kg',cx-cartW*.26,cy);
  [[-cartW*.3],[cartW*.3]].forEach(([dx])=>{
   x.fillStyle=C.ink;x.beginPath();x.arc(cx+dx,trackY-wheelR,wheelR,0,6.3);x.fill();
   x.fillStyle=bg;x.beginPath();x.arc(cx+dx,trackY-wheelR,wheelR*.42,0,6.3);x.fill();
  });
  x.restore();
 
- // One honest force scale for horizontal & vertical arrows
- const maxF=Math.max(Math.abs(fa),Math.abs(fb),Math.abs(fn),W*.4,10);
- const maxHoriz=Math.max(54,Math.min(130,cx-cartW/2-34,V.w-(cx+cartW/2)-34));
- const fLen=f=>f<=0?0:foClamp(f/maxF*maxHoriz,26,maxHoriz);
- const vMax=Math.max(34,Math.min(58,cy-cartH/2-26));
- const fnLen=foClamp(W/Math.max(W,1)*vMax*.82,24,vMax);
-
- const bgPill=alpha2(bg,.92);
- // Weight Fg (down from bottom of cart; stays in lower half below cart, never jumps onto Fnet)
- const fgY0=cy+cartH/2,fgY1=Math.min(mainH-18,trackY+10);
- arrow(x,cx+12,fgY0,cx+12,Math.max(fgY0+24,fgY1),cHot,3.5);
- const fgLbl=placeLbl(x,'Fg '+fN(W),cx+24,trackY-6,'left',cHot,14,V,cy+cartH/2-4,mainH-2,labels,avoid,bgPill);
-
- // Normal force FN (up from top center of cart; keep in upper half)
- const fnY0=cy-cartH/2,fnY1=Math.max(24,fnY0-fnLen);
- arrow(x,cx-14,fnY0,cx-14,fnY1,cOk,3.5);
- placeLbl(x,'FN '+fN(W),cx-24,fnY1+8,'right',cOk,14,V,4,cy-cartH/2,labels,avoid,bgPill);
+ // ONE force scale for every arrow in this drawing: twice the force = twice the length.
+ // It uses the pushes set by the student, so arrows do not change size while the cart moves.
+ const roomV=Math.min(150,cy-8,mainH-8-cy),roomH=gapX-32,roomNet=cartW/2+gapX-16;
+ const maxP=Math.max(Math.abs(P.fa),Math.abs(P.fb)),sumP=Math.abs(P.fa+P.fb);
+ const fs=Math.min(roomV/W,maxP?roomH/maxP:1e9,sumP?roomNet/sumP:1e9),fLen=f=>Math.abs(f)*fs;
+ const bgPill=alpha2(bg,.92),up=fLen(W),nDir=fn<0?-1:1;
+ // Weight Fg and normal force FN start at the middle of the cart. On a level track they are equal.
+ const fgY0=cy,fgY1=cy+up,fnY0=cy,fnY1=cy-up;
+ arrow(x,cx,fgY0,cx,fgY1,cHot,3.5);
+ arrow(x,cx,fnY0,cx,fnY1,cOk,3.5);
+ x.fillStyle=C.ink;x.beginPath();x.arc(cx,cy,4,0,6.3);x.fill();
+ avoid.push({x:cx-5,y:fnY1,w:10,h:up*2});
+ const fgLbl=placeLbl(x,'Fg '+fN(W),cx+12,Math.max(fgY1-4,trackY+20),'left',cHot,14,V,trackY+2,mainH-2,labels,avoid,bgPill);
+ placeLbl(x,'FN '+fN(W),cx-nDir*12,Math.min(fnY1+(sm?4:8),cy-cartH/2-14),nDir>0?'right':'left',cOk,14,V,2,cy-cartH/2,labels,avoid,bgPill);
 
  // Push A arrow (blue, acts right)
  const aY=fb>0?cy-cartH*.22:cy;
  const aTipX=cx-cartW/2-6;
- const aLen=fa>0?fLen(fa):38;
- const aTailX=Math.max(34,aTipX-aLen);
+ const lblY=sm?(fb<=0&&!P.pairs?22:-22):-24; // on a phone the push labels go under the arrows, clear of FN
+ const aLen=fa>0?fLen(fa):24;
+ const aTailX=aTipX-aLen;
  if(fa>0){
   arrow(x,aTailX,aY,aTipX,aY,ca,4);
-  placeLbl(x,'A '+fN(fa),aTailX,aY-22,'left',ca,14,V,4,mainH-4,labels,avoid,bgPill);
+  placeLbl(x,'A '+fN(fa),aTipX,aY+lblY,'right',ca,14,V,4,mainH-4,labels,avoid,bgPill);
  }else{
   x.save();x.setLineDash([5,4]);x.strokeStyle=alpha2(ca,.55);x.lineWidth=2;x.beginPath();x.moveTo(aTailX,aY);x.lineTo(aTipX,aY);x.stroke();x.restore();
  }
 
  // Push B arrow (gold, acts right if >0, left if <0)
- let bHandleX=fb<0?Math.min(V.w-34,cx+cartW/2+6+fLen(-fb)):Math.max(34,cx-cartW/2-6-fLen(fb||0));
+ let bHandleX=0; // tail of arrow B
  let bY=fb>0?cy+cartH*.22:cy;
  let bTipX=fb<0?cx+cartW/2+6:cx-cartW/2-6;
  if(fb>0){
-  const bl=fLen(fb);bHandleX=Math.max(34,bTipX-bl);
+  bHandleX=bTipX-fLen(fb);
   arrow(x,bHandleX,bY,bTipX,bY,cb,4);
-  placeLbl(x,'B '+fN(fb),bHandleX,bY+22,'left',cb,14,V,4,mainH-4,labels,avoid,bgPill);
+  placeLbl(x,'B '+fN(fb),bTipX,bY+(sm?22:24),'right',cb,14,V,4,mainH-4,labels,avoid,bgPill);
  }else if(fb<0){
-  const bl=fLen(-fb);bHandleX=Math.min(V.w-34,bTipX+bl);
+  bHandleX=bTipX+fLen(fb);
   arrow(x,bHandleX,bY,bTipX,bY,cb,4);
-  placeLbl(x,'B '+fN(-fb),bHandleX,bY-22,'right',cb,14,V,4,mainH-4,labels,avoid,bgPill);
+  placeLbl(x,'B '+fN(-fb),bTipX,bY+lblY,'left',cb,14,V,4,mainH-4,labels,avoid,bgPill);
  }else{
-  bHandleX=Math.min(V.w-34,cx+cartW/2+48);
+  bHandleX=cx+cartW/2+30;
   x.save();x.setLineDash([5,4]);x.strokeStyle=alpha2(cb,.55);x.lineWidth=2;x.beginPath();x.moveTo(bHandleX,bY);x.lineTo(cx+cartW/2+6,bY);x.stroke();x.restore();
  }
 
  // Net force arrow Fnet above cart
  let netRect={x:cx,y:cy-cartH/2-18,w:44,h:44,hide:fn===0};
  if(fn!==0){
-  const nl=foClamp(Math.abs(fn)/maxF*Math.min(110,V.w*.24),28,Math.min(110,V.w*.24));
-  const ny=Math.max(32,cy-cartH/2-fnLen*.45-20),dir=Math.sign(fn);
-  const nx1=foClamp(cx+dir*nl,16,V.w-16);
-  arrow(x,cx,ny,nx1,ny,cHot,4);
-  placeLbl(x,'Fnet '+fN(Math.abs(fn))+(dir>0?' →':' ←'),(cx+nx1)/2,ny-20,'center',cHot,14,V,4,mainH-4,labels,avoid,bgPill);
+  const nl=fLen(fn),ny=cy-cartH/2-(sm?13:22),dir=nDir,nx0=cx+dir*10,nx1=nx0+dir*nl;
+  arrow(x,nx0,ny,nx1,ny,cHot,4);
+  placeLbl(x,'Fnet '+fN(Math.abs(fn))+(dir>0?' →':' ←'),nx0,ny-19,dir>0?'left':'right',cHot,14,V,2,mainH-4,labels,avoid,bgPill);
   netRect={x:(cx+nx1)/2,y:ny,w:Math.max(52,Math.abs(nx1-cx)+16),h:44};
  }
 
  // Third-law reaction pairs (pink, pointing opposite on the people)
  let pairsRect={x:cx,y:10,w:44,h:44,hide:!P.pairs};
  if(P.pairs){
-  const pyA=Math.max(20,aY-34),pxA=Math.max(56,aTailX+10);
-  if(fa>0){arrow(x,pxA,pyA,Math.max(12,pxA-Math.min(48,aLen*.7)),pyA,cPair,3)}
-  if(fb){const pyB=fb>0?Math.min(mainH-28,bY+34):Math.max(20,bY-34),pxB=fb>0?Math.max(56,bHandleX+10):Math.min(V.w-56,bHandleX-10);
-   arrow(x,pxB,pyB,fb>0?Math.max(12,pxB-Math.min(48,fLen(fb)*.7)):Math.min(V.w-12,pxB+Math.min(48,fLen(-fb)*.7)),pyB,cPair,3)}
-  const prLbl=placeLbl(x,A?'أزواج رد الفعل':'3rd-law pairs',cx,Math.max(20,cy-cartH/2-fnLen-4),'center',cPair,14,V,4,mainH-4,labels,avoid,bgPill);
+  const pyA=aY+(sm?12:16),pxA=aTipX;
+  if(fa>0){arrow(x,pxA,pyA,pxA-aLen,pyA,cPair,3)}
+  if(fb){const pyB=bY+(sm?12:16),pxB=bTipX;arrow(x,pxB,pyB,pxB+(fb>0?-1:1)*fLen(fb),pyB,cPair,3)}
+  const prLbl=placeLbl(x,A?'أزواج رد الفعل':'3rd-law pairs',cx-cartW/2-6,cy+cartH/2+(sm?22:30),'right',cPair,14,V,4,mainH-4,labels,avoid,bgPill);
   pairsRect={x:prLbl.x+prLbl.w/2,y:prLbl.y+prLbl.h/2,w:Math.max(56,prLbl.w),h:44};
  }
 
@@ -894,15 +890,15 @@ function drawPush2D(x,V,C,S,P,L,is2d){
  foGeo[is2d?'push':'push3d']={
   w:V.w,h:V.h,mainRect:{x:0,y:0,w:V.w,h:mainH},graphRect:gRect,
   cartRect,labels,
-  cx,cy,cartW,aTipX,bTipX,maxHoriz,maxF,refScale:maxF/maxHoriz
+  cx,cy,cartW,aTipX,bTipX,scale:fs
  };
  if(is2d&&foBoards.push){
   foBoards.push.place({
-   pushA:{x:aTailX,y:aY,val:P.fa,text:fN(P.fa)},
-   pushB:{x:bHandleX,y:bY,val:P.fb,text:fN(P.fb)},
+   pushA:{x:aTailX-13,y:aY,val:P.fa,text:fN(P.fa)},
+   pushB:{x:bHandleX+(fb>0?-13:13),y:bY,val:P.fb,text:fN(P.fb)},
    cart:{x:cx,y:cy,w:Math.max(60,cartW),h:Math.max(52,cartH)},
-   normal:{x:cx-14,y:(fnY0+fnY1)/2,w:48,h:Math.max(46,Math.abs(fnY0-fnY1))},
-   weight:{x:cx+12,y:Math.min(mainH-16,(fgY0+fgLbl.y+fgLbl.h)/2),w:48,h:46},
+   normal:{x:cx,y:Math.max(22,fnY1+14),w:44,h:44},
+   weight:{x:fgLbl.x+fgLbl.w/2-8,y:Math.min(mainH-22,fgLbl.y+fgLbl.h/2),w:fgLbl.w+22,h:44},
    net:netRect,
    pairs:pairsRect,
    graph:{x:gRect.x+gRect.w/2,y:gRect.y+gRect.h/2,w:gRect.w,h:gRect.h}
@@ -968,7 +964,7 @@ function drawLift2D(x,V,C,S,P,L,is2d){
  // Force arrows (one scale)
  const maxF=Math.max(W,FN,10);
  const maxAL=Math.max(36,Math.min(72,mainH*.32));
- const fLen=f=>f<=0?0:foClamp(f/maxF*maxAL,24,maxAL);
+ const fLen=f=>Math.max(0,f)/maxF*maxAL;
  const midY=(cabTop+cabBot)/2;
 
  // Normal force FN (up, left of cab)
@@ -979,7 +975,7 @@ function drawLift2D(x,V,C,S,P,L,is2d){
  // Weight Fg (down, right of cab inner side)
  const fgX=shRight+8,fgY0=midY-maxAL*.45,fgY1=fgY0+fLen(W);
  arrow(x,fgX,fgY0,fgX,fgY1,cHot,4);
- placeLbl(x,'Fg '+fN(W),fgX+10,fgY1-2,'left',cHot,14,V,4,mainH-4,labels,avoid,bgPill);
+ placeLbl(x,'Fg '+fN(W),fgX+10,sm&&P.acc<0?fgY0-4:fgY1-2,'left',cHot,14,V,4,mainH-4,labels,avoid,bgPill);
 
  // Acceleration arrow a (draggable handle at tip!)
  const aX=Math.min(V.w-32,shRight+Math.max(90,sm?72:116));
@@ -991,7 +987,7 @@ function drawLift2D(x,V,C,S,P,L,is2d){
  placeLbl(x,'a '+n1(P.acc)+' m/s²',aX,aTipY+(P.acc>=0?-24:24),'center',cA,14,V,4,mainH-4,labels,avoid,bgPill);
 
  // Top-left quick info (stays clear of 64 m shaft tick)
- placeLbl(x,sm?`y=${n1(m.y)}m · t=${S.t.toFixed(1)}s`:`y = ${n1(m.y)} m · t = ${S.t.toFixed(1)} s`,sm?V.w-10:10,14,sm?'right':'left',C.muted,14,V,4,mainH-4,labels,avoid);
+ placeLbl(x,sm?`y=${n1(m.y)}m`:`y = ${n1(m.y)} m · t = ${S.t.toFixed(1)} s`,sm?V.w-10:is2d?10:200,14,sm?'right':'left',C.muted,14,V,4,mainH-4,labels,avoid);
 
  // Bottom FN–t graph strip
  const cur=[[0,FN],[S.t,FN]],mx=Math.max(W,FN,1)*1.25;
@@ -1030,7 +1026,7 @@ function drawFall2D(x,V,C,S,P,L,is2d){
  const cA=C.a||'#2F6FD0',cB=C.brass||'#B8913A',cOk=C.ok||'#1E8A55',cHot=C.hot||'#D9534F';
  const labels=[],bgPill=alpha2(bg,.92);
 
- const H=P.h0*1.12+.15,top=22,bot=mainH-18,sc=(bot-top)/H,Y=v=>bot-v*sc;
+ const H=P.h0*1.12+.15,top=sm?26:34,bot=mainH-(sm?24:34),sc=(bot-top)/H,Y=v=>bot-v*sc;
  const poleX=Math.round(V.w*(sm?.18:.24));
  const x0=Math.round(V.w*(sm?.43:.44)),x1=Math.round(V.w*(sm?.74:.68));
  const objW=Math.round(foClamp(V.w*.11,34,58)),objH=i=>Math.round(foClamp((i?mainH*.24:mainH*.18),30,52));
@@ -1055,11 +1051,11 @@ function drawFall2D(x,V,C,S,P,L,is2d){
  }
 
  // Objects A & B with honest weight/drag/hand arrows
- const objsRects=[],pxs=[x0,x1],arrowLen=foClamp(mainH*.22,34,58);
+ const objsRects=[],busy=[],pxs=[x0,x1],arrowLen=foClamp(mainH*.24,40,72)/Math.max(o[0].Fg,o[1].Fg); // px per newton, the same for A and B
  const isBrass=SETS[P.set].kind==='brass';
  [0,1].forEach(i=>{
   const q=o[i],px=pxs[i],h=objH(i),py=Y(q.y),rect={x:px-objW/2,y:Math.min(py-h,bot-h),w:objW,h};
-  objsRects.push(rect);
+  objsRects.push(rect);busy.push(rect);
   x.save();
   x.fillStyle=i?alpha2(cB,.88):alpha2(isBrass?'#d4a644':cA,.88);
   x.strokeStyle=C.ink;x.lineWidth=2;
@@ -1072,17 +1068,15 @@ function drawFall2D(x,V,C,S,P,L,is2d){
   x.fillText(i?'B':'A',px,rect.y+rect.h/2);
   x.restore();
   // Weight Fg (down)
-  const midY=rect.y+rect.h/2,wgX=px+objW/2+10,wgY1=Math.min(bot,midY+arrowLen);
-  arrow(x,wgX,midY-4,wgX,Math.max(midY+20,wgY1),cHot,3.5);
+  const midY=rect.y+rect.h/2,wgX=px+objW/2+10,upX=px-objW/2-10;
+  if(!q.land)arrow(x,wgX,midY,wgX,midY+q.Fg*arrowLen,cHot,3.5);
   // Drag / hand force (up)
-  const upF=S.t===0?q.Fg:q.Fd,upCol=S.t===0?cB:cOk,upX=px-objW/2-10;
-  if(upF>q.Fg*.03){
-   const uLen=foClamp(arrowLen*upF/q.Fg,20,arrowLen);
-   arrow(x,upX,midY+4,upX,Math.max(18,midY+4-uLen),upCol,3.5);
-  }
-  placeLbl(x,(i?'B: ':'A: ')+fN(q.Fg),px,Math.max(16,rect.y-16),'center',i?cB:cA,14,V,4,mainH-4,labels,objsRects,bgPill);
+  const held=S.t===0,upF=held?q.Fg:q.Fd,upCol=held?cB:cOk;
+  if(!q.land)arrow(x,upX,midY,upX,midY-upF*arrowLen,upCol,3.5);
+  if(!q.land)busy.push({x:upX-6,y:midY-upF*arrowLen,w:12,h:upF*arrowLen},{x:wgX-6,y:midY,w:12,h:q.Fg*arrowLen});
+  placeLbl(x,(i?'B: ':'A: ')+fN(q.Fg),px,Math.max(16,rect.y-16),'center',i?cB:cA,14,V,4,mainH-4,labels,busy,bgPill);
  });
- placeLbl(x,P.air?(A?'في الهواء':'In air'):(A?'فراغ: بلا هواء':'Vacuum: no air'),V.w-12,16,'right',P.air?cOk:cA,14,V,4,mainH-4,labels,objsRects,bgPill);
+ if(!sm)placeLbl(x,P.air?(A?'في الهواء':'In air'):(A?'فراغ: بلا هواء':'Vacuum: no air'),V.w-12,16,'right',P.air?cOk:cA,14,V,4,mainH-4,labels,busy,bgPill);
 
  // Bottom v–t graph strip
  const te=Math.max(fEnd(P),.3),tr=niceT(te),N=80,ser=[[],[]],fullV=[0];
@@ -1090,7 +1084,7 @@ function drawFall2D(x,V,C,S,P,L,is2d){
  for(let i=0;i<=40;i++)[0,1].forEach(j=>fullV.push(fobj(te*i/40,P,j).v));
  const gRect={x:8,y:mainH+4,w:V.w-16,h:graphH};
  drawGraphStrip(x,gRect,C,{
-  title:A?'v (m/s) السرعة':'Speed v (m/s)',arf:A,tr,tstep:tr/5,yr:range(fullV,true),
+  title:(A?'v (m/s) السرعة':'Speed v (m/s)')+(sm?' · '+(P.air?(A?'في الهواء':'in air'):(A?'فراغ':'vacuum')):''),arf:A,tr,tstep:tr/5,yr:range(fullV,true),
   lines:[{c:cA,pts:ser[0]},{c:cB,dash:[6,4],pts:ser[1]}],
   note:P.air&&SETS[P.set].kind==='filter'?'vt ≈ '+SETS[P.set].vt[0].toFixed(1)+' / '+SETS[P.set].vt[1].toFixed(1)+' m/s':'g = 9.8 m/s²'
  });
@@ -1100,9 +1094,10 @@ function drawFall2D(x,V,C,S,P,L,is2d){
   objsRects,labels,top,bot,sc,H
  };
  if(is2d&&foBoards.fall){
+  const objB=objsRects[1];
   foBoards.fall.place({
    objA:{x:objsRects[0].x+objW/2,y:objsRects[0].y+objsRects[0].h/2,w:Math.max(46,objW+8),h:Math.max(46,objsRects[0].h+8)},
-   objB:{x:objsRects[1].x+objW/2,y:objsRects[1].y+objsRects[1].h/2,w:Math.max(46,objW+8),h:Math.max(46,objsRects[1].h+8)},
+   objB:{x:objB.x+objW/2,y:objB.y+objB.h/2,w:Math.max(46,objW+8),h:Math.max(46,objB.h+8)},
    weight:{x:x0+objW/2+12,y:Math.min(mainH-16,objsRects[0].y+objsRects[0].h+12),w:44,h:44},
    drag:{x:x0-objW/2-12,y:Math.max(24,objsRects[0].y),w:44,h:44},
    graph:{x:gRect.x+gRect.w/2,y:gRect.y+gRect.h/2,w:gRect.w,h:gRect.h}
@@ -1252,10 +1247,10 @@ function createTapBoard(host,cardCtrl,parts){
   if(pt.drag){b.setAttribute('role','slider');b.setAttribute('aria-valuemin',String(pt.min));b.setAttribute('aria-valuemax',String(pt.max))}
   else b.setAttribute('role','button');
   let down=null,moved=false;
-  b.addEventListener('pointerdown',e=>{e.stopPropagation();down={x:e.clientX,y:e.clientY};moved=false;if(b.setPointerCapture)try{b.setPointerCapture(e.pointerId)}catch(_){}});
+  b.addEventListener('pointerdown',e=>{e.stopPropagation();down={x:e.clientX,y:e.clientY,d0:pt.start?pt.start():null};moved=false;if(b.setPointerCapture)try{b.setPointerCapture(e.pointerId)}catch(_){}});
   b.addEventListener('pointermove',e=>{
    if(!down)return;if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>=5)moved=true;
-   if(pt.drag&&moved){const rc=view.getBoundingClientRect();pt.onDrag(e.clientX-rc.left,e.clientY-rc.top,rc.width,rc.height);if(cardCtrl.openId===pt.id)cardCtrl.refresh()}
+   if(pt.drag&&moved){const rc=view.getBoundingClientRect();pt.onDrag(down.d0,e.clientX-down.x,e.clientY-down.y,e.clientX-rc.left,e.clientY-rc.top);if(cardCtrl.openId===pt.id)cardCtrl.refresh()}
   });
   b.addEventListener('pointerup',e=>{if(!down)return;const was=moved;down=null;moved=false;if(!was){const rc=view.getBoundingClientRect();cardCtrl.open(pt.id,{x:e.clientX-rc.left,y:e.clientY-rc.top},false)}});
   b.addEventListener('pointercancel',()=>{down=null;moved=false});
@@ -1382,6 +1377,11 @@ function cardDataFor(baseId,kit,partId,L){
    readonly:isoAr(L,`Fg = ${fN(q.Fg)} · v = ${q.v.toFixed(2)} m/s\ny = ${q.y.toFixed(2)} m · a = ${q.a.toFixed(1)} m/s²`)
   };
  }
+ if(partId==='drag'&&S.t===0)return {
+  title:A?'قوة اليد':'Hand force',
+  desc:A?'تمسك اليد كل جسم ساكنًا. تدفعه إلى الأعلى بقوة تساوي وزنه.':'The hand holds each object still. It pushes up with a force equal to the weight.',
+  readonly:isoAr(L,`A: ${fN(o[0].Fg)}\nB: ${fN(o[1].Fg)}`)
+ };
  if(partId==='drag')return {
   title:A?'مقاومة الهواء Fd':'Air drag Fd',
   desc:A?'قوة من الهواء تعاكس حركة السقوط. عندما تساوي الوزن تبلغ السرعة الحدية.':'Force from air opposing the fall. When drag balances weight, speed stays steady (terminal velocity).',
@@ -1407,19 +1407,12 @@ function cardDataFor(baseId,kit,partId,L){
 function parts2dFor(baseId,kit){
  if(baseId==='push')return [
   {id:'pushA',en:'Push A (drag or tap)',ar:'الدفع A (اسحب أو اضغط)',drag:true,min:0,max:300,
-   onDrag:(px)=>{
-    const g=foGeo.push;if(!g||!g.refScale)return;
-    const f=foClamp(Math.round((g.aTipX-px)*g.refScale/5)*5,0,300);
-    syncKnob(kit,'fa',f);
-   },
+   start:()=>({v:kit.P.fa,k:foClamp(1/foGeo.push.scale,.5,2.5)}),
+   onDrag:(d0,dx)=>syncKnob(kit,'fa',foClamp(Math.round((d0.v-dx*d0.k)/5)*5,0,300)),
    onKey:d=>syncKnob(kit,'fa',foClamp(kit.P.fa+d*10,0,300))},
   {id:'pushB',en:'Push B (drag or tap)',ar:'الدفع B (اسحب أو اضغط)',drag:true,min:-300,max:300,
-   onDrag:(px)=>{
-    const g=foGeo.push;if(!g||!g.refScale)return;
-    const dx=px-g.cx;
-    const f=dx>=0?-foClamp(Math.round((px-(g.cx+g.cartW/2+6))*g.refScale/5)*5,0,300):foClamp(Math.round((g.aTipX-px)*g.refScale/5)*5,0,300);
-    syncKnob(kit,'fb',f);
-   },
+   start:()=>({v:kit.P.fb,k:foClamp(1/foGeo.push.scale,.5,2.5)}),
+   onDrag:(d0,dx)=>syncKnob(kit,'fb',foClamp(Math.round((d0.v-dx*d0.k)/5)*5,-300,300)),
    onKey:d=>syncKnob(kit,'fb',foClamp(kit.P.fb+d*10,-300,300))},
   {id:'cart',en:'Cart (mass m)',ar:'العربة (الكتلة m)'},
   {id:'normal',en:'Normal force FN',ar:'القوة العمودية FN'},
@@ -1430,11 +1423,8 @@ function parts2dFor(baseId,kit){
  ];
  if(baseId==='lift')return [
   {id:'elevator',en:'Acceleration a (drag or tap)',ar:'التسارع a (اسحب أو اضغط)',drag:true,min:-9.8,max:5,
-   onDrag:(px,py)=>{
-    const g=foGeo.lift;if(!g||!g.aScale)return;
-    const a=foClamp(Math.round(((g.aZeroY-py)/g.aScale)*5)/5,-9.8,5);
-    syncKnob(kit,'acc',a);
-   },
+   start:()=>({v:kit.P.acc,k:1/foGeo.lift.aScale}),
+   onDrag:(d0,dx,dy)=>syncKnob(kit,'acc',foClamp(+(Math.round((d0.v-dy*d0.k)*5)/5).toFixed(1),-9.8,5)),
    onKey:d=>syncKnob(kit,'acc',foClamp(+(kit.P.acc+d*.2).toFixed(1),-9.8,5))},
   {id:'student',en:'Student (mass m)',ar:'الطالب (الكتلة m)'},
   {id:'scale',en:'Scale (apparent weight)',ar:'الميزان (الوزن الظاهري)'},
@@ -1600,6 +1590,8 @@ function makeSpec(baseId,is3d){
     ];
    }
    // fall
+   const cd=foCards[specId],held=S.t===0;
+   if(cd&&cd.openId==='drag'&&cd.held!==held){cd.held=held;cd.refresh(L)} // the hand lets go: the card changes from hand to air drag
    const nm=A?SETS[P.set].a:SETS[P.set].n,o=[0,1].map(i=>fobj(S.t,P,i));
    const calc=`t = ${S.t.toFixed(2)} s · ${P.air?(A?'يوجد هواء':'In air'):(A?'فراغ: لا يوجد هواء':'Vacuum: no air')}\n${nm[0]}: y = ${o[0].y.toFixed(2)} m · v = ${o[0].v.toFixed(2)} m/s · a = ${o[0].a.toFixed(1)} m/s² · Fg = ${fN(o[0].Fg)} · Fd = ${fN(o[0].Fd)}\n${nm[1]}: y = ${o[1].y.toFixed(2)} m · v = ${o[1].v.toFixed(2)} m/s · a = ${o[1].a.toFixed(1)} m/s² · Fg = ${fN(o[1].Fg)} · Fd = ${fN(o[1].Fd)}${P.air&&SETS[P.set].kind==='filter'?`\nterminal ≈ ${SETS[P.set].vt[0].toFixed(1)} / ${SETS[P.set].vt[1].toFixed(1)} m/s`:''}`;
    if(host&&kit){
@@ -1688,7 +1680,7 @@ function mountIfNeeded(id){
  const host=$('#p-'+id);if(!host)return;
  const is3d=id.endsWith('3d'),baseId=is3d?id.slice(0,-2):id;
  const kit=SimKit.mount(host,specs[id]);
- foKits[id]=kit;
+ foKits[id]=kit;kit.base={...kit.P};
  const card=makeCardCtrl(host,(partId,L)=>cardDataFor(baseId,kit,partId,L),()=>kit.draw&&kit.draw());
  card.lang=foLang;
  foCards[id]=card;
@@ -1773,6 +1765,12 @@ var viewSwitch=(()=>{
   root.classList.remove('fo-full');document.querySelectorAll('.fo-full-on').forEach(e=>e.classList.remove('fo-full-on'));
   label();fireResize();
  }
+ // The other view opens with the same values. From 2D to 3D only the values the student changed are taken, so an untouched story stays as written.
+ function carry(from,to){
+   const a=foKits[from],b=foKits[to];if(!a||!b||a===b)return;
+   for(const {id} of PARAMS[to2[to]||to])if((to2[from]||a.P[id]!==a.base[id])&&b.P[id]!==a.P[id])syncKnob(b,id,a.P[id]);
+   a.base={...a.P};b.base={...b.P};
+ }
  async function go(v){
   const cur=screen(),base=cur==='intro'?'push3d':cur;
   const next=v==='2d'?to2[base]||(to3[base]&&base):to3[base]||(to2[base]&&base);
@@ -1781,7 +1779,7 @@ var viewSwitch=(()=>{
   if(full)await leave();
   if(location.hash.slice(1)!==next)location.hash=next;
   await new Promise(r=>setTimeout(r,100));
-  mount();
+  mount();carry(base,next);
   if(full){
    if(v==='3d')document.querySelector('.screen:not([hidden]) .sk-expand')?.click();
    else enter2d();
