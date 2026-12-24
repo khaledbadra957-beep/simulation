@@ -5,16 +5,28 @@
  "tag": "Physics · G10",
  "tabs": [
   [
+   "floor3d",
+   "Friction on a floor 3D"
+  ],
+  [
    "floor",
-   "Friction on a floor"
+   "Friction on a floor 2D"
+  ],
+  [
+   "ramp3d",
+   "Forces on a ramp 3D"
   ],
   [
    "ramp",
-   "Forces on a ramp"
+   "Forces on a ramp 2D"
+  ],
+  [
+   "vectors3d",
+   "Vectors 3D"
   ],
   [
    "vectors",
-   "Vectors"
+   "Vectors 2D"
   ],
   [
    "chal",
@@ -46,11 +58,11 @@
   "start": ".sk-wrap .transport .btn.primary"
  },
  "ph": {
-  "intro": "[data-tab=\"floor\"]",
+  "intro": "[data-tab=\"floor3d\"]",
   "game": "[data-tab=\"chal\"]",
   "ex": "[data-tab=\"ramp\"]"
  },
- "prep": "(()=>{if(tab==='floor'){if(!window.__rfFloor)drawAll();if(window.__rfFloor)__rfFloor.goBeat(1)}if(tab==='ramp'){if(!window.__rfRamp)drawAll();if(window.__rfRamp)__rfRamp.goBeat(4)}if(tab==='vectors'){if(!window.__rfVectors)drawAll();if(window.__rfVectors)__rfVectors.goBeat(1)}})()",
+ "prep": "(()=>{const id=tab==='intro'?'floor3d':tab;if(!window.rfKits?.[id])drawAll();const K=window.rfKits?.[id];if(K&&id.endsWith('3d'))K.goBeat({floor3d:1,ramp3d:4,vectors3d:1}[id])})()",
  "cardscreen": "floor",
  "guide": {
   "big": "Static friction balances the push until its limit. Sliding friction is μk × FN. On a ramp, split weight into a part along the ramp and a part across it. To add vectors, put each tail at the previous tip.",
