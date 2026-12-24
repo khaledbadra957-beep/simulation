@@ -19,6 +19,8 @@ def cover(png, w, h):
 
 # a good moment to photograph, per lab (runs in the page before the picture is taken)
 PREP = {
+  'equilibrium-table-lab': "(()=>{if(location.hash==='#step')document.querySelector('#stAll').click()})()",
+  'titration-lab': "(()=>{const h=location.hash,q=s=>document.querySelector(s);document.querySelectorAll('.lf-enter,.sk-hint').forEach(e=>e.style.display='none');if(h==='#prep')q('[data-scoop]').click();if(h==='#tit'){document.querySelectorAll('[data-flow]')[2].click();setTimeout(()=>q('[data-flow]').click(),1500)}})()",
   'reaction-rates-lab': "(()=>{const h=location.hash;document.querySelectorAll('.dock,.play>.group').forEach(e=>e.style.display='none');if(h==='#energy'&&!cCat2.checked)cCat2.click();if(h==='#law'&&!document.querySelector('#tb tr[data-k]'))[[.1,.1],[.2,.1],[.1,.2]].forEach(([a,b])=>{sX.value=a;sX.dispatchEvent(new Event('input'));sY.value=b;sY.dispatchEvent(new Event('input'));trialBtn.click()})})()",
   'chemical-equilibrium-lab': "(()=>{document.querySelectorAll('.dock').forEach(e=>e.style.display='none');if(location.hash==='#qk')goEq.click()})()",
   'enthalpy-lab': "(()=>{const h=location.hash;if(h==='#heat'&&/Start/.test(document.querySelector('#heatGo').textContent))document.querySelector('#heatGo').click();if(h==='#cal')document.querySelector('#calGo').click()})()",
@@ -62,7 +64,7 @@ PREP = {
   'pulse-at-a-boundary': "(()=>{const s=document.getElementById('scrub');document.getElementById('play').click();s.value=330;s.dispatchEvent(new Event('input'))})()",
 }
 # which screen makes the homepage card of a stage-layout lab (default: 'lab', else the first screen)
-CARD = {'reaction-rates-lab': 'box', 'chemical-equilibrium-lab': 'box', 'enthalpy-lab': 'heat', 'entropy-lab': 'spr', 'keplers-laws': 'second', 'torque-lab': 'see', 'esterification-lab': 'eq', 'chemistry-of-life-lab': 'dna3d', 'gravitation-lab': 'sat3d', 'sound-lab': 'doppler', 'shm-lab': 'hooke', 'magnetism-lab': 'fields', 'waveoptics-lab': 'double', 'fluids-lab': 'buoyancy', 'optics-lab': 'mirrors', 'momentum-lab': 'stop', 'projectile-circular-lab': 'launch', 'ramp-friction-lab': 'ramp3d', 'forces-lab': 'lift3d', 'motion-graphs-lab': 'road', 'roller-coaster-lab': 'ride', 'mole-lab': 'sto', 'states-of-matter-lab': 'phase', 'organic-naming-lab': 'build', 'chemical-change-lab': 'signs'}
+CARD = {'equilibrium-table-lab': 'step', 'titration-lab': 'tit', 'reaction-rates-lab': 'box', 'chemical-equilibrium-lab': 'box', 'enthalpy-lab': 'heat', 'entropy-lab': 'spr', 'keplers-laws': 'second', 'torque-lab': 'see', 'esterification-lab': 'eq', 'chemistry-of-life-lab': 'dna3d', 'gravitation-lab': 'sat3d', 'sound-lab': 'doppler', 'shm-lab': 'hooke', 'magnetism-lab': 'fields', 'waveoptics-lab': 'double', 'fluids-lab': 'buoyancy', 'optics-lab': 'mirrors', 'momentum-lab': 'stop', 'projectile-circular-lab': 'launch', 'ramp-friction-lab': 'ramp3d', 'forces-lab': 'lift3d', 'motion-graphs-lab': 'road', 'roller-coaster-lab': 'ride', 'mole-lab': 'sto', 'states-of-matter-lab': 'phase', 'organic-naming-lab': 'build', 'chemical-change-lab': 'signs'}
 
 async def shot_screen(pg):
     """The visible screen's scene; for a solo (scrolling) screen, the part of it in view."""

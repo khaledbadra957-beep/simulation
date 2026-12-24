@@ -901,6 +901,38 @@
     ['Frequency alone does not change the speed. Check it: v = f × λ stays the same when only f changes.', 'التردد وحده لا يغيّر السرعة. تحقّق: v = f × λ تبقى نفسها عندما يتغيّر f فقط.']
   ];
   var HELP = {
+    'equilibrium-table-lab.html': { step: [
+      ['Choose a problem and read the text above the table.', 'اختر مسألة واقرأ النص فوق الجدول.'],
+      ['Press Next step. One row is added, and the reason is written under the table.', 'اضغط \u2066Next step\u2069. يُضاف صف واحد، ويظهر السبب أسفل الجدول.'],
+      ['Drag the progress x. Reactants go down and products go up.', 'حرّك منزلق تقدّم التفاعل \u2066x\u2069. تنقص المتفاعلات وتزداد النواتج.'],
+      ['Stop at x_f, the final state. A limited reaction never reaches x_max.', 'توقّف عند \u2066x_f\u2069، وهي الحالة النهائية. التفاعل المحدود لا يصل أبدًا إلى \u2066x_max\u2069.']
+    ], calc: [
+      ['Pick a ready reaction, or type your own formulas, coefficients and starting amounts.', 'اختر تفاعلًا جاهزًا، أو اكتب الصيغ والمعاملات والكميات الابتدائية بنفسك.'],
+      ['Say what you know at the end: an amount, a concentration, the pH, τ or K.', 'حدّد ما تعرفه في النهاية: كمية المادة أو التركيز أو \u2066pH\u2069 أو \u2066τ\u2069 أو \u2066K\u2069.'],
+      ['Read the full table, then the model answer under it.', 'اقرأ الجدول الكامل، ثم الإجابة النموذجية أسفله.']
+    ], chal: [
+      ['Fill every white box, then press Check my table.', 'املأ كل المربعات البيضاء، ثم اضغط \u2066Check my table\u2069.'],
+      ['Stuck? Press Show the “During” row.', 'هل تحتاج إلى مساعدة؟ اضغط \u2066Show the “During” row\u2069.'],
+      ['Red boxes are wrong. Fix them and check again.', 'المربعات الحمراء خاطئة. صحّحها ثم تحقّق مرة أخرى.']
+    ] },
+    'titration-lab.html': { dil: [
+      ['Read the task. It tells you how many times to dilute.', 'اقرأ المهمة. تخبرك بعدد مرات التخفيف المطلوبة.'],
+      ['Pick a pipette and a flask from the shelf so that V ÷ V₀ equals that number.', 'اختر من الرف ماصة ودورقًا بحيث يساوي \u2066V ÷ V₀\u2069 هذا العدد.'],
+      ['Press Check my glassware, then tap the steps in the right order.', 'اضغط \u2066Check my glassware\u2069، ثم اضغط على الخطوات بالترتيب الصحيح.'],
+      ['Add the last drops slowly. The bottom of the meniscus must touch the line.', 'أضف القطرات الأخيرة ببطء. يجب أن يلامس أسفل السطح الهلالي خط العلامة.']
+    ], prep: [
+      ['Work out the mass: m = C × V × M. Type it and press Check.', 'احسب الكتلة: \u2066m = C × V × M\u2069. اكتبها ثم اضغط \u2066Check\u2069.'],
+      ['Add solid with the scoops until the balance shows that mass.', 'أضف المادة الصلبة بالملعقة حتى يعرض الميزان هذه الكتلة.'],
+      ['Tap the protocol steps in the right order.', 'اضغط على خطوات العمل بالترتيب الصحيح.']
+    ], real: [
+      ['Do a real titration first. Then type your burette readings here.', 'أجرِ معايرة حقيقية أولًا، ثم اكتب قراءات السحاحة هنا.'],
+      ['Tick Rough? for a fast first trial. It is left out of the mean.', 'ضع علامة على \u2066Rough?\u2069 للمحاولة الأولى السريعة، فلا تدخل في حساب المتوسط.'],
+      ['Read your value with its margin of error, and compare it with the true value.', 'اقرأ القيمة مع هامش الخطأ، وقارنها بالقيمة الحقيقية.']
+    ], practical: [
+      ['Read the safety card and press I’m ready.', 'اقرأ بطاقة السلامة، ثم اضغط \u2066I’m ready\u2069.'],
+      ['Follow one step at a time. Drag each piece to its place on the bench.', 'اتبع الخطوات واحدة تلو الأخرى، واسحب كل أداة إلى مكانها على المنضدة.'],
+      ['Press Use your hand to work with the camera. The mouse and touch always work.', 'اضغط \u2066Use your hand\u2069 للعمل بالكاميرا. ويمكنك دائمًا استخدام الفأرة أو اللمس.']
+    ] },
     'reaction-rates-lab.html': { box: [
       ['Watch the particles. A green flash is a collision that makes AB.', 'راقب الجسيمات. الوميض الأخضر يعني تصادمًا أنتج \u2066AB\u2069.'],
       ['Change the temperature, or add a catalyst. Read the share that react.', 'غيّر درجة الحرارة أو أضف محفّزًا، ثم اقرأ نسبة التصادمات التي تتفاعل (Share that react).'],
