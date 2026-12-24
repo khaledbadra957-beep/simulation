@@ -24,7 +24,7 @@ function graph(x,B,C,o){const pad={l:B.w<150?26:34,r:8,t:18,b:16},gx=B.x+pad.l,g
  x.font='600 '+(sm?9:10)+'px '+mono;x.fillStyle=C.muted;x.textAlign='right';x.fillText(sf2(y1),gx-3,gy+8);x.fillText(sf2(y0),gx-3,gy+gh);
  if(!sm){x.textAlign='center';for(let t=0;t<=o.tr+1e-9;t+=o.tstep*2)x.fillText(+t.toPrecision(6)+'',X(t),gy+gh+12);x.textAlign='right';x.fillText('t ('+(o.tu||'s')+')',gx+gw,gy-4)}
  if(o.note){x.textAlign='right';x.font='700 '+(sm?9:11)+'px '+mono;x.fillStyle=C.brass||C.ink;x.fillText(sm&&o.noteS?o.noteS:o.note,gx+gw,sm?gy+10:gy+gh-5)}x.restore()}
-function sf2(v){const a=Math.abs(v);if(a>=1e5||(a>0&&a<.05))return v.toExponential(0).replace('e+','e');return a>=100?v.toFixed(0):a>=10?v.toFixed(0):v.toFixed(1)}
+function sf2(v){const a=Math.abs(v);if(a>=.001&&a<.05)return +v.toPrecision(1)+'';if(a>=1e5||(a>0&&a<.05))return v.toExponential(0).replace('e+','e');return a>=100?v.toFixed(0):a>=10?v.toFixed(0):v.toFixed(1)}
 function range(vals,inc0){let a=Math.min(...vals),b=Math.max(...vals);if(inc0){a=Math.min(a,0);b=Math.max(b,0)}const p=(b-a)*.08||1;return [a-(a<0||!inc0?p:0),b+p]}
 function label3(TH,text,col,h){const c=document.createElement('canvas');c.width=256;c.height=96;const x=c.getContext('2d');x.font='700 56px "IBM Plex Mono",monospace';x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(text,128,50);
  const m=new TH.Sprite(new TH.SpriteMaterial({map:new TH.CanvasTexture(c),transparent:true,depthWrite:false}));m.scale.set(h*2.67,h,1);return m}
@@ -563,7 +563,7 @@ function scenario(kind,sols,K){
  const X={id:(XS?XS.id:0)+1,axis,objs,T,marks:marks.filter((m,i,a)=>m>0&&a.indexOf(m)===i)};
  let lo=Infinity,hi=-Infinity,vm=0,am=0;X.S=objs.map(q=>{const r=[];for(let i=0;i<=240;i++){const m=atT(q,T*i/240);r.push(m);lo=Math.min(lo,m.x);hi=Math.max(hi,m.x);vm=Math.max(vm,Math.abs(m.v));am=Math.max(am,Math.abs(m.a))}return r});
  if(axis==='y')lo=Math.min(lo,0);if(!(hi-lo>0)){const e=Math.max(1,Math.abs(hi)*.1);lo-=e;hi+=e}
- Object.assign(X,{lo,hi,R:hi-lo,vm:vm||1,am:am||1,tick:nice(hi-lo,axis==='y'?8:innerWidth<860?4:7),dot:nice(T,9)});
+ Object.assign(X,{lo,hi,R:hi-lo,vm:vm||1,am:am||1,tick:nice(hi-lo,axis==='y'?(innerWidth<860?5:8):innerWidth<860?4:7),dot:nice(T,9)});
  const R=X.R,h=T>=1800&&R>=5000;X.xu=R>=1e9?['million km',1e9]:R>=5000?['km',1e3]:R<.5?(R<.005?['mm',.001]:['cm',.01]):['m',1];X.tu=h?['h',3600]:T<.1?['ms',.001]:['s',1];X.vu=h?['km/h',1/3.6]:['m/s',1];
  if(axis==='x'&&Math.max(...[lo,hi].map(v=>(Math.round(v/X.xu[1]/1)+X.xu[0]).length))>4)X.tick=nice(R,innerWidth<860?3:5);
  X.rate=T>=2.5&&T<=16?1:T/8;return X}
@@ -577,8 +577,8 @@ const EXM={
  step(dt,P,S,snd){if(!XS||S.done)return;const k=Math.floor(S.t/XS.dot);S.t=Math.min(XS.T,S.t+dt*XS.rate);if(snd&&Math.floor(S.t/XS.dot)>k)snd.blip(660,.04,.02);if(S.t>=XS.T)S.done=true},
  readout(S,P,L){if(!XS)return [];const A=ar(L),r=[[A?'الزمن':'Time',un(S.t,XS.tu)]];XS.objs.forEach(o=>{const m=atT(o,S.t),n=o.n?' '+o.n:'';r.push([(XS.axis==='y'?(A?'الارتفاع':'Height'):(A?'الموقع':'Position'))+n,un(m.x,xU(A))],[(A?'السرعة المتجهة':'Velocity')+n,un(m.v,XS.vu)]);if(XS.objs.length<2)r.push([A?'التسارع':'Acceleration',SolveKit.fmt(m.a,3)+' m/s²'])});
   if(XS.objs.length===2)r.push([A?'المسافة بينهما':'Gap',un(Math.abs(atT(XS.objs[0],S.t).x-atT(XS.objs[1],S.t).x),xU(A))]);return r},
- badge(S,P,L){return S.done?(ar(L)?'انتهت الحركة · اضغط إعادة':'Finished · press Restart'):''},
- hud(x,V,C,S,P,L){if(!XS)return;const A=ar(L),X=XS,y=X.axis==='y'?'y':'x',tr=X.T/X.tu[1],ts=nice(tr,6),col=[C.a||'#2F6FD0',C.brass||'#B8913A'],B=boxes(V,3),n=Math.max(1,Math.round(240*S.t/X.T));
+ badge(S,P,L){return S.done&&!(XS&&XS.axis==='y'&&innerWidth<860)?(ar(L)?'انتهت الحركة · اضغط إعادة':'Finished · press Restart'):''},
+ hud(x,V,C,S,P,L){if(!XS)return;const A=ar(L),X=XS,y=X.axis==='y'?'y':'x',tr=X.T/X.tu[1],ts=nice(tr,6),col=[C.a||'#2F6FD0',C.brass||'#B8913A'],B=boxes(V,3).map((b,i)=>V.w>=640?b:y==='y'?{x:V.w-152,y:8+i*(V.h-10)/3,w:144,h:(V.h-10)/3-6}:{...b,y:b.y+28}),n=Math.max(1,Math.round(240*S.t/X.T));
   const ser=(f,c0)=>X.objs.map((o,j)=>{const p=X.S[j].slice(0,n+1).map((m,i)=>[Math.min(S.t,X.T*i/240)/X.tu[1],f(m)]);p[p.length-1]=[S.t/X.tu[1],f(atT(o,S.t))];return {c:X.objs.length>1?col[j]:c0,dash:j?[6,4]:[],pts:p}}),all=f=>[].concat(...X.S.map(q=>q.map(f)));
   const g=(i,s,name,f,c)=>graph(x,B[i],C,{title:s+(A?' '+name[1]:''),short:s.replace(/^[A-Z]\w+ /,''),arf:A,tr,tstep:ts,tu:X.tu[0],yr:range(all(f),true),lines:ser(f,c),note:i===0&&X.objs.length>1?'A ─  B ┄':''});
   g(0,(A?'':X.axis==='y'?'Height ':'Position ')+y+' ('+xU(A)[0]+')',['',X.axis==='y'?'الارتفاع':'الموقع'],m=>m.x/X.xu[1],col[0]);g(1,(A?'':'Velocity ')+'v ('+X.vu[0]+')',['','السرعة'],m=>m.v/X.vu[1],C.ok||'#1E8A55');g(2,(A?'':'Acceleration ')+'a (m/s²)',['','التسارع'],m=>m.a,C.hot||'#D9534F');
@@ -588,7 +588,7 @@ const EXM={
   if(X.axis==='x'){const y0=V.h*(wide?.55:.75),px=v=>30+(v-X.lo)/X.R*(R-50);x.fillStyle=alpha2(C.ink,.12);x.fillRect(10,y0,R,30);x.fillStyle=C.muted;x.strokeStyle=C.muted;x.textAlign='center';
    for(let v=Math.ceil(X.lo/X.tick-1e-9)*X.tick;v<=X.hi+1e-9*X.R;v+=X.tick){x.beginPath();x.moveTo(px(v),y0+30);x.lineTo(px(v),y0+38);x.stroke();x.fillText(lab_(v/X.xu[1])+postU(X),px(v),y0+52)}
    X.objs.forEach((o,j)=>{const yy=y0+(X.objs.length>1?j*20-6:6);for(let t=0;t<=S.t+1e-9*X.T;t+=X.dot){x.fillStyle=col[j];x.beginPath();x.arc(px(atT(o,t).x),yy+14,3.5,0,6.3);x.fill()}const m=atT(o,S.t);box(px(m.x),yy+4,o,j);if(Math.abs(m.v)>1e-9*X.vm)arrow(x,px(m.x),yy-32,px(m.x)+m.v/X.vm*70,yy-32,C.ok||'#1E8A55')})}
-  else{const top=wide?50:150,bot=V.h-34,cx=R*.5,py=v=>bot-(v-X.lo)/X.R*(bot-top);x.strokeStyle=C.muted;x.fillStyle=C.muted;x.beginPath();x.moveTo(cx-50,py(X.lo));x.lineTo(cx-50,py(X.hi));x.stroke();x.textAlign='right';
+  else{const top=wide?50:34,bot=V.h-(wide?84:34),cx=R*.5,py=v=>bot-(v-X.lo)/X.R*(bot-top);x.strokeStyle=C.muted;x.fillStyle=C.muted;x.beginPath();x.moveTo(cx-50,py(X.lo));x.lineTo(cx-50,py(X.hi));x.stroke();x.textAlign='right';
    for(let v=Math.ceil(X.lo/X.tick-1e-9)*X.tick;v<=X.hi+1e-9*X.R;v+=X.tick){x.beginPath();x.moveTo(cx-58,py(v));x.lineTo(cx-50,py(v));x.stroke();x.fillText(lab_(v/X.xu[1])+postU(X),cx-62,py(v)+4)}
    const o=X.objs[0];for(let t=0;t<=S.t+1e-9*X.T;t+=X.dot){const m=atT(o,t);x.fillStyle=alpha2('#E07A2E',.4);x.beginPath();x.arc(cx+(m.v<0&&o.segs[0].v>0?18:0),py(m.x)-8,7,0,6.3);x.fill()}
    const m=atT(o,S.t);x.fillStyle='#E07A2E';x.beginPath();x.arc(cx,py(m.x)-8,9,0,6.3);x.fill();if(Math.abs(m.v)>1e-9*X.vm)arrow(x,cx+30,py(m.x)-8,cx+30,py(m.x)-8-m.v/X.vm*60,C.ok||'#1E8A55');if(m.a)arrow(x,cx-24,py(m.x)-8,cx-24,py(m.x)+26,C.hot||'#D9534F')}}};
@@ -613,7 +613,7 @@ EXM.three={fov:m=>m==='ride'?70:42,
     for(let v=Math.ceil(X.lo/X.tick-1e-9)*X.tick;v<=X.hi+1e-9*X.R;v+=X.tick){const q=new TH.Mesh(new TH.BoxGeometry(.25,2.6,.25),post(v,Math.abs(v)<1e-9*X.R));q.position.set(wx(v),1.3,-6);g.add(q);const s=postLabel(TH,txt(v),ink,3);s.position.set(wx(v),4.2,-6);g.add(s)}
     GX.o=X.objs.map((o,j)=>{const c=exCar(TH,j?0xb8913a:0x0a6a88,g);if(o.n){const s=postLabel(TH,o.n,ink,3.2);s.position.y=5;c.tag=s;g.add(s)}return c});
     GX.flags=X.marks.map(()=>{const f=new TH.Group(),p=new TH.Mesh(new TH.BoxGeometry(.18,4,.18),new TH.MeshStandardMaterial({color:0xe2632b})),k=new TH.Mesh(new TH.BoxGeometry(1.8,1.1,.08),new TH.MeshStandardMaterial({color:0xe2632b}));p.position.y=2;k.position.set(.95,3.5,0);f.add(p,k);g.add(f);return f})}
-   else{const p=new TH.Mesh(new TH.BoxGeometry(.35,GX.H,.35),new TH.MeshStandardMaterial({color:0xffffff}));p.position.set(-4,GX.H/2,0);g.add(p);for(let v=Math.ceil(X.lo/X.tick-1e-9)*X.tick;v<=X.hi+1e-9*X.R;v+=X.tick){const t=new TH.Mesh(new TH.BoxGeometry(1.4,.14,.14),post(v,1));t.position.set(-3.5,wx(v),0);g.add(t);const s=postLabel(TH,txt(v),ink,2.4);s.position.set(-8,wx(v)+.4,0);g.add(s)}
+   else{const p=new TH.Mesh(new TH.BoxGeometry(.35,GX.H,.35),new TH.MeshStandardMaterial({color:0xffffff}));p.position.set(-4,GX.H/2,0);g.add(p);for(let v=Math.ceil(X.lo/X.tick-1e-9)*X.tick;v<=X.hi+1e-9*X.R;v+=X.tick){const t=new TH.Mesh(new TH.BoxGeometry(1.4,.14,.14),post(v,1));t.position.set(-3.5,wx(v),0);g.add(t);const s=postLabel(TH,txt(v),ink,innerWidth<860?3.4:2.4);s.position.set(-8,wx(v)+.4,0);g.add(s)}
     const b=new TH.Mesh(new TH.SphereGeometry(.9,24,16),new TH.MeshStandardMaterial({color:0xe07a2e,roughness:.45}));g.add(b);GX.o=[{g:b}];GX.flags=[]}
    GX.dots=X.objs.map((o,j)=>{const d=new TH.InstancedMesh(new TH.SphereGeometry(road?.45:.9,12,8),new TH.MeshStandardMaterial(road?{color:j?0xb8913a:C.dark?0xe8eef0:0x13232b}:{color:0xe07a2e,transparent:true,opacity:.35}),24);d.frustumCulled=false;g.add(d);return d});
    GX.va=X.objs.map(()=>{const a=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),1,0x1e8a55,1,.8);g.add(a);return a});GX.aa=X.objs.map(()=>{const a=new TH.ArrowHelper(new TH.Vector3(1,0,0),new TH.Vector3(),1,0xd9534f,1,.8);g.add(a);return a})}
@@ -628,7 +628,8 @@ EXM.three={fov:m=>m==='ride'?70:42,
  },
  observer(S){const el=window.__mg3?window.__mg3.el:document.querySelector('#p-ex .scene'),w=Math.max(10,el?el.clientWidth:900),h=Math.max(10,el?el.clientHeight:600),wide=w>=640,k=2*Math.tan(21*Math.PI/180),as=w/h;
   if(!XS||XS.axis==='x'){const f=wide?1-(Math.min(330,w*.36)+30)/w:.92,vis=(GX.W+9)/f,D=Math.max(vis/(k*as),40);return {pos:[GX.W/2+vis*(1-f)/2,D*.27+4,D*.95],look:[GX.W/2+vis*(1-f)/2,wide?5:9,0]}}
-  const f=wide?.86:Math.max(.5,(h-150)/h),vis=(GX.H+4)/f,D=Math.max(vis/k,22/(k*as)),sh=wide?vis*as*.16:0,up=wide?0:vis*(1-f)/2-2;return {pos:[sh+D*.12,GX.H/2+up+4,D],look:[sh-1,GX.H/2+up,0]}},
+  if(!wide){const D=Math.max((GX.H+6)*h/(h-58)/k,19*w/(w-160)/(k*as)),lx=-3+80/w*D*k*as,ly=GX.H/2+27/h*D*k;return {pos:[lx,ly,D],look:[lx,ly,0]}}   // graphs in a column on the right
+  const f=.86,vis=(GX.H+4)/f,D=Math.max(vis/k,22/(k*as)),sh=vis*as*.16,up=0;return {pos:[sh+D*.12,GX.H/2+up+4,D],look:[sh-1,GX.H/2+up,0]}},
  zoom(S){const o=XS&&XS.objs[0],m=o?wx(atT(o,S.t).x):0;return !XS||XS.axis==='x'?{pos:[m-9*(GX.o?GX.o[0].dir:1),6,15],look:[m+2,1.5,0]}:{pos:[9,m+3,17],look:[1,m+1,0]}},
  ride(S){const o=XS&&XS.objs[0],m=o?wx(atT(o,S.t).x):0,d=GX.o&&GX.o[0].dir||1;return !XS||XS.axis==='x'?{pos:[m-.4*d,2.6,(XS&&XS.objs.length>1?2.2:0)+.5],look:[m+20*d,1.6,XS&&XS.objs.length>1?0:.5]}:{pos:[0,m+1.8,3],look:[-5,m+.6,0]}}};
 
