@@ -44,7 +44,7 @@ PREP = {
   'nuclear-lab': "(()=>{if(tab==='band'&&BD.hist.length<2){bdSeries(true)}if(tab==='half'&&HL.t<1){HL.s=0;HL.t=HL.iso().h*2.2;hlSim(true);hlUI()}})()",
   'states-of-matter-lab': "(()=>{if(tab==='heat'&&H.q<1){H.q=qTot()*0.55;H.run=false;hUI()}if(tab==='phase'){setPT(373,30)}})()",
   'roller-coaster-lab': "(()=>{if(window.__rc){__rc.goBeat(2)}})()",
-  'motion-graphs-lab': "(()=>{if(window.__mg1&&tab==='road'){__mg1.goBeat(4)}if(window.__mg2&&tab==='fall'){__mg2.goBeat(1)}})()",
+  'motion-graphs-lab': "(()=>{if(window.__mg1&&tab==='road'){__mg1.goBeat(4)}if(window.__mg2&&tab==='fall'){__mg2.goBeat(1)}if(window.__mg3&&tab==='ex'){exKit.setKind('meet');exKit.example();exKit.solve()}})()",
   'forces-lab': "(()=>{const k=window.foKits?.[tab],i={push:0,lift:1,fall:2}[tab.replace('3d','')];if(k&&tab.endsWith('3d'))k.goBeat(i);if(tab==='fall'){k.P.slow=.15;k.state.t=0;k.state.done=false}document.querySelectorAll('.fo-view,.sk-expand,.sk-hint,.dock').forEach(e=>e.style.visibility='hidden')})()",
   'ramp-friction-lab': "(()=>{const k=window.rfKits?.[tab],i={floor:1,ramp:4,vectors:1}[tab.replace('3d','')];if(k&&tab.endsWith('3d'))k.goBeat(i);if(tab==='vectors3d')k.state.t=99;document.querySelectorAll('.rf-view,.sk-expand,.sk-hint,.dock').forEach(e=>e.style.visibility='hidden')})()",
   'projectile-circular-lab': "(()=>{const go=(k,n)=>{if(!window[k])drawAll();const K=window[k];if(K){K.goBeat(n);K.state.t=K.state.stop!=null?K.state.stop-.001:K.state.T}};if(tab==='launch')go('__prLaunch',3);if(tab==='circle')go('__prCircle',5);if(tab==='relative')go('__prRelative',4)})()",

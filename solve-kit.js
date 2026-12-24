@@ -1,0 +1,252 @@
+/* solve-kit.js — "Your exercise": one solver for any exercise, shared by the labs.
+   The student types what they know, in any common unit, leaves the rest blank and chooses what to find.
+   The kit finds a way through the lab's equations, shows every step, and gives the lab the full set of
+   numbers so it can play that exercise. It never refuses big or small numbers. If something is missing,
+   does not agree, or cannot happen, it says so in short words. English and Arabic.
+
+   A lab gives:  SolveKit.create({id, kinds, onSolve(kind, sols, L), onIdle(kind), onWatch()}) -> {render(el, L), solve(), example()}
+   kind = {id, name:{en,ar}, hint:{en,ar}, vars:[var], eqs:[eq], find:'id', assume:[{id, v | from, if(k), why}],
+           ok(k) -> bool, why(k, L) -> text, note(sols, L, find) -> [html], eg:[{story:{en,ar}, v:{id:'90 km/h'}, find}],
+           opts:[{id, name, list:[[value, name, {varId:'0'}]]}],  setup(cfg) -> {vars, eqs, assume, fixed} (kinds that change shape)}
+   var  = {id, s:'v_i', n:{en,ar}, q:'vel', u:'m/s', group, abs, min0, val}        q = a key of SolveKit.units
+   eq   = {t:'v_f = v_i + at', v:['vf','vi','a','t'], m:{vf:'vf_1',…} (optional), part (optional), r(k) -> [left, right],
+           s:{vf:(k, N) => ({f:'v_i + at', n:`${N('vi')} + …`, v:[number…], no:{en,ar} when v is empty}) or null = "cannot tell from this one"}} */
+(function () {
+  'use strict';
+  var UN = {
+    len: [['m', 1], ['km', 1e3], ['cm', .01], ['mm', .001], ['ft', .3048], ['mi', 1609.344]],
+    time: [['s', 1], ['min', 60], ['h', 3600], ['ms', .001]],
+    vel: [['m/s', 1], ['km/h', 1 / 3.6], ['cm/s', .01], ['km/s', 1e3], ['mi/h', .44704]],
+    acc: [['m/s²', 1], ['km/h/s', 1 / 3.6], ['cm/s²', .01]]
+  };
+  var TX = {
+    en: { h: 'Your exercise', kind: 'Kind of exercise', find: 'Find', eg: 'Example', clear: 'Clear', solve: 'Solve it', ans: 'Answer', watch: 'Watch it', know: 'What we know', fill: 'Type what you know. Leave the rest blank.',
+      unit: 'Unit of', or: 'or', first: '1st', second: '2nd', si: 'Change to SI units', none: 'Type at least one number first.', zero: 'You left these blank, so we use 0:', bad: 'I cannot read this number:', neg: 'cannot be negative. Check', one: 'One more number is needed. Add one of these:',
+      more: 'Not enough numbers yet. Add two or more of these:', open: 'These numbers fit many answers. Add another one:', clash: 'Your numbers do not agree. Check them with', gives: 'gives', keep: 'We keep', time: 'The other answer needs a negative time.', cant: 'This cannot happen with these numbers.', want: 'In the unit you chose', stale: 'You changed a number. Press Solve it.', abs: 'We use the size of a here.' },
+    ar: { h: 'تمرينك', kind: 'نوع التمرين', find: 'أوجد', eg: 'مثال', clear: 'مسح', solve: 'حُلّ التمرين', ans: 'الجواب', watch: 'شاهد الحركة', know: 'المعطيات', fill: 'اكتب ما تعرفه واترك الباقي فارغًا.',
+      unit: 'وحدة', or: 'أو', first: 'الأول', second: 'الثاني', si: 'التحويل إلى وحدات SI', none: 'اكتب عددًا واحدًا على الأقل أولًا.', zero: 'تركت هذه فارغة، لذلك نستخدم 0:', bad: 'لا أستطيع قراءة هذا العدد:', neg: 'لا يمكن أن يكون سالبًا. راجع', one: 'نحتاج إلى عدد آخر. أضف واحدًا من هذه:',
+      more: 'الأعداد غير كافية بعد. أضف اثنين أو أكثر من هذه:', open: 'هذه الأعداد لها أجوبة كثيرة. أضف عددًا آخر:', clash: 'أعدادك لا تتفق معًا. راجعها بالمعادلة', gives: 'تعطي', keep: 'نأخذ', time: 'الجواب الآخر يحتاج إلى زمن سالب.', cant: 'لا يمكن أن يحدث هذا بهذه الأعداد.', want: 'بالوحدة التي اخترتها', stale: 'غيّرت عددًا. اضغط «حُلّ التمرين».', abs: 'نستخدم هنا مقدار a.' }
+  };
+  var CSS = '.sx{display:flex;flex-direction:column;gap:10px}.sx[dir=rtl]{line-height:1.65}.sx p{margin:0}' +
+    '.sx .sx-f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}' +
+    '.sx select,.sx input{font:600 15px/1.2 var(--body);min-height:44px;width:100%;min-width:0;box-sizing:border-box;border:1.5px solid var(--line);border-radius:8px;background:var(--sunk);color:var(--ink);padding:0 8px}' +
+    '.sx input{font-family:var(--data);direction:ltr;text-align:left}.sx input:disabled{opacity:1;color:var(--accent);border-style:dashed;border-color:var(--accent);background:var(--surface);-webkit-text-fill-color:currentColor}' +
+    '.sx :is(input,select):focus-visible{outline:3px solid var(--focus);outline-offset:1px}.sx .sx-bad{border-color:var(--bad)}' +
+    '.sx-row{display:grid;grid-template-columns:minmax(0,1fr) 80px 80px;gap:6px;align-items:center}.sx-row+.sx-row{margin-top:6px}' +
+    '.sx-row label{font-size:14px;line-height:1.25;overflow-wrap:break-word}.sx-row label bdi{font:700 15px var(--data);margin-right:5px;white-space:nowrap}.sx[dir=rtl] .sx-row label bdi{margin:0 0 0 5px}.sx-row select{font-family:var(--data);font-size:14px;padding:0 4px}' +
+    '.sx-row label bdi.on{color:var(--accent)}' +
+    '.sx sub,.sx-out sub{font-size:.72em;line-height:0;vertical-align:-.25em}.sx summary,.sx-out summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--accent)}' +
+    '.sx summary::before{content:"▸"}.sx[dir=rtl] summary::before{content:"◂"}.sx details[open]>summary::before{content:"▾"}' +
+    '.sx-part{border-top:1px solid var(--line);padding-top:8px}.sx-part>.sx-f{margin-bottom:6px}' +
+    '.sx-hint{font-size:14px;color:var(--muted)}.sx-story{font-size:15px;background:var(--sunk);border-radius:8px;padding:10px}' +
+    '.sx-btns{display:flex;flex-wrap:wrap;gap:8px}.sx-btns .btn{min-height:44px}.sx-btns .xl-btn{order:9}' +
+    '@media (min-width:860px){.sx>.sx-btns{position:sticky;bottom:0;z-index:2;background:var(--surface);padding:8px 0;border-top:1px solid var(--line)}}' +
+    '.sx-msg{font-size:15px;border-inline-start:4px solid var(--bad);padding-inline-start:10px}.sx-msg.info{border-color:var(--accent)}.sx-msg:empty{display:none}' +
+    '.sx-out{display:flex;flex-direction:column;gap:10px}.sx-out[hidden]{display:none}.sx-out[dir=rtl]{line-height:1.65}.sx-out p{margin:0}' +
+    '.sx-ans{border:2px solid var(--accent);border-radius:10px;padding:10px 12px;font:700 20px/1.4 var(--data);color:var(--accent);overflow-wrap:anywhere}.sx-ans small{display:block;font-size:14px;font-weight:600;color:var(--muted)}' +
+    '.sx-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:s}.sx-steps li{counter-increment:s;background:var(--sunk);border-radius:8px;padding:8px 10px;font-size:14px}' +
+    '.sx-steps li>b{display:block;margin-bottom:2px}.sx-steps li>b::before{content:counter(s) ". "}' +
+    '.sx-eq{display:block;direction:ltr;text-align:left;font:600 14.5px/1.6 var(--data);overflow-wrap:anywhere}.sx-eq.r{color:var(--accent);font-weight:700}' +
+    '.sx-note{font-size:14px;border-inline-start:4px solid var(--c-ochre,var(--accent));padding-inline-start:10px}' +
+    '@media (max-width:859px){.sx-row{grid-template-columns:minmax(0,1fr) 104px 88px}.sx select,.sx input{font-size:16px}}';
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function sy(s) { return esc(s).replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>'); }              // v_i -> v with a small i
+  function bd(s) { return '<bdi dir="ltr">' + s + '</bdi>'; }
+  function plain(s) { return s.replace(/_i/g, 'ᵢ').replace(/_/g, ''); }                        // for <option>, which has no subscripts
+  var SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  /* a number for people: 4 significant figures inside the work, 3 in the answer, no useless zeros */
+  function fmt(v, n) {
+    n = n || 4; if (!isFinite(v)) return '–'; if (Math.abs(v) < 1e-12) return '0'; var a = Math.abs(v), s;
+    if (a >= 1e6 || a < 1e-3) { var e = Math.floor(Math.log10(a)), m = v / Math.pow(10, e); m = +m.toFixed(n - 1); if (Math.abs(m) >= 10) { m /= 10; e++; } s = m + ' × 10' + String(e).replace('-', '⁻').replace(/\d/g, function (d) { return SUP[+d]; }); }
+    else s = a >= 1000 ? String(n > 3 ? +v.toFixed(1) : Math.round(v)) : String(+v.toPrecision(n));
+    return s.replace(/-/g, '−');
+  }
+  /* "1,200", "1,5", "٢٥٫٥", "3×10^8", "1/2", "20 km/h" */
+  function parse(txt, q) {
+    var s = String(txt == null ? '' : txt).trim(); if (!s) return null;
+    s = s.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).replace(/٫/g, '.').replace(/٬/g, '').replace(/[−–]/g, '-').replace(/،/g, ',');
+    s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, function (m, i, all) { return /10$/.test(all.slice(0, i)) ? '^' + m.replace(/⁻/g, '-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, function (d) { return SUP.indexOf(d); }) : m; });
+    var unit = null, m = /^([-+]?[\d.,\s]*(?:[x×*·]\s*10\s*\^?\s*[-+]?\d+|e[-+]?\d+)?(?:\s*\/\s*\d+)?)\s*([A-Za-zμ].*)?$/i.exec(s); if (!m) return { bad: true };
+    if (m[2]) { var u = m[2].replace(/\s+/g, '').replace(/\^?2$/, '²').replace(/^(kph|kmh|km\/hr)$/i, 'km/h').replace(/^mph$/i, 'mi/h').replace(/^(sec|seconds?)$/i, 's').replace(/^(hr|hours?)$/i, 'h').replace(/^minutes?$/i, 'min').replace(/^met(er|re)s?$/i, 'm');
+      (UN[q] || []).forEach(function (x) { if (x[0].toLowerCase() === u.toLowerCase()) unit = x[0]; }); if (!unit) return { bad: true }; }
+    var n = m[1].replace(/\s/g, ''); n = /^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(n) ? n.replace(/,/g, '') : n.replace(/,/g, '.');
+    n = n.replace(/[x×*·]10\^?([-+]?\d+)/i, 'e$1'); var fr = n.split('/'), v = fr.length === 2 ? Number(fr[0]) / Number(fr[1]) : Number(n);
+    return n === '' || !isFinite(v) ? { bad: true } : { v: v, unit: unit };
+  }
+  function fac(q, u) { var f = 1; (UN[q] || []).forEach(function (x) { if (x[0] === u) f = x[1]; }); return f; }
+  function si(q) { return UN[q] ? UN[q][0][0] : ''; }
+
+  /* ---------- the engine ---------- */
+  function engine(K) {
+    var eqs = K.eqs.map(function (e) { return { e: e, ids: e.v.map(function (b) { return e.m ? e.m[b] : b; }) }; });
+    function local(q, k) { var o = {}; q.e.v.forEach(function (b, i) { o[b] = k[q.ids[i]]; }); return o; }
+    function run(q, id, k) { var b = q.e.v[q.ids.indexOf(id)], fn = q.e.s[b]; if (!fn) return null; var o = local(q, k);
+      var r = fn(o, function (x) { var v = o[x], t = fmt(v); return v < 0 || t.indexOf('×') > 0 ? '(' + t + ')' : t; }); if (!r) return null;
+      r.v = r.v.filter(function (v, i, a) { return isFinite(v) && !a.slice(0, i).some(function (w) { return near(v, w); }); }).map(function (v) { return Math.abs(v) < 1e-13 ? 0 : v; }); return r; }
+    function near(a, b) { return Math.abs(a - b) <= 1e-9 * Math.max(1e-6, Math.abs(a), Math.abs(b)); }
+    function open(k, tried) { var out = []; eqs.forEach(function (q, i) { var u = q.ids.filter(function (id) { return k[id] === undefined; }); if (u.length === 1 && q.e.s[q.e.v[q.ids.indexOf(u[0])]] && !(tried && tried[i])) out.push({ q: q, u: u[0], i: i }); }); return out; }
+    function add(st, c, r, v) { var k = Object.assign({}, st.k); k[c.u] = v; return { k: k, steps: st.steps.concat([{ q: c.q, u: c.u, r: r, v: v }]), no: st.no }; }
+    var stuck;
+    /* shortest way to the target */
+    function path(st, target, depth) {
+      var cs = open(st.k), i, r;
+      for (i = 0; i < cs.length; i++) if (cs[i].u === target) { r = run(cs[i].q, target, st.k); if (!r) continue; if (!r.v.length) { stuck = r.no || true; return []; } return r.v.map(function (v) { return add(st, cs[i], r, v); }); }
+      if (depth < 2) return null;
+      for (var pass = 0; pass < 2; pass++) for (i = 0; i < cs.length; i++) { if (cs[i].u === target) continue; r = run(cs[i].q, cs[i].u, st.k); if (!r || (r.v.length > 1) !== (pass === 1)) continue;
+        if (!r.v.length) { stuck = r.no || true; return []; }
+        var any = false, all = []; r.v.forEach(function (v) { var s = path(add(st, cs[i], r, v), target, depth - 1); if (s) { any = true; all = all.concat(s); } }); if (any) return all; }
+      return null;
+    }
+    /* work out everything else that follows (for the check and for the picture) */
+    function fill(st) {
+      var tried = {}, c, r, multi = null;
+      for (; ;) { c = open(st.k, tried); if (!c.length) break; multi = null; var moved = false;
+        for (var i = 0; i < c.length; i++) { r = run(c[i].q, c[i].u, st.k); if (!r) { tried[c[i].i] = 1; continue; } if (!r.v.length) { stuck = r.no || true; return []; } if (r.v.length > 1) { multi = multi || { c: c[i], r: r }; continue; } st = add(st, c[i], r, r.v[0]); moved = true; break; }
+        if (!moved) { if (multi) return multi.r.v.reduce(function (a, v) { return a.concat(fill(add(st, multi.c, multi.r, v))); }, []); break; } }
+      return [st];
+    }
+    function clash(k) { for (var i = 0; i < eqs.length; i++) { var q = eqs[i]; if (!q.e.r || q.ids.some(function (id) { return k[id] === undefined; })) continue; var p = q.e.r(local(q, k)), sc = Math.max(Math.abs(p[0]), Math.abs(p[1]), p[2] || 0); if (Math.abs(p[0] - p[1]) > .03 * sc + 1e-9) return { q: q, l: p[0], r: p[1] }; } return null; }
+    function assume(k, target, given) { var L = K.assume || [], i, a; for (i = 0; i < L.length; i++) { a = L[i]; if (k[a.id] !== undefined || a.id === target) continue; if (a.from && k[a.from] === undefined) continue; if (a.if && !a.if(given)) continue; return { a: a, v: a.from ? k[a.from] : a.v }; } return null; }
+    function reach(k, target) { k = Object.assign({}, k); for (var n = 0; n < 60 && k[target] === undefined; n++) { var c = open(k); if (c.length) { k[c[0].u] = 1; continue; } var a = assume(k, target, k); if (!a) return false; k[a.a.id] = 1; } return k[target] !== undefined; }
+
+    function soft(x) { return x.a.soft; }
+    function solve(given, target, again) {
+      var k = Object.assign({}, K.fixed || {}, given), base = Object.assign({}, k), used = [], c = clash(k); stuck = null;
+      if (c) return { err: 'clash', c: c };
+      var sts = null, a, st0 = { k: k, steps: [] };
+      for (; ;) { for (var d = 1; d <= 3 && !sts; d++) sts = path(st0, target, d);
+        if (!sts) { var F = fill(st0), f = F.filter(function (s) { return s.k[target] !== undefined; }); if (f.length) sts = f; else if (stuck) sts = []; else if (F.length === 1) st0 = F[0]; }
+        if (sts) break; a = assume(st0.k, target, base); if (!a) break; k = Object.assign({}, st0.k); k[a.a.id] = a.v; used.push(a);
+        st0 = { k: k, steps: a.a.from ? st0.steps.concat([{ as: a.a, q: { e: {}, ids: [a.a.from] }, u: a.a.id, v: a.v, r: {} }]) : st0.steps }; }
+      if (sts) sts = sts.map(function (s) { return { k: s.k, steps: need(s.steps, target) }; });
+      if (!sts || again) {
+        if (reach(base, target)) return { err: 'open', vars: K.vars.filter(function (v) { return base[v.id] === undefined && v.id !== target; }) };
+        var one = K.vars.filter(function (v) { if (base[v.id] !== undefined || v.id === target) return false; var t = Object.assign({}, base); t[v.id] = 1; return reach(t, target); });
+        return { err: one.length ? 'one' : 'more', vars: one.length ? one : K.vars.filter(function (v) { return base[v.id] === undefined && v.id !== target && v.group !== 'more'; }) };
+      }
+      if (!sts.length) return used.some(soft) ? solve(given, target, true) : { err: 'cant', no: stuck, k: k };   // a guess of ours must never look like the student's mistake
+      /* the rest of the numbers: each branch must pass the kind's own test (time cannot be negative, …) */
+      var full = [], bad = null, cl = null;
+      sts.forEach(function (st) { var own = st.steps; var L = fill({ k: st.k, steps: [] }); for (var g = 0; g < 12; g++) { var more = false; L = L.reduce(function (o, s) { var x = assume(s.k, target, base); if (!x) return o.concat([s]); more = true; var kk = Object.assign({}, s.k); kk[x.a.id] = x.v; return o.concat(fill({ k: kk, steps: [] })); }, []); if (!more) break; }
+        L.forEach(function (s) { var x = clash(s.k); if (x) { cl = cl || x; return; } if (K.ok && !K.ok(s.k)) { bad = bad || s.k; return; } if (!full.some(function (z) { return near(z.k[target], s.k[target]); })) full.push({ k: s.k, steps: own }); }); });
+      if (!full.length && cl && used.some(soft)) return solve(given, target, true);
+      if (!full.length) return bad ? { err: 'cant', no: K.why ? { en: K.why(bad, 'en'), ar: K.why(bad, 'ar') } : null, k: bad } : cl ? { err: 'clash', c: cl } : { err: 'cant', no: stuck, k: k };
+      if (full.length > 1 && K.trivial) { var nt = full.filter(function (s) { return !K.trivial(s.k); }); if (nt.length) full = nt; }
+      if (K.order) full.sort(function (p, q) { return K.order(p.k) - K.order(q.k); });
+      var deps = {}; full.forEach(function (s) { s.steps.forEach(function (t) { t.q.ids.forEach(function (id) { deps[id] = 1; }); }); });
+      return { sols: full, used: used.filter(function (x) { return deps[x.a.id] && !x.a.from; }), dropped: sts.length > full.length };
+    }
+    function need(steps, target) { var want = {}, out = []; want[target] = 1; for (var i = steps.length - 1; i >= 0; i--) if (want[steps[i].u]) { out.unshift(steps[i]); steps[i].q.ids.forEach(function (id) { want[id] = 1; }); } return out; }
+    return { solve: solve };
+  }
+
+  /* ---------- the form, the steps ---------- */
+  function create(O) {
+    var L = 'en', el = null, kind = O.kinds[0], ST = {}, res = null, out, msg, egN = {};
+    function T(o) { return o == null ? '' : typeof o === 'string' ? o : o[L] || o.en; }
+    function st(k) { return ST[k.id] || (ST[k.id] = { v: {}, u: {}, o: {}, find: k.find, story: null }); }
+    function shape(k) { var s = st(k); return k.setup ? Object.assign({}, k, k.setup(s.o)) : k; }
+    function uid(id) { return 'sx-' + kind.id + '-' + id; }
+    function unitOf(v) { return st(kind).u[v.id] || v.u || si(v.q); }
+    function textOf(v) { var t = st(kind).v[v.id]; return t === undefined ? (v.val || '') : t; }
+    function sym(v) { return bd(sy(v.s)); }
+    function nameOf(v) { return (v.part ? (L === 'ar' ? 'الجزء ' : 'Part ') + v.part + ' · ' : '') + T(v.n); }
+
+    function row(v, K) { var s = st(kind), f = s.find === v.id, u = unitOf(v), us = UN[v.q] || [];
+      return '<div class="sx-row"><label for="' + uid(v.id) + '"><bdi dir="ltr"' + (f ? ' class="on"' : '') + '>' + sy(v.s) + '</bdi>' + esc(T(v.n)) + '</label>' +
+        '<input id="' + uid(v.id) + '" data-v="' + v.id + '" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="' + esc(f ? '?' : textOf(v)) + '"' + (f ? ' disabled' : '') + '>' +
+        (us.length ? '<select id="' + uid(v.id) + '-u" data-u="' + v.id + '" aria-label="' + esc(TX[L].unit + ' ' + T(v.n)) + '" dir="ltr">' + us.map(function (x) { return '<option' + (x[0] === u ? ' selected' : '') + '>' + x[0] + '</option>'; }).join('') + '</select>' : '<span></span>') + '</div>'; }
+
+    function form() {
+      var K = shape(kind), s = st(kind), X = TX[L], h = ''; if (!K.vars.some(function (v) { return v.id === s.find; })) s.find = kind.find;
+      h += '<h2>' + X.h + '</h2><div class="sx" dir="' + (L === 'ar' ? 'rtl' : 'ltr') + '" lang="' + L + '">';
+      h += '<label class="sx-f" for="sx-kind">' + X.kind + '<select id="sx-kind">' + O.kinds.map(function (k) { return '<option value="' + k.id + '"' + (k === kind ? ' selected' : '') + '>' + esc(T(k.name)) + '</option>'; }).join('') + '</select></label>';
+      h += '<p class="sx-story"' + (s.story ? '' : ' hidden') + '>' + (s.story ? iso(T(s.story)) : '') + '</p>';
+      (kind.opts || []).forEach(function (o) { if (o.inPart) return; h += opt(o, s); });
+      /* find */
+      var groups = []; K.vars.forEach(function (v) { var g = v.part ? (L === 'ar' ? 'الجزء ' : 'Part ') + v.part : v.group === 'total' ? T(kind.totalName) : ''; var G = groups.find(function (x) { return x.g === g; }); if (!G) groups.push(G = { g: g, v: [] }); G.v.push(v); });
+      h += '<label class="sx-f" for="' + uid('find') + '">' + X.find + '<select id="' + uid('find') + '" data-find>' + groups.map(function (G) { var o = G.v.map(function (v) { return '<option value="' + v.id + '"' + (v.id === s.find ? ' selected' : '') + '>' + esc((L === 'ar' ? T(v.n) + ' \u2066' + plain(v.s) + '\u2069' : plain(v.s) + ' · ' + T(v.n))) + '</option>'; }).join(''); return G.g ? '<optgroup label="' + esc(G.g) + '">' + o + '</optgroup>' : o; }).join('') + '</select></label>';
+      h += '<p class="sx-hint">' + X.fill + (kind.hint ? ' ' + iso(T(kind.hint)) : '') + '</p>';
+      var main = K.vars.filter(function (v) { return !v.part && !v.group; }), more = K.vars.filter(function (v) { return v.group && !v.part; }), parts = []; K.vars.forEach(function (v) { if (v.part && parts.indexOf(v.part) < 0) parts.push(v.part); });
+      if (main.length) h += '<div>' + main.map(function (v) { return row(v, K); }).join('') + '</div>';
+      parts.concat(K.spare || []).sort().forEach(function (p) { h += '<div class="sx-part" role="group" aria-label="' + (L === 'ar' ? 'الجزء ' : 'Part ') + p + '">'; (kind.opts || []).forEach(function (o) { if (o.inPart) h += opt(inP(o, p), s); }); h += K.vars.filter(function (v) { return v.part === p; }).map(function (v) { return row(v, K); }).join('') + '</div>'; });
+      if (more.length) { var openIt = more.some(function (v) { return v.id === s.find || textOf(v); }); h += '<details' + (openIt ? ' open' : '') + '><summary>' + iso(T(kind.moreName)) + '</summary>' + more.map(function (v) { return row(v, K); }).join('') + '</details>'; }
+      h += '<p class="sx-msg" role="status" aria-live="polite"></p><div class="sx-btns"><button class="btn primary" type="button" id="exSolve">' + X.solve + '</button><button class="btn" type="button" id="exEg">' + X.eg + '</button><button class="btn" type="button" id="exClear">' + X.clear + '</button></div></div>';
+      el.innerHTML = h; msg = el.querySelector('.sx-msg');
+      el.querySelector('#sx-kind').onchange = function (e) { kind = O.kinds.find(function (k) { return k.id === e.target.value; }) || kind; res = null; form(); show(); if (!ST[kind.id].seen) example(true); };
+      el.querySelector('[data-find]').onchange = function (e) { s.find = e.target.value; s.story = null; stale(); form(); refocus(uid('find')); };
+      el.querySelectorAll('[data-opt]').forEach(function (e) { e.onchange = function () { var id = e.dataset.opt, o = kind.opts.find(function (x) { return x.id === id; }) || inP(kind.opts.find(function (x) { return x.inPart; }), +id.slice(-1)), was = s.o[id] === undefined ? o.def || o.list[0][0] : s.o[id], pick = function (v) { return o.list.find(function (x) { return x[0] === v; }) || o.list[0]; };
+        var a = pick(was)[2] || {}, b = pick(e.value)[2] || {}; for (var i in a) if (s.v[i] === a[i]) s.v[i] = ''; for (i in b) s.v[i] = b[i]; s.o[e.dataset.opt] = e.value; if (b[s.find] !== undefined) s.find = Object.keys(b).length && kind.find !== s.find && b[kind.find] === undefined ? kind.find : (K.vars.find(function (v) { return b[v.id] === undefined; }) || {}).id; stale(); form(); refocus(e.id); }; });
+      el.querySelectorAll('[data-v]').forEach(function (e) { var v = K.vars.find(function (x) { return x.id === e.dataset.v; });
+        e.oninput = function () { if (e.disabled) return; s.v[v.id] = e.value; e.classList.remove('sx-bad'); stale(); };
+        e.onchange = function () { if (e.disabled) return; var p = parse(e.value, v.q); if (p && p.unit) { s.u[v.id] = p.unit; s.v[v.id] = e.value = e.value.replace(/\s*[A-Za-zμ][^\d]*[²2]?\s*$/, function (m) { return /^\s*e[-+]?\d/i.test(m) ? m : ''; }); var us = document.getElementById(uid(v.id) + '-u'); if (us) us.value = p.unit; } };
+        e.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); e.onchange(); solve(); } }; });
+      el.querySelectorAll('[data-u]').forEach(function (e) { e.onchange = function () { s.u[e.dataset.u] = e.value; if (e.dataset.u === s.find && res) show(); else stale(); }; });
+      el.querySelector('#exSolve').onclick = function () { solve(); }; el.querySelector('#exEg').onclick = function () { example(); }; el.querySelector('#exClear').onclick = clear;
+      if (window.ExLink && ExLink.addButton) ExLink.addButton();
+    }
+    function inP(o, p) { return { id: o.id + p, name: { en: 'Part ' + p, ar: 'الجزء ' + p }, list: o.list(p), def: o.def(p) }; }
+    function opt(o, s) { var v = s.o[o.id] === undefined ? o.def || o.list[0][0] : s.o[o.id]; return '<label class="sx-f" for="' + uid(o.id) + '">' + esc(T(o.name)) + '<select id="' + uid(o.id) + '" data-opt="' + o.id + '">' + o.list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + esc(T(x[1])) + '</option>'; }).join('') + '</select></label>'; }
+    function refocus(id) { var e = document.getElementById(id); if (e) e.focus(); }
+    /* in Arabic text, keep "20 m/s" and "v = 0" left to right */
+    function iso(t) { t = esc(t); t = L === 'ar' ? t.replace(/[A-Za-z0-9½√Δ−][A-Za-z0-9 .=×÷+−\-()²½·\/°Δᵢ_⁰¹³⁴⁵⁶⁷⁸⁹⁻]*[A-Za-z0-9)²ᵢ⁰¹³⁴⁵⁶⁷⁸⁹]|[A-Za-z0-9]/g, function (m) { return '<bdi dir="ltr">' + m.replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>') + '</bdi>'; }) : t.replace(/([A-Za-zΔ])_([A-Za-z0-9]+)/g, '$1<sub>$2</sub>'); return t; }
+    function say(h, info) { msg.className = 'sx-msg' + (info ? ' info' : ''); msg.innerHTML = h; }
+    function stale() { var K = st(kind); if (!K.keep) K.story = K.story; if (res) { res = null; show(); say(TX[L].stale, true); var t = document.getElementById(uid(K.find)); if (t && t.disabled) t.value = '?'; } else if (msg) say(''); }
+    function clear() { var s = st(kind); s.v = {}; s.story = null; shape(kind).vars.forEach(function (v) { if (!v.val) s.v[v.id] = ''; }); res = null; form(); show(); var f = el.querySelector('[data-v]:not(:disabled)'); if (f) f.focus(); }
+    function example(quiet) { var s = st(kind), n = egN[kind.id] = ((egN[kind.id] === undefined ? -1 : egN[kind.id]) + 1) % kind.eg.length, e = kind.eg[n]; s.seen = true; s.o = Object.assign({}, e.o || {}); s.v = {}; s.u = {}; s.find = e.find; s.story = e.story; res = null;
+      var K = shape(kind); K.vars.forEach(function (v) { s.v[v.id] = v.val || ''; }); for (var i in e.v) { var v = K.vars.find(function (x) { return x.id === i; }), p = parse(e.v[i], v.q); s.u[i] = p.unit || v.u || si(v.q); s.v[i] = p.unit ? String(e.v[i]).replace(/\s*[A-Za-z][^\d]*²?$/, '') : e.v[i]; } if (e.u) s.u[e.find] = e.u;
+      form(); show(); var r = work(); if (r && r.sols && O.onIdle) O.onIdle(kind, r.sols, shape(kind)); if (!quiet) refocus('exSolve'); }
+
+    /* read the form, run the engine; returns the result or null (and says why) */
+    function work(talk) {
+      var K = shape(kind), s = st(kind), X = TX[L], g = {}, stop = null, n = 0;
+      K.vars.forEach(function (v) { if (stop || v.id === s.find) return; var t = textOf(v), p = parse(t, v.q); if (!p) return; if (p.bad) { stop = { v: v, m: X.bad + ' ' + bd(esc(t)) }; return; }
+        var x = p.v * fac(v.q, p.unit || unitOf(v)); if (v.abs) x = Math.abs(x); if (v.min0 && x < 0) { stop = { v: v, m: nameOf(v) + ' ' + X.neg + ' ' + sym(v) + '.' }; return; } g[v.id] = x; n++; });
+      if (!stop && !n) stop = { m: X.none };
+      if (stop) { if (talk) { say(stop.m); var e = stop.v && document.getElementById(uid(stop.v.id)); if (e) { e.classList.add('sx-bad'); e.focus(); } } return null; }
+      var r = engine(K).solve(g, s.find); r.given = g; r.K = K; r.find = s.find; r.kind = kind; return r;
+    }
+    function solve() {
+      var r = work(true); res = null; if (!r) { show(); return null; }
+      var X = TX[L], names = function (a) { return '<ul style="margin:4px 0 0;padding-inline-start:20px">' + a.map(function (v) { return '<li>' + sym(v) + ' ' + esc(nameOf(v)) + '</li>'; }).join('') + '</ul>'; };
+      if (r.err) { show(); if (r.err === 'clash') say(X.clash + ' ' + bd(sy(r.c.q.e.t)) + '<br>' + bd(fmt(r.c.l, 3) + ' ≠ ' + fmt(r.c.r, 3))); else if (r.err === 'cant') say(X.cant + (r.no && r.no !== true ? ' ' + iso(T(r.no)) : '')); else say(X[r.err] + names(r.vars.slice(0, 7))); return r; }
+      say(''); res = r; show(); if (O.onSolve) O.onSolve(kind, r.sols, r.K, r.find);
+      var top = out.closest('.panel'), o = out.getBoundingClientRect(); if (innerWidth < 860 || !top) out.scrollIntoView({ block: 'start', behavior: 'smooth' }); else top.scrollTo({ top: top.scrollTop + o.top - top.getBoundingClientRect().top - 8, behavior: 'smooth' });
+      return r;
+    }
+    function show() {
+      if (!out) return; if (!res) { out.hidden = true; out.innerHTML = ''; return; }
+      var K = res.K, X = TX[L], F = K.vars.find(function (v) { return v.id === res.find; }), V = {}, u = unitOf(F), f = fac(F.q, u), S = res.sols, h; K.vars.forEach(function (v) { V[v.id] = v; });
+      var w = function (v, id, n) { var q = V[id].q; return fmt(v, n) + (q && UN[q] ? ' ' + si(q) : ''); };
+      out.hidden = false; out.dir = L === 'ar' ? 'rtl' : 'ltr'; out.lang = L;
+      var vals = S.map(function (s) { return fmt(s.k[F.id] / f, 3) + ' ' + u; });
+      h = '<h2>' + X.ans + '</h2><p class="sx-ans">' + bd(sy(F.s) + ' = ' + vals[0]) + vals.slice(1).map(function (v) { return ' ' + X.or + ' ' + bd(v); }).join('') + '<small>' + esc(nameOf(F)) + '</small></p>';
+      h += '<div class="sx-btns"><button class="btn" type="button" id="exWatch">' + X.watch + '</button></div>';
+      var notes = [], zs = res.used.filter(function (x) { return !x.a.why; }); if (zs.length) notes.push(iso(X.zero) + ' ' + zs.map(function (x) { return bd(sy(V[x.a.id].s)); }).join(L === 'ar' ? '، ' : ', '));
+      res.used.forEach(function (x) { if (x.a.why) notes.push(iso(T(x.a.why)) + ' ' + bd(sy(V[x.a.id].s) + ' = ' + w(x.v, x.a.id))); });
+      if (res.dropped && S.length === 1) notes.push(X.keep + ' ' + bd(sy(F.s) + ' = ' + vals[0]) + '. ' + (kind.drop ? iso(T(kind.drop)) : X.time));
+      (kind.note ? kind.note(S, L, res.find, K) || [] : []).forEach(function (n) { notes.push(iso(n)); });
+      h += notes.map(function (n) { return '<p class="sx-note">' + n + '</p>'; }).join('');
+      /* 1: what we know, in SI */
+      h += '<ol class="sx-steps"><li><b>' + X.know + '</b>' + Object.keys(res.given).map(function (id) { var v = V[id], t = textOf(v), un = unitOf(v), p = parse(t, v.q), a = fmt(p.v, 6) + ' ' + (p.unit || un); return '<span class="sx-eq">' + sy(v.s) + (v.part ? ' (' + v.part + ')' : '') + ' = ' + (fac(v.q, p.unit || un) === 1 || p.v === 0 ? fmt(p.v, 6) + ' ' + si(v.q) : a + ' = ' + w(res.given[id], id)) + '</span>'; }).join('') + '</li>';
+      /* the steps; two answers are written side by side */
+      S[0].steps.forEach(function (t, i) { var same = S.filter(function (s) { return s.steps[i] && s.steps[i].u === t.u && s.steps[i].q === t.q; }), list = []; same.forEach(function (s) { if (!list.some(function (x) { return x.v === s.steps[i].v && x.r.n === s.steps[i].r.n; })) list.push(s.steps[i]); });
+        var v = V[t.u]; if (t.as) { h += '<li><b>' + esc(nameOf(v)) + '</b>' + iso(T(t.as.why)) + '<span class="sx-eq r">' + sy(v.s) + ' = ' + w(t.v, t.u) + '</span></li>'; return; }
+        var tx = t.q.e.t, vs = t.q.e.sy && t.q.e.sy[t.u] || v.s; h += '<li><b>' + esc(nameOf(v)) + '</b><span class="sx-eq">' + sy(tx) + '</span>'; var one = list.every(function (x) { return x.r.n === list[0].r.n; });
+        if (t.r.f && t.r.f !== tx.split(' = ')[1]) h += '<span class="sx-eq">' + sy(vs) + ' = ' + sy(t.r.f) + '</span>'; else if (tx.split(' = ')[0] !== vs && t.r.f) h += '<span class="sx-eq">' + sy(vs) + ' = ' + sy(t.r.f) + '</span>';
+        if (t.r.mid) h += '<span class="sx-eq">' + sy(t.r.mid) + '</span>';
+        if (one) h += '<span class="sx-eq">' + sy(vs) + ' = ' + t.r.n + '</span><span class="sx-eq r">' + sy(vs) + ' = ' + list.map(function (x) { return w(x.v, t.u); }).join(' ' + (L === 'ar' ? 'or' : X.or) + ' ') + '</span>';
+        else list.forEach(function (x) { h += '<span class="sx-eq">' + sy(vs) + ' = ' + x.r.n + '</span><span class="sx-eq r">' + sy(vs) + ' = ' + w(x.v, t.u) + '</span>'; }); h += '</li>'; });
+      if (f !== 1 && S[0].k[F.id] !== 0) h += '<li><b>' + X.want + '</b><span class="sx-eq r">' + S.map(function (s, i) { return w(s.k[F.id], F.id) + ' = ' + vals[i]; }).join('<br>') + '</span></li>';
+      out.innerHTML = h + '</ol>'; var box = document.getElementById(uid(F.id)); if (box && box.disabled) box.value = fmt(S[0].k[F.id] / f, 3) + (S.length > 1 ? ' …' : '');
+      out.querySelector('#exWatch').onclick = function () { if (O.onWatch) O.onWatch(); };
+    }
+    function render(panel, lang) { L = lang || L; el = document.createElement('section'); el.className = 'group sx-form'; out = document.createElement('section'); out.className = 'group sx-out'; out.hidden = true; out.setAttribute('aria-live', 'off');
+      panel.insertBefore(out, panel.firstChild); panel.insertBefore(el, out); if (!document.getElementById('sx-css')) { var c = document.createElement('style'); c.id = 'sx-css'; c.textContent = CSS; document.head.appendChild(c); }
+      if (!st(kind).seen) example(true); else { form(); show(); } }
+    return { render: render, solve: solve, example: example, get result() { return res; }, get kind() { return kind; }, state: ST, setKind: function (id) { kind = O.kinds.find(function (k) { return k.id === id; }) || kind; res = null; form(); show(); } };
+  }
+
+  window.SolveKit = { create: create, engine: engine, parse: parse, fmt: fmt, units: UN };
+})();

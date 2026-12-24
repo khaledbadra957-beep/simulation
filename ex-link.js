@@ -95,6 +95,6 @@
     var tries = 0; (function wait() { if (box() && box().getClientRects().length) restore(d); else if (tries++ < 20) setTimeout(wait, 250); })();
     try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }   // keep the address short after loading
   }
-  window.ExLink = { link: link, grab: grab, restore: restore, open: openPop };
+  window.ExLink = { link: link, grab: grab, restore: restore, open: openPop, addButton: addButton };
   if (document.readyState === 'complete') setTimeout(start, 400); else window.addEventListener('load', function () { setTimeout(start, 400); });
 })();

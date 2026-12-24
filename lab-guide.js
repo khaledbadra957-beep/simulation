@@ -485,7 +485,7 @@
     'states-of-matter-lab.html': {"intro": "[data-tab=\"heat\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
     'work-machines-lab.html': {"intro": "[data-tab=\"work\"]", "game": "[data-tab=\"chal\"]"},
     'roller-coaster-lab.html': {"intro": "[data-tab=\"ride\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ride\"]"},
-    'motion-graphs-lab.html': {"intro": "[data-tab=\"road\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"road\"]"},
+    'motion-graphs-lab.html': {"intro": "[data-tab=\"road\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
     'forces-lab.html': {"intro": "[data-tab=\"push\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"push\"]"},
     'ramp-friction-lab.html': {"intro": "[data-tab=\"floor\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ramp\"]"},
     'projectile-circular-lab.html': {"intro": "[data-tab=\"launch\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"circle\"]"},
@@ -914,6 +914,13 @@
       ['Fill every white box, then press Check my table.', 'املأ كل المربعات البيضاء، ثم اضغط \u2066Check my table\u2069.'],
       ['Stuck? Press Show the “During” row.', 'هل تحتاج إلى مساعدة؟ اضغط \u2066Show the “During” row\u2069.'],
       ['Red boxes are wrong. Fix them and check again.', 'المربعات الحمراء خاطئة. صحّحها ثم تحقّق مرة أخرى.']
+    ] },
+    'motion-graphs-lab.html': { ex: [
+      ['Choose the kind of exercise, then choose what to find.', 'اختر نوع التمرين، ثم اختر الكمية المطلوبة.'],
+      ['Type the numbers you know, in any unit. Leave the rest blank.', 'اكتب الأعداد التي تعرفها بأي وحدة، واترك الباقي فارغًا.'],
+      ['Choose a positive direction. Motion the other way has a minus sign.', 'اختر اتجاهًا موجبًا. الحركة في الاتجاه المعاكس إشارتها سالبة.'],
+      ['Press Solve it. Read the steps and watch the motion with your numbers.', 'اضغط «حُلّ التمرين». اقرأ الخطوات وشاهد الحركة بأعدادك.'],
+      ['Press Example to see how an exercise is typed.', 'اضغط «مثال» لترى كيف يُكتب التمرين.']
     ] },
     'titration-lab.html': { dil: [
       ['Read the task. It tells you how many times to dilute.', 'اقرأ المهمة. تخبرك بعدد مرات التخفيف المطلوبة.'],
