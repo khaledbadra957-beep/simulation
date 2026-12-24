@@ -2,4 +2,132 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hot:#FF7B73}}
 :root[data-theme="dark"]{--hot:#FF7B73}
 
+.stage-ui .sk-wrap .scene{position:relative;overflow:hidden}
+.sk-wrap .panel[dir="rtl"] dd{unicode-bidi:plaintext}
 
+/* Hide noisy SimKit controls (Graphs, Graphics, floating badge); keep 3D camera + full-screen 3D */
+.sk-wrap .sk-graphs,.sk-wrap .sk-quality,.sk-wrap .sk-badge{display:none!important}
+.rf-2d .sk-expand,.rf-2d .transport .seg,.rf-2d .sk-hint{display:none!important}
+
+/* One-line note + symbol key under every drawing */
+.rf-below{padding:8px 4px 2px;display:flex;flex-direction:column;gap:4px}
+.rf-note{margin:0;font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.45}
+.rf-key{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.rf-key b{color:var(--ink);font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:700}
+.rf-below[dir="rtl"] :is(.rf-note,.rf-key){line-height:1.65}
+
+/* Calm panel: tip line + 1-2 compact buttons + collapsed More settings */
+.rf-tip{margin:0 0 10px;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line));font-size:13px;line-height:1.45;color:var(--ink)}
+.rf-acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.rf-acts .btn{min-height:44px;padding:6px 12px;font-size:13.5px;font-weight:600}
+.rf-more{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.rf-more-sum{list-style:none;cursor:pointer;padding:10px 12px;font-size:13.5px;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center;justify-content:space-between;user-select:none}
+.rf-more-sum::before,.rf-more-sum::-webkit-details-marker,summary::before,summary::-webkit-details-marker{display:none!important;content:none!important}
+.rf-more-sum::after{content:"▾";font-size:12px;opacity:.75;transition:transform .15s}
+.rf-more[open] .rf-more-sum::after{transform:rotate(180deg)}
+.rf-more-body{padding:6px 12px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.rf-more-body .field{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;margin:0}
+.rf-more-body .field input[type="range"]{grid-column:1 / -1;min-height:36px}
+.rf-presets{display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
+.rf-presets .btn{min-height:40px;padding:4px 10px;font-size:12.5px}
+.rf-calc{margin-top:4px;padding-top:8px;border-top:1px dashed var(--line)}
+.rf-calc-h{margin:0 0 4px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.rf-calc-lines{margin:0;font-size:12.5px;line-height:1.55;color:var(--muted);white-space:pre-line;font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+/* 2D interactive overlay: tap targets & draggable round handles (>= 44 px) */
+.rf-ov{position:absolute;inset:0;pointer-events:none;z-index:6}
+.rf-hit,.rf-handle{position:absolute;pointer-events:auto;background:transparent;border:0;padding:0;margin:0;cursor:pointer;transform:translate(-50%,-50%);min-width:44px;min-height:44px;border-radius:10px;touch-action:none}
+.rf-hit:focus-visible,.rf-handle:focus-visible{outline:3px solid #63e2d8;outline-offset:2px}
+.rf-hit{z-index:1}
+.rf-handle{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:grab;z-index:4}
+.rf-handle:active{cursor:grabbing}
+.rf-handle::after{content:"";width:18px;height:18px;border-radius:50%;background:#ffffff;border:3px solid #0d9488;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+
+/* Calm Tap Card */
+.rf-card{position:absolute;z-index:12;width:min(312px,calc(100% - 20px));background:var(--surface,#ffffff);color:var(--ink,#10222a);border:1.5px solid color-mix(in srgb,var(--accent,#0b7a8a) 38%,var(--line,#cbd5e1));border-radius:14px;box-shadow:0 14px 32px rgba(4,16,24,.34);padding:12px 14px;display:flex;flex-direction:column;gap:8px;pointer-events:auto;box-sizing:border-box}
+.rf-card[hidden]{display:none!important}
+.rf-card.tr{top:10px;right:10px}.rf-card.tl{top:10px;left:10px}.rf-card.br{bottom:10px;right:10px}.rf-card.bl{bottom:10px;left:10px}
+.rf-card.dock{position:static;width:100%;margin:10px 0 4px;box-shadow:0 6px 18px rgba(4,16,24,.14)}
+.rf-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rf-card-t{margin:0;font-size:15px;font-weight:700;color:var(--ink)}
+.rf-card-x{min-width:44px;min-height:44px;border-radius:10px;border:0;background:transparent;color:var(--ink);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.rf-card-x:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.rf-card-d{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.rf-card[dir="rtl"] .rf-card-d{line-height:1.65}
+.rf-card-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--line)}
+.rf-card-v{font-size:14px;font-weight:700;color:var(--ink);font-family:"IBM Plex Mono",ui-monospace,monospace}
+.rf-card-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.rf-card-b{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#f8fafc);color:var(--ink);font-size:18px;font-weight:700;cursor:pointer;padding:0 10px;display:inline-flex;align-items:center;justify-content:center}
+.rf-card-b.txt{font-size:13px;font-weight:600;padding:0 10px}
+.rf-card-b[aria-pressed="true"]{background:var(--accent,#0b7a8a);color:#fff;border-color:var(--accent,#0b7a8a)}
+.rf-card-ro{font-size:13.5px;font-weight:600;color:var(--ink);padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--accent) 9%,var(--bg));font-family:"IBM Plex Mono",ui-monospace,monospace;white-space:pre-line}
+
+@media(max-width:639px){
+ .rf-2d .scene{aspect-ratio:5/4;min-height:320px}
+}
+
+/* Full screen tap cards: stay visible above floating tools on desktop and dock cleanly below 3D scene on phone */
+html body .fc-live.sk-expanded .rf-below{display:none!important}
+html body .screen.sk-expanded .rf-card{z-index:40}
+html body .screen.sk-expanded .rf-card.tr,html body .screen.sk-expanded .rf-card.tl{top:64px}
+html body .fc-live.sk-expanded .play:has(.rf-card.dock:not([hidden]))>:is(.scene,.mb-split){flex:1 1 0!important;min-height:0!important;height:auto!important}
+html body .fc-live.sk-expanded .play>.rf-card.dock:not([hidden]){display:flex!important;margin:0;max-height:46vh;overflow:auto;z-index:40;flex:none}
+html body .fc-live:has(.rf-card:not([hidden])) .fc-ui :is(.fc-dot,.fc-bottom,.fc-checks){display:none!important}
+
+/* One page per topic: the bar and the home picker show one button per topic (the 3D id); the 2D twin is reached with the 2D/3D switch. */
+.lg-nav [data-ph="floor"],.lg-nav [data-ph="ramp"],.lg-nav [data-ph="vectors"],
+.lg-home [data-ph="floor"],.lg-home [data-ph="ramp"],.lg-home [data-ph="vectors"]{display:none!important}
+html[data-screen="floor"] .lg-nav [data-ph="floor3d"],html[data-screen="ramp"] .lg-nav [data-ph="ramp3d"],
+html[data-screen="vectors"] .lg-nav [data-ph="vectors3d"]{color:var(--accent)}
+html[data-screen="floor"] .lg-nav [data-ph="floor3d"] .th,html[data-screen="ramp"] .lg-nav [data-ph="ramp3d"] .th,
+html[data-screen="vectors"] .lg-nav [data-ph="vectors3d"] .th{border-color:var(--accent)}
+
+/* The 2D/3D switch */
+.rf-view{position:absolute;z-index:6;top:8px;left:60px;display:inline-flex;padding:3px;gap:2px;border-radius:999px;
+ background:var(--surface,#fff);border:1px solid var(--line,#c9d6dc);box-shadow:0 2px 8px #0002;direction:ltr}
+.rf-view button{min-width:52px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--ink,#123);font:800 15px/1 var(--body,system-ui);cursor:pointer}
+.rf-view button[aria-pressed="true"]{background:var(--accent,#0a6a88);color:#fff}
+.rf-view button:focus-visible{outline:3px solid var(--accent,#0a6a88);outline-offset:2px}
+
+/* Full-screen buttons: icon-only on both 3D and 2D normal views */
+.rf-3d .scene .sk-expand{font-size:0;gap:0;min-width:44px;width:44px;padding:0;justify-content:center}
+.rf-3d .scene .sk-expand svg{width:20px;height:20px}
+.rf-full-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:44px;min-height:44px;padding:0;border-radius:10px;
+ border:1px solid var(--line,#c9d6dc);background:var(--surface,#fff);color:var(--ink,#123);font:700 14px/1 var(--body,system-ui);cursor:pointer}
+.rf-full-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.rf-full-btn span{display:none}
+.rf-full-btn:focus-visible{outline:3px solid var(--accent,#0a6a88);outline-offset:2px}
+
+/* The 2D switch row sits just above the 2D drawing, never on it */
+.rf-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 6px;min-height:44px}
+.rf-bar>.rf-view,.rf-bar>.rf-full-btn{position:static;transform:none;top:auto;left:auto;right:auto;box-shadow:none}
+
+/* Full screen on the 2D drawing */
+.rf-2d .play.rf-full-on{position:fixed!important;inset:0;z-index:200!important;margin:0!important;padding:10px 12px 12px!important;background:var(--bg,#f6f8f9);
+ display:flex!important;flex-direction:column!important;max-width:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;overflow:auto;box-sizing:border-box}
+.rf-2d .play.rf-full-on>.rf-bar{justify-content:center;position:relative;flex:none;margin:0 0 8px}
+.rf-2d .play.rf-full-on>.rf-bar>.rf-full-btn{position:absolute;left:0;width:auto;padding:0 12px}
+.rf-2d .play.rf-full-on>.rf-bar>.rf-full-btn span{display:inline}
+.rf-2d .play.rf-full-on>.scene{flex:1 1 0!important;min-height:0!important;height:auto!important;width:100%!important;max-height:none!important;aspect-ratio:auto!important}
+.rf-2d .play.rf-full-on>.scene canvas{width:100%!important;height:100%!important}
+.rf-2d .play.rf-full-on>.rf-below,.rf-2d .play.rf-full-on>.transport{display:none!important}
+.rf-2d .play.rf-full-on>.rf-card.dock:not([hidden]){flex:none;max-height:44vh;overflow:auto;margin:8px 0 0}
+.rf-2d .play:fullscreen{background:var(--bg,#f6f8f9)}
+html.rf-full body{overflow:hidden!important}
+html.rf-full .lg-nav,html.rf-full .topbar,html.rf-full .lg-btn,html.rf-full .lg-fab{visibility:hidden!important;pointer-events:none!important}
+html.rf-full .screens,html.rf-full .screen.rf-2d:not([hidden]){position:relative!important;z-index:999!important}
+
+/* In 3D full screen the floating tools use the top row; the switch sits centered under it, above the tools layer. */
+.screen.sk-expanded .rf-view,.screen:fullscreen .rf-view{z-index:30;top:62px;left:50%;transform:translateX(-50%)}
+
+@media (max-width:560px){
+ .rf-view button{min-width:46px;padding:0 10px}
+ .screen.sk-expanded .rf-view,.screen:fullscreen .rf-view{top:10px}
+ .rf-2d .play.rf-full-on>.rf-bar>.rf-full-btn{width:44px;padding:0}
+ .rf-2d .play.rf-full-on>.rf-bar>.rf-full-btn span{display:none}
+ .rf-3d .sk-wrap,.rf-2d .sk-wrap{max-width:100%}
+ .rf-acts .btn{flex:1 1 auto}
+}
+
+/* 2D Vectors is a still drawing: nothing to pause or restart */
+#p-vectors .transport :is(.btn.primary,.btn.primary + .btn){display:none}

@@ -43,8 +43,8 @@ PREP = {
   'states-of-matter-lab': "(()=>{if(tab==='heat'&&H.q<1){H.q=qTot()*0.55;H.run=false;hUI()}if(tab==='phase'){setPT(373,30)}})()",
   'roller-coaster-lab': "(()=>{if(window.__rc){__rc.goBeat(2)}})()",
   'motion-graphs-lab': "(()=>{if(window.__mg1&&tab==='road'){__mg1.goBeat(4)}if(window.__mg2&&tab==='fall'){__mg2.goBeat(1)}})()",
-  'forces-lab': "(()=>{if(window.__fo1&&tab==='push'){__fo1.goBeat(0)}if(window.__fo2&&tab==='lift'){__fo2.goBeat(1)}if(window.__fo3&&tab==='fall'){__fo3.goBeat(2)}})()",
-  'ramp-friction-lab': "(()=>{if(tab==='floor'){if(!window.__rfFloor)drawAll();if(window.__rfFloor)__rfFloor.goBeat(1)}if(tab==='ramp'){if(!window.__rfRamp)drawAll();if(window.__rfRamp)__rfRamp.goBeat(4)}if(tab==='vectors'){if(!window.__rfVectors)drawAll();if(window.__rfVectors)__rfVectors.goBeat(1)}})()",
+  'forces-lab': "(()=>{const k=window.foKits?.[tab],i={push:0,lift:1,fall:2}[tab.replace('3d','')];if(k&&tab.endsWith('3d'))k.goBeat(i);if(tab==='fall'){k.P.slow=.15;k.state.t=0;k.state.done=false}document.querySelectorAll('.fo-view,.sk-expand,.sk-hint,.dock').forEach(e=>e.style.visibility='hidden')})()",
+  'ramp-friction-lab': "(()=>{const k=window.rfKits?.[tab],i={floor:1,ramp:4,vectors:1}[tab.replace('3d','')];if(k&&tab.endsWith('3d'))k.goBeat(i);if(tab==='vectors3d')k.state.t=99;document.querySelectorAll('.rf-view,.sk-expand,.sk-hint,.dock').forEach(e=>e.style.visibility='hidden')})()",
   'projectile-circular-lab': "(()=>{const go=(k,n)=>{if(!window[k])drawAll();const K=window[k];if(K){K.goBeat(n);K.state.t=K.state.stop!=null?K.state.stop-.001:K.state.T}};if(tab==='launch')go('__prLaunch',3);if(tab==='circle')go('__prCircle',5);if(tab==='relative')go('__prRelative',4)})()",
   'momentum-lab': "(()=>{const go=(k,n)=>{if(!window[k])drawAll();const K=window[k];if(K){K.goBeat(n);K.state.t=K.state.end-.001}};if(tab==='stop')go('__moStop',2);if(tab==='track')go('__moTrack',1);if(tab==='crash')go('__moCrash',1)})()",
   'optics-lab': "(()=>{const k=window.opticsKits?.[tab];if(k){k.goBeat(tab==='mirrors'?2:0);k.state.travel=k.state.model.end}})()",
@@ -62,7 +62,7 @@ PREP = {
   'pulse-at-a-boundary': "(()=>{const s=document.getElementById('scrub');document.getElementById('play').click();s.value=330;s.dispatchEvent(new Event('input'))})()",
 }
 # which screen makes the homepage card of a stage-layout lab (default: 'lab', else the first screen)
-CARD = {'reaction-rates-lab': 'box', 'chemical-equilibrium-lab': 'box', 'enthalpy-lab': 'heat', 'entropy-lab': 'spr', 'keplers-laws': 'second', 'torque-lab': 'see', 'esterification-lab': 'eq', 'chemistry-of-life-lab': 'dna3d', 'gravitation-lab': 'sat3d', 'sound-lab': 'doppler', 'shm-lab': 'hooke', 'magnetism-lab': 'fields', 'waveoptics-lab': 'double', 'fluids-lab': 'buoyancy', 'optics-lab': 'mirrors', 'momentum-lab': 'stop', 'projectile-circular-lab': 'launch', 'ramp-friction-lab': 'floor', 'forces-lab': 'push', 'motion-graphs-lab': 'road', 'roller-coaster-lab': 'ride', 'mole-lab': 'sto', 'states-of-matter-lab': 'phase', 'organic-naming-lab': 'build', 'chemical-change-lab': 'signs'}
+CARD = {'reaction-rates-lab': 'box', 'chemical-equilibrium-lab': 'box', 'enthalpy-lab': 'heat', 'entropy-lab': 'spr', 'keplers-laws': 'second', 'torque-lab': 'see', 'esterification-lab': 'eq', 'chemistry-of-life-lab': 'dna3d', 'gravitation-lab': 'sat3d', 'sound-lab': 'doppler', 'shm-lab': 'hooke', 'magnetism-lab': 'fields', 'waveoptics-lab': 'double', 'fluids-lab': 'buoyancy', 'optics-lab': 'mirrors', 'momentum-lab': 'stop', 'projectile-circular-lab': 'launch', 'ramp-friction-lab': 'ramp3d', 'forces-lab': 'lift3d', 'motion-graphs-lab': 'road', 'roller-coaster-lab': 'ride', 'mole-lab': 'sto', 'states-of-matter-lab': 'phase', 'organic-naming-lab': 'build', 'chemical-change-lab': 'signs'}
 
 async def shot_screen(pg):
     """The visible screen's scene; for a solo (scrolling) screen, the part of it in view."""
