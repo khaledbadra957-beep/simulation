@@ -1,6 +1,6 @@
 MODEL: GPT-6.3 Astra · High
 
-> **Update, 21 December 2026:** Claude did the pilot (Torque and Esterification) because Mr Khaled asked for it. Do not redo those two. Claude then did Kepler's Laws, Capacitors, Enthalpy, Entropy, Reaction Rates and Chemical Equilibrium the same way. Ask Mr Khaled who does the other 2 pages (Equilibrium Table, Titration) before you start.
+> **Update, 24 December 2026:** Claude did the pilot (Torque and Esterification) because Mr Khaled asked for it. Do not redo those two. Claude then did the other 8 the same way (Equilibrium Table and Titration on 24 December 2026). **All 10 pages are done. Nothing is left in this task.**
 
 TASK U: Move the 10 oldest lab pages to the shared lab screen ("stage" layout, DESIGN.md sections 1 and 6).
 

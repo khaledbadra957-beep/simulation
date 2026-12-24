@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="en" class="stage-ui"><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Equilibrium Table Lab</title>
 <meta name="description" content="Grade 11 chemistry: build and calculate the table of progress of a reaction (initial, during, final state), x max, limiting reactant, x f, degree of progress tau and the equilibrium constant K.">
 <!-- og -->
@@ -17,196 +17,185 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
+<script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
-/* Same lab-bench look as the other chemistry labs. Reactant columns are blue, product columns green,
-   brass marks x_max and the equilibrium point x_f. Everything a student must calculate sits in the table. */
-:root{
-  --bg:#EDF1F0; --surface:#F8FAF9; --stage:#FFFFFF;
-  --ink:#13232B; --muted:#52646C; --line:#C6D2D1; --grid:#E2E9E8;
-  --accent:#0A6A88; --accent-ink:#FFFFFF;
-  --re:#2F6FD0; --re-bg:#E3EDFB; --pr:#1E8A55; --pr-bg:#DDF2E7;
-  --brass:#B8913A; --brass-bg:#F6ECD3;
-  --ok:#1E8A55; --ok-bg:#DDF2E7; --bad:#C0392B; --bad-bg:#FBE1DD;
-  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
-  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --data:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-  color-scheme:light;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0D161A; --surface:#142127; --stage:#0F1B20;
-  --ink:#E7EFF1; --muted:#94A7AE; --line:#2B3D44; --grid:#1C2B31;
-  --accent:#56C3DF; --accent-ink:#06222B;
-  --re:#7FB0FF; --re-bg:#16263D; --pr:#4ACB8A; --pr-bg:#12301F;
-  --brass:#E0BC5E; --brass-bg:#33290F;
-  --ok:#4ACB8A; --ok-bg:#12301F; --bad:#FF8A7A; --bad-bg:#3D1914; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0D161A; --surface:#142127; --stage:#0F1B20;
-  --ink:#E7EFF1; --muted:#94A7AE; --line:#2B3D44; --grid:#1C2B31;
-  --accent:#56C3DF; --accent-ink:#06222B;
-  --re:#7FB0FF; --re-bg:#16263D; --pr:#4ACB8A; --pr-bg:#12301F;
-  --brass:#E0BC5E; --brass-bg:#33290F;
-  --ok:#4ACB8A; --ok-bg:#12301F; --bad:#FF8A7A; --bad-bg:#3D1914; color-scheme:dark}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
-.wrap{max-width:1180px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:clamp(18px,3.5vw,40px);display:flex;flex-direction:column;gap:20px}
-@media (min-width:700px){.wrap{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}}
-header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
-.eyebrow{margin:0;font-family:var(--data);font-size:.8125rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-h1{margin:.15em 0 .2em;font-family:var(--display);font-weight:800;font-size:clamp(2rem,5vw,3.2rem);line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
-h2{margin:0;font-family:var(--display);font-weight:600;font-size:1.2rem;text-wrap:balance}
-.lede{margin:0;max-width:66ch;color:var(--muted);font-size:1.04rem}
-button,input,select{font:inherit;color:var(--ink)}
-button{cursor:pointer}
-.btn{border:1.5px solid var(--line);background:var(--stage);border-radius:9px;padding:7px 13px;font-weight:700;line-height:1.25}
-.btn:hover{border-color:var(--accent)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible,.tab:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1.5px solid var(--line)}
-.tab{border:0;background:none;color:var(--muted);padding:10px 14px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1.5px}
-.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
-.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
-@media (max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
-.col{display:flex;flex-direction:column;gap:14px;min-width:0}
-.card{background:var(--stage);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.stmt{background:var(--surface);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;margin:0}
-.row{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center}
-label.f{display:flex;flex-direction:column;gap:3px;font-size:.85rem;font-weight:700;color:var(--muted)}
-input[type=number],input[type=text],select{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 8px;min-width:0}
-input[type=range]{width:100%;accent-color:var(--accent)}
-.fine{margin:0;font-size:.86rem;color:var(--muted)}
+/* Stage layout (DESIGN.md §1, §6). Colours, type and controls come from site.css.
+   Reactant columns are blue, product columns green, brass marks x_max and the equilibrium point x_f.
+   Everything a student must calculate sits in the table. */
+:root{--re:#2560BD;--re-bg:#E3EDFB;--pr:#1A7A4B;--pr-bg:#DDF2E7;--brass:#8A6414;--brass-bg:#F6ECD3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--re:#7FB0FF;--re-bg:#16263D;--pr:#4ACB8A;--pr-bg:#12301F;--brass:#E0BC5E;--brass-bg:#33290F}}
+:root[data-theme="dark"]{--re:#7FB0FF;--re-bg:#16263D;--pr:#4ACB8A;--pr-bg:#12301F;--brass:#E0BC5E;--brass-bg:#33290F}
 .mono{font-family:var(--data)}
-.rem{margin:0;font-size:.92rem}
-/* the table of progress */
-.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;border:1.5px solid var(--line)}
-table.adv{border-collapse:collapse;width:100%;min-width:520px;font-family:var(--data);font-size:.92rem;background:var(--stage)}
-table.adv th,table.adv td{border:1px solid var(--line);padding:8px 8px;text-align:center;vertical-align:middle}
-table.adv thead th{font-family:var(--body);font-weight:700;font-size:.8125rem;color:var(--muted);background:var(--surface)}
-table.adv tr.eqrow th{font-family:var(--data);font-size:1rem;color:var(--ink);background:var(--surface)}
+sub,sup{line-height:0}
+.row{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center}
+.fine{margin:0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.rem{margin:0;font-size:14.5px;line-height:1.45}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;min-width:0}
+.stage-ui .screen :is(input[type=number],input[type=text],select){min-height:44px;font:600 15px/1.2 var(--body);color:var(--ink);background:var(--surface);border:1.5px solid var(--border-strong);border-radius:var(--r-ctl);padding:6px 9px;min-width:0;max-width:100%;width:100%}
+.stage-ui .screen input[type=text][inputmode],.stage-ui .screen input[type=number]{font-family:var(--data)}
+.stage-ui .panel input[type=range]{width:100%;margin:0}
+/* the scene is a sheet of paper: the problem, the table, the results, the explanation */
+html.stage-ui .scene.sheet{overflow:auto;background:var(--surface);padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.sheet>*{flex:none}
+.stmt{background:var(--bg-subtle);border-inline-start:4px solid var(--accent);border-radius:var(--r-ctl);padding:10px 14px;margin:0;font-size:16.5px;line-height:1.45}
+.tblwrap{overflow-x:auto;border-radius:var(--r-ctl);border:1.5px solid var(--line)}
+table.adv{border-collapse:collapse;width:100%;min-width:520px;font:500 16px/1.4 var(--data);font-variant-numeric:tabular-nums;background:var(--surface)}
+table.adv :is(th,td){border:1px solid var(--line);padding:8px 8px;text-align:center;vertical-align:middle}
+table.adv thead th{font:700 13.5px/1.3 var(--body);color:var(--muted);background:var(--bg-subtle)}
+table.adv tr.eqrow th{font:600 17px/1.3 var(--data);color:var(--ink)}
 table.adv th.op{border-left:0;border-right:0;width:1.6em;padding:8px 0;color:var(--muted)}
 table.adv td.op{border-left:0;border-right:0;padding:0}
-table.adv .sp-r{color:var(--re)} table.adv .sp-p{color:var(--pr)}
-table.adv td.r{background:var(--re-bg)} table.adv td.p{background:var(--pr-bg)}
-table.adv td.state{font-family:var(--body);font-weight:700;text-align:left;white-space:nowrap}
-table.adv td.state small{display:block;font-weight:400;color:var(--muted);font-size:.8125rem}
+table.adv tr.eqrow .sp-r{color:var(--re)}table.adv tr.eqrow .sp-p{color:var(--pr)}
+table.adv td.r{background:var(--re-bg)}table.adv td.p{background:var(--pr-bg)}
+table.adv td.state{font:700 15px/1.3 var(--body);text-align:left;white-space:nowrap}
+table.adv td.state small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 table.adv td.x{font-weight:600;background:var(--brass-bg)}
 table.adv td.solv{color:var(--muted);font-style:italic}
 table.adv .hid{visibility:hidden}
 table.adv tr.now td{box-shadow:inset 0 0 0 2px var(--accent)}
-table.adv input{width:100%;min-width:5.2em;text-align:center;font-family:var(--data);font-size:.9rem;padding:5px 4px}
-input.ok{border-color:var(--ok)!important;background:var(--ok-bg)!important}
-input.bad{border-color:var(--bad)!important;background:var(--bad-bg)!important}
-select.ok{border-color:var(--ok)!important;background:var(--ok-bg)!important}
-select.bad{border-color:var(--bad)!important;background:var(--bad-bg)!important}
-.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:10px}
-.res{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.res b{font-family:var(--data);font-size:.8125rem;color:var(--muted);font-weight:500}
-.res span{font-family:var(--data);font-size:1.05rem;overflow-wrap:break-word}
-.res span.txt{font-family:var(--body);font-size:.95rem;font-weight:700}
-.res.key{border-color:var(--brass);background:var(--brass-bg)}
-.res input,.res select{width:100%}
-.explain{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
-.explain h3{margin:0 0 4px;font-family:var(--display);font-size:1.05rem}
+.stage-ui table.adv input{min-width:5em;text-align:center;padding:5px 4px}
+.stage-ui .screen :is(input,select).ok{border-color:var(--ok);background:var(--ok-bg)}
+.stage-ui .screen :is(input,select).bad{border-color:var(--bad);background:var(--bad-bg)}
+.results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.results:empty{display:none}
+.res{background:var(--bg-subtle);border:1px solid var(--line);border-radius:var(--r-ctl);padding:8px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.res b{font:600 13px/1.35 var(--data);color:var(--muted)}
+.res span{font:600 17px/1.35 var(--data);overflow-wrap:break-word}
+.res span.txt{font:700 16px/1.35 var(--body)}
+.res.key{border-color:var(--brass);background:var(--brass-bg)}.res.key b{color:var(--ink)}
+.explain{font-size:16px;min-width:0}
+#p-step .two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.pic{align-self:start;position:sticky;top:0}#p-step .pic svg{max-height:min(250px,29vh)}
+.explain h3{margin:0 0 4px;font:700 17px/1.3 var(--body)}
 .explain p{margin:4px 0}
-.steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
-.steps li{padding-left:2px}
-.steps li b.t{font-family:var(--display)}
-.calc{font-family:var(--data);font-size:.9rem;overflow-wrap:anywhere}
-.verdict{border-radius:9px;padding:9px 12px;font-weight:700;border:1.5px solid var(--line)}
-.verdict.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
-.verdict.bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
-.verdict.info{border-color:var(--brass);background:var(--brass-bg);color:var(--ink)}
-.verdict small{display:block;font-weight:400;color:var(--ink)}
+.steps{margin:0;padding-inline-start:1.4em;display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.45}
+.sheet .steps{font-size:15.5px}
+.calc{font:500 .96em/1.5 var(--data);overflow-wrap:anywhere}
+.verdict{border-radius:var(--r-ctl);padding:10px 14px;font-weight:700;border:1.5px solid var(--line)}
+.verdict.ok{border-color:var(--ok-border);background:var(--ok-bg);color:var(--ok-fg)}
+.verdict.bad{border-color:var(--bad-border);background:var(--bad-bg);color:var(--bad-fg)}
+.verdict.info{border-color:var(--brass);background:var(--brass-bg)}
+.verdict small{display:block;font-weight:400;font-size:14px;color:var(--ink)}
+table.adv tr.eqrow th span{font-size:.84em!important}
 #bars,#cBars{width:100%;height:auto;display:block}
-.chip{display:inline-block;font-family:var(--data);font-size:.8125rem;border:1.5px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted)}
-table.ed{border-collapse:collapse;width:100%;font-size:.9rem}
-table.ed th{font-size:.8125rem;color:var(--muted);text-align:left;padding:4px}
-table.ed td{padding:3px 4px}
-table.ed input,table.ed select{width:100%}
-table.ed select[data-ex="u"]{min-width:4.6rem}table.ed input[data-ex]{min-width:4.2rem}
-table.ed .del{border:0;background:none;color:var(--bad);font-weight:700;font-size:1.1rem;padding:2px 6px}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px 22px;border-top:1px solid var(--line);padding-top:12px}
+.two h2,#p-ex h2{margin:0;font:700 16px/1.3 var(--body)}
+.two .col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.xhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:5px}
+.transport .lp-hbar{margin:0 0 0 auto}
+.names{margin:0;font-size:13.5px;color:var(--muted)}.names [lang=ar]{font-family:var(--arabic);line-height:1.65}
+/* the calculator's list of substances: two short lines each, so it fits the panel */
+table.ed{border-collapse:collapse;width:100%;font-size:14px}
+#cEd,#cEd tbody{display:block}#cEd tr:first-child{display:none}
+#cEd tr{display:grid;grid-template-columns:minmax(0,1fr) 88px 44px;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+#cEd tr:nth-child(2){border-top:0;padding-top:0}
+#cEd td{padding:0;width:auto!important;display:flex;flex-direction:column;gap:2px;min-width:0}
+#cEd td:nth-child(1){grid-column:1/3;align-self:center;order:1}#cEd td:nth-child(6){order:2}
+#cEd td:nth-child(2){order:3;grid-column:1/-1}
+#cEd td:nth-child(n+3):nth-child(-n+5){order:4}
+#cEd tr{grid-template-columns:repeat(6,minmax(0,1fr))}
+#cEd td:nth-child(1){grid-column:span 2}#cEd td:nth-child(2){grid-column:span 3;order:2}#cEd td:nth-child(6){grid-column:span 1;order:3}
+#cEd td:nth-child(n+3):nth-child(-n+5){grid-column:span 2}
+#cEd td:nth-child(3)::before{content:"Coef."}#cEd td:nth-child(4)::before{content:"State"}#cEd td:nth-child(5)::before{content:"n₀ (mol)"}
+#cEd td::before{font:700 13px/1.2 var(--body);color:var(--muted)}
+.stage-ui table.ed .del{border:0;background:none;color:var(--bad);font:700 20px/1 var(--body);min-height:44px;width:100%;cursor:pointer;border-radius:var(--r-ctl)}
+#p-ex table.ed th{font-size:13.5px;color:var(--muted);text-align:start;padding:4px}
+#p-ex table.ed td{padding:4px}
 .edwrap{overflow-x:auto}
-.score{font-family:var(--data);font-size:.85rem;background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;white-space:nowrap}
-details.model summary{cursor:pointer;font-weight:700;color:var(--accent)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
-@media print{.tabs,.mk-home,header .tools,.lg-nav{display:none!important}}
-#main{display:inherit;flex-direction:column;grid-template-columns:minmax(0,1fr);row-gap:inherit}
+#p-ex #exEq{font:600 17px var(--data)}
+#p-ex label.f{font-size:14.5px;display:block}#p-ex label.f :is(input,select){margin-top:4px}
+.exrow{display:grid;grid-template-columns:11rem minmax(0,1.4fr) minmax(0,1fr) 9rem;gap:10px 14px;align-items:end}
+#p-ex .stmt:empty{display:none}
+details.model summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:44px;display:flex;align-items:center}
+@media (min-width:861px){table.adv td.state small{display:inline;margin-inline-start:7px}html.stage-ui .scene.sheet{gap:11px;padding:13px 16px}}
+@media (min-width:1700px){#p-step .pic svg{max-height:min(380px,34vh)}table.adv{font-size:20px}table.adv tr.eqrow th{font-size:22px}table.adv td.state{font-size:18px}table.adv td.state small{font-size:15px}table.adv thead tr:not(.eqrow) th{font-size:16px}.stmt,.explain{font-size:20px}.explain h3{font-size:21px}.res span,.res span.txt{font-size:21px}.res b{font-size:15px}.sheet .steps{font-size:18px}}
+@media (min-width:861px) and (pointer:fine){html.stage-ui body .panel .group{gap:8px;padding-block:10px 11px}}
+@media (min-width:861px) and (max-height:760px){table.adv :is(th,td){padding-block:6px}html.stage-ui .scene.sheet{gap:10px;padding-block:12px}}
+@media (max-width:860px){
+ html.stage-ui .scene.sheet{aspect-ratio:auto;max-height:none;min-height:0;height:auto;padding:12px;overflow:visible}
+ html.stage-ui body .transport .btn{flex:1 1 auto;padding-inline:10px}
+ /* the step buttons stay in reach while the student reads the table */
+ .play > .transport{position:sticky;bottom:calc(var(--bar-h) + env(safe-area-inset-bottom,0px));z-index:4;background:var(--bg);padding:6px 0}
+ .pic{position:static}#p-step .pic svg{max-height:none}#p-step .two{grid-template-columns:minmax(0,1fr)}
+ table.adv{min-width:0}table.adv :is(th,td){padding-inline:4px}table.adv td.state{white-space:normal}
+ .results,.two{grid-template-columns:minmax(0,1fr)}.results{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stmt{font-size:16px}table.adv{font-size:14.5px}table.adv tr.eqrow th{font-size:15.5px}
+ .exrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .stage-ui table.ed select[data-ex="u"]{min-width:5.4rem}.stage-ui table.ed input[data-ex]{min-width:4.2rem}
+ /* on a phone the calculator starts with the reaction, then shows its table */
+ #p-calc .panel{order:-1}
+}
 </style><link rel="stylesheet" href="site.css">
 </head><body>
 
-<div class="wrap">
-<style>.mk-home{display:flex;width:fit-content;align-items:center;gap:6px;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:inherit;opacity:.78;text-decoration:none;padding:8px 14px;border:1.5px solid currentColor;border-radius:999px;margin:0 0 6px}.mk-home:hover,.mk-home:focus-visible{opacity:1}</style><a class="mk-home" href="index.html"><span aria-hidden="true">&larr;</span> All simulations</a>
- <header>
-  <div>
-   <p class="eyebrow">Grade 11 Chemistry · Chemical equilibrium · Table of progress (tableau d’avancement · <span lang="ar" dir="rtl" style="font-family:'Segoe UI',Tahoma,'Noto Naskh Arabic','Geeza Pro','Arial',sans-serif">جدول التقدّم</span>)</p>
-   <h1>Equilibrium Table Lab</h1>
-   <p class="lede">Every equilibrium problem uses the same table: the initial state, the state during the reaction, and the final state. Find x<sub>max</sub> and the limiting reactant, use the data to find x<sub>f</sub>, then calculate τ and K.</p>
-  </div>
-  <div class="tools"><button class="btn" id="themeBtn" type="button">Dark mode</button></div>
- </header>
+<header class="topbar">
+ <a class="tb-back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+ <h1>Equilibrium Table Lab</h1>
+ <span class="tb-tag">Chemistry · G11</span>
+ <span class="tb-space"></span>
+ <button class="tb-btn" type="button" data-tool="fs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Full screen</span></button>
+ <button class="tb-btn" type="button" data-tool="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span>Dark</span></button>
+</header>
 
- <main id="main">
- <div class="tabs" role="tablist">
-  <button class="tab" role="tab" aria-selected="true" data-tab="step" aria-controls="p-step">1 · Step by step</button>
-  <button class="tab" role="tab" aria-selected="false" data-tab="calc" aria-controls="p-calc">2 · Table calculator</button>
-  <button class="tab" role="tab" aria-selected="false" data-tab="chal" aria-controls="p-chal">3 · You calculate</button>
-  <button class="tab" role="tab" aria-selected="false" data-tab="ex" aria-controls="p-ex">Your exercise</button>
+<main class="screens" id="main">
+<!-- ===== STEP BY STEP ===== -->
+<section class="screen" id="p-step" data-screens="step">
+ <div class="play">
+  <div class="scene sheet">
+   <p class="stmt" id="stText"></p>
+   <div class="tblwrap"><table class="adv" id="stTable"></table></div>
+   <div class="results" id="stRes"></div>
+   <div class="two">
+    <div class="explain" id="stExplain" aria-live="polite"></div>
+    <div class="col pic"><svg id="bars" viewBox="0 0 380 250" role="img" aria-label="Amount of each species as the progress x changes"></svg></div>
+   </div>
+  </div>
+  <div class="transport">
+   <button class="btn" id="stPrev" type="button">← Back</button>
+   <button class="btn primary" id="stNext" type="button">Next step →</button>
+   <button class="btn" id="stAll" type="button">Show all</button>
+   <span class="val" id="stCount">Step 0 of 7</span>
+  </div>
  </div>
-
- <!-- ============ 1 · STEP BY STEP ============ -->
- <section id="p-step" role="tabpanel" class="grid2">
-  <div class="col">
-   <div class="card">
-    <div class="row">
-     <label class="f" style="flex:1 1 16rem">Choose a problem<select id="stSel"></select></label>
-    </div>
-    <p class="stmt" id="stText"></p>
-    <div class="tblwrap"><table class="adv" id="stTable"></table></div>
-    <div class="results" id="stRes"></div>
-    <div class="row">
-     <button class="btn" id="stPrev" type="button">← Back</button>
-     <button class="btn primary" id="stNext" type="button">Next step →</button>
-     <button class="btn" id="stAll" type="button">Show all</button>
-     <span class="chip" id="stCount">Step 0 of 7</span>
-    </div>
-   </div>
-   <div class="explain" id="stExplain" aria-live="polite"></div>
-  </div>
-  <div class="col">
-   <div class="card">
-    <h2>Watch the amounts change</h2>
-    <svg id="bars" viewBox="0 0 380 250" role="img" aria-label="Amount of each species as the progress x changes"></svg>
-    <label class="f">Progress x (mol): <output class="mono" id="xOut">0</output><input type="range" id="xRange" min="0" max="1000" value="0"></label>
-    <div class="fine" id="xNote">Drag x. Reactants lose a·x, products gain c·x. The brass line is where the reaction really stops (x<sub>f</sub>).</div>
-    <div class="legend"><span><i style="background:var(--re)"></i>reactant</span><span><i style="background:var(--pr)"></i>product</span><span><i style="background:var(--brass)"></i>x<sub>f</sub> (final state)</span></div>
-   </div>
-   <div class="card">
-    <h2>Remember</h2>
+ <aside class="panel">
+  <section class="group"><h2><label for="stSel">Choose a problem</label></h2><select id="stSel"></select></section>
+  <section class="group"><h2>Watch the amounts change</h2>
+   <div class="field"><div class="xhead"><label for="xRange">Progress x (mol)</label><output class="val" id="xOut">0</output></div><input type="range" id="xRange" min="0" max="1000" value="0"></div>
+   <div class="fine" id="xNote">Drag x. Reactants lose a·x, products gain c·x. The brass line is where the reaction really stops (x<sub>f</sub>).</div>
+   <div class="legend"><span><i style="background:var(--re)"></i>reactant</span><span><i style="background:var(--pr)"></i>product</span><span><i style="background:var(--brass)"></i>x<sub>f</sub> (final state)</span></div>
+  </section>
+  <section class="group"><details><summary>Remember</summary><div style="display:grid;gap:8px">
     <p class="rem"><b>x<sub>max</sub></b>: the progress if the reaction were total. The reactant that gives the smallest value is the limiting reactant.</p>
     <p class="rem"><b>τ = x<sub>f</sub> ÷ x<sub>max</sub></b>: τ = 1 → total (complete) reaction. τ &lt; 1 → limited reaction, the final state is an equilibrium.</p>
     <p class="rem"><b>K</b> uses the final (equilibrium) concentrations, each raised to its coefficient. Solids and the solvent water are left out.</p>
+    <p class="names">Table of progress · tableau d’avancement · <span lang="ar" dir="rtl">جدول التقدّم</span></p>
+   </div></details></section>
+ </aside>
+</section>
+
+<!-- ===== TABLE CALCULATOR ===== -->
+<section class="screen" id="p-calc" data-screens="calc" hidden>
+ <div class="play">
+  <div class="scene sheet">
+   <div class="tblwrap"><table class="adv" id="cTable"></table></div>
+   <div class="results" id="cRes"></div>
+   <div id="cMsg"></div>
+   <div class="two">
+    <div class="col"><div class="row" style="justify-content:space-between"><h2>Model answer</h2><button class="btn small" id="cCopy" type="button">Copy</button></div>
+     <ol class="steps" id="cSteps"></ol></div>
+    <div class="col"><h2>Amounts at the final state</h2><svg id="cBars" viewBox="0 0 380 250" role="img" aria-label="Amounts at the final state"></svg></div>
    </div>
   </div>
- </section>
-
- <!-- ============ 2 · CALCULATOR ============ -->
- <section id="p-calc" role="tabpanel" class="grid2" hidden>
-  <div class="col">
-   <div class="card">
-    <div class="row">
-     <label class="f" style="flex:1 1 14rem">Start from<select id="cPreset"></select></label>
-     <label class="f" style="width:8.5rem">Volume V (L)<input type="number" id="cV" min="0" step="any" placeholder="none"></label>
-    </div>
-    <div class="edwrap"><table class="ed" id="cEd"></table></div>
-    <div class="row">
-     <button class="btn" id="cAddR" type="button">+ reactant</button>
-     <button class="btn" id="cAddP" type="button">+ product</button>
-    </div>
-    <div class="row">
-     <label class="f" style="flex:1 1 12rem">What do we know at the end?<select id="cKnown">
+ </div>
+ <aside class="panel">
+  <section class="group"><h2>Your reaction</h2>
+   <label class="f">Start from<select id="cPreset"></select></label>
+   <table class="ed" id="cEd"></table>
+   <div class="row"><button class="btn small" id="cAddR" type="button">+ reactant</button><button class="btn small" id="cAddP" type="button">+ product</button></div>
+   <label class="f">Volume V (L)<input type="number" id="cV" min="0" step="any" placeholder="none"></label>
+  </section>
+  <section class="group"><h2>The final state</h2>
+   <label class="f">What do we know at the end?<select id="cKnown">
       <option value="n">Amount n of one species (mol)</option>
       <option value="c">Concentration of one species (mol/L)</option>
       <option value="K">The constant K</option>
@@ -214,51 +203,32 @@ details.model summary{cursor:pointer;font-weight:700;color:var(--accent)}
       <option value="pH">The pH (uses H₃O⁺)</option>
       <option value="total">It is a total reaction</option>
      </select></label>
-     <label class="f" id="cKSpL" style="flex:1 1 8rem">Species<select id="cKSp"></select></label>
-     <label class="f" id="cKValL" style="width:9rem">Value<input type="text" id="cKVal" inputmode="decimal"></label>
-    </div>
-    <p class="fine">Leave V empty when every species is in the same mixture and the volume cancels (esterification). Numbers like 3.2e-5 or 3.2×10^-5 are fine.</p>
-   </div>
-   <div class="card">
-    <div class="tblwrap"><table class="adv" id="cTable"></table></div>
-    <div class="results" id="cRes"></div>
-    <div id="cMsg"></div>
-   </div>
-  </div>
-  <div class="col">
-   <div class="card">
-    <div class="row" style="justify-content:space-between"><h2>Model answer</h2><button class="btn" id="cCopy" type="button">Copy</button></div>
-    <ol class="steps" id="cSteps"></ol>
-   </div>
-   <div class="card">
-    <svg id="cBars" viewBox="0 0 380 250" role="img" aria-label="Amounts at the final state"></svg>
-   </div>
-  </div>
- </section>
+   <label class="f" id="cKSpL">Species<select id="cKSp"></select></label>
+   <label class="f" id="cKValL">Value<input type="text" id="cKVal" inputmode="decimal"></label>
+   <p class="fine">Leave V empty when every species is in the same mixture and the volume cancels (esterification). Numbers like 3.2e-5 or 3.2×10^-5 are fine.</p>
+  </section>
+ </aside>
+</section>
 
- <!-- ============ 3 · YOU CALCULATE ============ -->
- <section id="p-chal" role="tabpanel" class="grid2" hidden>
-  <div class="col">
-   <div class="card">
-    <div class="row" style="justify-content:space-between">
-     <span class="chip" id="qTag">Problem</span>
-     <span class="score" id="qScore">Tables right: 0 / 0 · streak 0</span>
-    </div>
-    <p class="stmt" id="qText"></p>
-    <p class="fine">Fill every white box. Give amounts in mol. You may write 2.5e-4 or 2.5×10^-4. Answers within 3 % are accepted.</p>
-    <div class="tblwrap"><table class="adv" id="qTable"></table></div>
-    <div class="results" id="qRes"></div>
-    <div class="row">
-     <button class="btn primary" id="qCheck" type="button">Check my table</button>
-     <button class="btn" id="qHint" type="button">Show the “During” row</button>
-     <button class="btn" id="qNext" type="button">New problem →</button>
-    </div>
-    <div id="qMsg" aria-live="polite"></div>
-   </div>
+<!-- ===== YOU CALCULATE ===== -->
+<section class="screen" id="p-chal" data-screens="chal" hidden>
+ <div class="play">
+  <div class="scene sheet">
+   <p class="stmt" id="qText"></p>
+   <p class="fine">Fill every white box. Give amounts in mol. You may write 2.5e-4 or 2.5×10^-4. Answers within 3 % are accepted.</p>
+   <div class="tblwrap"><table class="adv" id="qTable"></table></div>
+   <div class="results" id="qRes"></div>
+   <div id="qMsg" aria-live="polite"></div>
   </div>
-  <div class="col">
-   <div class="card">
-    <h2>Method</h2>
+  <div class="transport">
+   <button class="btn primary" id="qCheck" type="button">Check my table</button>
+   <button class="btn" id="qHint" type="button">Show the “During” row</button>
+   <button class="btn" id="qNext" type="button">New problem →</button>
+  </div>
+ </div>
+ <aside class="panel">
+  <section class="group"><div class="row" style="justify-content:space-between"><span class="chip" id="qTag">Problem</span></div><span class="val" id="qScore" style="align-self:flex-start">Tables right: 0 / 0 · streak 0</span></section>
+  <section class="group"><h2>Method</h2>
     <ol class="steps">
      <li>Initial row: n₀ = m ÷ M, or n₀ = C × V.</li>
      <li>During row: reactant n₀ − a·x, product n₀ + c·x.</li>
@@ -268,24 +238,24 @@ details.model summary{cursor:pointer;font-weight:700;color:var(--accent)}
      <li>τ = x<sub>f</sub> ÷ x<sub>max</sub>.</li>
      <li>K from the final concentrations ([X] = n ÷ V).</li>
     </ol>
-   </div>
-   <div class="card" id="qModelCard" hidden>
-    <details class="model" id="qModel"><summary>Show the model answer</summary><ol class="steps" id="qSteps" style="margin-top:10px"></ol></details>
-   </div>
-  </div>
- </section>
+  </section>
+  <section class="group" id="qModelCard" hidden>
+   <details class="model" id="qModel"><summary>Show the model answer</summary><ol class="steps" id="qSteps" style="margin-top:10px"></ol></details>
+  </section>
+ </aside>
+</section>
 
- <!-- ============ YOUR EXERCISE ============ -->
- <section id="p-ex" role="tabpanel" class="grid2" hidden>
-  <div class="col">
-   <div class="card">
-    <div class="row" style="justify-content:space-between"><h2>Your exercise, solved in the lab</h2><div class="row"><button class="btn" id="exEg" type="button">Example</button><button class="btn primary" id="exSolve" type="button">▶ Solve it in the lab</button></div></div>
-    <label class="f">Balanced equation<input type="text" id="exEq" autocomplete="off" spellcheck="false" style="font-family:var(--data);font-size:1rem"></label>
+<!-- ===== YOUR EXERCISE ===== -->
+<section class="screen solo" id="p-ex" data-screens="ex" hidden>
+ <div class="solo-in">
+  <section class="group">
+   <div class="row" style="justify-content:space-between"><h2>Your exercise, solved in the lab</h2><div class="row"><button class="btn" id="exEg" type="button">Example</button><button class="btn primary" id="exSolve" type="button">Solve it in the lab</button></div></div>
+   <label class="f">Balanced equation<input type="text" id="exEq" autocomplete="off" spellcheck="false"></label>
     <p class="fine">Use = or ⇌ between the sides and add states: (g), (aq), (l), (s). Water written as H2O(l) on the left of a reaction in solution is the solvent. Ions: Ag+, Cl-, H3O+.</p>
     <div class="edwrap"><table class="ed"><thead><tr><th>Substance</th><th>At the start</th><th>Unit</th><th>Solution volume</th></tr></thead><tbody id="exTb"></tbody></table></div>
-    <div class="row" style="align-items:flex-end">
-     <label class="f" style="width:11rem">Volume of the mixture V (L)<input type="text" id="exV" inputmode="decimal" placeholder="none"></label>
-     <label class="f" style="flex:1 1 13rem">What do we know at the end?<select id="exKn">
+    <div class="exrow">
+     <label class="f">Volume of the mixture V (L)<input type="text" id="exV" inputmode="decimal" placeholder="none"></label>
+     <label class="f">What do we know at the end?<select id="exKn">
       <option value="n">Amount n of one species (mol)</option>
       <option value="c">Concentration of one species (mol/L)</option>
       <option value="K">The constant K</option>
@@ -293,19 +263,22 @@ details.model summary{cursor:pointer;font-weight:700;color:var(--accent)}
       <option value="pH">The pH (uses H₃O⁺)</option>
       <option value="total">It is a total reaction</option>
      </select></label>
-     <label class="f" id="exKSpL" style="flex:1 1 8rem">Species<select id="exKSp"></select></label>
-     <label class="f" id="exKValL" style="width:9rem">Value <span id="exKUnit"></span><input type="text" id="exKVal" inputmode="decimal"></label>
+     <label class="f" id="exKSpL">Species<select id="exKSp"></select></label>
+     <label class="f" id="exKValL">Value <span id="exKUnit"></span><input type="text" id="exKVal" inputmode="decimal"></label>
     </div>
     <p class="fine">Leave V empty when the volume cancels (esterification). If you give solutions in mL, V is their total unless you type another value.</p>
     <div id="exMsg" class="verdict info" aria-live="polite"></div>
-   </div>
-  </div>
-  <div class="col">
-   <div class="card"><h2>Your exercise</h2><p class="stmt" id="exText"></p><ol class="steps" id="exQs"></ol></div>
-  </div>
- </section>
- </main>
-</div>
+  </section>
+  <section class="group"><h2>Your exercise</h2><p class="stmt" id="exText"></p><ol class="steps" id="exQs"></ol></section>
+ </div>
+</section>
+</main>
+
+<script>
+/* links made before this page had its own screens (#intro, #lab, #game) still open the right one */
+(function(){var m={intro:'step',lab:'step',game:'chal'}[location.hash.slice(1)];if(m)history.replaceState(null,'',location.pathname+location.search+'#'+m)})();
+window.LAB={screens:[{id:'step',name:'Step by step'},{id:'calc',name:'Table calculator'},{id:'chal',name:'You calculate'},{id:'ex',name:'Your exercise'}]};
+</script>
 
 <script>
 (function(){
@@ -313,13 +286,15 @@ details.model summary{cursor:pointer;font-weight:700;color:var(--accent)}
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const root=document.documentElement;
 
-/* ---------- theme + tabs ---------- */
-const isDark=()=>{const t=root.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
-function themeLabel(){$('#themeBtn').textContent=isDark()?'Light mode':'Dark mode';drawStepBars();drawCalcBars()}
-try{const t=localStorage.getItem('etl-theme');if(t)root.setAttribute('data-theme',t)}catch(e){}
-$('#themeBtn').onclick=()=>{const n=isDark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('etl-theme',n)}catch(e){}themeLabel()};
-$$('.tab').forEach(b=>b.addEventListener('click',()=>{$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));
-  ['step','calc','chal','ex'].forEach(t=>$('#p-'+t).hidden=t!==b.dataset.tab)}));
+/* ---------- colours and screens ---------- */
+const retheme=()=>{drawStepBars();drawCalcBars()};   // the bars are drawn with the colours of the page
+new MutationObserver(retheme).observe(root,{attributes:true,attributeFilter:['data-theme']});   // Dark button
+/* Reset (bottom right) puts the screen you are on back to its start */
+LAB.reset=()=>{const s=root.getAttribute('data-screen')||'step';
+  if(s==='step'){if($('#stSel').value==='ex'&&ST.exP)stLoadP(ST.exP);else stLoad(+$('#stSel').value||0)}
+  else if(s==='calc')cLoad($('#cPreset').value);
+  else if(s==='chal'){Object.assign(Q,{n:0,right:0,streak:0,revealed:false,fixed:false});$('#qScore').textContent='Tables right: 0 / 0 · streak 0';qNew()}
+  else{exEgI=1;exLoadEg(EXEG[0])}};
 const css=v=>getComputedStyle(root).getPropertyValue(v).trim();
 
 /* ---------- numbers ---------- */
@@ -446,7 +421,7 @@ function resultsHTML(P,sol,upto){upto=upto===undefined?99:upto;const S=P.sp;
 /* ---------- bar picture ---------- */
 function bars(svg,P,sol,x){
   if(!sol||!sol.ok){svg.innerHTML='';return}
-  const S=P.sp.map((s,i)=>[s,i]).filter(a=>active(a[0])),W=380,H=250,ml=14,mr=14,mt=26,mb=56,n=S.length;
+  const S=P.sp.map((s,i)=>[s,i]).filter(a=>active(a[0])),W=380,H=250,ml=14,mr=14,mt=36,mb=62,n=S.length;
   let max=0;S.forEach(([s])=>{max=Math.max(max,nAt(s,0),nAt(s,sol.xmax),nAt(s,sol.xf))});max=max||1;
   const bw=(W-ml-mr)/n,re=css('--re'),pr=css('--pr'),ink=css('--ink'),mu=css('--muted'),br=css('--brass'),ln=css('--line');
   let g='<line x1="'+ml+'" y1="'+(H-mb)+'" x2="'+(W-mr)+'" y2="'+(H-mb)+'" stroke="'+ln+'" stroke-width="1.5"/>';
@@ -454,17 +429,17 @@ function bars(svg,P,sol,x){
     const vf=Math.max(0,nAt(s,sol.xf)),yf=H-mb-vf/max*(H-mb-mt);
     g+='<rect x="'+bx+'" y="'+(H-mb-hgt)+'" width="'+w+'" height="'+Math.max(0,hgt)+'" rx="4" fill="'+col+'" opacity=".9"/>';
     g+='<line x1="'+(bx-4)+'" x2="'+(bx+w+4)+'" y1="'+yf+'" y2="'+yf+'" stroke="'+br+'" stroke-width="2.5" stroke-dasharray="5 3"/>';
-    g+='<text x="'+(bx+w/2)+'" y="'+(H-mb-hgt-6)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="'+ink+'">'+fmt(v)+'</text>';
-    g+='<text x="'+(bx+w/2)+'" y="'+(H-mb+15)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" fill="'+col+'">'+s.f+'</text>'});
+    g+='<text x="'+(bx+w/2)+'" y="'+(H-mb-hgt-6)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" fill="'+ink+'">'+fmt(v)+'</text>';
+    g+='<text x="'+(bx+w/2)+'" y="'+(H-mb+15)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" fill="'+col+'">'+s.f+'</text>'});
   // progress axis
-  const ax0=ml+10,ax1=W-mr-10,ay=H-16,X=v=>ax0+(v/sol.xmax)*(ax1-ax0);
+  const ax0=ml+10,ax1=W-mr-10,ay=H-20,X=v=>ax0+(v/sol.xmax)*(ax1-ax0);
   g+='<line x1="'+ax0+'" x2="'+ax1+'" y1="'+ay+'" y2="'+ay+'" stroke="'+mu+'" stroke-width="2"/>';
-  if(!sol.total&&ax1-X(sol.xf)>8)g+='<rect x="'+X(sol.xf)+'" y="'+(ay-5)+'" width="'+(ax1-X(sol.xf))+'" height="10" fill="'+mu+'" opacity=".18"/><text x="'+((X(sol.xf)+ax1)/2)+'" y="'+(ay-8)+'" text-anchor="middle" font-size="9.5" font-family="IBM Plex Mono,monospace" fill="'+mu+'">'+(ax1-X(sol.xf)>70?'never reached':'')+'</text>';
-  g+='<text x="'+ax0+'" y="'+(ay+13)+'" font-size="10" font-family="IBM Plex Mono,monospace" fill="'+mu+'" text-anchor="middle">0</text>';
-  g+='<line x1="'+ax1+'" x2="'+ax1+'" y1="'+(ay-7)+'" y2="'+(ay+7)+'" stroke="'+ink+'" stroke-width="2"/><text x="'+ax1+'" y="'+(ay+14)+'" font-size="10" font-family="IBM Plex Mono,monospace" fill="'+ink+'" text-anchor="end">x_max</text>';
-  g+='<line x1="'+X(sol.xf)+'" x2="'+X(sol.xf)+'" y1="'+(ay-8)+'" y2="'+(ay+8)+'" stroke="'+br+'" stroke-width="3"/>'+(sol.total||ax1-X(sol.xf)<34?'':'<text x="'+X(sol.xf)+'" y="'+(ay+14)+'" font-size="10" font-family="IBM Plex Mono,monospace" fill="'+br+'" text-anchor="middle">x_f</text>');
+  if(!sol.total&&ax1-X(sol.xf)>8)g+='<rect x="'+X(sol.xf)+'" y="'+(ay-5)+'" width="'+(ax1-X(sol.xf))+'" height="10" fill="'+mu+'" opacity=".18"/><text x="'+((X(sol.xf)+ax1)/2)+'" y="'+(ay-8)+'" text-anchor="middle" font-size="13" font-family="IBM Plex Mono,monospace" fill="'+mu+'">'+(ax1-X(sol.xf)>108?'never reached':'')+'</text>';
+  g+='<text x="'+ax0+'" y="'+(ay+17)+'" font-size="13" font-family="IBM Plex Mono,monospace" fill="'+mu+'" text-anchor="middle">0</text>';
+  g+='<line x1="'+ax1+'" x2="'+ax1+'" y1="'+(ay-7)+'" y2="'+(ay+7)+'" stroke="'+ink+'" stroke-width="2"/><text x="'+ax1+'" y="'+(ay+17)+'" font-size="13" font-family="IBM Plex Mono,monospace" fill="'+ink+'" text-anchor="end">x_max</text>';
+  g+='<line x1="'+X(sol.xf)+'" x2="'+X(sol.xf)+'" y1="'+(ay-8)+'" y2="'+(ay+8)+'" stroke="'+br+'" stroke-width="3"/>'+(sol.total||ax1-X(sol.xf)<56?'':'<text x="'+X(sol.xf)+'" y="'+(ay+17)+'" font-size="13" font-family="IBM Plex Mono,monospace" fill="'+br+'" text-anchor="middle">x_f</text>');
   const xv=Math.min(Math.max(x,0),sol.xmax);g+='<circle cx="'+X(xv)+'" cy="'+ay+'" r="6" fill="'+css('--accent')+'" stroke="'+css('--stage')+'" stroke-width="2"/>';
-  g+='<text x="'+(W/2)+'" y="15" text-anchor="middle" font-size="11.5" font-family="IBM Plex Mono,monospace" fill="'+ink+'">x = '+fmt(xv)+' mol'+(xv>sol.xf+1e-12?'  (past the equilibrium!)':'')+'</text>';
+  g+='<text x="'+(W/2)+'" y="15" text-anchor="middle" font-size="13.5" font-family="IBM Plex Mono,monospace" fill="'+ink+'">x = '+fmt(xv)+' mol'+(xv>sol.xf+1e-12?'  (past the equilibrium!)':'')+'</text>';
   svg.innerHTML=g}
 
 /* ---------- presets (Lebanese-style exercises) ---------- */
@@ -735,7 +710,7 @@ function exRead(){const m=$('#exMsg'),bad=t=>{m.textContent=t;m.className='verdi
 /* ---------- the guided solution ---------- */
 function stLoadP(P){ST.exP=P;ST.P=P;ST.sol=solve(P);ST.step=0;ST.x=0;ST.L=steps(P,ST.sol);$('#stText').textContent=P.text;
   let o=$('#stSel option[value="ex"]');if(!o){o=document.createElement('option');o.value='ex';$('#stSel').appendChild(o)}o.textContent='Your exercise: '+P.eq;$('#stSel').value='ex';stRender()}
-const exGo=()=>{const b=document.querySelector('.lg-nav [data-ph="intro"]');if(b&&root.getAttribute('data-phase')!=='intro')b.click();const tb=$('.tab[data-tab="step"]');if(tb&&tb.getAttribute('aria-selected')!=='true')tb.click()};
+const exGo=()=>{if(root.getAttribute('data-screen')!=='step')location.hash='step'};
 function exSolve(){const X=exRead();if(!X||!window.Tour)return;const P=X.P,sol=X.sol;
   const calc=t=>'<div class="t-calc">'+t+'</div>',L=steps(P,sol),steps_=[];
   const TT=['The initial row','The “during” row','x_max and the limiting reactant','x_f from the data','The final row','The degree of progress τ','The equilibrium constant K'];
@@ -755,15 +730,15 @@ exLoadEg(EXEG[0]);
 /* test hook */
 window.__ETL={solve,PRE,GEN,Q,ST,CP,parseNum,fmt,qNew};
 
-stLoad(0);cLoad(0);qNew();themeLabel();
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeLabel);
+stLoad(0);cLoad(0);qNew();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
 })();
 </script>
 <script src="parts.js"></script>
 <script>
 /* parts + "Find the part" on the table of progress (parts.js) */
 (function(){if(!window.LabParts)return;
- const mk=(tid,key)=>{const t=document.getElementById(tid);if(!t)return null;const tw=t.closest('.tblwrap')||t,wrap=document.createElement('div'),bar=document.createElement('div');bar.className='lp-hbar';tw.parentNode.insertBefore(bar,tw);tw.parentNode.insertBefore(wrap,tw);wrap.appendChild(tw);
+ const mk=(tid,key)=>{const t=document.getElementById(tid);if(!t)return null;const tw=t.closest('.tblwrap')||t,wrap=document.createElement('div'),bar=document.createElement('div');bar.className='lp-hbar';const tp=t.closest('.play').querySelector('.transport');if(tp)tp.appendChild(bar);else tw.parentNode.insertBefore(bar,tw);tw.parentNode.insertBefore(wrap,tw);wrap.appendChild(tw);
   const S=q=>()=>t.querySelectorAll(q);
   return LabParts.attach({key,wrap,stage:t,bar,max:5,parts:()=>t.querySelector('tr.ri')?[
    {id:'eq',name:'Equation row',what:'The balanced equation, one column for each species. The coefficients tell you how much each amount changes: a·x, b·x, c·x…',hint:'The top row of the table.',q:'Find the equation row.',el:S('tr.eqrow'),pos:'l'},

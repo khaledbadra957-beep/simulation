@@ -81,7 +81,7 @@
         'Drag x past x_f. Why does the reaction never get there?',
         'Compare the two esterification problems: how does an excess of acid change τ (the yield)?',
         'Open SO₂ + O₂: which reactant is limiting, and why is it not the one with the smaller amount?',
-        'Calculator: type a problem from your book and compare with your own answer.',
+        'Table calculator: type a problem from your book and compare with your own answer.',
         'You calculate: get three perfect tables in a row.'
       ],
       words: [['Progress x', 'how far the reaction has gone (mol)'], ['x_max', 'progress if the reaction were total'], ['Limiting reactant', 'the one that gives the smallest x_max'], ['x_f', 'the real final progress'], ['τ = x_f ÷ x_max', 'final degree of progress'], ['K', 'products over reactants at equilibrium']],
@@ -610,7 +610,7 @@
       ],
       words: [['Dilution factor f', 'C₀ / C = V / V₀'], ['Volumetric flask', 'holds exactly V at the line'], ['Equivalence point', 'reagents in stoichiometric ratio'], ['End point', 'where the indicator changes colour'], ['Concordant', 'trials within 0.10 mL'], ['Margin of error', 'the ± range your glassware allows: random error'], ['Systematic error', 'a mistake that pushes every result the same way']],
       goals: ['Choose suitable glassware for a dilution and justify the choice with f = V / V₀.', 'Describe the protocols for dilution, preparation from a solid, and titration in the right order.', 'Read a burette at the bottom of the meniscus and record concordant results.', 'Use ATSR at the equivalence point to find an unknown concentration (acid–base and redox).', 'Choose an indicator from the pH curve.'],
-      flow: [['3 min', 'Predict', 'Show three glassware sets from the Challenge tab; students vote which one dilutes correctly.'], ['5 min', 'Explore', 'Tab 1 in pairs: dilution with the protocol.'], ['5 min', 'Explain', 'Tab 3 on the board: a rough trial, then an accurate one; point at the pH curve and the indicator range.'], ['2 min', 'Apply', 'Students calculate the unknown and press Check.']],
+      flow: [['3 min', 'Predict', 'Show three glassware sets from the Challenge; students vote which one dilutes correctly.'], ['5 min', 'Explore', 'Dilution in pairs, with the protocol.'], ['5 min', 'Explain', 'Titration on the board: a rough trial, then an accurate one; point at the pH curve and the indicator range.'], ['2 min', 'Apply', 'Students calculate the unknown and press Check.']],
       mis: [['Any flask with a 250 mL mark is fine for a dilution.', 'The lab refuses Erlenmeyer flasks and beakers and explains why.'], ['The end point is always at pH 7.', 'The weak-acid curve shows equivalence near pH 8.7.'], ['Rinsing the pipette with water is cleaner.', 'Step feedback: rinse with the stock so it is not diluted.'], ['More indicator makes the result more accurate.', 'Indicator range vs. equivalence pH is what matters.']],
       qs: ['Why does the pink colour disappear when you swirl, until the very end?', 'Why must the flask be filled drop by drop at the end?', 'How would forgetting to rinse the burette with NaOH change your result?']
     },

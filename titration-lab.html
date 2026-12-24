@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="en" class="stage-ui"><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Titration & Dilution Lab</title>
 <meta name="description" content="Choose glassware and dilute, prepare a solution from a solid, and titrate unknowns with indicators, a pH curve and a KMnO4 redox titration.">
 <!-- og -->
@@ -17,120 +17,63 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
+<script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
-/* Same lab-bench layout as the other labs. Rose marks calibration lines and the equivalence point, brass the indicator range, teal the pH curve. */
-:root{
-  --bg:#EDF1F0; --surface:#F8FAF9; --stage:#FFFFFF;
-  --ink:#13232B; --muted:#52646C; --line:#C6D2D1; --grid:#E2E9E8;
-  --accent:#0A6A88; --accent-ink:#FFFFFF;
-  --a:#2F6FD0; --b:#D88A1C; --prod:#1E8A55; --rose:#C2185B;
-  --brass:#B8913A; --brass-soft:rgba(233,196,106,.45);
-  --ok:#1E8A55; --bad:#C0392B;
-  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
-  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --data:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-  color-scheme:light;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0D161A; --surface:#142127; --stage:#0F1B20;
-  --ink:#E7EFF1; --muted:#94A7AE; --line:#2B3D44; --grid:#1C2B31;
-  --accent:#56C3DF; --accent-ink:#06222B;
-  --a:#7FB0FF; --b:#F2B45A; --prod:#4ACB8A; --rose:#FF6FA8;
-  --brass:#E0BC5E; --brass-soft:rgba(201,162,74,.32);
-  --ok:#4ACB8A; --bad:#FF8A7A; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0D161A; --surface:#142127; --stage:#0F1B20;
-  --ink:#E7EFF1; --muted:#94A7AE; --line:#2B3D44; --grid:#1C2B31;
-  --accent:#56C3DF; --accent-ink:#06222B;
-  --a:#7FB0FF; --b:#F2B45A; --prod:#4ACB8A; --rose:#FF6FA8;
-  --brass:#E0BC5E; --brass-soft:rgba(201,162,74,.32);
-  --ok:#4ACB8A; --bad:#FF8A7A; color-scheme:dark}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
-.wrap{max-width:1140px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:clamp(18px,3.5vw,40px);display:flex;flex-direction:column;gap:22px}
-@media (min-width:700px){.wrap{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}}
-header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
-.eyebrow{margin:0;font-family:var(--data);font-size:.8125rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-h1{margin:.15em 0 .2em;font-family:var(--display);font-weight:800;font-size:clamp(2rem,5vw,3.2rem);line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
-h2{margin:0;font-family:var(--display);font-weight:600;font-size:1.25rem;text-wrap:balance}
-h3{margin:0;font-size:1rem}
-.lede{margin:0;max-width:64ch;color:var(--muted);font-size:1.04rem}
-.tools{display:flex;gap:8px;flex-wrap:wrap}
-button{font:inherit;cursor:pointer;color:var(--ink)}
-.btn{border:1.5px solid var(--line);background:var(--stage);border-radius:9px;padding:7px 13px;font-weight:700;line-height:1.25}
-.btn:hover:not(:disabled){border-color:var(--ink)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.btn.small{font-size:.85rem;padding:5px 10px}
-button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible,.tab:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1.5px solid var(--line)}
-.tab{border:0;background:none;color:var(--muted);padding:10px 14px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1.5px}
-.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
-.bench{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:clamp(12px,2vw,20px);display:flex;flex-direction:column;gap:14px;min-width:0}
-.bench.fs{position:fixed;inset:0;z-index:50;border-radius:0;overflow:auto;padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 14px max(14px,env(safe-area-inset-left,0px))}
-.benchhead{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}
-.note{color:var(--muted);font-size:.9rem;margin:0}
+/* Stage layout (DESIGN.md §1, §6). Colours, type and controls come from site.css.
+   Rose marks calibration lines and the equivalence point, brass the indicator range, teal the pH curve. */
+:root{--a:#2560BD;--b:#D88A1C;--prod:#1A7A4B;--rose:#C2185B;--brass:#8A6414;--brass-soft:rgba(233,196,106,.45);--glass:rgba(196,222,238,.6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--a:#7FB0FF;--b:#F2B45A;--prod:#4ACB8A;--rose:#FF6FA8;--brass:#E0BC5E;--brass-soft:rgba(201,162,74,.32)}}
+:root[data-theme="dark"]{--a:#7FB0FF;--b:#F2B45A;--prod:#4ACB8A;--rose:#FF6FA8;--brass:#E0BC5E;--brass-soft:rgba(201,162,74,.32)}
 .mono{font-family:var(--data)}
-canvas.stage{display:block;width:100%;background:var(--stage);border:1px solid var(--line);border-radius:10px;touch-action:manipulation}
-:root{--glass:rgba(196,222,238,.6)}
-#dcv{height:clamp(300px,34vw,380px)}
-#lens{height:180px}
-#pcv{height:clamp(260px,30vw,320px)}
-#tcv{height:clamp(440px,48vw,560px)}
-#tg{height:240px}
-.stagewrap{position:relative;min-width:0}
-.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 18px;margin:12px 0 6px}.exgrid[hidden]{display:none}
-.exgrid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}.exgrid label.wide{grid-column:1/-1}.exgrid span{display:flex;align-items:center;gap:6px;font:600 14px var(--data);color:var(--muted)}
-.exgrid input{font:600 15px var(--data);width:7.5em;padding:7px 9px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink)}.exgrid input[aria-invalid="true"]{border-color:#C0392B}
-.exqs{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px}
-.pickrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-.pickrow{min-width:0;max-width:100%}.pickrow select{min-width:0;flex:1 1 200px}
-.benchhead>*{min-width:0;max-width:100%}
+.src{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.cap{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-height:44px}
+.cap h2{margin:0;font:700 17px/1.3 var(--body);flex:1 1 300px;min-width:0}
+.cap .btn{margin-inline-start:auto}
+.ans{display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center;min-width:0}
+.flabel{font-weight:700;font-size:14.5px}
+.stage-ui .screen :is(select,textarea,input:not([type=checkbox]):not([type=range])){min-height:44px;font:600 15px/1.2 var(--body);color:var(--ink);background:var(--surface);border:1.5px solid var(--border-strong);border-radius:var(--r-ctl);padding:6px 9px;min-width:0;max-width:100%}
+.stage-ui .screen :is(textarea,input:not([type=checkbox]):not([type=range])){font-family:var(--data)}
+.stage-ui .ans input{width:7.5em}.stage-ui .panel .ans select{width:100%}
+.stage-ui .screen input[aria-invalid=true]{border-color:var(--bad)}
+.stage-ui input[type=range]{width:100%;margin:0}
+.lpw,.scene>.lpw>canvas{position:absolute;inset:0;width:100%;height:100%}
+canvas.stage{display:block;touch-action:manipulation}
+.play>.extra:has(>[hidden]){display:none}.extra .stage{background:var(--stage)}
+.transport .lp-hbar{margin:0}
+.transport .end{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
 .stepbtns{display:flex;flex-direction:column;gap:6px}
-.stepbtns .btn{text-align:left;font-weight:600}
-.stepbtns .btn.done,.stepbtns .btn:disabled{opacity:1;border-color:var(--ok);color:var(--ok);background:var(--surface)}
-.stepbtns .btn.done::before,.stepbtns .btn:disabled::before{content:"✓ "}
-.opts.one{grid-template-columns:1fr}
-select.sel{max-width:100%}
+html.stage-ui .stepbtns .btn{justify-content:flex-start;text-align:start;white-space:normal;font-weight:600;font-size:14px;line-height:1.25;padding:6px 10px}
+html.stage-ui .stepbtns :is(.btn.done,.btn:disabled){opacity:1;border-style:solid;border-color:var(--ok-border);color:var(--ok-fg);background:var(--ok-bg)}
+.stepbtns :is(.btn.done,.btn:disabled)::before{content:"✓ "}
+.formula{display:flex;flex-direction:column;gap:2px}
+.formula .eq{font:600 16px/1.5 var(--data);color:var(--accent)}
+.formula .live{font:500 13.5px/1.45 var(--data);font-variant-numeric:tabular-nums}
+.sol{font:500 14px/1.5 var(--data);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg-subtle);border:1px solid var(--line);border-radius:var(--r-ctl);padding:10px 12px;margin:0}
+.readouts{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+.readouts dt{font-size:13px;line-height:1.3;color:var(--muted)}
+.readouts dd{margin:0;font:600 17px/1.3 var(--data);font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:var(--r-ctl)}
+table{border-collapse:collapse;width:100%;font:500 14.5px/1.35 var(--data);font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;text-align:end;border-bottom:1px solid var(--line)}
+th{font:700 13px/1.25 var(--body);color:var(--muted);background:var(--bg-subtle)}
+:is(th,td):first-child{text-align:start}
+.empty td{text-align:start;color:var(--muted);font:400 14px/1.4 var(--body)}
+.ind-chk{font-size:14.5px;line-height:1.35}.stage-ui .ind-chk.warn{border-color:var(--brass);background:var(--brass-soft)}.ind-chk small{display:block;font-weight:500;font-size:13.5px;margin-top:2px}
 kbd{font-family:var(--data);border:1px solid var(--line);border-radius:5px;padding:0 5px}
-.pred{display:flex;gap:6px;flex-wrap:wrap}
-.pred button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:700}
-.pred button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
-.pred button:hover{border-color:var(--accent)}
-.ans select{max-width:100%}
-
-.transport{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.transport .sep{flex:1 1 auto}
-.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:var(--stage);max-width:100%;align-self:flex-start}
-.seg button{border:0;border-right:1.5px solid var(--line);background:none;padding:6px 12px;font-weight:700;color:var(--muted)}
-.seg button:last-child{border-right:0}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px 26px}
-@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
-.col{display:flex;flex-direction:column;gap:12px;min-width:0}
-.field{display:flex;flex-direction:column;gap:2px}
-.field-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.field-head label,.flabel{font-weight:700;font-size:.95rem}
-.field-head output{font-family:var(--data);font-variant-numeric:tabular-nums;font-weight:600}
-input[type=range]{width:100%;height:26px;margin:0;accent-color:var(--accent)}
-.checks{display:flex;flex-wrap:wrap;gap:6px 16px}
-.checks label{display:flex;align-items:center;gap:7px;font-size:.95rem;cursor:pointer;font-weight:700}
-.checks input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
-.card{background:var(--stage);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.readouts{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
-.readouts dt{font-size:.82rem;color:var(--muted)}
-.readouts dd{margin:0;font-family:var(--data);font-weight:600;font-size:1.15rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.9rem;color:var(--muted);align-items:center}
-.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
-.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-/* glassware shelf (dilution) */
-.shelf{display:flex;flex-direction:column;gap:6px;margin:2px 0 6px}
-.shelf .slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.shelf .slot{border:2px dashed var(--line);border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:96px;text-align:center;transition:border-color .15s,background .15s}
-.shelf .slot small{font-size:.75rem;color:var(--muted);font-weight:700;letter-spacing:.02em}.shelf .slot b{font-size:.82rem;line-height:1.2}
-.shelf .slot .pic svg{width:44px;height:54px}.shelf .slot.hot{border-color:var(--accent);background:rgba(10,106,136,.08)}.shelf .slot.bad{border-color:var(--rose)}
+.q{margin:0;font-size:1.12rem;line-height:1.45;font-weight:700}
+.opts{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.opts button{min-height:46px;padding:9px 14px;border:1.5px solid var(--border-strong);border-radius:var(--r-ctl);background:var(--surface);color:var(--ink);font:700 15px/1.35 var(--body);text-align:start;cursor:pointer}
+.opts button:not(.right):not(.wrong):hover{border-color:var(--accent);background:var(--bg-subtle)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+html.stage-ui .solo-in.wide{width:min(1180px,100%)}
+/* the glassware shelf runs under the bench; the two spots it feeds are in the panel */
+#shelf{flex:none;display:flex;gap:8px;align-items:stretch}
+#shelf .shelf-row{flex:0 1 auto}#shelf .shelf-row.tools{margin-inline-start:auto}
+.steps-on #shelf,.steps-on .shelf-k{display:none}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.slot{border:2px dashed var(--line);border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:96px;text-align:center;transition:border-color .15s,background .15s}
+.slot small{font-size:.75rem;color:var(--muted);font-weight:700;letter-spacing:.02em}.slot b{font-size:.82rem;line-height:1.2}
+.slot .pic svg{width:44px;height:54px}.slot.hot{border-color:var(--accent);background:rgba(10,106,136,.08)}.slot.bad{border-color:var(--rose)}
 .shelf-k{margin:0;font-size:.8rem;color:var(--muted)}
 .shelf-row{display:flex;flex-wrap:wrap;gap:5px;padding:6px;border-radius:10px;background:var(--surface);border:1.5px solid var(--line);border-bottom-width:5px}
 .shelf-it{display:flex;flex-direction:column;align-items:center;gap:1px;width:56px;padding:3px 2px 4px;border:1.5px solid transparent;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:.7rem;line-height:1.15;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -138,33 +81,29 @@ input[type=range]{width:100%;height:26px;margin:0;accent-color:var(--accent)}
 .shelf-it:hover{border-color:var(--line)}.shelf-it[aria-pressed="true"]{border-color:var(--accent);background:rgba(10,106,136,.1)}
 .shelf-fly{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%) scale(1.15);background:var(--surface);border-color:var(--accent)!important;box-shadow:0 8px 22px rgba(0,0,0,.25);opacity:.95}
 .shelf-msg.info{background:rgba(10,106,136,.1)}.shelf-row.tools{border-bottom-width:1.5px;background:none}
-.shelf-msg{margin:0;padding:6px 9px;border-radius:8px;font-size:.88rem;background:rgba(192,57,43,.1);color:var(--ink)}
-.ans input,.ans select,select.sel{max-width:100%;font:inherit;font-family:var(--data);padding:6px 9px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
-.ans input{width:8em}
-.status{font-weight:700;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--stage);margin:0}
-.status.ok{border-color:var(--ok);color:var(--ok)} .status.bad{border-color:var(--bad);color:var(--bad)}
-.ind-chk{font-size:.92rem;line-height:1.35} .ind-chk.warn{border-color:var(--brass,#B8862B);color:var(--brass,#B8862B)} .ind-chk small{display:block;font-weight:500;color:var(--muted);margin-top:2px}
-.tablewrap{overflow-x:auto;border:1.5px solid var(--line);border-radius:10px;background:var(--stage)}
-table{border-collapse:collapse;width:100%;font-family:var(--data);font-size:.88rem;font-variant-numeric:tabular-nums}
-th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
-th{font-family:var(--body);font-size:.8125rem;color:var(--muted);background:var(--surface)}
-th:first-child,td:first-child{text-align:left}
-tr.pick td{background:var(--brass-soft)}
-tbody tr{cursor:pointer}
-.empty td{text-align:left;color:var(--muted);font-family:var(--body);cursor:default}
-.q{font-size:1.12rem;font-weight:700;margin:0}
-.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@media (max-width:600px){.opts{grid-template-columns:1fr}}
-.opts button{text-align:left;border:1.5px solid var(--line);background:var(--stage);border-radius:10px;padding:10px 12px;font-weight:700}
-.opts button.right{border-color:var(--ok);color:var(--ok)} .opts button.wrong{border-color:var(--bad);color:var(--bad)}
-.sol{font-family:var(--data);white-space:pre-wrap;background:var(--stage);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:0;font-size:.92rem}
-.formula{border-left:4px solid var(--accent);padding:.3em 0 .3em 1em;display:flex;flex-direction:column;gap:3px}
-.formula .eq{font-family:var(--data);font-weight:600;font-size:1.15rem}
-.formula .live{font-family:var(--data);font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
-ol.steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px;max-width:70ch}
-ol.steps li::marker{font-family:var(--data);font-weight:600;color:var(--accent)}
-.runs{display:flex;flex-wrap:wrap;gap:6px}
-.runs span{font-family:var(--data);font-size:.8125rem;border:1.5px solid currentColor;border-radius:999px;padding:2px 9px}
+
+html.stage-ui .shelf-it{width:62px;font:600 13px/1.15 var(--body);min-height:44px;cursor:grab}
+html.stage-ui .slot small{font-size:13px}.slot b{font-size:13.5px}.slot{min-height:92px}
+.shelf-msg{margin:0;padding:8px 10px;border-radius:var(--r-ctl);font-size:14px;background:var(--bad-bg)}.shelf-msg.info{background:var(--accent-soft)}
+#glassBox>div{display:flex;flex-direction:column;gap:9px;padding-top:4px}
+#glassBox>summary{color:var(--ink);font-size:15px}
+/* the titration screen: guided-layout.js moves these parts into its own frame; this is the frame while Parts, Set it up or an exercise is open */
+#p-tit .pickrow{display:grid;gap:4px}.stage-ui #p-tit .pickrow select{width:100%}
+#titParts{display:flex;flex-wrap:wrap;gap:8px}
+#p-tit .card{min-width:0}
+html.stage-ui body #p-tit.gl-active .gl-layout{height:100%;min-height:0}
+@media (min-width:1200px){html.stage-ui body #p-tit.gl-active .gl-tools{inset-block-start:6px}}
+html.stage-ui body #p-tit .gl-adjust>.group{border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:10px 0 0;margin:0}
+/* your exercise */
+.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 18px}
+.exgrid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14.5px}.exgrid label.wide{grid-column:1/-1}
+.exgrid span{display:flex;align-items:center;gap:6px;font:600 14px var(--data);color:var(--muted)}.stage-ui .exgrid span input{width:8em}
+.exqs{margin:0;padding-inline-start:1.4em;display:flex;flex-direction:column;gap:4px}
+.stage-ui .btn[data-exk][aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+/* real lab */
+html.stage-ui .scene.sheet{overflow:auto;background:var(--surface);padding:14px 16px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 24px;align-content:start}
+.sheet .col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sheet h2{margin:0;font:700 16px/1.3 var(--body)}.sheet .gh{display:flex;justify-content:space-between;align-items:center}
 .rlgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
 .rlf{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.9rem;min-width:0}
 .rlf.rlwide{grid-column:1/-1}
@@ -193,37 +132,33 @@ ol.steps li::marker{font-family:var(--data);font-weight:600;color:var(--accent)}
 .rlerr li.hi .dir{color:var(--bad)} .rlerr li.lo .dir{color:var(--a)}
 .rlerr li.dim{opacity:.45}
 #rlPh{resize:vertical;margin-top:6px}
-@media (max-width:520px){.rlgrid,.rlunc .rlgrid{grid-template-columns:minmax(0,1fr)}.rltable input{width:4.4em;padding:5px 5px}.rltable th,.rltable td{padding:4px 4px;font-size:.8125rem}.rltable .del{padding:4px}}
+@media (max-width:520px){.rltable input{width:4.4em;padding:5px 5px}.rltable th,.rltable td{padding:4px 4px;font-size:.8125rem}.rltable .del{padding:4px}}
 .rlres.empty{font-family:var(--body);font-size:1rem;font-weight:400;color:var(--muted)}
-footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
-@media (prefers-reduced-motion: reduce){*{transition:none!important}}
-#p-practical{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,32%);align-items:start;gap:16px}
-#pr-kit,#pr-desk,#pr-sheet{min-width:0}
-#pr-kit .panel,#pr-kit .transport>.btn:nth-child(-n+2){display:none}
-#pr-kit .scene{height:clamp(330px,49vh,560px);position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(156deg,#213e48,#10232d 75%);isolation:isolate}
-#pr-kit canvas.stage{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0}
-#pr-kit .transport{margin-top:8px;gap:4px}
-#pr-kit .grow{display:none}
+
+html.stage-ui .rltable input:not([type=checkbox]){width:100%;max-width:7.5em;text-align:end}.rltable .del{min-height:40px;min-width:36px;cursor:pointer}
+html.stage-ui .rlf :is(input,select),html.stage-ui #rlPh{width:100%}
+.rlgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.rlunc .rlgrid{grid-template-columns:minmax(0,1fr)}.rlbar{font-size:14px}.rlres small{font-size:14px}
+#rlLine,#rlCurve{width:100%;background:var(--stage);border:1px solid var(--line);border-radius:var(--r-ctl)}
+/* do the practical */
+#p-practical:not(.lab-wide){grid-template-rows:minmax(0,1fr) auto auto auto}
+#p-practical:not(.lab-wide)>:is(#pr-kit,#pr-sheet,#pr-status,#pr-model-note){grid-column:1;min-width:0}
+#p-practical:not(.lab-wide)>#pr-kit{grid-row:1;min-height:0;display:flex;flex-direction:column}#pr-kit>.play{flex:1;min-height:0}
+#p-practical:not(.lab-wide)>#pr-desk{grid-column:2;grid-row:1/-1}
+#pr-desk{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--sh-card);padding:12px 14px 14px;gap:10px}
+#pr-desk>*{flex:none}#pr-desk h2{margin:0;font:700 19px/1.25 var(--body)}#pr-desk p{margin:0}#pr-desk>.btn{align-self:stretch}
+#pr-kit>.panel,#pr-kit .transport>.btn:nth-child(-n+2),#pr-kit .grow{display:none}
+#pr-kit .scene{background:linear-gradient(156deg,#213e48,#10232d 75%);isolation:isolate}
+#pr-kit canvas.stage{background:transparent}
 #pr-kit .sk-badge{color:white;background:#173641db;padding:4px 8px;border-radius:7px;font:600 14px system-ui,"Segoe UI",Tahoma,sans-serif}
 #pr-kit .sk-hint{font-size:13px}
-#pr-desk{border-inline-start:1px solid var(--line);padding-inline-start:16px;display:grid;gap:10px}
-#pr-desk h2{font-size:1.35rem}#pr-desk p{margin:0}
-#p-practical :is(button,select,input){min-height:44px}
-#pr-desk :is(input,select),#pr-sheet input{border:1px solid var(--line);border-radius:8px;background:var(--stage);color:var(--ink);padding:6px 8px;font:inherit;max-width:100%}
 .pr-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .pr-kicker{color:var(--accent);font-weight:700;font-size:14px}
 #pr-desk button.next{outline:2px solid var(--accent);outline-offset:1px}
 #pr-lens{width:100%;height:146px;background:#102934;border-radius:10px}
-#pr-hint{border-inline-start:3px solid var(--accent);padding-inline-start:8px}
-#pr-sheet,#pr-status{grid-column:1/-1}
 #pr-sheet table{table-layout:fixed}#pr-sheet th{white-space:normal;text-align:start}#pr-sheet input{width:100%}
 #pr-sheet td{padding:4px}#pr-sheet .pr-row{margin-top:8px}
 #pr-kit .pr-handle{position:absolute;transform:translate(-50%,-50%);background:#164958;color:white;border:2px solid #8ce9d7;box-shadow:0 0 12px #62e0c780;border-radius:12px;padding:5px 9px;font:700 13px system-ui,"Segoe UI",Tahoma,sans-serif;touch-action:none;cursor:grab}
 #pr-kit .pr-target{pointer-events:none;position:absolute;transform:translate(-50%,-50%);border:2px dashed #fff4b5;border-radius:50%;width:58px;height:58px;background:#f0cf681a}
-#pr-status:empty,#pr-kit .sk-badge:empty,#pr-model-note{display:none}
-#p-practical:not([hidden])~footer #pr-legacy-note{display:none}
-#p-practical:not([hidden])~footer #pr-model-note{display:inline}
-#pr-lens{outline:2px solid var(--accent);outline-offset:1px}
 @media(max-width:520px){
  #p-practical #pr-sheet table{min-width:0;display:block}
  #pr-sheet thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -244,170 +179,190 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 #pr-kit .pr-ask h3{margin:0 0 4px;font-size:1.05rem}#pr-kit .pr-ask ol{margin:6px 0 10px;padding-inline-start:20px}
 #pr-kit .btn.pr-handbtn[aria-pressed="true"]{background:var(--accent);color:#fff}
 @media(max-width:520px){#pr-kit .scene > canvas.pr-cam{width:104px!important}#pr-kit .pr-coach{font-size:13px;padding:5px 8px}#pr-kit .pr-coach small{font-size:11.5px}}
-@media(max-width:820px){#p-practical{grid-template-columns:minmax(0,1fr)}#pr-desk{border:0;padding:0}#pr-kit .scene{height:320px}#pr-sheet table{min-width:640px}}
-#main{display:inherit;flex-direction:column;grid-template-columns:minmax(0,1fr);row-gap:inherit}
+
+#pr-status:empty,#pr-kit .sk-badge:empty{display:none}
+#p-practical.lab-wide #pr-model-note{display:none}
+@media (min-width:1700px){.readouts dd{font-size:20px}.cap h2{font-size:21px}html.stage-ui .shelf-it{width:74px;font-size:14px}}
+@media (min-width:861px) and (max-width:1250px){#shelf{flex-wrap:wrap}#shelf .shelf-row.tools{margin:0}html.stage-ui .shelf-it{width:54px}}
+@media (min-width:861px) and (pointer:fine){html.stage-ui body .panel .group{gap:8px;padding-block:10px 11px}}
+@media (max-width:860px){
+ .cap .btn{margin:0}.cap h2{flex-basis:100%}
+ .transport .end{margin:0;width:100%}
+ #shelf{flex-direction:column;gap:6px}#shelf .shelf-row.tools{margin:0}
+ .pair,html.stage-ui .scene.sheet{grid-template-columns:minmax(0,1fr)}
+ html.stage-ui .scene.sheet{aspect-ratio:auto;max-height:none;min-height:0;height:auto;padding:12px;overflow:visible}
+ html.stage-ui body #p-tit.gl-active .gl-layout{height:calc(100dvh - 144px);min-height:540px}
+ #p-practical:not(.lab-wide)>#pr-kit .scene{aspect-ratio:auto;height:330px;flex:none}
+ .play>.extra{height:170px}
+ .rltable :is(th,td){padding:4px}
+}
 </style><script src="guided-layout.js"></script><script src="lab-viz.js"></script><script src="parts.js"></script>
 <script src="bench-setup.js"></script><link rel="stylesheet" href="site.css">
 </head><body>
 
-<div class="wrap">
-<style>.mk-home{display:flex;width:fit-content;align-items:center;gap:6px;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:inherit;opacity:.78;text-decoration:none;padding:8px 14px;border:1.5px solid currentColor;border-radius:999px;margin:0 0 6px}.mk-home:hover,.mk-home:focus-visible{opacity:1}</style><a class="mk-home" href="index.html"><span aria-hidden="true">&larr;</span> All simulations</a>
- <header>
-  <div>
-   <p class="eyebrow">Grade 10–12 Chemistry · Solutions · Dilution, preparation and titration</p>
-   <h1>Titration &amp; Dilution Lab</h1>
-   <p class="lede">Choose the right glassware, dilute a stock solution, prepare a solution from a solid, then titrate an unknown drop by drop and watch the indicator, the pH curve and the burette reading.</p>
-  </div>
-  <div class="tools">
-   <a class="btn" href="hands-on-titration.html" title="The same experiment with your own hands: the camera follows your hand (mouse or touch works too)" style="text-decoration:none;display:inline-flex;align-items:center">With camera</a>
-   <button class="btn" id="fsBtn" type="button">Full screen</button>
-   <button class="btn" id="themeBtn" type="button">Dark mode</button>
-  </div>
- </header>
+<header class="topbar">
+ <a class="tb-back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+ <h1>Titration &amp; Dilution Lab</h1>
+ <span class="tb-tag">Chemistry · G10–12</span>
+ <span class="tb-space"></span>
+ <a class="tb-btn" href="hands-on-titration.html" title="The same experiment with your own hands: the camera follows your hand (mouse or touch works too)" style="text-decoration:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5a1.5 1.5 0 0 1 3 0V11m0-5a1.5 1.5 0 0 1 3 0v6m0-3a1.5 1.5 0 0 1 3 0v4.5c0 4-3 7-7 7h-.6a6 6 0 0 1-4.5-2.1L5 15.5a1.6 1.6 0 0 1 2.4-2.1L8 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>With camera</span></a>
+ <button class="tb-btn" type="button" data-tool="fs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Full screen</span></button>
+ <button class="tb-btn" type="button" data-tool="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span>Dark</span></button>
+</header>
 
- <main id="main">
- <div class="tabs" role="tablist">
-  <button class="tab" role="tab" aria-selected="true" data-tab="dil">1 · Dilution</button>
-  <button class="tab" role="tab" aria-selected="false" data-tab="prep">2 · Prepare from a solid</button>
-  <button class="tab" role="tab" aria-selected="false" data-tab="tit">3 · Titration</button>
-  <button class="tab" role="tab" aria-selected="false" data-tab="real">4 · Real lab</button>
-  <button class="tab" role="tab" aria-selected="false" data-tab="practical" aria-controls="p-practical">Do the practical</button>
-  <button class="tab" role="tab" aria-selected="false" data-tab="chal">5 · Challenge</button>
-  <button class="tab" role="tab" aria-selected="false" data-tab="ex" id="tab-ex">Your exercise</button>
+<main class="screens" id="main">
+<!-- ===== DILUTION ===== -->
+<section class="screen" id="p-dil" data-screens="dil">
+ <div class="play">
+  <div class="cap"><h2 id="dilGoal">Dilute the stock solution</h2><button class="btn small" id="dilNew" type="button">New task</button></div>
+  <div class="scene"><div class="lpw"><canvas class="stage" id="dcv" aria-label="Lab bench with the stock solution, the chosen pipette and the chosen flask"></canvas></div></div>
+  <div class="extra"><canvas class="stage" id="lens" aria-label="Magnified view of the flask neck and the meniscus" hidden></canvas></div>
+  <div class="transport">
+   <div class="ans" id="dropCtl" hidden>
+    <button class="btn" id="drop1" type="button">Add 1 drop</button>
+    <button class="btn" id="drop10" type="button">Add 10 drops</button>
+    <button class="btn primary" id="dropDone" type="button">The meniscus is on the line</button>
+   </div>
+   <span class="note shelf-k">The shelf: drag a piece onto its spot, or tap it.</span>
+   <div class="end" id="dilBar"></div>
+  </div>
+  <div id="shelf">
+   <div class="shelf-row" data-kind="pip" role="group" aria-label="Pipettes and cylinder"></div>
+   <div class="shelf-row" data-kind="flask" role="group" aria-label="Flasks and beaker"></div>
+   <div class="shelf-row tools" data-kind="tool" role="group" aria-label="Small tools"></div>
+  </div>
  </div>
+ <aside class="panel">
+  <section class="group"><details id="glassBox" open><summary>1 · Choose your glassware</summary><div>
+   <div class="slots"><div class="slot" data-slot="pip"><small>Measure V₀ with</small><span class="pic"></span><b></b></div><div class="slot" data-slot="flask"><small>Make up to V in</small><span class="pic"></span><b></b></div></div>
+   <p class="shelf-msg" id="shelfMsg" hidden></p>
+   <div class="ans"><label for="pipSel" class="flabel">Measure V₀ with</label><select id="pipSel"></select></div>
+   <div class="field" id="v0Field" hidden><div class="field-head"><label for="sV0">Volume to take, V₀</label><output class="val" id="oV0"></output></div><input id="sV0" type="range" min="0.5" max="10" step="0.1" value="5"></div>
+   <div class="ans"><label for="flaskSel" class="flabel">Make up to V in</label><select id="flaskSel"></select></div>
+   <div class="formula"><span class="eq">f = C₀ / C = V / V₀</span><span class="live" id="fLive">–</span></div>
+   <button class="btn primary" id="chkGlass" type="button">Check my glassware</button>
+   </div></details>
+   <p class="status" id="glassMsg" aria-live="polite">Pick a pipette and a flask that give the dilution factor you need.</p>
+  </section>
+  <section class="group" id="stepCard" hidden><h2>2 · Do the protocol in the right order</h2>
+   <p class="status" id="stepMsg" aria-live="polite"></p>
+   <p class="note">Tap the step that comes next.</p>
+   <div class="stepbtns" id="dilSteps"></div>
+  </section>
+ </aside>
+</section>
 
- <!-- ================= TAB 1: DILUTION ================= -->
- <section class="bench" id="p-dil" role="tabpanel">
-  <div class="benchhead"><h2 id="dilGoal">Dilute the stock solution</h2><button class="btn small" id="dilNew" type="button">New task</button></div>
-  <div class="grid2">
-   <div class="col">
-    <canvas class="stage" id="dcv" aria-label="Lab bench with the stock solution, the chosen pipette and the chosen flask"></canvas>
-    <canvas class="stage" id="lens" aria-label="Magnified view of the flask neck and the meniscus" hidden></canvas>
-   </div>
-   <div class="col">
-    <div class="card">
-     <h3>1 · Choose your glassware</h3>
-     <div class="shelf" id="shelf">
-      <div class="slots"><div class="slot" data-slot="pip"><small>Measure V₀ with</small><span class="pic"></span><b></b></div><div class="slot" data-slot="flask"><small>Make up to V in</small><span class="pic"></span><b></b></div></div>
-      <p class="shelf-k">The shelf: drag a piece onto its spot above, or tap it.</p>
-      <div class="shelf-row" data-kind="pip" role="group" aria-label="Pipettes and cylinder"></div>
-      <div class="shelf-row" data-kind="flask" role="group" aria-label="Flasks and beaker"></div>
-      <div class="shelf-row tools" data-kind="tool" role="group" aria-label="Small tools"></div>
-      <p class="shelf-msg" id="shelfMsg" hidden></p>
-     </div>
-     <div class="ans"><label for="pipSel" class="flabel">Measure V₀ with</label><select id="pipSel" class="sel"></select></div>
-     <div class="field" id="v0Field" hidden><div class="field-head"><label for="sV0">Volume to take, V₀</label><output id="oV0"></output></div><input id="sV0" type="range" min="0.5" max="10" step="0.1" value="5"></div>
-     <div class="ans"><label for="flaskSel" class="flabel">Make up to V in</label><select id="flaskSel" class="sel"></select></div>
-     <div class="formula"><span class="eq">f = C₀ / C = V / V₀</span><span class="live" id="fLive">–</span></div>
-     <button class="btn primary" id="chkGlass" type="button">Check my glassware</button>
-     <p class="status" id="glassMsg" aria-live="polite">Pick a pipette and a flask that give the dilution factor you need.</p>
-    </div>
-    <div class="card" id="stepCard" hidden>
-     <h3>2 · Do the protocol in the right order</h3>
-     <p class="note">Tap the step that comes next.</p>
-     <div class="stepbtns" id="dilSteps"></div>
-     <div class="transport" id="dropCtl" hidden>
-      <button class="btn" id="drop1" type="button">Add 1 drop</button>
-      <button class="btn" id="drop10" type="button">Add 10 drops</button>
-      <button class="btn primary" id="dropDone" type="button">The meniscus is on the line</button>
-     </div>
-     <p class="status" id="stepMsg" aria-live="polite"></p>
-    </div>
-   </div>
+<!-- ===== PREPARE FROM A SOLID ===== -->
+<section class="screen" id="p-prep" data-screens="prep" hidden>
+ <div class="play">
+  <div class="cap"><h2 id="prepGoal">Prepare a solution from a solid</h2><button class="btn small" id="prepNew" type="button">New task</button></div>
+  <div class="scene"><div class="lpw"><canvas class="stage" id="pcv" aria-label="Analytical balance, beaker and volumetric flask"></canvas></div></div>
+  <div class="transport">
+   <span class="flabel">Spatula:</span>
+   <button class="btn" data-scoop="1" type="button">+ big scoop</button>
+   <button class="btn" data-scoop="0.1" type="button">+ small</button>
+   <button class="btn" data-scoop="0.01" type="button">+ a few grains</button>
+   <button class="btn" data-scoop="-0.05" type="button">− take a little back</button>
+   <div class="end" id="prepBar"></div>
   </div>
- </section>
+ </div>
+ <aside class="panel">
+  <section class="group"><h2>1 · How much solid?</h2>
+   <div class="ans"><label for="mIn">m = C × V × M =</label><input id="mIn" inputmode="decimal" autocomplete="off"><span class="mono">g</span><button class="btn small" id="mChk" type="button">Check</button></div>
+   <p class="status" id="mMsg" aria-live="polite">Work out the mass, then weigh it on the balance (within ±0.02 g).</p>
+  </section>
+  <section class="group"><h2>2 · Protocol</h2>
+   <p class="status" id="prepMsg" aria-live="polite"></p>
+   <div class="stepbtns" id="prepSteps"></div>
+  </section>
+ </aside>
+</section>
 
- <!-- ================= TAB 2: PREPARATION ================= -->
- <section class="bench" id="p-prep" role="tabpanel" hidden>
-  <div class="benchhead"><h2 id="prepGoal">Prepare a solution from a solid</h2><button class="btn small" id="prepNew" type="button">New task</button></div>
-  <div class="grid2">
-   <div class="col">
-    <canvas class="stage" id="pcv" aria-label="Analytical balance, beaker and volumetric flask"></canvas>
-    <div class="transport">
-     <span class="flabel">Spatula:</span>
-     <button class="btn" data-scoop="1" type="button">+ big scoop</button>
-     <button class="btn" data-scoop="0.1" type="button">+ small</button>
-     <button class="btn" data-scoop="0.01" type="button">+ a few grains</button>
-     <button class="btn" data-scoop="-0.05" type="button">− take a little back</button>
-    </div>
+<!-- ===== TITRATION ===== -->
+<section class="screen" id="p-tit" data-screens="tit" hidden>
+ <div class="play">
+  <div class="scene stagewrap"><canvas class="stage" id="tcv" aria-label="Burette above a conical flask on a white tile"></canvas></div>
+  <div class="extra"><canvas class="stage" id="tg" aria-label="Graph during the titration"></canvas></div>
+  <div class="transport">
+   <span class="flabel">Stopcock:</span>
+   <div class="seg" role="group" aria-label="Stopcock">
+    <button type="button" data-flow="0" aria-pressed="true">Closed</button>
+    <button type="button" data-flow="1" aria-pressed="false">Slow</button>
+    <button type="button" data-flow="4" aria-pressed="false">Fast</button>
    </div>
-   <div class="col">
-    <div class="card">
-     <h3>1 · How much solid?</h3>
-     <div class="ans"><label for="mIn">m = C × V × M =</label><input id="mIn" inputmode="decimal" autocomplete="off"><span class="mono">g</span><button class="btn small" id="mChk" type="button">Check</button></div>
-     <p class="status" id="mMsg" aria-live="polite">Work out the mass, then weigh it on the balance (within ±0.02 g).</p>
-    </div>
-    <div class="card">
-     <h3>2 · Protocol</h3>
-     <div class="stepbtns" id="prepSteps"></div>
-     <p class="status" id="prepMsg" aria-live="polite"></p>
-    </div>
-   </div>
+   <button class="btn" id="oneDrop" type="button">One drop</button>
+   <button class="btn" id="refill" type="button">New trial</button>
   </div>
- </section>
-
- <!-- ================= TAB 3: TITRATION ================= -->
- <section class="bench" id="p-tit" role="tabpanel" hidden>
-  <div class="benchhead">
+ </div>
+ <aside class="panel">
+  <section class="group">
    <div class="pickrow">
-    <label for="rxSel" class="flabel">Reaction</label><select id="rxSel" class="sel"></select>
-    <label for="indSel" class="flabel" id="indLab">Indicator</label><select id="indSel" class="sel"></select>
+    <label for="rxSel" class="flabel">Reaction</label><select id="rxSel"></select>
+    <label for="indSel" class="flabel" id="indLab">Indicator</label><select id="indSel"></select>
    </div>
-   <div class="transport" id="titParts"><button class="btn small" id="titNew" type="button">New unknown</button></div>
-  </div>
-  <p class="note" id="titInfo"></p>
-  <div class="grid2">
-   <div class="col">
-    <div class="stagewrap"><canvas class="stage" id="tcv" aria-label="Burette above a conical flask on a white tile"></canvas></div>
-    <div class="transport">
-     <span class="flabel">Stopcock:</span>
-     <div class="seg" role="group" aria-label="Stopcock">
-      <button type="button" data-flow="0" aria-pressed="true">Closed</button>
-      <button type="button" data-flow="1" aria-pressed="false">Slow</button>
-      <button type="button" data-flow="4" aria-pressed="false">Fast</button>
-     </div>
-     <button class="btn" id="oneDrop" type="button">One drop</button>
-     <button class="btn" id="refill" type="button">New trial</button>
-    </div>
-    <p class="note">Tip: open fast for a rough trial, then for an accurate trial run fast to 1–2 mL before the end point and finish drop by drop. Keyboard: <kbd>Space</kbd> = one drop.</p>
+   <p class="note" id="titInfo"></p>
+   <div id="titParts"><button class="btn small" id="titNew" type="button">New unknown</button></div>
+  </section>
+  <section class="group">
+   <div class="card"><dl class="readouts">
+    <div><dt>Burette reading now</dt><dd id="rBur">–</dd></div>
+    <div><dt id="rMeterLab">pH</dt><dd id="rPH">–</dd></div>
+   </dl></div>
+   <div class="chk">
+    <label><input type="checkbox" id="cMeter" checked> pH meter</label>
+    <label><input type="checkbox" id="cEq"> Show the equivalence point</label>
    </div>
-   <div class="col">
-    <canvas class="stage" id="tg" aria-label="Graph during the titration"></canvas>
-    <div class="checks">
-     <label><input type="checkbox" id="cMeter" checked> pH meter</label>
-     <label><input type="checkbox" id="cEq"> Show the equivalence point</label>
-    </div>
-    <p class="status ind-chk" id="indChk" role="status" hidden></p>
-    <div class="card"><dl class="readouts">
-     <div><dt>Burette reading now</dt><dd id="rBur">–</dd></div>
-     <div><dt id="rMeterLab">pH</dt><dd id="rPH">–</dd></div>
-    </dl></div>
-    <button class="btn primary" id="recBtn" type="button">Record this trial</button>
-    <div class="tablewrap"><table><thead><tr><th>Trial</th><th>Initial (mL)</th><th>Final (mL)</th><th>V added (mL)</th></tr></thead><tbody id="trTb"><tr class="empty"><td colspan="4">Stop at the end point, read the burette in the magnifier, then record.</td></tr></tbody></table></div>
-    <div class="card">
-     <h3>Find the unknown concentration</h3>
-     <p class="mono" id="ruleTxt"></p>
-     <div class="ans"><label for="cIn" id="cInLab">C =</label><input id="cIn" inputmode="decimal" autocomplete="off"><span class="mono">mol/L</span><button class="btn small primary" id="cChk" type="button">Check</button><button class="btn small" id="cSol" type="button">Show solution</button></div>
-     <p class="status" id="cMsg" aria-live="polite" hidden></p>
-     <pre class="sol" id="cSolTxt" hidden></pre>
-    </div>
-   </div>
-  </div>
- </section>
+   <p class="status ind-chk" id="indChk" role="status" hidden></p>
+   <button class="btn primary" id="recBtn" type="button">Record this trial</button>
+   <div class="tablewrap"><table><thead><tr><th>Trial</th><th>Initial (mL)</th><th>Final (mL)</th><th>V added (mL)</th></tr></thead><tbody id="trTb"><tr class="empty"><td colspan="4">Stop at the end point, read the burette in the magnifier, then record.</td></tr></tbody></table></div>
+  </section>
+  <section class="group"><h2>Find the unknown concentration</h2>
+   <p class="note mono" id="ruleTxt"></p>
+   <div class="ans"><label for="cIn" id="cInLab">C =</label><input id="cIn" inputmode="decimal" autocomplete="off"><span class="mono">mol/L</span><button class="btn small primary" id="cChk" type="button">Check</button><button class="btn small" id="cSol" type="button">Show solution</button></div>
+   <p class="status" id="cMsg" aria-live="polite" hidden></p>
+   <pre class="sol" id="cSolTxt" hidden></pre>
+  </section>
+  <section class="group">
+   <p class="note">Tip: open fast for a rough trial, then for an accurate trial run fast to 1–2 mL before the end point and finish drop by drop. Keyboard: <kbd>Space</kbd> = one drop.</p>
+   <p class="src">Designed and built by Mr Khaled. Model: pH from the charge balance (H₂SO₄ treated as a strong diprotic acid, Ka(CH₃COOH) = 1.8 × 10⁻⁵), 1 drop = 0.05 mL, burette read to ±0.05 mL. Unknown concentrations are random each time.</p>
+  </section>
+ </aside>
+</section>
 
-
- <!-- ================= TAB 4: REAL LAB (your own measurements, margin of error) ================= -->
- <section class="bench" id="p-real" role="tabpanel" hidden>
-  <div class="grid2">
+<!-- ===== REAL LAB (your own measurements, margin of error) ===== -->
+<section class="screen" id="p-real" data-screens="real" hidden>
+ <div class="play">
+  <div class="scene sheet">
    <div class="col">
-    <div class="card">
-     <h3>1 · Your set-up</h3>
+     <div class="gh"><h2>2 · Your burette readings</h2><button class="btn small" id="rlAdd" type="button">+ Trial</button></div>
+     <div class="tablewrap"><table class="rltable"><thead><tr><th>Trial</th><th>Initial (mL)</th><th>Final (mL)</th><th>Titre (mL)</th><th>Rough?</th><th></th></tr></thead><tbody id="rlTb"></tbody></table></div>
+     <p class="note" id="rlConc"></p>
+    <canvas class="stage" id="rlCurve" aria-label="Your pH readings over the model curve" hidden></canvas>
+   </div>
+   <div class="col">
+     <h2>3 · Your result</h2>
+     <p class="rlres empty" id="rlRes">Enter at least one trial.</p>
+     <div class="rlbars" id="rlBars" aria-label="Where the uncertainty comes from"></div>
+     <canvas class="stage" id="rlLine" aria-label="Number line: your value with its margin of error, and the true value"></canvas>
+     <p class="status" id="rlVerdict" aria-live="polite" hidden></p>
+    <div class="col" id="rlWhy" hidden>
+     <h2>What could explain it?</h2>
+     <p class="note" id="rlWhyLead"></p>
+     <ul class="rlerr" id="rlErr"></ul>
+    </div>
+   </div>
+  </div>
+ </div>
+ <aside class="panel">
+  <section class="group"><h2>1 · Your set-up</h2>
      <div class="rlgrid">
       <label class="rlf rlwide"><span>Reaction</span><select id="rlRx" class="sel"></select></label>
       <label class="rlf"><span>Burette: C<sub>b</sub> (mol/L)</span><input id="rlCb" inputmode="decimal" autocomplete="off"></label>
       <label class="rlf"><span>Flask: V<sub>a</sub> (mL)</span><input id="rlVa" inputmode="decimal" autocomplete="off"></label>
       <label class="rlf rlwide"><span>True value (from the teacher, if known), mol/L</span><input id="rlTrue" inputmode="decimal" autocomplete="off" placeholder="optional"></label>
      </div>
+  </section>
+  <section class="group">
      <details class="rlunc"><summary>Glassware uncertainty</summary>
       <div class="rlgrid">
        <label class="rlf"><span>Each burette reading ± (mL)</span><input id="rlUb" inputmode="decimal" value="0.05"></label>
@@ -415,64 +370,49 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
        <label class="rlf"><span>C<sub>b</sub> ± (%)</span><input id="rlUc" inputmode="decimal" value="0.5"></label>
       </div>
      </details>
-    </div>
-    <div class="card">
-     <div class="benchhead"><h3>2 · Your burette readings</h3><button class="btn small" id="rlAdd" type="button">+ Trial</button></div>
-     <div class="tablewrap"><table class="rltable"><thead><tr><th>Trial</th><th>Initial (mL)</th><th>Final (mL)</th><th>Titre (mL)</th><th>Rough?</th><th></th></tr></thead><tbody id="rlTb"></tbody></table></div>
-     <p class="note" id="rlConc"></p>
-    </div>
-    <details class="card rlph"><summary><b>pH meter readings</b> <span class="note">(optional)</span></summary>
+    <details class="rlph"><summary><b>pH meter readings</b> <span class="note">(optional)</span></summary>
      <p class="note">Volume added and pH, one pair per line, for example <span class="mono">10.0, 2.4</span></p>
      <textarea id="rlPh" rows="5" spellcheck="false" placeholder="0, 1.0&#10;5, 1.2&#10;10, 1.5"></textarea>
     </details>
-   </div>
-   <div class="col">
-    <div class="card">
-     <h3>3 · Your result</h3>
-     <p class="rlres empty" id="rlRes">Enter at least one trial.</p>
-     <div class="rlbars" id="rlBars" aria-label="Where the uncertainty comes from"></div>
-     <canvas class="stage" id="rlLine" aria-label="Number line: your value with its margin of error, and the true value"></canvas>
-     <p class="status" id="rlVerdict" aria-live="polite" hidden></p>
-    </div>
-    <div class="card" id="rlWhy" hidden>
-     <h3>What could explain it?</h3>
-     <p class="note" id="rlWhyLead"></p>
-     <ul class="rlerr" id="rlErr"></ul>
-    </div>
-    <canvas class="stage" id="rlCurve" aria-label="Your pH readings over the model curve" hidden></canvas>
-    <div class="transport"><button class="btn small" id="rlClear" type="button">Clear my data</button><span class="note">Saved on this device only.</span></div>
-   </div>
-  </div>
- </section>
- <!-- ================= TAB 5: CHALLENGE ================= -->
- <section class="bench" id="p-practical" role="tabpanel" aria-label="Do the practical / نفّذ التجربة" hidden>
-  <div id="pr-kit"></div>
-  <aside id="pr-desk"></aside>
-  <div id="pr-sheet" hidden></div>
-  <div id="pr-status" class="note" role="status" aria-live="polite"></div>
- </section>
- <section class="bench" id="p-chal" role="tabpanel" hidden>
-  <div class="grid2">
-   <div class="col">
-    <div class="benchhead"><h2>Choose the right set</h2><button class="btn small" id="setNew" type="button">New question</button></div>
-    <p class="q" id="setQ"></p>
-    <div class="opts one" id="setOpts"></div>
-    <pre class="sol" id="setSol" hidden></pre>
-   </div>
-   <div class="col">
-    <div class="benchhead"><h2>Questions</h2><span class="mono" id="score">Score 0 / 0</span></div>
-    <p class="q" id="qText"></p>
-    <div class="opts one" id="qOpts"></div>
-    <p class="status" id="qStatus" aria-live="polite" hidden></p>
-    <div class="transport"><button class="btn primary" id="qNext" type="button">Next question</button></div>
-   </div>
-  </div>
- </section>
+  </section>
+  <section class="group"><div class="ans"><button class="btn small" id="rlClear" type="button">Clear my data</button><span class="note">Saved on this device only.</span></div></section>
+ </aside>
+</section>
 
- <!-- ================= YOUR EXERCISE ================= -->
- <section class="bench" id="p-ex" role="tabpanel" hidden>
-  <div class="benchhead"><h2>Your exercise, solved in the lab</h2><div class="transport"><button class="btn small" type="button" id="exEg">Example</button><button class="btn small primary" type="button" id="exSolve">▶ Solve it in the lab</button></div></div>
-  <div class="seg" role="group" aria-label="Kind of exercise"><button type="button" data-exk="tit" aria-pressed="true">Titration: find C</button><button type="button" data-exk="dil" aria-pressed="false">Dilution</button><button type="button" data-exk="prep" aria-pressed="false">Prepare from a solid</button></div>
+<!-- ===== DO THE PRACTICAL ===== -->
+<section class="screen" id="p-practical" data-screens="practical" aria-label="Do the practical / نفّذ التجربة" hidden>
+ <div id="pr-kit"></div>
+ <aside id="pr-desk" class="panel"></aside>
+ <div id="pr-sheet" hidden></div>
+ <div id="pr-status" class="note" role="status" aria-live="polite"></div>
+ <p id="pr-model-note" class="src"></p>
+</section>
+
+<!-- ===== CHALLENGE ===== -->
+<section class="screen solo" id="p-chal" data-screens="chal" hidden>
+ <div class="solo-in wide"><div class="pair">
+  <section class="group">
+   <div class="gh"><h2>Choose the right set</h2><button class="btn small" id="setNew" type="button">New question</button></div>
+   <p class="q" id="setQ"></p>
+   <div class="opts one" id="setOpts"></div>
+   <pre class="sol" id="setSol" hidden></pre>
+  </section>
+  <section class="group">
+   <div class="gh"><h2>Questions</h2><span class="val" id="score">Score 0 / 0</span></div>
+   <p class="q" id="qText"></p>
+   <div class="opts one" id="qOpts"></div>
+   <p class="status" id="qStatus" aria-live="polite" hidden></p>
+   <div class="ans"><button class="btn primary" id="qNext" type="button">Next question</button></div>
+  </section>
+ </div></div>
+</section>
+
+<!-- ===== YOUR EXERCISE ===== -->
+<section class="screen solo" id="p-ex" data-screens="ex" hidden>
+ <div class="solo-in">
+  <section class="group">
+   <div class="gh" style="flex-wrap:wrap"><h2>Your exercise, solved in the lab</h2><div class="ans"><button class="btn" type="button" id="exEg">Example</button><button class="btn primary" type="button" id="exSolve">Solve it in the lab</button></div></div>
+   <div class="ans" role="group" aria-label="Kind of exercise"><button type="button" class="btn small" data-exk="tit" aria-pressed="true">Titration: find C</button><button type="button" class="btn small" data-exk="dil" aria-pressed="false">Dilution</button><button type="button" class="btn small" data-exk="prep" aria-pressed="false">Prepare from a solid</button></div>
   <div class="exgrid" data-exf="tit">
    <label class="wide">Reaction <select id="exRx" class="sel"></select></label>
    <label>Volume in the flask Vₐ <span><input id="exVa" inputmode="decimal" value="20"> mL</span></label>
@@ -491,13 +431,17 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
    <label>Volume V <span><select id="exPV" class="sel"><option>100</option><option selected>250</option><option>500</option></select> mL</span></label>
   </div>
   <p class="note" id="exMsg"></p>
-  <div class="card"><h3>Your exercise</h3><p id="exText" style="margin:0"></p><ol id="exQs" class="exqs"></ol></div>
- </section>
+  </section>
+  <section class="group"><h2>Your exercise</h2><p id="exText" style="margin:0"></p><ol id="exQs" class="exqs"></ol></section>
+ </div>
+</section>
+</main>
 
- </main>
- <footer><span id="pr-legacy-note">Designed and built by Mr Khaled. Model: pH from the charge balance (H₂SO₄ treated as a strong diprotic acid, Ka(CH₃COOH) = 1.8 × 10⁻⁵), 1 drop = 0.05 mL, burette read to ±0.05 mL. Unknown concentrations are random each time.</span><span id="pr-model-note"></span></footer>
-</div>
-
+<script>
+/* links made before this page had its own screens (#intro, #lab, #game) still open the right one */
+(function(){var h=location.hash.slice(1),m=h==='lab'&&new URLSearchParams(location.search).has('practical')?'practical':{intro:'dil',lab:'dil',game:'chal'}[h];if(m)history.replaceState(null,'',location.pathname+location.search+'#'+m)})();
+window.LAB={screens:[{id:'dil',name:'Dilution'},{id:'prep',name:'Prepare from a solid'},{id:'tit',name:'Titration'},{id:'real',name:'Real lab'},{id:'practical',name:'Do the practical'},{id:'chal',name:'Challenge'},{id:'ex',name:'Your exercise'}]};
+</script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const fx=(x,d=2)=>Number(x).toFixed(d);
@@ -506,28 +450,28 @@ const near=(a,b,t=.02)=>isFinite(a)&&Math.abs(a-b)<=Math.abs(b)*t+1e-12;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
-/* ---------- theme, tabs, full screen ---------- */
+/* ---------- colours and screens ---------- */
 const root=document.documentElement;
 const isDark=()=>{const t=root.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 let C={};
 function readColors(){const s=getComputedStyle(root);['stage','surface','ink','muted','line','grid','accent','a','b','prod','rose','brass','ok','bad','glass'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim())}
-const themeLabel=()=>{$('#themeBtn').textContent=isDark()?'Light mode':'Dark mode';readColors();drawAll()};
-try{const t=localStorage.getItem('tit-theme');if(t)root.setAttribute('data-theme',t)}catch(e){}
-$('#themeBtn').onclick=()=>{const n=isDark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('tit-theme',n)}catch(e){}themeLabel()};
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeLabel);
+const retheme=()=>{readColors();drawAll()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+new MutationObserver(retheme).observe(root,{attributes:true,attributeFilter:['data-theme']});   // Dark button
 let tab='dil';
-$$('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));
- ['dil','prep','tit','real','practical','chal','ex'].forEach(t=>$('#p-'+t).hidden=t!==tab);if($('.bench.fs'))exitFs();drawAll()});
-$('#fsBtn').onclick=async()=>{const b=$('#p-'+tab);const on=!b.classList.contains('fs');$$('.bench').forEach(x=>x.classList.remove('fs'));
- if(on){b.classList.add('fs');try{await b.requestFullscreen?.()}catch(e){}}else{try{document.fullscreenElement&&await document.exitFullscreen()}catch(e){}}
- $('#fsBtn').textContent=on?'Exit full screen':'Full screen';drawAll()};
-function exitFs(){$$('.bench').forEach(x=>x.classList.remove('fs'));$('#fsBtn').textContent='Full screen';try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}drawAll()}
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('.bench.fs')){$$('.bench').forEach(x=>x.classList.remove('fs'));$('#fsBtn').textContent='Full screen';drawAll()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.bench.fs'))exitFs()});
+LAB.onScreen=id=>{tab=id;if(id!=='tit'&&window.__su&&window.__su.active)window.__su.close();drawAll()};
+/* Reset (bottom right) puts the screen you are on back to its start */
+LAB.reset=()=>{if(tab==='dil')dilTask();else if(tab==='prep')prepTask();else if(tab==='tit')newUnknown();else if(tab==='real')$('#rlClear').click();
+ else if(tab==='practical')LAB.resetPractical();
+ else if(tab==='chal'){score=tries=0;order=[];qi=-1;$('#score').textContent='Score 0 / 0';setQuestion();nextQ()}
+ else $('#exEg').click()};
 function segPick(btn){btn.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===btn))}
 function fit(c){const r=c.getBoundingClientRect();const d=window.devicePixelRatio||1;const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w,h}}
-function txt(x,s,a,b,col,size=12,align='left',base='alphabetic',wt=500){x.fillStyle=col;x.font=`${wt} ${size}px "IBM Plex Mono",monospace`;x.textAlign=align;x.textBaseline=base;x.fillText(s,a,b)}
+/* the benches are drawn in units that grow with the screen, so a smartboard shows bigger glassware and labels */
+function fitK(c,W,H){const f=fit(c),k=Math.max(1,Math.min(2.2,f.w/W,f.h/H));f.x.scale(k,k);return {x:f.x,w:f.w/k,h:f.h/k,k}}
+const scaled=(L,k)=>{k=k||1;return L.map(p=>Object.assign(p,p.x==null?{}:{x:p.x*k,y:p.y*k},p.boxes?{boxes:p.boxes.map(b=>b.map(v=>v*k))}:{},p.spot?{spot:p.spot.map(v=>v*k)}:{}))};
+function txt(x,s,a,b,col,size=12,align='left',base='alphabetic',wt=500){x.fillStyle=col;x.font=`${wt} ${Math.max(12,size)}px "IBM Plex Mono",monospace`;x.textAlign=align;x.textBaseline=base;x.fillText(s,a,b)}
 function rgba(rgb,a){return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`}
 function mix(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t))}
 
@@ -612,13 +556,14 @@ const STOCKS=[{n:'potassium permanganate, KMnO₄',rgb:[122,30,140],C0:[0.02,0.0
 const dil={};
 function dilTask(){const st=pick(STOCKS);const f=pick([5,10,20,25,50,100]);dil.st=st;dil.C0=pick(st.C0);dil.f=f;dil.ok=false;dil.step=0;dil.level=0;dil.inPip=0;dil.mixed=false;dil.stopper=false;dil.labelled=false;
  $('#dilGoal').textContent=`Dilute ${f} times: make the ${st.n} stock (C₀ = ${dil.C0} mol/L) ${f} times less concentrated`;
- $('#stepCard').hidden=true;$('#lens').hidden=true;$('#glassMsg').className='status';$('#glassMsg').textContent='Pick a pipette and a flask that give the dilution factor you need.';syncGlass();drawDil()}
+ $('#stepCard').hidden=true;$('#dropCtl').hidden=true;$('#lens').hidden=true;$('#glassMsg').className='status';$('#glassMsg').textContent='Pick a pipette and a flask that give the dilution factor you need.';syncGlass();drawDil()}
 function curPip(){return PIPS.find(p=>p.id===$('#pipSel').value)}
 function curFlask(){return FLASKS.find(f=>f.id===$('#flaskSel').value)}
 function V0(){const p=curPip();return p.type==='vol'?p.cap:+$('#sV0').value}
 function syncGlass(){const p=curPip();$('#v0Field').hidden=p.type==='vol';if(p.type!=='vol'){$('#sV0').max=p.cap;$('#sV0').step=p.type==='cyl'?1:0.1;if(+$('#sV0').value>p.cap)$('#sV0').value=p.cap}
  $('#oV0').textContent=fx(V0(),1)+' mL';const F=curFlask();const f=F.V/V0();$('#fLive').textContent=`V / V₀ = ${F.V} / ${fx(V0(),1)} = ${fx(f,f%1?2:0)}   (you need ${dil.f})`;
- if(dil.step>0){dil.step=0;$('#stepCard').hidden=true;$('#lens').hidden=true;dil.level=0;dil.inPip=0}shelfSync();drawDil()}
+ if(dil.step>0){dil.step=0;$('#stepCard').hidden=true;$('#dropCtl').hidden=true;$('#lens').hidden=true;dil.level=0;dil.inPip=0}shelfSync();dilFold();drawDil()}
+function dilFold(){const on=!$('#stepCard').hidden;$('#glassBox').open=!on;$('#p-dil').classList.toggle('steps-on',on)}
 ['#pipSel','#flaskSel'].forEach(s=>$(s).onchange=syncGlass);$('#sV0').oninput=syncGlass;
 $('#chkGlass').onclick=()=>{const p=curPip(),F=curFlask(),m=$('#glassMsg');const f=F.V/V0();m.className='status bad';
  if(F.type!=='vf'){m.textContent=`An ${F.type==='erl'?'Erlenmeyer flask':'beaker'} is not dilution glassware: its marks are only rough. Use a volumetric flask, which holds exactly V at the calibration line.`;return}
@@ -628,7 +573,7 @@ $('#chkGlass').onclick=()=>{const p=curPip(),F=curFlask(),m=$('#glassMsg');const
 const DIL_STEPS=[['rinse','Rinse the pipette with a little stock solution'],['take','Use the pipette filler to take V₀ of stock and run it into the flask'],['half','Add distilled water to about half way'],['swirl','Swirl gently to mix'],['near','Add water until just below the line'],['drop','Add water drop by drop to the line'],['invert','Stopper the flask and invert several times'],['label','Label the flask with the name and concentration']];
 const DIL_DECOYS=[['mouth','Suck the solution up the pipette with your mouth','Never pipette by mouth! Always use a pipette filler.'],['fill1','Fill the flask to the line in one go','Too fast: you will overshoot the line. Go to just below the line, then add drop by drop.']];
 const WHY={rinse:'Rinsing with the stock (not water) means the solution is not diluted by drops left inside the pipette.',take:'The pipette filler draws the liquid up safely; the pipette delivers exactly V₀.',half:'Adding some water first lets you mix before the flask is full.',swirl:'Mixing now makes sure the solute is spread out.',near:'Fill to just below the line so you do not overshoot.',drop:'The bottom of the meniscus must sit exactly on the calibration line, read at eye level.',invert:'Inverting makes the solution homogeneous (the same everywhere).',label:'A solution without a label cannot be used.'};
-function startSteps(){$('#stepCard').hidden=false;$('#stepMsg').className='status';$('#stepMsg').textContent='Step 1: what do you do first?';dil.step=0;dil.level=0;dil.inPip=0;dil.labelled=false;dil.stopper=false;
+function startSteps(){$('#stepCard').hidden=false;dilFold();$('#stepMsg').className='status';$('#stepMsg').textContent='Step 1: what do you do first?';dil.step=0;dil.level=0;dil.inPip=0;dil.labelled=false;dil.stopper=false;
  const all=shuffle([...DIL_STEPS.map(s=>({k:s[0],t:s[1]})),...DIL_DECOYS.map(s=>({k:s[0],t:s[1],why:s[2]}))]);
  $('#dilSteps').innerHTML=all.map(s=>`<button class="btn" type="button" data-k="${s.k}">${s.t}</button>`).join('');
  $$('#dilSteps button').forEach(b=>b.onclick=()=>dilDo(b.dataset.k,b));drawDil()}
@@ -654,7 +599,7 @@ $('#dropDone').onclick=()=>{const V=curFlask().V,d=dil.level-V;const m=$('#stepM
 let animId=null;function anim(ms,f){const t0=performance.now();cancelAnimationFrame(animId);const go=now=>{const u=Math.min(1,(now-t0)/ms);f(u);drawDil();if(u<1)animId=requestAnimationFrame(go);else{dil.swirl=0;dil.inv=0;drawDil()}};animId=requestAnimationFrame(go)}
 function colAt(c){const t=Math.min(1,c/(dil.C0||1));return rgba(dil.st.rgb,.12+.8*t)}
 let DG=null,PG2=null;
-function drawDil(){if(tab!=='dil')return;const c=$('#dcv');const {x,w,h}=fit(c);x.clearRect(0,0,w,h);const base=h-30;
+function drawDil(){if(tab!=='dil')return;const c=$('#dcv');const {x,w,h,k}=fitK(c,620,370);x.clearRect(0,0,w,h);const base=h-30;
  // bench
  LabViz.bench(x,w,h,base);
  // stock bottle
@@ -665,7 +610,7 @@ function drawDil(){if(tab!=='dil')return;const c=$('#dcv');const {x,w,h}=fit(c);
  const F=curFlask(),fxp=w*.72;const V=F.V;const frac=Math.min(1.02,dil.level/V);const conc=dil.level>0?dil.C0*Math.min(dil.level,V0())/dil.level:0;
  x.save();if(dil.swirl){x.translate(fxp,base);x.rotate(dil.swirl*.12);x.translate(-fxp,-base)}if(dil.inv){x.translate(fxp,base-80);x.rotate(dil.inv*1.2);x.translate(-fxp,-(base-80))}
  const s=Math.min(70,h*.2);let geo;
- DG={w,h,base,sx,px,fxp,s,ptype:p.type,ftype:F.type,pname:p.name,fname:F.name};
+ DG={k,w,h,base,sx,px,fxp,s,ptype:p.type,ftype:F.type,pname:p.name,fname:F.name};
  if(F.type==='vf')geo=volFlask(x,fxp,base,s,frac,colAt(conc),'');else if(F.type==='erl')erlen(x,fxp,base,s,frac,colAt(conc),'');else beaker(x,fxp,base,s*1.8,s*2.4,frac*.8,colAt(conc),'');
  if(dil.stopper&&geo){stopper(x,fxp,geo.neckTop-14,s*.4)}
  x.restore();txt(x,F.name.replace('Volumetric flask','vol. flask'),fxp,base+16,C.muted,11,'center');
@@ -704,7 +649,7 @@ function prepDo(k,b){const m=$('#prepMsg');if(k==='x1'){m.className='status bad'
 function panim(ms,f){const t0=performance.now();const go=now=>{const u=Math.min(1,(now-t0)/ms);f(u);drawPrep();if(u<1)requestAnimationFrame(go)};requestAnimationFrame(go)}
 $$('[data-scoop]').forEach(b=>b.onclick=()=>{if(prep.step>0)return;const d=+b.dataset.scoop;const jitter=d>0?d*(0.6+Math.random()*0.8):d;prep.m=Math.max(0,Math.round((prep.m+jitter)*100)/100);drawPrep()});
 $('#mChk').onclick=()=>{const v=num($('#mIn').value),m=$('#mMsg');m.className='status '+(near(v,prep.need,.01)?'ok':'bad');m.textContent=near(v,prep.need,.01)?`Correct: m = ${prep.C} × ${prep.V/1000} × ${prep.s.M} = ${fx(prep.need,2)} g. Now weigh it.`:'Not yet. Remember V in litres: m = n × M = C × V × M.'};
-function drawPrep(){if(tab!=='prep')return;const c=$('#pcv');const {x,w,h}=fit(c);x.clearRect(0,0,w,h);const base=h-30;LabViz.bench(x,w,h,base);
+function drawPrep(){if(tab!=='prep')return;const c=$('#pcv');const {x,w,h,k}=fitK(c,640,380);x.clearRect(0,0,w,h);const base=h-30;LabViz.bench(x,w,h,base);
  // balance
  const bx=w*.2;LabViz.contact(x,bx,base,95);
  {const bg=x.createLinearGradient(0,base-44,0,base);bg.addColorStop(0,'#EEF1F2');bg.addColorStop(1,'#B5BEC2');x.fillStyle=bg;LabViz.rr(x,bx-75,base-44,150,44,7);x.fill();x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=1;x.stroke();
@@ -721,7 +666,7 @@ function drawPrep(){if(tab!=='prep')return;const c=$('#pcv');const {x,w,h}=fit(c
  if(!prep.onPan&&prep.dissolved<1&&prep.m>0){x.fillStyle=rgba(prep.s.rgb,1-prep.dissolved);x.fillRect(kx-20,base-8,40,6)}
  if(prep.dissolved>0&&prep.dissolved<1){const rod=()=>{x.beginPath();x.moveTo(kx-10+Math.sin(prep.dissolved*20)*10,base-100);x.lineTo(kx+Math.sin(prep.dissolved*20)*16,base-8)};x.lineCap='round';rod();x.strokeStyle='rgba(60,90,100,.6)';x.lineWidth=6;x.stroke();rod();x.strokeStyle='rgba(235,248,255,.9)';x.lineWidth=3;x.stroke();x.lineCap='butt'}
  // flask
- const fxp=w*.8;const s=Math.min(62,h*.18);PG2={w,h,base,bx,kx,fxp,s};const geo=volFlask(x,fxp,base,s,Math.max(prep.inFlask*.25,prep.level),rgba(prep.s.rgb,.15+.5*Math.min(1,prep.inFlask)*(prep.level>0?.6:1)),`vol. flask ${prep.V} mL`);
+ const fxp=w*.8;const s=Math.min(62,h*.18);PG2={k,w,h,base,bx,kx,fxp,s};const geo=volFlask(x,fxp,base,s,Math.max(prep.inFlask*.25,prep.level),rgba(prep.s.rgb,.15+.5*Math.min(1,prep.inFlask)*(prep.level>0?.6:1)),`vol. flask ${prep.V} mL`);
  if(prep.step>=8){stopper(x,fxp,geo.neckTop-14,s*.4)}
  if(prep.step>=9){x.fillStyle='#FFF8DC';x.fillRect(fxp-48,base-s*.9,96,34);x.strokeStyle='#333';x.lineWidth=1;x.strokeRect(fxp-48,base-s*.9,96,34);txt(x,prep.s.f,fxp,base-s*.9+14,'#222',11,'center','alphabetic',700);txt(x,`${(prep.m/prep.s.M/(prep.V/1000)).toPrecision(3)} mol/L`,fxp,base-s*.9+28,'#222',10,'center')}
  if(prep.inFlask>0&&prep.inFlask<1){x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.moveTo(fxp-16,geo.neckTop-26);x.lineTo(fxp,geo.neckTop-6);x.lineTo(fxp+16,geo.neckTop-26);x.stroke()}}
@@ -775,7 +720,7 @@ $('#cSol').onclick=()=>{const r=tt.rx,ve=Veq();const el=$('#cSolTxt');el.hidden=
  :`${r.rule}\nTrue V_E = ${fx(ve,2)} mL (your concordant trials should agree)\nCₐ = ${r.z===2?'C_b × V_E / (2 × Vₐ)':'C_b × V_E / Vₐ'} = ${r.Cb} × ${fx(ve,2)} / ${r.z===2?'(2 × '+r.Va+')':r.Va} = ${(r.Cb*ve/(r.z*r.Va)).toPrecision(3)} mol/L`};
 const TG={};
 const SU=id=>!window.__su||window.__su.has(id);
-function drawTit(){if(tab!=='tit'||!$('#tcv').clientWidth)return;const c=$('#tcv');const {x,w,h}=fit(c);x.clearRect(0,0,w,h);const base=h-24;const r=tt.rx;LabViz.bench(x,w,h,base);
+function drawTit(){if(tab!=='tit'||!$('#tcv').clientWidth)return;const c=$('#tcv');const {x,w,h,k}=fitK(c,900,430);x.clearRect(0,0,w,h);const base=h-24;const r=tt.rx;LabViz.bench(x,w,h,base);
  const SUa=!!(window.__su&&window.__su.active),SUd=SUa&&SU('flask')&&SU('fill')&&SU('burette')&&SU('stirbar');
  // stand (Set it up: only the pieces already placed are drawn)
  if(SU('clamp'))LabViz.stand(x,w*.16+3,20,base,w*.3,91,w*.42);else if(SU('stand'))LabViz.stand(x,w*.16+3,20,base,w*.3);
@@ -790,7 +735,7 @@ function drawTit(){if(tab!=='tit'||!$('#tcv').clientWidth)return;const c=$('#tcv
   if(SU('clamp')){x.fillStyle='#2C3236';LabViz.rr(x,bx-15,84,30,14,4);x.fill();x.fillStyle='#C9A34A';x.beginPath();x.arc(bx+19,91,3.5,0,7);x.fill()}}
  // flask on white tile
  const s=56,fxp=bx,stW=150,fbase=base-Math.max(22,stW*.26);if(SU('stirrer'))LabViz.stirrer(x,fxp,fbase,stW,SU('stirbar'));
- Object.assign(TG,{w,h,bx,top,len,bw,level,base,rodX:w*.16+3,baseW:w*.3,fxp,fbase,s,stW,meter:null,probe:null});
+ Object.assign(TG,{k,w,h,bx,top,len,bw,level,base,rodX:w*.16+3,baseW:w*.3,fxp,fbase,s,stW,meter:null,probe:null});
  const col=flaskRGBA();const fl=(r.Va+tt.Vb)/120;const sol=col[3]<0.05||!SU('indicator')?'rgba(200,225,245,.35)':`rgba(${col[0]},${col[1]},${col[2]},${col[3]})`;
  if(SU('flask'))erlen(x,fxp,fbase,s,Math.min(.9,fl),sol,'');const surfY=fbase-(fbase-(fbase-s*1.6)-s*.45)*Math.min(.9,fl);if(SU('stirbar'))LabViz.stirBar(x,fxp,fbase-7,s*.26,performance.now()/140);
  if(SUa&&!SUd){drawTG();return}
@@ -1000,7 +945,7 @@ if(window.LabParts){const titParts=()=>{const g=TG;if(!g.w)return [];const sy=g.
  {id:'stirrer',name:'Magnetic stirrer',what:'Its spinning magnet turns the stir bar. Without one, you swirl the flask by hand after every few drops.',hint:'The grey box the flask stands on.',q:'What does the flask stand on to keep it mixed?',x:g.fxp+g.stW/2+14,y:g.fbase+g.stW*.13,boxes:[[g.fxp-g.stW/2,g.fbase,g.fxp+g.stW/2,g.fbase+g.stW*.26]]}];
  if(g.meter){const [x0,y0,mw]=g.meter,[p0,p1]=g.probe;L.push({id:'meter',name:'pH meter',what:'Shows the pH of the mixture as you add titrant, so you can draw the titration curve and find the equivalence point.',hint:'The black box with a screen.',q:'Which instrument shows the pH?',x:x0+mw/2,y:y0-14,boxes:[[x0,y0,x0+mw,y0+96]]},
   {id:'probe',name:'pH probe (glass electrode)',what:'Dips into the solution and senses its pH. Rinse it with distilled water before and after use.',hint:'The thin rod dipping into the flask.',q:'Which part dips into the solution to measure its pH?',x:p0[0]-16,y:p0[1]+12,boxes:[[Math.min(p0[0],p1[0])-6,p0[1]-14,Math.max(p0[0],p1[0])+6,p1[1]]]})}
- return L};
+ return scaled(L,g.k)};
  window.__lp=LabParts.attach({key:'titration',wrap:$('#tcv').parentElement,stage:$('#tcv'),bar:$('#titParts'),parts:titParts,max:6})}
 
 /* ---------- "Set it up yourself" on the titration bench (bench-setup.js) ---------- */
@@ -1020,7 +965,7 @@ if(window.BenchSetup){const I=d=>'<svg viewBox="0 0 28 28" fill="none" stroke="c
   {id:'flask',name:'Conical flask of '+tt.rx.acid+' ('+tt.rx.Va+' mL)',icon:IC.flask,needs:['stirrer','fill'],spot:[g.fxp-g.s-4,g.fbase-g.s*1.6-6,g.fxp+g.s+4,g.fbase],early:'Fill the burette first, with the flask out of the way, so no titrant drips into it. The flask stands on the stirrer.',why:'It holds an exact volume, measured with a pipette, of the solution you are analysing. Its sloping sides let you swirl without splashing.',hint:'It stands on the stirrer, under the burette tip.'},
   {id:'stirbar',name:'Stir bar',icon:IC.stirbar,needs:['flask'],outline:false,spot:[g.fxp-g.s-4,g.fbase-g.s*1.6-6,g.fxp+g.s+4,g.fbase],early:'It goes inside the flask.',why:'Slide it in gently. It spins and mixes each drop in at once.',hint:'Drop it into the conical flask.'}];
   if(tt.rx.type==='ab')L.push({id:'indicator',name:indName()+' indicator',icon:IC.dropper,needs:['flask'],outline:false,spot:[g.fxp-g.s-4,g.fbase-g.s*1.6-6,g.fxp+g.s+4,g.fbase],early:'It goes into the solution in the flask.',why:'Only 2–3 drops. An indicator is a weak acid itself, so adding more would change your result.',hint:'Add a few drops to the conical flask.'});
-  return L};
+  return scaled(L,g.k)};
  const suExtras=()=>{const X=[{id:'beaker',name:'Beaker',icon:IC.beaker,why:'It splashes when you swirl it. The sloping sides of a conical flask keep the liquid in.'},
   {id:'cyl',name:'Measuring cylinder',icon:IC.cyl,why:'It only reads to about ±0.5 mL and has no tap. A burette reads to ±0.05 mL and lets you add one drop at a time.'}];
   if(tt.rx.type==='rx')X.push({id:'indx',name:'Phenolphthalein indicator',icon:IC.dropper,why:'Purple MnO₄⁻ loses its colour as it reacts, so the first pink that stays shows the end point by itself.'});return X};
@@ -1028,27 +973,26 @@ if(window.BenchSetup){const I=d=>'<svg viewBox="0 0 28 28" fill="none" stroke="c
  window.__suP=suParts;window.__su=BenchSetup.attach({key:'titration',wrap:$('#tcv').parentElement,stage:$('#tcv'),bar:$('#titParts'),title:'Set up the titration',parts:suParts,extras:suExtras,
   watch:['No air bubble in the burette tip, or your first reading is wrong.','Read the burette at eye level, at the bottom of the meniscus.','Swirl or stir all the time, and slow down to single drops near the end point.'],
   onOpen(){setFlow(0);if(window.__lp)window.__lp.close();ctl().forEach(e=>{e.dataset.suOff=e.disabled?'1':'';e.disabled=true})},
-  onClose(){ctl().forEach(e=>{e.disabled=e.dataset.suOff==='1';delete e.dataset.suOff});$('#indSel').disabled=tt.rx.type==='rx';refillT()}});
- $$('.tab').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tab!=='tit'&&window.__su.active)window.__su.close()}))}
+  onClose(){ctl().forEach(e=>{e.disabled=e.dataset.suOff==='1';delete e.dataset.suOff});$('#indSel').disabled=tt.rx.type==='rx';refillT()}});}
 
 /* ---------- parts + "Find the part" on the dilution and preparation benches (parts.js) ---------- */
-if(window.LabParts){const wrapC=id=>{const c=$(id),w=document.createElement('div');c.parentNode.insertBefore(w,c);w.appendChild(c);return w};
+if(window.LabParts){const wrapC=id=>$(id).parentElement;
  const wDil=wrapC('#dcv'),wPrep=wrapC('#pcv');
- window.__lpDil=LabParts.attach({key:'titration-dil',wrap:wDil,stage:$('#dcv'),bar:$('#p-dil .benchhead'),max:4,parts:()=>{const g=DG;if(!g||!$('#dcv').getClientRects().length)return [];const L=[];
+ window.__lpDil=LabParts.attach({key:'titration-dil',wrap:wDil,stage:$('#dcv'),bar:$('#dilBar'),max:4,parts:()=>{const g=DG;if(!g||!$('#dcv').getClientRects().length)return [];const L=[];
   L.push({id:'stock',name:'Stock solution',what:'The concentrated solution you start from (C₀). You take a measured volume V₀ of it.',hint:'The reagent bottle on the left.',q:'Find the stock solution.',x:g.sx+44,y:g.base-104,boxes:[[g.sx-32,g.base-122,g.sx+32,g.base]]});
   if(g.ptype==='cyl')L.push({id:'measure',name:'Graduated cylinder',what:'Measures volume roughly (to about ±0.5 mL). Fine for rough work, not for an accurate dilution.',hint:'The tall measuring cylinder.',q:'What measures the volume of stock solution?',x:g.px+28,y:g.base-100,boxes:[[g.px-15,g.base-124,g.px+15,g.base]]});
   else L.push({id:'measure',name:g.ptype==='vol'?'Volumetric pipette':'Graduated pipette',what:g.ptype==='vol'?'Delivers one exact volume (e.g. 10.00 mL ± 0.02 mL). Fill it to the mark with a pipette filler, never by mouth.':'Has a scale, so it can deliver different volumes, a little less accurately than a volumetric pipette.',hint:'The long thin glass tube.',q:'Which tool measures V₀ accurately?',x:g.px+22,y:110,boxes:[[g.px-10,62,g.px+10,g.base-100]]});
   L.push({id:'flask',name:g.ftype==='vf'?'Volumetric flask':g.ftype==='erl'?'Conical flask':'Beaker',what:g.ftype==='vf'?'Holds one exact volume when filled to the calibration line (e.g. 100.0 mL). Use it to make up the diluted solution.':'Not accurate enough to make up a solution of known concentration: use a volumetric flask.',hint:'The flask on the right.',q:'Which glassware makes up the final volume?',x:g.fxp-g.s-16,y:g.base-g.s*.8,boxes:[[g.fxp-g.s,g.base-g.s*2.7,g.fxp+g.s,g.base]]});
-  return L}});
- window.__lpPrep=LabParts.attach({key:'titration-prep',wrap:wPrep,stage:$('#pcv'),bar:$('#p-prep .benchhead'),max:4,parts:()=>{const g=PG2;if(!g||!$('#pcv').getClientRects().length)return [];const L=[];
+  return scaled(L,g.k)}});
+ window.__lpPrep=LabParts.attach({key:'titration-prep',wrap:wPrep,stage:$('#pcv'),bar:$('#prepBar'),max:4,parts:()=>{const g=PG2;if(!g||!$('#pcv').getClientRects().length)return [];const L=[];
   L.push({id:'balance',name:'Analytical balance',what:'Weighs the solid to ±0.01 g (or better). The glass draught shield stops air currents changing the reading.',hint:'The balance with a glass cover.',q:'Which instrument weighs the solid?',x:g.bx-90,y:g.base-90,boxes:[[g.bx-75,g.base-136,g.bx+75,g.base]]});
   L.push({id:'display',name:'Balance display',what:'Shows the mass in grams. Press tare (zero) with the empty weighing boat on the pan first.',hint:'The screen on the balance.',q:'Where do you read the mass?',x:g.bx+62,y:g.base-23,boxes:[[g.bx-46,g.base-34,g.bx+46,g.base-12]]});
   L.push({id:'beaker',name:'Beaker',what:'Dissolve the solid here first in a little distilled water, stirring with a glass rod.',hint:'The beaker in the middle.',q:'Where do you dissolve the solid?',x:g.kx-56,y:g.base-70,boxes:[[g.kx-40,g.base-92,g.kx+40,g.base]]});
   L.push({id:'vflask',name:'Volumetric flask',what:'Pour in the solution, rinse the beaker into it, then add water up to the calibration line and mix.',hint:'The flask on the right.',q:'Which flask gives the exact final volume?',x:g.fxp-g.s-16,y:g.base-g.s*.8,boxes:[[g.fxp-g.s,g.base-g.s*2.7,g.fxp+g.s,g.base]]});
-  return L}})}
+  return scaled(L,g.k)}})}
 function drawAll(){if(!C.ink)readColors();if(tab==='dil'&&dil.st)drawDil();if(tab==='prep'&&prep.s)drawPrep();if(tab==='tit')drawTit();if(tab==='real')drawReal()}
 addEventListener('resize',drawAll);
-readColors();dilTask();prepTask();newUnknown();setQuestion();nextQ();themeLabel();requestAnimationFrame(loop);
+readColors();dilTask();prepTask();newUnknown();setQuestion();nextQ();drawAll();requestAnimationFrame(loop);
 
 /* ================= YOUR EXERCISE: solved step by step in the lab (tour.js) ================= */
 RX.forEach(r=>$('#exRx').insertAdjacentHTML('beforeend',`<option value="${r.id}">${r.name}</option>`));
@@ -1086,7 +1030,7 @@ function exRead(){const m=$('#exMsg'),bad=t=>{m.textContent=t;$('#exText').textC
 $('#exEg').onclick=()=>{if(exK==='tit'){$('#exRx').value='h2so4';$('#exVa').value=10;$('#exCb').value=0.1;$('#exVE').value=11.6}else if(exK==='dil'){$('#exSt').value=1;$('#exC0').value=1;$('#exC').value=0.04;$('#exV').value=250}else{$('#exSo').value=1;$('#exPC').value=0.1;$('#exPV').value=250}exRead()};
 exRead();
 function exSolve(){const X=exRead();if(!X||!window.Tour)return;
- const calc=t=>'<div class="t-calc">'+t+'</div>',go=t=>{const b=document.querySelector('.lg-nav [data-ph="lab"]');if(b&&root.getAttribute('data-phase')!=='lab')b.click();const tb=$(`.tab[data-tab="${t}"]`);if(tb)tb.click()};
+ const calc=t=>'<div class="t-calc">'+t+'</div>',go=t=>{const b=document.querySelector('.lg-nav [data-ph="'+t+'"]');if(b)b.click()};
  const steps=[];
  if(X.k==='tit'){const {r,Va,Cb,VE,Ca}=X,isRx=r.type==='rx',n0={v:0};
   const nB=Cb*VE/1000,nA=isRx?5*nB:nB/r.z;
@@ -1106,11 +1050,11 @@ function exSolve(){const X=exRead();if(!X||!window.Tour)return;
   steps.push({el:'#recBtn',title:'Read and record',html:'<p>Read the burette at the bottom of the meniscus, then press <b>Record this trial</b>. V_E = final − initial reading.</p>',wait:()=>tt.trials.length>n0.v,doIt:()=>$('#recBtn').click(),done:()=>{const t=tt.trials[tt.trials.length-1];return t?`${fx(t.f,2)} − ${fx(t.i,2)} = ${fx(t.v,2)} mL.`:''}});
   steps.push({el:'#ruleTxt',title:'At equivalence',html:calc(isRx?`n(MnO₄⁻) = C_b × V_E = ${Cb} × ${fx(VE/1000,5)} = ${sci(nB)} mol\nn(Fe²⁺)/5 = n(MnO₄⁻)/1  →  n(Fe²⁺) = 5 × ${sci(nB)} = ${sci(nA)} mol\nC(Fe²⁺) = n / Vₐ = ${sci(nA)} / ${fx(Va/1000,4)}\nC(Fe²⁺) = ${sig3(Ca)} mol/L`
    :`n(${r.base}) = C_b × V_E = ${Cb} × ${fx(VE/1000,5)} = ${sci(nB)} mol\n`+(r.z===2?`n(H₂SO₄)/1 = n(NaOH)/2  →  n(H₂SO₄) = ${sci(nB)} / 2 = ${sci(nA)} mol\n`:`n(${r.acid}) = n(NaOH) = ${sci(nA)} mol\n`)+`C(${r.acid}) = n / Vₐ = ${sci(nA)} / ${fx(Va/1000,4)}\nC(${r.acid}) = ${sig3(Ca)} mol/L`)+'<p>Volumes in litres: mL ÷ 1000.</p>'});
-  steps.push({el:()=>$('#cIn').closest('.card'),title:'Type your answer',interactive:true,html:'<p>Type the concentration and press <b>Check</b>.</p>',wait:()=>/ok/.test($('#cMsg').className)&&!$('#cMsg').hidden,doIt:()=>{$('#cIn').value=sig3(Ca);$('#cChk').click()},done:()=>$('#cMsg').textContent});
+  steps.push({el:()=>$('#cIn').closest('.group'),title:'Type your answer',interactive:true,html:'<p>Type the concentration and press <b>Check</b>.</p>',wait:()=>/ok/.test($('#cMsg').className)&&!$('#cMsg').hidden,doIt:()=>{$('#cIn').value=sig3(Ca);$('#cChk').click()},done:()=>$('#cMsg').textContent});
   steps.push({title:'Your answers',html:calc(`${r.rule.split('.  ')[0]}\n${isRx?'End point: first permanent pale pink (KMnO₄ is its own indicator)':'Indicator: '+(r.Ka?'phenolphthalein':'phenolphthalein or bromothymol blue')}\nC(${r.acid}) = ${sig3(Ca)} mol/L`)+'<p>Compare them with your own working.</p>'})}
  else if(X.k==='dil'){const {st,C0,C,V,f,p,F}=X,v0=X.V0;
   const setUp=()=>{go('dil');Object.assign(dil,{st,C0,f,ok:false,step:0,level:0,inPip:0,mixed:false,stopper:false,labelled:false});
-   $('#dilGoal').textContent=`Your exercise: make ${V} mL of ${C} mol/L from the ${st.n} stock (C₀ = ${C0} mol/L)`;$('#stepCard').hidden=true;$('#lens').hidden=true;$('#glassMsg').className='status';$('#glassMsg').textContent='Pick a pipette and a flask that give the dilution factor you need.';$('#pipSel').value='cyl';$('#flaskSel').value=FLASKS.find(q=>q.type!=='vf').id;syncGlass()};
+   $('#dilGoal').textContent=`Your exercise: make ${V} mL of ${C} mol/L from the ${st.n} stock (C₀ = ${C0} mol/L)`;$('#stepCard').hidden=true;$('#dropCtl').hidden=true;$('#lens').hidden=true;$('#glassMsg').className='status';$('#glassMsg').textContent='Pick a pipette and a flask that give the dilution factor you need.';$('#pipSel').value='cyl';$('#flaskSel').value=FLASKS.find(q=>q.type!=='vf').id;syncGlass()};
   steps.push({title:'Solve it in the lab',html:'<p>'+$('#exText').innerHTML+'</p><p>We find the dilution factor and V₀, choose the glassware, then follow the protocol.</p>',onShow:setUp});
   steps.push({el:'#dilGoal',title:'Dilution factor and V₀',html:calc(`f = C₀ / C = ${C0} / ${C} = ${sig3(f)}\nThe moles stay the same: C₀ V₀ = C V\nV₀ = V / f = ${V} / ${sig3(f)} = ${sig3(v0)} mL`)});
   steps.push({el:()=>$('#flaskSel').closest('.ans'),title:'Make up to V in…',html:`<p>The final volume must be exact: choose the <b>${F.name}</b>.</p>`,wait:()=>$('#flaskSel').value===F.id,doIt:()=>{$('#flaskSel').value=F.id;syncGlass()},done:F.name+'.'});
@@ -1125,56 +1069,30 @@ function exSolve(){const X=exRead();if(!X||!window.Tour)return;
    const all=shuffle(PREP_STEPS.map(q=>({k:q[0],t:q[1]})).concat([{k:'x1',t:'Pour the solid straight into the flask and add water to the line'}]));
    $('#prepSteps').innerHTML=all.map(q=>`<button class="btn" type="button" data-k="${q.k}">${q.t}</button>`).join('');$$('#prepSteps button').forEach(b=>b.onclick=()=>prepDo(b.dataset.k,b));$('#prepMsg').className='status';$('#prepMsg').textContent='Weigh the solid first, then do the steps in order.';drawPrep()};
   steps.push({title:'Solve it in the lab',html:'<p>'+$('#exText').innerHTML+'</p><p>We calculate the mass, weigh it, then follow the protocol.</p>',onShow:setUp});
-  steps.push({el:()=>$('#mIn').closest('.card'),title:'Mass of solid',interactive:true,html:calc(`n = C × V = ${C} × ${V/1000} = ${sig3(C*V/1000)} mol\nm = n × M = ${sig3(C*V/1000)} × ${so.M}\nm = ${fx(need,2)} g`)+'<p>Type it and press <b>Check</b>.</p>',wait:()=>/ok/.test($('#mMsg').className),doIt:()=>{$('#mIn').value=fx(need,2);$('#mChk').click()},done:()=>$('#mMsg').textContent});
+  steps.push({el:()=>$('#mIn').closest('.group'),title:'Mass of solid',interactive:true,html:calc(`n = C × V = ${C} × ${V/1000} = ${sig3(C*V/1000)} mol\nm = n × M = ${sig3(C*V/1000)} × ${so.M}\nm = ${fx(need,2)} g`)+'<p>Type it and press <b>Check</b>.</p>',wait:()=>/ok/.test($('#mMsg').className),doIt:()=>{$('#mIn').value=fx(need,2);$('#mChk').click()},done:()=>$('#mMsg').textContent});
   steps.push({prefer:'right',el:()=>$('[data-scoop]').closest('.transport'),title:'Weigh it',interactive:true,html:`<p>Use the spatula buttons until the balance reads <b>${fx(need,2)} g</b> (±0.02 g): big scoops first, then a few grains.</p>`,wait:()=>Math.abs(prep.m-need)<=0.02,doIt:()=>{prep.m=mR;drawPrep()},done:()=>`The balance reads ${fx(prep.m,2)} g.`});
   steps.push({el:'#prepSteps',title:'The protocol',interactive:true,html:'<p>Tap the steps in order (one of them is a trap):</p>'+calc(PREP_STEPS.map((q,i)=>(i+1)+'. '+q[1]).join('\n'))});
   steps.push({title:'Your answers',html:calc(`m = C × V × M = ${C} × ${V/1000} × ${so.M} = ${fx(need,2)} g\nGlassware: analytical balance, beaker, stirring rod, funnel, ${V} mL volumetric flask`)+'<p>Compare them with your own working.</p>'})}
  setTimeout(()=>Tour.start(steps,{label:'Exercise',skipText:'Stop',doneText:'Finish',lazy:true}),80)}
 $('#exSolve').onclick=exSolve;
-const practicalPicker = document.createElement('select');
-practicalPicker.className = 'gl-picker';
-function placeTitrationTools() {
- const host = matchMedia('(max-width:860px)').matches ? $('#p-tit .gl-adjust') : $('.wrap > header');
- host.append($('#fsBtn').closest('.tools'));
-}
-const titScreens = [
- ['dil','Dilution','التخفيف'], ['prep','Preparation','التحضير'], ['tit','Titration','المعايرة'],
- ['real','Real lab','المختبر الفعلي'], ['practical','Do the practical','نفّذ التجربة']
-];
-practicalPicker.onchange = () => {
- const next = practicalPicker.value;
- practicalPicker.value = 'tit';
- document.querySelector('.tab[data-tab="'+next+'"]').click();
-};
 const guidedReactions = ['fo','hcl','h2so4'];
 titGuide = GuidedLayout.mount($('#p-tit'), {
- enter() { document.querySelector('.wrap > header').append(practicalPicker); placeTitrationTools(); },
- resize: placeTitrationTools,
- leave() { practicalPicker.remove(); },
  labels: {
    'Stopcock:':'الصنبور','Closed':'مغلق','Slow':'بطيء','Fast':'سريع','One drop':'قطرة واحدة','New trial':'محاولة جديدة',
    'Burette reading now':'قراءة السحاحة','Reaction':'التفاعل','Indicator':'الكاشف','New unknown':'عيّنة مجهولة جديدة',
    'Record this trial':'سجّل هذه المحاولة','Find the unknown concentration':'أوجد التركيز المجهول',
-   'Check':'تحقّق','Show solution':'اعرض الحل','pH meter':'مقياس الرقم الهيدروجيني','Show the equivalence point':'أظهر نقطة التكافؤ',
-   'Dark mode':'الوضع الداكن','Light mode':'الوضع الفاتح','Full screen':'ملء الشاشة'
+   'Check':'تحقّق','Show solution':'اعرض الحل','pH meter':'مقياس الرقم الهيدروجيني','Show the equivalence point':'أظهر نقطة التكافؤ'
  },
- translate(tr) {
-   practicalPicker.setAttribute('aria-label',tr('Experiment','التجربة'));
-   practicalPicker.replaceChildren(...titScreens.map(([id,en,ar]) => new Option(tr(en,ar),id)));
-   practicalPicker.value = 'tit';
- },
- visible: () => tab === 'tit' && root.dataset.phase === 'lab',
+ visible: () => root.dataset.screen === 'tit',
  question: ['What is the unknown concentration?','ما التركيز المجهول؟'],
  steps: [['Read the burette','اقرأ السحاحة'],['Find the end point','حدِّد نقطة النهاية'],['Estimate concentration','قدِّر التركيز']],
  presets: ['HCOOH','HCl','H₂SO₄'],
  slots() {
    const bench = $('#p-tit');
-   const columns = bench.querySelectorAll('.grid2 > .col');
    return {
      bench: [$('#tcv').parentElement], plot: [$('#tg')],
-     transport: [columns[0].querySelector('.transport'),$('#rBur').closest('.card')],
-     adjust: [document.querySelector('.wrap > header .tools'),document.querySelector('.wrap > footer'),bench.querySelector('.benchhead'),$('#titInfo'),columns[0].querySelector('.note'),
-       ...Array.from(columns[1].children).filter(el => el.id !== 'tg' && !el.contains($('#rBur')))]
+     transport: [bench.querySelector('.transport'),$('#rBur').closest('.card')],
+     adjust: [...bench.querySelectorAll('.panel > .group')]
    };
  },
  choose(i) {
@@ -1320,7 +1238,6 @@ const headers=()=>[B('Initial (mL)','الابتدائية (mL)'),B('Final (mL)',
 const number=s=>Number(String(s).trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٫,]/g,'.'));
 function render(){
  const ar=lang==='ar';for(const el of [desk,sheet,status]){el.dir=ar?'rtl':'ltr';el.lang=lang}
- document.querySelector('[data-tab="practical"]').textContent=B('Do the practical','نفّذ التجربة');
  const modelNote=document.getElementById('pr-model-note');modelNote.dir=ar?'rtl':'ltr';modelNote.lang=lang;
  modelNote.textContent=B('Mr Khaled · Practical model: one drop = 0.04 mL.','الأستاذ خالد · نموذج التجربة: حجم القطرة الواحدة ⁦0.04 mL⁩.');
  const note=stage==='pipette'?B('Use a pipette bulb to transfer ','استخدم كرة الماصة لنقل ' )+'<bdi>'+run.aliquot.toFixed(2)+' mL '+acid()+'</bdi>'+B(' into the flask.',' إلى الدورق.'):t(captions[stage]);
@@ -1349,7 +1266,7 @@ function render(){
   if(best)content+='<small>'+B('Best on this device','أفضل نتيجة على هذا الجهاز')+' · '+best+'/3</small>';
  }
  if(stage!=='safety')content+='<p id="pr-hint" class="note" role="status">'+(hint?t(hint):'')+'</p>'+button('restart',B('Restart the titration','أعد المعايرة'));
- desk.innerHTML=content;
+ const help=desk.querySelector(':scope > .lg-help');desk.innerHTML=content;if(help)desk.prepend(help);
  if(desk.querySelector('#pr-reading')){desk.querySelector('#pr-reading').value=run.reading;drawLens()}
  sheet.hidden=stage!=='results';
  if(stage==='results'){
@@ -1738,10 +1655,8 @@ function activate(){
  if(!rootPanel.hidden&&!kit)mount();
  if(kit){kit.setActive(!rootPanel.hidden);if(rootPanel.hidden){run.flow=0;drag=null;if(HD.on)handsOff()}else render()}
 }
-document.querySelectorAll('.tab').forEach(el=>el.addEventListener('click',activate));
-if(new URLSearchParams(location.search).has('practical')&&location.hash==='#lab'){
- document.addEventListener('DOMContentLoaded',()=>document.querySelector('[data-tab="practical"]').click(),{once:true})
-}
+const showScreen=LAB.onScreen;LAB.onScreen=id=>{showScreen(id);activate()};
+LAB.resetPractical=()=>{if(kit)reset()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run.flow){run.flow=0;render()}});
 
 })();
