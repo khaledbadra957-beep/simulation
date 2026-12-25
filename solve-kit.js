@@ -4,7 +4,7 @@
    numbers so it can play that exercise. It never refuses big or small numbers. If something is missing,
    does not agree, or cannot happen, it says so in short words. English and Arabic.
 
-   A lab gives:  SolveKit.create({id, kinds, onSolve(kind, sols, L), onIdle(kind), onWatch()}) -> {render(el, L), solve(), example(), fill(d), peek(kind, set), test()}
+   A lab gives:  SolveKit.create({id, kinds, onSolve(kind, sols, L), onIdle(kind), onWatch(), watch:{en,ar} (another text for "Watch it")}) -> {render(el, L), solve(), example(), fill(d), peek(kind, set), test()}
    kind = {id, name:{en,ar}, hint:{en,ar}, vars:[var], eqs:[eq], find:'id', assume:[{id, v | from, if(k, target), why, soft}],
            ok(k) -> bool, why(k, L) -> text, note(sols, L, find) -> [html], eg:[{story:{en,ar}, v:{id:'90 km/h'}, find}],
            opts:[{id, name, list:[[value, name, {varId:'0'}]], if(o)}],  setup(cfg) -> {vars, eqs, assume, fixed} (kinds that change shape)}
@@ -79,7 +79,7 @@
     '.sx-steps li>b{display:block;margin-bottom:2px}.sx-steps li>b::before{content:counter(s) ". "}' +
     '.sx-eq{display:block;direction:ltr;text-align:left;font:600 14.5px/1.6 var(--data);overflow-wrap:anywhere}.sx-eq.r{color:var(--accent);font-weight:700}' +
     '.sx-note{font-size:14px;border-inline-start:4px solid var(--c-ochre,var(--accent));padding-inline-start:10px}' +
-    '@media (max-width:859px){.sx-row{grid-template-columns:minmax(0,1fr) 104px 88px}.sx select,.sx input{font-size:16px}}';
+    '@media (max-width:859px){#p-ex .scene{scroll-margin-top:72px}.sx-row{grid-template-columns:minmax(0,1fr) 104px 88px}.sx select,.sx input{font-size:16px}}';
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function sy(s) { return esc(s).replace(/_(\d+|[A-Za-z][A-Za-z0-9]*)/g, '<sub>$1</sub>'); }              // v_i -> v with a small i
@@ -236,7 +236,7 @@
       if (window.ExLink && ExLink.addButton) ExLink.addButton(); if (window.ExRead) ExRead.addButton();
     }
     function inP(o, p) { return { id: o.id + p, name: { en: 'Part ' + p, ar: 'الجزء ' + p }, list: o.list(p), def: o.def(p) }; }
-    function opt(o, s) { var v = s.o[o.id] === undefined ? o.def || o.list[0][0] : s.o[o.id]; return '<label class="sx-f" for="' + uid(o.id) + '">' + esc(T(o.name)) + '<select id="' + uid(o.id) + '" data-opt="' + o.id + '">' + o.list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + esc(T(x[1])) + '</option>'; }).join('') + '</select></label>'; }
+    function opt(o, s) { var v = s.o[o.id] === undefined ? o.def || o.list[0][0] : s.o[o.id], i = uid('opt-' + o.id); return '<label class="sx-f" for="' + i + '">' + esc(T(o.name)) + '<select id="' + i + '" data-opt="' + o.id + '">' + o.list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + esc(T(x[1])) + '</option>'; }).join('') + '</select></label>'; }
     function refocus(id) { var e = document.getElementById(id); if (e) e.focus(); }
     /* in Arabic text, keep "20 m/s" and "v = 0" left to right */
     function iso(t, rtl) { t = esc(t); t = (rtl === undefined ? L === 'ar' : rtl) ? t.replace(/[A-Za-z0-9½√Δ−μθφετρκΩ](?:(?!\. )[A-Za-z0-9 .=×÷+−\-()²½·\/°Δᵢ_⁰¹³⁴⁵⁶⁷⁸⁹⁻ⁿμθφετρκΩ%])*[A-Za-z0-9)²ᵢ°⁰¹³⁴⁵⁶⁷⁸⁹ⁿμθφετρκΩ%]|[A-Za-z0-9μθφετρκΩ]/g, function (m) { return '<bdi dir="ltr"' + (m.length < 24 ? ' style="white-space:nowrap"' : '') + '>' + m.replace(/_(\d+|[A-Za-z][A-Za-z0-9]*)/g, '<sub>$1</sub>') + '</bdi>'; }) : t.replace(/([A-Za-zΔμθφετρκ])_(\d+|[A-Za-z][A-Za-z0-9]*)/g, '$1<sub>$2</sub>'); return t; }
@@ -298,7 +298,7 @@
       out.hidden = false; out.dir = L === 'ar' ? 'rtl' : 'ltr'; out.lang = L;
       var vals = S.map(function (s) { return put(fmt(s.k[F.id] / f, 3), u); });
       h = '<h2>' + X.ans + '</h2><p class="sx-ans">' + bd(sy(F.s) + ' = ' + vals[0]) + vals.slice(1).map(function (v) { return ' ' + X.or + ' ' + bd(v); }).join('') + '<small>' + esc(nameOf(F)) + '</small></p>';
-      h += '<div class="sx-btns"><button class="btn" type="button" id="exWatch">' + X.watch + '</button></div>';
+      h += '<div class="sx-btns"><button class="btn" type="button" id="exWatch">' + (O.watch ? esc(T(O.watch)) : X.watch) + '</button></div>';
       var notes = [], zs = res.used.filter(function (x) { return !x.a.why; }); if (zs.length) notes.push(iso(X.zero) + ' ' + zs.map(function (x) { return bd(sy(V[x.a.id].s)); }).join(L === 'ar' ? '، ' : ', '));
       res.used.forEach(function (x) { if (x.a.why) notes.push(iso(T(x.a.why)) + ' ' + bd(sy(V[x.a.id].s) + ' = ' + w(x.v, x.a.id))); });
       if (res.dropped && S.length === 1) notes.push(X.keep + ' ' + bd(sy(F.s) + ' = ' + vals[0]) + '. ' + (kind.drop ? iso(T(kind.drop)) : X.time));

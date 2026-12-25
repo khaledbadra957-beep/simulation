@@ -1,26 +1,29 @@
-/* Makes ex-catalog.js: the instructions that "Fill from text" (ex-read.js) copies for an AI app.
+/* Makes two files from the solver labs:
+   - ex-catalog.js: the instructions that "Fill from text" (ex-read.js) copies for an AI app
+   - solve-kinds.js: every kind of exercise with its equations, for solver.html (the Solve button in every lab)
    They list every kind of exercise in the solver labs, straight from the lab sources, so they are never out of date.
    Run after any change to the kinds, options or quantities of a solver lab:   node tools/ex_catalog.js
-   Check only (exit code 1 if ex-catalog.js is old):                           node tools/ex_catalog.js --check
-   A new solver lab: add one line to LABS and load ex-read.js in its page. */
+   Check only (exit code 1 if one of them is old):                             node tools/ex_catalog.js --check
+   A new solver lab: add one line to LABS (topic = its short name in solver.html) and load ex-read.js in its page. */
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..') + path.sep;
 const LABS = [
-  { id: 'motion', page: 'motion-graphs-lab', src: 'motion', en: 'Motion Graphs', ar: 'الرسوم البيانية للحركة', about: 'motion in a straight line, free fall, stopping, two objects meeting, trips in parts' },
-  { id: 'forces', page: 'forces-lab', src: 'forces', en: 'Forces', ar: 'القوى', about: 'net force, elevators, ropes and rockets, weight, air resistance, joined objects, action and reaction' },
-  { id: 'ramp', page: 'ramp-friction-lab', src: 'ramp', en: 'Ramp and Friction', ar: 'السطح المائل والاحتكاك', about: 'friction on a floor, ramps, a ramp with a pulley, adding vectors, objects hanging from two ropes' },
-  { id: 'projectile', page: 'projectile-circular-lab', src: 'proj', en: 'Projectiles and Circular Motion', ar: 'المقذوفات والحركة الدائرية', about: 'thrown objects, motion in a circle, relative velocity, a boat in a river' },
-  { id: 'power', page: 'power-circuits-lab', src: 'power', en: 'Electric Power and Household Circuits', ar: 'القدرة الكهربائية والدوائر المنزلية', about: 'Ohm\'s law, power, energy and cost, resistors in series and parallel, real batteries, two batteries, wires, capacitors, RC and RL circuits' },
-  { id: 'momentum', page: 'momentum-lab', src: 'mom', en: 'Momentum and Collisions', ar: 'الزخم والتصادمات', about: 'momentum and kinetic energy of an object, impulse, a turn or a bounce at an angle, rockets and jets, collisions and explosions on a line or in a plane, a collision followed by a swing, a slide, a spring or a fall, spinning objects, centre of mass' }
+  { id: 'motion', topic: ['Motion', 'الحركة'], page: 'motion-graphs-lab', src: 'motion', en: 'Motion Graphs', ar: 'الرسوم البيانية للحركة', about: 'motion in a straight line, free fall, stopping, two objects meeting, trips in parts' },
+  { id: 'forces', topic: ['Forces', 'القوى'], page: 'forces-lab', src: 'forces', en: 'Forces', ar: 'القوى', about: 'net force, elevators, ropes and rockets, weight, air resistance, joined objects, action and reaction' },
+  { id: 'ramp', topic: ['Ramps and friction', 'السطح المائل والاحتكاك'], page: 'ramp-friction-lab', src: 'ramp', en: 'Ramp and Friction', ar: 'السطح المائل والاحتكاك', about: 'friction on a floor, ramps, a ramp with a pulley, adding vectors, objects hanging from two ropes' },
+  { id: 'projectile', topic: ['Projectiles and circles', 'المقذوفات والدوران'], page: 'projectile-circular-lab', src: 'proj', en: 'Projectiles and Circular Motion', ar: 'المقذوفات والحركة الدائرية', about: 'thrown objects, motion in a circle, relative velocity, a boat in a river' },
+  { id: 'power', topic: ['Circuits', 'الدوائر الكهربائية'], page: 'power-circuits-lab', src: 'power', en: 'Electric Power and Household Circuits', ar: 'القدرة الكهربائية والدوائر المنزلية', about: 'Ohm\'s law, power, energy and cost, resistors in series and parallel, real batteries, two batteries, wires, capacitors, RC and RL circuits' },
+  { id: 'momentum', topic: ['Momentum', 'الزخم'], page: 'momentum-lab', src: 'mom', en: 'Momentum and Collisions', ar: 'الزخم والتصادمات', about: 'momentum and kinetic energy of an object, impulse, a turn or a bounce at an angle, rockets and jets, collisions and explosions on a line or in a plane, a collision followed by a swing, a slide, a spring or a fall, spinning objects, centre of mass' }
 ];
 global.window = global; global.document = {}; global.innerWidth = 1200; const load = f => (0, eval)(fs.readFileSync(ROOT + f, 'utf8')); load('solve-kit.js'); load('solve-phys.js');
 const nums = t => (String(t).match(/\d+(?:[.,]\d+)?/g) || []).map(Number);
 
-function kinds(lab) {
+function source(lab) {
   const s = fs.readFileSync(ROOT + 'labsrc/' + lab.src + '/lab.js', 'utf8'), a = s.indexOf('/* ======================= YOUR EXERCISE'), e = ['/* THE PICTURE', '/* The scene that plays'].map(m => s.indexOf(m, a)).filter(i => i > 0)[0];
   if (a < 0 || !e) throw new Error('No exercise part found in labsrc/' + lab.src);
-  return (0, eval)('(()=>{' + s.slice(a, e) + ';return EXK})()');
+  return s.slice(a, e);
 }
+const kinds = lab => (0, eval)('(()=>{' + source(lab) + ';return EXK})()');
 /* options as {id, name, list:[[value, name, preset]], def}; an option for each part of a trip becomes p1, p2, … */
 const options = k => (k.opts || []).flatMap(o => o.inPart ? [1, 2, 3, 4].map(p => ({ id: o.id + p, name: 'Part ' + p, list: o.list(p), def: o.def(p) })) : [{ id: o.id, name: o.name.en, list: o.list, def: o.def || o.list[0][0], if: o.if }]);
 
@@ -77,6 +80,8 @@ dir (direction): degrees from east (+x) towards north (+y), such as 130°, or wo
 LABS AND KINDS
 ` + LABS.map(l => `\n===== LAB: ${l.id}   (${l.about}) =====\n` + kinds(l).map(k => describe(l, k)).join('\n')).join('\n') + '\n';
 
-const js = `/* Made by tools/ex_catalog.js from the solver labs. Do not edit: run "node tools/ex_catalog.js" again. */\nwindow.EX_CATALOG = ${JSON.stringify({ labs: LABS.map(l => ({ id: l.id, page: l.page, en: l.en, ar: l.ar, kinds: kinds(l).map(k => [k.id, k.name.en, k.name.ar]) })), text }, null, 1)};\n`, F = ROOT + 'ex-catalog.js';
-if (process.argv[2] === '--check') { const ok = fs.existsSync(F) && fs.readFileSync(F, 'utf8') === js; console.log(ok ? 'ex-catalog.js is up to date' : 'ex-catalog.js is OLD: run node tools/ex_catalog.js'); process.exit(ok ? 0 : 1); }
-fs.writeFileSync(F, js); console.log('wrote ex-catalog.js', js.length, 'characters,', LABS.map(l => l.id + ' ' + kinds(l).length + ' kinds').join(', '));
+const js = `/* Made by tools/ex_catalog.js from the solver labs. Do not edit: run "node tools/ex_catalog.js" again. */\nwindow.EX_CATALOG = ${JSON.stringify({ labs: LABS.map(l => ({ id: l.id, page: l.page, en: l.en, ar: l.ar, topic: l.topic, kinds: kinds(l).map(k => [k.id, k.name.en, k.name.ar]) })), text }, null, 1)};\n`, F = ROOT + 'ex-catalog.js';
+const all = `/* Made by tools/ex_catalog.js from the "YOUR EXERCISE" part of each solver lab. Do not edit: change labsrc/<lab>/lab.js, then run "node tools/ex_catalog.js". */\nwindow.SOLVE_KINDS = {};\n` + LABS.map(l => `SOLVE_KINDS.${l.id} = function () {\n${source(l).trim()}\nreturn EXK;\n};\n`).join('');
+const FILES = [[F, js], [ROOT + 'solve-kinds.js', all]];
+if (process.argv[2] === '--check') { const old = FILES.filter(f => !fs.existsSync(f[0]) || fs.readFileSync(f[0], 'utf8') !== f[1]).map(f => path.basename(f[0])); console.log(old.length ? old.join(', ') + ' is OLD: run node tools/ex_catalog.js' : 'ex-catalog.js and solve-kinds.js are up to date'); process.exit(old.length ? 1 : 0); }
+FILES.forEach(f => fs.writeFileSync(f[0], f[1])); console.log('wrote ex-catalog.js', js.length, 'and solve-kinds.js', all.length, 'characters,', LABS.map(l => l.id + ' ' + kinds(l).length + ' kinds').join(', '));

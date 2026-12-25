@@ -6,6 +6,10 @@ window.EX_CATALOG = {
    "page": "motion-graphs-lab",
    "en": "Motion Graphs",
    "ar": "الرسوم البيانية للحركة",
+   "topic": [
+    "Motion",
+    "الحركة"
+   ],
    "kinds": [
     [
      "acc",
@@ -44,6 +48,10 @@ window.EX_CATALOG = {
    "page": "forces-lab",
    "en": "Forces",
    "ar": "القوى",
+   "topic": [
+    "Forces",
+    "القوى"
+   ],
    "kinds": [
     [
      "net",
@@ -82,6 +90,10 @@ window.EX_CATALOG = {
    "page": "ramp-friction-lab",
    "en": "Ramp and Friction",
    "ar": "السطح المائل والاحتكاك",
+   "topic": [
+    "Ramps and friction",
+    "السطح المائل والاحتكاك"
+   ],
    "kinds": [
     [
      "floor",
@@ -115,6 +127,10 @@ window.EX_CATALOG = {
    "page": "projectile-circular-lab",
    "en": "Projectiles and Circular Motion",
    "ar": "المقذوفات والحركة الدائرية",
+   "topic": [
+    "Projectiles and circles",
+    "المقذوفات والدوران"
+   ],
    "kinds": [
     [
      "proj",
@@ -143,6 +159,10 @@ window.EX_CATALOG = {
    "page": "power-circuits-lab",
    "en": "Electric Power and Household Circuits",
    "ar": "القدرة الكهربائية والدوائر المنزلية",
+   "topic": [
+    "Circuits",
+    "الدوائر الكهربائية"
+   ],
    "kinds": [
     [
      "ohm",
@@ -206,6 +226,10 @@ window.EX_CATALOG = {
    "page": "momentum-lab",
    "en": "Momentum and Collisions",
    "ar": "الزخم والتصادمات",
+   "topic": [
+    "Momentum",
+    "الزخم"
+   ],
    "kinds": [
     [
      "one",

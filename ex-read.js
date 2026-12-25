@@ -14,7 +14,7 @@
       mine: 'I read your question. Compare each number with it, then press Solve it.', words: 'I found these from the words:', minus: 'I added a minus sign (slower, or the other direction):', left: 'I did not use:', also: 'Your question asks more than one thing. I chose the first one.', miss: 'I may have missed something. Check the boxes.',
       empty: 'Type or paste your question first.', form: 'I cannot read this. The answer must start with LAB: and have a KIND: line. Ask the AI app to follow the instructions again.', none: 'No lab can solve this question yet.', kind: 'This lab does not have this kind of exercise:', other: 'This question is for another lab:', go: 'Open it there', load: 'The instructions did not load. Check the internet and try again.',
       check: 'An AI app filled in these numbers. Compare each one with the question, then press Solve it.', bad: 'Not used. Type these yourself:', added: 'These numbers are not in the question:', unused: 'These numbers are in the question, but not in a box:', noq: 'The AI app did not copy the question. Compare the boxes with your own copy.', nofind: 'The AI app did not say what to find. Choose it in the list.', ai: 'The AI app says:' },
-    ar: { b: 'اقرأ سؤالي', h: 'اقرأ سؤالي', q: 'اكتب سؤالك أو الصقه هنا', ph: 'تنطلق سيارة من السكون بتسارع 3 m/s² لمدة 5 s. ما المسافة التي تقطعها؟', tip: 'هل سؤالك في صورة؟ هواتف كثيرة تستطيع نسخ النص من الصورة. الصقه هنا وراجعه.', go1: 'اقرأ السؤال', close: 'إغلاق',
+    ar: { b: 'اقرأ سؤالي', h: 'اقرأ سؤالي', q: 'اكتب سؤالك أو الصقه هنا', ph: 'تنطلق سيارة من السكون بتسارع \u20663 m/s²\u2069 لمدة \u20665 s\u2069. ما المسافة التي تقطعها؟', tip: 'هل سؤالك في صورة؟ هواتف كثيرة تستطيع نسخ النص من الصورة. الصقه هنا وراجعه.', go1: 'اقرأ السؤال', close: 'إغلاق',
       teach: 'للمعلمين: استخدم تطبيق ذكاء اصطناعي', s1b: 'انسخ التعليمات والصقها في تطبيق ذكاء اصطناعي تستخدمه، ثم أرسل إليه السؤال أو صورة له. الصق إجابته في المربع أعلاه.', safe: 'لا ترسل أسماء الطلاب أو صور وجوههم.', copy: 'نسخ التعليمات', done: 'تم النسخ ✓', hand: 'حدّد النص وانسخه', see: 'التعليمات',
       few: 'أحتاج إلى سؤال فيه أعداد.', topic: 'لا يوجد مختبر يحل هذا السؤال حتى الآن. وجدت:', kindq: 'لا أعرف هذا النوع من الأسئلة. اختر النوع:', wrong: 'هل هذا خطأ؟ اختر النوع:', pick: 'اختر', ask: 'لست متأكدًا. ساعدني من فضلك:', chk: 'راجع هذا أولًا من فضلك:', kindl: 'نوع التمرين', find: 'ما المطلوب؟', what: 'ما هذا العدد:', no: 'غير مطلوب', all: 'اختر إجابة من كل قائمة أولًا.', twice: 'اخترت الكمية نفسها مرتين.', fill: 'املأ الخانات',
       mine: 'قرأت سؤالك. قارن كل عدد بالسؤال، ثم اضغط «حُلّ التمرين».', words: 'فهمت هذه من الكلمات:', minus: 'أضفت إشارة سالبة (تباطؤ أو اتجاه معاكس):', left: 'لم أستخدم:', also: 'في سؤالك أكثر من مطلوب. اخترت الأول.', miss: 'ربما فاتني شيء. راجع الخانات.',
@@ -38,6 +38,7 @@
   function catalog(cb) { load('ex-catalog.js', function () { return window.EX_CATALOG; }, cb); }
   function reader(cb) { load('read-circuit.js', function () { return window.ReadCircuit; }, function () { load('read-momentum.js', function () { return window.ReadMomentum; }, function () { load('read-kit.js', function () { return window.ReadKit; }, function (R) { if (!R) return cb(null); catalog(function (c) { cb(c && R); }); }); }); }); }
   function here() { return location.pathname.split('/').pop().replace(/\.html$/, ''); }
+  function away(lab) { if (window.SolvePage) { SolvePage.use(lab.id); return false; } return lab.page !== here(); }   // solver.html has every lab: it changes the topic
   function labOf(id) { return EX_CATALOG.labs.find(function (l) { return l.id === id; }); }
 
   /* the lines of the AI app -> {lab, kind, find, set:[[key, text]], check, reason, story}, or null. Forgives ** , bullets, code fences and ":" for "=" */
@@ -65,8 +66,8 @@
   function put(d) {
     var k = kit(), X = T[lang()], C = window.EX_CATALOG, lab = C && C.labs.find(function (l) { return l.id === d.lab.toLowerCase(); }); if (!k) return X.form;
     if (/^none$/i.test(d.lab) || /^none$/i.test(d.kind)) return X.none + (d.reason ? '<br>' + X.ai + ' <bdi>' + esc(d.reason) + '</bdi>' : '');
-    if (lab && lab.page !== here()) return X.other + ' <b>' + esc(lab[lang()]) + '</b><span class="r" style="margin-top:8px"><a class="btn primary" href="' + lab.page + '.html?fill=' + b64(write(d)) + '#ex">' + X.go + '</a></span>';
-    var bad = [], Q = numbers(d.story), used = [], added = [];
+    if (lab && away(lab)) return X.other + ' <b>' + esc(lab[lang()]) + '</b><span class="r" style="margin-top:8px"><a class="btn primary" href="' + lab.page + '.html?fill=' + b64(write(d)) + '#ex">' + X.go + '</a></span>';
+    k = kit(); var bad = [], Q = numbers(d.story), used = [], added = [];
     var notes = function (L) { var X = T[L], o = [X.check], eq = function (q) { return q[0] + ' = ' + q[1]; }, sep = L === 'ar' ? '، ' : ', ';
       if (bad.length) o.push(X.bad + ' ' + bad.map(eq).join(sep)); if (!d.find) o.push(X.nofind); if (!d.story) o.push(X.noq); if (added.length) o.push(X.added + ' ' + added.map(eq).join(sep)); var left = Q.filter(function (x) { return !has(used, x[0]); }); if (d.story && left.length) o.push(X.unused + ' ' + left.map(function (x) { return x[1]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(sep)); if (d.check) o.push(X.ai + ' \u2068' + d.check + '\u2069'); return o; };
     var r = k.fill({ kind: d.kind, set: d.set, find: d.find, story: d.story, read: notes }); if (!r) return X.kind + ' <bdi dir="ltr">' + esc(d.kind) + '</bdi>';
@@ -118,7 +119,7 @@
         if (!K) return say(X.load); clean(); var r = K.read(box.value, force);
         if (r.none === 'empty') return say(X.few);
         if (r.none) { say(r.none === 'topic' ? X.topic + ' <bdi>' + esc(r.word) + '</bdi><br>' + X.wrong : X.kindq); Q.innerHTML = kinds(r); return wire(); }
-        var lab = labOf(r.lab); if (lab.page !== here()) { say(X.other + ' <b>' + esc(lab[L]) + '</b><span class="r" style="margin-top:8px"><a class="btn primary" href="' + lab.page + '.html?fill=' + b64(write({ lab: r.lab, kind: r.kind, set: [], own: true, story: r.story })) + '#ex">' + X.go + '</a></span>'); return; }
+        var lab = labOf(r.lab); if (away(lab)) { say(X.other + ' <b>' + esc(lab[L]) + '</b><span class="r" style="margin-top:8px"><a class="btn primary" href="' + lab.page + '.html?fill=' + b64(write({ lab: r.lab, kind: r.kind, set: [], own: true, story: r.story })) + '#ex">' + X.go + '</a></span>'); return; }
         if (!r.ask.length && !again) { if (fillOwn(r)) return end(); r.ask.push('check'); } review(r);
       });
     }
@@ -126,7 +127,7 @@
     go.onclick = function () { if (R) return answer(); if (!box.value.trim()) { say(X.empty); return box.focus(); }
       if (/^[\s`*]*LAB\s*[:=]/im.test(box.value)) { var d = read(box.value); if (!d) return say(X.form); return catalog(function (c) { if (!c) return say(X.load); var m = put(d); if (m) return say(m); end(); }); }
       take(force); };
-    box.oninput = function () { force = null; clean(); }; if (D.showModal) D.showModal(); else D.setAttribute('open', ''); if (first) { box.value = first; go.click(); }
+    var side = function () { box.dir = box.value.trim() ? 'auto' : D.dir; }; side(); box.oninput = function () { force = null; clean(); side(); }; if (D.showModal) D.showModal(); else D.setAttribute('open', ''); if (first) { box.value = first; side(); go.click(); }
   }
 
   function addButton() { var f = document.querySelector('.sx'); if (!f || f.querySelector('.sx-rd') || !kit()) return; css(); var b = document.createElement('button'); b.type = 'button'; b.className = 'btn sx-rd'; b.id = 'exRead'; b.textContent = T[lang()].b; b.onclick = function () { open(); }; f.insertBefore(b, f.firstChild); }
