@@ -333,7 +333,7 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
         f.querySelector('label').textContent = T(p.label, L) + (p.hero ? ' ★' : ''); var inp = f.querySelector('input'), out = f.querySelector('output'); inp.value = P[p.id];
         inp.oninput = function () { P[p.id] = +inp.value; out.textContent = fmt(p); if (M.onParam) M.onParam(p.id, P[p.id], state, P); draw(); };
         sliders[p.id] = { inp: inp, out: out, p: p }; out.textContent = fmt(p); gCtl.appendChild(f); });
-      panel.appendChild(gCtl);
+      if ((SPEC.params || []).length || !SPEC.panel) panel.appendChild(gCtl);
       gNow = el('section', { class: 'group' }); gNow.appendChild(el('h2', null, UI[L].now)); nowEl = el('dl', { class: 'readouts' }); gNow.appendChild(nowEl); panel.appendChild(gNow);
       if (SPEC.elements && SPEC.elements.length) {
         gParts = el('section', { class: 'group' }); gParts.appendChild(el('h2', null, UI[L].parts)); partsEl = el('div', { class: 'sk-parts' }); pnote = el('p', { class: 'sk-pnote' });
@@ -341,6 +341,7 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
           b.onclick = function () { hi = hi === e.id ? null : e.id; partsUI(); draw(); }; partsEl.appendChild(b); });
         gParts.append(partsEl, pnote); panel.appendChild(gParts); partsUI(); }
       storyUI(); readout();
+      if (SPEC.panel) SPEC.panel(panel, L);   // a lab's own part of the panel, drawn again when the language changes (solve-kit.js)
     }
     function fmt(p) { var v = P[p.id]; return p.fmt ? p.fmt(v, L) : (v + (p.unit ? ' ' + p.unit : '')); }
     function partsUI() { if (!partsEl) return; [].forEach.call(partsEl.children, function (b, i) { b.setAttribute('aria-pressed', String(SPEC.elements[i].id === hi)); });

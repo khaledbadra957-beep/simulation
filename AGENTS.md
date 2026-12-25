@@ -16,7 +16,8 @@ Three AI helpers work on this repo: Claude, ChatGPT and Gemini (see section 6c).
 3. **Short, simple English.** Students are not native speakers. Short sentences, common words.
 4. **Arabic help** where it is useful (labels, captions, the guided story). Arabic must be correct Modern Standard Arabic, right-to-left.
 5. **Works everywhere:** laptop 1440×900, classroom smartboard 1920×1080, phone 390×844, in light and dark mode.
-6. **No new outside services:** no trackers, no analytics, no new CDNs or libraries. three.js r128 is already in `vendor/`.
+6. **Exercises must be universal (Mr Khaled, Dec 24, 2026).** A student must be able to type any exercise, not only the book's: any numbers, any common unit, any quantity as the unknown. See section 5b.
+7. **No new outside services:** no trackers, no analytics, no new CDNs or libraries. three.js r128 is already in `vendor/`.
 
 ## 2. How to work in Git
 
@@ -108,6 +109,16 @@ The newest labs (`labsrc/coaster`, `labsrc/motion`, the 3D tab in `labsrc/som`) 
 
 Every lab must still work with WebGL off (2D drawing) and in Arabic.
 
+## 5b. "Your exercise": the universal solver
+
+- `solve-kit.js` is the shared solver. Model to copy: the "YOUR EXERCISE" part of `labsrc/motion/lab.js`. Claude owns `solve-kit.js`; ask for a feature instead of changing it.
+- A lab gives the kinds of exercise, their quantities and their equations. The kit finds the way to the answer, converts units, writes every step in English and Arabic, and gives the lab all the numbers.
+- Never refuse a number because it is big, small or not whole. Change the scale of the drawing instead.
+- If a number is missing, does not agree with the others, or cannot happen, say so in one short sentence. Never show a wrong answer.
+- If the solver uses a value the student did not give (for example a start position of 0), show that value next to the answer.
+- If there are two correct answers, show both.
+- Before the PR, test each kind with random numbers: make a true motion first, hide one quantity, and check that the solver finds it again.
+
 ## 6. Testing before you open a PR
 
 1. Serve the repo: `python3 -m http.server 8765`, then open `http://localhost:8765/<page>.html`.
@@ -143,5 +154,4 @@ ChatGPT is the standing UI/UX designer and front-end owner of the site (Mr Khale
 
 ## 7. Open questions (ask Mr Khaled, don't guess)
 
-- Motion Graphs lab, braking example (25 m/s, 0.45 s reaction): the braking value **8.5 m/s²** is from the older Glencoe edition. It still needs checking in the Inspire book.
-- Photoelectric lab: switch the metals to the book's values (Cs 1.95, Mg 3.66, Ag 4.6, Na 2.36 eV).
+None now. The braking value 8.5 m/s² in the Motion Graphs story is an example, not a book value to check. Students can type any value in "Your exercise".
