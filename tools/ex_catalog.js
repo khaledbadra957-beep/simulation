@@ -9,7 +9,8 @@ const LABS = [
   { id: 'motion', page: 'motion-graphs-lab', src: 'motion', en: 'Motion Graphs', ar: 'الرسوم البيانية للحركة', about: 'motion in a straight line, free fall, stopping, two objects meeting, trips in parts' },
   { id: 'forces', page: 'forces-lab', src: 'forces', en: 'Forces', ar: 'القوى', about: 'net force, elevators, ropes and rockets, weight, air resistance, joined objects, action and reaction' },
   { id: 'ramp', page: 'ramp-friction-lab', src: 'ramp', en: 'Ramp and Friction', ar: 'السطح المائل والاحتكاك', about: 'friction on a floor, ramps, a ramp with a pulley, adding vectors, objects hanging from two ropes' },
-  { id: 'projectile', page: 'projectile-circular-lab', src: 'proj', en: 'Projectiles and Circular Motion', ar: 'المقذوفات والحركة الدائرية', about: 'thrown objects, motion in a circle, relative velocity, a boat in a river' }
+  { id: 'projectile', page: 'projectile-circular-lab', src: 'proj', en: 'Projectiles and Circular Motion', ar: 'المقذوفات والحركة الدائرية', about: 'thrown objects, motion in a circle, relative velocity, a boat in a river' },
+  { id: 'power', page: 'power-circuits-lab', src: 'power', en: 'Electric Power and Household Circuits', ar: 'القدرة الكهربائية والدوائر المنزلية', about: 'Ohm\'s law, power, energy and cost, resistors in series and parallel, real batteries, two batteries, wires, capacitors, RC and RL circuits' }
 ];
 global.window = global; global.document = {}; global.innerWidth = 1200; const load = f => (0, eval)(fs.readFileSync(ROOT + f, 'utf8')); load('solve-kit.js'); load('solve-phys.js');
 const nums = t => (String(t).match(/\d+(?:[.,]\d+)?/g) || []).map(Number);
@@ -40,7 +41,7 @@ function describe(lab, k) {
   return out.join('\n');
 }
 
-const units = Object.entries({ len: 'length', time: 'time', vel: 'velocity', acc: 'acceleration', mass: 'mass', force: 'force', grav: 'gravity g', freq: 'frequency', angv: 'angular speed', ang: 'angle' }).map(([q, n]) => `${q} (${n}): ${SolveKit.units[q].map(u => u[0]).join(', ')}`).join('\n');
+const units = Object.entries({ len: 'length', time: 'time', vel: 'velocity', acc: 'acceleration', mass: 'mass', force: 'force', grav: 'gravity g', freq: 'frequency', angv: 'angular speed', ang: 'angle', volt: 'voltage', cur: 'current', res: 'resistance', pow: 'power', en: 'energy', chg: 'charge', cap: 'capacitance', ind: 'inductance', etime: 'time in circuits', area: 'area', rho: 'resistivity', field: 'electric field' }).map(([q, n]) => `${q} (${n}): ${SolveKit.units[q].map(u => u[0]).join(', ')}`).join('\n');
 const text = `You are a careful reader of school physics exercises. A solver on a website does the maths. You only READ the question and fill in a form.
 DO NOT solve the exercise. DO NOT give the answer.
 

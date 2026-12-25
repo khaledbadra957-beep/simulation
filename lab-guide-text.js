@@ -418,7 +418,7 @@
     },
     'power-circuits-lab.html': {
       big: "Power tells how fast energy transfers.",
-      tryThis: ["Double the heating time. Compare costs.", "Measure the output across the second resistor.", "Open a parallel branch. Watch the total.", "Switch on all three appliances."],
+      tryThis: ["Double the heating time. Compare costs.", "Measure the output across the second resistor.", "Open a parallel branch. Watch the total.", "Switch on all three appliances.", "Open Your exercise. Type any circuit question from your book and watch the circuit."],
       words: [["Power", "Energy transferred per unit time."], ["Kilowatt-hour", "Energy used by one kilowatt in one hour."], ["Junction", "A point where branches meet."], ["Voltage divider", "Series resistors share the supply voltage."]],
       goals: ["Distinguish power from energy.", "Apply the loop and junction rules.", "Explain why protection opens a circuit."],
       flow: [["3 min", "Power", "Compare 10.0 s and 30.0 min."], ["4 min", "Series", "Find the 5 V output."], ["3 min", "Parallel", "Compare the three branch currents."], ["4 min", "Home", "Predict which appliance trips the breaker."]],
