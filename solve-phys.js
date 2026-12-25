@@ -59,7 +59,30 @@ const two=(a,b)=>({en:a.en+' '+b.en,ar:a.ar+' '+b.ar});
 const twoNote=(S,L,f)=>S.length<2||f==='t'?[]:[L==='ar'?`يحدث هذا مرتين: عند t = ${fN(S[0].k.t)} s وعند t = ${fN(S[1].k.t)} s.`:`This happens twice: at t = ${fN(S[0].k.t)} s and at t = ${fN(S[1].k.t)} s.`];
 const nice=(r,n)=>{const p=Math.pow(10,Math.floor(Math.log10(r/n))),q=r/n/p;return (q<1.5?1:q<3.5?2:q<7.5?5:10)*p};
 const lab_=v=>Math.abs(v)<1e-9?'0':Math.abs(v)>=1e5||Math.abs(v)<1e-3?SolveKit.fmt(v,3):String(+(+v).toPrecision(6)).replace('-','−');
-function postLabel(TH,text,col,h){const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');let f=60;const set=()=>x.font='700 '+f+'px "IBM Plex Mono",monospace';set();const w=x.measureText(text).width;if(w>500){f*=500/w;set()}x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(text,256,50);
+function postLabel(TH,text,col,h,bg){const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');let f=60;const set=()=>x.font='700 '+f+'px "IBM Plex Mono",monospace';set();const w=x.measureText(text).width;if(w>490){f*=490/w;set()}if(bg){const p=Math.min(w,490)+20;x.fillStyle=bg;x.beginPath();x.roundRect?x.roundRect(256-p/2,10,p,76,14):x.rect(256-p/2,10,p,76);x.fill()}x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(text,256,50);
  const m=new TH.Sprite(new TH.SpriteMaterial({map:new TH.CanvasTexture(c),transparent:true,depthWrite:false}));m.scale.set(h*5.33,h,1);return m}
-window.SolvePhys={quad,pm,sqr0,noReach,accEqs,accEqsAs,diffEq,lin,sum,prod,rules,V_,two,REST,SIGN,twoNote,nice,lab_,postLabel,subText};
+/* ---- angles, in degrees ---- */
+const DEG=Math.PI/180,sn=v=>{const r=Math.sin(v*DEG);return Math.abs(r)<1e-14?0:r},cs=v=>{const r=Math.cos(v*DEG);return Math.abs(r)<1e-14?0:r},turn=v=>{const r=((v%360)+360)%360;return 360-r<1e-9?0:r},atan2_=(y,x)=>turn(Math.atan2(y,x)/DEG);
+const inv=(f,q)=>Math.abs(q)>1+1e-9?null:Math[f](Math.abs(q)>1-1e-12?Math.sign(q):q)/DEG;
+const BIG={en:'One part of a vector cannot be bigger than the whole vector.',ar:'لا يمكن أن تكون مركبة المتجه أكبر من المتجه نفسه.'};
+/* one vector and its two parts: X = V cos θ, Y = V sin θ. all: θ goes round the full circle; else 0° to 90° */
+function parts(V,vs,A,as,X,xs,Y,ys,all){const ang=(f,k,q)=>{const a=inv(f,q);return a===null?null:!all?[a]:f==='acos'?(a===0||a===180?[a]:[a,360-a]):[turn(a),turn(180-a)].sort((p,q)=>p-q)},
+ side=(o,os,fn,fs,af,oth)=>({t:`${os} = ${vs} ${fs} ${as}`,v:[o,V,A],r:k=>[k[o],k[V]*fn(k[A]),Math.abs(k[V])],s:{[o]:(k,N)=>({f:`${vs} ${fs} ${as}`,n:`${N(V)} × ${fs} ${N(A)}°`,v:[k[V]*fn(k[A])]}),
+  [V]:(k,N)=>{const d=fn(k[A]);return d?{f:`${os} ÷ ${fs} ${as}`,n:`${N(o)} ÷ ${fs} ${N(A)}°`,v:[k[o]/d]}:Math.abs(k[o])<1e-12?null:{v:[],no:BIG}},
+  [A]:(k,N)=>{if(!k[V])return null;const v=ang(af,k,k[o]/k[V]);return v?{f:`${fs}⁻¹(${os} ÷ ${vs})`,n:`${fs}⁻¹(${N(o)} ÷ ${N(V)})`,v}:{v:[],no:BIG}}}}),
+ leg=(o,p)=>(k,N)=>{const d=k[V]*k[V]-k[p]*k[p],w=p===X?xs:ys;return d<-1e-9*k[V]*k[V]?{v:[],no:BIG}:{f:`${all?'±':''}√(${vs}² − ${w}²)`,n:`${all?'±':''}√(${N(V)}² − ${N(p)}²)`,v:all?pm(sqr0(d,k[V]*k[V])):[sqr0(d,k[V]*k[V])]}};
+ return [side(X,xs,cs,'cos','acos'),side(Y,ys,sn,'sin','asin'),
+ {t:`${vs}² = ${xs}² + ${ys}²`,v:[V,X,Y],r:k=>[k[V]*k[V],k[X]*k[X]+k[Y]*k[Y]],s:{[V]:(k,N)=>({f:`√(${xs}² + ${ys}²)`,n:`√(${N(X)}² + ${N(Y)}²)`,v:[Math.hypot(k[X],k[Y])]}),[X]:leg(X,Y),[Y]:leg(Y,X)}},
+ {t:`tan ${as} = ${ys} ÷ ${xs}`,v:[A,X,Y],r:k=>[k[Y]*cs(k[A]),k[X]*sn(k[A]),Math.hypot(k[X],k[Y])],s:{
+  [A]:(k,N)=>{if(!k[X]&&!k[Y])return null;const a=atan2_(k[Y],k[X]),up=!k[X];if(!all&&(k[X]<0||k[Y]<0))return{v:[],no:BIG};const ex=k[X]<0?' + 180°':k[Y]<0?' + 360°':'';return up?{f:`${a}°`,n:`${a}°`,v:[a]}:{f:`tan⁻¹(${ys} ÷ ${xs})${ex}`,n:`tan⁻¹(${N(Y)} ÷ ${N(X)})${ex}`,v:[a]}},
+  [Y]:(k,N)=>cs(k[A])?{f:`${xs} tan ${as}`,n:`${N(X)} × tan ${N(A)}°`,v:[k[X]*sn(k[A])/cs(k[A])]}:null,[X]:(k,N)=>sn(k[A])?{f:`${ys} ÷ tan ${as}`,n:`${N(Y)} ÷ tan ${N(A)}°`,v:[k[Y]*cs(k[A])/sn(k[A])]}:null}}]}
+/* the angles from 0° to 90° with a sin θ + b cos θ = c. null: every angle fits */
+function trig(a,b,c){const R=Math.hypot(a,b);if(R<1e-12)return Math.abs(c)<1e-12?null:[];const q=inv('asin',c/R);if(q===null)return [];const p=Math.atan2(b,a)/DEG;return [q-p,180-q-p].map(v=>{v=turn(v);return v>359.999999?0:Math.abs(v-90)<1e-7?90:v}).filter((v,i,A)=>v>=0&&v<=90&&(!i||Math.abs(v-A[0])>1e-6)).sort((x,y)=>x-y)}
+const NOANG={en:'No angle from 0° to 90° gives this. Check your numbers.',ar:'لا توجد زاوية بين 0° و 90° تعطي هذا. راجع الأعداد.'};
+/* "40° north of west" from a direction in degrees */
+function compassText(a,L,plain){a=turn(a);const E=plain?['the +x axis','the +y axis','the −x axis','the −y axis']:['east','north','west','south'],A=plain?['محور +x','محور +y','محور −x','محور −y']:['الشرق','الشمال','الغرب','الجنوب'],a_=plain?A:['شرق','شمال','غرب','جنوب'],q=Math.round(a/90)%4,d=a-Math.round(a/90)*90,w=SolveKit.fmt(Math.abs(d),3),s=(q+(d>0?1:3))%4;
+ if(Math.abs(d)<.05)return L==='ar'?(plain?'على '+A[q]:'نحو '+A[q]):(plain?'along '+E[q]:'straight '+E[q]);
+ if(plain)return L==='ar'?`${w}° من ${A[q]} نحو ${A[s]}`:`${w}° from ${E[q]} towards ${E[s]}`;
+ const v=[0,2].includes(q)?q:s,n=[0,2].includes(q)?s:q,h=[0,2].includes(q)?w:SolveKit.fmt(90-Math.abs(d),3);return L==='ar'?`${h}° ${a_[n]} ${A[v]}`:`${h}° ${E[n]} of ${E[v]}`}
+window.SolvePhys={sn,cs,turn,atan2_,inv,parts,trig,NOANG,compassText,quad,pm,sqr0,noReach,accEqs,accEqsAs,diffEq,lin,sum,prod,rules,V_,two,REST,SIGN,twoNote,nice,lab_,postLabel,subText};
 })();

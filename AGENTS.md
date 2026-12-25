@@ -111,7 +111,7 @@ Every lab must still work with WebGL off (2D drawing) and in Arabic.
 
 ## 5b. "Your exercise": the universal solver
 
-- `solve-kit.js` is the shared solver. Model to copy: the "YOUR EXERCISE" part of `labsrc/motion/lab.js`. `solve-phys.js` holds the physics equations that the labs share (second model to copy: `labsrc/forces/lab.js`). Claude owns both files; ask for a feature instead of changing them.
+- `solve-kit.js` is the shared solver. Model to copy: the "YOUR EXERCISE" part of `labsrc/motion/lab.js`. `solve-phys.js` holds the physics equations that the labs share (second model to copy: `labsrc/forces/lab.js`). `solve-draw.js` has the drawing tools: arrows at any angle, free-body diagram, velocity–time graph (model: `labsrc/ramp/lab.js`). Claude owns these files; ask for a feature instead of changing them.
 - A lab gives the kinds of exercise, their quantities and their equations. The kit finds the way to the answer, converts units, writes every step in English and Arabic, and gives the lab all the numbers.
 - Never refuse a number because it is big, small or not whole. Change the scale of the drawing instead.
 - If a number is missing, does not agree with the others, or cannot happen, say so in one short sentence. Never show a wrong answer.

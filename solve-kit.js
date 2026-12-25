@@ -7,8 +7,9 @@
    A lab gives:  SolveKit.create({id, kinds, onSolve(kind, sols, L), onIdle(kind), onWatch()}) -> {render(el, L), solve(), example()}
    kind = {id, name:{en,ar}, hint:{en,ar}, vars:[var], eqs:[eq], find:'id', assume:[{id, v | from, if(k), why}],
            ok(k) -> bool, why(k, L) -> text, note(sols, L, find) -> [html], eg:[{story:{en,ar}, v:{id:'90 km/h'}, find}],
-           opts:[{id, name, list:[[value, name, {varId:'0'}]]}],  setup(cfg) -> {vars, eqs, assume, fixed} (kinds that change shape)}
-   var  = {id, s:'v_i', n:{en,ar}, q:'vel', u:'m/s', group, abs, min0, val}        q = a key of SolveKit.units
+           opts:[{id, name, list:[[value, name, {varId:'0'}]], if(o)}],  setup(cfg) -> {vars, eqs, assume, fixed} (kinds that change shape)}
+           own:'len' works in the unit that the student typed for this quantity, no:{en,ar,ask:1} asks for something.
+   var  = {id, s:'v_i', n:{en,ar}, q:'vel', u:'m/s', group, abs, min0, val, nf (not to find)}   q = a key of SolveKit.units, or nothing for a plain number
    eq   = {t:'v_f = v_i + at', v:['vf','vi','a','t'], m:{vf:'vf_1',…} (optional), part (optional), r(k) -> [left, right],
            s:{vf:(k, N) => ({f:'v_i + at', n:`${N('vi')} + …`, v:[number…], no:{en,ar} when v is empty}) or null = "cannot tell from this one"}} */
 (function () {
@@ -20,7 +21,9 @@
     acc: [['m/s²', 1], ['km/h/s', 1 / 3.6], ['cm/s²', .01]],
     mass: [['kg', 1], ['g', .001], ['mg', 1e-6], ['t', 1e3]],
     force: [['N', 1], ['kN', 1e3], ['MN', 1e6], ['mN', .001], ['lb', 4.448222]],
-    grav: [['m/s²', 1], ['N/kg', 1]]
+    grav: [['m/s²', 1], ['N/kg', 1]],
+    ang: [['°', 1], ['rad', 180 / Math.PI]],   // angles are in degrees inside
+    dir: [['°', 1]]                            // a direction: degrees from east (+x) towards north (+y), or "40 N of W"
   };
   var TX = {
     en: { h: 'Your exercise', kind: 'Kind of exercise', find: 'Find', eg: 'Example', clear: 'Clear', solve: 'Solve it', ans: 'Answer', watch: 'Watch it', know: 'What we know', fill: 'Type what you know. Leave the rest blank.',
@@ -65,13 +68,24 @@
     else s = a >= 1000 ? String(n > 3 ? +v.toFixed(1) : Math.round(v)) : String(+v.toPrecision(n));
     return s.replace(/-/g, '−');
   }
+  function put(t, u) { return u ? t + (u === '°' ? '' : ' ') + u : t; }                        // 5 N, but 30°
+  /* "40° north of west", "N 40 E", "southwest", "up", "٤٠ شمال الغرب" -> degrees from east */
+  var DIR = { e: 0, east: 0, right: 0, n: 90, north: 90, up: 90, w: 180, west: 180, left: 180, s: 270, south: 270, down: 270, ne: 45, northeast: 45, nw: 135, northwest: 135, sw: 225, southwest: 225, se: 315, southeast: 315 };
+  function compass(s) {
+    s = s.toLowerCase().replace(/(?:ال)?شمالي?/g, ' north ').replace(/(?:ال)?جنوبي?/g, ' south ').replace(/(?:ال)?شرقي?/g, ' east ').replace(/(?:ال)?غربي?/g, ' west ').replace(/°|degrees?|deg|\bof\b|\bthe\b|من|درجة/g, ' ').replace(/[-]/g, ' ').trim().replace(/\s+/g, ' ').replace(/^(north|south) (east|west)$/, '$1$2');
+    if (DIR[s] !== undefined) return DIR[s];
+    var m = /^(\d+(?:[.,]\d+)?) ([a-z]+) ([a-z]+)$/.exec(s), b, t; if (m) { t = DIR[m[2]]; b = DIR[m[3]]; } else { m = /^([a-z]+) (\d+(?:[.,]\d+)?) ([a-z]+)$/.exec(s); if (!m) return null; b = DIR[m[1]]; t = DIR[m[3]]; m = [0, m[2]]; }
+    if (b === undefined || t === undefined || b % 90 || t % 90 || (b - t) % 180 === 0) return null;
+    var turn = (t - b + 360) % 360 === 90 ? 1 : -1; return (b + turn * Number(m[1].replace(',', '.')) + 360) % 360;
+  }
   /* "1,200", "1,5", "٢٥٫٥", "3×10^8", "1/2", "20 km/h" */
   function parse(txt, q) {
     var s = String(txt == null ? '' : txt).trim(); if (!s) return null;
     s = s.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).replace(/٫/g, '.').replace(/٬/g, '').replace(/[−–]/g, '-').replace(/،/g, ',');
     s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, function (m, i, all) { return /10$/.test(all.slice(0, i)) ? '^' + m.replace(/⁻/g, '-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, function (d) { return SUP.indexOf(d); }) : m; });
-    var unit = null, m = /^([-+]?[\d.,\s]*(?:[x×*·]\s*10\s*\^?\s*[-+]?\d+|e[-+]?\d+)?(?:\s*\/\s*\d+)?)\s*([A-Za-zμ].*)?$/i.exec(s); if (!m) return { bad: true };
-    if (m[2]) { var u = m[2].replace(/\s+/g, '').replace(/\^?2$/, '²').replace(/^(kph|kmh|km\/hr)$/i, 'km/h').replace(/^mph$/i, 'mi/h').replace(/^(sec|seconds?)$/i, 's').replace(/^(hr|hours?)$/i, 'h').replace(/^minutes?$/i, 'min').replace(/^met(er|re)s?$/i, 'm').replace(/^newtons?$/i, 'N').replace(/^kilograms?$|^kgs$/i, 'kg').replace(/^grams?$/i, 'g').replace(/^(tons?|tonnes?)$/i, 't').replace(/^lbf$/i, 'lb');
+    if (q === 'dir' && /[a-z\u0621-\u064a]/i.test(s) && !/^[-\d.,\s]+(deg|degrees?)$/i.test(s)) { var cd = compass(s); return cd === null ? { bad: true } : { v: cd, unit: null }; }
+    var unit = null, m = /^([-+]?[\d.,\s]*(?:[x×*·]\s*10\s*\^?\s*[-+]?\d+|e[-+]?\d+)?(?:\s*\/\s*\d+)?)\s*([A-Za-zμ°].*)?$/i.exec(s); if (!m) return { bad: true };
+    if (m[2]) { var u = m[2].replace(/\s+/g, '').replace(/\^?2$/, '²').replace(/^(kph|kmh|km\/hr)$/i, 'km/h').replace(/^mph$/i, 'mi/h').replace(/^(sec|seconds?)$/i, 's').replace(/^(hr|hours?)$/i, 'h').replace(/^minutes?$/i, 'min').replace(/^met(er|re)s?$/i, 'm').replace(/^newtons?$/i, 'N').replace(/^kilograms?$|^kgs$/i, 'kg').replace(/^grams?$/i, 'g').replace(/^(tons?|tonnes?)$/i, 't').replace(/^lbf$/i, 'lb').replace(/^(deg|degrees?)$/i, '°').replace(/^radians?$/i, 'rad');
       (UN[q] || []).forEach(function (x) { if (x[0].toLowerCase() === u.toLowerCase() && unit !== u) unit = x[0]; });   // the exact letters win: mN is not MN
       if (!unit) return { bad: true }; }
     var n = m[1].replace(/\s/g, ''); n = /^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(n) ? n.replace(/,/g, '') : n.replace(/,/g, '.');
@@ -94,12 +108,12 @@
     var stuck;
     /* shortest way to the target */
     function path(st, target, depth) {
-      var cs = open(st.k), i, r;
+      var cs = open(st.k).filter(function (c) { return !c.q.e.late; }), i, r;   // late: a shortcut that must not win over the usual way
       for (i = 0; i < cs.length; i++) if (cs[i].u === target) { r = run(cs[i].q, target, st.k); if (!r) continue; if (!r.v.length) { stuck = r.no || true; return []; } return r.v.map(function (v) { return add(st, cs[i], r, v); }); }
       if (depth < 2) return null;
       for (var pass = 0; pass < 2; pass++) for (i = 0; i < cs.length; i++) { if (cs[i].u === target) continue; r = run(cs[i].q, cs[i].u, st.k); if (!r || (r.v.length > 1) !== (pass === 1)) continue;
         if (!r.v.length) { stuck = r.no || true; return []; }
-        var any = false, all = []; r.v.forEach(function (v) { var s = path(add(st, cs[i], r, v), target, depth - 1); if (s) { any = true; all = all.concat(s); } }); if (any) return all; }
+        var any = false, open_ = false, all = []; r.v.forEach(function (v) { var s = path(add(st, cs[i], r, v), target, depth - 1); if (s) { any = true; all = all.concat(s); } else open_ = true; }); if (any && (all.length || !open_)) return all; }   // one dead branch does not make the exercise impossible
       return null;
     }
     /* work out everything else that follows (for the check and for the picture) */
@@ -120,7 +134,7 @@
       if (c) return { err: 'clash', c: c };
       var sts = null, a, st0 = { k: k, steps: [] };
       for (; ;) { for (var d = 1; d <= 3 && !sts; d++) sts = path(st0, target, d);
-        if (!sts) { var F = fill(st0), f = F.filter(function (s) { return s.k[target] !== undefined; }); if (f.length) sts = f; else if (stuck) sts = []; else if (F.length === 1) st0 = F[0]; }
+        if (!sts) { var F = fill(st0), f = F.filter(function (s) { return s.k[target] !== undefined; }); if (f.length) sts = f; else if (stuck && !F.length) sts = []; else if (F.length === 1) st0 = F[0]; }
         if (sts) break; a = assume(st0.k, target, base); if (!a) break; k = Object.assign({}, st0.k); k[a.a.id] = a.v; used.push(a);
         st0 = { k: k, steps: a.a.from ? st0.steps.concat([{ as: a.a, q: { e: {}, ids: [a.a.from] }, u: a.a.id, v: a.v, r: {} }]) : st0.steps }; }
       if (sts) sts = sts.map(function (s) { return { k: s.k, steps: need(s.steps, target) }; });
@@ -136,7 +150,7 @@
         L.forEach(function (s) { var x = clash(s.k); if (x) { cl = cl || x; return; } if (K.ok && !K.ok(s.k)) { bad = bad || s.k; return; } if (!full.some(function (z) { return near(z.k[target], s.k[target]); })) full.push({ k: s.k, steps: own }); }); });
       if (!full.length && cl && used.some(soft)) return solve(given, target, true);
       if (!full.length) return bad ? { err: 'cant', no: K.why ? { en: K.why(bad, 'en'), ar: K.why(bad, 'ar') } : null, k: bad } : cl ? { err: 'clash', c: cl } : { err: 'cant', no: stuck, k: k };
-      if (full.length > 1 && K.trivial) { var nt = full.filter(function (s) { return !K.trivial(s.k); }); if (nt.length) full = nt; }
+      if (full.length > 1 && K.trivial) { var nt = full.filter(function (s) { return !K.trivial(s.k, given); }); if (nt.length) full = nt; }
       if (K.order) full.sort(function (p, q) { return K.order(p.k) - K.order(q.k); });
       var deps = {}; full.forEach(function (s) { s.steps.forEach(function (t) { t.q.ids.forEach(function (id) { deps[id] = 1; }); }); });
       return { sols: full, used: used.filter(function (x) { return deps[x.a.id] && !x.a.from; }), dropped: sts.length > full.length };
@@ -152,7 +166,7 @@
     function st(k) { return ST[k.id] || (ST[k.id] = { v: {}, u: {}, o: {}, find: k.find, story: null }); }
     function shape(k) { var s = st(k); return k.setup ? Object.assign({}, k, k.setup(s.o)) : k; }
     function uid(id) { return 'sx-' + kind.id + '-' + id; }
-    function unitOf(v) { return st(kind).u[v.id] || v.u || si(v.q); }
+    function unitOf(v) { var u = st(kind).u[v.id]; return u && (UN[v.q] || []).some(function (x) { return x[0] === u; }) ? u : v.u || si(v.q); }   // an old unit (km) does not stay when the quantity becomes a force
     function textOf(v) { var t = st(kind).v[v.id]; return t === undefined ? (v.val || '') : t; }
     function sym(v) { return bd(sy(v.s)); }
     function nameOf(v) { return (v.part ? (L === 'ar' ? 'الجزء ' : 'Part ') + v.part + ' · ' : '') + T(v.n); }
@@ -160,16 +174,16 @@
     function row(v, K) { var s = st(kind), f = s.find === v.id, u = unitOf(v), us = UN[v.q] || [];
       return '<div class="sx-row"><label for="' + uid(v.id) + '"><bdi dir="ltr"' + (f ? ' class="on"' : '') + '>' + sy(v.s) + '</bdi>' + esc(T(v.n)) + '</label>' +
         '<input id="' + uid(v.id) + '" data-v="' + v.id + '" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="' + esc(f ? '?' : textOf(v)) + '"' + (f ? ' disabled' : '') + '>' +
-        (us.length ? '<select id="' + uid(v.id) + '-u" data-u="' + v.id + '" aria-label="' + esc(TX[L].unit + ' ' + T(v.n)) + '" dir="ltr">' + us.map(function (x) { return '<option' + (x[0] === u ? ' selected' : '') + '>' + x[0] + '</option>'; }).join('') + '</select>' : '<span></span>') + '</div>'; }
+        (us.length === 1 ? '<span dir="ltr">' + us[0][0] + '</span>' : us.length ? '<select id="' + uid(v.id) + '-u" data-u="' + v.id + '" aria-label="' + esc(TX[L].unit + ' ' + T(v.n)) + '" dir="ltr">' + us.map(function (x) { return '<option' + (x[0] === u ? ' selected' : '') + '>' + x[0] + '</option>'; }).join('') + '</select>' : '<span></span>') + '</div>'; }
 
     function form() {
-      var K = shape(kind), s = st(kind), X = TX[L], h = ''; if (!K.vars.some(function (v) { return v.id === s.find; })) s.find = kind.find;
+      var K = shape(kind), s = st(kind), X = TX[L], h = ''; if (!K.vars.some(function (v) { return v.id === s.find && !v.nf; })) s.find = (K.vars.find(function (v) { return v.id === (K.find || kind.find) && !v.nf; }) || K.vars.find(function (v) { return !v.nf; })).id;
       h += '<h2>' + X.h + '</h2><div class="sx" dir="' + (L === 'ar' ? 'rtl' : 'ltr') + '" lang="' + L + '">';
       h += '<label class="sx-f" for="sx-kind">' + X.kind + '<select id="sx-kind">' + O.kinds.map(function (k) { return '<option value="' + k.id + '"' + (k === kind ? ' selected' : '') + '>' + esc(T(k.name)) + '</option>'; }).join('') + '</select></label>';
       h += '<p class="sx-story"' + (s.story ? '' : ' hidden') + '>' + (s.story ? iso(T(s.story)) : '') + '</p>';
-      (kind.opts || []).forEach(function (o) { if (o.inPart) return; h += opt(o, s); });
+      (kind.opts || []).forEach(function (o) { if (o.inPart || o.if && !o.if(s.o)) return; h += opt(o, s); });
       /* find */
-      var groups = []; K.vars.forEach(function (v) { var g = v.part ? (L === 'ar' ? 'الجزء ' : 'Part ') + v.part : v.group === 'total' ? T(kind.totalName) : ''; var G = groups.find(function (x) { return x.g === g; }); if (!G) groups.push(G = { g: g, v: [] }); G.v.push(v); });
+      var groups = []; K.vars.forEach(function (v) { if (v.nf) return; var g = v.part ? (L === 'ar' ? 'الجزء ' : 'Part ') + v.part : v.group === 'total' ? T(kind.totalName) : ''; var G = groups.find(function (x) { return x.g === g; }); if (!G) groups.push(G = { g: g, v: [] }); G.v.push(v); });
       h += '<label class="sx-f" for="' + uid('find') + '">' + X.find + '<select id="' + uid('find') + '" data-find>' + groups.map(function (G) { var o = G.v.map(function (v) { return '<option value="' + v.id + '"' + (v.id === s.find ? ' selected' : '') + '>' + esc((L === 'ar' ? T(v.n) + ' \u2066' + plain(v.s) + '\u2069' : plain(v.s) + ' · ' + T(v.n))) + '</option>'; }).join(''); return G.g ? '<optgroup label="' + esc(G.g) + '">' + o + '</optgroup>' : o; }).join('') + '</select></label>';
       h += '<p class="sx-hint">' + X.fill + (kind.hint ? ' ' + iso(T(kind.hint)) : '') + '</p>';
       var main = K.vars.filter(function (v) { return !v.part && !v.group; }), more = K.vars.filter(function (v) { return v.group && !v.part; }), parts = []; K.vars.forEach(function (v) { if (v.part && parts.indexOf(v.part) < 0) parts.push(v.part); });
@@ -184,7 +198,7 @@
         var a = pick(was)[2] || {}, b = pick(e.value)[2] || {}; for (var i in a) if (s.v[i] === a[i]) s.v[i] = ''; for (i in b) s.v[i] = b[i]; s.o[e.dataset.opt] = e.value; if (b[s.find] !== undefined) s.find = Object.keys(b).length && kind.find !== s.find && b[kind.find] === undefined ? kind.find : (K.vars.find(function (v) { return b[v.id] === undefined; }) || {}).id; stale(); form(); refocus(e.id); }; });
       el.querySelectorAll('[data-v]').forEach(function (e) { var v = K.vars.find(function (x) { return x.id === e.dataset.v; });
         e.oninput = function () { if (e.disabled) return; s.v[v.id] = e.value; e.classList.remove('sx-bad'); stale(); };
-        e.onchange = function () { if (e.disabled) return; var p = parse(e.value, v.q); if (p && p.unit) { s.u[v.id] = p.unit; s.v[v.id] = e.value = e.value.replace(/\s*[A-Za-zμ][^\d]*[²2]?\s*$/, function (m) { return /^\s*e[-+]?\d/i.test(m) ? m : ''; }); var us = document.getElementById(uid(v.id) + '-u'); if (us) us.value = p.unit; } };
+        e.onchange = function () { if (e.disabled) return; var p = parse(e.value, v.q); if (p && p.unit) { s.u[v.id] = p.unit; s.v[v.id] = e.value = e.value.replace(/\s*[A-Za-zμ°][^\d]*[²2]?\s*$/, function (m) { return /^\s*e[-+]?\d/i.test(m) ? m : ''; }); var us = document.getElementById(uid(v.id) + '-u'); if (us) us.value = p.unit; } };
         e.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); e.onchange(); solve(); } }; });
       el.querySelectorAll('[data-u]').forEach(function (e) { e.onchange = function () { s.u[e.dataset.u] = e.value; if (e.dataset.u === s.find && res) show(); else stale(); }; });
       el.querySelector('#exSolve').onclick = function () { solve(); }; el.querySelector('#exEg').onclick = function () { example(); }; el.querySelector('#exClear').onclick = clear;
@@ -194,53 +208,55 @@
     function opt(o, s) { var v = s.o[o.id] === undefined ? o.def || o.list[0][0] : s.o[o.id]; return '<label class="sx-f" for="' + uid(o.id) + '">' + esc(T(o.name)) + '<select id="' + uid(o.id) + '" data-opt="' + o.id + '">' + o.list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + esc(T(x[1])) + '</option>'; }).join('') + '</select></label>'; }
     function refocus(id) { var e = document.getElementById(id); if (e) e.focus(); }
     /* in Arabic text, keep "20 m/s" and "v = 0" left to right */
-    function iso(t) { t = esc(t); t = L === 'ar' ? t.replace(/[A-Za-z0-9½√Δ−][A-Za-z0-9 .=×÷+−\-()²½·\/°Δᵢ_⁰¹³⁴⁵⁶⁷⁸⁹⁻]*[A-Za-z0-9)²ᵢ⁰¹³⁴⁵⁶⁷⁸⁹]|[A-Za-z0-9]/g, function (m) { return '<bdi dir="ltr"' + (m.length < 24 ? ' style="white-space:nowrap"' : '') + '>' + m.replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>') + '</bdi>'; }) : t.replace(/([A-Za-zΔ])_([A-Za-z0-9]+)/g, '$1<sub>$2</sub>'); return t; }
-    function say(h, info) { msg.className = 'sx-msg' + (info ? ' info' : ''); msg.innerHTML = h; }
+    function iso(t) { t = esc(t); t = L === 'ar' ? t.replace(/[A-Za-z0-9½√Δ−μθφ](?:(?!\. )[A-Za-z0-9 .=×÷+−\-()²½·\/°Δᵢ_⁰¹³⁴⁵⁶⁷⁸⁹⁻μθφ])*[A-Za-z0-9)²ᵢ°⁰¹³⁴⁵⁶⁷⁸⁹μθφ]|[A-Za-z0-9μθφ]/g, function (m) { return '<bdi dir="ltr"' + (m.length < 24 ? ' style="white-space:nowrap"' : '') + '>' + m.replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>') + '</bdi>'; }) : t.replace(/([A-Za-zΔμθφ])_([A-Za-z0-9]+)/g, '$1<sub>$2</sub>'); return t; }
+    function say(h, info) { msg.className = 'sx-msg' + (info ? ' info' : ''); msg.innerHTML = h; if (h) msg.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
     function stale() { var K = st(kind); if (!K.keep) K.story = K.story; if (res) { res = null; show(); say(TX[L].stale, true); var t = document.getElementById(uid(K.find)); if (t && t.disabled) t.value = '?'; } else if (msg) say(''); }
     function clear() { var s = st(kind); s.v = {}; s.story = null; shape(kind).vars.forEach(function (v) { if (!v.val) s.v[v.id] = ''; }); res = null; form(); show(); var f = el.querySelector('[data-v]:not(:disabled)'); if (f) f.focus(); }
     function example(quiet) { var s = st(kind), n = egN[kind.id] = ((egN[kind.id] === undefined ? -1 : egN[kind.id]) + 1) % kind.eg.length, e = kind.eg[n]; s.seen = true; s.o = Object.assign({}, e.o || {}); s.v = {}; s.u = {}; s.find = e.find; s.story = e.story; res = null;
-      var K = shape(kind); K.vars.forEach(function (v) { s.v[v.id] = v.val || ''; }); for (var i in e.v) { var v = K.vars.find(function (x) { return x.id === i; }), p = parse(e.v[i], v.q); s.u[i] = p.unit || v.u || si(v.q); s.v[i] = p.unit ? String(e.v[i]).replace(/\s*[A-Za-z][^\d]*²?$/, '') : e.v[i]; } if (e.u) s.u[e.find] = e.u;
-      form(); show(); var r = work(); if (r && r.sols && O.onIdle) O.onIdle(kind, r.sols, shape(kind)); if (!quiet) refocus('exSolve'); }
+      var K = shape(kind); K.vars.forEach(function (v) { s.v[v.id] = v.val || ''; }); for (var i in e.v) { var v = K.vars.find(function (x) { return x.id === i; }), p = parse(e.v[i], v.q); s.u[i] = p.unit || v.u || si(v.q); s.v[i] = p.unit ? String(e.v[i]).replace(/\s*[A-Za-z°][^\d]*²?$/, '') : e.v[i]; } if (e.u) s.u[e.find] = e.u;
+      form(); show(); var r = work(); if (r && r.sols && O.onIdle) O.onIdle(kind, r.sols, r.K); if (!quiet) refocus('exSolve'); }
 
     /* read the form, run the engine; returns the result or null (and says why) */
     function work(talk) {
       var K = shape(kind), s = st(kind), X = TX[L], g = {}, stop = null, n = 0;
+      var wu = K.own && si(K.own), first = K.own && K.vars.find(function (v) { var p = v.q === K.own && v.id !== s.find && parse(textOf(v), v.q); if (p && !p.bad) wu = p.unit || unitOf(v); return p; });
       K.vars.forEach(function (v) { if (stop || v.id === s.find) return; var t = textOf(v), p = parse(t, v.q); if (!p) return; if (p.bad) { stop = { v: v, m: X.bad + ' ' + bd(esc(t)) }; return; }
-        var x = p.v * fac(v.q, p.unit || unitOf(v)); if (v.abs) x = Math.abs(x); if (v.min0 && x < 0) { stop = { v: v, m: nameOf(v) + ' ' + X.neg + ' ' + sym(v) + '.' }; return; } g[v.id] = x; n++; });
+        var x = p.v * fac(v.q, p.unit || unitOf(v)) / (K.own === v.q ? fac(v.q, wu) : 1); if (v.abs) x = Math.abs(x); if (v.min0 && x < 0) { stop = { v: v, m: nameOf(v) + ' ' + X.neg + ' ' + sym(v) + '.' }; return; } g[v.id] = x; n++; });
       if (!stop && !n) stop = { m: X.none };
-      if (stop) { if (talk) { say(stop.m); var e = stop.v && document.getElementById(uid(stop.v.id)); if (e) { e.classList.add('sx-bad'); e.focus(); } } return null; }
-      var r = engine(K).solve(g, s.find); r.given = g; r.K = K; r.find = s.find; r.kind = kind; return r;
+      if (stop) { if (talk) { say(stop.m); var e = stop.v && document.getElementById(uid(stop.v.id)); if (e) { e.classList.add('sx-bad'); e.focus({ preventScroll: true }); } } return null; }
+      var r = engine(K).solve(g, s.find); r.given = g; r.K = K; K.wu = wu || null; r.find = s.find; r.kind = kind; return r;
     }
     function solve() {
       var r = work(true); res = null; if (!r) { show(); return null; }
       var X = TX[L], names = function (a) { return '<ul style="margin:4px 0 0;padding-inline-start:20px">' + a.map(function (v) { return '<li>' + sym(v) + ' ' + esc(nameOf(v)) + '</li>'; }).join('') + '</ul>'; };
-      if (r.err) { show(); if (r.err === 'clash') say(X.clash + ' ' + bd(sy(r.c.q.e.t)) + '<br>' + bd(fmt(r.c.l, 3) + ' ≠ ' + fmt(r.c.r, 3))); else if (r.err === 'cant') say(X.cant + (r.no && r.no !== true ? ' ' + iso(T(r.no)) : '')); else say(X[r.err] + names(r.vars.slice(0, 7))); return r; }
+      if (r.err) { show(); if (r.err === 'clash') say(X.clash + ' ' + bd(sy(r.c.q.e.t)) + '<br>' + bd(fmt(r.c.l, 3) + ' ≠ ' + fmt(r.c.r, 3))); else if (r.err === 'cant' && r.no && r.no.ask) say(iso(T(r.no)), true); else if (r.err === 'cant') say(X.cant + (r.no && r.no !== true ? ' ' + iso(T(r.no)) : '')); else say(X[r.err] + names(r.vars.slice(0, 7))); return r; }
       say(''); res = r; show(); if (O.onSolve) O.onSolve(kind, r.sols, r.K, r.find);
       var top = out.closest('.panel'), o = out.getBoundingClientRect(); if (innerWidth < 860 || !top) out.scrollIntoView({ block: 'start', behavior: 'smooth' }); else top.scrollTo({ top: top.scrollTop + o.top - top.getBoundingClientRect().top - 8, behavior: 'smooth' });
       return r;
     }
     function show() {
       if (!out) return; if (!res) { out.hidden = true; out.innerHTML = ''; return; }
-      var K = res.K, X = TX[L], F = K.vars.find(function (v) { return v.id === res.find; }), V = {}, u = unitOf(F), f = fac(F.q, u), S = res.sols, h; K.vars.forEach(function (v) { V[v.id] = v; });
-      var w = function (v, id, n) { var q = V[id].q; return fmt(v, n) + (q && UN[q] ? ' ' + si(q) : ''); };
+      var K = res.K, X = TX[L], F = K.vars.find(function (v) { return v.id === res.find; }), V = {}, wq = function (q) { return K.wu && q === K.own ? K.wu : si(q); }, u = unitOf(F), f = fac(F.q, u) / fac(F.q, wq(F.q)), S = res.sols, h; K.vars.forEach(function (v) { V[v.id] = v; });
+      var w = function (v, id, n) { var q = V[id].q; return put(fmt(v, n), q && UN[q] ? wq(q) : ''); };
       out.hidden = false; out.dir = L === 'ar' ? 'rtl' : 'ltr'; out.lang = L;
-      var vals = S.map(function (s) { return fmt(s.k[F.id] / f, 3) + ' ' + u; });
+      var vals = S.map(function (s) { return put(fmt(s.k[F.id] / f, 3), u); });
       h = '<h2>' + X.ans + '</h2><p class="sx-ans">' + bd(sy(F.s) + ' = ' + vals[0]) + vals.slice(1).map(function (v) { return ' ' + X.or + ' ' + bd(v); }).join('') + '<small>' + esc(nameOf(F)) + '</small></p>';
       h += '<div class="sx-btns"><button class="btn" type="button" id="exWatch">' + X.watch + '</button></div>';
       var notes = [], zs = res.used.filter(function (x) { return !x.a.why; }); if (zs.length) notes.push(iso(X.zero) + ' ' + zs.map(function (x) { return bd(sy(V[x.a.id].s)); }).join(L === 'ar' ? '، ' : ', '));
       res.used.forEach(function (x) { if (x.a.why) notes.push(iso(T(x.a.why)) + ' ' + bd(sy(V[x.a.id].s) + ' = ' + w(x.v, x.a.id))); });
       if (res.dropped && S.length === 1) notes.push(X.keep + ' ' + bd(sy(F.s) + ' = ' + vals[0]) + '. ' + (kind.drop ? iso(T(kind.drop)) : X.time));
-      (kind.note ? kind.note(S, L, res.find, K) || [] : []).forEach(function (n) { notes.push(iso(n)); });
+      (kind.note ? kind.note(S, L, res.find, K, res.given) || [] : []).forEach(function (n) { notes.push(iso(n)); });
       h += notes.map(function (n) { return '<p class="sx-note">' + n + '</p>'; }).join('');
       /* 1: what we know, in SI */
-      h += '<ol class="sx-steps"><li><b>' + X.know + '</b>' + Object.keys(res.given).map(function (id) { var v = V[id], t = textOf(v), un = unitOf(v), p = parse(t, v.q), a = fmt(p.v, 6) + ' ' + (p.unit || un); return '<span class="sx-eq">' + sy(v.s) + (v.part ? ' (' + v.part + ')' : '') + ' = ' + (fac(v.q, p.unit || un) === 1 || p.v === 0 ? fmt(p.v, 6) + ' ' + si(v.q) : a + ' = ' + w(res.given[id], id)) + '</span>'; }).join('') + '</li>';
+      h += '<ol class="sx-steps"><li><b>' + X.know + '</b>' + Object.keys(res.given).map(function (id) { var v = V[id], t = textOf(v), un = unitOf(v), p = parse(t, v.q), a = put(fmt(p.v, 6), p.unit || un); return '<span class="sx-eq">' + sy(v.s) + (v.part ? ' (' + v.part + ')' : '') + ' = ' + (fac(v.q, p.unit || un) === fac(v.q, wq(v.q)) || p.v === 0 ? put(fmt(p.v, 6), wq(v.q)) : a + ' = ' + w(res.given[id], id)) + '</span>'; }).join('') + '</li>';
       /* the steps; two answers are written side by side */
       S[0].steps.forEach(function (t, i) { var same = S.filter(function (s) { return s.steps[i] && s.steps[i].u === t.u && s.steps[i].q === t.q; }), list = []; same.forEach(function (s) { if (!list.some(function (x) { return x.v === s.steps[i].v && x.r.n === s.steps[i].r.n; })) list.push(s.steps[i]); });
         var v = V[t.u]; if (t.as) { h += '<li><b>' + esc(nameOf(v)) + '</b>' + iso(T(t.as.why)) + '<span class="sx-eq r">' + sy(v.s) + ' = ' + w(t.v, t.u) + '</span></li>'; return; }
-        var tx = t.q.e.t, vs = t.q.e.sy && t.q.e.sy[t.u] || v.s; h += '<li><b>' + esc(nameOf(v)) + '</b><span class="sx-eq">' + sy(tx) + '</span>'; var one = list.every(function (x) { return x.r.n === list[0].r.n; });
-        if (t.r.f && t.r.f !== tx.split(' = ')[1]) h += '<span class="sx-eq">' + sy(vs) + ' = ' + sy(t.r.f) + '</span>'; else if (tx.split(' = ')[0] !== vs && t.r.f) h += '<span class="sx-eq">' + sy(vs) + ' = ' + sy(t.r.f) + '</span>';
-        if (t.r.mid) h += '<span class="sx-eq">' + sy(t.r.mid) + '</span>';
-        if (one) h += '<span class="sx-eq">' + sy(vs) + ' = ' + t.r.n + '</span><span class="sx-eq r">' + sy(vs) + ' = ' + list.map(function (x) { return w(x.v, t.u); }).join(' ' + (L === 'ar' ? 'or' : X.or) + ' ') + '</span>';
+        var tx = t.q.e.t, vs = t.q.e.sy && t.q.e.sy[t.u] || v.s, is = t.r.eq ? '' : sy(vs) + ' = ';   // eq: the line is an equation to solve, not "x = …"
+         h += '<li><b>' + esc(nameOf(v)) + '</b><span class="sx-eq">' + sy(tx) + '</span>'; var one = list.every(function (x) { return x.r.n === list[0].r.n; });
+        if (t.r.f && t.r.f !== tx.split(' = ')[1]) h += '<span class="sx-eq">' + is + sy(t.r.f) + '</span>'; else if (tx.split(' = ')[0] !== vs && t.r.f) h += '<span class="sx-eq">' + sy(vs) + ' = ' + sy(t.r.f) + '</span>';
+        if (t.r.mid) h += t.r.mid.en ? '<p>' + iso(T(t.r.mid)) + '</p>' : '<span class="sx-eq">' + sy(t.r.mid) + '</span>';
+        if (one) h += '<span class="sx-eq">' + is + t.r.n + '</span><span class="sx-eq r">' + sy(vs) + ' = ' + list.map(function (x) { return w(x.v, t.u); }).join(' ' + (L === 'ar' ? 'or' : X.or) + ' ') + '</span>';
         else list.forEach(function (x) { h += '<span class="sx-eq">' + sy(vs) + ' = ' + x.r.n + '</span><span class="sx-eq r">' + sy(vs) + ' = ' + w(x.v, t.u) + '</span>'; }); h += '</li>'; });
       if (f !== 1 && S[0].k[F.id] !== 0) h += '<li><b>' + X.want + '</b><span class="sx-eq r">' + S.map(function (s, i) { return w(s.k[F.id], F.id) + ' = ' + vals[i]; }).join('<br>') + '</span></li>';
       out.innerHTML = h + '</ol>'; var box = document.getElementById(uid(F.id)); if (box && box.disabled) box.value = fmt(S[0].k[F.id] / f, 3) + (S.length > 1 ? ' …' : '');

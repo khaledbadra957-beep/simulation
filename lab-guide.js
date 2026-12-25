@@ -487,7 +487,7 @@
     'roller-coaster-lab.html': {"intro": "[data-tab=\"ride\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ride\"]"},
     'motion-graphs-lab.html': {"intro": "[data-tab=\"road\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
     'forces-lab.html': {"intro": "[data-tab=\"push\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
-    'ramp-friction-lab.html': {"intro": "[data-tab=\"floor\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ramp\"]"},
+    'ramp-friction-lab.html': {"intro": "[data-tab=\"floor\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
     'projectile-circular-lab.html': {"intro": "[data-tab=\"launch\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"circle\"]"},
     'momentum-lab.html': {"intro": "[data-tab=\"stop\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"track\"]"},
     'optics-lab.html': {"intro": "[data-tab=\"mirrors\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"lenses\"]"},
@@ -914,6 +914,13 @@
       ['Fill every white box, then press Check my table.', 'املأ كل المربعات البيضاء، ثم اضغط \u2066Check my table\u2069.'],
       ['Stuck? Press Show the “During” row.', 'هل تحتاج إلى مساعدة؟ اضغط \u2066Show the “During” row\u2069.'],
       ['Red boxes are wrong. Fix them and check again.', 'المربعات الحمراء خاطئة. صحّحها ثم تحقّق مرة أخرى.']
+    ] },
+    'ramp-friction-lab.html': { ex: [
+      ['Choose the kind of exercise and what happens in it.', 'اختر نوع التمرين وما الذي يحدث فيه.'],
+      ['Choose what to find. Type the numbers you know and leave the rest blank.', 'اختر الكمية المطلوبة. اكتب الأعداد التي تعرفها واترك الباقي فارغًا.'],
+      ['Type an angle in degrees. A direction can also be “40 N of W” or “west”.', 'اكتب الزاوية بالدرجات. يمكن أيضًا كتابة الاتجاه «40 شمال الغرب» أو «غرب».'],
+      ['Press Solve it. Read the steps and look at the arrows.', 'اضغط «حُلّ التمرين». اقرأ الخطوات وانظر إلى الأسهم.'],
+      ['Press Example to see how an exercise is typed.', 'اضغط «مثال» لترى كيف يُكتب التمرين.']
     ] },
     'forces-lab.html': { ex: [
       ['Choose the kind of exercise, then choose what to find.', 'اختر نوع التمرين، ثم اختر الكمية المطلوبة.'],
