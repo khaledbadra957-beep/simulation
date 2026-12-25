@@ -379,41 +379,11 @@ const GEN=[
 
 /* ======================= YOUR EXERCISE =======================
    The equations and the kinds of exercise. solve-kit.js finds the way through them. SI units inside. */
-const quad=(a,b,c)=>{if(Math.abs(a)<1e-14)return Math.abs(b)<1e-14?null:[-c/b];const d=b*b-4*a*c,z=1e-10*(b*b+Math.abs(4*a*c));if(d<-z)return [];const r=Math.sqrt(Math.max(0,d));return [(-b+r)/(2*a),(-b-r)/(2*a)].sort((p,q)=>p-q)};
-const fN=v=>SolveKit.fmt(v,3);
-const pm=v=>v===0?[0]:[v,-v];
-function noReach(vi,a,dx,down){const s=vi*vi/(2*Math.abs(a));return down?{en:`The ball only rises ${fN(s)} m, so it never gets to Δy = ${fN(dx)} m.`,ar:`ترتفع الكرة ${fN(s)} m فقط، فلا تصل إلى Δy = ${fN(dx)} m.`}:
- {en:`It stops after ${fN(s)} m and turns back, so it never gets to Δx = ${fN(dx)} m.`,ar:`يتوقف الجسم بعد ${fN(s)} m ثم يعود، فلا يصل إلى Δx = ${fN(dx)} m.`}}
-/* constant acceleration. m = names of the variables of one part of a trip */
-function accEqs(m,part){const e=(t,v,r,s)=>({t,v,r,s,m,part});return [
- e('v_f = v_i + at',['vf','vi','a','t'],k=>[k.vf,k.vi+k.a*k.t,Math.abs(k.vi)],{
-  vf:(k,N)=>({f:'v_i + at',n:`${N('vi')} + ${N('a')} × ${N('t')}`,v:[k.vi+k.a*k.t]}),
-  vi:(k,N)=>({f:'v_f − at',n:`${N('vf')} − ${N('a')} × ${N('t')}`,v:[k.vf-k.a*k.t]}),
-  a:(k,N)=>k.t?{f:'(v_f − v_i) ÷ t',n:`(${N('vf')} − ${N('vi')}) ÷ ${N('t')}`,v:[(k.vf-k.vi)/k.t]}:null,
-  t:(k,N)=>k.a?{f:'(v_f − v_i) ÷ a',n:`(${N('vf')} − ${N('vi')}) ÷ ${N('a')}`,v:[(k.vf-k.vi)/k.a]}:Math.abs(k.vf-k.vi)>1e-9?{v:[],no:{en:'With a = 0 the velocity cannot change.',ar:'عندما يكون a = 0 لا يمكن أن تتغير السرعة.'}}:null}),
- e('Δx = v_i t + ½at²',['dx','vi','a','t'],k=>[k.dx,k.vi*k.t+.5*k.a*k.t*k.t,Math.abs(k.vi*k.t)],{
-  dx:(k,N)=>({f:'v_i t + ½at²',n:`${N('vi')} × ${N('t')} + ½ × ${N('a')} × ${N('t')}²`,v:[k.vi*k.t+.5*k.a*k.t*k.t]}),
-  vi:(k,N)=>k.t?{f:'(Δx − ½at²) ÷ t',n:`(${N('dx')} − ½ × ${N('a')} × ${N('t')}²) ÷ ${N('t')}`,v:[(k.dx-.5*k.a*k.t*k.t)/k.t]}:null,
-  a:(k,N)=>k.t?{f:'2(Δx − v_i t) ÷ t²',n:`2 × (${N('dx')} − ${N('vi')} × ${N('t')}) ÷ ${N('t')}²`,v:[2*(k.dx-k.vi*k.t)/(k.t*k.t)]}:null,
-  t:(k,N)=>{if(!k.a)return k.vi?{f:'Δx ÷ v_i',n:`${N('dx')} ÷ ${N('vi')}`,v:[k.dx/k.vi]}:null;
-   if(!k.vi)return k.dx/k.a<0?{v:[],no:{en:'From rest it moves the same way as a. Check the signs of Δx and a.',ar:'من السكون يتحرك الجسم باتجاه a. راجع إشارتي Δx و a.'}}:{f:'√(2Δx ÷ a)',n:`√(2 × ${N('dx')} ÷ ${N('a')})`,v:[Math.sqrt(2*k.dx/k.a)]};
-   const v=quad(.5*k.a,k.vi,-k.dx);return v.length?{f:'(−v_i ± √(v_i² + 2aΔx)) ÷ a',n:`(−${N('vi')} ± √(${N('vi')}² + 2 × ${N('a')} × ${N('dx')})) ÷ ${N('a')}`,v}:{v,no:noReach(k.vi,k.a,k.dx)}}}),
- e('v_f² = v_i² + 2aΔx',['vf','vi','a','dx'],k=>[k.vf*k.vf,k.vi*k.vi+2*k.a*k.dx,k.vi*k.vi],{
-  vf:(k,N)=>{const d=k.vi*k.vi+2*k.a*k.dx;return d<-1e-9*(k.vi*k.vi+1e-9)?{v:[],no:noReach(k.vi,k.a,k.dx)}:{f:'±√(v_i² + 2aΔx)',n:`±√(${N('vi')}² + 2 × ${N('a')} × ${N('dx')})`,v:pm(Math.sqrt(Math.max(0,d)))}},
-  vi:(k,N)=>{const d=k.vf*k.vf-2*k.a*k.dx;return d<-1e-9*(k.vf*k.vf+1e-9)?{v:[],no:{en:'The final velocity is too small for this distance and acceleration.',ar:'السرعة النهائية أصغر من الممكن لهذه المسافة وهذا التسارع.'}}:{f:'±√(v_f² − 2aΔx)',n:`±√(${N('vf')}² − 2 × ${N('a')} × ${N('dx')})`,v:pm(Math.sqrt(Math.max(0,d)))}},
-  a:(k,N)=>k.dx?{f:'(v_f² − v_i²) ÷ (2Δx)',n:`(${N('vf')}² − ${N('vi')}²) ÷ (2 × ${N('dx')})`,v:[(k.vf*k.vf-k.vi*k.vi)/(2*k.dx)]}:null,
-  dx:(k,N)=>k.a?{f:'(v_f² − v_i²) ÷ (2a)',n:`(${N('vf')}² − ${N('vi')}²) ÷ (2 × ${N('a')})`,v:[(k.vf*k.vf-k.vi*k.vi)/(2*k.a)]}:null}),
- e('Δx = ½(v_i + v_f)t',['dx','vi','vf','t'],k=>[k.dx,.5*(k.vi+k.vf)*k.t,.5*(Math.abs(k.vi)+Math.abs(k.vf))*k.t],{
-  dx:(k,N)=>({f:'½(v_i + v_f)t',n:`½ × (${N('vi')} + ${N('vf')}) × ${N('t')}`,v:[.5*(k.vi+k.vf)*k.t]}),
-  t:(k,N)=>k.vi+k.vf?{f:'2Δx ÷ (v_i + v_f)',n:`2 × ${N('dx')} ÷ (${N('vi')} + ${N('vf')})`,v:[2*k.dx/(k.vi+k.vf)]}:null,
-  vi:(k,N)=>k.t?{f:'2Δx ÷ t − v_f',n:`2 × ${N('dx')} ÷ ${N('t')} − ${N('vf')}`,v:[2*k.dx/k.t-k.vf]}:null,
-  vf:(k,N)=>k.t?{f:'2Δx ÷ t − v_i',n:`2 × ${N('dx')} ÷ ${N('t')} − ${N('vi')}`,v:[2*k.dx/k.t-k.vi]}:null})]}
+const {quad,pm,sqr0,noReach,accEqs,diffEq,V_,two,REST,SIGN,twoNote,nice,lab_,postLabel}=SolvePhys,fN=v=>SolveKit.fmt(v,3);
 function constEq(m,part){return {t:'Δx = vt',v:['dx','v','t'],m,part,r:k=>[k.dx,k.v*k.t],s:{
  dx:(k,N)=>({f:'vt',n:`${N('v')} × ${N('t')}`,v:[k.v*k.t]}),
  v:(k,N)=>k.t?{f:'Δx ÷ t',n:`${N('dx')} ÷ ${N('t')}`,v:[k.dx/k.t]}:null,
  t:(k,N)=>k.v?{f:'Δx ÷ v',n:`${N('dx')} ÷ ${N('v')}`,v:[k.dx/k.v]}:k.dx?{v:[],no:{en:'With v = 0 it never gets there.',ar:'عندما تكون v = 0 لا يصل الجسم أبدًا.'}}:null}}}
-const diffEq=(t,d,f,i,ds,fs,is)=>({t,v:[d,f,i],r:k=>[k[d],k[f]-k[i],Math.abs(k[f])],s:{
- [d]:(k,N)=>({f:`${fs} − ${is}`,n:`${N(f)} − ${N(i)}`,v:[k[f]-k[i]]}),[f]:(k,N)=>({f:`${is} + ${ds}`,n:`${N(i)} + ${N(d)}`,v:[k[i]+k[d]]}),[i]:(k,N)=>({f:`${fs} − ${ds}`,n:`${N(f)} − ${N(d)}`,v:[k[f]-k[d]]})}});
 const posEq=diffEq('Δx = x_f − x_i','dx','xf','xi','Δx','x_f','x_i');
 const fallEqs=[
  {t:'v_f = v_i − gt',v:['vf','vi','g','t'],r:k=>[k.vf,k.vi-k.g*k.t,Math.abs(k.vi)],s:{
@@ -427,8 +397,8 @@ const fallEqs=[
    if(!k.vi)return k.dy>0?{v:[],no:{en:'A dropped ball goes down, so Δy must be negative.',ar:'الكرة المتروكة تنزل، لذلك تكون Δy سالبة.'}}:{f:'√(−2Δy ÷ g)',n:`√(−2 × ${N('dy')} ÷ ${N('g')})`,v:[Math.sqrt(-2*k.dy/k.g)]};
    const v=quad(-.5*k.g,k.vi,-k.dy);return v.length?{f:'(v_i ± √(v_i² − 2gΔy)) ÷ g',n:`(${N('vi')} ± √(${N('vi')}² − 2 × ${N('g')} × ${N('dy')})) ÷ ${N('g')}`,v}:{v,no:noReach(k.vi,k.g,k.dy,1)}}}},
  {t:'v_f² = v_i² − 2gΔy',v:['vf','vi','g','dy'],r:k=>[k.vf*k.vf,k.vi*k.vi-2*k.g*k.dy,k.vi*k.vi],s:{
-  vf:(k,N)=>{const d=k.vi*k.vi-2*k.g*k.dy;return d<-1e-9*(k.vi*k.vi+1e-9)?{v:[],no:noReach(k.vi,k.g,k.dy,1)}:{f:'±√(v_i² − 2gΔy)',n:`±√(${N('vi')}² − 2 × ${N('g')} × ${N('dy')})`,v:pm(Math.sqrt(Math.max(0,d)))}},
-  vi:(k,N)=>{const d=k.vf*k.vf+2*k.g*k.dy;return d<-1e-9*(k.vf*k.vf+1e-9)?{v:[],no:{en:'It must hit faster than this after such a long fall.',ar:'بعد هذا السقوط الطويل يجب أن تكون السرعة النهائية أكبر.'}}:{f:'±√(v_f² + 2gΔy)',n:`±√(${N('vf')}² + 2 × ${N('g')} × ${N('dy')})`,v:pm(Math.sqrt(Math.max(0,d)))}},
+  vf:(k,N)=>{const d=k.vi*k.vi-2*k.g*k.dy;return d<-1e-9*(k.vi*k.vi+1e-9)?{v:[],no:noReach(k.vi,k.g,k.dy,1)}:{f:'±√(v_i² − 2gΔy)',n:`±√(${N('vi')}² − 2 × ${N('g')} × ${N('dy')})`,v:pm(sqr0(d,k.vi*k.vi))}},
+  vi:(k,N)=>{const d=k.vf*k.vf+2*k.g*k.dy;return d<-1e-9*(k.vf*k.vf+1e-9)?{v:[],no:{en:'It must hit faster than this after such a long fall.',ar:'بعد هذا السقوط الطويل يجب أن تكون السرعة النهائية أكبر.'}}:{f:'±√(v_f² + 2gΔy)',n:`±√(${N('vf')}² + 2 × ${N('g')} × ${N('dy')})`,v:pm(sqr0(d,k.vf*k.vf))}},
   g:(k,N)=>k.dy?{f:'(v_i² − v_f²) ÷ (2Δy)',n:`(${N('vi')}² − ${N('vf')}²) ÷ (2 × ${N('dy')})`,v:[(k.vi*k.vi-k.vf*k.vf)/(2*k.dy)]}:null,
   dy:(k,N)=>k.g?{f:'(v_i² − v_f²) ÷ (2g)',n:`(${N('vi')}² − ${N('vf')}²) ÷ (2 × ${N('g')})`,v:[(k.vi*k.vi-k.vf*k.vf)/(2*k.g)]}:null}},
  {t:'Δy = ½(v_i + v_f)t',v:['dy','vi','vf','t'],r:k=>[k.dy,.5*(k.vi+k.vf)*k.t,.5*(Math.abs(k.vi)+Math.abs(k.vf))*k.t],s:{
@@ -469,15 +439,11 @@ const meetEqs=[lineEq('A'),lineEq('B'),
    const sg=(x,first)=>(x<0?(first?'−':' − '):(first?'':' + '))+SolveKit.fmt(Math.abs(x));
    return a?{f:'',mid:`${sg(a,1)}t²${sg(b)}t${sg(c)} = 0`,n:v.map(q=>SolveKit.fmt(q)).join(' or '),v}:{f:k.t0?'(x_B − x_A − v_B t_0) ÷ (v_A − v_B)':'(x_B − x_A) ÷ (v_A − v_B)',n:`(${N('xB')} − ${N('xA')}${k.t0?` − ${N('vB')} × ${N('t0')}`:''}) ÷ (${N('vA')} − ${N('vB')})`,v}}}}];
 
-const V_=(id,s,en,ar,q,x)=>Object.assign({id,s,n:{en,ar},q},x||{});
-const REST={en:'“From rest” means v_i = 0. “Stops” means v_f = 0.',ar:'«من السكون» تعني v_i = 0، و«يتوقف» تعني v_f = 0.'},SIGN={en:'Slowing down: v and a have opposite signs.',ar:'عند التباطؤ تكون إشارتا v و a مختلفتين.'};
-const two=(a,b)=>({en:a.en+' '+b.en,ar:a.ar+' '+b.ar});
 const POS=[V_('xi','x_i','Start position','موقع البداية','len',{group:'more'}),V_('xf','x_f','End position','موقع النهاية','len',{group:'more'})];
 const XI0=[{id:'xi',v:0,why:{en:'No start position is given, so we use',ar:'لم يُذكر موقع البداية، لذلك نستخدم'}}];
 const MORE={en:'Positions',ar:'المواقع'};
 /* the object turns back on the way: say so, and give the answer for a car that stays stopped */
 function turnNote(vi,a,t,L){const ts=-vi/a;if(!(vi*a<0&&t>ts*1.0001))return [];return [L==='ar'?`يتوقف الجسم عند t = ${fN(ts)} s ثم يعود. السيارة التي تكبح تبقى متوقفة عند Δx = ${fN(-vi*vi/(2*a))} m.`:`It stops at t = ${fN(ts)} s and then turns back. A braking car stays stopped at Δx = ${fN(-vi*vi/(2*a))} m.`]}
-const twoNote=(S,L,f)=>S.length<2||f==='t'?[]:[L==='ar'?`يحدث هذا مرتين: عند t = ${fN(S[0].k.t)} s وعند t = ${fN(S[1].k.t)} s.`:`This happens twice: at t = ${fN(S[0].k.t)} s and at t = ${fN(S[1].k.t)} s.`];
 const stopKind=[['none',{en:'Not used',ar:'غير مستخدم'}],['steady',{en:'Constant velocity',ar:'سرعة ثابتة'}],['acc',{en:'Speeds up or slows down',ar:'يتسارع أو يتباطأ'}],['rest',{en:'Stands still',ar:'متوقف'}]];
 function tripSetup(o){const ty=[1,2,3,4].map(i=>o['p'+i]===undefined?(i<3?'steady':'none'):o['p'+i]).map((x,i,all)=>i===0&&x==='none'?'steady':all.slice(1,i+1).includes('none')?'none':x);
  const vars=[],eqs=[],assume=[],fixed={},on=[],rests=[];let end=null;
@@ -550,8 +516,6 @@ const EXK=[
 
 /* The scene that plays any exercise. The drawing chooses its own scale, so 2 mm and 2 million km both fit. */
 let XS=null;
-const nice=(r,n)=>{const p=Math.pow(10,Math.floor(Math.log10(r/n))),q=r/n/p;return (q<1.5?1:q<3.5?2:q<7.5?5:10)*p};
-const lab_=v=>Math.abs(v)<1e-9?'0':Math.abs(v)>=1e5||Math.abs(v)<1e-3?SolveKit.fmt(v,3):String(+(+v).toPrecision(6)).replace('-','−');
 function scenario(kind,sols,K){
  const k=sols[sols.length-1].k,o=(n,x0,segs,wait)=>({n,x0,segs,wait:wait||0}),z=v=>v===undefined?0:v;let objs=[],marks=[],axis='x';
  if(kind.id==='acc'||kind.id==='const'){const vi=kind.id==='acc'?k.vi:k.v,a=kind.id==='acc'?k.a:0;if([vi,a,k.t].some(v=>v===undefined))return null;objs=[o('',z(k.xi),[{v:vi,a,T:k.t}])];marks=sols.map(s=>s.k.t)}
@@ -595,8 +559,6 @@ const EXM={
 
 /* 3D: the road is always W units long and the pole H units high; the posts carry the real numbers */
 const GX={W:62,H:40};
-function postLabel(TH,text,col,h){const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');let f=60;const set=()=>x.font='700 '+f+'px "IBM Plex Mono",monospace';set();const w=x.measureText(text).width;if(w>500){f*=500/w;set()}x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(text,256,50);
- const m=new TH.Sprite(new TH.SpriteMaterial({map:new TH.CanvasTexture(c),transparent:true,depthWrite:false}));m.scale.set(h*5.33,h,1);return m}
 const wx=v=>XS?(v-XS.lo)/XS.R*(XS.axis==='x'?GX.W:GX.H):0;
 function exCar(TH,color,grp){const car=new TH.Group(),bm=new TH.MeshStandardMaterial({color,roughness:.4}),body=new TH.Mesh(new TH.BoxGeometry(4,1,1.9),bm);body.position.y=.8;car.add(body);const cab=new TH.Mesh(new TH.BoxGeometry(2,.8,1.7),new TH.MeshStandardMaterial({color:0x13232b,roughness:.3}));cab.position.set(-.3,1.65,0);car.add(cab);
  const wg=new TH.CylinderGeometry(.42,.42,.3,14),wm=new TH.MeshStandardMaterial({color:0x222222}),wheels=[];[[-1.3,.9],[1.3,.9],[-1.3,-.9],[1.3,-.9]].forEach(([a,b])=>{const w=new TH.Mesh(wg,wm);w.rotation.x=Math.PI/2;w.position.set(a,.42,b);car.add(w);wheels.push(w)});car.scale.setScalar(1.35);grp.add(car);

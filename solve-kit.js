@@ -17,7 +17,10 @@
     len: [['m', 1], ['km', 1e3], ['cm', .01], ['mm', .001], ['ft', .3048], ['mi', 1609.344]],
     time: [['s', 1], ['min', 60], ['h', 3600], ['ms', .001]],
     vel: [['m/s', 1], ['km/h', 1 / 3.6], ['cm/s', .01], ['km/s', 1e3], ['mi/h', .44704]],
-    acc: [['m/s²', 1], ['km/h/s', 1 / 3.6], ['cm/s²', .01]]
+    acc: [['m/s²', 1], ['km/h/s', 1 / 3.6], ['cm/s²', .01]],
+    mass: [['kg', 1], ['g', .001], ['mg', 1e-6], ['t', 1e3]],
+    force: [['N', 1], ['kN', 1e3], ['MN', 1e6], ['mN', .001], ['lb', 4.448222]],
+    grav: [['m/s²', 1], ['N/kg', 1]]
   };
   var TX = {
     en: { h: 'Your exercise', kind: 'Kind of exercise', find: 'Find', eg: 'Example', clear: 'Clear', solve: 'Solve it', ans: 'Answer', watch: 'Watch it', know: 'What we know', fill: 'Type what you know. Leave the rest blank.',
@@ -57,7 +60,7 @@
   var SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
   /* a number for people: 4 significant figures inside the work, 3 in the answer, no useless zeros */
   function fmt(v, n) {
-    n = n || 4; if (!isFinite(v)) return '–'; if (Math.abs(v) < 1e-12) return '0'; var a = Math.abs(v), s;
+    n = n || 4; if (!isFinite(v)) return '–'; if (Math.abs(v) < 1e-60) return '0'; var a = Math.abs(v), s;
     if (a >= 1e6 || a < 1e-3) { var e = Math.floor(Math.log10(a)), m = v / Math.pow(10, e); m = +m.toFixed(n - 1); if (Math.abs(m) >= 10) { m /= 10; e++; } s = m + ' × 10' + String(e).replace('-', '⁻').replace(/\d/g, function (d) { return SUP[+d]; }); }
     else s = a >= 1000 ? String(n > 3 ? +v.toFixed(1) : Math.round(v)) : String(+v.toPrecision(n));
     return s.replace(/-/g, '−');
@@ -68,8 +71,9 @@
     s = s.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).replace(/٫/g, '.').replace(/٬/g, '').replace(/[−–]/g, '-').replace(/،/g, ',');
     s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, function (m, i, all) { return /10$/.test(all.slice(0, i)) ? '^' + m.replace(/⁻/g, '-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, function (d) { return SUP.indexOf(d); }) : m; });
     var unit = null, m = /^([-+]?[\d.,\s]*(?:[x×*·]\s*10\s*\^?\s*[-+]?\d+|e[-+]?\d+)?(?:\s*\/\s*\d+)?)\s*([A-Za-zμ].*)?$/i.exec(s); if (!m) return { bad: true };
-    if (m[2]) { var u = m[2].replace(/\s+/g, '').replace(/\^?2$/, '²').replace(/^(kph|kmh|km\/hr)$/i, 'km/h').replace(/^mph$/i, 'mi/h').replace(/^(sec|seconds?)$/i, 's').replace(/^(hr|hours?)$/i, 'h').replace(/^minutes?$/i, 'min').replace(/^met(er|re)s?$/i, 'm');
-      (UN[q] || []).forEach(function (x) { if (x[0].toLowerCase() === u.toLowerCase()) unit = x[0]; }); if (!unit) return { bad: true }; }
+    if (m[2]) { var u = m[2].replace(/\s+/g, '').replace(/\^?2$/, '²').replace(/^(kph|kmh|km\/hr)$/i, 'km/h').replace(/^mph$/i, 'mi/h').replace(/^(sec|seconds?)$/i, 's').replace(/^(hr|hours?)$/i, 'h').replace(/^minutes?$/i, 'min').replace(/^met(er|re)s?$/i, 'm').replace(/^newtons?$/i, 'N').replace(/^kilograms?$|^kgs$/i, 'kg').replace(/^grams?$/i, 'g').replace(/^(tons?|tonnes?)$/i, 't').replace(/^lbf$/i, 'lb');
+      (UN[q] || []).forEach(function (x) { if (x[0].toLowerCase() === u.toLowerCase() && unit !== u) unit = x[0]; });   // the exact letters win: mN is not MN
+      if (!unit) return { bad: true }; }
     var n = m[1].replace(/\s/g, ''); n = /^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(n) ? n.replace(/,/g, '') : n.replace(/,/g, '.');
     n = n.replace(/[x×*·]10\^?([-+]?\d+)/i, 'e$1'); var fr = n.split('/'), v = fr.length === 2 ? Number(fr[0]) / Number(fr[1]) : Number(n);
     return n === '' || !isFinite(v) ? { bad: true } : { v: v, unit: unit };
@@ -83,7 +87,7 @@
     function local(q, k) { var o = {}; q.e.v.forEach(function (b, i) { o[b] = k[q.ids[i]]; }); return o; }
     function run(q, id, k) { var b = q.e.v[q.ids.indexOf(id)], fn = q.e.s[b]; if (!fn) return null; var o = local(q, k);
       var r = fn(o, function (x) { var v = o[x], t = fmt(v); return v < 0 || t.indexOf('×') > 0 ? '(' + t + ')' : t; }); if (!r) return null;
-      r.v = r.v.filter(function (v, i, a) { return isFinite(v) && !a.slice(0, i).some(function (w) { return near(v, w); }); }).map(function (v) { return Math.abs(v) < 1e-13 ? 0 : v; }); return r; }
+      r.v = r.v.filter(function (v, i, a) { return isFinite(v) && !a.slice(0, i).some(function (w) { return near(v, w); }); }).map(function (v) { return Math.abs(v) < 1e-13 && !(r.f && !/[−±]/.test(r.f)) ? 0 : v; }); return r; }   // a tiny rest of a subtraction is 0; a tiny product or quotient is a real answer
     function near(a, b) { return Math.abs(a - b) <= 1e-9 * Math.max(1e-6, Math.abs(a), Math.abs(b)); }
     function open(k, tried) { var out = []; eqs.forEach(function (q, i) { var u = q.ids.filter(function (id) { return k[id] === undefined; }); if (u.length === 1 && q.e.s[q.e.v[q.ids.indexOf(u[0])]] && !(tried && tried[i])) out.push({ q: q, u: u[0], i: i }); }); return out; }
     function add(st, c, r, v) { var k = Object.assign({}, st.k); k[c.u] = v; return { k: k, steps: st.steps.concat([{ q: c.q, u: c.u, r: r, v: v }]), no: st.no }; }
@@ -248,5 +252,5 @@
     return { render: render, solve: solve, example: example, get result() { return res; }, get kind() { return kind; }, state: ST, setKind: function (id) { kind = O.kinds.find(function (k) { return k.id === id; }) || kind; res = null; form(); show(); } };
   }
 
-  window.SolveKit = { create: create, engine: engine, parse: parse, fmt: fmt, units: UN };
+  window.SolveKit = { create: create, engine: engine, parse: parse, fmt: function (v, n) { return Math.abs(v) < 1e-12 ? '0' : fmt(v, n); }, units: UN };
 })();

@@ -486,7 +486,7 @@
     'work-machines-lab.html': {"intro": "[data-tab=\"work\"]", "game": "[data-tab=\"chal\"]"},
     'roller-coaster-lab.html': {"intro": "[data-tab=\"ride\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ride\"]"},
     'motion-graphs-lab.html': {"intro": "[data-tab=\"road\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
-    'forces-lab.html': {"intro": "[data-tab=\"push\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"push\"]"},
+    'forces-lab.html': {"intro": "[data-tab=\"push\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
     'ramp-friction-lab.html': {"intro": "[data-tab=\"floor\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ramp\"]"},
     'projectile-circular-lab.html': {"intro": "[data-tab=\"launch\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"circle\"]"},
     'momentum-lab.html': {"intro": "[data-tab=\"stop\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"track\"]"},
@@ -914,6 +914,13 @@
       ['Fill every white box, then press Check my table.', 'املأ كل المربعات البيضاء، ثم اضغط \u2066Check my table\u2069.'],
       ['Stuck? Press Show the “During” row.', 'هل تحتاج إلى مساعدة؟ اضغط \u2066Show the “During” row\u2069.'],
       ['Red boxes are wrong. Fix them and check again.', 'المربعات الحمراء خاطئة. صحّحها ثم تحقّق مرة أخرى.']
+    ] },
+    'forces-lab.html': { ex: [
+      ['Choose the kind of exercise, then choose what to find.', 'اختر نوع التمرين، ثم اختر الكمية المطلوبة.'],
+      ['Type the numbers you know, in any unit. Leave the rest blank.', 'اكتب الأعداد التي تعرفها بأي وحدة، واترك الباقي فارغًا.'],
+      ['Read the line above the boxes. It says which direction is positive.', 'اقرأ السطر الموجود فوق الخانات. يوضح لك الاتجاه الموجب.'],
+      ['Press Solve it. Read the steps and look at the force arrows.', 'اضغط «حُلّ التمرين». اقرأ الخطوات وانظر إلى أسهم القوى.'],
+      ['Press Example to see how an exercise is typed.', 'اضغط «مثال» لترى كيف يُكتب التمرين.']
     ] },
     'motion-graphs-lab.html': { ex: [
       ['Choose the kind of exercise, then choose what to find.', 'اختر نوع التمرين، ثم اختر الكمية المطلوبة.'],
