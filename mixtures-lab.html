@@ -342,12 +342,15 @@ const LRI=s=>{const t=String(s);return '\u2066\u200e'+(t.length<24?t.replace(/ /
 const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const htmlLri=s=>escH(s).replace(/\u2066\u200e?([^\u2069]+?)\u200e?\u2069/g,(_,m)=>{const c=m.replace(/\u00a0/g,' ');return `<bdi dir="ltr"${c.length<24?' style="white-space:nowrap"':''}>${c}</bdi>`});
 const BDI=s=>{const t=String(s);return '<bdi dir="ltr"'+(t.length<24?' style="white-space:nowrap"':'')+'>'+t+'</bdi>'};
+const calcLtr=t=>`<div class="t-calc" dir="ltr" style="text-align:left">${t}</div>`;
+const calcRtl=h=>`<div class="t-calc" dir="rtl" style="text-align:right;font-family:Tahoma,'Noto Sans Arabic',sans-serif;line-height:1.65">${h}</div>`;
 const AR_FONT='Tahoma,"Noto Sans Arabic",sans-serif';
 const txtD=(x,s,a,b,col,size=12,align='left',base='alphabetic',wt=500,fam='"IBM Plex Mono",monospace',dir='ltr')=>{
  x.save();x.direction=dir;txt(x,s,a,b,col,size,align,base,wt,fam);x.restore();
 };
 const SCREEN_AR={intro:'مقدمة',sep:'فصل مخلوط',chrom:'الكروماتوغرافيا',ex:'تمرين',chal:'التحدي'};
 const SCREEN_EN={intro:'Intro',sep:'Separate',chrom:'Chromatography',ex:'Exercise',chal:'Challenge'};
+const TAB_EN={sep:'Separate a mixture',chrom:'Chromatography',ex:'Exercise',chal:'Challenge'};
 const LP_TXT=[
  ['app','Apparatus','الأداة','Shows the step you chose: beaker, magnet, filter funnel, evaporating dish or distillation set.','تُظهر الخطوة التي اخترتها: كأس أو مغناطيس أو قمع ترشيح أو جفنة تبخير أو جهاز تقطير.','The middle of the picture.','منتصف الصورة.','Where is the separation happening?','أين يحدث الفصل؟'],
  ['shelf','Recovered parts','المواد المستعادة','Each part you separate goes here with its mass. They should add up to the starting mass.','تُوضع هنا كل مادة تفصلها مع كتلتها. يجب أن يساوي مجموعها الكتلة الأصلية.','The boxes on the side.','المربعات على الجانب.','Where are the separated substances?','أين توجد المواد المفصولة؟']
@@ -411,12 +414,12 @@ function translateLpPanel(){
   panel.querySelectorAll('button').forEach(b=>{
    const t=b.textContent.trim();
    if(b.hasAttribute('data-x'))b.textContent=A?'إغلاق':'Close';
-   else if(b.hasAttribute('data-pv'))b.textContent=A?'السابق ←':'← Back';
-   else if(b.hasAttribute('data-nx'))b.textContent=A?'→ التالي':'Next →';
+   else if(b.hasAttribute('data-pv'))b.textContent=A?'→ السابق':'← Back';
+   else if(b.hasAttribute('data-nx'))b.textContent=A?'التالي ←':'Next →';
    else if(b.hasAttribute('data-all'))b.textContent=A?'كل الأجزاء':'All parts';
    else if(b.hasAttribute('data-hint'))b.textContent=A?'تلميح':'Hint';
    else if(b.hasAttribute('data-skip'))b.textContent=A?'تخطٍ':'Skip';
-   else if(b.hasAttribute('data-next'))b.textContent=A?'→ التالي':'Next →';
+   else if(b.hasAttribute('data-next'))b.textContent=A?'التالي ←':'Next →';
    else if(b.hasAttribute('data-again'))b.textContent=A?'العب مرة أخرى':'Play again';
    else if(b.hasAttribute('data-lab'))b.textContent=A?'أظهر الأجزاء':'Show the parts';
    else if(b.hasAttribute('data-i')){
@@ -512,7 +515,12 @@ function syncChrome(){
  if(window.LAB&&LAB.screens){
   LAB.screens.forEach(s=>{if(names[s.id])s.name=names[s.id]});
  }
- $$('.tabs [data-tab]').forEach(b=>{const id=b.dataset.tab;if(names[id])b.textContent=names[id]});
+ if(window.LAB&&LAB.tour){
+  const tAr=[['اختر طريقة فصل','تعتمد كل طريقة على خاصية فيزيائية مختلفة، والترتيب مهم.'],['المواد المستعادة','يجب أن يعود كل غرام كما بدأ: الكتلة محفوظة.']];
+  const tEn=[['Choose a technique','Each technique uses a different physical property. The order matters.'],['Recovered','Every gram should come back: mass is conserved.']];
+  LAB.tour.forEach((s,i)=>{const p=(A?tAr:tEn)[i];if(p){s.title=p[0];s.text=p[1]}});
+ }
+ $$('.tabs [data-tab]').forEach(b=>{const id=b.dataset.tab;if(A?names[id]:(TAB_EN[id]||names[id]))b.textContent=A?names[id]:(TAB_EN[id]||names[id])});
  const nav=$('.lg-nav');
  if(nav){
   nav.setAttribute('aria-label',tr('Screens','الشاشات'));
@@ -581,9 +589,9 @@ function applyLang(){
 /* =========================================================
    SEPARATING A MIXTURE
    ========================================================= */
-const SP={m:{sand:10.0,salt:5.0,iron:3.0},iron:true,water:false,filtered:false,salt:'mix',wcol:false,anim:null,show:'mix',log:[],rec:{},last:null};
+const SP={m:{sand:10.0,salt:5.0,iron:3.0},iron:true,ironInSand:false,water:false,filtered:false,salt:'mix',wcol:false,anim:null,show:'mix',log:[],rec:{},last:null};
 const grains=[];for(let i=0;i<220;i++)grains.push([Math.random(),Math.random(),Math.random()]);
-function spNew(){const r=x=>+(x*(0.8+Math.random()*.4)).toFixed(1);SP.m={sand:r(10),salt:r(5),iron:r(3)};SP.iron=true;SP.water=false;SP.filtered=false;SP.salt='mix';SP.wcol=false;SP.show='mix';SP.log=[];SP.rec={};SP.anim=null;SP.last=null;SP.msg='';sUI()}
+function spNew(){const r=x=>+(x*(0.8+Math.random()*.4)).toFixed(1);SP.m={sand:r(10),salt:r(5),iron:r(3)};SP.iron=true;SP.ironInSand=false;SP.water=false;SP.filtered=false;SP.salt='mix';SP.wcol=false;SP.show='mix';SP.log=[];SP.rec={};SP.anim=null;SP.last=null;SP.msg='';sUI()}
 function spMsgText(){
  const L=SP.last;
  if(!L)return ar()
@@ -688,7 +696,9 @@ function drawCC(){const c=$('#cc');if(!c.offsetParent)return;const {x:X,w,h}=fit
  const A=ar(),SF=A?AR_FONT:'"IBM Plex Sans",sans-serif',DF=A?'rtl':'ltr';
  X.fillStyle=alpha(C.fill,.18);X.fillRect(px-20,py+ph-30,pw+40,30);X.strokeStyle=C.ink;X.lineWidth=2;X.strokeRect(px-24,py+ph-70,pw+48,70);
  X.fillStyle='#F7F5EC';X.fillRect(px,py,pw,ph-10);X.fillStyle=alpha(C.fill,.12);X.fillRect(px,sf_,pw,py+ph-10-sf_);
- X.strokeStyle='#888';X.lineWidth=1;X.beginPath();X.moveTo(px+6,start);X.lineTo(px+pw-6,start);X.stroke();txtD(X,tr('pencil line','خط القلم الرصاص'),px+pw-(A?6:8),start+(pw<340?13:14),'#666',pw<340?10:11,'right','alphabetic',500,A?AR_FONT:'"IBM Plex Mono",monospace',DF);
+ X.strokeStyle='#888';X.lineWidth=1;X.beginPath();X.moveTo(px+6,start);X.lineTo(px+pw-6,start);X.stroke();
+ if(A){const plX=(CH.sel&&CH.t>=1&&(CH.sel.ink==='unknown'||CH.sel.ink==='green'))?CH.sel.x-14:px+pw-6;txtD(X,'خط القلم الرصاص',plX,start-14,'#666',pw<340?10:11,'right','alphabetic',500,AR_FONT,DF)}
+ else txtD(X,'pencil line',px+pw-8,start+(pw<340?13:14),'#666',pw<340?10:11,'right','alphabetic',500,'"IBM Plex Mono",monospace','ltr');
  if(CH.t>0){X.setLineDash([4,3]);X.strokeStyle=C.fill;X.lineWidth=1.5;X.beginPath();X.moveTo(px,sf_);X.lineTo(px+pw,sf_);X.stroke();X.setLineDash([]);txtD(X,tr('solvent front','جبهة المذيب'),px+pw-(A?6:8),sf_-5,C.fill,pw<340?10:11,'right','alphabetic',600,A?AR_FONT:'"IBM Plex Mono",monospace',DF)}
  CH.spots=[];const gap=pw/(INKS.length+1);INKS.forEach(([n,ds],i)=>{const x=px+gap*(i+1);txtD(X,A?INK_AR[n]:n,x,start+30,'#333',12,'center','alphabetic',700,SF,DF);
   if(CH.t===0){X.fillStyle=n==='black'?'#222':n==='unknown'?'#5A2F8A':DYES[ds[0]][0];if(n==='green')X.fillStyle=DYES.g[0];X.beginPath();X.arc(x,start,7,0,7);X.fill();return}
@@ -731,23 +741,22 @@ function setExK(k,eg){exk=k;segPick($(`[data-exk="${k}"]`));const d=eg||EXEG.fin
 $$('[data-exk]').forEach(b=>b.onclick=()=>setExK(b.dataset.exk));let egi=1;$('#exEg').onclick=()=>{const e=EXEG[egi++%EXEG.length];setExK(e.k,e)};
 $('#exSolve').onclick=()=>{const r=exUpdate();if(!r){$('#exMsg').textContent=tr('Fix the red box first.','صحّح المربع الأحمر أولًا.');return}tourGoAr(exSteps(r))};
 const wrapAr=h=>ar()?`<div dir="rtl" style="font-family:Tahoma,'Noto Sans Arabic',sans-serif;line-height:1.65">${h}</div>`:h;
-const calcLtr=t=>`<div class="t-calc" dir="ltr" style="text-align:left">${t}</div>`;
 function tourGoAr(steps){if(!window.Tour)return;setTimeout(()=>Tour.start(steps,{label:tr('Exercise','تمرين'),skipText:tr('Stop','إيقاف'),backText:tr('Back','السابق'),nextText:tr('Next','التالي'),doneText:tr('Finish','إنهاء'),lazy:true}),80)}
 function exSteps(r){const v=ex.v;
  if(exk==='rf'){return [
-  {title:tr('Solve it in the lab','حلّه في المختبر'),html:wrapAr(calcLtr(ar()?'Rf = dye distance ÷ solvent distance':'Rf = distance moved by the dye ÷ distance moved by the solvent')+`<p>${tr('Both distances are measured from the pencil line.','تُقاس المسافتان انطلاقًا من خط القلم الرصاص.')}</p>`)},
+  {title:tr('Solve it in the lab','حلّه في المختبر'),html:wrapAr((ar()?calcRtl(`${BDI('Rf')} = مسافة الصبغة ÷ مسافة المذيب`):calcLtr('Rf = distance moved by the dye ÷ distance moved by the solvent'))+`<p>${tr('Both distances are measured from the pencil line.','تُقاس المسافتان انطلاقًا من خط القلم الرصاص.')}</p>`)},
   {el:'#cc',title:tr('In the lab','في المختبر'),html:wrapAr(`<p>${tr('The lab runs a chromatogram. Tap any spot to see its distances.','يشغّل المختبر رسمًا كروماتوغرافيًا. اضغط على أي بقعة لترى مسافتها.')}</p>`),onShow:()=>{go('chrom');CH.t=1;CH.run=false;CH.sel=null;chUI()}},
   {title:tr('Substitute','التعويض'),html:wrapAr(calcLtr(`Rf = ${v.d} ÷ ${v.f} = ${fx(r.X,2)}`))},
   {title:tr('Your answer','إجابتك'),html:wrapAr(calcLtr(`Rf = ${fx(r.X,2)}`)+`<p>${tr('Rf has no unit and is always between 0 and 1.',`ليس لقيمة ${BDI('Rf')} وحدة وهي دائمًا بين ${BDI('0')} و${BDI('1')}.`)}</p>`)}
  ]}
  const dp=Math.min(...[v.r1,v.p1,v.p2].filter(x=>x!=null&&x!=='').map(x=>(String(x).split('.')[1]||'').length));
  if(exk==='cons')return [
-  {title:tr('Law of conservation of mass','قانون حفظ الكتلة'),html:wrapAr(`<p>${tr('Mass is neither created nor destroyed in a chemical reaction:','الكتلة لا تُستحدث ولا تُفنى في التفاعل الكيميائي:')}</p>`+calcLtr(ar()?'mass(reactants) = mass(products)':'mass of reactants = mass of products'))},
+  {title:tr('Law of conservation of mass','قانون حفظ الكتلة'),html:wrapAr(`<p>${tr('Mass is neither created nor destroyed in a chemical reaction:','الكتلة لا تُستحدث ولا تُفنى في التفاعل الكيميائي:')}</p>`+(ar()?calcRtl('كتلة المتفاعلات = كتلة النواتج'):calcLtr('mass of reactants = mass of products')))},
   {title:tr('Substitute','التعويض'),html:wrapAr(calcLtr(v.find==='p'?`${v.r1} g = ${v.p1} g + m\nm = ${v.r1} − ${v.p1} = ${fx(r.X,dp)} g`:`${v.r1} g + m = ${v.p2} g\nm = ${v.p2} − ${v.r1} = ${fx(r.X,dp)} g`))},
   {title:tr('Your answer','إجابتك'),html:wrapAr(calcLtr(`${fx(r.X,dp)} g`))}
  ];
  return [
-  {title:tr('Percent by mass','النسبة المئوية بالكتلة'),html:wrapAr(calcLtr(ar()?'% by mass = (part ÷ whole) × 100':'percent by mass = mass of part ÷ mass of whole × 100'))},
+  {title:tr('Percent by mass','النسبة المئوية بالكتلة'),html:wrapAr(ar()?calcRtl(`النسبة المئوية بالكتلة = (كتلة الجزء ÷ كتلة الكل) × ${BDI('100')}`):calcLtr('percent by mass = mass of part ÷ mass of whole × 100'))},
   {title:tr('Substitute','التعويض'),html:wrapAr(calcLtr(`${v.part} ÷ ${v.whole} × 100 = ${fx(r.X,2)} %`))},
   {title:tr('Your answer','إجابتك'),html:wrapAr(calcLtr(`${fx(r.X,2)} %`)+`<p>${tr('Law of definite proportions: every sample of the same compound has the same percent by mass, whatever its size.','قانون النسب الثابتة: لكل عينة من المركب نفسه النسبة المئوية بالكتلة نفسها مهما كان حجمها.')}</p>`)}
  ]}
@@ -789,7 +798,7 @@ const CONCEPT_Q=[
  ['Water decomposes into hydrogen and oxygen in a volume ratio of…',['2 : 1','1 : 1','1 : 2','8 : 1'],0,'Electrolysis of water gives twice as much hydrogen as oxygen by volume.',
   'يتفكك الماء إلى هيدروجين وأكسجين بنسبة حجمية تساوي…',[LRI('2 : 1'),LRI('1 : 1'),LRI('1 : 2'),LRI('8 : 1')],'يعطي التحليل الكهربائي للماء حجمًا من الهيدروجين ضعف حجم الأكسجين.'],
  ['H₂O and H₂O₂ show the law of…',['multiple proportions','definite proportions','conservation of mass','Charles'],0,'The same elements combine in different whole-number mass ratios to make different compounds.',
-  `يُوضّح ${LRI('H₂O')} و${LRI('H₂O₂')} قانون…`,['النسب المتضاعفة','النسب الثابتة','حفظ الكتلة','شارل'],'يتحد العنصران نفساهما بنسب كتلية صحيحة مختلفة لتكوين مركبات مختلفة.'],
+  `يُوضّح ${LRI('H₂O')} و${LRI('H₂O₂')} قانون…`,['النسب المتضاعفة','النسب الثابتة','حفظ الكتلة','شارل'],'يتحد العنصران أنفسهما بنسب كتلية صحيحة مختلفة لتكوين مركبات مختلفة.'],
  ['Why can filtration not separate dissolved salt from water?',['The dissolved particles pass through the paper','Salt is magnetic','Salt is heavier than water','Filter paper dissolves salt'],0,'Use evaporation or distillation instead.',
   'لماذا لا يفصل الترشيح الملح الذائب عن الماء؟',['لأن الجسيمات الذائبة تمر عبر الورقة','لأن الملح مغناطيسي','لأن الملح أثقل من الماء','لأن ورق الترشيح يذيب الملح'],'استخدم التبخير أو التقطير بدلًا من ذلك.']
 ];
@@ -798,7 +807,7 @@ const GEN=[
   const labelAr=q[2].replace(/\(([^)]+)\)/g,(_,s)=>'('+LRI(s)+')');
   return [`Classify: ${q[0]}.`,opts,0,CLS_EXP[q[1]][0],`صنّف: ${labelAr}.`,opts.map(x=>CLS_AR[x]),CLS_EXP[q[1]][1]]},
  ()=>{const q=pick(TECH_Q),opts=[q[1],...TECH_LIST.filter(x=>x!==q[1]).sort(()=>Math.random()-.5)].slice(0,4);
-  return [`Which technique separates ${q[0]}?`,opts,0,`${q[1][0].toUpperCase()+q[1].slice(1)} uses a physical property that differs between the parts.`,`أي طريقة تفصل ${q[2]}؟`,opts.map(x=>TECH_AR[x]),`${TECH_AR[q[1]]} يعتمد على خاصية فيزيائية تختلف بين مكونات المخلوط.`]},
+  return [`Which technique separates ${q[0]}?`,opts,0,`${q[1][0].toUpperCase()+q[1].slice(1)} uses a physical property that differs between the parts.`,`أي طريقة تفصل ${q[2]}؟`,opts.map(x=>TECH_AR[x]),`${TECH_AR[q[1]]} ${q[1]==='chromatography'?'تعتمد':'يعتمد'} على خاصية فيزيائية تختلف بين مكونات المخلوط.`]},
  ()=>{const d=+(1+Math.random()*6).toFixed(1),f=+(d+1+Math.random()*4).toFixed(1),opts=uniq(d/f,[f/d,f-d,d/(f+d)],'',x=>fx(x,2));
   return [`A spot moves ${d} cm and the solvent ${f} cm. What is the Rf value?`,opts,0,`Rf = ${d} ÷ ${f} = ${fx(d/f,2)}.`,`تتحرّك بقعة مسافة ${LRI(d+' cm')} والمذيب ${LRI(f+' cm')}. ما قيمة ${LRI('Rf')}؟`,opts,`قيمة ${LRI('Rf = '+d+' ÷ '+f+' = '+fx(d/f,2))}.`]},
  ()=>{const a=+(5+Math.random()*20).toFixed(2),b=+(a*(.6+Math.random()*.3)).toFixed(2),opts=uniq(a-b,[a+b,b,a],' g',x=>fx(x,2));

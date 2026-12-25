@@ -9,6 +9,20 @@ const LRI=s=>{const t=String(s);return '\u2066\u200e'+(t.length<24?t.replace(/ /
 const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const htmlLri=s=>escH(s).replace(/\u2066\u200e?([^\u2069]+?)\u200e?\u2069/g,(_,m)=>{const c=m.replace(/\u00a0/g,' ');return `<bdi dir="ltr"${c.length<24?' style="white-space:nowrap"':''}>${c}</bdi>`});
 const BDI=s=>{const t=String(s);return '<bdi dir="ltr"'+(t.length<24?' style="white-space:nowrap"':'')+'>'+t+'</bdi>'};
+const calcLtr=t=>`<div class="t-calc" dir="ltr" style="text-align:left">${t}</div>`;
+const calcRtl=h=>`<div class="t-calc" dir="rtl" style="text-align:right;font-family:Tahoma,'Noto Sans Arabic',sans-serif;line-height:1.65">${h}</div>`;
+function arNoun(n,one,two,few,many,hund){
+ const a=Math.abs(n),r=a%100;
+ if(a===0)return `0 ${hund||many}`;
+ if(a===1)return one;
+ if(a===2)return two;
+ if(r>=3&&r<=10)return `${n} ${few}`;
+ if(r>=11&&r<=99)return `${n} ${many}`;
+ return `${n} ${hund||many}`;
+}
+const arProton=(n,c='nom')=>arNoun(n,c==='acc'?'بروتونًا واحدًا':'بروتون واحد',c==='nom'?'بروتونان':'بروتونين','بروتونات','بروتونًا','بروتون');
+const arNeutron=(n,c='nom')=>arNoun(n,c==='acc'?'نيوترونًا واحدًا':'نيوترون واحد',c==='nom'?'نيوترونان':'نيوترونين','نيوترونات','نيوترونًا','نيوترون');
+const arElectron=(n,c='nom')=>arNoun(n,c==='acc'?'إلكترونًا واحدًا':'إلكترون واحد',c==='nom'?'إلكترونان':'إلكترونين','إلكترونات','إلكترونًا','إلكترون');
 const AR_FONT='Tahoma,"Noto Sans Arabic",sans-serif';
 const txtD=(x,s,a,b,col,size=12,align='left',base='alphabetic',wt=500,fam='"IBM Plex Mono",monospace',dir='ltr',maxW)=>{
  x.save();x.direction=dir;x.fillStyle=col;x.font=`${wt} ${size}px ${fam}`;x.textAlign=align;x.textBaseline=base;
@@ -81,12 +95,12 @@ function translateLpPanel(){
   panel.querySelectorAll('button').forEach(b=>{
    const t=b.textContent.trim();
    if(b.hasAttribute('data-x'))b.textContent=A?'إغلاق':'Close';
-   else if(b.hasAttribute('data-pv'))b.textContent=A?'السابق ←':'← Back';
-   else if(b.hasAttribute('data-nx'))b.textContent=A?'→ التالي':'Next →';
+   else if(b.hasAttribute('data-pv'))b.textContent=A?'→ السابق':'← Back';
+   else if(b.hasAttribute('data-nx'))b.textContent=A?'التالي ←':'Next →';
    else if(b.hasAttribute('data-all'))b.textContent=A?'كل الأجزاء':'All parts';
    else if(b.hasAttribute('data-hint'))b.textContent=A?'تلميح':'Hint';
    else if(b.hasAttribute('data-skip'))b.textContent=A?'تخطٍ':'Skip';
-   else if(b.hasAttribute('data-next'))b.textContent=A?'→ التالي':'Next →';
+   else if(b.hasAttribute('data-next'))b.textContent=A?'التالي ←':'Next →';
    else if(b.hasAttribute('data-again'))b.textContent=A?'العب مرة أخرى':'Play again';
    else if(b.hasAttribute('data-lab'))b.textContent=A?'أظهر الأجزاء':'Show the parts';
    else if(b.hasAttribute('data-i')){
@@ -182,6 +196,11 @@ function syncChrome(){
  if(window.LAB&&LAB.screens){
   LAB.screens.forEach(s=>{if(names[s.id])s.name=names[s.id]});
  }
+ if(window.LAB&&LAB.tour){
+  const tAr=[['أطلق!','تُطلق جسيمات ألفا نحو رقاقة ذهب رقيقة جدًا. شاهد أين تتجه.'],['نموذجان','قارن بين نموذج فطيرة البرقوق والنموذج النووي.']];
+  const tEn=[['Fire!','Alpha particles are fired at very thin gold foil. Watch where they go.'],['Two models','Compare the plum-pudding model with the nuclear model.']];
+  LAB.tour.forEach((s,i)=>{const p=(A?tAr:tEn)[i];if(p){s.title=p[0];s.text=p[1]}});
+ }
  $$('.tabs [data-tab]').forEach(b=>{const id=b.dataset.tab;if(names[id])b.textContent=names[id]});
  const nav=$('.lg-nav');
  if(nav){
@@ -213,7 +232,7 @@ function syncChrome(){
  const rmT=$('[data-rm="t"]');if(rmT)rmT.textContent=tr('Plum pudding','فطيرة البرقوق');
  const rMsgH=$('#rMsg')?.previousElementSibling;if(rMsgH)rMsgH.textContent=tr('Rutherford’s experiment','تجربة رذرفورد');
  const rCntH=$('#rN')?.closest('.group')?.querySelector('h2');if(rCntH)rCntH.textContent=tr('Detector counts','قراءات الكاشف');
- if($('#rN')?.previousElementSibling)$('#rN').previousElementSibling.textContent=tr('Fired','المُطلَق');
+ if($('#rN')?.previousElementSibling)$('#rN').previousElementSibling.textContent=tr('Fired','الجسيمات المُطلقة');
  if($('#rA')?.previousElementSibling)$('#rA').previousElementSibling.innerHTML=A?`مباشرة (أقل من ${BDI('10°')})`:'Straight through (&lt; 10°)';
  if($('#rB')?.previousElementSibling)$('#rB').previousElementSibling.innerHTML=A?`منحرفة (${BDI('10°–90°')})`:'Deflected (10°–90°)';
  if($('#rC')?.previousElementSibling)$('#rC').previousElementSibling.innerHTML=A?`مرتدة (أكبر من ${BDI('90°')})`:'Bounced back (&gt; 90°)';
@@ -270,7 +289,7 @@ $('#rGo').onclick=()=>{RU.on=!RU.on;rUI()};$('#rClr').onclick=()=>{RU.n=0;RU.c=[
 function rUI(){$('#rGo').textContent=RU.on?tr('Stop','إيقاف'):tr('Fire alpha particles','أطلق جسيمات ألفا');$('#rN').textContent=RU.n;$('#rA').textContent=RU.c[0];$('#rB').textContent=RU.c[1];$('#rC').textContent=RU.c[2];
  $('#rMsg').innerHTML=RU.model==='n'
   ?(ar()?`<b>النموذج النووي:</b> لكل ذرة ذهب نواة صغيرة جدًا وكثيفة وموجبة الشحنة. تمر معظم جسيمات ألفا (${BDI('2+')}) عبر الفراغ، وتنحرف فقط الجسيمات التي تقترب كثيرًا من النواة، ويرتد عدد قليل جدًا كما شاهد رذرفورد.`:'<b>Nuclear model:</b> each gold atom has a tiny, dense, positive nucleus. Most alpha particles (2+) pass through the empty space. Only those that come very close to a nucleus are pushed off course, and a very few bounce back, just as Rutherford saw.')
-  :(ar()?'<b>نموذج فطيرة البرقوق (طومسون):</b> شحنة موجبة موزعة بانتظام وبكثافة ضعيفة في الذرة مع إلكترونات داخلها. لا تستطيع هذه الشحنة الضعيفة حرف جسيمات ألفا، لذا تمر جميعها تقريبًا في خط مستقيم. وهذا لا يطابق نتائج التجربة.':'<b>Plum-pudding model (Thomson):</b> positive charge spread thinly through the atom with electrons in it. The weak, spread-out charge cannot turn an alpha particle round, so they all go almost straight through. This does not match the experiment.')}
+  :(ar()?'<b>نموذج فطيرة البرقوق (طومسون):</b> شحنة موجبة موزعة بانتظام وبكثافة ضعيفة في الذرة مع إلكترونات داخلها. لا تستطيع هذه الشحنة الضعيفة تغيير مسار جسيمات ألفا، لذا تمر جميعها تقريبًا في خط مستقيم. وهذا لا يطابق نتائج التجربة.':'<b>Plum-pudding model (Thomson):</b> positive charge spread thinly through the atom with electrons in it. The weak, spread-out charge cannot turn an alpha particle round, so they all go almost straight through. This does not match the experiment.')}
 function ruGeo(w,h){const L=60,Rr=w-20,cols=4,rows=Math.max(3,Math.floor(h/110)),gx=(Rr-L-140)/cols,gy=h/rows,nuc=[];for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)nuc.push([L+120+gx*(i+.5),gy*(j+.5)+(i%2?gy/2:0)-gy/4]);return {L,Rr,nuc,gx,gy,R:Math.min(gx,gy)*.45}}
 function ruStep(dt){const G=RU.G||{w:900,h:400};if(!RU.geo)RU.geo=ruGeo(G.w,G.h);const g=RU.geo,v0=300,K=0.2;RU.acc+=dt;
  while(RU.acc>0.03){RU.acc-=0.03;RU.ps.push({x:0,y:10+Math.random()*(G.h-20),vx:v0,vy:0,tr:[[0,0]],hit:{}})}
@@ -307,7 +326,7 @@ function baUI(){const [sym,name]=EL[BA.p].split(' '),nameAr=EL_AR_N[BA.p]||name,
  $('#bS').setAttribute('dir',ar()?'rtl':'ltr');
  const iso=(STABLE[BA.p]||[]).map(a=>ar()?`${nameAr}-${a}`:`${name}-${a}`).join(ar()?'، ':', ');
  $('#bMsg').innerHTML=ar()
-  ?`تجعلها البروتونات (<b>${BA.p}</b>) عنصر ${nameAr} (${BDI('Z = '+BA.p)}). ${q===0?'عدد البروتونات يساوي عدد الإلكترونات، لذا فهي ذرة متعادلة.':q>0?`فقدت ${q===1?'إلكترونًا واحدًا':q===2?'إلكترونين':q+' إلكترونات'}: أيون موجب.`:`اكتسبت ${-q===1?'إلكترونًا واحدًا':-q===2?'إلكترونين':(-q)+' إلكترونات'}: أيون سالب.`} النظائر المستقرة لعنصر ${nameAr}: ${iso}. ${st?'':'هذا النظير يحتوي على عدد زائد أو ناقص من النيوترونات، لذا فنواته غير مستقرة.'}`
+  ?`عدد البروتونات <b>${BA.p}</b>، إذن العنصر هو ${EL_AR[BA.p]} (${BDI('Z = '+BA.p)}). ${q===0?'عدد البروتونات يساوي عدد الإلكترونات، لذا فهي ذرة متعادلة.':q>0?`فقدت ${arElectron(q,'acc')}: أيون موجب.`:`اكتسبت ${arElectron(-q,'acc')}: أيون سالب.`} النظائر المستقرة لعنصر ${EL_AR[BA.p]}: ${iso}. ${st?'':'هذا النظير يحتوي على عدد زائد أو ناقص من النيوترونات، لذا فنواته غير مستقرة.'}`
   :`The <b>${BA.p} protons</b> make it ${name} (Z = ${BA.p}). ${q===0?'Protons = electrons, so it is neutral.':q>0?`It has lost ${q} electron${q>1?'s':''}: a positive ion (cation).`:`It has gained ${-q} electron${-q>1?'s':''}: a negative ion (anion).`} Stable isotopes of ${name}: ${iso}. ${st?'':'This one has too many or too few neutrons, so its nucleus is unstable.'}`;drawBC()}
 let BG=null;
 function drawBC(){const c=$('#bc');if(!c.offsetParent)return;const {x:X,w,h}=fit(c);X.clearRect(0,0,w,h);const cx=w/2,cy=h/2,t=performance.now()/1500,shells=[2,8,8,8],Rmax=Math.min(w,h)*.44;BG={cx,cy,Rmax};
@@ -370,21 +389,20 @@ function setExK(k,eg){exk=k;segPick($(`[data-exk="${k}"]`));const d=eg||EXEG.fin
 $$('[data-exk]').forEach(b=>b.onclick=()=>setExK(b.dataset.exk));let egi=1;$('#exEg').onclick=()=>{const e=EXEG[egi++%EXEG.length];setExK(e.k,e)};
 $('#exSolve').onclick=()=>{const r=exUpdate();if(!r){$('#exMsg').textContent=tr('Fix the red box first.','صحّح المربع الأحمر أولًا.');return}tourGoAr(exSteps(r))};
 const wrapAr=h=>ar()?`<div dir="rtl" style="font-family:Tahoma,'Noto Sans Arabic',sans-serif;line-height:1.65">${h}</div>`:h;
-const calcLtr=t=>`<div class="t-calc" dir="ltr" style="text-align:left">${t}</div>`;
 function tourGoAr(steps){if(!window.Tour)return;setTimeout(()=>Tour.start(steps,{label:tr('Exercise','تمرين'),skipText:tr('Stop','إيقاف'),backText:tr('Back','السابق'),nextText:tr('Next','التالي'),doneText:tr('Finish','إنهاء'),lazy:true}),80)}
 function exSteps(r){const v=ex.v;
  if(exk==='pne'){const S=[
-  {title:tr('Solve it in the lab','حلّه في المختبر'),html:wrapAr(calcLtr(ar()?'protons = Z\nneutrons = A − Z\nelectrons = Z − charge':'protons = atomic number Z\nneutrons = mass number A − Z\nelectrons = Z − charge'))},
+  {title:tr('Solve it in the lab','حلّه في المختبر'),html:wrapAr(ar()?calcRtl(`عدد البروتونات = ${BDI('Z')}\nعدد النيوترونات = ${BDI('A − Z')}\nعدد الإلكترونات = ${BDI('Z')} − الشحنة`):calcLtr('protons = atomic number Z\nneutrons = mass number A − Z\nelectrons = Z − charge'))},
   {title:tr('1 · Protons','1 · البروتونات'),html:wrapAr(ar()?`<p>العدد الذري للعنصر ${BDI(v.sym)} هو <b>${r.Z}</b> (من الجدول الدوري)، إذن عدد البروتونات ${r.Z}.</p>`:`<p>${v.sym} has atomic number <b>${r.Z}</b> (periodic table), so ${r.Z} protons.</p>`)},
-  {title:tr('2 · Neutrons','2 · النيوترونات'),html:wrapAr(calcLtr(`neutrons = ${r.A} − ${r.Z} = ${r.n}`))},
-  {title:tr('3 · Electrons','3 · الإلكترونات'),html:wrapAr(calcLtr(`electrons = ${r.Z} − (${r.q}) = ${r.e}`)+(r.q?(ar()?`<p>${r.q>0?'الأيون الموجب قد فقد إلكترونات.':'الأيون السالب قد اكتسب إلكترونات.'}</p>`:`<p>A ${r.q>0?'positive':'negative'} ion has ${r.q>0?'lost':'gained'} electrons.</p>`):`<p>${tr('A neutral atom has as many electrons as protons.','للذرة المتعادلة عدد إلكترونات يساوي عدد البروتونات.')}</p>`))}
+  {title:tr('2 · Neutrons','2 · النيوترونات'),html:wrapAr(ar()?calcRtl(`عدد النيوترونات = ${BDI(`${r.A} − ${r.Z} = ${r.n}`)}`):calcLtr(`neutrons = ${r.A} − ${r.Z} = ${r.n}`))},
+  {title:tr('3 · Electrons','3 · الإلكترونات'),html:wrapAr((ar()?calcRtl(`عدد الإلكترونات = ${BDI(`${r.Z} − (${r.q}) = ${r.e}`)}`):calcLtr(`electrons = ${r.Z} − (${r.q}) = ${r.e}`))+(r.q?(ar()?`<p>${r.q>0?'الأيون الموجب قد فقد إلكترونات.':'الأيون السالب قد اكتسب إلكترونات.'}</p>`:`<p>A ${r.q>0?'positive':'negative'} ion has ${r.q>0?'lost':'gained'} electrons.</p>`):`<p>${tr('A neutral atom has as many electrons as protons.','للذرة المتعادلة عدد إلكترونات يساوي عدد البروتونات.')}</p>`))}
  ];
   if(r.Z<=20&&r.n<=30)S.push({el:'#bc',title:tr('Build it in the lab','ابنِها في المختبر'),html:wrapAr(`<p>${tr('The lab builds the same atom.','يبني المختبر الذرة نفسها.')}</p>`),onShow:()=>{go('build');BA.p=r.Z;BA.n=r.n;BA.e=r.e;baUI()}});
-  S.push({title:tr('Your answer','إجابتك'),html:wrapAr(calcLtr(ar()?`${r.Z} p⁺, ${r.n} n⁰, ${r.e} e⁻`:`${r.Z} protons, ${r.n} neutrons, ${r.e} electrons`))});return S}
+  S.push({title:tr('Your answer','إجابتك'),html:wrapAr(ar()?calcRtl(`${arProton(r.Z,'nom')}، ${arNeutron(r.n,'nom')}، ${arElectron(r.e,'nom')}`):calcLtr(`${r.Z} protons, ${r.n} neutrons, ${r.e} electrons`))});return S}
  const ei=ISO.findIndex(d=>d[2].length===r.I.length&&d[2].every(([m],i)=>Math.abs(m-r.I[i][0])<0.01));
  const S=[{title:tr('Solve it in the lab','حلّه في المختبر'),html:wrapAr(ar()?'<p>الكتلة الذرية هي <b>متوسط مرجّح</b>: اضرب كتلة كل نظير في نسبة وفرته (عددًا عشريًا) ثم اجمع النواتج.</p>':'<p>Atomic mass is a <b>weighted average</b>: multiply each isotope’s mass by its abundance (as a decimal) and add.</p>')}];
  S.push({title:tr('Multiply','الضرب'),html:wrapAr(calcLtr(r.I.map(([m,a],i)=>`${ex.v['m'+(i+1)]} amu × ${fx(a/100,4)} = ${fx(m*a/100,3)} amu`).join('\n')))});
- S.push({title:tr('Add','الجمع'),html:wrapAr(calcLtr(`atomic mass = ${r.I.map(([m,a])=>fx(m*a/100,3)).join(' + ')}\natomic mass = ${fx(r.M,3)} amu`))});
+ S.push({title:tr('Add','الجمع'),html:wrapAr(ar()?calcRtl(`الكتلة الذرية = ${BDI(r.I.map(([m,a])=>fx(m*a/100,3)).join(' + '))}\nالكتلة الذرية = ${BDI(fx(r.M,3)+' amu')}`):calcLtr(`atomic mass = ${r.I.map(([m,a])=>fx(m*a/100,3)).join(' + ')}\natomic mass = ${fx(r.M,3)} amu`))});
  if(ei>=0)S.push({el:'#ac',title:tr('The mass spectrum','طيف الكتلة'),html:wrapAr(`<p>${tr('The lab shows the same isotopes as a mass spectrum. The red line is the average.','يعرض المختبر النظائر نفسها في طيف الكتلة، ويمثّل الخط الأحمر المتوسط.')}</p>`),onShow:()=>{go('avg');AV.e=ei;$('#aEl').value=ei;AV.real=true;$('#aReal').checked=true;aUI()}});
  S.push({title:tr('Your answer','إجابتك'),html:wrapAr(calcLtr(`${fx(r.M,3)} amu`))});return S}
 
@@ -410,13 +428,13 @@ const CONCEPT_Q=[
 const GEN=[
  ()=>{const s=pick(Object.keys(ZS)),Z=ZS[s],A=Z+Math.round(Z*(1+Math.random()*.4))+(Z<3?1:0),opts=uniq(A-Z,[A,Z,A+Z],'',x=>String(Math.round(x)));
   return [`How many neutrons are in ${s}-${A}?`,opts,0,`neutrons = A − Z = ${A} − ${Z} = ${A-Z}.`,
-   `كم عدد النيوترونات في ${LRI(s+'-'+A)}؟`,opts,`النيوترونات = ${LRI('A − Z = '+A+' − '+Z+' = '+(A-Z))}.`]},
+   `كم عدد النيوترونات في ${LRI(s+'-'+A)}؟`,opts,`عدد النيوترونات = ${LRI('A − Z = '+A+' − '+Z+' = '+(A-Z))}.`]},
  ()=>{const q=pick([['Mg',2],['Al',3],['O',-2],['Cl',-1],['Na',1],['S',-2],['Ca',2]]),Z=ZS[q[0]],opts=uniq(Z-q[1],[Z,Z+q[1],Z*2],'',x=>String(Math.round(x)));
   return [`How many electrons are in the ion ${q[0]}${supc(q[1])}?`,opts,0,`${q[0]} has ${Z} protons; electrons = ${Z} − (${q[1]}) = ${Z-q[1]}.`,
-   `كم عدد الإلكترونات في الأيون ${LRI(q[0]+supc(q[1]))}؟`,opts,`يحتوي ${LRI(q[0])} على ${Z} بروتونًا؛ الإلكترونات = ${LRI(Z+' − ('+q[1]+') = '+(Z-q[1]))}.`]},
+   `كم عدد الإلكترونات في الأيون ${LRI(q[0]+supc(q[1]))}؟`,opts,`يحتوي ${LRI(q[0])} على ${arProton(Z,'gen')}؛ عدد الإلكترونات = ${LRI(Z+' − ('+q[1]+') = '+(Z-q[1]))}.`]},
  ()=>{const idx=rint(0,4),d=ISO[idx],M=d[2].reduce((s,[m,a])=>s+m*a/100,0),opts=uniq(M,[(d[2][0][0]+d[2][1][0])/2,d[2][0][0],d[2][1][0]],' amu',x=>fx(x,2));
-  return [`What is the average atomic mass of ${d[0]}? (${d[2].map(([m,a])=>`${m} amu, ${a} %`).join('; ')})`,opts,0,`Weighted average: ${d[2].map(([m,a])=>`${m} × ${a/100}`).join(' + ')} = ${fx(M,2)} amu.`,
-   `ما متوسط الكتلة الذرية لعنصر ${ISO_AR[idx]}؟ (${d[2].map(([m,a])=>LRI(`${m} amu, ${a} %`)).join('؛ ')})`,opts,`المتوسط المرجّح: ${LRI(d[2].map(([m,a])=>`${m} × ${a/100}`).join(' + ')+' = '+fx(M,2)+' amu')}.`]},
+  return [`What is the average atomic mass of ${d[0]}? (${d[2].map(([m,a])=>`${m} amu, ${a} %`).join('; ')})`,opts,0,`Weighted average: ${d[2].map(([m,a])=>`${m} × ${+(a/100).toFixed(4)}`).join(' + ')} = ${fx(M,2)} amu.`,
+   `ما متوسط الكتلة الذرية لعنصر ${ISO_AR[idx]}؟ (${d[2].map(([m,a])=>LRI(`${m} amu, ${a} %`)).join('؛ ')})`,opts,`المتوسط المرجّح: ${LRI(d[2].map(([m,a])=>`${m} × ${+(a/100).toFixed(4)}`).join(' + ')+' = '+fx(M,2)+' amu')}.`]},
  ()=>pick(CONCEPT_Q)
 ];
 let curQ=null;
