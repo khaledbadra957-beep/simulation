@@ -8,8 +8,8 @@
    kind = {id, name:{en,ar}, hint:{en,ar}, vars:[var], eqs:[eq], find:'id', assume:[{id, v | from, if(k, target), why, soft}],
            ok(k) -> bool, why(k, L) -> text, note(sols, L, find) -> [html], eg:[{story:{en,ar}, v:{id:'90 km/h'}, find}],
            opts:[{id, name, list:[[value, name, {varId:'0'}]], if(o)}],  setup(cfg) -> {vars, eqs, assume, fixed} (kinds that change shape)}
-           own:'len' works in the unit that the student typed for this quantity, no:{en,ar,ask:1} asks for something.
-   var  = {id, s:'v_i', n:{en,ar}, q:'vel', u:'m/s', group, abs, min0, val, nf (not to find)}   q = a key of SolveKit.units, or nothing for a plain number
+           own:'len' works in the unit that the student typed for this quantity, no:{en,ar,ask:1} asks for something, partName(p, L) names a part.
+   var  = {id, s:'v_i', n:{en,ar}, q:'vel', u:'m/s', group, abs, min0, val, nf (not to find), auto:['A','mA'] (units to choose from for the answer)}   q = a key of SolveKit.units, or nothing for a plain number
    eq   = {t:'v_f = v_i + at', v:['vf','vi','a','t'], m:{vf:'vf_1',…} (optional), part (optional), r(k) -> [left, right],
            s:{vf:(k, N) => ({f:'v_i + at', n:`${N('vi')} + …`, v:[number…], no:{en,ar} when v is empty}) or null = "cannot tell from this one"}} */
 (function () {
@@ -25,15 +25,28 @@
     freq: [['Hz', 1], ['rpm', 1 / 60], ['kHz', 1e3]],
     angv: [['rad/s', 1], ['rpm', Math.PI / 30], ['°/s', Math.PI / 180]],
     ang: [['°', 1], ['rad', 180 / Math.PI]],   // angles are in degrees inside
-    dir: [['°', 1]]                            // a direction: degrees from east (+x) towards north (+y), or "40 N of W"
+    dir: [['°', 1]],                           // a direction: degrees from east (+x) towards north (+y), or "40 N of W"
+    /* electricity */
+    volt: [['V', 1], ['mV', .001], ['kV', 1e3], ['μV', 1e-6], ['MV', 1e6]],
+    cur: [['A', 1], ['mA', .001], ['μA', 1e-6], ['nA', 1e-9], ['kA', 1e3]],
+    res: [['Ω', 1], ['kΩ', 1e3], ['MΩ', 1e6], ['mΩ', .001]],
+    pow: [['W', 1], ['kW', 1e3], ['MW', 1e6], ['mW', .001], ['μW', 1e-6]],
+    en: [['J', 1], ['kJ', 1e3], ['MJ', 1e6], ['mJ', .001], ['μJ', 1e-6], ['nJ', 1e-9], ['Wh', 3600], ['kWh', 3.6e6]],
+    chg: [['C', 1], ['mC', .001], ['μC', 1e-6], ['nC', 1e-9], ['pC', 1e-12], ['mAh', 3.6], ['Ah', 3600]],
+    cap: [['F', 1], ['mF', .001], ['μF', 1e-6], ['nF', 1e-9], ['pF', 1e-12]],
+    ind: [['H', 1], ['mH', .001], ['μH', 1e-6]],
+    etime: [['s', 1], ['ms', .001], ['μs', 1e-6], ['min', 60], ['h', 3600], ['day', 86400]],
+    area: [['m²', 1], ['cm²', 1e-4], ['mm²', 1e-6]],
+    rho: [['Ω·m', 1], ['Ω·cm', .01], ['Ω·mm²/m', 1e-6]],
+    field: [['V/m', 1], ['kV/m', 1e3], ['V/cm', 100], ['MV/m', 1e6]]
   };
   var TX = {
     en: { h: 'Your exercise', kind: 'Kind of exercise', find: 'Find', eg: 'Example', clear: 'Clear', solve: 'Solve it', ans: 'Answer', watch: 'Watch it', know: 'What we know', fill: 'Type what you know. Leave the rest blank.',
       unit: 'Unit of', or: 'or', first: '1st', second: '2nd', si: 'Change to SI units', none: 'Type at least one number first.', zero: 'You left these blank, so we use 0:', bad: 'I cannot read this number:', neg: 'cannot be negative. Check', one: 'One more number is needed. Add one of these:',
-      more: 'Not enough numbers yet. Add two or more of these:', open: 'These numbers fit many answers. Add another one:', clash: 'Your numbers do not agree. Check them with', gives: 'gives', keep: 'We keep', time: 'The other answer needs a negative time.', cant: 'This cannot happen with these numbers.', gu: 'We used', gu2: 'Type your own value if it is different.', want: 'In the unit you chose', stale: 'You changed a number. Press Solve it.', abs: 'We use the size of a here.' },
+      more: 'Not enough numbers yet. Add two or more of these:', open: 'These numbers fit many answers. Add another one:', clash: 'Your numbers do not agree. Check them with', gives: 'gives', keep: 'We keep', time: 'The other answer needs a negative time.', cant: 'This cannot happen with these numbers.', gu: 'We used', gu2: 'Type your own value if it is different.', want: 'In the unit you chose', want2: 'In a handier unit', stale: 'You changed a number. Press Solve it.', abs: 'We use the size of a here.' },
     ar: { h: 'تمرينك', kind: 'نوع التمرين', find: 'أوجد', eg: 'مثال', clear: 'مسح', solve: 'حُلّ التمرين', ans: 'الجواب', watch: 'شاهد الحركة', know: 'المعطيات', fill: 'اكتب ما تعرفه واترك الباقي فارغًا.',
       unit: 'وحدة', or: 'أو', first: 'الأول', second: 'الثاني', si: 'التحويل إلى وحدات SI', none: 'اكتب عددًا واحدًا على الأقل أولًا.', zero: 'تركت هذه فارغة، لذلك نستخدم 0:', bad: 'لا أستطيع قراءة هذا العدد:', neg: 'لا يمكن أن يكون سالبًا. راجع', one: 'نحتاج إلى عدد آخر. أضف واحدًا من هذه:',
-      more: 'الأعداد غير كافية بعد. أضف اثنين أو أكثر من هذه:', open: 'هذه الأعداد لها أجوبة كثيرة. أضف عددًا آخر:', clash: 'أعدادك لا تتفق معًا. راجعها بالمعادلة', gives: 'تعطي', keep: 'نأخذ', time: 'الجواب الآخر يحتاج إلى زمن سالب.', cant: 'لا يمكن أن يحدث هذا بهذه الأعداد.', gu: 'استخدمنا', gu2: 'اكتب قيمتك إذا كانت مختلفة.', want: 'بالوحدة التي اخترتها', stale: 'غيّرت عددًا. اضغط «حُلّ التمرين».', abs: 'نستخدم هنا مقدار a.' }
+      more: 'الأعداد غير كافية بعد. أضف اثنين أو أكثر من هذه:', open: 'هذه الأعداد لها أجوبة كثيرة. أضف عددًا آخر:', clash: 'أعدادك لا تتفق معًا. راجعها بالمعادلة', gives: 'تعطي', keep: 'نأخذ', time: 'الجواب الآخر يحتاج إلى زمن سالب.', cant: 'لا يمكن أن يحدث هذا بهذه الأعداد.', gu: 'استخدمنا', gu2: 'اكتب قيمتك إذا كانت مختلفة.', want: 'بالوحدة التي اخترتها', want2: 'بوحدة أنسب', stale: 'غيّرت عددًا. اضغط «حُلّ التمرين».', abs: 'نستخدم هنا مقدار a.' }
   };
   var CSS = '.sx{display:flex;flex-direction:column;gap:10px}.sx[dir=rtl]{line-height:1.65}.sx p{margin:0}' +
     '.sx .sx-f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}' +
@@ -59,7 +72,7 @@
     '@media (max-width:859px){.sx-row{grid-template-columns:minmax(0,1fr) 104px 88px}.sx select,.sx input{font-size:16px}}';
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function sy(s) { return esc(s).replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>'); }              // v_i -> v with a small i
+  function sy(s) { return esc(s).replace(/_(\d+|[A-Za-z][A-Za-z0-9]*)/g, '<sub>$1</sub>'); }              // v_i -> v with a small i
   function bd(s) { return '<bdi dir="ltr">' + s + '</bdi>'; }
   function plain(s) { return s.replace(/_i/g, 'ᵢ').replace(/_/g, ''); }                        // for <option>, which has no subscripts
   var SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
@@ -83,12 +96,12 @@
   /* "1,200", "1,5", "٢٥٫٥", "3×10^8", "1/2", "20 km/h" */
   function parse(txt, q) {
     var s = String(txt == null ? '' : txt).trim(); if (!s) return null;
-    s = s.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).replace(/٫/g, '.').replace(/٬/g, '').replace(/[−–]/g, '-').replace(/،/g, ',');
+    s = s.replace(/µ/g, 'μ').replace(/\u2126/g, 'Ω').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).replace(/٫/g, '.').replace(/٬/g, '').replace(/[−–]/g, '-').replace(/،/g, ',');
     s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, function (m, i, all) { return /10$/.test(all.slice(0, i)) ? '^' + m.replace(/⁻/g, '-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, function (d) { return SUP.indexOf(d); }) : m; });
     if (q === 'dir' && /[a-z\u0621-\u064a]/i.test(s) && !/^[-\d.,\s]+(deg|degrees?)$/i.test(s)) { var cd = compass(s); return cd === null ? { bad: true } : { v: cd, unit: null }; }
     var big = 1; s = s.replace(/(\d)\s*(thousand|million|billion|ألف|مليون|مليار)(?=\s|$)/i, function (m, d, w) { big = { thousand: 1e3, 'ألف': 1e3, million: 1e6, 'مليون': 1e6 }[w.toLowerCase()] || 1e9; return d; });
-    var unit = null, m = /^([-+]?[\d.,\s]*(?:[x×*·]\s*10\s*\^?\s*[-+]?\d+|e[-+]?\d+)?(?:\s*\/\s*\d+)?)\s*([A-Za-zμ°].*)?$/i.exec(s); if (!m) return { bad: true };
-    if (m[2]) { var u = m[2].replace(/\s+/g, '').replace(/\^?2$/, '²').replace(/^(kph|kmh|km\/hr)$/i, 'km/h').replace(/^mph$/i, 'mi/h').replace(/^(sec|seconds?)$/i, 's').replace(/^(hr|hours?)$/i, 'h').replace(/^minutes?$/i, 'min').replace(/^(d|days)$/i, 'day').replace(/^(y|yr|yrs|years)$/i, 'year').replace(/^met(er|re)s?$/i, 'm').replace(/^newtons?$/i, 'N').replace(/^kilograms?$|^kgs$/i, 'kg').replace(/^grams?$/i, 'g').replace(/^(tons?|tonnes?)$/i, 't').replace(/^lbf$/i, 'lb').replace(/^(deg|degrees?)$/i, '°').replace(/^radians?$/i, 'rad');
+    var unit = null, m = /^([-+]?[\d.,\s]*(?:[x×*·]\s*10\s*\^?\s*[-+]?\d+|e[-+]?\d+)?(?:\s*\/\s*\d+)?)\s*([A-Za-zμ°Ω].*)?$/i.exec(s); if (!m) return { bad: true };
+    if (m[2]) { var u = m[2].replace(/\s+/g, '').replace(/\^?2$/, '²').replace(/^(kph|kmh|km\/hr)$/i, 'km/h').replace(/^mph$/i, 'mi/h').replace(/^(sec|seconds?)$/i, 's').replace(/^(hr|hours?)$/i, 'h').replace(/^minutes?$/i, 'min').replace(/^(d|days)$/i, 'day').replace(/^(y|yr|yrs|years)$/i, 'year').replace(/^met(er|re)s?$/i, 'm').replace(/^newtons?$/i, 'N').replace(/^kilograms?$|^kgs$/i, 'kg').replace(/^grams?$/i, 'g').replace(/^(tons?|tonnes?)$/i, 't').replace(/^lbf$/i, 'lb').replace(/^(deg|degrees?)$/i, '°').replace(/^radians?$/i, 'rad').replace(/^volts?$/i, 'V').replace(/^(amps?|amperes?)$/i, 'A').replace(/^watts?$/i, 'W').replace(/^joules?$/i, 'J').replace(/^farads?$/i, 'F').replace(/^coulombs?$/i, 'C').replace(/^henr(y|ys|ies)$/i, 'H').replace(/^(k|kilo|M|mega|m|milli)?-?ohms?$/i, function (a, p) { return (!p ? '' : /^k/i.test(p) ? 'k' : p === 'M' || /^mega/i.test(p) ? 'M' : 'm') + 'Ω'; }).replace(/^Ω[·.*]?m$/, 'Ω·m').replace(/^Ω[·.*]?cm$/, 'Ω·cm').replace(/^u(?=[VAFCHJWs]$)/, 'μ');
       (UN[q] || []).forEach(function (x) { if (x[0].toLowerCase() === u.toLowerCase() && unit !== u) unit = x[0]; });   // the exact letters win: mN is not MN
       if (!unit) return { bad: true }; }
     var n = m[1].replace(/\s/g, ''); n = /^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(n) ? n.replace(/,/g, '') : n.replace(/,/g, '.');
@@ -175,7 +188,8 @@
     function unitOf(v) { var u = st(kind).u[v.id]; return u && (UN[v.q] || []).some(function (x) { return x[0] === u; }) ? u : v.u || si(v.q); }   // an old unit (km) does not stay when the quantity becomes a force
     function textOf(v) { var t = st(kind).v[v.id]; return t === undefined ? (v.val || '') : t; }
     function sym(v) { return bd(sy(v.s)); }
-    function nameOf(v) { return (v.part ? (L === 'ar' ? 'الجزء ' : 'Part ') + v.part + ' · ' : '') + T(v.n); }
+    function partOf(p) { return kind.partName ? kind.partName(p, L) : (L === 'ar' ? 'الجزء ' : 'Part ') + p; }                  // partName: "Resistor 1" in place of "Part 1"
+    function nameOf(v) { return (v.part ? partOf(v.part) + ' · ' : '') + T(v.n); }
 
     function row(v, K) { var s = st(kind), f = s.find === v.id, u = unitOf(v), us = UN[v.q] || [];
       return '<div class="sx-row"><label for="' + uid(v.id) + '"><bdi dir="ltr"' + (f ? ' class="on"' : '') + '>' + sy(v.s) + '</bdi>' + esc(T(v.n)) + '</label>' +
@@ -190,12 +204,12 @@
       if (s.read) h += '<div class="sx-note sx-read">' + s.read(L).map(function (t) { return '<p>' + iso(t) + '</p>'; }).join('') + '</div>';   // the form was filled from text: what to check
       (kind.opts || []).forEach(function (o) { if (o.inPart || o.if && !o.if(s.o)) return; h += opt(o, s); });
       /* find */
-      var groups = []; K.vars.forEach(function (v) { if (v.nf) return; var g = v.part ? (L === 'ar' ? 'الجزء ' : 'Part ') + v.part : v.group === 'total' ? T(kind.totalName) : ''; var G = groups.find(function (x) { return x.g === g; }); if (!G) groups.push(G = { g: g, v: [] }); G.v.push(v); });
+      var groups = []; K.vars.forEach(function (v) { if (v.nf) return; var g = v.part ? partOf(v.part) : v.group === 'total' ? T(kind.totalName) : ''; var G = groups.find(function (x) { return x.g === g; }); if (!G) groups.push(G = { g: g, v: [] }); G.v.push(v); });
       h += '<label class="sx-f" for="' + uid('find') + '">' + X.find + '<select id="' + uid('find') + '" data-find>' + groups.map(function (G) { var o = G.v.map(function (v) { return '<option value="' + v.id + '"' + (v.id === s.find ? ' selected' : '') + '>' + esc((L === 'ar' ? T(v.n) + ' \u2066' + plain(v.s) + '\u2069' : plain(v.s) + ' · ' + T(v.n))) + '</option>'; }).join(''); return G.g ? '<optgroup label="' + esc(G.g) + '">' + o + '</optgroup>' : o; }).join('') + '</select></label>';
       h += '<p class="sx-hint">' + X.fill + (kind.hint ? ' ' + iso(T(kind.hint)) : '') + '</p>';
       var main = K.vars.filter(function (v) { return !v.part && !v.group; }), more = K.vars.filter(function (v) { return v.group && !v.part; }), parts = []; K.vars.forEach(function (v) { if (v.part && parts.indexOf(v.part) < 0) parts.push(v.part); });
       if (main.length) h += '<div>' + main.map(function (v) { return row(v, K); }).join('') + '</div>';
-      parts.concat(K.spare || []).sort().forEach(function (p) { h += '<div class="sx-part" role="group" aria-label="' + (L === 'ar' ? 'الجزء ' : 'Part ') + p + '">'; (kind.opts || []).forEach(function (o) { if (o.inPart) h += opt(inP(o, p), s); }); h += K.vars.filter(function (v) { return v.part === p; }).map(function (v) { return row(v, K); }).join('') + '</div>'; });
+      parts.concat(K.spare || []).sort().forEach(function (p) { h += '<div class="sx-part" role="group" aria-label="' + esc(partOf(p)) + '">' + (kind.partName ? '<b>' + esc(partOf(p)) + '</b>' : ''); (kind.opts || []).forEach(function (o) { if (o.inPart) h += opt(inP(o, p), s); }); h += K.vars.filter(function (v) { return v.part === p; }).map(function (v) { return row(v, K); }).join('') + '</div>'; });
       if (more.length) { var openIt = more.some(function (v) { return v.id === s.find || textOf(v); }); h += '<details' + (openIt ? ' open' : '') + '><summary>' + iso(T(kind.moreName)) + '</summary>' + more.map(function (v) { return row(v, K); }).join('') + '</details>'; }
       h += '<p class="sx-msg" role="status" aria-live="polite"></p><div class="sx-btns"><button class="btn primary" type="button" id="exSolve">' + X.solve + '</button><button class="btn" type="button" id="exEg">' + X.eg + '</button><button class="btn" type="button" id="exClear">' + X.clear + '</button></div></div>';
       el.innerHTML = h; msg = el.querySelector('.sx-msg');
@@ -205,7 +219,7 @@
         var a = pick(was)[2] || {}, b = pick(e.value)[2] || {}; for (var i in a) if (s.v[i] === a[i]) s.v[i] = ''; for (i in b) s.v[i] = b[i]; s.o[e.dataset.opt] = e.value; if (b[s.find] !== undefined) s.find = Object.keys(b).length && kind.find !== s.find && b[kind.find] === undefined ? kind.find : (K.vars.find(function (v) { return b[v.id] === undefined; }) || {}).id; stale(); form(); refocus(e.id); }; });
       el.querySelectorAll('[data-v]').forEach(function (e) { var v = K.vars.find(function (x) { return x.id === e.dataset.v; });
         e.oninput = function () { if (e.disabled) return; s.v[v.id] = e.value; e.classList.remove('sx-bad', 'sx-in'); if (s.from) delete s.from[v.id]; stale(); };
-        e.onchange = function () { if (e.disabled) return; var p = parse(e.value, v.q); if (p && p.unit) { s.u[v.id] = p.unit; s.v[v.id] = e.value = p.big ? String(p.v) : e.value.replace(/\s*[A-Za-zμ°][^\d]*[²2]?\s*$/, function (m) { return /^\s*e[-+]?\d/i.test(m) ? m : ''; }); var us = document.getElementById(uid(v.id) + '-u'); if (us) us.value = p.unit; } };
+        e.onchange = function () { if (e.disabled) return; var p = parse(e.value, v.q); if (p && p.unit) { s.u[v.id] = p.unit; s.v[v.id] = e.value = p.big ? String(p.v) : e.value.replace(/\s*[A-Za-zμ°Ω][^\d]*[²2]?\s*$/, function (m) { return /^\s*e[-+]?\d/i.test(m) ? m : ''; }); var us = document.getElementById(uid(v.id) + '-u'); if (us) us.value = p.unit; } };
         e.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); e.onchange(); solve(); } }; });
       el.querySelectorAll('[data-u]').forEach(function (e) { e.onchange = function () { s.u[e.dataset.u] = e.value; s.au = null; if (e.dataset.u === s.find && res) show(); else stale(); }; });
       el.querySelector('#exSolve').onclick = function () { solve(); }; el.querySelector('#exEg').onclick = function () { example(); }; el.querySelector('#exClear').onclick = clear;
@@ -215,12 +229,12 @@
     function opt(o, s) { var v = s.o[o.id] === undefined ? o.def || o.list[0][0] : s.o[o.id]; return '<label class="sx-f" for="' + uid(o.id) + '">' + esc(T(o.name)) + '<select id="' + uid(o.id) + '" data-opt="' + o.id + '">' + o.list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + esc(T(x[1])) + '</option>'; }).join('') + '</select></label>'; }
     function refocus(id) { var e = document.getElementById(id); if (e) e.focus(); }
     /* in Arabic text, keep "20 m/s" and "v = 0" left to right */
-    function iso(t, rtl) { t = esc(t); t = (rtl === undefined ? L === 'ar' : rtl) ? t.replace(/[A-Za-z0-9½√Δ−μθφ](?:(?!\. )[A-Za-z0-9 .=×÷+−\-()²½·\/°Δᵢ_⁰¹³⁴⁵⁶⁷⁸⁹⁻μθφ])*[A-Za-z0-9)²ᵢ°⁰¹³⁴⁵⁶⁷⁸⁹μθφ]|[A-Za-z0-9μθφ]/g, function (m) { return '<bdi dir="ltr"' + (m.length < 24 ? ' style="white-space:nowrap"' : '') + '>' + m.replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>') + '</bdi>'; }) : t.replace(/([A-Za-zΔμθφ])_([A-Za-z0-9]+)/g, '$1<sub>$2</sub>'); return t; }
+    function iso(t, rtl) { t = esc(t); t = (rtl === undefined ? L === 'ar' : rtl) ? t.replace(/[A-Za-z0-9½√Δ−μθφετρκΩ](?:(?!\. )[A-Za-z0-9 .=×÷+−\-()²½·\/°Δᵢ_⁰¹³⁴⁵⁶⁷⁸⁹⁻ⁿμθφετρκΩ%])*[A-Za-z0-9)²ᵢ°⁰¹³⁴⁵⁶⁷⁸⁹ⁿμθφετρκΩ%]|[A-Za-z0-9μθφετρκΩ]/g, function (m) { return '<bdi dir="ltr"' + (m.length < 24 ? ' style="white-space:nowrap"' : '') + '>' + m.replace(/_(\d+|[A-Za-z][A-Za-z0-9]*)/g, '<sub>$1</sub>') + '</bdi>'; }) : t.replace(/([A-Za-zΔμθφετρκ])_(\d+|[A-Za-z][A-Za-z0-9]*)/g, '$1<sub>$2</sub>'); return t; }
     function say(h, info) { msg.className = 'sx-msg' + (info ? ' info' : ''); msg.innerHTML = h; if (h) msg.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
     function stale() { var K = st(kind); if (!K.keep) K.story = K.story; if (res) { res = null; show(); say(TX[L].stale, true); var t = document.getElementById(uid(K.find)); if (t && t.disabled) t.value = '?'; } else if (msg) say(''); }
     function clear() { var s = st(kind); s.v = {}; s.u = {}; s.au = null; s.story = null; s.read = null; s.from = null; shape(kind).vars.forEach(function (v) { if (!v.val) s.v[v.id] = ''; }); res = null; form(); show(); var f = el.querySelector('[data-v]:not(:disabled)'); if (f) f.focus(); }
     function example(quiet) { var s = st(kind), n = egN[kind.id] = ((egN[kind.id] === undefined ? -1 : egN[kind.id]) + 1) % kind.eg.length, e = kind.eg[n]; s.seen = true; s.o = Object.assign({}, e.o || {}); s.v = {}; s.u = {}; s.au = null; s.find = e.find; s.story = e.story; s.read = null; s.from = null; res = null;
-      var K = shape(kind); K.vars.forEach(function (v) { s.v[v.id] = v.val || ''; }); for (var i in e.v) { var v = K.vars.find(function (x) { return x.id === i; }), p = parse(e.v[i], v.q); s.u[i] = p.unit || v.u || si(v.q); s.v[i] = p.unit ? String(e.v[i]).replace(/\s*[A-Za-z°][^\d]*²?$/, '') : e.v[i]; } if (e.u) s.u[e.find] = e.u;
+      var K = shape(kind); K.vars.forEach(function (v) { s.v[v.id] = v.val || ''; }); for (var i in e.v) { var v = K.vars.find(function (x) { return x.id === i; }), p = parse(e.v[i], v.q); s.u[i] = p.unit || v.u || si(v.q); s.v[i] = p.unit ? String(e.v[i]).replace(/\s*[A-Za-zμ°Ω][^\d]*²?$/, '') : e.v[i]; } if (e.u) s.u[e.find] = e.u;
       form(); show(); var r = work(); if (r && r.sols && O.onIdle) O.onIdle(kind, r.sols, r.K); if (!quiet) refocus('exSolve'); }
 
     /* fill the form from another place (ex-read.js): d = {kind, set:[[key, text]…], find, story, read(L) -> [text]}. A key is an option or a quantity.
@@ -262,6 +276,7 @@
       if (r.err) { show(); if (r.err === 'clash') say(X.clash + ' ' + bd(sy(r.c.q.e.t)) + '<br>' + bd(fmt(r.c.l, 3) + ' ≠ ' + fmt(r.c.r, 3))); else if (r.err === 'cant' && r.no && r.no.ask) say(iso(T(r.no)), true); else if (r.err === 'cant') say(X.cant + (r.no && r.no !== true ? ' ' + iso(T(r.no)) : '') + (r.used && r.used.length ? '<br>' + X.gu + ' ' + r.used.map(function (x) { var v = r.K.vars.find(function (q) { return q.id === x.a.id; }); return bd(sy(v.s) + ' = ' + put(fmt(x.v, 3), v.q && UN[v.q] ? K_wu(r.K, v.q) : '')); }).join(L === 'ar' ? '، ' : ', ') + '. ' + X.gu2 : '')); else say(X[r.err] + names(r.vars.slice(0, 7))); return r; }
       /* the answer comes in the unit the student typed (km/h), until the student picks another one */
       var s = st(kind), F = r.K.vars.find(function (v) { return v.id === r.find; }), us; if (r.K.own && F.q === r.K.own && r.K.wu && (!s.u[F.id] || s.au === F.id)) { s.u[F.id] = r.K.wu; s.au = F.id; us = document.getElementById(uid(F.id) + '-u'); if (us) us.value = r.K.wu; }
+      else if (F.auto && (!s.u[F.id] || s.au === F.id)) { var av = Math.abs(r.sols[0].k[F.id]), best = F.auto.filter(function (x) { return av / fac(F.q, x) >= .9995; }).sort(function (a, b) { return fac(F.q, b) - fac(F.q, a); })[0] || (av ? F.auto.slice().sort(function (a, b) { return fac(F.q, a) - fac(F.q, b); })[0] : F.auto[0]); s.u[F.id] = best; s.au = F.id; us = document.getElementById(uid(F.id) + '-u'); if (us) us.value = best; }
       say(''); res = r; show(); if (O.onSolve) O.onSolve(kind, r.sols, r.K, r.find);
       var top = out.closest('.panel'), o = out.getBoundingClientRect(); if (innerWidth < 860 || !top) out.scrollIntoView({ block: 'start', behavior: 'smooth' }); else top.scrollTo({ top: top.scrollTop + o.top - top.getBoundingClientRect().top - 8, behavior: 'smooth' });
       return r;
@@ -280,7 +295,7 @@
       (kind.note ? kind.note(S, L, res.find, K, res.given) || [] : []).forEach(function (n) { notes.push(iso(n)); });
       h += notes.map(function (n) { return '<p class="sx-note">' + n + '</p>'; }).join('');
       /* 1: what we know, in SI */
-      h += '<ol class="sx-steps"><li><b>' + X.know + '</b>' + Object.keys(res.given).map(function (id) { var v = V[id], t = textOf(v), un = unitOf(v), p = parse(t, v.q), a = put(fmt(p.v, 6), p.unit || un); return '<span class="sx-eq">' + sy(v.s) + (v.part ? ' (' + v.part + ')' : '') + ' = ' + (fac(v.q, p.unit || un) === fac(v.q, wq(v.q)) || p.v === 0 ? put(fmt(p.v, 6), wq(v.q)) : a + ' = ' + w(res.given[id], id)) + '</span>'; }).join('') + '</li>';
+      h += '<ol class="sx-steps"><li><b>' + X.know + '</b>' + Object.keys(res.given).map(function (id) { var v = V[id], t = textOf(v), un = unitOf(v), p = parse(t, v.q), a = put(fmt(p.v, 6), p.unit || un); return '<span class="sx-eq">' + sy(v.s) + (v.part && !kind.partName ? ' (' + v.part + ')' : '') + ' = ' + (fac(v.q, p.unit || un) === fac(v.q, wq(v.q)) || p.v === 0 ? put(fmt(p.v, 6), wq(v.q)) : a + ' = ' + w(res.given[id], id)) + '</span>'; }).join('') + '</li>';
       /* the steps; two answers are written side by side */
       S[0].steps.forEach(function (t, i) { var same = S.filter(function (s) { return s.steps[i] && s.steps[i].u === t.u && s.steps[i].q === t.q; }), list = []; same.forEach(function (s) { if (!list.some(function (x) { return x.v === s.steps[i].v && x.r.n === s.steps[i].r.n; })) list.push(s.steps[i]); });
         var v = V[t.u]; if (t.as) { h += '<li><b>' + esc(nameOf(v)) + '</b>' + iso(T(t.as.why)) + '<span class="sx-eq r">' + sy(v.s) + ' = ' + w(t.v, t.u) + '</span></li>'; return; }
@@ -290,7 +305,7 @@
         if (t.r.mid) h += t.r.mid.en ? '<p>' + iso(T(t.r.mid)) + '</p>' : '<span class="sx-eq">' + sy(t.r.mid) + '</span>';
         if (one) h += '<span class="sx-eq">' + is + t.r.n + '</span><span class="sx-eq r">' + sy(vs) + ' = ' + list.map(function (x) { return w(x.v, t.u); }).join(' ' + (L === 'ar' ? 'or' : X.or) + ' ') + '</span>';
         else list.forEach(function (x) { h += '<span class="sx-eq">' + sy(vs) + ' = ' + x.r.n + '</span><span class="sx-eq r">' + sy(vs) + ' = ' + w(x.v, t.u) + '</span>'; }); h += '</li>'; });
-      if (f !== 1 && S[0].k[F.id] !== 0) h += '<li><b>' + X.want + '</b><span class="sx-eq r">' + S.map(function (s, i) { return w(s.k[F.id], F.id) + ' = ' + vals[i]; }).join('<br>') + '</span></li>';
+      if (f !== 1 && S[0].k[F.id] !== 0) h += '<li><b>' + (st(kind).au === F.id && F.auto ? X.want2 : X.want) + '</b><span class="sx-eq r">' + S.map(function (s, i) { return w(s.k[F.id], F.id) + ' = ' + vals[i]; }).join('<br>') + '</span></li>';
       out.innerHTML = h + '</ol>'; var box = document.getElementById(uid(F.id)); if (box && box.disabled) box.value = fmt(S[0].k[F.id] / f, 3) + (S.length > 1 ? ' …' : '');
       out.querySelector('#exWatch').onclick = function () { if (O.onWatch) O.onWatch(); };
     }

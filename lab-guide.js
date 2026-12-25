@@ -497,7 +497,7 @@
     'shm-lab.html': {"intro": "[data-tab=\"hooke\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"pend\"]"},
     'sound-lab.html': {"intro": "[data-tab=\"speed\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"tube\"]"},
     'generators-lab.html': {"intro": "[data-tab=\"wire\"]", "game": "[data-tab=\"chal\"]"},
-    'power-circuits-lab.html': {"intro": "[data-tab=\"power\"]", "game": "[data-tab=\"chal\"]"},
+    'power-circuits-lab.html': {"intro": "[data-tab=\"power\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
     'quantum-lab.html': {"intro": "[data-tab=\"glow\"]", "game": "[data-tab=\"chal\"]"},
     'charged-waves-lab.html': {"intro": "[data-tab=\"thomson\"]", "game": "[data-tab=\"chal\"]"},
     'binding-energy-lab.html': {"intro": "[data-tab=\"defect\"]", "game": "[data-tab=\"chal\"]"},
@@ -920,6 +920,13 @@
       ['Choose what to find. Type the numbers you know and leave the rest blank.', 'اختر الكمية المطلوبة. اكتب الأعداد التي تعرفها واترك الباقي فارغًا.'],
       ['Open the list below the boxes for more quantities, such as the end speed.', 'افتح القائمة أسفل الخانات لترى كميات أخرى مثل السرعة عند النهاية.'],
       ['Press Solve it. Read the steps and watch the arrows.', 'اضغط «حُلّ التمرين». اقرأ الخطوات وشاهد الأسهم.'],
+      ['Press Example to see how an exercise is typed.', 'اضغط «مثال» لترى كيف يُكتب التمرين.']
+    ] },
+    'power-circuits-lab.html': { ex: [
+      ['Choose the kind of exercise and the circuit.', 'اختر نوع التمرين والدائرة.'],
+      ['Choose what to find. Type the numbers you know and leave the rest blank.', 'اختر الكمية المطلوبة. اكتب الأعداد التي تعرفها واترك الباقي فارغًا.'],
+      ['Choose the unit beside each number, such as mA, kΩ or μF.', 'اختر الوحدة بجانب كل عدد، مثل mA أو kΩ أو μF.'],
+      ['Press Solve it. Read the steps and look at the circuit.', 'اضغط «حُلّ التمرين». اقرأ الخطوات وانظر إلى الدائرة.'],
       ['Press Example to see how an exercise is typed.', 'اضغط «مثال» لترى كيف يُكتب التمرين.']
     ] },
     'ramp-friction-lab.html': { ex: [

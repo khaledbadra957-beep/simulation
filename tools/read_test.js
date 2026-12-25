@@ -1,13 +1,13 @@
-/* Tests our question reader (read-kit.js). Run after any change to it, to solve-kit.js or to the kinds of a solver lab:   node tools/read_test.js
+/* Tests our question reader (read-kit.js, and read-circuit.js for electricity). Run after any change to them, to solve-kit.js or to the kinds of a solver lab:   node tools/read_test.js
    1. Every built-in example of the solver labs, in English and Arabic: the reader must fill the boxes so that the solver gives the example's own answer.
    2. The questions below, written by us, with answers worked out by hand. 'none' = no lab can solve it. 'ask' = the reader must ask, not guess.
-   3. read_questions.json: 200 questions written by Gemini to break the reader (B1 to B200), and 180 of ours (C...), as [question, answer, name].
+   3. read_questions.json: 200 questions written by Gemini to break the reader (B1 to B200), and ours (C..., and E... about circuits), as [question, answer, name].
    ok = right by itself.  asks = it asks the student.  WRONG = it was sure and wrong: this must stay 0 (the exit code is then 1).
    Add new questions here when a student finds one that the reader does not understand. */
 'use strict';
-const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..') + path.sep, RK = require(ROOT + 'read-kit.js');
+const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..') + path.sep, RK = (global.ReadCircuit = require(ROOT + 'read-circuit.js'), require(ROOT + 'read-kit.js'));
 global.window = global; global.document = {}; global.innerWidth = 1200; ['solve-kit.js', 'solve-phys.js'].forEach(f => (0, eval)(fs.readFileSync(ROOT + f, 'utf8'))); const SK = global.SolveKit;
-const LABS = {}; [['motion', 'motion'], ['forces', 'forces'], ['ramp', 'ramp'], ['projectile', 'proj']].forEach(([id, src]) => { const s = fs.readFileSync(ROOT + 'labsrc/' + src + '/lab.js', 'utf8'), a = s.indexOf('/* ======================= YOUR EXERCISE'), e = ['/* THE PICTURE', '/* The scene that plays'].map(m => s.indexOf(m, a)).filter(i => i > 0)[0]; LABS[id] = (0, eval)('(()=>{' + s.slice(a, e) + ';return EXK})()'); });
+const LABS = {}; [['motion', 'motion'], ['forces', 'forces'], ['ramp', 'ramp'], ['projectile', 'proj'], ['power', 'power']].forEach(([id, src]) => { const s = fs.readFileSync(ROOT + 'labsrc/' + src + '/lab.js', 'utf8'), a = s.indexOf('/* ======================= YOUR EXERCISE'), e = ['/* THE PICTURE', '/* The scene that plays'].map(m => s.indexOf(m, a)).filter(i => i > 0)[0]; LABS[id] = (0, eval)('(()=>{' + s.slice(a, e) + ';return EXK})()'); });
 
 /* fill the boxes like the page does, and solve */
 function solve(lab, kind, set, find) {
@@ -86,7 +86,7 @@ const g = 9.8, r = Math.PI / 180, k = 1 / 3.6, Q = [
 ['أطلقت قذيفة بسرعة 50 م/ث بزاوية 60° فوق الأفقي. احسب المدى الأفقي.',2500*Math.sin(120*r)/g],
 ['تتحرك سيارة كتلتها 1000 كجم على منعطف نصف قطره 50 م بسرعة 15 م/ث. احسب القوة المركزية.',4500],
 ['سار رجل 5 كم شرقًا ثم 12 كم شمالًا. ما مقدار إزاحته؟',13000],
-['A 2 kg cart has a kinetic energy of 100 J. How fast does it move?','none'],['A spring is stretched 0.2 m by a force of 10 N. Find the spring constant.','none'],['What is the momentum of a 1200 kg car moving at 20 m/s?','none'],['A current of 2 A flows through a 6 Ω resistor. Find the voltage.','none'],['How many moles are in 36 g of water?','none'],['A gas has a volume of 2 L at 300 K. What is its volume at 450 K?','none'],['A wave has a frequency of 50 Hz and a wavelength of 2 m. Find its speed.','none'],['احسب طاقة الوضع لجسم كتلته 5 كجم على ارتفاع 10 م.','none'],['How much work is done when a 50 N force moves a box 4 m?','none'],['Find the torque of a 20 N force on a 0.3 m wrench.','none'],['What is the capital of France?','none'],['A 3 kg ball moving at 4 m/s collides with a 2 kg ball at rest. They stick together. Find their speed.','none'],
+['A 2 kg cart has a kinetic energy of 100 J. How fast does it move?','none'],['A spring is stretched 0.2 m by a force of 10 N. Find the spring constant.','none'],['What is the momentum of a 1200 kg car moving at 20 m/s?','none'],['A current of 2 A flows through a 6 Ω resistor. Find the voltage.',12],['How many moles are in 36 g of water?','none'],['A gas has a volume of 2 L at 300 K. What is its volume at 450 K?','none'],['A wave has a frequency of 50 Hz and a wavelength of 2 m. Find its speed.','none'],['احسب طاقة الوضع لجسم كتلته 5 كجم على ارتفاع 10 م.','none'],['How much work is done when a 50 N force moves a box 4 m?','none'],['Find the torque of a 20 N force on a 0.3 m wrench.','none'],['What is the capital of France?','none'],['A 3 kg ball moving at 4 m/s collides with a 2 kg ball at rest. They stick together. Find their speed.','none'],
 ['A train moving at 90 km/h stops in 45 s. Find its deceleration.',25/45],
 ['How much time does it take a bike to go from 3 m/s to 9 m/s with an acceleration of 1.5 m/s²?',4],
 ['A sports car accelerates at 6 m/s² for 4 s starting from rest. How far does it go?',48],
@@ -152,7 +152,7 @@ const g = 9.8, r = Math.PI / 180, k = 1 / 3.6, Q = [
 ['تتدحرج كرة عن حافة طاولة ارتفاعها 0.8 م بسرعة 3 م/ث. ما الزمن اللازم لوصولها إلى الأرض؟',Math.sqrt(1.6/g)],
 ['يدور جسم في دائرة نصف قطرها 2 م بسرعة 6 م/ث. ما تسارعه المركزي؟',18],
 ['قارب سرعته 5 م/ث في الماء الساكن يعبر نهرًا عرضه 100 م. سرعة التيار 2 م/ث. كم يستغرق العبور؟',20],
-['A 1500 W heater runs for 2 h. How much energy does it use?','none'],['Two charges of 2 μC are 3 cm apart. Find the force between them.','none'],['A gas at 2 atm is compressed to half its volume. What is the new pressure?','none'],['A 0.1 kg ball hits a wall at 20 m/s and bounces back at 15 m/s. What is the change in momentum?','none'],['A ray of light hits a mirror at 30°. What is the angle of reflection?','none'],['ما كمية الحرارة اللازمة لتسخين 2 كجم من الماء 10 درجات؟','none'],['احسب الشغل الذي تبذله قوة 20 نيوتن في تحريك جسم 5 م.','none'],['Balance the equation: H2 + O2 → H2O','none'],['A block of density 800 kg/m³ floats in water. How much is under water?','none'],['Calculate the gravitational force between two 50 kg people 2 m apart.','none']
+['A 1500 W heater runs for 2 h. How much energy does it use?',1.08e7],['Two charges of 2 μC are 3 cm apart. Find the force between them.','none'],['A gas at 2 atm is compressed to half its volume. What is the new pressure?','none'],['A 0.1 kg ball hits a wall at 20 m/s and bounces back at 15 m/s. What is the change in momentum?','none'],['A ray of light hits a mirror at 30°. What is the angle of reflection?','none'],['ما كمية الحرارة اللازمة لتسخين 2 كجم من الماء 10 درجات؟','none'],['احسب الشغل الذي تبذله قوة 20 نيوتن في تحريك جسم 5 م.','none'],['Balance the equation: H2 + O2 → H2O','none'],['A block of density 800 kg/m³ floats in water. How much is under water?','none'],['Calculate the gravitational force between two 50 kg people 2 m apart.','none']
 ];
 const count = { ok: 0, asks: 0, WRONG: 0 }, talk = process.argv[2] === '-v';
 function check(q, want, name) {
