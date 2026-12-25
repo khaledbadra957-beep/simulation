@@ -4,6 +4,7 @@
    They list every kind of exercise in the solver labs, straight from the lab sources, so they are never out of date.
    Run after any change to the kinds, options or quantities of a solver lab:   node tools/ex_catalog.js
    Check only (exit code 1 if one of them is old):                             node tools/ex_catalog.js --check
+   Chemistry topics have no lab of their own: their kinds are in labsrc/solver/<topic>.js, with sub: 'chem' in LABS.
    A new solver lab: add one line to LABS (topic = its short name in solver.html) and load ex-read.js in its page. */
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..') + path.sep;
@@ -13,19 +14,31 @@ const LABS = [
   { id: 'ramp', topic: ['Ramps and friction', 'السطح المائل والاحتكاك'], page: 'ramp-friction-lab', src: 'ramp', en: 'Ramp and Friction', ar: 'السطح المائل والاحتكاك', about: 'friction on a floor, ramps, a ramp with a pulley, adding vectors, objects hanging from two ropes' },
   { id: 'projectile', topic: ['Projectiles and circles', 'المقذوفات والدوران'], page: 'projectile-circular-lab', src: 'proj', en: 'Projectiles and Circular Motion', ar: 'المقذوفات والحركة الدائرية', about: 'thrown objects, motion in a circle, relative velocity, a boat in a river' },
   { id: 'power', topic: ['Circuits', 'الدوائر الكهربائية'], page: 'power-circuits-lab', src: 'power', en: 'Electric Power and Household Circuits', ar: 'القدرة الكهربائية والدوائر المنزلية', about: 'Ohm\'s law, power, energy and cost, resistors in series and parallel, real batteries, two batteries, wires, capacitors, RC and RL circuits' },
-  { id: 'momentum', topic: ['Momentum', 'الزخم'], page: 'momentum-lab', src: 'mom', en: 'Momentum and Collisions', ar: 'الزخم والتصادمات', about: 'momentum and kinetic energy of an object, impulse, a turn or a bounce at an angle, rockets and jets, collisions and explosions on a line or in a plane, a collision followed by a swing, a slide, a spring or a fall, spinning objects, centre of mass' }
+  { id: 'momentum', topic: ['Momentum', 'الزخم'], page: 'momentum-lab', src: 'mom', en: 'Momentum and Collisions', ar: 'الزخم والتصادمات', about: 'momentum and kinetic energy of an object, impulse, a turn or a bounce at an angle, rockets and jets, collisions and explosions on a line or in a plane, a collision followed by a swing, a slide, a spring or a fall, spinning objects, centre of mass' },
+  /* chemistry: these topics have no lab picture. Their kinds are in labsrc/solver/<src>.js and they open in solver.html */
+  { id: 'moles', sub: 'chem', topic: ['Moles and formulas', 'المولات والصيغ'], src: 'solver/moles', about: 'moles, mass, particles, gas volume at STP, percent composition, empirical and molecular formulas, hydrates, oxidation numbers' },
+  { id: 'reactions', sub: 'chem', topic: ['Reactions', 'التفاعلات'], src: 'solver/reactions', about: 'stoichiometry, limiting reactant, percent yield, balancing' },
+  { id: 'gas', sub: 'chem', topic: ['Gases', 'الغازات'], src: 'solver/gas', about: 'PV = nRT, Boyle, Charles, Gay-Lussac, combined gas law, Dalton, Graham' },
+  { id: 'solutions', sub: 'chem', topic: ['Solutions', 'المحاليل'], src: 'solver/solutions', about: 'molarity, dilution, percent, ppm, molality, mole fraction, boiling and freezing points, osmotic pressure, Henry' },
+  { id: 'acids', sub: 'chem', topic: ['Acids and pH', 'الأحماض و pH'], src: 'solver/acids', about: 'pH, pOH, strong and weak acids and bases, titration, buffers' },
+  { id: 'energy', sub: 'chem', topic: ['Heat and energy', 'الحرارة والطاقة'], src: 'solver/energy', about: 'specific heat, calorimeter, melting and boiling, heating curve, heat of reaction, Hess, bond energies, entropy, free energy' },
+  { id: 'rates', sub: 'chem', topic: ['Reaction rates', 'سرعة التفاعل'], src: 'solver/rates', about: 'average rate, rate laws, order, molarity and time, half-life of a reaction, activation energy' },
+  { id: 'equilibrium', sub: 'chem', topic: ['Equilibrium', 'الاتزان'], src: 'solver/equilibrium', about: 'K, Q, ICE tables, K_p, K_sp, common ion' },
+  { id: 'electro', sub: 'chem', topic: ['Electrochemistry', 'الكيمياء الكهربائية'], src: 'solver/electro', about: 'cell voltage, free energy, Nernst equation, electrolysis and plating' },
+  { id: 'atoms', sub: 'chem', topic: ['Atoms and nuclei', 'الذرات والأنوية'], src: 'solver/atoms', about: 'protons and neutrons, isotopes, light and photons, hydrogen levels, radioactive half-life, binding energy, nuclear equations' }
 ];
-global.window = global; global.document = {}; global.innerWidth = 1200; const load = f => (0, eval)(fs.readFileSync(ROOT + f, 'utf8')); load('solve-kit.js'); load('solve-phys.js');
+LABS.forEach(l => { if (l.sub) { l.page = 'solver'; l.en = l.topic[0]; l.ar = l.topic[1]; } });
+global.window = global; global.document = {}; global.innerWidth = 1200; const load = f => (0, eval)(fs.readFileSync(ROOT + f, 'utf8')); load('solve-kit.js'); load('solve-phys.js'); load('solve-chem.js');
 const nums = t => (String(t).match(/\d+(?:[.,]\d+)?/g) || []).map(Number);
 
 function source(lab) {
-  const s = fs.readFileSync(ROOT + 'labsrc/' + lab.src + '/lab.js', 'utf8'), a = s.indexOf('/* ======================= YOUR EXERCISE'), e = ['/* THE PICTURE', '/* The scene that plays'].map(m => s.indexOf(m, a)).filter(i => i > 0)[0];
+  const s = fs.readFileSync(ROOT + 'labsrc/' + lab.src + (lab.sub ? '.js' : '/lab.js'), 'utf8'), a = s.indexOf('/* ======================= YOUR EXERCISE'), e = ['/* THE PICTURE', '/* The scene that plays'].map(m => s.indexOf(m, a)).filter(i => i > 0)[0];
   if (a < 0 || !e) throw new Error('No exercise part found in labsrc/' + lab.src);
   return s.slice(a, e);
 }
 const kinds = lab => (0, eval)('(()=>{' + source(lab) + ';return EXK})()');
 /* options as {id, name, list:[[value, name, preset]], def}; an option for each part of a trip becomes p1, p2, … */
-const options = k => (k.opts || []).flatMap(o => o.inPart ? [1, 2, 3, 4].map(p => ({ id: o.id + p, name: 'Part ' + p, list: o.list(p), def: o.def(p) })) : [{ id: o.id, name: o.name.en, list: o.list, def: o.def || o.list[0][0], if: o.if }]);
+const options = k => (k.opts || []).flatMap(o => o.inPart ? [1, 2, 3, 4].map(p => ({ id: o.id + p, name: 'Part ' + p, list: o.list(p), def: o.def(p) })) : o.text ? [{ id: o.id, name: o.name.en, text: true, list: [[o.def, { en: 'text' }]], def: o.def }] : [{ id: o.id, name: o.name.en, list: o.list, def: o.def || o.list[0][0], if: o.if }]);
 
 function describe(lab, k) {
   const O = options(k), out = [], seen = new Map(); let combos = [{}];
@@ -36,7 +49,7 @@ function describe(lab, k) {
     const off = combos.filter(c => !x.at.includes(c)), lim = O.map(o => [o, o.list.map(l => l[0]).filter(l => off.some(c => c[o.id] === l))]).filter(q => q[1].length < q[0].list.length);   // "not when how = up and to = level"
     if (lim.length && combos.filter(c => lim.every(q => q[1].includes(c[q[0].id]))).length === off.length) return ', not when ' + lim.map(q => q[0].id + ' = ' + q[1].join(' or ')).join(' and '); return need || ', only with some options'; };
   out.push(`KIND: ${k.id}   (${k.name.en})`); if (k.hint) out.push('  Note: ' + k.hint.en);
-  O.forEach(o => out.push(`  Option ${o.id} (${o.name}): ` + o.list.map(l => `${l[0]} = ${l[1].en}`).join(' | ') + ` [normal: ${o.def}]`));
+  O.forEach(o => out.push(o.text ? `  Text option ${o.id} (${o.name}): write it in one line, for example ${o.id} = ${o.def}. The quantities below follow it: number 1 is the first substance.` : `  Option ${o.id} (${o.name}): ` + o.list.map(l => `${l[0]} = ${l[1].en}`).join(' | ') + ` [normal: ${o.def}]`));
   out.push('  Quantities: ' + [...seen.values()].map(x => `${x.v.id} = ${(x.v.part ? 'part ' + x.v.part + ': ' : '') + x.names.slice(0, 2).join(' / ')} (${x.v.q || 'no unit'}${when(x)})`).join('; '));
   /* one example. Numbers that the question does not say and that the lab fills in itself (g) are left out */
   const e = k.eg[0], set = e.o || {}, vars = (k.setup ? k.setup(set) : k).vars, T = nums(e.story.en), auto = {}; O.forEach(o => Object.assign(auto, (o.list.find(l => l[0] === (set[o.id] || o.def)) || [])[2])); vars.forEach(v => { if (v.val) auto[v.id] = v.val; });
@@ -45,8 +58,8 @@ function describe(lab, k) {
   return out.join('\n');
 }
 
-const units = Object.entries({ len: 'length', time: 'time', vel: 'velocity', acc: 'acceleration', mass: 'mass', force: 'force', grav: 'gravity g', freq: 'frequency', angv: 'angular speed', ang: 'angle', volt: 'voltage', cur: 'current', res: 'resistance', pow: 'power', en: 'energy', chg: 'charge', cap: 'capacitance', ind: 'inductance', etime: 'time in circuits', area: 'area', rho: 'resistivity', field: 'electric field', mom: 'momentum and impulse', inert: 'moment of inertia', amom: 'angular momentum', torq: 'torque', spring: 'spring constant', flow: 'mass each second', dens: 'density', pct: 'percent' }).map(([q, n]) => `${q} (${n}): ${SolveKit.units[q].map(u => u[0]).join(', ')}`).join('\n');
-const text = `You are a careful reader of school physics exercises. A solver on a website does the maths. You only READ the question and fill in a form.
+const units = Object.entries({ len: 'length', time: 'time', vel: 'velocity', acc: 'acceleration', mass: 'mass', force: 'force', grav: 'gravity g', freq: 'frequency', angv: 'angular speed', ang: 'angle', volt: 'voltage', cur: 'current', res: 'resistance', pow: 'power', en: 'energy', chg: 'charge', cap: 'capacitance', ind: 'inductance', etime: 'time in circuits', area: 'area', rho: 'resistivity', field: 'electric field', mom: 'momentum and impulse', inert: 'moment of inertia', amom: 'angular momentum', torq: 'torque', spring: 'spring constant', flow: 'mass each second', dens: 'density', pct: 'percent', gmass: 'mass in chemistry', amt: 'moles', molar: 'molar mass; a formula such as H2O also works', vol: 'volume', molv: 'volume of 1 mol', conc: 'molarity', molal: 'molality', pres: 'pressure', temp: 'temperature', tempc: 'temperature', dtemp: 'temperature change', heat: 'heat', kj: 'heat', kjm: 'energy for 1 mol', ent: 'entropy', cp: 'specific heat', gdens: 'density', gasd: 'density of a gas', sol: 'grams in 1 L', umass: 'atomic mass', mev: 'nuclear energy', wave: 'wavelength', hz: 'frequency of light' }).map(([q, n]) => `${q} (${n}): ${SolveKit.units[q].map(u => u[0]).join(', ')}`).join('\n');
+const text = `You are a careful reader of school physics and chemistry exercises. A solver on a website does the maths. You only READ the question and fill in a form.
 DO NOT solve the exercise. DO NOT give the answer.
 
 The question can be text or a photo, in English or Arabic. Reply with ONE code block and nothing else, in this form:
@@ -80,8 +93,8 @@ dir (direction): degrees from east (+x) towards north (+y), such as 130°, or wo
 LABS AND KINDS
 ` + LABS.map(l => `\n===== LAB: ${l.id}   (${l.about}) =====\n` + kinds(l).map(k => describe(l, k)).join('\n')).join('\n') + '\n';
 
-const js = `/* Made by tools/ex_catalog.js from the solver labs. Do not edit: run "node tools/ex_catalog.js" again. */\nwindow.EX_CATALOG = ${JSON.stringify({ labs: LABS.map(l => ({ id: l.id, page: l.page, en: l.en, ar: l.ar, topic: l.topic, kinds: kinds(l).map(k => [k.id, k.name.en, k.name.ar]) })), text }, null, 1)};\n`, F = ROOT + 'ex-catalog.js';
-const all = `/* Made by tools/ex_catalog.js from the "YOUR EXERCISE" part of each solver lab. Do not edit: change labsrc/<lab>/lab.js, then run "node tools/ex_catalog.js". */\nwindow.SOLVE_KINDS = {};\n` + LABS.map(l => `SOLVE_KINDS.${l.id} = function () {\n${source(l).trim()}\nreturn EXK;\n};\n`).join('');
+const js = `/* Made by tools/ex_catalog.js from the solver labs. Do not edit: run "node tools/ex_catalog.js" again. */\nwindow.EX_CATALOG = ${JSON.stringify({ labs: LABS.map(l => ({ id: l.id, sub: l.sub || 'phys', page: l.page, en: l.en, ar: l.ar, topic: l.topic, kinds: kinds(l).map(k => [k.id, k.name.en, k.name.ar]) })), text }, null, 1)};\n`, F = ROOT + 'ex-catalog.js';
+const all = `/* Made by tools/ex_catalog.js from the "YOUR EXERCISE" part of each solver lab and from labsrc/solver/. Do not edit: change labsrc/<lab>/lab.js or labsrc/solver/<topic>.js, then run "node tools/ex_catalog.js". */\nwindow.SOLVE_KINDS = {};\n` + LABS.map(l => `SOLVE_KINDS.${l.id} = function () {\n${source(l).trim()}\nreturn EXK;\n};\n`).join('');
 const FILES = [[F, js], [ROOT + 'solve-kinds.js', all]];
 if (process.argv[2] === '--check') { const old = FILES.filter(f => !fs.existsSync(f[0]) || fs.readFileSync(f[0], 'utf8') !== f[1]).map(f => path.basename(f[0])); console.log(old.length ? old.join(', ') + ' is OLD: run node tools/ex_catalog.js' : 'ex-catalog.js and solve-kinds.js are up to date'); process.exit(old.length ? 1 : 0); }
 FILES.forEach(f => fs.writeFileSync(f[0], f[1])); console.log('wrote ex-catalog.js', js.length, 'and solve-kinds.js', all.length, 'characters,', LABS.map(l => l.id + ' ' + kinds(l).length + ' kinds').join(', '));
