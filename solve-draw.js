@@ -40,7 +40,8 @@ function fit(R,f,w,h,fov){const k=2*Math.tan(fov/2*DEG),as=w/h,D=Math.max((R[1]-
    {id, need:[x0,x1,y0,y1] in drawing units, S:[parts that stay], D:t => [parts that move, always the same number and order], T,
     top: seen from above, gy: height of the ground (side view), boxes: how many diagrams, tall, at:t => [x,y] for the zoom camera}
    part = {k:'line',x0,y0,x1,y1,c,w,dash,on: in front of everything} {k:'poly',p,c,a} {k:'path',p,c,w,a} {k:'ring',x,y,r,c,w,wd: a flat band,flat: seen from the side} {k:'arc',x,y,r,a0,a1,c}
-          {k:'dot',x,y,r,c,z} {k:'arrow',x,y,d,L,c,s,sx: label to the left −1 or right 1} {k:'text',x,y,s,c,al} {k:'box',x,y,d,w,h,c} {k:'boat',x,y,d,c}.   off:true hides a part; z = depth */
+          {k:'dot',x,y,r,c,z} {k:'arrow',x,y,d,L,c,s,sx: label to the left −1 or right 1} {k:'text',x,y,s,c,al} {k:'box',x,y,d,w,h,c} {k:'boat',x,y,d,c}
+          {k:'own',type,x,y,d,…}: the lab draws it itself, o.own2(ctx, part, s, colour, C) in 2D and o.own3(TH, part, colour, C) -> Object3D.   off:true hides a part; z = depth */
 function stage(get,o){const small=()=>innerWidth<860,K=()=>small()?2.6:1.3,col=(C,c)=>o.color(C,c),dep=(X,p)=>p.z&&!X.top?-p.z*.25:0;
  const tip=(p,k)=>{const w=plain(p.s).length*.2*k,L=p.L+.45;return [p.x+ux(p.d)*(L+w)+(p.sx||0)*w*.8,p.y+uy(p.d)*(L+k*.6)]};
  function rect(X){const sm=small();if(X.rect&&X.rs===sm)return X.rect;const k=K();let [a,b,c,d]=X.need;const add=(x,y,w)=>{a=Math.min(a,x-w);b=Math.max(b,x+w);c=Math.min(c,y-k*.55);d=Math.max(d,y+k*.55)};
@@ -54,6 +55,7 @@ function stage(get,o){const small=()=>innerWidth<860,K=()=>small()?2.6:1.3,col=(
    else if(p.k==='arc'){x.beginPath();x.arc(px(p.x),py(p.y),p.r*s,-p.a0*DEG,-p.a1*DEG,p.a1>p.a0);x.stroke()}
    else if(p.k==='dot'){x.beginPath();x.arc(px(p.x),py(p.y+y0),Math.max(2,p.r*s),0,6.3);x.fill()}
    else if(p.k==='box'||p.k==='boat'){x.translate(px(p.x),py(p.y));x.rotate(-p.d*DEG);if(p.k==='box'){x.fillRect(-p.w/2*s,-(p.up?p.h:p.h/2)*s,p.w*s,p.h*s);if(!p.up){x.fillStyle=fade('#ffffff',.55);x.fillRect(p.w*.12*s,-p.h*.36*s,p.w*.16*s,p.h*.72*s)}}else{x.beginPath();HULL.forEach((q,i)=>i?x.lineTo(q[0]*s,q[1]*s):x.moveTo(q[0]*s,q[1]*s));x.closePath();x.fill();x.fillStyle=fade('#ffffff',.6);x.fillRect(-.7*s,-.4*s,.8*s,.8*s)}}
+   else if(p.k==='own'){x.translate(px(p.x),py(p.y));x.rotate(-(p.d||0)*DEG);o.own2(x,p,s,c,C)}
    x.restore();if(p.k==='arrow')arrow(x,px(p.x),py(p.y),px(p.x+ux(p.d)*p.L),py(p.y+uy(p.d)*p.L),c,p.w||5)};
   /* labels last, so that no line crosses them */
   const lab=p=>{if(p.off||!p.s)return;const c=col(C,p.c||'ink');if(p.k==='text')text(x,plain(p.s),px(p.x),py(p.y),c,14,p.al,C);else if(p.k==='arrow'&&p.L>0){x.font='700 14px '+mono;const w=x.measureText(plain(p.s)).width/2+4,X1=px(p.x+ux(p.d)*p.L)+ux(p.d)*(w+8),Y1=py(p.y+uy(p.d)*p.L)-uy(p.d)*15;text(x,plain(p.s),Math.max(w,Math.min(V.w-w,X1+(p.sx||0)*w*.8)),Y1,c,14,'center',C)}};
@@ -67,7 +69,7 @@ function stage(get,o){const small=()=>innerWidth<860,K=()=>small()?2.6:1.3,col=(
     const mat=(c,a)=>new TH.MeshStandardMaterial({color:c,roughness:.75,transparent:!!a,opacity:a||1}),flat=c=>new TH.MeshBasicMaterial({color:c,side:TH.DoubleSide}),lab=(p,h)=>{const q=SolvePhys.postLabel(TH,plain(p.s),cc(p.c||'ink'),h,bg);q.material.depthTest=false;q.renderOrder=6;g.add(q);return q},shape=P=>{const q=new TH.Shape();P.forEach((a,i)=>i?q.lineTo(a[0],a[1]):q.moveTo(a[0],a[1]));return q},put=(m,x,y,z)=>{m.position.set(x,y,z||0);g.add(m);return m};
     if(X.top)put(new TH.Mesh(new TH.PlaneGeometry(260,180),mat(X.back||(C.dark?0x33393d:0xe6e0cf))),0,0,-.6);
     const make=p=>{const c=cc(p.c||'ink');
-     if(p.k==='line'){if(!p.dash){const q=rod(TH,g,c,.035*(p.w||2),p.on);return e=>q(e.x0,e.y0,e.x1,e.y1,e.z&&!X.top?e.z/2:X.top?0:.3)}
+     if(p.k==='line'){if(!p.dash){const q=rod(TH,g,c,.035*(p.w||2),p.on);return e=>q(e.x0,e.y0,e.off?e.x0:e.x1,e.off?e.y0:e.y1,e.z&&!X.top?e.z/2:X.top?0:.3)}
       const n=Math.max(2,Math.round(Math.hypot(p.x1-p.x0,p.y1-p.y0)/1.1)),m=mat(c),grp=new TH.Group();g.add(grp);for(let i=0;i<n;i++){const q=new TH.Mesh(new TH.BoxGeometry(Math.hypot(p.x1-p.x0,p.y1-p.y0)/n*.55,.11,.11),m),u=(i+.5)/n;q.position.set(p.x0+(p.x1-p.x0)*u,p.y0+(p.y1-p.y0)*u,X.top?0:.3);q.rotation.z=Math.atan2(p.y1-p.y0,p.x1-p.x0);grp.add(q)}return e=>{grp.visible=!e.off}}
      if(p.k==='poly'){const d=X.top?.5:7,q=put(new TH.Mesh(new TH.ExtrudeGeometry(shape(p.p),{depth:d,bevelEnabled:false}),mat(c)),0,0,X.top?-.6+(p.z||0):-d/2);return e=>{q.visible=!e.off}}
      if(p.k==='path'){const q=put(new TH.Mesh(new TH.TubeGeometry(new TH.CatmullRomCurve3(p.p.map(a=>new TH.Vector3(a[0],a[1],0))),Math.min(200,p.p.length*3),.05*(p.w||2)*.6,6),mat(c,p.a||1)),0,0,0);return e=>{q.visible=!e.off}}
@@ -76,6 +78,7 @@ function stage(get,o){const small=()=>innerWidth<860,K=()=>small()?2.6:1.3,col=(
      if(p.k==='dot'){const q=put(new TH.Mesh(new TH.SphereGeometry(p.r,22,16),mat(c,p.a)),0,0,0);return e=>{q.visible=!e.off;q.position.set(e.x,e.y,X.top?p.r:e.z||0)}}
      if(p.k==='box'){const q=new TH.Group(),h=X.top?1.1:p.h,b=new TH.Mesh(X.top?new TH.BoxGeometry(p.w,p.h,h):new TH.BoxGeometry(p.w,p.h,p.w*1.4),mat(c));if(X.top){b.position.z=.6;const r=new TH.Mesh(new TH.BoxGeometry(p.w*.5,p.h*.8,.7),mat(C.dark?0xdfe7ea:0xffffff));r.position.z=1.5;q.add(r)}else b.position.y=p.up?p.h/2:0;q.add(b);g.add(q);return e=>{q.visible=!e.off;q.position.set(e.x,e.y,0);q.rotation.z=e.d*DEG}}
      if(p.k==='boat'){const q=new TH.Group(),b=new TH.Mesh(new TH.ExtrudeGeometry(shape(HULL),{depth:.9,bevelEnabled:false}),mat(c)),r=new TH.Mesh(new TH.BoxGeometry(1,.9,.8),mat(0xffffff));r.position.set(-.4,0,1.2);q.add(b,r);g.add(q);return e=>{q.visible=!e.off;q.position.set(e.x,e.y,0);q.rotation.z=e.d*DEG}}
+     if(p.k==='own'){const q=new TH.Group(),m=o.own3(TH,p,c,C);q.add(m);g.add(q);return e=>{q.visible=!e.off;q.position.set(e.x,e.y,e.z||0);q.rotation.z=(e.d||0)*DEG;if(m.userData.tick)m.userData.tick(e)}}
      if(p.k==='arrow'){const a=arrow3(TH,g),q=p.s?lab(p,k):null;return e=>{const on=!e.off&&e.L>.01;a.set(e.x,e.y,1.6,e.d,on?e.L:0,c);if(q){q.visible=on;if(on){const t=tip(e,k);q.position.set(t[0],t[1],1.8)}}}}
      if(p.k==='text'){const q=lab(p,k),w=plain(p.s).length*.2*k+.2;return e=>{q.visible=!e.off;q.position.set(e.x+(e.al==='left'?w:e.al==='right'?-w:0),e.y,1.8)}}};
     X.S.forEach(p=>{const f=make(p);if(f)f(p)});G.m=X.D(0).map(make);if(window.Look3D&&Look3D.tag)Look3D.tag(TH,sc,null,C.dark)}

@@ -3,7 +3,7 @@
    what is asked, and puts them in the boxes of "Your exercise". When it is not sure, it asks. No AI, and nothing is sent anywhere.
    For teachers there is a second way: an AI app they already use reads a photo and answers with lines that start with LAB:. Paste them in the same box.
    Nothing is solved until somebody has checked the numbers and pressed "Solve it".
-   read-kit.js, read-circuit.js and ex-catalog.js (made by tools/ex_catalog.js) load only when the window opens. Needs solve-kit.js.
+   read-kit.js, read-circuit.js, read-momentum.js and ex-catalog.js (made by tools/ex_catalog.js) load only when the window opens. Needs solve-kit.js.
    A link can carry the lines too:  <lab>.html?fill=<base64 text>#ex */
 (function () {
   'use strict';
@@ -36,7 +36,7 @@
   function lang() { var k = kit(); return k && k.lang === 'ar' ? 'ar' : 'en'; }
   function load(src, ok, cb) { if (ok()) return cb(ok()); var s = document.createElement('script'); s.src = src; s.onload = function () { cb(ok() || null); }; s.onerror = function () { s.remove(); cb(null); }; document.head.appendChild(s); }
   function catalog(cb) { load('ex-catalog.js', function () { return window.EX_CATALOG; }, cb); }
-  function reader(cb) { load('read-circuit.js', function () { return window.ReadCircuit; }, function () { load('read-kit.js', function () { return window.ReadKit; }, function (R) { if (!R) return cb(null); catalog(function (c) { cb(c && R); }); }); }); }
+  function reader(cb) { load('read-circuit.js', function () { return window.ReadCircuit; }, function () { load('read-momentum.js', function () { return window.ReadMomentum; }, function () { load('read-kit.js', function () { return window.ReadKit; }, function (R) { if (!R) return cb(null); catalog(function (c) { cb(c && R); }); }); }); }); }
   function here() { return location.pathname.split('/').pop().replace(/\.html$/, ''); }
   function labOf(id) { return EX_CATALOG.labs.find(function (l) { return l.id === id; }); }
 

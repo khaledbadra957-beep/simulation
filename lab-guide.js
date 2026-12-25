@@ -489,7 +489,7 @@
     'forces-lab.html': {"intro": "[data-tab=\"push\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
     'ramp-friction-lab.html': {"intro": "[data-tab=\"floor\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
     'projectile-circular-lab.html': {"intro": "[data-tab=\"launch\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
-    'momentum-lab.html': {"intro": "[data-tab=\"stop\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"track\"]"},
+    'momentum-lab.html': {"intro": "[data-tab=\"stop\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"ex\"]"},
     'optics-lab.html': {"intro": "[data-tab=\"mirrors\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"lenses\"]"},
     'fluids-lab.html': {"intro": "[data-tab=\"pressure\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"buoyancy\"]"},
     'waveoptics-lab.html': {"intro": "[data-tab=\"double\"]", "game": "[data-tab=\"chal\"]", "ex": "[data-tab=\"single\"]"},
@@ -920,6 +920,13 @@
       ['Choose what to find. Type the numbers you know and leave the rest blank.', 'اختر الكمية المطلوبة. اكتب الأعداد التي تعرفها واترك الباقي فارغًا.'],
       ['Open the list below the boxes for more quantities, such as the end speed.', 'افتح القائمة أسفل الخانات لترى كميات أخرى مثل السرعة عند النهاية.'],
       ['Press Solve it. Read the steps and watch the arrows.', 'اضغط «حُلّ التمرين». اقرأ الخطوات وشاهد الأسهم.'],
+      ['Press Example to see how an exercise is typed.', 'اضغط «مثال» لترى كيف يُكتب التمرين.']
+    ] },
+    'momentum-lab.html': { ex: [
+      ['Choose the kind of exercise, then what happens in it.', 'اختر نوع التمرين، ثم ما الذي يحدث فيه.'],
+      ['Choose what to find. Type the numbers you know and leave the rest blank.', 'اختر الكمية المطلوبة. اكتب الأعداد التي تعرفها واترك الباقي فارغًا.'],
+      ['Right is positive. Write a minus sign for an object that moves to the left.', 'اليمين موجب. اكتب إشارة سالبة للجسم الذي يتحرك إلى اليسار.'],
+      ['Press Solve it. Read the steps. Compare the arrows before and after.', 'اضغط «حُلّ التمرين». اقرأ الخطوات. قارن بين الأسهم قبل وبعد.'],
       ['Press Example to see how an exercise is typed.', 'اضغط «مثال» لترى كيف يُكتب التمرين.']
     ] },
     'power-circuits-lab.html': { ex: [
