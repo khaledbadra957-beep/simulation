@@ -1,0 +1,80 @@
+/* Makes ex-catalog.js: the instructions that "Fill from text" (ex-read.js) copies for an AI app.
+   They list every kind of exercise in the solver labs, straight from the lab sources, so they are never out of date.
+   Run after any change to the kinds, options or quantities of a solver lab:   node tools/ex_catalog.js
+   Check only (exit code 1 if ex-catalog.js is old):                           node tools/ex_catalog.js --check
+   A new solver lab: add one line to LABS and load ex-read.js in its page. */
+'use strict';
+const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..') + path.sep;
+const LABS = [
+  { id: 'motion', page: 'motion-graphs-lab', src: 'motion', en: 'Motion Graphs', ar: 'الرسوم البيانية للحركة', about: 'motion in a straight line, free fall, stopping, two objects meeting, trips in parts' },
+  { id: 'forces', page: 'forces-lab', src: 'forces', en: 'Forces', ar: 'القوى', about: 'net force, elevators, ropes and rockets, weight, air resistance, joined objects, action and reaction' },
+  { id: 'ramp', page: 'ramp-friction-lab', src: 'ramp', en: 'Ramp and Friction', ar: 'السطح المائل والاحتكاك', about: 'friction on a floor, ramps, a ramp with a pulley, adding vectors, objects hanging from two ropes' },
+  { id: 'projectile', page: 'projectile-circular-lab', src: 'proj', en: 'Projectiles and Circular Motion', ar: 'المقذوفات والحركة الدائرية', about: 'thrown objects, motion in a circle, relative velocity, a boat in a river' }
+];
+global.window = global; global.document = {}; global.innerWidth = 1200; const load = f => (0, eval)(fs.readFileSync(ROOT + f, 'utf8')); load('solve-kit.js'); load('solve-phys.js');
+const nums = t => (String(t).match(/\d+(?:[.,]\d+)?/g) || []).map(Number);
+
+function kinds(lab) {
+  const s = fs.readFileSync(ROOT + 'labsrc/' + lab.src + '/lab.js', 'utf8'), a = s.indexOf('/* ======================= YOUR EXERCISE'), e = ['/* THE PICTURE', '/* The scene that plays'].map(m => s.indexOf(m, a)).filter(i => i > 0)[0];
+  if (a < 0 || !e) throw new Error('No exercise part found in labsrc/' + lab.src);
+  return (0, eval)('(()=>{' + s.slice(a, e) + ';return EXK})()');
+}
+/* options as {id, name, list:[[value, name, preset]], def}; an option for each part of a trip becomes p1, p2, … */
+const options = k => (k.opts || []).flatMap(o => o.inPart ? [1, 2, 3, 4].map(p => ({ id: o.id + p, name: 'Part ' + p, list: o.list(p), def: o.def(p) })) : [{ id: o.id, name: o.name.en, list: o.list, def: o.def || o.list[0][0], if: o.if }]);
+
+function describe(lab, k) {
+  const O = options(k), out = [], seen = new Map(); let combos = [{}];
+  O.forEach(o => { combos = combos.flatMap(c => o.list.map(x => ({ ...c, [o.id]: x[0] }))); }); if (combos.length > 4000) throw new Error('Too many choices in ' + k.id);
+  const sets = combos.map(c => ({ c, vars: (k.setup ? k.setup(c) : k).vars }));
+  sets.forEach(({ c, vars }) => vars.forEach(v => { const x = seen.get(v.id) || { v, names: [], at: [] }; if (!x.names.includes(v.n.en)) x.names.push(v.n.en); x.at.push(c); seen.set(v.id, x); }));
+  const when = x => { if (x.at.length === combos.length) return ''; let need = ''; for (const o of O) { const yes = o.list.map(l => l[0]).filter(l => x.at.some(c => c[o.id] === l)); if (yes.length < o.list.length && combos.filter(c => yes.includes(c[o.id])).length === x.at.length) return ', only when ' + o.id + ' = ' + yes.join(' or '); if (yes.length < o.list.length) need = ', only when ' + o.id + ' = ' + yes.join(' or '); } 
+    const off = combos.filter(c => !x.at.includes(c)), lim = O.map(o => [o, o.list.map(l => l[0]).filter(l => off.some(c => c[o.id] === l))]).filter(q => q[1].length < q[0].list.length);   // "not when how = up and to = level"
+    if (lim.length && combos.filter(c => lim.every(q => q[1].includes(c[q[0].id]))).length === off.length) return ', not when ' + lim.map(q => q[0].id + ' = ' + q[1].join(' or ')).join(' and '); return need || ', only with some options'; };
+  out.push(`KIND: ${k.id}   (${k.name.en})`); if (k.hint) out.push('  Note: ' + k.hint.en);
+  O.forEach(o => out.push(`  Option ${o.id} (${o.name}): ` + o.list.map(l => `${l[0]} = ${l[1].en}`).join(' | ') + ` [normal: ${o.def}]`));
+  out.push('  Quantities: ' + [...seen.values()].map(x => `${x.v.id} = ${(x.v.part ? 'part ' + x.v.part + ': ' : '') + x.names.slice(0, 2).join(' / ')} (${x.v.q || 'no unit'}${when(x)})`).join('; '));
+  /* one example. Numbers that the question does not say and that the lab fills in itself (g) are left out */
+  const e = k.eg[0], set = e.o || {}, vars = (k.setup ? k.setup(set) : k).vars, T = nums(e.story.en), auto = {}; O.forEach(o => Object.assign(auto, (o.list.find(l => l[0] === (set[o.id] || o.def)) || [])[2])); vars.forEach(v => { if (v.val) auto[v.id] = v.val; });
+  const val = Object.entries(e.v).filter(([i, t]) => nums(t).every(n => T.includes(n)) || auto[i] === undefined || nums(auto[i])[0] !== nums(t)[0]);
+  out.push('  Example:', ...[`LAB: ${lab.id}`, `KIND: ${k.id}`, ...Object.entries(set).map(q => q.join(' = ')), `FIND: ${e.find}`, ...val.map(q => q.join(' = ')), `QUESTION: ${e.story.en}`].map(l => '    ' + l));
+  return out.join('\n');
+}
+
+const units = Object.entries({ len: 'length', time: 'time', vel: 'velocity', acc: 'acceleration', mass: 'mass', force: 'force', grav: 'gravity g', freq: 'frequency', angv: 'angular speed', ang: 'angle' }).map(([q, n]) => `${q} (${n}): ${SolveKit.units[q].map(u => u[0]).join(', ')}`).join('\n');
+const text = `You are a careful reader of school physics exercises. A solver on a website does the maths. You only READ the question and fill in a form.
+DO NOT solve the exercise. DO NOT give the answer.
+
+The question can be text or a photo, in English or Arabic. Reply with ONE code block and nothing else, in this form:
+
+LAB: the lab id
+KIND: the kind id
+option = value          (one line for each option you need)
+FIND: the id of the quantity the question asks for
+id = number unit        (one line for each quantity that the question gives)
+CHECK: anything the teacher must check (leave this line out if there is nothing)
+QUESTION: the question, copied word by word, on one line
+
+RULES
+1. Copy each number and unit exactly as the question writes it. Do not change units. Do not round. Do not calculate.
+2. Never add a number that is not in the question. Only these may become 0: words such as "from rest", "dropped" or "stops", and the point where you start to measure.
+3. Do not write g if the question does not give it. The site fills it in.
+4. If you cannot read a number, leave it out and say so in CHECK. Never guess.
+5. Use only the ids below, exactly as written. Use only quantities that belong to the options you chose.
+6. Read the Note of the kind for the positive direction. Add a minus sign only when the Note asks for it.
+7. If the question asks for more than one thing, FIND the first one and write the others in CHECK.
+8. If no kind fits, or you need a picture that you do not have, reply with two lines: "LAB: none" and "REASON: " with one short, simple sentence.
+9. One exception to rule 1: when the Note of the kind tells you to halve a diameter or to use 90 minus an angle, write that number and say so in CHECK.
+10. Write CHECK and REASON in the language of the question.
+11. If there is no question yet, reply only: Ready. Send your question.
+12. Each new question gets a new code block.
+
+UNITS (write one of these after the number)
+${units}
+dir (direction): degrees from east (+x) towards north (+y), such as 130°, or words such as 40 N of W, west, up
+
+LABS AND KINDS
+` + LABS.map(l => `\n===== LAB: ${l.id}   (${l.about}) =====\n` + kinds(l).map(k => describe(l, k)).join('\n')).join('\n') + '\n';
+
+const js = `/* Made by tools/ex_catalog.js from the solver labs. Do not edit: run "node tools/ex_catalog.js" again. */\nwindow.EX_CATALOG = ${JSON.stringify({ labs: LABS.map(({ id, page, en, ar }) => ({ id, page, en, ar })), text }, null, 1)};\n`, F = ROOT + 'ex-catalog.js';
+if (process.argv[2] === '--check') { const ok = fs.existsSync(F) && fs.readFileSync(F, 'utf8') === js; console.log(ok ? 'ex-catalog.js is up to date' : 'ex-catalog.js is OLD: run node tools/ex_catalog.js'); process.exit(ok ? 0 : 1); }
+fs.writeFileSync(F, js); console.log('wrote ex-catalog.js', js.length, 'characters,', LABS.map(l => l.id + ' ' + kinds(l).length + ' kinds').join(', '));
