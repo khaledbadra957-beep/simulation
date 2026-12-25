@@ -4,7 +4,7 @@
    numbers so it can play that exercise. It never refuses big or small numbers. If something is missing,
    does not agree, or cannot happen, it says so in short words. English and Arabic.
 
-   A lab gives:  SolveKit.create({id, kinds, onSolve(kind, sols, L), onIdle(kind), onWatch()}) -> {render(el, L), solve(), example()}
+   A lab gives:  SolveKit.create({id, kinds, onSolve(kind, sols, L), onIdle(kind), onWatch()}) -> {render(el, L), solve(), example(), fill(d)}
    kind = {id, name:{en,ar}, hint:{en,ar}, vars:[var], eqs:[eq], find:'id', assume:[{id, v | from, if(k, target), why, soft}],
            ok(k) -> bool, why(k, L) -> text, note(sols, L, find) -> [html], eg:[{story:{en,ar}, v:{id:'90 km/h'}, find}],
            opts:[{id, name, list:[[value, name, {varId:'0'}]], if(o)}],  setup(cfg) -> {vars, eqs, assume, fixed} (kinds that change shape)}
@@ -39,7 +39,7 @@
     '.sx .sx-f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}' +
     '.sx select,.sx input{font:600 15px/1.2 var(--body);min-height:44px;width:100%;min-width:0;box-sizing:border-box;border:1.5px solid var(--line);border-radius:8px;background:var(--sunk);color:var(--ink);padding:0 8px}' +
     '.sx input{font-family:var(--data);direction:ltr;text-align:left}.sx input:disabled{opacity:1;color:var(--accent);border-style:dashed;border-color:var(--accent);background:var(--surface);-webkit-text-fill-color:currentColor}' +
-    '.sx :is(input,select):focus-visible{outline:3px solid var(--focus);outline-offset:1px}.sx .sx-bad{border-color:var(--bad)}' +
+    '.sx :is(input,select):focus-visible{outline:3px solid var(--focus);outline-offset:1px}.sx .sx-bad{border-color:var(--bad)}.sx .sx-in{border-color:var(--accent);border-width:2px}.sx-read p+p{margin-top:6px}' +
     '.sx-row{display:grid;grid-template-columns:minmax(0,1fr) 80px 80px;gap:6px;align-items:center}.sx-row+.sx-row{margin-top:6px}' +
     '.sx-row label{font-size:14px;line-height:1.25;overflow-wrap:break-word}.sx-row label bdi{font:700 15px var(--data);margin-right:5px;white-space:nowrap}.sx[dir=rtl] .sx-row label bdi{margin:0 0 0 5px}.sx-row select{font-family:var(--data);font-size:14px;padding:0 4px}' +
     '.sx-row label bdi.on{color:var(--accent)}' +
@@ -167,7 +167,7 @@
 
   /* ---------- the form, the steps ---------- */
   function create(O) {
-    var L = 'en', el = null, kind = O.kinds[0], ST = {}, res = null, out, msg, egN = {};
+    var L = 'en', self, el = null, kind = O.kinds[0], ST = {}, res = null, out, msg, egN = {};
     function T(o) { return o == null ? '' : typeof o === 'string' ? o : o[L] || o.en; }
     function st(k) { return ST[k.id] || (ST[k.id] = { v: {}, u: {}, o: {}, find: k.find, story: null }); }
     function shape(k) { var s = st(k); return k.setup ? Object.assign({}, k, k.setup(s.o)) : k; }
@@ -179,14 +179,15 @@
 
     function row(v, K) { var s = st(kind), f = s.find === v.id, u = unitOf(v), us = UN[v.q] || [];
       return '<div class="sx-row"><label for="' + uid(v.id) + '"><bdi dir="ltr"' + (f ? ' class="on"' : '') + '>' + sy(v.s) + '</bdi>' + esc(T(v.n)) + '</label>' +
-        '<input id="' + uid(v.id) + '" data-v="' + v.id + '" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="' + esc(f ? '?' : textOf(v)) + '"' + (f ? ' disabled' : '') + '>' +
+        '<input id="' + uid(v.id) + '" data-v="' + v.id + '" type="text" inputmode="text" autocomplete="off" spellcheck="false"' + (!f && s.from && s.from[v.id] ? ' class="sx-in"' : '') + ' value="' + esc(f ? '?' : textOf(v)) + '"' + (f ? ' disabled' : '') + '>' +
         (us.length === 1 ? '<span dir="ltr">' + us[0][0] + '</span>' : us.length ? '<select id="' + uid(v.id) + '-u" data-u="' + v.id + '" aria-label="' + esc(TX[L].unit + ' ' + T(v.n)) + '" dir="ltr">' + us.map(function (x) { return '<option' + (x[0] === u ? ' selected' : '') + '>' + x[0] + '</option>'; }).join('') + '</select>' : '<span></span>') + '</div>'; }
 
     function form() {
       var K = shape(kind), s = st(kind), X = TX[L], h = ''; if (!K.vars.some(function (v) { return v.id === s.find && !v.nf; })) s.find = (K.vars.find(function (v) { return v.id === (K.find || kind.find) && !v.nf; }) || K.vars.find(function (v) { return !v.nf; })).id;
       h += '<h2>' + X.h + '</h2><div class="sx" dir="' + (L === 'ar' ? 'rtl' : 'ltr') + '" lang="' + L + '">';
       h += '<label class="sx-f" for="sx-kind">' + X.kind + '<select id="sx-kind">' + O.kinds.map(function (k) { return '<option value="' + k.id + '"' + (k === kind ? ' selected' : '') + '>' + esc(T(k.name)) + '</option>'; }).join('') + '</select></label>';
-      h += '<p class="sx-story"' + (s.story ? '' : ' hidden') + '>' + (s.story ? iso(T(s.story)) : '') + '</p>';
+      h += '<p class="sx-story" dir="auto"' + (s.story ? '' : ' hidden') + '>' + (s.story ? iso(T(s.story), /[\u0600-\u06ff]/.test(T(s.story))) : '') + '</p>';
+      if (s.read) h += '<div class="sx-note sx-read">' + s.read(L).map(function (t) { return '<p>' + iso(t) + '</p>'; }).join('') + '</div>';   // the form was filled from text: what to check
       (kind.opts || []).forEach(function (o) { if (o.inPart || o.if && !o.if(s.o)) return; h += opt(o, s); });
       /* find */
       var groups = []; K.vars.forEach(function (v) { if (v.nf) return; var g = v.part ? (L === 'ar' ? 'الجزء ' : 'Part ') + v.part : v.group === 'total' ? T(kind.totalName) : ''; var G = groups.find(function (x) { return x.g === g; }); if (!G) groups.push(G = { g: g, v: [] }); G.v.push(v); });
@@ -203,24 +204,40 @@
       el.querySelectorAll('[data-opt]').forEach(function (e) { e.onchange = function () { var id = e.dataset.opt, o = kind.opts.find(function (x) { return x.id === id; }) || inP(kind.opts.find(function (x) { return x.inPart; }), +id.slice(-1)), was = s.o[id] === undefined ? o.def || o.list[0][0] : s.o[id], pick = function (v) { return o.list.find(function (x) { return x[0] === v; }) || o.list[0]; };
         var a = pick(was)[2] || {}, b = pick(e.value)[2] || {}; for (var i in a) if (s.v[i] === a[i]) s.v[i] = ''; for (i in b) s.v[i] = b[i]; s.o[e.dataset.opt] = e.value; if (b[s.find] !== undefined) s.find = Object.keys(b).length && kind.find !== s.find && b[kind.find] === undefined ? kind.find : (K.vars.find(function (v) { return b[v.id] === undefined; }) || {}).id; stale(); form(); refocus(e.id); }; });
       el.querySelectorAll('[data-v]').forEach(function (e) { var v = K.vars.find(function (x) { return x.id === e.dataset.v; });
-        e.oninput = function () { if (e.disabled) return; s.v[v.id] = e.value; e.classList.remove('sx-bad'); stale(); };
+        e.oninput = function () { if (e.disabled) return; s.v[v.id] = e.value; e.classList.remove('sx-bad', 'sx-in'); if (s.from) delete s.from[v.id]; stale(); };
         e.onchange = function () { if (e.disabled) return; var p = parse(e.value, v.q); if (p && p.unit) { s.u[v.id] = p.unit; s.v[v.id] = e.value = p.big ? String(p.v) : e.value.replace(/\s*[A-Za-zμ°][^\d]*[²2]?\s*$/, function (m) { return /^\s*e[-+]?\d/i.test(m) ? m : ''; }); var us = document.getElementById(uid(v.id) + '-u'); if (us) us.value = p.unit; } };
         e.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); e.onchange(); solve(); } }; });
       el.querySelectorAll('[data-u]').forEach(function (e) { e.onchange = function () { s.u[e.dataset.u] = e.value; s.au = null; if (e.dataset.u === s.find && res) show(); else stale(); }; });
       el.querySelector('#exSolve').onclick = function () { solve(); }; el.querySelector('#exEg').onclick = function () { example(); }; el.querySelector('#exClear').onclick = clear;
-      if (window.ExLink && ExLink.addButton) ExLink.addButton();
+      if (window.ExLink && ExLink.addButton) ExLink.addButton(); if (window.ExRead) ExRead.addButton();
     }
     function inP(o, p) { return { id: o.id + p, name: { en: 'Part ' + p, ar: 'الجزء ' + p }, list: o.list(p), def: o.def(p) }; }
     function opt(o, s) { var v = s.o[o.id] === undefined ? o.def || o.list[0][0] : s.o[o.id]; return '<label class="sx-f" for="' + uid(o.id) + '">' + esc(T(o.name)) + '<select id="' + uid(o.id) + '" data-opt="' + o.id + '">' + o.list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + esc(T(x[1])) + '</option>'; }).join('') + '</select></label>'; }
     function refocus(id) { var e = document.getElementById(id); if (e) e.focus(); }
     /* in Arabic text, keep "20 m/s" and "v = 0" left to right */
-    function iso(t) { t = esc(t); t = L === 'ar' ? t.replace(/[A-Za-z0-9½√Δ−μθφ](?:(?!\. )[A-Za-z0-9 .=×÷+−\-()²½·\/°Δᵢ_⁰¹³⁴⁵⁶⁷⁸⁹⁻μθφ])*[A-Za-z0-9)²ᵢ°⁰¹³⁴⁵⁶⁷⁸⁹μθφ]|[A-Za-z0-9μθφ]/g, function (m) { return '<bdi dir="ltr"' + (m.length < 24 ? ' style="white-space:nowrap"' : '') + '>' + m.replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>') + '</bdi>'; }) : t.replace(/([A-Za-zΔμθφ])_([A-Za-z0-9]+)/g, '$1<sub>$2</sub>'); return t; }
+    function iso(t, rtl) { t = esc(t); t = (rtl === undefined ? L === 'ar' : rtl) ? t.replace(/[A-Za-z0-9½√Δ−μθφ](?:(?!\. )[A-Za-z0-9 .=×÷+−\-()²½·\/°Δᵢ_⁰¹³⁴⁵⁶⁷⁸⁹⁻μθφ])*[A-Za-z0-9)²ᵢ°⁰¹³⁴⁵⁶⁷⁸⁹μθφ]|[A-Za-z0-9μθφ]/g, function (m) { return '<bdi dir="ltr"' + (m.length < 24 ? ' style="white-space:nowrap"' : '') + '>' + m.replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>') + '</bdi>'; }) : t.replace(/([A-Za-zΔμθφ])_([A-Za-z0-9]+)/g, '$1<sub>$2</sub>'); return t; }
     function say(h, info) { msg.className = 'sx-msg' + (info ? ' info' : ''); msg.innerHTML = h; if (h) msg.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
     function stale() { var K = st(kind); if (!K.keep) K.story = K.story; if (res) { res = null; show(); say(TX[L].stale, true); var t = document.getElementById(uid(K.find)); if (t && t.disabled) t.value = '?'; } else if (msg) say(''); }
-    function clear() { var s = st(kind); s.v = {}; s.u = {}; s.au = null; s.story = null; shape(kind).vars.forEach(function (v) { if (!v.val) s.v[v.id] = ''; }); res = null; form(); show(); var f = el.querySelector('[data-v]:not(:disabled)'); if (f) f.focus(); }
-    function example(quiet) { var s = st(kind), n = egN[kind.id] = ((egN[kind.id] === undefined ? -1 : egN[kind.id]) + 1) % kind.eg.length, e = kind.eg[n]; s.seen = true; s.o = Object.assign({}, e.o || {}); s.v = {}; s.u = {}; s.au = null; s.find = e.find; s.story = e.story; res = null;
+    function clear() { var s = st(kind); s.v = {}; s.u = {}; s.au = null; s.story = null; s.read = null; s.from = null; shape(kind).vars.forEach(function (v) { if (!v.val) s.v[v.id] = ''; }); res = null; form(); show(); var f = el.querySelector('[data-v]:not(:disabled)'); if (f) f.focus(); }
+    function example(quiet) { var s = st(kind), n = egN[kind.id] = ((egN[kind.id] === undefined ? -1 : egN[kind.id]) + 1) % kind.eg.length, e = kind.eg[n]; s.seen = true; s.o = Object.assign({}, e.o || {}); s.v = {}; s.u = {}; s.au = null; s.find = e.find; s.story = e.story; s.read = null; s.from = null; res = null;
       var K = shape(kind); K.vars.forEach(function (v) { s.v[v.id] = v.val || ''; }); for (var i in e.v) { var v = K.vars.find(function (x) { return x.id === i; }), p = parse(e.v[i], v.q); s.u[i] = p.unit || v.u || si(v.q); s.v[i] = p.unit ? String(e.v[i]).replace(/\s*[A-Za-z°][^\d]*²?$/, '') : e.v[i]; } if (e.u) s.u[e.find] = e.u;
       form(); show(); var r = work(); if (r && r.sols && O.onIdle) O.onIdle(kind, r.sols, r.K); if (!quiet) refocus('exSolve'); }
+
+    /* fill the form from another place (ex-read.js): d = {kind, set:[[key, text]…], find, story, read(L) -> [text]}. A key is an option or a quantity.
+       It never solves: the teacher checks first. Returns {used:[…], bad:[…]}: the pairs that went into a box, and the pairs it could not use. */
+    function fill(d) {
+      var low = function (x) { return String(x).trim().toLowerCase(); }, k = O.kinds.find(function (x) { return low(x.id) === low(d.kind); }), bad = [], good = []; if (!k) return null;
+      var s = st(k), K, all = [], used = {}, by = function (a, id) { return a.find(function (x) { return x.id === id; }) || a.filter(function (x) { return low(x.id) === low(id); }).slice(0, 2).reduce(function (p, x, i) { return i ? null : x; }, null); };
+      s.seen = true; s.o = {}; s.v = {}; s.u = {}; s.au = null; s.from = {}; s.story = d.story ? { en: d.story, ar: d.story } : null; s.read = d.read || null;
+      (k.opts || []).forEach(function (o) { if (o.inPart) [1, 2, 3, 4].forEach(function (p) { all.push(inP(o, p)); }); else all.push(o); });
+      d.set.forEach(function (q, i) { var o = by(all, q[0]); if (!o) return; used[i] = 1; var x = o.list.find(function (y) { return low(y[0]) === low(q[1]); }); if (x) s.o[o.id] = x[0]; else used[i] = 0; });   // F can be a choice (up the ramp) and a quantity (50 N)
+      K = shape(k); K.vars.forEach(function (v) { s.v[v.id] = v.val || ''; });
+      all.forEach(function (o) { if (o.if && !o.if(s.o)) return; var c = s.o[o.id] === undefined ? o.def || o.list[0][0] : s.o[o.id], x = (o.list.find(function (y) { return y[0] === c; }) || [])[2]; for (var i in x) s.v[i] = x[i]; });
+      var F = d.find && by(K.vars.filter(function (v) { return !v.nf; }), d.find); if (d.find && !F) bad.push(['FIND', d.find]); s.find = F ? F.id : K.find || k.find;
+      d.set.forEach(function (q, i) { if (used[i]) return; var v = by(K.vars, q[0]), p; if (!v) return bad.push(q); if (v.id === s.find) return; p = parse(q[1], v.q); if (!p) return; if (p.bad) return bad.push(q);
+        if (p.unit) s.u[v.id] = p.unit; s.v[v.id] = v.q === 'dir' && !p.unit ? String(q[1]).trim() : String(p.v); s.from[v.id] = 1; good.push(q); });
+      kind = k; res = null; if (el) { form(); show(); } return { used: good, bad: bad };
+    }
 
     /* read the form, run the engine; returns the result or null (and says why) */
     function work(talk) {
@@ -271,10 +288,10 @@
       out.innerHTML = h + '</ol>'; var box = document.getElementById(uid(F.id)); if (box && box.disabled) box.value = fmt(S[0].k[F.id] / f, 3) + (S.length > 1 ? ' …' : '');
       out.querySelector('#exWatch').onclick = function () { if (O.onWatch) O.onWatch(); };
     }
-    function render(panel, lang) { L = lang || L; el = document.createElement('section'); el.className = 'group sx-form'; out = document.createElement('section'); out.className = 'group sx-out'; out.hidden = true; out.setAttribute('aria-live', 'off');
+    function render(panel, lang) { L = lang || L; window.SolveKit.current = self; el = document.createElement('section'); el.className = 'group sx-form'; out = document.createElement('section'); out.className = 'group sx-out'; out.hidden = true; out.setAttribute('aria-live', 'off');
       panel.insertBefore(out, panel.firstChild); panel.insertBefore(el, out); if (!document.getElementById('sx-css')) { var c = document.createElement('style'); c.id = 'sx-css'; c.textContent = CSS; document.head.appendChild(c); }
       if (!st(kind).seen) example(true); else { form(); show(); } }
-    return { render: render, solve: solve, example: example, get result() { return res; }, get kind() { return kind; }, state: ST, setKind: function (id) { kind = O.kinds.find(function (k) { return k.id === id; }) || kind; res = null; form(); show(); } };
+    return self = { render: render, solve: solve, example: example, fill: fill, show: function () { form(); show(); }, get lang() { return L; }, get result() { return res; }, get kind() { return kind; }, state: ST, setKind: function (id) { kind = O.kinds.find(function (k) { return k.id === id; }) || kind; res = null; form(); show(); } };
   }
 
   window.SolveKit = { create: create, engine: engine, parse: parse, fmt: function (v, n) { return Math.abs(v) < 1e-12 ? '0' : fmt(v, n); }, units: UN };

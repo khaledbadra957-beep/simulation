@@ -117,6 +117,7 @@ Every lab must still work with WebGL off (2D drawing) and in Arabic.
 - If a number is missing, does not agree with the others, or cannot happen, say so in one short sentence. Never show a wrong answer.
 - If the solver uses a value the student did not give (for example a start position of 0), show that value next to the answer.
 - If there are two correct answers, show both.
+- **Fill from text** (`ex-read.js`, for teachers): the teacher copies our instructions into an AI app they already use, sends it a question, and pastes the answer in the lab. The site sends nothing anywhere, and nothing is solved before a person has checked the numbers. The instructions come from the lab sources: after you change a kind, an option or a quantity in a solver lab, run `node tools/ex_catalog.js` and commit `ex-catalog.js`. A new solver lab: add one line to `LABS` in that script and load `ex-read.js` in its `body.html`.
 - Before the PR, test each kind with random numbers: make a true motion first, hide one quantity, and check that the solver finds it again.
 
 ## 6. Testing before you open a PR
