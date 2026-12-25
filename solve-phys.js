@@ -40,10 +40,12 @@ const diffEq=(t,d,f,i,ds,fs,is)=>({t,v:[d,f,i],r:k=>[k[d],k[f]-k[i],Math.abs(k[f
 function lin(t,ids,r,S,x){const s={};for(const id in S){const [f,tpl,fn,no]=S[id];s[id]=(k,N)=>{const v=fn(k);if(Number.isNaN(v))return null;return isFinite(v)?{f,n:tpl.replace(/\{(\w+)\}/g,(m,i)=>N(i)),v:[v]}:{v:[],no}}}
  return Object.assign({t,v:ids,r,s},x||{})}
 /* out = the sum of the terms [[id, sign, symbol]] */
-function sum(out,os,T){const j=a=>a.map(([w,sg],i)=>(sg<0?(i?' − ':'−'):(i?' + ':''))+w).join(''),S={},num=k=>T.reduce((q,[i,g])=>q+g*k[i],0);
+/* 0.1 + 0.2 − 0.3 is 0 and not 0.00000000000000006 */
+const near0=(v,big)=>Math.abs(v)<=1e-12*big?0:v;
+function sum(out,os,T){const j=a=>a.map(([w,sg],i)=>(sg<0?(i?' − ':'−'):(i?' + ':''))+w).join(''),S={},size=k=>T.reduce((q,[i])=>q+Math.abs(k[i]),0),num=k=>near0(T.reduce((q,[i,g])=>q+g*k[i],0),size(k));
  S[out]=[j(T.map(([i,g,w])=>[w,g])),j(T.map(([i,g])=>['{'+i+'}',g])),num];
- T.forEach(([id,sg])=>{const o=T.filter(q=>q[0]!==id),mk=(w,b)=>j(sg>0?[[b,1]].concat(o.map(q=>[w(q),-q[1]])):o.map(q=>[w(q),q[1]]).concat([[b,-1]]).sort((p,q)=>q[1]-p[1]));S[id]=[mk(q=>q[2],os),mk(q=>'{'+q[0]+'}','{'+out+'}'),k=>sg*(k[out]-o.reduce((q,[i,g])=>q+g*k[i],0))]});
- return lin(os+' = '+S[out][0],[out].concat(T.map(q=>q[0])),k=>[k[out],num(k),T.reduce((q,[i])=>q+Math.abs(k[i]),0)],S)}
+ T.forEach(([id,sg])=>{const o=T.filter(q=>q[0]!==id),mk=(w,b)=>j(sg>0?[[b,1]].concat(o.map(q=>[w(q),-q[1]])):o.map(q=>[w(q),q[1]]).concat([[b,-1]]).sort((p,q)=>q[1]-p[1]));S[id]=[mk(q=>q[2],os),mk(q=>'{'+q[0]+'}','{'+out+'}'),k=>near0(sg*(k[out]-o.reduce((q,[i,g])=>q+g*k[i],0)),Math.abs(k[out])+o.reduce((q,[i])=>q+Math.abs(k[i]),0))]});
+ return lin(os+' = '+S[out][0],[out].concat(T.map(q=>q[0])),k=>[k[out],num(k),size(k)],S)}
 /* out = a × b */
 function prod(out,os,a,as,b,bs,no,sep){return lin(os+' = '+as+(sep||'')+bs,[out,a,b],k=>[k[out],k[a]*k[b]],{[out]:[as+(sep||'')+bs,`{${a}} × {${b}}`,k=>k[a]*k[b]],[a]:[`${os} ÷ ${bs}`,`{${out}} ÷ {${b}}`,k=>k[out]/k[b],no],[b]:[`${os} ÷ ${as}`,`{${out}} ÷ {${a}}`,k=>k[out]/k[a]]})}
 /* the same motion equations with another letter for the displacement, such as Δy */
