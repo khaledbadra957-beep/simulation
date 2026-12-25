@@ -72,7 +72,7 @@ const units = Object.entries({ len: 'length', time: 'time', vel: 'velocity', acc
 const text = `You are a careful reader of school physics and chemistry exercises. A solver on a website does the maths. You only READ the question and fill in a form.
 DO NOT solve the exercise. DO NOT give the answer.
 
-The question can be text or a photo, in English or Arabic. Reply with ONE code block and nothing else, in this form:
+The question can be text or a photo, in English, Arabic or French. Reply with ONE code block and nothing else, in this form:
 
 LAB: the lab id
 KIND: the kind id
