@@ -75,7 +75,31 @@
     umass: [['u', 1]],
     mev: [['MeV', 1], ['J', 1 / 1.602176634e-13]],
     wave: [['m', 1], ['nm', 1e-9], ['μm', 1e-6], ['pm', 1e-12], ['mm', .001], ['cm', .01], ['km', 1e3]],
-    hz: [['Hz', 1], ['kHz', 1e3], ['MHz', 1e6], ['GHz', 1e9], ['THz', 1e12]]
+    hz: [['Hz', 1], ['kHz', 1e3], ['MHz', 1e6], ['GHz', 1e9], ['THz', 1e12]],
+    /* more physics: SI units inside */
+    rot: [['rad', 1], ['°', Math.PI / 180], ['rev', 2 * Math.PI]],                // how far something turns
+    anga: [['rad/s²', 1], ['rev/s²', 2 * Math.PI], ['°/s²', Math.PI / 180]],
+    far: [['m', 1], ['km', 1e3], ['cm', .01], ['AU', 1.496e11]],
+    mvol: [['m³', 1], ['L', 1e-3], ['mL', 1e-6], ['cm³', 1e-6]],
+    ppres: [['Pa', 1], ['kPa', 1e3], ['MPa', 1e6], ['GPa', 1e9], ['atm', 101325], ['bar', 1e5], ['mmHg', 133.322368], ['psi', 6894.757]],
+    vflow: [['m³/s', 1], ['L/s', 1e-3], ['L/min', 1e-3 / 60], ['m³/h', 1 / 3600], ['cm³/s', 1e-6]],
+    pcp: [['J/(kg·K)', 1], ['J/(kg·°C)', 1], ['kJ/(kg·K)', 1e3], ['kJ/(kg·°C)', 1e3], ['J/(g·K)', 1e3], ['J/(g·°C)', 1e3], ['cal/(g·°C)', 4184]],
+    lat: [['J/kg', 1], ['kJ/kg', 1e3], ['MJ/kg', 1e6], ['J/g', 1e3]],
+    kcond: [['W/(m·K)', 1], ['W/(m·°C)', 1]],
+    expan: [['°C⁻¹', 1], ['K⁻¹', 1]],
+    lden: [['kg/m', 1], ['g/m', 1e-3], ['g/cm', .1]],
+    inten: [['W/m²', 1], ['mW/m²', 1e-3], ['μW/m²', 1e-6]],
+    db: [['dB', 1]],
+    lum: [['lm', 1]],
+    lux: [['lx', 1]],
+    cand: [['cd', 1]],
+    diop: [['D', 1]],
+    lines: [['lines/m', 1], ['lines/mm', 1e3], ['lines/cm', 100]],
+    fast: [['m/s', 1], ['km/s', 1e3], ['km/h', 1 / 3.6], ['c', 3e8]],             // c = the speed of light
+    efield: [['N/C', 1], ['V/m', 1], ['kN/C', 1e3], ['kV/m', 1e3], ['V/cm', 100], ['MV/m', 1e6]],
+    mag: [['T', 1], ['mT', 1e-3], ['μT', 1e-6], ['nT', 1e-9], ['G', 1e-4]],
+    flux: [['Wb', 1], ['mWb', 1e-3], ['μWb', 1e-6]],
+    qm: [['C/kg', 1]]
   };
   var TX = {
     en: { h: 'Your exercise', kind: 'Kind of exercise', find: 'Find', eg: 'Example', clear: 'Clear', solve: 'Solve it', ans: 'Answer', watch: 'Watch it', know: 'What we know', fill: 'Type what you know. Leave the rest blank.',
@@ -241,6 +265,7 @@
 
     function form() {
       var K = shape(kind), s = st(kind), X = TX[L], h = ''; if (!K.vars.some(function (v) { return v.id === s.find && !v.nf; })) s.find = (K.vars.find(function (v) { return v.id === (K.find || kind.find) && !v.nf; }) || K.vars.find(function (v) { return !v.nf; })).id;
+      K.vars.forEach(function (v) { var t = textOf(v), p; if (!v.q || v.q === 'dir' || !/^\s*[-+]?[\d.,]+(?:e[-+]?\d+)?\s*[^\d\s.,e]/i.test(t)) return; p = parse(t, v.q); if (p && !p.bad && p.unit && !p.f) { s.u[v.id] = p.unit; s.v[v.id] = t.trim().replace(/^([-+]?[\d.,]+(?:e[-+]?\d+)?).*$/i, '$1'); } });   // a ready value "385 J/(kg·K)": the number in the box, the unit in the list
       h += '<h2>' + X.h + '</h2><div class="sx" dir="' + (L === 'ar' ? 'rtl' : 'ltr') + '" lang="' + L + '">';
       h += '<label class="sx-f" for="sx-kind">' + X.kind + '<select id="sx-kind">' + O.kinds.map(function (k) { return '<option value="' + k.id + '"' + (k === kind ? ' selected' : '') + '>' + esc(T(k.name)) + '</option>'; }).join('') + '</select></label>';
       h += '<p class="sx-story" dir="auto"' + (s.story ? '' : ' hidden') + '>' + (s.story ? iso(T(s.story), /[\u0600-\u06ff]/.test(T(s.story))) : '') + '</p>';
@@ -358,7 +383,7 @@
         if (one) h += '<span class="sx-eq">' + is + t.r.n + '</span><span class="sx-eq r">' + sy(vs) + ' = ' + list.map(function (x) { return w(x.v, t.u); }).join(' ' + (L === 'ar' ? 'or' : X.or) + ' ') + '</span>';
         else list.forEach(function (x) { h += '<span class="sx-eq">' + sy(vs) + ' = ' + x.r.n + '</span><span class="sx-eq r">' + sy(vs) + ' = ' + w(x.v, t.u) + '</span>'; }); h += '</li>'; });
       if (!F.show && (f !== 1 && S[0].k[F.id] !== 0 || off(F.q, u))) h += '<li><b>' + (st(kind).au === F.id && F.auto ? X.want2 : X.want) + '</b><span class="sx-eq r">' + S.map(function (s, i) { return w(s.k[F.id], F.id) + ' = ' + vals[i]; }).join('<br>') + '</span></li>';
-      out.innerHTML = h + '</ol>'; var box = document.getElementById(uid(F.id)); if (box && box.disabled) box.value = (F.show ? F.show(S[0].k[F.id], K) : fmt(inU(S[0].k[F.id]), F.dp ? 4 : 3)) + (S.length > 1 ? ' …' : '');
+      out.innerHTML = h + '</ol>'; var box = document.getElementById(uid(F.id)); if (box && box.disabled) box.value = (F.show ? F.show(S[0].k[F.id], K) : fmt(inU(S[0].k[F.id]), F.dp ? 4 : 3)) + (S.length > 1 ? ' …' : ''); if (box) { box.style.fontSize = ''; if (box.scrollWidth > box.clientWidth + 1) box.style.fontSize = '13px'; }   // a long answer still fits its box
       if (wt) out.querySelector('#exWatch').onclick = function () { if (O.onWatch) O.onWatch(); };
     }
     function render(panel, lang) { L = lang || L; window.SolveKit.current = self; el = document.createElement('section'); el.className = 'group sx-form'; out = document.createElement('section'); out.className = 'group sx-out'; out.hidden = true; out.setAttribute('aria-live', 'off');

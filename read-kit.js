@@ -135,6 +135,14 @@
   const DIRW = R('\\b(east|west|north|south|right|left|upwards?|downwards?|up|down)(?:ward|wards|erly|ern)?\\b', '(شرق|غرب|شمال|جنوب|يمين|يسار)');
   /* chosen = {lab, kind}: the student chose the kind, so only the boxes are left to find */
   function read(text, chosen) {
+    const P = root.ReadPhys; if (chosen) return P && P.topics.has(chosen.lab) ? P(text, norm, chosen) : read1(text, chosen);
+    const CH = root.ReadChem && root.ReadChem(text, norm), PH = P && P(text, norm);
+    const sure = PH && !PH.ask.length, kg = sure && PH.nums.some(o => o.unit === 'kg');
+    if (CH && !CH.none && !(sure && (CH.ask.length || CH.lab === 'energy' && kg || CH.lab === 'gas'))) return CH;   // both can do heat: with kilograms it is physics (J/(kg·°C)), with grams chemistry
+    if (sure) return PH;   // torque, energy, gravity, fluids, heat, waves, light, fields, modern physics: read-phys.js
+    const r = read1(text), left = x => x.nums.filter(o => !o.id).length; return PH && (r.none || r.ask.includes('kind') || r.ask.length && left(PH) < left(r)) ? PH : r;
+  }
+  function read1(text, chosen) {
     const CH = root.ReadChem && root.ReadChem(text, norm, chosen); if (CH) return CH;   // chemistry: read-chem.js
     const EL = root.ReadCircuit && root.ReadCircuit(text, norm, chosen); if (EL) return EL;   // electricity has its own reader: read-circuit.js
     const MO = root.ReadMomentum && root.ReadMomentum(text, norm, chosen); if (MO) return MO;   // and momentum: read-momentum.js

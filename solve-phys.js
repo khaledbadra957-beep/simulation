@@ -111,5 +111,27 @@ function vecSetup(o){const n=+(o.n||2),[q,u]=QT[o.q||'d'],bal=o.r==='bal'&&n>1,z
  return {vars,eqs,own:q,find:n>1?'R':'Ax',cfg:{n,bal,Rs,L,q:o.q||'d'},trivial:n===2?(k,g)=>!L.concat('R').some(c=>g['th'+c]!==undefined||g[c+'x']!==undefined||g[c+'y']!==undefined)&&k.ph>1e-6&&k.ph<179.999&&Math.abs(turn(k.thB-k.thA)-k.ph)>1e-4:undefined,assume:n===2?[{id:'thA',v:0,if:k=>k.ph!==undefined||k.A!==undefined&&k.B!==undefined&&k.R!==undefined,soft:1,why:{en:'We draw A towards the east:',ar:'نرسم A نحو الشرق:'}}]:[],
   ...rules([k=>L.concat('R').some(c=>neg(k[c])),'A size would be negative. Check the directions.','يصبح أحد المقادير سالبًا. راجع الاتجاهات.'])}}
 
-window.SolvePhys={vectors:vecSetup,sn,cs,turn,atan2_,inv,parts,trig,NOANG,compassText,quad,pm,sqr0,noReach,accEqs,accEqsAs,diffEq,lin,sum,prod,rules,V_,two,REST,SIGN,twoNote,nice,lab_,postLabel,subText};
+/* ---- formulas made of factors: out = C × a^p × b^q …, solved for any of its letters.
+   mono('F','F',[['m1','m_1',1],['r','r',-2],['th','θ',1,'sin']],{c:number, cs:'G', cn:'6.67 × 10⁻¹¹', root:true for out = C √(…), in:[number,'G','6.67…',power] for a constant under the root, t:'title', no}) */
+const NEGROOT={en:'These numbers do not fit together. Check them and their signs.',ar:'هذه الأعداد لا تتوافق معًا. راجعها وراجع إشاراتها.'},POWS={1:'',2:'²',3:'³'};
+const TRG={sin:[sn,'asin'],cos:[cs,'acos'],tan:[v=>{const c=cs(v);return c?sn(v)/c:Infinity},'atan']};
+function mono(out,os,T,x){x=x||{};const c=x.c===undefined?1:x.c,ct=x.cs||x.cn||'',cn=x.cn||x.cs||'',val=(t,k)=>t[3]?TRG[t[3]][0](k[t[0]]):k[t[0]],nm=t=>(t[3]?t[3]+' ':'')+t[1],nn=(t,N)=>t[3]?t[3]+' '+N(t[0])+'°':N(t[0]),wrap=(s,p,tr)=>p===1?s:tr?s.replace(/^(sin|cos|tan) /,'$1'+POWS[p]+' '):s+POWS[p];
+ const paren=(a,sep)=>a.length>1?'('+a.join(sep)+')':a[0],show=(up,dn,sep)=>(up.length?up.join(sep):'1')+(dn.length?' ÷ '+paren(dn,sep):'');
+ const parts_=(F,i,N)=>{const up=[],dn=[];F.forEach(f=>{const s=i?f.n(N):f.s;(f.p>0?up:dn).push(wrap(s,Math.abs(f.p),f.tr))});return show(up,dn,i?' × ':' ')};
+ const fT=T.map(t=>({s:nm(t),n:N=>nn(t,N),p:t[2],tr:!!t[3],v:k=>val(t,k)})),IN=x.in?[{s:x.in[1],n:()=>x.in[2],p:x.in[3]||1,v:()=>x.in[0]}]:[],fA=IN.concat(fT),cF=ct?[{s:ct,n:()=>cn,p:1,v:()=>c}]:[],prodv=(F,k)=>F.reduce((a,f)=>a*Math.pow(f.v(k),f.p),1);
+ const S={};S[out]=(k,N)=>{const q=prodv(fA,k);if(Number.isNaN(q))return null;const v=c*(x.root?Math.sqrt(q):q);if(!isFinite(v))return {v:[],no:x.no||NEGROOT};const w=(F,i)=>parts_(F,i,N);return {f:x.root?(ct?ct+' × ':'')+'√('+w(fA)+')':w(cF.concat(fT)),n:x.root?(ct?cn+' × ':'')+'√('+w(fA,1)+')':w(cF.concat(fT),1),v:[v]}};
+ T.forEach((t,j)=>{if(x.skip&&x.skip.includes(t[0]))return;const sg=t[2]>0?1:-1,p=Math.abs(t[2]);let F=[];
+  if(x.root)F.push({s:ct?`(${os} ÷ ${ct})`:os,n:N=>ct?`(${N(out)} ÷ ${/^[\d.]+$/.test(cn)?cn:'('+cn+')'})`:N(out),p:2,v:k=>k[out]/c});else{F.push({s:os,n:N=>N(out),p:1,v:k=>k[out]});cF.forEach(f=>F.push(Object.assign({},f,{p:-1})))}
+  IN.forEach(f=>F.push(Object.assign({},f,{p:-f.p})));fT.forEach((f,i)=>{if(i!==j)F.push(Object.assign({},f,{p:-f.p}))});F=F.map(f=>Object.assign({},f,{p:f.p*sg}));
+  S[t[0]]=(k,N)=>{let q=prodv(F,k);if(Number.isNaN(q))return null;if(!isFinite(q))return {v:[],no:x.no||NEGROOT};const b=[parts_(F,0,N),parts_(F,1,N)],r=p===1?b:b.map(s=>(p===2?'√':'∛')+'('+s+')');if(p===2){if(q<0)return {v:[],no:x.no||NEGROOT};q=Math.sqrt(q)}else if(p===3)q=Math.cbrt(q);
+   if(t[3]){const a=t[3]==='tan'?Math.atan(q)/DEG:inv(TRG[t[3]][1],q);return a===null?{v:[],no:x.no||BIG}:{f:`${t[3]}⁻¹(${r[0]})`,n:`${t[3]}⁻¹(${r[1]})`,v:[a]}}return {f:r[0],n:r[1],v:[q]}}});
+ return Object.assign({t:x.t||`${os} = ${x.root?(ct?ct+' × ':'')+'√('+parts_(fA,0)+')':parts_(cF.concat(fT),0)}`,v:[out].concat(T.map(t=>t[0])),r:k=>[k[out],c*(x.root?Math.sqrt(Math.abs(prodv(fA,k))):prodv(fT,k))],s:S},x.part?{part:x.part}:{},x.late?{late:true}:{})}
+/* a quantity that cannot be negative, unless min0:false; and one kind of exercise from short parts.
+   mk checks by itself that no such quantity comes out negative */
+const Vp=(id,s,en,ar,q,x)=>V_(id,s,en,ar,q,Object.assign({min0:1},x||{}));
+function mk(K){const chk=(vars,R)=>{const P=vars.filter(v=>v.min0);return rules([k=>P.some(v=>k[v.id]<-1e-9*Math.max(1e-30,Math.abs(k[v.id]))&&k[v.id]<-1e-40),'',''],...(R||[]))},say=(vars,r)=>({ok:r.ok,why:(k,L)=>{const v=vars.find(q=>q.min0&&k[q.id]<-1e-40);return v?(L==='ar'?`تصبح هذه الكمية سالبة: ${v.n.ar} (\u2066${v.s.replace(/_/g,'')}\u2069). راجع أعدادك.`:`${v.n.en} (${v.s.replace(/_/g,'')}) would be negative. Check your numbers.`):r.why(k,L)}});
+ const o=Object.assign({fine:true,like:true,vars:[],eqs:[]},K);if(K.setup)o.setup=c=>{const s=K.setup(c||{});return Object.assign(s,say(s.vars,chk(s.vars,(s.rules||[]).concat(K.rules||[]))))};else Object.assign(o,say(o.vars,chk(o.vars,K.rules)));return o}
+/* the same turning equations as for straight motion, with ω, α and θ */
+const spinEqs=()=>accEqs({vf:'wf',vi:'wi',a:'al',t:'t',dx:'th'}).map(e=>{const g=s=>s.replace(/a/g,'α').replace(/v_/g,'ω_').replace(/Δx/g,'θ');return Object.assign({},e,{t:g(e.t),s:Object.fromEntries(Object.entries(e.s).map(([i,fn])=>[i,(k,N)=>{const r=fn(k,N);if(!r)return r;return r.f?Object.assign({},r,{f:g(r.f)}):{v:r.v,no:NEGROOT}}]))})});
+window.SolvePhys={mono,mk,Vp,spinEqs,NEGROOT,vectors:vecSetup,sn,cs,turn,atan2_,inv,parts,trig,NOANG,compassText,quad,pm,sqr0,noReach,accEqs,accEqsAs,diffEq,lin,sum,prod,rules,V_,two,REST,SIGN,twoNote,nice,lab_,postLabel,subText};
 })();
