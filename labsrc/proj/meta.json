@@ -10,6 +10,7 @@
   ["circle", "Circular motion 2D"],
   ["relative3d", "Relative velocity 3D"],
   ["relative", "Relative velocity 2D"],
+  ["ex", "Your exercise"],
   ["chal", "Challenge"]
  ],
  "colors": [
@@ -39,9 +40,9 @@
  "ph": {
   "intro": "[data-tab=\"launch3d\"]",
   "game": "[data-tab=\"chal\"]",
-  "ex": "[data-tab=\"circle\"]"
+  "ex": "[data-tab=\"ex\"]"
  },
- "prep": "(()=>{const id=tab==='intro'?'launch3d':tab;if(!window.prKits?.[id])drawAll();const K=window.prKits?.[id];if(K){if(id.endsWith('3d'))K.goBeat(id.startsWith('launch')?3:id.startsWith('circle')?5:4);K.state.t=K.state.stop!=null?K.state.stop-.001:K.state.T}})()",
+ "prep": "(()=>{const id=tab==='intro'?'launch3d':tab;if(!window.prKits?.[id])drawAll();const K=window.prKits?.[id];if(K&&id!=='ex'){if(id.endsWith('3d'))K.goBeat(id.startsWith('launch')?3:id.startsWith('circle')?5:4);K.state.t=K.state.stop!=null?K.state.stop-.001:K.state.T}})()",
  "cardscreen": "launch",
  "guide": {
   "big": "A projectile moves across at constant speed while it falls freely, so the two motions can be worked out separately. On a circle the velocity points along the tangent and the acceleration points to the centre: ac = v²/r. To change frames, add the velocities tip to tail.",
@@ -53,7 +54,8 @@
    "Halve the stopper’s period, then double the radius. Compare the string force each time.",
    "Let go of the string. Does the stopper fly outward or along the tangent?",
    "Ride the bus, then watch from the ground. Why do the speeds differ?",
-   "Cross the river: how far downstream does the boat land?"
+   "Cross the river: how far downstream does the boat land?",
+   "Open Your exercise. Type a projectile, circle or river question from your book and watch it move."
   ],
   "words": [
    [
