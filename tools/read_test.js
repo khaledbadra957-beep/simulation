@@ -1,6 +1,7 @@
 /* Tests our question reader (read-kit.js). Run after any change to it, to solve-kit.js or to the kinds of a solver lab:   node tools/read_test.js
    1. Every built-in example of the solver labs, in English and Arabic: the reader must fill the boxes so that the solver gives the example's own answer.
    2. The questions below, written by us, with answers worked out by hand. 'none' = no lab can solve it. 'ask' = the reader must ask, not guess.
+   3. read_questions.json: 200 questions written by Gemini to break the reader (B1 to B200), and 180 of ours (C...), as [question, answer, name].
    ok = right by itself.  asks = it asks the student.  WRONG = it was sure and wrong: this must stay 0 (the exit code is then 1).
    Add new questions here when a student finds one that the reader does not understand. */
 'use strict';
@@ -159,4 +160,4 @@ function check(q, want, name) {
   const s = R.none ? (w.includes('none') ? 'ok' : 'asks') : R.ask.length || !got ? 'asks' : same ? 'ok' : 'WRONG'; count[s]++; if (s === 'WRONG' || s === 'asks' && talk) console.log(s, '|', name, '|', q, '\n   wanted', want, 'got', R.none || [R.lab, R.kind, R.find, got, JSON.stringify([...R.opts, ...R.set])].join(' '));
 }
 for (const lab in LABS) for (const K of LABS[lab]) for (const e of K.eg) { const want = solve(lab, K.id, [...Object.entries(e.o || {}), ...Object.entries(e.v)], e.find); ['en', 'ar'].forEach(L => check(e.story[L], want, lab + '/' + K.id + ' ' + L)); }
-Q.forEach(([q, w], i) => check(q, w, 'question ' + (i + 1))); console.log(count.ok + count.asks + count.WRONG, 'questions:', JSON.stringify(count)); process.exit(count.WRONG ? 1 : 0);
+Q.forEach(([q, w], i) => check(q, w, 'question ' + (i + 1))); JSON.parse(fs.readFileSync(path.join(__dirname, 'read_questions.json'), 'utf8')).forEach(([q, w, id]) => check(q, w, id)); console.log(count.ok + count.asks + count.WRONG, 'questions:', JSON.stringify(count)); process.exit(count.WRONG ? 1 : 0);
