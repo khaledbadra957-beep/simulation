@@ -8,6 +8,7 @@
    kind = {id, name:{en,ar}, hint:{en,ar}, vars:[var], eqs:[eq], find:'id', assume:[{id, v | from, if(k, target), why, soft}],
            ok(k) -> bool, why(k, L) -> text, note(sols, L, find) -> [html], eg:[{story:{en,ar}, v:{id:'90 km/h'}, find}],
            opts:[{id, name, list:[[value, name, {varId:'0'}]], if(o)}],  setup(cfg) -> {vars, eqs, assume, fixed} (kinds that change shape)}
+           fine:true for kinds with atoms: no number is too small (the equations then round their own rests to 0),
            own:'len' works in the unit that the student typed for this quantity, no:{en,ar,ask:1} asks for something, partName(p, L) names a part.
    var  = {id, s:'v_i', n:{en,ar}, q:'vel', u:'m/s', group, abs, min0, val, nf (not to find), auto:['A','mA'] (units to choose from for the answer)}   q = a key of SolveKit.units, or nothing for a plain number
    eq   = {t:'v_f = v_i + at', v:['vf','vi','a','t'], m:{vf:'vf_1',…} (optional), part (optional), r(k) -> [left, right],
@@ -19,19 +20,28 @@
     time: [['s', 1], ['min', 60], ['h', 3600], ['ms', .001], ['day', 86400], ['year', 31557600]],   // year = 365.25 days
     vel: [['m/s', 1], ['km/h', 1 / 3.6], ['cm/s', .01], ['km/s', 1e3], ['mi/h', .44704]],
     acc: [['m/s²', 1], ['km/h/s', 1 / 3.6], ['cm/s²', .01]],
-    mass: [['kg', 1], ['g', .001], ['mg', 1e-6], ['t', 1e3]],
+    mass: [['kg', 1], ['g', .001], ['mg', 1e-6], ['t', 1e3], ['u', 1.66053907e-27]],   // u = atomic mass unit
     force: [['N', 1], ['kN', 1e3], ['MN', 1e6], ['mN', .001], ['lb', 4.448222]],
     grav: [['m/s²', 1], ['N/kg', 1]],
     freq: [['Hz', 1], ['rpm', 1 / 60], ['kHz', 1e3]],
-    angv: [['rad/s', 1], ['rpm', Math.PI / 30], ['°/s', Math.PI / 180]],
+    angv: [['rad/s', 1], ['rpm', Math.PI / 30], ['rev/s', 2 * Math.PI], ['°/s', Math.PI / 180]],
     ang: [['°', 1], ['rad', 180 / Math.PI]],   // angles are in degrees inside
     dir: [['°', 1]],                           // a direction: degrees from east (+x) towards north (+y), or "40 N of W"
+    /* momentum */
+    mom: [['kg·m/s', 1], ['N·s', 1], ['g·m/s', .001], ['kg·km/h', 1 / 3.6], ['g·cm/s', 1e-5]],
+    inert: [['kg·m²', 1], ['g·cm²', 1e-7], ['kg·cm²', 1e-4]],
+    amom: [['kg·m²/s', 1], ['J·s', 1], ['g·cm²/s', 1e-7]],
+    torq: [['N·m', 1], ['kN·m', 1e3], ['N·cm', .01]],
+    spring: [['N/m', 1], ['kN/m', 1e3], ['N/cm', 100]],
+    flow: [['kg/s', 1], ['g/s', .001], ['kg/min', 1 / 60], ['t/s', 1e3]],
+    dens: [['kg/m³', 1], ['g/cm³', 1e3], ['kg/L', 1e3]],
+    pct: [['%', 1]],
     /* electricity */
     volt: [['V', 1], ['mV', .001], ['kV', 1e3], ['μV', 1e-6], ['MV', 1e6]],
     cur: [['A', 1], ['mA', .001], ['μA', 1e-6], ['nA', 1e-9], ['kA', 1e3]],
     res: [['Ω', 1], ['kΩ', 1e3], ['MΩ', 1e6], ['mΩ', .001]],
     pow: [['W', 1], ['kW', 1e3], ['MW', 1e6], ['mW', .001], ['μW', 1e-6]],
-    en: [['J', 1], ['kJ', 1e3], ['MJ', 1e6], ['mJ', .001], ['μJ', 1e-6], ['nJ', 1e-9], ['Wh', 3600], ['kWh', 3.6e6]],
+    en: [['J', 1], ['kJ', 1e3], ['MJ', 1e6], ['mJ', .001], ['μJ', 1e-6], ['nJ', 1e-9], ['Wh', 3600], ['kWh', 3.6e6], ['eV', 1.602176634e-19], ['MeV', 1.602176634e-13]],
     chg: [['C', 1], ['mC', .001], ['μC', 1e-6], ['nC', 1e-9], ['pC', 1e-12], ['mAh', 3.6], ['Ah', 3600]],
     cap: [['F', 1], ['mF', .001], ['μF', 1e-6], ['nF', 1e-9], ['pF', 1e-12]],
     ind: [['H', 1], ['mH', .001], ['μH', 1e-6]],
@@ -100,8 +110,8 @@
     s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, function (m, i, all) { return /10$/.test(all.slice(0, i)) ? '^' + m.replace(/⁻/g, '-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, function (d) { return SUP.indexOf(d); }) : m; });
     if (q === 'dir' && /[a-z\u0621-\u064a]/i.test(s) && !/^[-\d.,\s]+(deg|degrees?)$/i.test(s)) { var cd = compass(s); return cd === null ? { bad: true } : { v: cd, unit: null }; }
     var big = 1; s = s.replace(/(\d)\s*(thousand|million|billion|ألف|مليون|مليار)(?=\s|$)/i, function (m, d, w) { big = { thousand: 1e3, 'ألف': 1e3, million: 1e6, 'مليون': 1e6 }[w.toLowerCase()] || 1e9; return d; });
-    var unit = null, m = /^([-+]?[\d.,\s]*(?:[x×*·]\s*10\s*\^?\s*[-+]?\d+|e[-+]?\d+)?(?:\s*\/\s*\d+)?)\s*([A-Za-zμ°Ω].*)?$/i.exec(s); if (!m) return { bad: true };
-    if (m[2]) { var u = m[2].replace(/\s+/g, '').replace(/\^?2$/, '²').replace(/^(kph|kmh|km\/hr)$/i, 'km/h').replace(/^mph$/i, 'mi/h').replace(/^(sec|seconds?)$/i, 's').replace(/^(hr|hours?)$/i, 'h').replace(/^minutes?$/i, 'min').replace(/^(d|days)$/i, 'day').replace(/^(y|yr|yrs|years)$/i, 'year').replace(/^met(er|re)s?$/i, 'm').replace(/^newtons?$/i, 'N').replace(/^kilograms?$|^kgs$/i, 'kg').replace(/^grams?$/i, 'g').replace(/^(tons?|tonnes?)$/i, 't').replace(/^lbf$/i, 'lb').replace(/^(deg|degrees?)$/i, '°').replace(/^radians?$/i, 'rad').replace(/^volts?$/i, 'V').replace(/^(amps?|amperes?)$/i, 'A').replace(/^watts?$/i, 'W').replace(/^joules?$/i, 'J').replace(/^farads?$/i, 'F').replace(/^coulombs?$/i, 'C').replace(/^henr(y|ys|ies)$/i, 'H').replace(/^(k|kilo|M|mega|m|milli)?-?ohms?$/i, function (a, p) { return (!p ? '' : /^k/i.test(p) ? 'k' : p === 'M' || /^mega/i.test(p) ? 'M' : 'm') + 'Ω'; }).replace(/^Ω[·.*]?m$/, 'Ω·m').replace(/^Ω[·.*]?cm$/, 'Ω·cm').replace(/^u(?=[VAFCHJWs]$)/, 'μ');
+    var unit = null, m = /^([-+]?[\d.,\s]*(?:[x×*·]\s*10\s*\^?\s*[-+]?\d+|e[-+]?\d+)?(?:\s*\/\s*\d+)?)\s*([A-Za-zμ°Ω%].*)?$/i.exec(s); if (!m) return { bad: true };
+    if (m[2]) { var u = m[2].replace(/\s+/g, '').replace(/\^?2$/, '²').replace(/\^?2\/s$/, '²/s').replace(/\^?3$/, '³').replace(/^(kg|g|N|kN|J)[·.*⋅]?(m\/s|cm\/s|km\/h|c?m²(?:\/s)?|s|c?m)$/, '$1·$2').replace(/^(kph|kmh|km\/hr)$/i, 'km/h').replace(/^mph$/i, 'mi/h').replace(/^(sec|seconds?)$/i, 's').replace(/^(hr|hours?)$/i, 'h').replace(/^minutes?$/i, 'min').replace(/^(d|days)$/i, 'day').replace(/^(y|yr|yrs|years)$/i, 'year').replace(/^met(er|re)s?$/i, 'm').replace(/^newtons?$/i, 'N').replace(/^kilograms?$|^kgs$/i, 'kg').replace(/^grams?$/i, 'g').replace(/^(tons?|tonnes?)$/i, 't').replace(/^lbf$/i, 'lb').replace(/^(deg|degrees?)$/i, '°').replace(/^radians?$/i, 'rad').replace(/^volts?$/i, 'V').replace(/^(amps?|amperes?)$/i, 'A').replace(/^watts?$/i, 'W').replace(/^joules?$/i, 'J').replace(/^farads?$/i, 'F').replace(/^coulombs?$/i, 'C').replace(/^henr(y|ys|ies)$/i, 'H').replace(/^(k|kilo|M|mega|m|milli)?-?ohms?$/i, function (a, p) { return (!p ? '' : /^k/i.test(p) ? 'k' : p === 'M' || /^mega/i.test(p) ? 'M' : 'm') + 'Ω'; }).replace(/^Ω[·.*]?m$/, 'Ω·m').replace(/^Ω[·.*]?cm$/, 'Ω·cm').replace(/^u(?=[VAFCHJWs]$)/, 'μ');
       (UN[q] || []).forEach(function (x) { if (x[0].toLowerCase() === u.toLowerCase() && unit !== u) unit = x[0]; });   // the exact letters win: mN is not MN
       if (!unit) return { bad: true }; }
     var n = m[1].replace(/\s/g, ''); n = /^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(n) ? n.replace(/,/g, '') : n.replace(/,/g, '.');
@@ -117,8 +127,8 @@
     function local(q, k) { var o = {}; q.e.v.forEach(function (b, i) { o[b] = k[q.ids[i]]; }); return o; }
     function run(q, id, k) { var b = q.e.v[q.ids.indexOf(id)], fn = q.e.s[b]; if (!fn) return null; var o = local(q, k);
       var r = fn(o, function (x) { var v = o[x], t = fmt(v); return v < 0 || t.indexOf('×') > 0 ? '(' + t + ')' : t; }); if (!r) return null;
-      r.v = r.v.filter(function (v, i, a) { return isFinite(v) && !a.slice(0, i).some(function (w) { return near(v, w); }); }).map(function (v) { return Math.abs(v) < 1e-13 && !(r.f && !/[−±]/.test(r.f)) ? 0 : v; }); return r; }   // a tiny rest of a subtraction is 0; a tiny product or quotient is a real answer
-    function near(a, b) { return Math.abs(a - b) <= 1e-9 * Math.max(1e-6, Math.abs(a), Math.abs(b)); }
+      r.v = r.v.filter(function (v, i, a) { return isFinite(v) && !a.slice(0, i).some(function (w) { return near(v, w); }); }).map(function (v) { return !K.fine && Math.abs(v) < 1e-13 && !(r.f && !/[−±]/.test(r.f)) ? 0 : v; }); return r; }   // a tiny rest of a subtraction is 0; a tiny product or quotient is a real answer
+    function near(a, b) { return Math.abs(a - b) <= 1e-9 * Math.max(K.fine ? 0 : 1e-6, Math.abs(a), Math.abs(b)); }
     function open(k, tried) { var out = []; eqs.forEach(function (q, i) { var u = q.ids.filter(function (id) { return k[id] === undefined; }); if (u.length === 1 && q.e.s[q.e.v[q.ids.indexOf(u[0])]] && !(tried && tried[i])) out.push({ q: q, u: u[0], i: i }); }); return out; }
     function add(st, c, r, v) { var k = Object.assign({}, st.k); k[c.u] = v; return { k: k, steps: st.steps.concat([{ q: c.q, u: c.u, r: r, v: v }]), no: st.no }; }
     var stuck;
@@ -140,7 +150,7 @@
         if (!moved) { if (multi) return multi.r.v.reduce(function (a, v) { return a.concat(fill(add(st, multi.c, multi.r, v))); }, []); break; } }
       return [st];
     }
-    function clash(k) { for (var i = 0; i < eqs.length; i++) { var q = eqs[i]; if (!q.e.r || q.ids.some(function (id) { return k[id] === undefined; })) continue; var p = q.e.r(local(q, k)), sc = Math.max(Math.abs(p[0]), Math.abs(p[1]), p[2] || 0); if (Math.abs(p[0] - p[1]) > .03 * sc + 1e-9) return { q: q, l: p[0], r: p[1] }; } return null; }
+    function clash(k) { for (var i = 0; i < eqs.length; i++) { var q = eqs[i]; if (!q.e.r || q.ids.some(function (id) { return k[id] === undefined; })) continue; var p = q.e.r(local(q, k)), sc = Math.max(Math.abs(p[0]), Math.abs(p[1]), p[2] || 0); if (Math.abs(p[0] - p[1]) > .03 * sc + (K.fine ? 0 : 1e-9)) return { q: q, l: p[0], r: p[1] }; } return null; }
     function assume(k, target, given, hard) { var L = K.assume || [], i, a; for (i = 0; i < L.length; i++) { a = L[i]; if (k[a.id] !== undefined || a.id === target) continue; if (a.from && k[a.from] === undefined) continue; if (a.if && !a.if(given, target) || hard && a.soft) continue; return { a: a, v: a.from ? k[a.from] : a.v }; } return null; }
     function reach(k, target) { k = Object.assign({}, k); for (var n = 0; n < 60 && k[target] === undefined; n++) { var c = open(k); if (c.length) { k[c[0].u] = 1; continue; } var a = assume(k, target, k); if (!a) return false; k[a.a.id] = 1; } return k[target] !== undefined; }
 
@@ -219,7 +229,7 @@
         var a = pick(was)[2] || {}, b = pick(e.value)[2] || {}; for (var i in a) if (s.v[i] === a[i]) s.v[i] = ''; for (i in b) s.v[i] = b[i]; s.o[e.dataset.opt] = e.value; if (b[s.find] !== undefined) s.find = Object.keys(b).length && kind.find !== s.find && b[kind.find] === undefined ? kind.find : (K.vars.find(function (v) { return b[v.id] === undefined; }) || {}).id; stale(); form(); refocus(e.id); }; });
       el.querySelectorAll('[data-v]').forEach(function (e) { var v = K.vars.find(function (x) { return x.id === e.dataset.v; });
         e.oninput = function () { if (e.disabled) return; s.v[v.id] = e.value; e.classList.remove('sx-bad', 'sx-in'); if (s.from) delete s.from[v.id]; stale(); };
-        e.onchange = function () { if (e.disabled) return; var p = parse(e.value, v.q); if (p && p.unit) { s.u[v.id] = p.unit; s.v[v.id] = e.value = p.big ? String(p.v) : e.value.replace(/\s*[A-Za-zμ°Ω][^\d]*[²2]?\s*$/, function (m) { return /^\s*e[-+]?\d/i.test(m) ? m : ''; }); var us = document.getElementById(uid(v.id) + '-u'); if (us) us.value = p.unit; } };
+        e.onchange = function () { if (e.disabled) return; var p = parse(e.value, v.q); if (p && p.unit) { s.u[v.id] = p.unit; s.v[v.id] = e.value = p.big ? String(p.v) : e.value.replace(/\s*[A-Za-zμ°Ω%][^\d]*[²2]?\s*$/, function (m) { return /^\s*e[-+]?\d/i.test(m) ? m : ''; }); var us = document.getElementById(uid(v.id) + '-u'); if (us) us.value = p.unit; } };
         e.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); e.onchange(); solve(); } }; });
       el.querySelectorAll('[data-u]').forEach(function (e) { e.onchange = function () { s.u[e.dataset.u] = e.value; s.au = null; if (e.dataset.u === s.find && res) show(); else stale(); }; });
       el.querySelector('#exSolve').onclick = function () { solve(); }; el.querySelector('#exEg').onclick = function () { example(); }; el.querySelector('#exClear').onclick = clear;
@@ -234,7 +244,7 @@
     function stale() { var K = st(kind); if (!K.keep) K.story = K.story; if (res) { res = null; show(); say(TX[L].stale, true); var t = document.getElementById(uid(K.find)); if (t && t.disabled) t.value = '?'; } else if (msg) say(''); }
     function clear() { var s = st(kind); s.v = {}; s.u = {}; s.au = null; s.story = null; s.read = null; s.from = null; shape(kind).vars.forEach(function (v) { if (!v.val) s.v[v.id] = ''; }); res = null; form(); show(); var f = el.querySelector('[data-v]:not(:disabled)'); if (f) f.focus(); }
     function example(quiet) { var s = st(kind), n = egN[kind.id] = ((egN[kind.id] === undefined ? -1 : egN[kind.id]) + 1) % kind.eg.length, e = kind.eg[n]; s.seen = true; s.o = Object.assign({}, e.o || {}); s.v = {}; s.u = {}; s.au = null; s.find = e.find; s.story = e.story; s.read = null; s.from = null; res = null;
-      var K = shape(kind); K.vars.forEach(function (v) { s.v[v.id] = v.val || ''; }); for (var i in e.v) { var v = K.vars.find(function (x) { return x.id === i; }), p = parse(e.v[i], v.q); s.u[i] = p.unit || v.u || si(v.q); s.v[i] = p.unit ? String(e.v[i]).replace(/\s*[A-Za-zμ°Ω][^\d]*²?$/, '') : e.v[i]; } if (e.u) s.u[e.find] = e.u;
+      var K = shape(kind); K.vars.forEach(function (v) { s.v[v.id] = v.val || ''; }); for (var i in e.v) { var v = K.vars.find(function (x) { return x.id === i; }), p = parse(e.v[i], v.q); s.u[i] = p.unit || v.u || si(v.q); s.v[i] = p.unit ? String(e.v[i]).replace(/\s*[A-Za-zμ°Ω%][^\d]*²?$/, '') : e.v[i]; } if (e.u) s.u[e.find] = e.u;
       form(); show(); var r = work(); if (r && r.sols && O.onIdle) O.onIdle(kind, r.sols, r.K); if (!quiet) refocus('exSolve'); }
 
     /* fill the form from another place (ex-read.js): d = {kind, set:[[key, text]…], find, story, read(L) -> [text]}. A key is an option or a quantity.

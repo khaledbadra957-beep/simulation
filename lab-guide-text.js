@@ -350,7 +350,7 @@
     },
     'momentum-lab.html': {
       big: "Momentum p = mv. A force acting for a time changes it: FΔt = Δp. In an isolated system the total momentum stays the same in every collision; kinetic energy (KE = p²/2m) stays the same only when the collision is elastic.",
-      tryThis: ["Stop the car in 21 s, 3.8 s and 0.22 s. What stays the same? What changes?", "Drop the egg on the floor, then on the pillow. Compare the forces.", "Make the carts bounce (e = 1), then stick (e = 0). Watch the total momentum bar and the KE bar.", "Push the carts apart. Which cart gets more kinetic energy, and why?", "Crash the cars at the crossroads. Which way do they slide?"],
+      tryThis: ["Stop the car in 21 s, 3.8 s and 0.22 s. What stays the same? What changes?", "Drop the egg on the floor, then on the pillow. Compare the forces.", "Make the carts bounce (e = 1), then stick (e = 0). Watch the total momentum bar and the KE bar.", "Push the carts apart. Which cart gets more kinetic energy, and why?", "Crash the cars at the crossroads. Which way do they slide?", "Open Your exercise. Type any momentum question from your book: collisions, impulse, rockets, spinning. Read each step."],
       mis: [["A bigger force always means a bigger change in momentum.", "Δp = FΔt: a small force for a long time can give the same Δp as a big force for a short time."], ["Momentum is lost when objects stick.", "Momentum is conserved; it is kinetic energy that is lost."], ["Objects with the same momentum have the same kinetic energy.", "KE = p²/2m: the lighter one has more KE."]]
     },
     'optics-lab.html': {
