@@ -75,6 +75,6 @@ dir (direction): degrees from east (+x) towards north (+y), such as 130°, or wo
 LABS AND KINDS
 ` + LABS.map(l => `\n===== LAB: ${l.id}   (${l.about}) =====\n` + kinds(l).map(k => describe(l, k)).join('\n')).join('\n') + '\n';
 
-const js = `/* Made by tools/ex_catalog.js from the solver labs. Do not edit: run "node tools/ex_catalog.js" again. */\nwindow.EX_CATALOG = ${JSON.stringify({ labs: LABS.map(({ id, page, en, ar }) => ({ id, page, en, ar })), text }, null, 1)};\n`, F = ROOT + 'ex-catalog.js';
+const js = `/* Made by tools/ex_catalog.js from the solver labs. Do not edit: run "node tools/ex_catalog.js" again. */\nwindow.EX_CATALOG = ${JSON.stringify({ labs: LABS.map(l => ({ id: l.id, page: l.page, en: l.en, ar: l.ar, kinds: kinds(l).map(k => [k.id, k.name.en, k.name.ar]) })), text }, null, 1)};\n`, F = ROOT + 'ex-catalog.js';
 if (process.argv[2] === '--check') { const ok = fs.existsSync(F) && fs.readFileSync(F, 'utf8') === js; console.log(ok ? 'ex-catalog.js is up to date' : 'ex-catalog.js is OLD: run node tools/ex_catalog.js'); process.exit(ok ? 0 : 1); }
 fs.writeFileSync(F, js); console.log('wrote ex-catalog.js', js.length, 'characters,', LABS.map(l => l.id + ' ' + kinds(l).length + ' kinds').join(', '));

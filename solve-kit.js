@@ -4,7 +4,7 @@
    numbers so it can play that exercise. It never refuses big or small numbers. If something is missing,
    does not agree, or cannot happen, it says so in short words. English and Arabic.
 
-   A lab gives:  SolveKit.create({id, kinds, onSolve(kind, sols, L), onIdle(kind), onWatch()}) -> {render(el, L), solve(), example(), fill(d)}
+   A lab gives:  SolveKit.create({id, kinds, onSolve(kind, sols, L), onIdle(kind), onWatch()}) -> {render(el, L), solve(), example(), fill(d), peek(kind, set), test()}
    kind = {id, name:{en,ar}, hint:{en,ar}, vars:[var], eqs:[eq], find:'id', assume:[{id, v | from, if(k, target), why, soft}],
            ok(k) -> bool, why(k, L) -> text, note(sols, L, find) -> [html], eg:[{story:{en,ar}, v:{id:'90 km/h'}, find}],
            opts:[{id, name, list:[[value, name, {varId:'0'}]], if(o)}],  setup(cfg) -> {vars, eqs, assume, fixed} (kinds that change shape)}
@@ -239,6 +239,12 @@
       kind = k; res = null; if (el) { form(); show(); } return { used: good, bad: bad };
     }
 
+    /* the quantities of a kind with these options, for the questions of ex-read.js: [{id, q, s (symbol), name, nf}…] */
+    function peek(id, set) {
+      var k = O.kinds.find(function (x) { return x.id === id; }), o = {}; if (!k) return null; (k.opts || []).forEach(function (q) { (q.inPart ? [1, 2, 3, 4].map(function (p) { return inP(q, p); }) : [q]).forEach(function (y) { set.forEach(function (e) { if (e[0] === y.id && o[y.id] === undefined && y.list.some(function (x) { return x[0] === e[1]; })) o[y.id] = e[1]; }); }); });
+      return (k.setup ? k.setup(o) : k).vars.map(function (v) { return { id: v.id, q: UN[v.q] || v.q === 'dir' ? v.q : '', s: plain(v.s), name: nameOf(v), nf: v.nf }; });
+    }
+
     /* read the form, run the engine; returns the result or null (and says why) */
     function work(talk) {
       var K = shape(kind), s = st(kind), X = TX[L], g = {}, stop = null, n = 0;
@@ -291,7 +297,7 @@
     function render(panel, lang) { L = lang || L; window.SolveKit.current = self; el = document.createElement('section'); el.className = 'group sx-form'; out = document.createElement('section'); out.className = 'group sx-out'; out.hidden = true; out.setAttribute('aria-live', 'off');
       panel.insertBefore(out, panel.firstChild); panel.insertBefore(el, out); if (!document.getElementById('sx-css')) { var c = document.createElement('style'); c.id = 'sx-css'; c.textContent = CSS; document.head.appendChild(c); }
       if (!st(kind).seen) example(true); else { form(); show(); } }
-    return self = { render: render, solve: solve, example: example, fill: fill, show: function () { form(); show(); }, get lang() { return L; }, get result() { return res; }, get kind() { return kind; }, state: ST, setKind: function (id) { kind = O.kinds.find(function (k) { return k.id === id; }) || kind; res = null; form(); show(); } };
+    return self = { render: render, solve: solve, example: example, fill: fill, peek: peek, test: function () { var r = work(); return !!(r && r.sols && r.sols.length); }, show: function () { form(); show(); }, get lang() { return L; }, get result() { return res; }, get kind() { return kind; }, state: ST, setKind: function (id) { kind = O.kinds.find(function (k) { return k.id === id; }) || kind; res = null; form(); show(); } };
   }
 
   window.SolveKit = { create: create, engine: engine, parse: parse, fmt: function (v, n) { return Math.abs(v) < 1e-12 ? '0' : fmt(v, n); }, units: UN };
