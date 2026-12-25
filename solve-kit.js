@@ -5,7 +5,7 @@
    does not agree, or cannot happen, it says so in short words. English and Arabic.
 
    A lab gives:  SolveKit.create({id, kinds, onSolve(kind, sols, L), onIdle(kind), onWatch()}) -> {render(el, L), solve(), example()}
-   kind = {id, name:{en,ar}, hint:{en,ar}, vars:[var], eqs:[eq], find:'id', assume:[{id, v | from, if(k), why}],
+   kind = {id, name:{en,ar}, hint:{en,ar}, vars:[var], eqs:[eq], find:'id', assume:[{id, v | from, if(k, target), why, soft}],
            ok(k) -> bool, why(k, L) -> text, note(sols, L, find) -> [html], eg:[{story:{en,ar}, v:{id:'90 km/h'}, find}],
            opts:[{id, name, list:[[value, name, {varId:'0'}]], if(o)}],  setup(cfg) -> {vars, eqs, assume, fixed} (kinds that change shape)}
            own:'len' works in the unit that the student typed for this quantity, no:{en,ar,ask:1} asks for something.
@@ -16,22 +16,24 @@
   'use strict';
   var UN = {
     len: [['m', 1], ['km', 1e3], ['cm', .01], ['mm', .001], ['ft', .3048], ['mi', 1609.344]],
-    time: [['s', 1], ['min', 60], ['h', 3600], ['ms', .001]],
+    time: [['s', 1], ['min', 60], ['h', 3600], ['ms', .001], ['day', 86400], ['year', 31557600]],   // year = 365.25 days
     vel: [['m/s', 1], ['km/h', 1 / 3.6], ['cm/s', .01], ['km/s', 1e3], ['mi/h', .44704]],
     acc: [['m/s²', 1], ['km/h/s', 1 / 3.6], ['cm/s²', .01]],
     mass: [['kg', 1], ['g', .001], ['mg', 1e-6], ['t', 1e3]],
     force: [['N', 1], ['kN', 1e3], ['MN', 1e6], ['mN', .001], ['lb', 4.448222]],
     grav: [['m/s²', 1], ['N/kg', 1]],
+    freq: [['Hz', 1], ['rpm', 1 / 60], ['kHz', 1e3]],
+    angv: [['rad/s', 1], ['rpm', Math.PI / 30], ['°/s', Math.PI / 180]],
     ang: [['°', 1], ['rad', 180 / Math.PI]],   // angles are in degrees inside
     dir: [['°', 1]]                            // a direction: degrees from east (+x) towards north (+y), or "40 N of W"
   };
   var TX = {
     en: { h: 'Your exercise', kind: 'Kind of exercise', find: 'Find', eg: 'Example', clear: 'Clear', solve: 'Solve it', ans: 'Answer', watch: 'Watch it', know: 'What we know', fill: 'Type what you know. Leave the rest blank.',
       unit: 'Unit of', or: 'or', first: '1st', second: '2nd', si: 'Change to SI units', none: 'Type at least one number first.', zero: 'You left these blank, so we use 0:', bad: 'I cannot read this number:', neg: 'cannot be negative. Check', one: 'One more number is needed. Add one of these:',
-      more: 'Not enough numbers yet. Add two or more of these:', open: 'These numbers fit many answers. Add another one:', clash: 'Your numbers do not agree. Check them with', gives: 'gives', keep: 'We keep', time: 'The other answer needs a negative time.', cant: 'This cannot happen with these numbers.', want: 'In the unit you chose', stale: 'You changed a number. Press Solve it.', abs: 'We use the size of a here.' },
+      more: 'Not enough numbers yet. Add two or more of these:', open: 'These numbers fit many answers. Add another one:', clash: 'Your numbers do not agree. Check them with', gives: 'gives', keep: 'We keep', time: 'The other answer needs a negative time.', cant: 'This cannot happen with these numbers.', gu: 'We used', gu2: 'Type your own value if it is different.', want: 'In the unit you chose', stale: 'You changed a number. Press Solve it.', abs: 'We use the size of a here.' },
     ar: { h: 'تمرينك', kind: 'نوع التمرين', find: 'أوجد', eg: 'مثال', clear: 'مسح', solve: 'حُلّ التمرين', ans: 'الجواب', watch: 'شاهد الحركة', know: 'المعطيات', fill: 'اكتب ما تعرفه واترك الباقي فارغًا.',
       unit: 'وحدة', or: 'أو', first: 'الأول', second: 'الثاني', si: 'التحويل إلى وحدات SI', none: 'اكتب عددًا واحدًا على الأقل أولًا.', zero: 'تركت هذه فارغة، لذلك نستخدم 0:', bad: 'لا أستطيع قراءة هذا العدد:', neg: 'لا يمكن أن يكون سالبًا. راجع', one: 'نحتاج إلى عدد آخر. أضف واحدًا من هذه:',
-      more: 'الأعداد غير كافية بعد. أضف اثنين أو أكثر من هذه:', open: 'هذه الأعداد لها أجوبة كثيرة. أضف عددًا آخر:', clash: 'أعدادك لا تتفق معًا. راجعها بالمعادلة', gives: 'تعطي', keep: 'نأخذ', time: 'الجواب الآخر يحتاج إلى زمن سالب.', cant: 'لا يمكن أن يحدث هذا بهذه الأعداد.', want: 'بالوحدة التي اخترتها', stale: 'غيّرت عددًا. اضغط «حُلّ التمرين».', abs: 'نستخدم هنا مقدار a.' }
+      more: 'الأعداد غير كافية بعد. أضف اثنين أو أكثر من هذه:', open: 'هذه الأعداد لها أجوبة كثيرة. أضف عددًا آخر:', clash: 'أعدادك لا تتفق معًا. راجعها بالمعادلة', gives: 'تعطي', keep: 'نأخذ', time: 'الجواب الآخر يحتاج إلى زمن سالب.', cant: 'لا يمكن أن يحدث هذا بهذه الأعداد.', gu: 'استخدمنا', gu2: 'اكتب قيمتك إذا كانت مختلفة.', want: 'بالوحدة التي اخترتها', stale: 'غيّرت عددًا. اضغط «حُلّ التمرين».', abs: 'نستخدم هنا مقدار a.' }
   };
   var CSS = '.sx{display:flex;flex-direction:column;gap:10px}.sx[dir=rtl]{line-height:1.65}.sx p{margin:0}' +
     '.sx .sx-f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}' +
@@ -70,9 +72,9 @@
   }
   function put(t, u) { return u ? t + (u === '°' ? '' : ' ') + u : t; }                        // 5 N, but 30°
   /* "40° north of west", "N 40 E", "southwest", "up", "٤٠ شمال الغرب" -> degrees from east */
-  var DIR = { e: 0, east: 0, right: 0, n: 90, north: 90, up: 90, w: 180, west: 180, left: 180, s: 270, south: 270, down: 270, ne: 45, northeast: 45, nw: 135, northwest: 135, sw: 225, southwest: 225, se: 315, southeast: 315 };
+  var DIR = { e: 0, east: 0, right: 0, n: 90, north: 90, up: 90, w: 180, west: 180, left: 180, s: 270, south: 270, down: 270, ne: 45, northeast: 45, nw: 135, northwest: 135, sw: 225, southwest: 225, se: 315, southeast: 315, forward: 0, forwards: 0, ahead: 0, front: 0, back: 180, backward: 180, backwards: 180 };
   function compass(s) {
-    s = s.toLowerCase().replace(/(?:ال)?شمالي?/g, ' north ').replace(/(?:ال)?جنوبي?/g, ' south ').replace(/(?:ال)?شرقي?/g, ' east ').replace(/(?:ال)?غربي?/g, ' west ').replace(/°|degrees?|deg|\bof\b|\bthe\b|من|درجة/g, ' ').replace(/[-]/g, ' ').trim().replace(/\s+/g, ' ').replace(/^(north|south) (east|west)$/, '$1$2');
+    s = s.toLowerCase().replace(/(?:ال)?شمالي?/g, ' north ').replace(/(?:ال)?جنوبي?/g, ' south ').replace(/(?:ال)?شرقي?/g, ' east ').replace(/(?:ال)?غربي?/g, ' west ').replace(/(?:لل|ال)?[أا]مام|(?:لل|ال)?يمين/g, ' east ').replace(/(?:لل|ال)?خلف|(?:لل|ال)?يسار/g, ' west ').replace(/(?:لل|ال)?[أا]على/g, ' north ').replace(/(?:لل|ال)?[أا]سفل/g, ' south ').replace(/نحو|إلى|باتجاه/g, ' ').replace(/°|degrees?|deg|\bof\b|\bthe\b|من|درجة/g, ' ').replace(/[-]/g, ' ').trim().replace(/\s+/g, ' ').replace(/^(north|south) (east|west)$/, '$1$2');
     if (DIR[s] !== undefined) return DIR[s];
     var m = /^(\d+(?:[.,]\d+)?) ([a-z]+) ([a-z]+)$/.exec(s), b, t; if (m) { t = DIR[m[2]]; b = DIR[m[3]]; } else { m = /^([a-z]+) (\d+(?:[.,]\d+)?) ([a-z]+)$/.exec(s); if (!m) return null; b = DIR[m[1]]; t = DIR[m[3]]; m = [0, m[2]]; }
     if (b === undefined || t === undefined || b % 90 || t % 90 || (b - t) % 180 === 0) return null;
@@ -84,13 +86,14 @@
     s = s.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).replace(/٫/g, '.').replace(/٬/g, '').replace(/[−–]/g, '-').replace(/،/g, ',');
     s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, function (m, i, all) { return /10$/.test(all.slice(0, i)) ? '^' + m.replace(/⁻/g, '-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, function (d) { return SUP.indexOf(d); }) : m; });
     if (q === 'dir' && /[a-z\u0621-\u064a]/i.test(s) && !/^[-\d.,\s]+(deg|degrees?)$/i.test(s)) { var cd = compass(s); return cd === null ? { bad: true } : { v: cd, unit: null }; }
+    var big = 1; s = s.replace(/(\d)\s*(thousand|million|billion|ألف|مليون|مليار)(?=\s|$)/i, function (m, d, w) { big = { thousand: 1e3, 'ألف': 1e3, million: 1e6, 'مليون': 1e6 }[w.toLowerCase()] || 1e9; return d; });
     var unit = null, m = /^([-+]?[\d.,\s]*(?:[x×*·]\s*10\s*\^?\s*[-+]?\d+|e[-+]?\d+)?(?:\s*\/\s*\d+)?)\s*([A-Za-zμ°].*)?$/i.exec(s); if (!m) return { bad: true };
-    if (m[2]) { var u = m[2].replace(/\s+/g, '').replace(/\^?2$/, '²').replace(/^(kph|kmh|km\/hr)$/i, 'km/h').replace(/^mph$/i, 'mi/h').replace(/^(sec|seconds?)$/i, 's').replace(/^(hr|hours?)$/i, 'h').replace(/^minutes?$/i, 'min').replace(/^met(er|re)s?$/i, 'm').replace(/^newtons?$/i, 'N').replace(/^kilograms?$|^kgs$/i, 'kg').replace(/^grams?$/i, 'g').replace(/^(tons?|tonnes?)$/i, 't').replace(/^lbf$/i, 'lb').replace(/^(deg|degrees?)$/i, '°').replace(/^radians?$/i, 'rad');
+    if (m[2]) { var u = m[2].replace(/\s+/g, '').replace(/\^?2$/, '²').replace(/^(kph|kmh|km\/hr)$/i, 'km/h').replace(/^mph$/i, 'mi/h').replace(/^(sec|seconds?)$/i, 's').replace(/^(hr|hours?)$/i, 'h').replace(/^minutes?$/i, 'min').replace(/^(d|days)$/i, 'day').replace(/^(y|yr|yrs|years)$/i, 'year').replace(/^met(er|re)s?$/i, 'm').replace(/^newtons?$/i, 'N').replace(/^kilograms?$|^kgs$/i, 'kg').replace(/^grams?$/i, 'g').replace(/^(tons?|tonnes?)$/i, 't').replace(/^lbf$/i, 'lb').replace(/^(deg|degrees?)$/i, '°').replace(/^radians?$/i, 'rad');
       (UN[q] || []).forEach(function (x) { if (x[0].toLowerCase() === u.toLowerCase() && unit !== u) unit = x[0]; });   // the exact letters win: mN is not MN
       if (!unit) return { bad: true }; }
     var n = m[1].replace(/\s/g, ''); n = /^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(n) ? n.replace(/,/g, '') : n.replace(/,/g, '.');
     n = n.replace(/[x×*·]10\^?([-+]?\d+)/i, 'e$1'); var fr = n.split('/'), v = fr.length === 2 ? Number(fr[0]) / Number(fr[1]) : Number(n);
-    return n === '' || !isFinite(v) ? { bad: true } : { v: v, unit: unit };
+    return n === '' || !isFinite(v) ? { bad: true } : { v: v * big, unit: unit, big: big > 1 };
   }
   function fac(q, u) { var f = 1; (UN[q] || []).forEach(function (x) { if (x[0] === u) f = x[1]; }); return f; }
   function si(q) { return UN[q] ? UN[q][0][0] : ''; }
@@ -125,10 +128,12 @@
       return [st];
     }
     function clash(k) { for (var i = 0; i < eqs.length; i++) { var q = eqs[i]; if (!q.e.r || q.ids.some(function (id) { return k[id] === undefined; })) continue; var p = q.e.r(local(q, k)), sc = Math.max(Math.abs(p[0]), Math.abs(p[1]), p[2] || 0); if (Math.abs(p[0] - p[1]) > .03 * sc + 1e-9) return { q: q, l: p[0], r: p[1] }; } return null; }
-    function assume(k, target, given) { var L = K.assume || [], i, a; for (i = 0; i < L.length; i++) { a = L[i]; if (k[a.id] !== undefined || a.id === target) continue; if (a.from && k[a.from] === undefined) continue; if (a.if && !a.if(given)) continue; return { a: a, v: a.from ? k[a.from] : a.v }; } return null; }
+    function assume(k, target, given, hard) { var L = K.assume || [], i, a; for (i = 0; i < L.length; i++) { a = L[i]; if (k[a.id] !== undefined || a.id === target) continue; if (a.from && k[a.from] === undefined) continue; if (a.if && !a.if(given, target) || hard && a.soft) continue; return { a: a, v: a.from ? k[a.from] : a.v }; } return null; }
     function reach(k, target) { k = Object.assign({}, k); for (var n = 0; n < 60 && k[target] === undefined; n++) { var c = open(k); if (c.length) { k[c[0].u] = 1; continue; } var a = assume(k, target, k); if (!a) return false; k[a.a.id] = 1; } return k[target] !== undefined; }
 
     function soft(x) { return x.a.soft; }
+    /* early: true in a kind says that its ok() also works when some numbers are missing. Then its clearer reason comes first */
+    function early(k) { return K.early && K.ok && !K.ok(k) && K.why ? { en: K.why(k, 'en'), ar: K.why(k, 'ar') } : null; }
     function solve(given, target, again) {
       var k = Object.assign({}, K.fixed || {}, given), base = Object.assign({}, k), used = [], c = clash(k); stuck = null;
       if (c) return { err: 'clash', c: c };
@@ -143,13 +148,14 @@
         var one = K.vars.filter(function (v) { if (base[v.id] !== undefined || v.id === target) return false; var t = Object.assign({}, base); t[v.id] = 1; return reach(t, target); });
         return { err: one.length ? 'one' : 'more', vars: one.length ? one : K.vars.filter(function (v) { return base[v.id] === undefined && v.id !== target && v.group !== 'more'; }) };
       }
-      if (!sts.length) return used.some(soft) ? solve(given, target, true) : { err: 'cant', no: stuck, k: k };   // a guess of ours must never look like the student's mistake
+      if (!sts.length) return used.some(soft) ? solve(given, target, true) : { err: 'cant', no: early(k) || stuck, k: k };   // a guess of ours must never look like the student's mistake
       /* the rest of the numbers: each branch must pass the kind's own test (time cannot be negative, …) */
-      var full = [], bad = null, cl = null;
-      sts.forEach(function (st) { var own = st.steps; var L = fill({ k: st.k, steps: [] }); for (var g = 0; g < 12; g++) { var more = false; L = L.reduce(function (o, s) { var x = assume(s.k, target, base); if (!x) return o.concat([s]); more = true; var kk = Object.assign({}, s.k); kk[x.a.id] = x.v; return o.concat(fill({ k: kk, steps: [] })); }, []); if (!more) break; }
-        L.forEach(function (s) { var x = clash(s.k); if (x) { cl = cl || x; return; } if (K.ok && !K.ok(s.k)) { bad = bad || s.k; return; } if (!full.some(function (z) { return near(z.k[target], s.k[target]); })) full.push({ k: s.k, steps: own }); }); });
-      if (!full.length && cl && used.some(soft)) return solve(given, target, true);
-      if (!full.length) return bad ? { err: 'cant', no: K.why ? { en: K.why(bad, 'en'), ar: K.why(bad, 'ar') } : null, k: bad } : cl ? { err: 'clash', c: cl } : { err: 'cant', no: stuck, k: k };
+      var full, bad, cl, guess = false;
+      function rest(hard) { full = []; bad = null; cl = null; sts.forEach(function (st) { var own = st.steps; var L = fill({ k: st.k, steps: [] }); for (var g = 0; g < 12; g++) { var more = false; L = L.reduce(function (o, s) { var x = assume(s.k, target, base, hard); if (!x) return o.concat([s]); more = true; if (x.a.soft) guess = true; var kk = Object.assign({}, s.k); kk[x.a.id] = x.v; return o.concat(fill({ k: kk, steps: [] })); }, []); if (!more) break; }
+        L.forEach(function (s) { var x = clash(s.k); if (x) { cl = cl || x; return; } if (K.ok && !K.ok(s.k)) { bad = bad || s.k; return; } if (!full.some(function (z) { return near(z.k[target], s.k[target]); })) full.push({ k: s.k, steps: own }); }); }); }
+      rest(false); if (!full.length && guess && !used.some(soft)) rest(true);   // our guess does not fit: leave it out
+      if (!full.length && !bad && used.some(soft)) return solve(given, target, true);
+      if (!full.length) return bad ? { err: 'cant', used: used.filter(soft), no: K.why ? { en: K.why(bad, 'en'), ar: K.why(bad, 'ar') } : null, k: bad } : cl ? { err: 'clash', c: cl } : { err: 'cant', no: early(k) || stuck, k: k };
       if (full.length > 1 && K.trivial) { var nt = full.filter(function (s) { return !K.trivial(s.k, given); }); if (nt.length) full = nt; }
       if (K.order) full.sort(function (p, q) { return K.order(p.k) - K.order(q.k); });
       var deps = {}; full.forEach(function (s) { s.steps.forEach(function (t) { t.q.ids.forEach(function (id) { deps[id] = 1; }); }); });
@@ -198,9 +204,9 @@
         var a = pick(was)[2] || {}, b = pick(e.value)[2] || {}; for (var i in a) if (s.v[i] === a[i]) s.v[i] = ''; for (i in b) s.v[i] = b[i]; s.o[e.dataset.opt] = e.value; if (b[s.find] !== undefined) s.find = Object.keys(b).length && kind.find !== s.find && b[kind.find] === undefined ? kind.find : (K.vars.find(function (v) { return b[v.id] === undefined; }) || {}).id; stale(); form(); refocus(e.id); }; });
       el.querySelectorAll('[data-v]').forEach(function (e) { var v = K.vars.find(function (x) { return x.id === e.dataset.v; });
         e.oninput = function () { if (e.disabled) return; s.v[v.id] = e.value; e.classList.remove('sx-bad'); stale(); };
-        e.onchange = function () { if (e.disabled) return; var p = parse(e.value, v.q); if (p && p.unit) { s.u[v.id] = p.unit; s.v[v.id] = e.value = e.value.replace(/\s*[A-Za-zμ°][^\d]*[²2]?\s*$/, function (m) { return /^\s*e[-+]?\d/i.test(m) ? m : ''; }); var us = document.getElementById(uid(v.id) + '-u'); if (us) us.value = p.unit; } };
+        e.onchange = function () { if (e.disabled) return; var p = parse(e.value, v.q); if (p && p.unit) { s.u[v.id] = p.unit; s.v[v.id] = e.value = p.big ? String(p.v) : e.value.replace(/\s*[A-Za-zμ°][^\d]*[²2]?\s*$/, function (m) { return /^\s*e[-+]?\d/i.test(m) ? m : ''; }); var us = document.getElementById(uid(v.id) + '-u'); if (us) us.value = p.unit; } };
         e.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); e.onchange(); solve(); } }; });
-      el.querySelectorAll('[data-u]').forEach(function (e) { e.onchange = function () { s.u[e.dataset.u] = e.value; if (e.dataset.u === s.find && res) show(); else stale(); }; });
+      el.querySelectorAll('[data-u]').forEach(function (e) { e.onchange = function () { s.u[e.dataset.u] = e.value; s.au = null; if (e.dataset.u === s.find && res) show(); else stale(); }; });
       el.querySelector('#exSolve').onclick = function () { solve(); }; el.querySelector('#exEg').onclick = function () { example(); }; el.querySelector('#exClear').onclick = clear;
       if (window.ExLink && ExLink.addButton) ExLink.addButton();
     }
@@ -211,8 +217,8 @@
     function iso(t) { t = esc(t); t = L === 'ar' ? t.replace(/[A-Za-z0-9½√Δ−μθφ](?:(?!\. )[A-Za-z0-9 .=×÷+−\-()²½·\/°Δᵢ_⁰¹³⁴⁵⁶⁷⁸⁹⁻μθφ])*[A-Za-z0-9)²ᵢ°⁰¹³⁴⁵⁶⁷⁸⁹μθφ]|[A-Za-z0-9μθφ]/g, function (m) { return '<bdi dir="ltr"' + (m.length < 24 ? ' style="white-space:nowrap"' : '') + '>' + m.replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>') + '</bdi>'; }) : t.replace(/([A-Za-zΔμθφ])_([A-Za-z0-9]+)/g, '$1<sub>$2</sub>'); return t; }
     function say(h, info) { msg.className = 'sx-msg' + (info ? ' info' : ''); msg.innerHTML = h; if (h) msg.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
     function stale() { var K = st(kind); if (!K.keep) K.story = K.story; if (res) { res = null; show(); say(TX[L].stale, true); var t = document.getElementById(uid(K.find)); if (t && t.disabled) t.value = '?'; } else if (msg) say(''); }
-    function clear() { var s = st(kind); s.v = {}; s.story = null; shape(kind).vars.forEach(function (v) { if (!v.val) s.v[v.id] = ''; }); res = null; form(); show(); var f = el.querySelector('[data-v]:not(:disabled)'); if (f) f.focus(); }
-    function example(quiet) { var s = st(kind), n = egN[kind.id] = ((egN[kind.id] === undefined ? -1 : egN[kind.id]) + 1) % kind.eg.length, e = kind.eg[n]; s.seen = true; s.o = Object.assign({}, e.o || {}); s.v = {}; s.u = {}; s.find = e.find; s.story = e.story; res = null;
+    function clear() { var s = st(kind); s.v = {}; s.u = {}; s.au = null; s.story = null; shape(kind).vars.forEach(function (v) { if (!v.val) s.v[v.id] = ''; }); res = null; form(); show(); var f = el.querySelector('[data-v]:not(:disabled)'); if (f) f.focus(); }
+    function example(quiet) { var s = st(kind), n = egN[kind.id] = ((egN[kind.id] === undefined ? -1 : egN[kind.id]) + 1) % kind.eg.length, e = kind.eg[n]; s.seen = true; s.o = Object.assign({}, e.o || {}); s.v = {}; s.u = {}; s.au = null; s.find = e.find; s.story = e.story; res = null;
       var K = shape(kind); K.vars.forEach(function (v) { s.v[v.id] = v.val || ''; }); for (var i in e.v) { var v = K.vars.find(function (x) { return x.id === i; }), p = parse(e.v[i], v.q); s.u[i] = p.unit || v.u || si(v.q); s.v[i] = p.unit ? String(e.v[i]).replace(/\s*[A-Za-z°][^\d]*²?$/, '') : e.v[i]; } if (e.u) s.u[e.find] = e.u;
       form(); show(); var r = work(); if (r && r.sols && O.onIdle) O.onIdle(kind, r.sols, r.K); if (!quiet) refocus('exSolve'); }
 
@@ -226,10 +232,13 @@
       if (stop) { if (talk) { say(stop.m); var e = stop.v && document.getElementById(uid(stop.v.id)); if (e) { e.classList.add('sx-bad'); e.focus({ preventScroll: true }); } } return null; }
       var r = engine(K).solve(g, s.find); r.given = g; r.K = K; K.wu = wu || null; r.find = s.find; r.kind = kind; return r;
     }
+    function K_wu(K, q) { return K.wu && q === K.own ? K.wu : si(q); }
     function solve() {
       var r = work(true); res = null; if (!r) { show(); return null; }
       var X = TX[L], names = function (a) { return '<ul style="margin:4px 0 0;padding-inline-start:20px">' + a.map(function (v) { return '<li>' + sym(v) + ' ' + esc(nameOf(v)) + '</li>'; }).join('') + '</ul>'; };
-      if (r.err) { show(); if (r.err === 'clash') say(X.clash + ' ' + bd(sy(r.c.q.e.t)) + '<br>' + bd(fmt(r.c.l, 3) + ' ≠ ' + fmt(r.c.r, 3))); else if (r.err === 'cant' && r.no && r.no.ask) say(iso(T(r.no)), true); else if (r.err === 'cant') say(X.cant + (r.no && r.no !== true ? ' ' + iso(T(r.no)) : '')); else say(X[r.err] + names(r.vars.slice(0, 7))); return r; }
+      if (r.err) { show(); if (r.err === 'clash') say(X.clash + ' ' + bd(sy(r.c.q.e.t)) + '<br>' + bd(fmt(r.c.l, 3) + ' ≠ ' + fmt(r.c.r, 3))); else if (r.err === 'cant' && r.no && r.no.ask) say(iso(T(r.no)), true); else if (r.err === 'cant') say(X.cant + (r.no && r.no !== true ? ' ' + iso(T(r.no)) : '') + (r.used && r.used.length ? '<br>' + X.gu + ' ' + r.used.map(function (x) { var v = r.K.vars.find(function (q) { return q.id === x.a.id; }); return bd(sy(v.s) + ' = ' + put(fmt(x.v, 3), v.q && UN[v.q] ? K_wu(r.K, v.q) : '')); }).join(L === 'ar' ? '، ' : ', ') + '. ' + X.gu2 : '')); else say(X[r.err] + names(r.vars.slice(0, 7))); return r; }
+      /* the answer comes in the unit the student typed (km/h), until the student picks another one */
+      var s = st(kind), F = r.K.vars.find(function (v) { return v.id === r.find; }), us; if (r.K.own && F.q === r.K.own && r.K.wu && (!s.u[F.id] || s.au === F.id)) { s.u[F.id] = r.K.wu; s.au = F.id; us = document.getElementById(uid(F.id) + '-u'); if (us) us.value = r.K.wu; }
       say(''); res = r; show(); if (O.onSolve) O.onSolve(kind, r.sols, r.K, r.find);
       var top = out.closest('.panel'), o = out.getBoundingClientRect(); if (innerWidth < 860 || !top) out.scrollIntoView({ block: 'start', behavior: 'smooth' }); else top.scrollTo({ top: top.scrollTop + o.top - top.getBoundingClientRect().top - 8, behavior: 'smooth' });
       return r;
