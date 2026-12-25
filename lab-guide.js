@@ -424,6 +424,7 @@
       if (pb) st.push({ el: pb, title: 'Run it', text: 'Press “' + pb.textContent.trim() + '” to run the experiment.' });
       st.push({ el: '.lg-nav .scr', title: 'Screens', text: 'Intro is the simplest. Each screen adds a little more. Home shows them all.' });
       st.push({ el: '.lg-nav .btn-reset', title: 'Reset', text: 'Puts this screen back to the start.' });
+      if (document.querySelector('.sa-btn')) st.push({ el: '.lg-nav .sa-btn', title: 'Solve', text: 'Type an exercise from any topic. The solver shows the answer and every step.' });
       st.push({ el: '.lg-nav .lg-btn', title: 'Guide', text: 'The big idea, things to try, key words and questions. Teachers can print a worksheet from here.' });
       st.push({ el: '[data-tool="theme"]', title: 'Light or dark', text: 'Dark is easier on the eyes in a dim room. Every lab remembers your choice.' });
       return st;
@@ -1198,7 +1199,7 @@
     '.lg-help{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;flex:none;min-height:40px;padding:0 14px 0 8px;border-radius:999px;border:1.5px solid var(--line,#D3DAD4);background:var(--surface,#fff);color:var(--ink,#13232B);font:700 14px/1 var(--body,system-ui,sans-serif);cursor:pointer;margin:0 0 2px}' +
     '.lg-help .q{width:24px;height:24px;border-radius:50%;background:var(--accent,#0A6A88);color:var(--on-accent,#fff);display:inline-flex;align-items:center;justify-content:center;font-size:14px}' +
     '.lg-help .ar{font-weight:700;color:var(--muted,#6b7b83)}' +
-    '.lg-help.lg-float{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 52px);z-index:59;box-shadow:0 4px 14px rgba(0,0,0,.18);align-self:auto;margin:0}' +
+    '.lg-help.lg-float{width:auto!important;position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 52px);z-index:59;box-shadow:0 4px 14px rgba(0,0,0,.18);align-self:auto;margin:0}' +
     '.lg-help:hover{border-color:var(--accent,#0A6A88)}.lg-help:focus-visible,.lh-x:focus-visible{outline:3px solid #F59E5B;outline-offset:2px}' +
     '@media (any-pointer:coarse){.lg-help{min-height:44px}}' +
     '@media (max-width:860px),(max-height:560px){.stage-ui .screen>.panel>.lg-help,.stage-ui .screen>.lg-help{order:3}}' +
@@ -1283,3 +1284,10 @@
 /* Each lab's <head> hides <main> (html.lg-wait) until the screens above are set up, so the page
    does not jump while it loads. Show it now. A 3 s timer in the <head> shows it anyway if this file fails. */
 document.documentElement.classList.remove('lg-wait');
+
+/* The "Solve" button in every lab: one solver for all the topics (solve-all.js opens solver.html). */
+(function () {
+  'use strict';
+  if (window.SolveAll) return;
+  var s = document.createElement('script'); s.src = 'solve-all.js'; document.head.appendChild(s);
+})();

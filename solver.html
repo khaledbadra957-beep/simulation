@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><head><script>try{var t=localStorage.getItem("site-theme"),q=/[?&]theme=(dark|light)/.exec(location.search);if(q)t=q[1];if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<!-- solver.html: one solver for every lab. The Solve button of a lab (solve-all.js) opens this page in a window; it also works as a page of its own.
+     The kinds of exercise come from solve-kinds.js, which tools/ex_catalog.js makes: change them in labsrc/<lab>/lab.js (physics) or labsrc/solver/<topic>.js (chemistry), never here. -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Solve any exercise</title>
+<meta name="description" content="Type an exercise or choose a kind, fill in what you know, and see the answer with every step, in English or Arabic.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
+<link rel="stylesheet" href="site.css">
+<style>
+*{box-sizing:border-box}
+html{scroll-padding-top:72px}
+html body{margin:0;padding:0;font:400 16px/1.5 var(--body)}
+.sv-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;min-height:60px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line);direction:ltr}
+.sv-top h1{flex:1;min-width:0;margin:0;font:800 20px/1.15 var(--display);letter-spacing:-.01em}
+.sv-top h1:lang(ar){font-family:var(--arabic);font-size:18px;line-height:1.4;letter-spacing:0}
+.sv-top .back{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--ink);border-radius:var(--r-ctl);flex:none}
+.sv-top svg{width:22px;height:22px}
+.embed .sv-top{padding-right:116px}.embed .back,.embed #svTheme{display:none}   /* the window's own Close button sits here */
+html body .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:var(--r-ctl);border:1.5px solid var(--border-strong);background:var(--surface);color:var(--ink);font:700 15px/1.1 var(--body);cursor:pointer;flex:none;text-decoration:none}
+html body .btn:hover{border-color:var(--accent);background:var(--bg-subtle)}
+html body .btn.primary{background:var(--accent-primary);border-color:var(--accent-primary);color:var(--accent-on-primary)}
+html body .btn.primary:hover{background:var(--accent-primary-hover)}
+:is(.btn,.back,.tp,textarea):focus-visible{outline:3px solid var(--focus);outline-offset:2px}.sb:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+main{max-width:1160px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px}
+.ask label{display:block;font-weight:700;margin-bottom:6px}
+.ask .r{display:flex;gap:10px;align-items:stretch}
+.ask textarea{flex:1;min-width:0;min-height:68px;border:1.5px solid var(--border-strong);border-radius:var(--r-ctl);background:var(--surface);color:var(--ink);padding:10px 12px;font:400 16px/1.45 var(--body);resize:vertical}
+.ask textarea::placeholder{color:var(--muted);opacity:1}
+html body .ask .btn{align-self:stretch;min-width:104px}
+.tps .hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:10px}
+.tps .sub{display:inline-flex;border:1.5px solid var(--border-strong);border-radius:var(--r-ctl);overflow:hidden}
+html body .sb{min-height:44px;padding:6px 16px;border:0;border-radius:0;background:var(--surface);color:var(--ink);font:700 15px/1.2 var(--body);cursor:pointer}
+html body .sb+.sb{border-inline-start:1.5px solid var(--border-strong)}
+html body .sb:hover{background:var(--bg-subtle)}
+html body .sb[aria-pressed=true]{background:var(--accent-primary);color:var(--accent-on-primary)}
+.tps .ls{display:flex;flex-wrap:wrap;gap:8px}
+html body .tp{min-height:44px;padding:6px 14px;border-radius:var(--r-ctl);border:1.5px solid var(--border-strong);background:var(--surface);color:var(--ink);font:700 15px/1.2 var(--body);cursor:pointer;text-align:start}
+html body .tp:hover{border-color:var(--accent);background:var(--bg-subtle)}
+html body .tp[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--ink)}
+.work{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.work>:is(section,.wait){background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;min-width:0}
+.work h2{margin:0 0 10px;font:800 18px/1.2 var(--display)}[lang=ar] .work h2,[lang=ar] h2{font-family:var(--arabic)}
+.work .sx-out{scroll-margin-top:72px}.work .sx-out h2{margin:0}
+.wait{color:var(--muted);text-align:center;padding:40px 16px!important;border-style:dashed!important;background:none!important}
+.wait p{margin:0 auto;max-width:34ch}.work .sx-out:not([hidden])~.wait{display:none}
+.work .sx .sx-rd{display:none}   /* the question box above does this job */
+@media (min-width:860px){
+ .work{grid-template-columns:minmax(0,500px) minmax(0,1fr)}
+ .work .sx-row{grid-template-columns:minmax(0,1fr) 110px 96px}
+ .work .sx-btns .btn{padding:0 13px}
+ .work .sx-out,.wait{position:sticky;top:76px}
+ .work .sx-out{max-height:calc(100dvh - 92px);overflow:auto}
+}
+@media (max-width:859px){.wait{display:none}main{padding-top:12px;gap:14px}.work>section{padding:14px}}
+@media (max-width:460px){.sv-top h1{font-size:18px}.ask .r{flex-direction:column}html body .ask .btn{min-height:48px}}
+</style></head><body>
+<header class="sv-top"><a class="back" href="index.html" aria-label="All simulations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<h1 id="svH"></h1><button class="btn" type="button" id="svLang"></button><button class="btn" type="button" id="svTheme"></button></header>
+<main id="svMain">
+ <div class="ask"><label for="svQ" id="svQl"></label><div class="r"><textarea id="svQ" rows="2" dir="auto" autocomplete="off"></textarea><button class="btn primary" type="button" id="svRead"></button></div></div>
+ <div class="tps" role="group" aria-labelledby="svTl"><div class="hd"><b id="svTl"></b><div class="sub" id="svS"></div></div><div class="ls" id="svT"></div></div>
+ <div class="work" id="svW"><div class="wait"><p id="svWait"></p></div></div>
+ <noscript>This page needs JavaScript.</noscript>
+</main>
+<script src="solve-kit.js"></script>
+<script src="solve-phys.js"></script>
+<script src="solve-chem.js"></script>
+<script src="ex-catalog.js"></script>
+<script src="solve-kinds.js"></script>
+<script src="ex-link.js" defer></script>
+<script src="ex-read.js" defer></script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s),Q=new URLSearchParams(location.search),LABS=EX_CATALOG.labs,embed=Q.has('embed'),KEY='solve-lang';
+const T={
+ en:{h:'Solve any exercise',q:'Type or paste your question',ph:'A 2 kg ball moves at 6 m/s. What is its momentum?',read:'Read it',or:'Or choose a topic',wait:'Your answer and every step will show here.',other:'عربي',watch:'See it in the lab',light:'Light',dark:'Dark',phys:'Physics',chem:'Chemistry',phc:'How many moles are in 90 g of water?'},
+ ar:{h:'حُلّ أي تمرين',q:'اكتب سؤالك أو الصقه هنا',ph:'كرة كتلتها \u20662 kg\u2069 تتحرك بسرعة \u20666 m/s\u2069. ما زخمها؟',read:'اقرأ السؤال',or:'أو اختر موضوعًا',wait:'سيظهر هنا الجواب مع كل الخطوات.',other:'English',watch:'شاهده في المختبر',light:'فاتح',dark:'داكن',phys:'الفيزياء',chem:'الكيمياء',phc:'كم مولًا في \u206690 g\u2069 من الماء؟'}};
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+/* labs without a solver tab of their own start on the nearest topic, or on one kind of it: topic/kind */
+const NEAR={'equilibrium-table-lab':'ramp','capacitors-lab':'power','mole-lab':'moles','gas-laws-lab':'gas','solutions-lab':'solutions','mixtures-lab':'solutions/percent','acids-bases-ph-lab':'acids','titration-lab':'acids/titration','enthalpy-lab':'energy','thermal-energy-lab':'energy','states-of-matter-lab':'energy/curve','entropy-lab':'energy/gibbs',
+ 'kinetics-lab':'rates','reaction-rates-lab':'rates','chemical-equilibrium-lab':'equilibrium','galvanic-cell-lab':'electro','electrolysis-lab':'electro/plating','redox-lab':'moles/ox','atom-lab':'atoms','electrons-lab':'atoms/light','quantum-lab':'atoms/light','nuclear-lab':'atoms/nuclear','binding-energy-lab':'atoms/binding','chemical-change-lab':'reactions/bal','five-types-of-chemical-reactions':'reactions/bal','esterification-lab':'reactions'},SUBS=['phys','chem'];
+let L=(Q.get('lang')||get(KEY))==='ar'?'ar':'en',lab='';const last={};
+const kits={},byPage=p=>(LABS.find(l=>l.page===p)||{}).id||NEAR[p];
+
+const of=id=>LABS.find(l=>l.id===id);
+/* a chemistry topic has no lab picture, so it has no button for the lab */
+function kitOf(id){const {page,sub}=of(id);return kits[id]||(kits[id]=SolveKit.create({id,kinds:SOLVE_KINDS[id](),watch:()=>sub==='chem'?null:{en:T.en.watch,ar:T.ar.watch},
+ onWatch(){const u=ExLink.link(page);if(embed)window.open(u,'_blank','noopener');else location.href=u}}))}
+function use(id,kind){if(!SOLVE_KINDS[id])return;lab=id;last[of(id).sub]=id;const w=$('#svW'),wait=w.querySelector('.wait');w.querySelectorAll('section').forEach(e=>e.remove());const k=kitOf(id);k.render(w,L);if(kind)k.setKind(kind);w.append(wait);topics();$('#svQ').placeholder=T[L][of(id).sub==='chem'?'phc':'ph']}
+function topics(){const s=of(lab).sub;$('#svS').innerHTML=SUBS.map(x=>`<button class="sb" type="button" data-s="${x}" aria-pressed="${x===s}">${T[L][x]}</button>`).join('');$('#svT').innerHTML=LABS.filter(l=>l.sub===s).map(l=>`<button class="tp" type="button" data-t="${l.id}" aria-pressed="${l.id===lab}">${l.topic[L==='ar'?1:0]}</button>`).join('')}
+/* the box follows the language the student types in; empty, it follows the page */
+function side(){const q=$('#svQ');q.dir=q.value.trim()?'auto':L==='ar'?'rtl':'ltr'}
+function words(){const X=T[L],m=$('#svMain');document.documentElement.lang=L;m.lang=L;m.dir=L==='ar'?'rtl':'ltr';$('#svH').lang=L;document.title=$('#svH').textContent=X.h;$('#svQl').textContent=X.q;side();$('#svRead').textContent=X.read;$('#svTl').textContent=X.or;$('#svWait').textContent=X.wait;
+ const b=$('#svLang');b.textContent=X.other;b.lang=L==='ar'?'en':'ar';theme();if(embed)try{parent.SolveAll.label(L)}catch(e){}}
+const dark=()=>{const t=document.documentElement.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+function theme(){$('#svTheme').textContent=T[L][dark()?'light':'dark']}
+function setLang(l,keep){if(l===L)return;L=l;if(!keep)set(KEY,L);words();use(lab)}
+const setTheme=n=>{document.documentElement.setAttribute('data-theme',n);theme()};
+/* what the reader (ex-read.js), the share link (ex-link.js) and the window in a lab (solve-all.js) use */
+window.SolvePage={use,setLang:l=>setLang(l,true),setTheme,get lab(){return lab}};
+
+if(embed)document.documentElement.classList.add('embed');
+$('#svLang').onclick=()=>setLang(L==='ar'?'en':'ar');
+$('#svTheme').onclick=()=>{const n=dark()?'light':'dark';set('site-theme',n);setTheme(n)};
+$('#svS').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;use(last[s]||LABS.find(l=>l.sub===s).id);$(`[data-s="${s}"]`).focus()};
+$('#svT').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const id=b.dataset.t;use(id);$(`[data-t="${id}"]`).focus()};
+const read=()=>{const t=$('#svQ').value.trim();if(!t)return $('#svQ').focus();ExRead.open(t)};
+$('#svQ').oninput=side;$('#svRead').onclick=read;$('#svQ').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();read()}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&embed&&!document.querySelector('dialog[open],.xl-pop'))try{parent.SolveAll.close()}catch(x){}});
+words();use(...(SOLVE_KINDS[Q.get('lab')]?[Q.get('lab')]:(byPage(Q.get('from'))||LABS.find(l=>l.sub===(Q.get('sub')==='chem'?'chem':'phys')).id).split('/')));
+})();
+</script>
+</body></html>

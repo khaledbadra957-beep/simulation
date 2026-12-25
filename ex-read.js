@@ -3,21 +3,21 @@
    what is asked, and puts them in the boxes of "Your exercise". When it is not sure, it asks. No AI, and nothing is sent anywhere.
    For teachers there is a second way: an AI app they already use reads a photo and answers with lines that start with LAB:. Paste them in the same box.
    Nothing is solved until somebody has checked the numbers and pressed "Solve it".
-   read-kit.js, read-circuit.js, read-momentum.js and ex-catalog.js (made by tools/ex_catalog.js) load only when the window opens. Needs solve-kit.js.
+   read-kit.js, read-chem.js, read-circuit.js, read-momentum.js and ex-catalog.js (made by tools/ex_catalog.js) load only when the window opens. Needs solve-kit.js.
    A link can carry the lines too:  <lab>.html?fill=<base64 text>#ex */
 (function () {
   'use strict';
   var T = {
     en: { b: 'Read my question', h: 'Read my question', q: 'Type or paste your question', ph: 'A car starts from rest and accelerates at 3 m/s² for 5 s. How far does it go?', tip: 'Question in a photo? Many phones can copy the text from a picture. Paste it here and check it.', go1: 'Read it', close: 'Close',
       teach: 'For teachers: use an AI app', s1b: 'Copy the instructions. Paste them in an AI app you already use. Then send it your question, or a photo of it. Paste its answer in the box above.', safe: 'Do not send student names or faces.', copy: 'Copy instructions', done: 'Copied ✓', hand: 'Select the text and copy it', see: 'Instructions',
-      few: 'I need a question with numbers in it.', topic: 'No lab can solve this question yet. I found:', kindq: 'I do not know this kind of question. Choose the kind:', wrong: 'Is that wrong? Choose the kind:', pick: 'Choose', ask: 'I am not sure. Please help me:', chk: 'Please check this first:', kindl: 'Kind of exercise', find: 'What do we find?', what: 'What is', no: 'Not needed', all: 'Choose an answer in each list first.', twice: 'You chose the same quantity two times.', fill: 'Fill the boxes',
-      mine: 'I read your question. Compare each number with it, then press Solve it.', words: 'I found these from the words:', minus: 'I added a minus sign (slower, or the other direction):', left: 'I did not use:', also: 'Your question asks more than one thing. I chose the first one.', miss: 'I may have missed something. Check the boxes.',
+      few: 'I need a question with numbers in it.', rx: 'Which reaction is it? Type it in your question too, like this:', topic: 'No lab can solve this question yet. I found:', kindq: 'I do not know this kind of question. Choose the kind:', wrong: 'Is that wrong? Choose the kind:', pick: 'Choose', ask: 'I am not sure. Please help me:', chk: 'Please check this first:', kindl: 'Kind of exercise', find: 'What do we find?', what: 'What is', no: 'Not needed', all: 'Choose an answer in each list first.', twice: 'You chose the same quantity two times.', fill: 'Fill the boxes',
+      mine: 'I read your question. Compare each number with it, then press Solve it.', words: 'I found these from the words:', made: 'I wrote this reaction from the words:', minus: 'I added a minus sign (slower, or the other direction):', left: 'I did not use:', also: 'Your question asks more than one thing. I chose the first one.', miss: 'I may have missed something. Check the boxes.',
       empty: 'Type or paste your question first.', form: 'I cannot read this. The answer must start with LAB: and have a KIND: line. Ask the AI app to follow the instructions again.', none: 'No lab can solve this question yet.', kind: 'This lab does not have this kind of exercise:', other: 'This question is for another lab:', go: 'Open it there', load: 'The instructions did not load. Check the internet and try again.',
       check: 'An AI app filled in these numbers. Compare each one with the question, then press Solve it.', bad: 'Not used. Type these yourself:', added: 'These numbers are not in the question:', unused: 'These numbers are in the question, but not in a box:', noq: 'The AI app did not copy the question. Compare the boxes with your own copy.', nofind: 'The AI app did not say what to find. Choose it in the list.', ai: 'The AI app says:' },
-    ar: { b: 'اقرأ سؤالي', h: 'اقرأ سؤالي', q: 'اكتب سؤالك أو الصقه هنا', ph: 'تنطلق سيارة من السكون بتسارع 3 m/s² لمدة 5 s. ما المسافة التي تقطعها؟', tip: 'هل سؤالك في صورة؟ هواتف كثيرة تستطيع نسخ النص من الصورة. الصقه هنا وراجعه.', go1: 'اقرأ السؤال', close: 'إغلاق',
+    ar: { b: 'اقرأ سؤالي', h: 'اقرأ سؤالي', q: 'اكتب سؤالك أو الصقه هنا', ph: 'تنطلق سيارة من السكون بتسارع \u20663 m/s²\u2069 لمدة \u20665 s\u2069. ما المسافة التي تقطعها؟', tip: 'هل سؤالك في صورة؟ هواتف كثيرة تستطيع نسخ النص من الصورة. الصقه هنا وراجعه.', go1: 'اقرأ السؤال', close: 'إغلاق',
       teach: 'للمعلمين: استخدم تطبيق ذكاء اصطناعي', s1b: 'انسخ التعليمات والصقها في تطبيق ذكاء اصطناعي تستخدمه، ثم أرسل إليه السؤال أو صورة له. الصق إجابته في المربع أعلاه.', safe: 'لا ترسل أسماء الطلاب أو صور وجوههم.', copy: 'نسخ التعليمات', done: 'تم النسخ ✓', hand: 'حدّد النص وانسخه', see: 'التعليمات',
-      few: 'أحتاج إلى سؤال فيه أعداد.', topic: 'لا يوجد مختبر يحل هذا السؤال حتى الآن. وجدت:', kindq: 'لا أعرف هذا النوع من الأسئلة. اختر النوع:', wrong: 'هل هذا خطأ؟ اختر النوع:', pick: 'اختر', ask: 'لست متأكدًا. ساعدني من فضلك:', chk: 'راجع هذا أولًا من فضلك:', kindl: 'نوع التمرين', find: 'ما المطلوب؟', what: 'ما هذا العدد:', no: 'غير مطلوب', all: 'اختر إجابة من كل قائمة أولًا.', twice: 'اخترت الكمية نفسها مرتين.', fill: 'املأ الخانات',
-      mine: 'قرأت سؤالك. قارن كل عدد بالسؤال، ثم اضغط «حُلّ التمرين».', words: 'فهمت هذه من الكلمات:', minus: 'أضفت إشارة سالبة (تباطؤ أو اتجاه معاكس):', left: 'لم أستخدم:', also: 'في سؤالك أكثر من مطلوب. اخترت الأول.', miss: 'ربما فاتني شيء. راجع الخانات.',
+      few: 'أحتاج إلى سؤال فيه أعداد.', rx: 'ما التفاعل؟ اكتبه مع سؤالك هكذا:', topic: 'لا يوجد مختبر يحل هذا السؤال حتى الآن. وجدت:', kindq: 'لا أعرف هذا النوع من الأسئلة. اختر النوع:', wrong: 'هل هذا خطأ؟ اختر النوع:', pick: 'اختر', ask: 'لست متأكدًا. ساعدني من فضلك:', chk: 'راجع هذا أولًا من فضلك:', kindl: 'نوع التمرين', find: 'ما المطلوب؟', what: 'ما هذا العدد:', no: 'غير مطلوب', all: 'اختر إجابة من كل قائمة أولًا.', twice: 'اخترت الكمية نفسها مرتين.', fill: 'املأ الخانات',
+      mine: 'قرأت سؤالك. قارن كل عدد بالسؤال، ثم اضغط «حُلّ التمرين».', words: 'فهمت هذه من الكلمات:', made: 'كتبت هذا التفاعل من الكلمات:', minus: 'أضفت إشارة سالبة (تباطؤ أو اتجاه معاكس):', left: 'لم أستخدم:', also: 'في سؤالك أكثر من مطلوب. اخترت الأول.', miss: 'ربما فاتني شيء. راجع الخانات.',
       empty: 'اكتب سؤالك أو الصقه أولًا.', form: 'لا أستطيع قراءة هذا. يجب أن تبدأ الإجابة بـ \u2066LAB:\u2069 وأن يكون فيها سطر \u2066KIND:\u2069. اطلب من التطبيق أن يتبع التعليمات مرة أخرى.', none: 'لا يوجد مختبر يحل هذا السؤال حتى الآن.', kind: 'لا يوجد هذا النوع من التمارين في هذا المختبر:', other: 'هذا السؤال لمختبر آخر:', go: 'افتحه هناك', load: 'لم تُحمَّل التعليمات. تحقّق من الإنترنت وحاول مرة أخرى.',
       check: 'ملأ تطبيق ذكاء اصطناعي هذه الأعداد. قارن كل عدد بالسؤال، ثم اضغط «حُلّ التمرين».', bad: 'لم تُستخدم. اكتبها بنفسك:', added: 'هذه الأعداد غير موجودة في السؤال:', unused: 'هذه الأعداد موجودة في السؤال وليست في أي خانة:', noq: 'لم ينسخ التطبيق نص السؤال. قارن الخانات بالنسخة التي لديك.', nofind: 'لم يذكر التطبيق الكمية المطلوبة. اخترها من القائمة.', ai: 'ملاحظة من التطبيق:' }
   };
@@ -36,8 +36,11 @@
   function lang() { var k = kit(); return k && k.lang === 'ar' ? 'ar' : 'en'; }
   function load(src, ok, cb) { if (ok()) return cb(ok()); var s = document.createElement('script'); s.src = src; s.onload = function () { cb(ok() || null); }; s.onerror = function () { s.remove(); cb(null); }; document.head.appendChild(s); }
   function catalog(cb) { load('ex-catalog.js', function () { return window.EX_CATALOG; }, cb); }
-  function reader(cb) { load('read-circuit.js', function () { return window.ReadCircuit; }, function () { load('read-momentum.js', function () { return window.ReadMomentum; }, function () { load('read-kit.js', function () { return window.ReadKit; }, function (R) { if (!R) return cb(null); catalog(function (c) { cb(c && R); }); }); }); }); }
+  /* the readers, one after the other. read-kit.js is last: it asks the others first */
+  var READERS = [['solve-chem.js', 'ChemKit'], ['read-chem.js', 'ReadChem'], ['read-circuit.js', 'ReadCircuit'], ['read-momentum.js', 'ReadMomentum'], ['read-kit.js', 'ReadKit']];
+  function reader(cb, i) { i = i || 0; if (i < READERS.length) return load(READERS[i][0], function () { return window[READERS[i][1]]; }, function (ok) { if (ok) reader(cb, i + 1); else cb(null); }); catalog(function (c) { cb(c && window.ReadKit); }); }
   function here() { return location.pathname.split('/').pop().replace(/\.html$/, ''); }
+  function away(lab) { if (window.SolvePage) { SolvePage.use(lab.id); return false; } return lab.page !== here(); }   // solver.html has every lab: it changes the topic
   function labOf(id) { return EX_CATALOG.labs.find(function (l) { return l.id === id; }); }
 
   /* the lines of the AI app -> {lab, kind, find, set:[[key, text]], check, reason, story}, or null. Forgives ** , bullets, code fences and ":" for "=" */
@@ -65,19 +68,20 @@
   function put(d) {
     var k = kit(), X = T[lang()], C = window.EX_CATALOG, lab = C && C.labs.find(function (l) { return l.id === d.lab.toLowerCase(); }); if (!k) return X.form;
     if (/^none$/i.test(d.lab) || /^none$/i.test(d.kind)) return X.none + (d.reason ? '<br>' + X.ai + ' <bdi>' + esc(d.reason) + '</bdi>' : '');
-    if (lab && lab.page !== here()) return X.other + ' <b>' + esc(lab[lang()]) + '</b><span class="r" style="margin-top:8px"><a class="btn primary" href="' + lab.page + '.html?fill=' + b64(write(d)) + '#ex">' + X.go + '</a></span>';
-    var bad = [], Q = numbers(d.story), used = [], added = [];
+    if (lab && away(lab)) return X.other + ' <b>' + esc(lab[lang()]) + '</b><span class="r" style="margin-top:8px"><a class="btn primary" href="' + lab.page + '.html?fill=' + b64(write(d)) + '#ex">' + X.go + '</a></span>';
+    k = kit(); var bad = [], Q = numbers(d.story), used = [], added = [];
     var notes = function (L) { var X = T[L], o = [X.check], eq = function (q) { return q[0] + ' = ' + q[1]; }, sep = L === 'ar' ? '، ' : ', ';
       if (bad.length) o.push(X.bad + ' ' + bad.map(eq).join(sep)); if (!d.find) o.push(X.nofind); if (!d.story) o.push(X.noq); if (added.length) o.push(X.added + ' ' + added.map(eq).join(sep)); var left = Q.filter(function (x) { return !has(used, x[0]); }); if (d.story && left.length) o.push(X.unused + ' ' + left.map(function (x) { return x[1]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(sep)); if (d.check) o.push(X.ai + ' \u2068' + d.check + '\u2069'); return o; };
     var r = k.fill({ kind: d.kind, set: d.set, find: d.find, story: d.story, read: notes }); if (!r) return X.kind + ' <bdi dir="ltr">' + esc(d.kind) + '</bdi>';
     bad = r.bad; r.used.forEach(function (q) { var n = numbers(q[1]); n.forEach(function (x) { used.push(x); }); if (d.story && n.some(function (x) { return !has(Q, x[0]); })) added.push(q); });
+    d.set.forEach(function (q) { if (/[-=]>|[→⇌]/.test(q[1])) used = used.concat(numbers(q[1])); });   // the 3 of 3H2 is in the reaction
     k.show(); return '';
   }
   /* what our own reader found goes in the form. r = ReadKit.read(…) */
   function fillOwn(r) {
     var k = kit(), said = function (t) { return r.nums.some(function (n) { return n.text === t; }); }, V = k.peek(r.kind, r.opts), miss = false, bad = [];
     var notes = function (L) { var X = T[L], o = [X.mine], sep = L === 'ar' ? '، ' : ', ', eq = function (q) { var v = V.find(function (x) { return x.id === q[0]; }); return '\u2066' + (v ? v.s : q[0]) + ' = ' + q[1].replace(/^-/, '−') + '\u2069'; }, put = function (t, l) { if (l.length) o.push(t + ' ' + l.join(sep)); };
-      var neg = r.set.filter(function (q) { return q[1][0] === '-' && !said(q[1]) && said(q[1].slice(1)); }); put(X.words, r.set.filter(function (q) { return !said(q[1]) && neg.indexOf(q) < 0; }).map(eq)); put(X.minus, neg.map(eq)); put(X.left, r.nums.filter(function (n) { return n.id === '-' && !n.dup; }).map(function (n) { return '\u2066' + n.text + '\u2069'; })); put(X.bad, bad.map(eq)); if (r.also) o.push(X.also); if (miss) o.push(X.miss); return o; };
+      var neg = r.set.filter(function (q) { return q[1][0] === '-' && !said(q[1]) && said(q[1].slice(1)); }); put(X.words, r.set.filter(function (q) { return !said(q[1]) && neg.indexOf(q) < 0; }).map(eq)); put(X.minus, neg.map(eq)); if (r.madeEq) o.push(X.made + ' \u2066' + r.madeEq + '\u2069'); put(X.left, r.nums.filter(function (n) { return n.id === '-' && !n.dup; }).map(function (n) { return '\u2066' + n.text + '\u2069'; })); put(X.bad, bad.map(eq)); if (r.also) o.push(X.also); if (miss) o.push(X.miss); return o; };
     var f = k.fill({ kind: r.kind, set: r.opts.concat(r.set), find: r.find, story: r.story, read: notes }); if (!f) return false; bad = f.bad; miss = !k.test(); k.show(); return !miss;
   }
   function write(d) { return ['LAB: ' + d.lab, 'KIND: ' + d.kind].concat(d.set.map(function (q) { return q.join(' = '); }), d.find ? 'FIND: ' + d.find : [], d.check ? 'CHECK: ' + d.check : [], d.own ? 'SOURCE: reader' : [], d.story ? 'QUESTION: ' + d.story : []).join('\n'); }
@@ -101,7 +105,7 @@
     var wire = function () { var s = Q.querySelector('[data-k]'); if (s) s.onchange = function () { var v = s.value.split('/'); if (v[1]) take({ lab: v[0], kind: v[1] }, true); }; };
     function review(r) {
       R = r; var V = kit().peek(r.kind, r.opts), given = r.set.map(function (e) { return e[0]; }), nm = function (v) { return L === 'ar' ? v.name + ' \u2066' + v.s + '\u2069' : v.s + ' · ' + v.name; }, full = r.ask.indexOf('check') >= 0, todo = r.nums.filter(function (n) { return full ? !n.dup : !n.id; }); if (full) given = [];
-      var fits = function (n, v) { return n.q === 'acc' || n.q === 'grav' ? v.q === 'acc' || v.q === 'grav' : n.q === 'ang' ? v.q === 'ang' || v.q === 'dir' : !n.q || n.q === 'mu' || n.q === 'turn' ? !v.q || !n.q : v.q === n.q; };
+      var fits = function (n, v) { return n.q === 'acc' || n.q === 'grav' ? v.q === 'acc' || v.q === 'grav' : n.q === 'ang' ? v.q === 'ang' || v.q === 'dir' : !n.q || n.q === 'mu' || n.q === 'turn' ? !v.q || !n.q : v.q === n.q || !!n.unit && (SolveKit.units[v.q] || []).some(function (u) { return u[0] === n.unit; }); };
       Q.innerHTML = '<h3>' + (todo.some(function (n) { return !n.id; }) || !r.find ? X.ask : X.chk) + '</h3>' + kinds(r) + list('data-f', X.find, (r.find ? '' : opt('', X.pick, true)) + V.filter(function (v) { return !v.nf && given.indexOf(v.id) < 0; }).map(function (v) { return opt(v.id, nm(v), v.id === r.find); }).join(''), !r.find) +
         todo.map(function (n) { return list('data-n="' + r.nums.indexOf(n) + '"', X.what + ' <bdi dir="ltr">' + esc(n.text) + '</bdi>' + (L === 'ar' ? '؟' : '?'), (n.id ? '' : opt('', X.pick, true)) + V.filter(function (v) { return v.id === n.id || given.indexOf(v.id) < 0 && fits(n, v); }).map(function (v) { return opt(v.id, nm(v), v.id === n.id); }).join('') + opt('-', X.no, n.id === '-'), !n.id); }).join('');
       go.textContent = X.fill; wire(); Q.scrollIntoView({ block: 'nearest' }); var f = Q.querySelector('select.on'); if (f) f.focus({ preventScroll: true });
@@ -116,9 +120,9 @@
     function take(force, again) {
       reader(function (K) {
         if (!K) return say(X.load); clean(); var r = K.read(box.value, force);
-        if (r.none === 'empty') return say(X.few);
+        if (r.none === 'empty') return say(X.few); if (r.none === 'reaction') return say(X.rx + ' <bdi dir="ltr">2H2 + O2 -> 2H2O</bdi>');
         if (r.none) { say(r.none === 'topic' ? X.topic + ' <bdi>' + esc(r.word) + '</bdi><br>' + X.wrong : X.kindq); Q.innerHTML = kinds(r); return wire(); }
-        var lab = labOf(r.lab); if (lab.page !== here()) { say(X.other + ' <b>' + esc(lab[L]) + '</b><span class="r" style="margin-top:8px"><a class="btn primary" href="' + lab.page + '.html?fill=' + b64(write({ lab: r.lab, kind: r.kind, set: [], own: true, story: r.story })) + '#ex">' + X.go + '</a></span>'); return; }
+        var lab = labOf(r.lab); if (away(lab)) { say(X.other + ' <b>' + esc(lab[L]) + '</b><span class="r" style="margin-top:8px"><a class="btn primary" href="' + lab.page + '.html?fill=' + b64(write({ lab: r.lab, kind: r.kind, set: [], own: true, story: r.story })) + '#ex">' + X.go + '</a></span>'); return; }
         if (!r.ask.length && !again) { if (fillOwn(r)) return end(); r.ask.push('check'); } review(r);
       });
     }
@@ -126,7 +130,7 @@
     go.onclick = function () { if (R) return answer(); if (!box.value.trim()) { say(X.empty); return box.focus(); }
       if (/^[\s`*]*LAB\s*[:=]/im.test(box.value)) { var d = read(box.value); if (!d) return say(X.form); return catalog(function (c) { if (!c) return say(X.load); var m = put(d); if (m) return say(m); end(); }); }
       take(force); };
-    box.oninput = function () { force = null; clean(); }; if (D.showModal) D.showModal(); else D.setAttribute('open', ''); if (first) { box.value = first; go.click(); }
+    var side = function () { box.dir = box.value.trim() ? 'auto' : D.dir; }; side(); box.oninput = function () { force = null; clean(); side(); }; if (D.showModal) D.showModal(); else D.setAttribute('open', ''); if (first) { box.value = first; side(); go.click(); }
   }
 
   function addButton() { var f = document.querySelector('.sx'); if (!f || f.querySelector('.sx-rd') || !kit()) return; css(); var b = document.createElement('button'); b.type = 'button'; b.className = 'btn sx-rd'; b.id = 'exRead'; b.textContent = T[lang()].b; b.onclick = function () { open(); }; f.insertBefore(b, f.firstChild); }
