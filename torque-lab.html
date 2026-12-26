@@ -77,6 +77,11 @@ html body .tb-lang{font-family:Tahoma,"Noto Sans Arabic",var(--body)}
 [dir="rtl"] :is(.cell .v,output,.sh-form,.sh-val,.sh-sub,.ans input){direction:ltr;unicode-bidi:isolate}
 [dir="rtl"] :is(.cell .v,.sh-sub){text-align:right}
 html.stage-ui [dir="rtl"] :is(.status.ok,.status.bad){padding-inline:42px 12px}
+[dir="rtl"] .exgrid label>span:not(:has(select)){direction:ltr;justify-content:flex-end}
+[dir="rtl"] :is(.exgrid select,.exgrid b,.tour-tip button){font-family:Tahoma,"Noto Sans Arabic",var(--body)}
+[data-ar] bdi{white-space:nowrap}
+[dir="rtl"] :is(.lp-k,.t-n){font-family:Tahoma,"Noto Sans Arabic",var(--body)}
+[dir="rtl"] .t-calc{direction:ltr;text-align:left}
 @media (max-width:860px){.scene.tall{aspect-ratio:1/1}.stage-ui .btn.small{min-height:44px}}
 </style><link rel="stylesheet" href="site.css">
 </head><body>
@@ -95,31 +100,31 @@ html.stage-ui [dir="rtl"] :is(.status.ok,.status.bad){padding-inline:42px 12px}
 <!-- ===== DOOR ===== -->
 <section class="screen" id="p-door" data-screens="door">
  <div class="play">
-  <div class="cap"><h2>Where and how should you push?</h2><span>Top view of a door. The hinge is the axis of rotation.</span></div>
-  <div class="scene"><svg class="stage" id="doorSvg" viewBox="0 0 800 500" role="img" aria-label="Door seen from above with a force arrow"></svg></div>
-  <div class="transport"><button class="btn primary" id="pushBtn" type="button">Push the door</button><span class="note grow-note" id="pushNote" aria-live="polite"></span></div>
+  <div class="cap" data-lang><h2 data-ar="أين تدفع الباب وكيف؟">Where and how should you push?</h2><span data-ar="منظر علوي لباب. المفصلة هي محور الدوران.">Top view of a door. The hinge is the axis of rotation.</span></div>
+  <div class="scene"><svg class="stage" id="doorSvg" viewBox="0 0 800 500" role="img" aria-label="Door seen from above with a force arrow" data-ar-label="باب من الأعلى مع سهم القوة"></svg></div>
+  <div class="transport" data-lang><button class="btn primary" id="pushBtn" type="button" data-ar="ادفع الباب">Push the door</button><span class="note grow-note" id="pushNote" aria-live="polite"></span></div>
  </div>
- <aside class="panel">
-  <section class="group"><h2>Your push</h2>
-   <div class="field slider"><div class="field-head"><label for="sF">Force F</label><output id="oF"></output></div><input id="sF" type="range" min="0" max="100" step="1" value="40"></div>
-   <div class="field slider"><div class="field-head"><label for="sR">Distance from hinge r</label><output id="oR"></output></div><input id="sR" type="range" min="0.05" max="0.90" step="0.01" value="0.80"></div>
-   <div class="field slider"><div class="field-head"><label for="sT">Angle θ between force and door</label><output id="oT"></output></div><input id="sT" type="range" min="0" max="180" step="1" value="90"></div>
+ <aside class="panel" data-lang>
+  <section class="group"><h2 data-ar="دفعتك">Your push</h2>
+   <div class="field slider"><div class="field-head"><label for="sF"><span data-ar="القوة <bdi dir=ltr>F</bdi>">Force F</span></label><output id="oF"></output></div><input id="sF" type="range" min="0" max="100" step="1" value="40"></div>
+   <div class="field slider"><div class="field-head"><label for="sR"><span data-ar="البعد عن المفصلة <bdi dir=ltr>r</bdi>">Distance from hinge r</span></label><output id="oR"></output></div><input id="sR" type="range" min="0.05" max="0.90" step="0.01" value="0.80"></div>
+   <div class="field slider"><div class="field-head"><label for="sT"><span data-ar="الزاوية <bdi dir=ltr>θ</bdi> بين القوة والباب">Angle θ between force and door</span></label><output id="oT"></output></div><input id="sT" type="range" min="0" max="180" step="1" value="90"></div>
   </section>
-  <section class="group"><h2>Torque</h2>
+  <section class="group"><h2 data-ar="العزم">Torque</h2>
    <div class="read">
-    <div class="cell big"><div class="k">Torque τ = F r sin θ</div><div class="v" id="rTau"></div></div>
-    <div class="cell"><div class="k">Lever arm L = r sin θ</div><div class="v" id="rL"></div></div>
-    <div class="cell"><div class="k">Effect</div><div class="v words" id="rE"></div></div>
+    <div class="cell big"><div class="k" data-ar="العزم <bdi dir=ltr>τ = F r sin θ</bdi>">Torque τ = F r sin θ</div><div class="v" id="rTau"></div></div>
+    <div class="cell"><div class="k" data-ar="ذراع القوة <bdi dir=ltr>L = r sin θ</bdi>">Lever arm L = r sin θ</div><div class="v" id="rL"></div></div>
+    <div class="cell"><div class="k" data-ar="التأثير">Effect</div><div class="v words" id="rE"></div></div>
    </div>
-   <details class="more"><summary>Show the maths</summary><div class="eq" id="doorEq"></div></details>
+   <details class="more"><summary data-ar="أظهر الحساب">Show the maths</summary><div class="eq" id="doorEq"></div></details>
   </section>
-  <section class="group"><h2>Try</h2>
-   <div class="presets" role="group" aria-label="Book cases">
-    <button class="btn small" type="button" data-p="0.10,90">Near the hinge</button>
-    <button class="btn small" type="button" data-p="0.45,90">Middle</button>
-    <button class="btn small" type="button" data-p="0.80,90">At the knob, 90°</button>
-    <button class="btn small" type="button" data-p="0.80,45">At the knob, 45°</button>
-    <button class="btn small" type="button" data-p="0.80,180">Toward the hinge</button>
+  <section class="group"><h2 data-ar="جرّب">Try</h2>
+   <div class="presets" role="group" aria-label="Book cases" data-ar-label="حالات من الكتاب">
+    <button class="btn small" type="button" data-p="0.10,90" data-ar="قرب المفصلة">Near the hinge</button>
+    <button class="btn small" type="button" data-p="0.45,90" data-ar="في الوسط">Middle</button>
+    <button class="btn small" type="button" data-p="0.80,90" data-ar="عند المقبض، <bdi dir=ltr>90°</bdi>">At the knob, 90°</button>
+    <button class="btn small" type="button" data-p="0.80,45" data-ar="عند المقبض، <bdi dir=ltr>45°</bdi>">At the knob, 45°</button>
+    <button class="btn small" type="button" data-p="0.80,180" data-ar="نحو المفصلة">Toward the hinge</button>
    </div>
   </section>
  </aside>
@@ -128,26 +133,26 @@ html.stage-ui [dir="rtl"] :is(.status.ok,.status.bad){padding-inline:42px 12px}
 <!-- ===== SEESAW ===== -->
 <section class="screen" id="p-see" data-screens="see" hidden>
  <div class="play">
-  <div class="cap"><h2>Balance the seesaw</h2><span>Drag a child along the beam, or use the sliders. g = 9.8 N/kg</span></div>
-  <div class="scene"><svg class="stage" id="seeSvg" viewBox="0 0 800 380" role="img" aria-label="Seesaw with two children"></svg></div>
-  <div class="transport"><div class="status" id="seeStatus" aria-live="polite"></div></div>
+  <div class="cap" data-lang><h2 data-ar="وازن الأرجوحة">Balance the seesaw</h2><span data-ar="اسحب أحد الطفلين على طول اللوح أو حرّك المنزلقات. <bdi dir=ltr>g = 9.8 N/kg</bdi>">Drag a child along the beam, or use the sliders. g = 9.8 N/kg</span></div>
+  <div class="scene"><svg class="stage" id="seeSvg" viewBox="0 0 800 380" role="img" aria-label="Seesaw with two children" data-ar-label="أرجوحة عليها طفلان"></svg></div>
+  <div class="transport" data-lang><div class="status" id="seeStatus" aria-live="polite"></div></div>
  </div>
- <aside class="panel">
-  <section class="group"><h2>Left child</h2>
-   <div class="field slider"><div class="field-head"><label for="m1">Left child mass</label><output id="om1"></output></div><input id="m1" type="range" min="20" max="80" step="1" value="56"></div>
-   <div class="field slider"><div class="field-head"><label for="d1">Left distance from pivot</label><output id="od1"></output></div><input id="d1" type="range" min="0" max="1.80" step="0.01" value="1.00"></div>
+ <aside class="panel" data-lang>
+  <section class="group"><h2 data-ar="الطفل الأيسر">Left child</h2>
+   <div class="field slider"><div class="field-head"><label for="m1"><span data-ar="كتلة الطفل الأيسر">Left child mass</span></label><output id="om1"></output></div><input id="m1" type="range" min="20" max="80" step="1" value="56"></div>
+   <div class="field slider"><div class="field-head"><label for="d1"><span data-ar="بُعد الطفل الأيسر عن المحور">Left distance from pivot</span></label><output id="od1"></output></div><input id="d1" type="range" min="0" max="1.80" step="0.01" value="1.00"></div>
   </section>
-  <section class="group"><h2>Right child</h2>
-   <div class="field slider"><div class="field-head"><label for="m2">Right child mass</label><output id="om2"></output></div><input id="m2" type="range" min="20" max="80" step="1" value="43"></div>
-   <div class="field slider"><div class="field-head"><label for="d2">Right distance from pivot</label><output id="od2"></output></div><input id="d2" type="range" min="0" max="1.80" step="0.01" value="1.00"></div>
+  <section class="group"><h2 data-ar="الطفل الأيمن">Right child</h2>
+   <div class="field slider"><div class="field-head"><label for="m2"><span data-ar="كتلة الطفل الأيمن">Right child mass</span></label><output id="om2"></output></div><input id="m2" type="range" min="20" max="80" step="1" value="43"></div>
+   <div class="field slider"><div class="field-head"><label for="d2"><span data-ar="بُعد الطفل الأيمن عن المحور">Right distance from pivot</span></label><output id="od2"></output></div><input id="d2" type="range" min="0" max="1.80" step="0.01" value="1.00"></div>
   </section>
-  <section class="group"><h2>Torques</h2>
+  <section class="group"><h2 data-ar="العزوم">Torques</h2>
    <div class="read">
-    <div class="cell"><div class="k">Counter-clockwise τ (left)</div><div class="v" id="tL" style="color:var(--ccw)"></div></div>
-    <div class="cell"><div class="k">Clockwise τ (right)</div><div class="v" id="tR" style="color:var(--cw)"></div></div>
-    <div class="cell big"><div class="k">Net torque</div><div class="v" id="tN"></div></div>
+    <div class="cell"><div class="k" data-ar="العزم عكس عقارب الساعة (الأيسر)">Counter-clockwise τ (left)</div><div class="v" id="tL" style="color:var(--ccw)"></div></div>
+    <div class="cell"><div class="k" data-ar="العزم مع عقارب الساعة (الأيمن)">Clockwise τ (right)</div><div class="v" id="tR" style="color:var(--cw)"></div></div>
+    <div class="cell big"><div class="k" data-ar="محصلة العزوم">Net torque</div><div class="v" id="tN"></div></div>
    </div>
-   <details class="more"><summary>Why?</summary><p class="note">Balanced when r₁F<sub>g1</sub> − r₂F<sub>g2</sub> = 0. The heavier child must sit closer to the pivot.</p></details>
+   <details class="more"><summary data-ar="لماذا؟">Why?</summary><p class="note" data-ar="تتزن الأرجوحة عندما &lt;bdi dir=ltr&gt;r₁F&lt;sub&gt;g1&lt;/sub&gt; − r₂F&lt;sub&gt;g2&lt;/sub&gt; = 0&lt;/bdi&gt;. يجب أن يجلس الطفل الأثقل أقرب إلى المحور.">Balanced when r₁F<sub>g1</sub> − r₂F<sub>g2</sub> = 0. The heavier child must sit closer to the pivot.</p></details>
   </section>
  </aside>
 </section>
@@ -155,36 +160,36 @@ html.stage-ui [dir="rtl"] :is(.status.ok,.status.bad){padding-inline:42px 12px}
 <!-- ===== LEVER LAB ===== -->
 <section class="screen" id="p-lever" data-screens="lever" hidden>
  <div class="play">
-  <div class="cap"><h2>Will it tip? Predict, then remove the supports</h2><span>Drag bricks from the shelf onto the marks. Drag a brick off the plank to take it away.</span></div>
-  <div class="scene"><svg class="stage" id="levSvg" viewBox="0 0 800 430" role="img" aria-label="Plank on a pivot with two supports, marks every 0.25 m and a shelf of bricks"></svg></div>
-  <div class="transport">
+  <div class="cap" data-lang><h2 data-ar="هل سيميل اللوح؟ توقّع ثم أزل الدعامتين">Will it tip? Predict, then remove the supports</h2><span data-ar="اسحب القوالب من الرف إلى العلامات. لإزالة قالب، اسحبه بعيدًا عن اللوح.">Drag bricks from the shelf onto the marks. Drag a brick off the plank to take it away.</span></div>
+  <div class="scene"><svg class="stage" id="levSvg" viewBox="0 0 800 430" role="img" aria-label="Plank on a pivot with two supports, marks every 0.25 m and a shelf of bricks" data-ar-label="لوح على محور مع دعامتين وعلامات كل 0.25 m ورف قوالب"></svg></div>
+  <div class="transport" data-lang>
    <button class="btn primary" id="supBtn" type="button">Remove the supports</button>
-   <button class="btn" id="levClear" type="button">Clear the plank</button>
-   <button class="btn" id="levMyst" type="button">New mystery bricks</button>
+   <button class="btn" id="levClear" type="button" data-ar="أفرغ اللوح">Clear the plank</button>
+   <button class="btn" id="levMyst" type="button" data-ar="قوالب مجهولة جديدة">New mystery bricks</button>
   </div>
  </div>
- <aside class="panel">
-  <section class="group"><h2>Predict</h2>
+ <aside class="panel" data-lang>
+  <section class="group"><h2 data-ar="توقّع">Predict</h2>
    <div id="predBox" class="sub">
-    <p class="note">With the supports in place, predict what happens when you remove them:</p>
-    <div class="presets"><button class="btn small" type="button" data-pr="L">Left side goes down</button><button class="btn small" type="button" data-pr="0">Stays balanced</button><button class="btn small" type="button" data-pr="R">Right side goes down</button></div>
+    <p class="note" data-ar="والدعامتان في مكانهما، توقّع ما يحدث عند إزالتهما:">With the supports in place, predict what happens when you remove them:</p>
+    <div class="presets"><button class="btn small" type="button" data-pr="L" data-ar="ينزل الطرف الأيسر">Left side goes down</button><button class="btn small" type="button" data-pr="0" data-ar="يبقى متزنًا">Stays balanced</button><button class="btn small" type="button" data-pr="R" data-ar="ينزل الطرف الأيمن">Right side goes down</button></div>
    </div>
    <div class="status" id="levMsg" aria-live="polite">Put some bricks on the plank, make a prediction, then remove the supports.</div>
   </section>
-  <section class="group"><h2>Torques</h2>
+  <section class="group"><h2 data-ar="العزوم">Torques</h2>
    <div class="read">
-    <div class="cell"><div class="k">Left torque Στ</div><div class="v" id="lvL" style="color:var(--ccw)"></div></div>
-    <div class="cell"><div class="k">Right torque Στ</div><div class="v" id="lvR" style="color:var(--cw)"></div></div>
+    <div class="cell"><div class="k" data-ar="مجموع العزوم الأيسر <bdi dir=ltr>Στ</bdi>">Left torque Στ</div><div class="v" id="lvL" style="color:var(--ccw)"></div></div>
+    <div class="cell"><div class="k" data-ar="مجموع العزوم الأيمن <bdi dir=ltr>Στ</bdi>">Right torque Στ</div><div class="v" id="lvR" style="color:var(--cw)"></div></div>
    </div>
-   <div class="chk" role="group" aria-label="Show">
-    <label><input type="checkbox" id="lvRuler" checked> Distances</label>
-    <label><input type="checkbox" id="lvForce" checked> Weight arrows</label>
-    <label><input type="checkbox" id="lvSum"> Torque sums</label>
+   <div class="chk" role="group" aria-label="Show" data-ar-label="أظهر">
+    <label><input type="checkbox" id="lvRuler" checked> <span data-ar="المسافات">Distances</span></label>
+    <label><input type="checkbox" id="lvForce" checked> <span data-ar="أسهم الوزن">Weight arrows</span></label>
+    <label><input type="checkbox" id="lvSum"> <span data-ar="مجاميع العزوم">Torque sums</span></label>
    </div>
   </section>
-  <section class="group"><h2>Mystery brick</h2>
-   <p class="note">Balance the mystery brick with known bricks, then use m₁ r₁ = m₂ r₂ to find its mass.</p>
-   <div class="ans"><label for="mystIn">Mystery brick A mass</label><input id="mystIn" inputmode="decimal" autocomplete="off"><span class="note">kg</span><button class="btn" id="mystChk" type="button">Check</button></div>
+  <section class="group"><h2 data-ar="القالب المجهول">Mystery brick</h2>
+   <p class="note" data-ar="وازن القالب المجهول بقوالب معلومة، ثم استخدم <bdi dir=ltr>m₁ r₁ = m₂ r₂</bdi> لإيجاد كتلته.">Balance the mystery brick with known bricks, then use m₁ r₁ = m₂ r₂ to find its mass.</p>
+   <div class="ans"><label for="mystIn"><span data-ar="كتلة القالب المجهول <bdi dir=ltr>A</bdi>">Mystery brick A mass</span></label><input id="mystIn" inputmode="decimal" autocomplete="off"><span class="note">kg</span><button class="btn" id="mystChk" type="button" data-ar="تحقق">Check</button></div>
    <div class="status" id="mystMsg" aria-live="polite" hidden></div>
   </section>
  </aside>
@@ -194,7 +199,7 @@ html.stage-ui [dir="rtl"] :is(.status.ok,.status.bad){padding-inline:42px 12px}
 <section class="screen" id="p-bal" data-screens="bal" hidden>
  <div class="play">
   <div class="cap" data-lang><h2 id="balTitle">Equilibrium and tipping</h2><span id="balLadHint">Drag either sawhorse along the 1.80 m ladder, or use the sliders. Weight acts at the middle (0.90 m).</span></div>
-  <div class="scene"><svg class="stage" id="balSvg" viewBox="0 0 800 380" role="img" aria-label="Equilibrium ladder on two sawhorses or tilting box and tall truck"></svg></div>
+  <div class="scene"><svg class="stage" id="balSvg" viewBox="0 0 800 380" role="img" aria-label="Equilibrium ladder on two sawhorses or tilting box and tall truck" data-ar-label="سلم متزن على حاملين، أو صندوق وشاحنة عالية يميلان"></svg></div>
   <div class="transport" id="balLadBar" data-lang>
    <button class="btn primary" type="button" id="bEx5">Book Example 5</button>
    <button class="btn" type="button" id="bSym">Symmetric (0.30 m &amp; 0.30 m)</button>
@@ -207,7 +212,7 @@ html.stage-ui [dir="rtl"] :is(.status.ok,.status.bad){padding-inline:42px 12px}
  </div>
  <aside class="panel" data-lang>
   <section class="group"><h2 id="balSetH">Set up</h2>
-   <div class="seg stack" role="group" aria-label="Balance scene">
+   <div class="seg stack" role="group" aria-label="Balance scene" data-ar-label="مشهد الاتزان">
     <button type="button" data-bm="ladder" id="bmLad" aria-pressed="true">Ladder on sawhorses (Ex. 5)</button>
     <button type="button" data-bm="tip" id="bmTip" aria-pressed="false">Tipping: box &amp; tall truck</button>
    </div>
@@ -217,7 +222,7 @@ html.stage-ui [dir="rtl"] :is(.status.ok,.status.bad){padding-inline:42px 12px}
     <div class="field slider"><div class="field-head"><label for="bM"><span id="lbM">Ladder mass m</span></label><output id="obM"></output></div><input id="bM" type="range" min="2.0" max="15.0" step="0.1" value="5.8"></div>
    </div>
    <div id="balTipCtrl" class="sub" hidden>
-    <div class="seg stack" style="--n:3" role="group" aria-label="Object shape">
+    <div class="seg stack" style="--n:3" role="group" aria-label="Object shape" data-ar-label="شكل الجسم">
      <button type="button" data-tobj="wide" id="toWide" aria-pressed="true">Wide box (low CM)</button>
      <button type="button" data-tobj="tall" id="toTall" aria-pressed="false">Tall box</button>
      <button type="button" data-tobj="truck" id="toTruck" aria-pressed="false">Tall truck (high CM)</button>
@@ -243,7 +248,7 @@ html.stage-ui [dir="rtl"] :is(.status.ok,.status.bad){padding-inline:42px 12px}
 <section class="screen" id="p-spin" data-screens="spin" hidden>
  <div class="play">
   <div class="cap" data-lang><h2 id="spinTitle">Moment of inertia: same mass, radius and torque</h2><span id="spinSub">τ = Iα · Smaller I speeds up faster.</span></div>
-  <div class="scene"><svg class="stage" id="spinSvg" viewBox="0 0 800 370" role="img" aria-label="Hoop, solid cylinder and solid sphere spinning under the same torque"></svg></div>
+  <div class="scene"><svg class="stage" id="spinSvg" viewBox="0 0 800 370" role="img" aria-label="Hoop, solid cylinder and solid sphere spinning under the same torque" data-ar-label="حلقة وأسطوانة مصمتة وكرة مصمتة تدور تحت تأثير العزم نفسه"></svg></div>
   <div class="transport" data-lang>
    <button class="btn primary" type="button" id="spGo">Spin them up ▶</button>
    <button class="btn" type="button" id="spRst">Back to t = 0</button>
@@ -270,23 +275,23 @@ html.stage-ui [dir="rtl"] :is(.status.ok,.status.bad){padding-inline:42px 12px}
 
 <!-- ===== YOUR EXERCISE ===== -->
 <section class="screen solo" id="p-ex" data-screens="ex" hidden>
- <div class="solo-in"><div class="group">
-  <div class="head"><h2>Your exercise, solved in the lab</h2><div class="presets"><button class="btn" type="button" id="exEg">Example</button><button class="btn primary" type="button" id="exSolve">▶ Solve it in the lab</button></div></div>
-  <div class="presets" role="group" aria-label="Kind of exercise"><button class="btn" type="button" data-exk="door" aria-pressed="true">Door or wrench: find τ</button><button class="btn" type="button" data-exk="see" aria-pressed="false">Seesaw: balance it</button></div>
+ <div class="solo-in" data-lang><div class="group">
+  <div class="head"><h2 data-ar="تمرينك محلولًا في المختبر">Your exercise, solved in the lab</h2><div class="presets"><button class="btn" type="button" id="exEg" data-ar="مثال">Example</button><button class="btn primary" type="button" id="exSolve" data-ar="حلّه في المختبر ◀">▶ Solve it in the lab</button></div></div>
+  <div class="presets" role="group" aria-label="Kind of exercise" data-ar-label="نوع التمرين"><button class="btn" type="button" data-exk="door" aria-pressed="true" data-ar="باب أو مفتاح ربط: أوجد <bdi dir=ltr>τ</bdi>">Door or wrench: find τ</button><button class="btn" type="button" data-exk="see" aria-pressed="false" data-ar="أرجوحة: وازنها">Seesaw: balance it</button></div>
   <div class="exgrid" id="exDoor">
-   <label>Force F <span><input id="exF" inputmode="decimal" value="40"> N</span></label>
-   <label>Distance from the axis r <span><input id="exR" inputmode="decimal" value="0.6"> m</span></label>
-   <label>Angle θ between the force and the door <span><input id="exT" inputmode="decimal" value="60"> °</span></label>
+   <label><b data-ar="القوة <bdi dir=ltr>F</bdi>">Force F</b> <span><input id="exF" inputmode="decimal" value="40"> N</span></label>
+   <label><b data-ar="البعد عن محور الدوران <bdi dir=ltr>r</bdi>">Distance from the axis r</b> <span><input id="exR" inputmode="decimal" value="0.6"> m</span></label>
+   <label><b data-ar="الزاوية <bdi dir=ltr>θ</bdi> بين القوة والباب">Angle θ between the force and the door</b> <span><input id="exT" inputmode="decimal" value="60"> °</span></label>
   </div>
   <div class="exgrid" id="exSee" hidden>
-   <label>Find <span><select id="exFind"><option value="d2">where the right child sits (r₂)</option><option value="m2">the right child's mass (m₂)</option></select></span></label>
-   <label>Left child mass m₁ <span><input id="exM1" inputmode="decimal" value="56"> kg</span></label>
-   <label>Left distance r₁ <span><input id="exD1" inputmode="decimal" value="1.2"> m</span></label>
-   <label id="exM2L">Right child mass m₂ <span><input id="exM2" inputmode="decimal" value="42"> kg</span></label>
-   <label id="exD2L" hidden>Right distance r₂ <span><input id="exD2" inputmode="decimal" value="1.4"> m</span></label>
+   <label><b data-ar="أوجد">Find</b> <span><select id="exFind"><option value="d2" data-ar="مكان جلوس الطفل الأيمن (r₂)">where the right child sits (r₂)</option><option value="m2" data-ar="كتلة الطفل الأيمن (m₂)">the right child's mass (m₂)</option></select></span></label>
+   <label><b data-ar="كتلة الطفل الأيسر <bdi dir=ltr>m₁</bdi>">Left child mass m₁</b> <span><input id="exM1" inputmode="decimal" value="56"> kg</span></label>
+   <label><b data-ar="البعد الأيسر <bdi dir=ltr>r₁</bdi>">Left distance r₁</b> <span><input id="exD1" inputmode="decimal" value="1.2"> m</span></label>
+   <label id="exM2L"><b data-ar="كتلة الطفل الأيمن <bdi dir=ltr>m₂</bdi>">Right child mass m₂</b> <span><input id="exM2" inputmode="decimal" value="42"> kg</span></label>
+   <label id="exD2L" hidden><b data-ar="البعد الأيمن <bdi dir=ltr>r₂</bdi>">Right distance r₂</b> <span><input id="exD2" inputmode="decimal" value="1.4"> m</span></label>
   </div>
   <p class="note" id="exMsg"></p>
-  <div class="exq"><h3>Your exercise</h3><p id="exText"></p><ol id="exQs"></ol></div>
+  <div class="exq"><h3 data-ar="تمرينك">Your exercise</h3><p id="exText"></p><ol id="exQs"></ol></div>
  </div></div>
 </section>
 
@@ -349,6 +354,11 @@ function grain(g,x,y,w,h,n,seed){for(let k=0;k<n;k++){const yy=y+h*(k+.5)/n,a=1.
 // language + theme
 let lang='en';
 const ar=()=>lang==='ar', tr=(e,a)=>lang==='ar'?a:e;
+/* a message that stays on screen: kept in both languages, so the language button can change it */
+const said={},say=(id,e,a)=>{said[id]=[e,a||e];$('#'+id).textContent=tr(e,a||e)};
+/* Arabic words in a drawing: right to left, so brackets and colons stay in place */
+const RLI=t=>'\u2067'+t+'\u2069';
+const arF=()=>ar()?'system-ui':'Atkinson Hyperlegible';
 const root=document.documentElement;
 // screens: lab-guide.js shows them (window.LAB.screens) and calls onScreen
 let tab='door';
@@ -372,7 +382,7 @@ function drawDoor(){
  for(let y=-400;y<=900;y+=40)el('line',{x1:-400,y1:y,x2:1200,y2:y,stroke:ink,'stroke-opacity':.06,'stroke-width':1},s);
  // wall
  el('rect',{x:-1600,y:HY+12,width:HX-14+1600,height:26,fill:'url(#doorSvgH)',stroke:'rgba(0,0,0,.3)'},s);el('rect',{x:HX+0.9*PXM+20,y:HY+12,width:1600,height:26,fill:'url(#doorSvgH)',stroke:'rgba(0,0,0,.3)'},s);el('rect',{x:HX-14,y:HY+12,width:0.9*PXM+34,height:26,fill:'url(#doorSvgH)',opacity:.35},s);
- el('text',{x:phone()?92:24,y:HY+56,fill:muted,'font-family':'Atkinson Hyperlegible','font-size':14},s).textContent='wall';
+ el('text',{x:phone()?92:24,y:HY+56,fill:muted,'font-family':arF(),'font-size':14},s).textContent=tr('wall','جدار');
  // door swing arc
  el('path',{d:`M${HX+0.9*PXM},${HY} A${0.9*PXM},${0.9*PXM} 0 0 0 ${HX},${HY-0.9*PXM}`,fill:'none',stroke:grid,'stroke-width':2,'stroke-dasharray':'6 6'},s);
  const a=-D.ang*Math.PI/180; // door angle (opens upward = counter-clockwise on screen)
@@ -383,7 +393,7 @@ function drawDoor(){
  for(let i=1;i<=9;i++){el('line',{x1:HX+i*0.1*PXM,y1:HY+9,x2:HX+i*0.1*PXM,y2:HY+(i%5?14:20),stroke:css('--wood-dark'),'stroke-width':2},g)}
  // hinge
  el('rect',{x:HX-4,y:HY-14,width:26,height:28,rx:2,fill:'url(#doorSvgS)',stroke:'rgba(0,0,0,.4)'},s);el('circle',{cx:HX,cy:HY,r:11,fill:'url(#doorSvgK)',stroke:'rgba(0,0,0,.5)','stroke-width':1.5},s);el('circle',{cx:HX,cy:HY,r:3,fill:ink},s);
- el('text',{x:HX-36,y:HY-22,fill:muted,'font-family':'Atkinson Hyperlegible','font-size':14,'font-weight':700},s).textContent='hinge (axis)';
+ el('text',{x:HX-36,y:HY-22,fill:muted,'font-family':arF(),'font-size':14,'font-weight':700},s).textContent=tr('hinge (axis)',phone()?'المفصلة':RLI('المفصلة (المحور)'));
  // force application point in world coords
  const px=HX+D.r*PXM*Math.cos(a),py=HY+D.r*PXM*Math.sin(a);
  // force direction: angle th measured from the door (pointing outward along door) rotating toward "opening" side
@@ -416,15 +426,15 @@ function doorRead(){
  const L=D.r*Math.sin(D.th*Math.PI/180),tau=D.F*L;
  $('#oF').textContent=D.F+' N';$('#oR').textContent=f1(D.r)+' m';$('#oT').textContent=D.th+'°';
  $('#rL').textContent=f1(Math.abs(L))+' m';$('#rTau').textContent=f1(Math.abs(tau),1)+' N·m';
- const pct=Math.abs(tau)/(100*0.9);let eff=pct<0.005?'No turning':pct<0.25?'Small effect':pct<0.6?'Some effect':'Large effect';$('#rE').textContent=eff;
+ const pct=Math.abs(tau)/(100*0.9);let eff=pct<0.005?tr('No turning','لا دوران'):pct<0.25?tr('Small effect','تأثير صغير'):pct<0.6?tr('Some effect','تأثير متوسط'):tr('Large effect','تأثير كبير');$('#rE').textContent=eff;
  $('#doorEq').textContent=`τ = F r sin θ = (${D.F} N)(${f1(D.r)} m)(sin ${D.th}°) = ${f1(Math.abs(tau),1)} N·m`;
  drawDoor();
 }
-['sF','sR','sT'].forEach(id=>$('#'+id).addEventListener('input',()=>{D.F=+$('#sF').value;D.r=+$('#sR').value;D.th=+$('#sT').value;D.ang=0;$('#pushNote').textContent='';doorRead()}));
-document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const [r,t]=b.dataset.p.split(',').map(Number);$('#sR').value=r;$('#sT').value=t;D.r=r;D.th=t;D.ang=0;$('#pushNote').textContent='';doorRead()});
+['sF','sR','sT'].forEach(id=>$('#'+id).addEventListener('input',()=>{D.F=+$('#sF').value;D.r=+$('#sR').value;D.th=+$('#sT').value;D.ang=0;say('pushNote','');doorRead()}));
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const [r,t]=b.dataset.p.split(',').map(Number);$('#sR').value=r;$('#sT').value=t;D.r=r;D.th=t;D.ang=0;say('pushNote','');doorRead()});
 $('#pushBtn').onclick=()=>{cancelAnimationFrame(D.anim);const I=8.0,SLOW=4;const tau=Math.abs(D.F*D.r*Math.sin(D.th*Math.PI/180));D.ang=0;
- if(tau<0.05){$('#pushNote').textContent='The door does not turn: no torque.';doorRead();return}
- const alpha=tau/I;const tEnd=Math.sqrt(2*(Math.PI/2)/alpha);$('#pushNote').textContent=`Angular acceleration α = τ/I = ${f1(alpha)} rad/s² (door I = 8.0 kg·m²) · time to open 90°: ${f1(tEnd,1)} s (shown in slow motion)`;
+ if(tau<0.05){say('pushNote','The door does not turn: no torque.','الباب لا يدور: لا يوجد عزم.');doorRead();return}
+ const alpha=tau/I;const tEnd=Math.sqrt(2*(Math.PI/2)/alpha);say('pushNote',`Angular acceleration α = τ/I = ${f1(alpha)} rad/s² (door I = 8.0 kg·m²) · time to open 90°: ${f1(tEnd,1)} s (shown in slow motion)`,`التسارع الزاوي ${LRI(`α = τ/I = ${f1(alpha)} rad/s²`)} (للباب ${LRI('I = 8.0 kg·m²')}) · زمن الفتح بزاوية ${LRI('90°')}: ${LRI(f1(tEnd,1)+' s')} (بالحركة البطيئة)`);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;const t0=performance.now();const speed=reduce?100:1/SLOW;
  const step=now=>{const t=(now-t0)/1000*speed;const th=0.5*alpha*t*t;D.ang=Math.min(90,th*180/Math.PI);drawDoor();if(D.ang<90)D.anim=requestAnimationFrame(step)};D.anim=requestAnimationFrame(step)};
 doorRead();
@@ -456,7 +466,7 @@ function drawSee(){
  $('#om1').textContent=S.m1+' kg';$('#om2').textContent=S.m2+' kg';$('#od1').textContent=f1(S.d1)+' m';$('#od2').textContent=f1(S.d2)+' m';
  $('#tL').textContent=f1(g1,0)+' N·m';$('#tR').textContent=f1(g2,0)+' N·m';$('#tN').textContent=(Math.abs(net)<0.5?'0':f1(net,0))+' N·m';
  const st=$('#seeStatus');const bal=Math.abs(net)<=Math.max(5,0.01*Math.max(g1,g2));
- st.className='status'+(bal?' ok':'');st.textContent=bal?'Balanced! The torques are equal and opposite.':net>0?'Turns counter-clockwise: the left side goes down.':'Turns clockwise: the right side goes down.';
+ st.className='status'+(bal?' ok':'');st.textContent=bal?tr('Balanced! The torques are equal and opposite.','متزنة! العزمان متساويان ومتعاكسان.'):net>0?tr('Turns counter-clockwise: the left side goes down.','تدور عكس عقارب الساعة: ينزل الطرف الأيسر.'):tr('Turns clockwise: the right side goes down.','تدور مع عقارب الساعة: ينزل الطرف الأيمن.');
 }
 [['m1','m1'],['d1','d1'],['m2','m2'],['d2','d2']].forEach(([id,k])=>$('#'+id).addEventListener('input',()=>{S[k]=+$('#'+id).value;drawSee()}));
 // dragging kids along the beam
@@ -488,42 +498,44 @@ function drawLev(){const s=$('#levSvg');begin(s,[0,0,800,430],[32,-60,736,500]);
  el('rect',{x:LX-2.1*LP,y:LY-7,width:4.2*LP,height:14,rx:5,fill:'url(#levSvgW)',stroke:css('--wood-dark'),'stroke-width':1.5},g);grain(g,LX-2.1*LP,LY-7,4.2*LP,14,3,11);el('rect',{x:LX-2.1*LP,y:LY-7,width:4.2*LP,height:14,rx:5,fill:'url(#levSvgG)',opacity:.6},g);
  for(let i=-8;i<=8;i++){if(!i)continue;const x=LX+i*0.25*LP;el('line',{x1:x,y1:LY-7,x2:x,y2:LY+(i%4?3:7),stroke:css('--wood-dark'),'stroke-width':2},g);
   if($('#lvRuler').checked&&i%2===0)el('text',{x,y:LY+24,'text-anchor':'middle',fill:muted,'font-family':'IBM Plex Mono','font-size':11},g).textContent=Math.abs(i*0.25)+''}
- if($('#lvRuler').checked)el('text',{x:LX+1.66*LP,y:LY+(phone()?82:42),'text-anchor':'end',fill:muted,'font-family':'IBM Plex Mono','font-size':11},g).textContent=phone()?'distance (m)':'distance from pivot (m)';
+ if($('#lvRuler').checked)el('text',{x:LX+1.66*LP,y:LY+(phone()?82:42),'text-anchor':'end',fill:muted,'font-family':ar()?'system-ui':'IBM Plex Mono','font-size':11},g).textContent=phone()?tr('distance (m)',RLI('المسافة (m)')):tr('distance from pivot (m)',RLI('البعد عن المحور (m)'));
  // stacked items per position
  const stacks={};for(const it of LV.items){const k=it.d.toFixed(2);const y0=stacks[k]||0;const {h}=brick(g,LX+it.d*LP,LY-7-y0,it,it.myst?it.k:massOf(it)+(phone()?'':' kg'));stacks[k]=y0+h;
   if($('#lvForce').checked&&y0===0){const tot=LV.items.filter(q=>q.d===it.d).reduce((a,q)=>a+massOf(q),0);const L=20+tot*1.6;const ra=LV.ang*Math.PI/180,dx=it.d*LP,x=LX+dx*Math.cos(ra)-7*Math.sin(ra),y=LY+dx*Math.sin(ra)+7*Math.cos(ra);el('line',{x1:x,y1:y,x2:x,y2:y+L,stroke:css('--force'),'stroke-width':3},s);arrowHead(s,x,y,x,y+L,css('--force'),1);el('text',{x:x+6,y:y+L,fill:css('--force'),'font-family':'IBM Plex Mono','font-size':11},s).textContent=LV.items.some(q=>q.myst&&q.d===it.d)?'? N':Math.round(tot*9.8)+' N'}}
  // shelf
- el('text',{x:phone()?44:24,y:LY+118,fill:muted,'font-family':'Atkinson Hyperlegible','font-size':13,'font-weight':700},s).textContent=phone()?'Shelf, masses in kg (drag up):':'Shelf (drag up):';
+ el('text',{x:phone()?44:24,y:LY+118,fill:muted,'font-family':arF(),'font-size':13,'font-weight':700},s).textContent=phone()?tr('Shelf, masses in kg (drag up):',RLI('الرف، الكتل بوحدة kg (اسحب لأعلى):')):tr('Shelf (drag up):',RLI('الرف (اسحب لأعلى):'));
  SHELF.forEach((it,i)=>{brick(s,170+i*110,LY+185,{...it,shelf:it.k},it.myst?it.k+(phone()?'':' = ?'):it.m+(phone()?'':' kg'))});
  // torque sums on the stage
  const [Lt,Rt]=torques();
  if($('#lvSum').checked){const fmt=side=>{const its=LV.items.filter(q=>side<0?q.d<0:q.d>0);if(!its.length)return '0';return its.map(q=>`${q.myst?q.k:massOf(q)}×9.8×${Math.abs(q.d)}`).join(' + ')};
-  el('text',{x:phone()?40:20,y:phone()?-24:28,fill:css('--ccw'),'font-family':'IBM Plex Mono','font-size':13,'font-weight':600},s).textContent=`left Στ = ${fmt(-1)}${LV.items.some(q=>q.myst&&q.d<0)?'':' = '+f1(Lt,1)+' N·m'}`;
-  el('text',{x:phone()?760:780,y:phone()?8:52,'text-anchor':'end',fill:css('--cw'),'font-family':'IBM Plex Mono','font-size':13,'font-weight':600},s).textContent=`right Στ = ${fmt(1)}${LV.items.some(q=>q.myst&&q.d>0)?'':' = '+f1(Rt,1)+' N·m'}`}
- const hid=LV.items.some(q=>q.myst);$('#lvL').textContent=hid&&LV.items.some(q=>q.myst&&q.d<0)?'? (mystery)':f1(Lt,1)+' N·m';$('#lvR').textContent=hid&&LV.items.some(q=>q.myst&&q.d>0)?'? (mystery)':f1(Rt,1)+' N·m';
- $('#supBtn').textContent=LV.sup?'Remove the supports':'Put the supports back';$('#predBox').hidden=!LV.sup}
+  el('text',{x:phone()?40:20,y:phone()?-24:28,fill:css('--ccw'),'font-family':'IBM Plex Mono','font-size':13,'font-weight':600},s).textContent=`${tr('left Στ',`Στ (${RLI('يسار')})`)} = ${fmt(-1)}${LV.items.some(q=>q.myst&&q.d<0)?'':' = '+f1(Lt,1)+' N·m'}`;
+  el('text',{x:phone()?760:780,y:phone()?8:52,'text-anchor':'end',fill:css('--cw'),'font-family':'IBM Plex Mono','font-size':13,'font-weight':600},s).textContent=`${tr('right Στ',`Στ (${RLI('يمين')})`)} = ${fmt(1)}${LV.items.some(q=>q.myst&&q.d>0)?'':' = '+f1(Rt,1)+' N·m'}`}
+ const hid=LV.items.some(q=>q.myst);$('#lvL').textContent=hid&&LV.items.some(q=>q.myst&&q.d<0)?tr('? (mystery)','؟ (مجهول)'):f1(Lt,1)+' N·m';$('#lvR').textContent=hid&&LV.items.some(q=>q.myst&&q.d>0)?tr('? (mystery)','؟ (مجهول)'):f1(Rt,1)+' N·m';
+ $('#supBtn').textContent=LV.sup?tr('Remove the supports','أزل الدعامتين'):tr('Put the supports back','أعد الدعامتين');$('#predBox').hidden=!LV.sup}
 let idc=0;
 $('#levSvg').addEventListener('pointerdown',ev=>{const t=ev.target.closest('[data-it],[data-shelf]');if(!t)return;ev.preventDefault();$('#levSvg').setPointerCapture(ev.pointerId);
  if(t.dataset.shelf){const base=SHELF.find(q=>q.k===t.dataset.shelf);LV.drag={it:{...base,id:'i'+(++idc)},fresh:true}}else{const it=LV.items.find(q=>q.id===t.dataset.it);LV.items=LV.items.filter(q=>q!==it);LV.drag={it}}
  if(LV.drag.it.myst&&LV.items.some(q=>q.k===LV.drag.it.k))LV.drag=null;drawLev()});
 $('#levSvg').addEventListener('pointermove',ev=>{if(!LV.drag)return;const [x,y]=lvSvgPt(ev);LV.drag.x=x;LV.drag.y=y;drawLev();const s=$('#levSvg');brick(s,x,y+12,LV.drag.it,LV.drag.it.myst?LV.drag.it.k:LV.drag.it.m+' kg').b.setAttribute('opacity','.75')});
 $('#levSvg').addEventListener('pointerup',ev=>{if(!LV.drag)return;const [x,y]=lvSvgPt(ev);const d=Math.round((x-LX)/LP/0.25)*0.25;
- if(y<LY+80&&Math.abs(d)>=0.25&&Math.abs(d)<=2){LV.drag.it.d=d;LV.items.push(LV.drag.it);if(!LV.sup){LV.sup=true;LV.ang=0;LV.vel=0}LV.pred=null;$$pr();$('#levMsg').className='status';$('#levMsg').textContent='Make a prediction, then remove the supports.'}
+ if(y<LY+80&&Math.abs(d)>=0.25&&Math.abs(d)<=2){LV.drag.it.d=d;LV.items.push(LV.drag.it);if(!LV.sup){LV.sup=true;LV.ang=0;LV.vel=0}LV.pred=null;$$pr();$('#levMsg').className='status';say('levMsg','Make a prediction, then remove the supports.','توقّع أولًا، ثم أزل الدعامتين.')}
  LV.drag=null;drawLev()});
 function $$pr(){document.querySelectorAll('[data-pr]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pr===LV.pred))}
-document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{LV.pred=b.dataset.pr;$$pr();$('#levMsg').className='status';$('#levMsg').textContent='Prediction saved. Now remove the supports.'});
+document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{LV.pred=b.dataset.pr;$$pr();$('#levMsg').className='status';say('levMsg','Prediction saved. Now remove the supports.','حُفظ توقّعك. أزل الدعامتين الآن.')});
 $('#supBtn').onclick=()=>{LV.sup=!LV.sup;if(LV.sup){LV.ang=0;LV.vel=0;drawLev();return}
- const [L,R]=torques(),net=R-L,res=Math.abs(net)<1e-6?'0':net>0?'R':'L';const word={L:'the left side goes down',R:'the right side goes down','0':'it stays balanced'}[res];
- const m=$('#levMsg');const why=`Left Στ = ${f1(L,1)} N·m, right Στ = ${f1(R,1)} N·m.`;
- if(LV.pred===null){m.className='status';m.textContent=`It tips: ${word}. ${why} (Next time predict first!)`}else{const ok=LV.pred===res;m.className='status'+(ok?' ok':'');m.textContent=`${ok?'Your prediction was right':'Not what you predicted'}: ${word}. ${why}`}
+ const [L,R]=torques(),net=R-L,res=Math.abs(net)<1e-6?'0':net>0?'R':'L';const word={L:['the left side goes down','ينزل الطرف الأيسر'],R:['the right side goes down','ينزل الطرف الأيمن'],'0':['it stays balanced','يبقى اللوح متزنًا']}[res];
+ const m=$('#levMsg'),ok=LV.pred===res,why=`Left Στ = ${f1(L,1)} N·m, right Στ = ${f1(R,1)} N·m.`,whyAr=`مجموع العزوم الأيسر ${LRI(f1(L,1)+' N·m')}، والأيمن ${LRI(f1(R,1)+' N·m')}.`;
+ if(LV.pred===null){m.className='status';say('levMsg',`${res==='0'?'It does not tip':'It tips'}: ${word[0]}. ${why} (Next time predict first!)`,`${res==='0'?'لا يميل':'يميل'}: ${word[1]}. ${whyAr} (في المرة القادمة توقّع أولًا!)`)}
+ else{m.className='status'+(ok?' ok':'');say('levMsg',`${ok?'Your prediction was right':'Not what you predicted'}: ${word[0]}. ${why}`,`${ok?'توقّعك صحيح':'ليس كما توقّعت'}: ${word[1]}. ${whyAr}`)}
  LV.target=res==='0'?0:res==='R'?14:-14;anim()};
 function anim(){const step=()=>{if(LV.sup)return;LV.vel+=(LV.target-LV.ang)*0.02;LV.vel*=0.86;LV.ang+=LV.vel;drawLev();if(Math.abs(LV.vel)>0.01||Math.abs(LV.target-LV.ang)>0.05)requestAnimationFrame(step)};requestAnimationFrame(step)}
 $('#levClear').onclick=()=>{LV.items=[];LV.sup=true;LV.ang=0;LV.pred=null;$$pr();drawLev()};
 $('#levMyst').onclick=newMyst;
 ['lvRuler','lvForce','lvSum'].forEach(id=>$('#'+id).onchange=drawLev);
 $('#mystChk').onclick=()=>{const v=parseFloat(($('#mystIn').value||'').replace(',','.'));const m=$('#mystMsg');m.hidden=false;const ok=Math.abs(v-LV.myst.A)<0.01;m.className='status'+(ok?' ok':'');
- m.textContent=ok?`Correct! Brick A is ${LV.myst.A} kg.`:'Not yet. Balance A against known bricks (supports removed, plank stays level), then m_A × r_A = m × r.'};
+ ok?say('mystMsg',`Correct! Brick A is ${LV.myst.A} kg.`,`صحيح! كتلة القالب ${LRI('A')} هي ${LRI(LV.myst.A+' kg')}.`):say('mystMsg','Not yet. Balance A against known bricks (supports removed, plank stays level), then m_A × r_A = m × r.',`ليس بعد. وازن ${LRI('A')} بقوالب معلومة (أزل الدعامتين ويبقى اللوح أفقيًا)، ثم ${LRI('m_A × r_A = m × r')}.`)};
 const lvStart=()=>[{k:'b10',m:10,c:'#B5762F',id:'i0',d:-1.5},{k:'b20',m:20,c:'#7A5C2E',id:'i00',d:0.75}];LV.items=lvStart();newMyst();window.__LV=LV;
+say('levMsg','Put some bricks on the plank, make a prediction, then remove the supports.','ضع بعض القوالب على اللوح، وتوقّع، ثم أزل الدعامتين.');
 
 /* ===== BALANCE (EQUILIBRIUM & TIPPING — Inspire Physics Module 8 Lesson 2–3) ===== */
 /* Book Example 5: 5.8 kg uniform ladder, 1.80 m long, weight at middle (0.90 m), g = 9.8 m/s² -> W = 56.8 N.
@@ -632,12 +644,12 @@ function drawBal(){
    st.textContent=tr('Not in equilibrium! Center of mass is outside the two sawhorses — the ladder tips!','ليس في حالة اتزان! مركز الكتلة خارج الحاملين — ينقلب السلم!');
   }
   $('#balEq').innerHTML=okEq
-   ?`W = m g = ${f1(BAL.m,1)} × 9.8 = ${f1(W,1)} N  (at middle: ${f1(xcm,2)} m)\n`+
-    `Pivot at A (x<sub>A</sub> = ${f1(xA,2)} m):  D = ${f1(D,2)} m,  r<sub>W</sub> = ${f1(rW,2)} m\n`+
+   ?`W = m g = ${f1(BAL.m,1)} × 9.8 = ${f1(W,1)} N  (${tr('at middle',RLI('عند المنتصف'))}: ${f1(xcm,2)} m)\n`+
+    `${tr('Pivot at A',RLI('المحور عند A'))} (x<sub>A</sub> = ${f1(xA,2)} m):  D = ${f1(D,2)} m,  r<sub>W</sub> = ${f1(rW,2)} m\n`+
     `Στ<sub>A</sub> = 0  →  F<sub>B</sub> × ${f1(D,2)} = ${f1(W,1)} × ${f1(rW,2)}  →  F<sub>B</sub> = ${f1(fB,1)} N`+(balIsEx5()?' (≈ 16 N)':'')+`\n`+
     `ΣF = 0    →  F<sub>A</sub> = ${f1(W,1)} − ${f1(fB,1)} = ${f1(fA,1)} N`+(balIsEx5()?' (≈ 41 N)':'')
-   :`W = ${f1(W,1)} N at x<sub>cm</sub> = ${f1(xcm,2)} m, outside [x<sub>A</sub> = ${f1(xA,2)} m, x<sub>B</sub> = ${f1(xB,2)} m]\n`+
-    `Unbalanced torque about closer sawhorse: Στ = ${f1(Math.abs(netT),1)} N·m ≠ 0 → tips!`;
+   :`W = ${f1(W,1)} N,  x<sub>cm</sub> = ${f1(xcm,2)} m, ${tr('outside',RLI('خارج'))} [x<sub>A</sub> = ${f1(xA,2)} m, x<sub>B</sub> = ${f1(xB,2)} m]\n`+
+    `${tr('Unbalanced torque about closer sawhorse',RLI('عزم غير متزن حول الحامل الأقرب'))}: Στ = ${f1(Math.abs(netT),1)} N·m ≠ 0 → ${tr('tips!','ينقلب!')}`;
   return;
  }
 
@@ -850,8 +862,8 @@ function drawSpin(){
  const aH=SP.tau/mr2,aC=SP.tau/(0.5*mr2),aS=SP.tau/(0.4*mr2);
  $('#spinEq').textContent=
   `mr² = ${f1(SP.m,1)} × (${f1(SP.r,2)})² = ${f1(mr2,3)} kg·m²\n`+
-  `α = τ ÷ I  →  Hoop: ${f1(aH,2)}  |  Cylinder: ${f1(aC,2)}  |  Sphere: ${f1(aS,2)} rad/s²\n`+
-  `After 3.0 s (ω = αt):  Hoop ${f1(aH*3,1)}  <  Cylinder ${f1(aC*3,1)}  <  Sphere ${f1(aS*3,1)} rad/s`;
+  `α = τ ÷ I  →  ${tr('Hoop',RLI('حلقة'))}: ${f1(aH,2)}  |  ${tr('Cylinder',RLI('أسطوانة'))}: ${f1(aC,2)}  |  ${tr('Sphere',RLI('كرة'))}: ${f1(aS,2)} rad/s²\n`+
+  `${tr('After 3.0 s',RLI('بعد '+LRI('3.0 s')))} (ω = αt):  ${tr('Hoop',RLI('حلقة'))} ${f1(aH*3,1)}  <  ${tr('Cylinder',RLI('أسطوانة'))} ${f1(aC*3,1)}  <  ${tr('Sphere',RLI('كرة'))} ${f1(aS*3,1)} rad/s`;
 }
 function stopSpin(){SP.playing=false;cancelAnimationFrame(SP.anim);SP.anim=null;$('#spGo').textContent=tr('Spin them up ▶','أدِرها جميعًا ▶')}
 ['spM','spR','spT'].forEach(id=>$('#'+id).addEventListener('input',()=>{
@@ -881,7 +893,7 @@ function renderQ(){
  if(!C)return;
  $('#cq').textContent=ar()&&C.qAr?C.qAr:C.q;
  $('#cunit').textContent=C.unit;
- $('#csol').textContent=C.sol;
+ $('#csol').textContent=C.sol.replace(/\{\{(.*?)\|(.*?)\}\}/g,(m,e,a)=>tr(e,RLI(a)));
  $('#score').textContent=tr(`Score ${score} / ${tries}`,`النتيجة ${score} / ${tries}`);
 }
 function newQ(forceType){
@@ -906,24 +918,24 @@ function newQ(forceType){
   C={type,q:`On a seesaw, a ${m2} kg child sits ${r2.toFixed(1)} m from the pivot. How far from the pivot must a ${m1} kg child sit on the other side to balance?`,
    qAr:`على أرجوحة، يجلس طفل كتلته ${LRI(m2+' kg')} على بُعد ${LRI(r2.toFixed(1)+' m')} من المحور. على أي بُعد يجلس طفل كتلته ${LRI(m1+' kg')} في الجهة الأخرى لتتزن؟`,
    unit:'m',a,hint:tr('Use m₁ r₁ = m₂ r₂.','استخدم m₁ r₁ = m₂ r₂.'),
-   sol:`Balanced: m₁g r₁ = m₂g r₂ (g cancels)\nr₁ = m₂ r₂ / m₁ = (${m2} kg)(${r2.toFixed(1)} m) / ${m1} kg\n   = ${sig(a)} m`}}
+   sol:`{{Balanced|عند الاتزان}}: m₁g r₁ = m₂g r₂ {{(g cancels)|(تُختصر g)}}\nr₁ = m₂ r₂ / m₁ = (${m2} kg)(${r2.toFixed(1)} m) / ${m1} kg\n   = ${sig(a)} m`}}
  else if(type==='lad1'){const m=pick([4.0,5.0,5.8,6.0,8.0]),L=pick([1.80,2.00,2.40]),dA=pick([0.40,0.50,0.60]),dB=pick([0.15,0.20,0.30]);
   const W=m*9.8,D=L-dA-dB,rW=L/2-dA,a=W*rW/D;
   C={type,q:`A uniform ${m.toFixed(1)} kg ladder, ${L.toFixed(2)} m long, rests on two sawhorses: A is ${dA.toFixed(2)} m from the left end and B is ${dB.toFixed(2)} m from the right end (g = 9.8 m/s²). What is the upward force from sawhorse B?`,
    qAr:`يستقر سلم منتظم كتلته ${LRI(m.toFixed(1)+' kg')} وطوله ${LRI(L.toFixed(2)+' m')} على حاملين: الحامل A على بُعد ${LRI(dA.toFixed(2)+' m')} من الطرف الأيسر، والحامل B على بُعد ${LRI(dB.toFixed(2)+' m')} من الطرف الأيمن (${LRI('g = 9.8 m/s²')}). ما قوة الدفع للأعلى من الحامل B؟`,
    unit:'N',a,hint:tr('Take torques about sawhorse A: F_B × D = W × r_W.','خذ العزوم حول الحامل A: F_B × D = W × r_W.'),
-   sol:`W = m g = ${m.toFixed(1)} × 9.8 = ${f1(W,1)} N (at middle ${f1(L/2,2)} m)\nDistance between sawhorses: D = ${L.toFixed(2)} − ${dA.toFixed(2)} − ${dB.toFixed(2)} = ${f1(D,2)} m\nDistance from A to middle: r_W = ${f1(L/2,2)} − ${dA.toFixed(2)} = ${f1(rW,2)} m\nΣτ_A = 0  →  F_B = W r_W / D = (${f1(W,1)})(${f1(rW,2)}) / ${f1(D,2)} = ${sig(a)} N`}}
+   sol:`W = m g = ${m.toFixed(1)} × 9.8 = ${f1(W,1)} N ({{at middle|عند المنتصف}} ${f1(L/2,2)} m)\n{{Distance between sawhorses|المسافة بين الحاملين}}: D = ${L.toFixed(2)} − ${dA.toFixed(2)} − ${dB.toFixed(2)} = ${f1(D,2)} m\n{{Distance from A to middle|المسافة من A إلى المنتصف}}: r_W = ${f1(L/2,2)} − ${dA.toFixed(2)} = ${f1(rW,2)} m\nΣτ_A = 0  →  F_B = W r_W / D = (${f1(W,1)})(${f1(rW,2)}) / ${f1(D,2)} = ${sig(a)} N`}}
  else if(type==='lad2'){const m=pick([4.5,5.8,6.5,7.2,9.0]),L=pick([1.80,2.00,2.20]),dA=pick([0.50,0.60,0.70]),dB=pick([0.15,0.20,0.25]);
   const W=m*9.8,D=L-dA-dB,rW=L/2-dA,fB=W*rW/D,a=W-fB;
   C={type,q:`A uniform ${m.toFixed(1)} kg ladder, ${L.toFixed(2)} m long, rests on two sawhorses: A is ${dA.toFixed(2)} m from the left end and B is ${dB.toFixed(2)} m from the right end (g = 9.8 m/s²). What is the upward force from sawhorse A?`,
    qAr:`يستقر سلم منتظم كتلته ${LRI(m.toFixed(1)+' kg')} وطوله ${LRI(L.toFixed(2)+' m')} على حاملين: الحامل A على بُعد ${LRI(dA.toFixed(2)+' m')} من الطرف الأيسر، والحامل B على بُعد ${LRI(dB.toFixed(2)+' m')} من الطرف الأيمن (${LRI('g = 9.8 m/s²')}). ما قوة الدفع للأعلى من الحامل A؟`,
    unit:'N',a,hint:tr('Find F_B from Στ_A = 0, then F_A = W − F_B.','احسب F_B من Στ_A = 0 ثم F_A = W − F_B.'),
-   sol:`W = m g = ${m.toFixed(1)} × 9.8 = ${f1(W,1)} N  (middle at ${f1(L/2,2)} m)\nD = ${L.toFixed(2)} − ${dA.toFixed(2)} − ${dB.toFixed(2)} = ${f1(D,2)} m,  r_W = ${f1(rW,2)} m\nΣτ_A = 0  →  F_B = (${f1(W,1)} × ${f1(rW,2)}) / ${f1(D,2)} = ${f1(fB,1)} N\nΣF = 0    →  F_A = W − F_B = ${f1(W,1)} − ${f1(fB,1)} = ${sig(a)} N`}}
+   sol:`W = m g = ${m.toFixed(1)} × 9.8 = ${f1(W,1)} N  ({{middle at|المنتصف عند}} ${f1(L/2,2)} m)\nD = ${L.toFixed(2)} − ${dA.toFixed(2)} − ${dB.toFixed(2)} = ${f1(D,2)} m,  r_W = ${f1(rW,2)} m\nΣτ_A = 0  →  F_B = (${f1(W,1)} × ${f1(rW,2)}) / ${f1(D,2)} = ${f1(fB,1)} N\nΣF = 0    →  F_A = W − F_B = ${f1(W,1)} − ${f1(fB,1)} = ${sig(a)} N`}}
  else if(type==='tip'){const w=pick([0.80,1.00,1.20,1.60]),h=pick([0.60,0.80,1.00,1.20,1.50]);const a=Math.atan((w/2)/h)*180/Math.PI;
   C={type,q:`A box has a base width of ${w.toFixed(2)} m and its center of mass is ${h.toFixed(2)} m above the base. At what tilt angle does it start to tip over?`,
    qAr:`صندوق عرض قاعدته ${LRI(w.toFixed(2)+' m')} وارتفاع مركز كتلته عن القاعدة ${LRI(h.toFixed(2)+' m')}. عند أي زاوية ميل يبدأ بالانقلاب؟`,
    unit:'°',a,hint:tr('Use tan θ = (w/2) ÷ h_cm.','استخدم tan θ = (w/2) ÷ h_cm.'),
-   sol:`Tips when CM passes directly above the base edge:\ntan θ = (w/2) / h_cm = ${f1(w/2,2)} / ${h.toFixed(2)} = ${f1((w/2)/h,3)}\nθ = tan⁻¹(${f1((w/2)/h,3)}) = ${sig(a)}°`}}
+   sol:`{{Tips when CM passes directly above the base edge|يبدأ الانقلاب عندما يصبح مركز الكتلة فوق حافة القاعدة مباشرة}}:\ntan θ = (w/2) / h_cm = ${f1(w/2,2)} / ${h.toFixed(2)} = ${f1((w/2)/h,3)}\nθ = tan⁻¹(${f1((w/2)/h,3)}) = ${sig(a)}°`}}
  else{const sh=pick(SHAPES),m=pick([2.0,3.0,4.0,5.0]),r=pick([0.20,0.30,0.40,0.50]),tau=pick([1.5,2.0,3.0,4.0,6.0]);
   const I=sh.c*m*r*r,a=tau/I;
   C={type,q:`A ${sh.en.toLowerCase()} (${sh.form}) has mass ${m.toFixed(1)} kg and radius ${r.toFixed(2)} m. A net torque of ${tau.toFixed(1)} N·m acts on it. What is its angular acceleration α?`,
@@ -948,6 +960,10 @@ function applyLang(){
  $('#pageH1').textContent=tr('Torque Lab','مختبر العزم');
  /* names of the screens in the bottom bar and on the Home screen */
  root.dataset.labLang=lang;
+ /* words marked data-ar (Door, Seesaw, Lever lab, Exercise) */
+ document.querySelectorAll('[data-ar]').forEach(n=>{if(n.__en==null)n.__en=n.innerHTML;n.innerHTML=A?n.dataset.ar:n.__en});
+ document.querySelectorAll('[data-ar-label]').forEach(n=>{if(n.__enL==null)n.__enL=n.getAttribute('aria-label');n.setAttribute('aria-label',A?n.dataset.arLabel:n.__enL)});
+ Object.keys(said).forEach(id=>{$('#'+id).textContent=tr(...said[id])});
  const NAMES={door:['Door','تدوير الباب'],see:['Seesaw','اتزان الأرجوحة'],lever:['Lever lab','مختبر الرافعة'],bal:['Balance','الاتزان'],spin:['Spin','الدوران'],ex:['Exercise','تمرينك'],chal:['Challenge','التحدي']};
  LAB.screens.forEach(q=>{q.name=tr(...NAMES[q.id]);const b=document.querySelector('.lg-nav [data-ph="'+q.id+'"]');if(b)b.lastChild.textContent=q.name});
  $('#balSetH').textContent=tr('Set up','الإعداد');$('#balResH').textContent=tr('Forces and torques','القوى والعزوم');$('#balMathS').textContent=$('#spMathS').textContent=tr('Show the maths','أظهر الحساب');
@@ -991,9 +1007,13 @@ function applyLang(){
  $('#cCheck').textContent=tr('Check','تحقق');
  $('#cShow').textContent=tr('Show solution','أظهر الحل');
  $('#cNext').textContent=tr('Next question','السؤال التالي');
+ doorRead();drawSee();drawLev();exRead();[window.__lp,window.__lp2].forEach(p=>p&&p.lang());
+ document.querySelectorAll('.nb').forEach(n=>{const l=n.__r&&n.__r.id&&document.querySelector('label[for="'+n.__r.id+'"]');if(l)n.setAttribute('aria-label',l.textContent.trim()+tr(': type a number',': اكتب رقمًا'))});
+ window.dispatchEvent(new Event('lablang'));
  drawBal();drawSpin();renderQ();
 }
 $('#langBtn').onclick=()=>{lang=lang==='en'?'ar':'en';applyLang()};
+LAB.lang=()=>lang;   // ex-link.js: the Share button follows the lab's language
 window.__setLang=l=>{lang=l;applyLang()};
 newQ();
 
@@ -1004,21 +1024,23 @@ function exNum(id,lo,hi){const e=$('#'+id),x=parseFloat(String(e.value).replace(
 const g9=9.8,r2d=x=>Math.round(x*100)/100,sgn=x=>String(x);
 function exRead(){const m=$('#exMsg'),clr=t=>{m.textContent=t;$('#exText').textContent='';$('#exQs').innerHTML='';return null};
  if(exK==='door'){const F=exNum('exF',1,100),r=exNum('exR',0.05,0.9),t=exNum('exT',0,180);
-  if(F==null||r==null||t==null)return clr('The lab can do F from 1 to 100 N, r from 0.05 to 0.90 m and θ from 0° to 180°.');
-  if(F!==Math.round(F)||t!==Math.round(t)||Math.abs(r*100-Math.round(r*100))>1e-6)return clr('Use whole newtons, whole degrees and r to 2 decimal places, so the sliders can show your numbers.');
-  m.textContent='Ready. Press “Solve it in the lab”.';
-  $('#exText').textContent=`A force of ${F} N is applied ${r} m from the hinge of a door (the axis of rotation), at an angle of ${t}° to the door.`;
-  $('#exQs').innerHTML=['Find the lever arm L.','Find the torque τ on the door.'].map(q=>'<li>'+q+'</li>').join('');return {k:'door',F,r,t}}
+  if(F==null||r==null||t==null)return clr(tr('The lab can do F from 1 to 100 N, r from 0.05 to 0.90 m and θ from 0° to 180°.',`يعمل المختبر مع ${LRI('F')} من ${LRI('1')} إلى ${LRI('100 N')}، و${LRI('r')} من ${LRI('0.05')} إلى ${LRI('0.90 m')}، و${LRI('θ')} من ${LRI('0°')} إلى ${LRI('180°')}.`));
+  if(F!==Math.round(F)||t!==Math.round(t)||Math.abs(r*100-Math.round(r*100))>1e-6)return clr(tr('Use whole newtons, whole degrees and r to 2 decimal places, so the sliders can show your numbers.',`استخدم أعدادًا صحيحة للنيوتن والدرجات، ومنزلتين عشريتين لـ ${LRI('r')}، حتى تُظهر المنزلقات أعدادك.`));
+  m.textContent=tr('Ready. Press “Solve it in the lab”.','جاهز. اضغط «حلّه في المختبر».');
+  $('#exText').textContent=tr(`A force of ${F} N is applied ${r} m from the hinge of a door (the axis of rotation), at an angle of ${t}° to the door.`,`تؤثر قوة مقدارها ${LRI(F+' N')} على بُعد ${LRI(r+' m')} من مفصلة باب (محور الدوران)، بزاوية ${LRI(t+'°')} مع الباب.`);
+  $('#exQs').innerHTML=[tr('Find the lever arm L.','أوجد ذراع القوة '+LRI('L')+'.'),tr('Find the torque τ on the door.','أوجد العزم '+LRI('τ')+' المؤثر في الباب.')].map(q=>'<li>'+q+'</li>').join('');return {k:'door',F,r,t}}
  const find=$('#exFind').value;$('#exM2L').hidden=find==='m2';$('#exD2L').hidden=find!=='m2';
  const m1=exNum('exM1',20,80),d1=exNum('exD1',0.05,1.8),m2=find==='d2'?exNum('exM2',20,80):null,d2=find==='m2'?exNum('exD2',0.05,1.8):null;
- if(m1==null||d1==null||(find==='d2'?m2==null:d2==null))return clr('The lab can do masses from 20 to 80 kg and distances from 0.05 to 1.80 m.');
- if(m1!==Math.round(m1)||(m2!=null&&m2!==Math.round(m2))||Math.abs(d1*100-Math.round(d1*100))>1e-6||(d2!=null&&Math.abs(d2*100-Math.round(d2*100))>1e-6))return clr('Use whole kilograms and distances to 2 decimal places, so the sliders can show your numbers.');
+ if(m1==null||d1==null||(find==='d2'?m2==null:d2==null))return clr(tr('The lab can do masses from 20 to 80 kg and distances from 0.05 to 1.80 m.',`يعمل المختبر مع كتل من ${LRI('20')} إلى ${LRI('80 kg')} ومسافات من ${LRI('0.05')} إلى ${LRI('1.80 m')}.`));
+ if(m1!==Math.round(m1)||(m2!=null&&m2!==Math.round(m2))||Math.abs(d1*100-Math.round(d1*100))>1e-6||(d2!=null&&Math.abs(d2*100-Math.round(d2*100))>1e-6))return clr(tr('Use whole kilograms and distances to 2 decimal places, so the sliders can show your numbers.','استخدم أعدادًا صحيحة للكيلوغرام، ومنزلتين عشريتين للمسافات، حتى تُظهر المنزلقات أعدادك.'));
  const ans=find==='d2'?m1*d1/m2:m1*d1/d2;
- if(find==='d2'&&ans>1.8)return clr(`The right child would have to sit ${r2d(ans)} m away, but the beam is only 1.80 m long on each side. Choose a heavier right child or a smaller r₁.`);
- if(find==='m2'&&(ans<20||ans>80))return clr(`The right child would need ${r2d(ans)} kg, but the lab can do 20 to 80 kg.`);
- m.textContent='Ready. Press “Solve it in the lab”.';
- $('#exText').textContent=find==='d2'?`A ${m1} kg child sits ${d1} m from the pivot of a seesaw. A ${m2} kg child sits on the other side. (g = 9.8 N/kg)`:`A ${m1} kg child sits ${d1} m from the pivot of a seesaw. A second child sits ${d2} m from the pivot on the other side, and the seesaw balances. (g = 9.8 N/kg)`;
- $('#exQs').innerHTML=(find==='d2'?['Find the torque from the left child.','Where must the right child sit to balance the seesaw?']:['Find the torque from the left child.','Find the mass of the right child.']).map(q=>'<li>'+q+'</li>').join('');
+ if(find==='d2'&&ans>1.8)return clr(tr(`The right child would have to sit ${r2d(ans)} m away, but the beam is only 1.80 m long on each side. Choose a heavier right child or a smaller r₁.`,`يجب أن يجلس الطفل الأيمن على بُعد ${LRI(r2d(ans)+' m')}، لكن طول اللوح ${LRI('1.80 m')} فقط في كل جهة. اختر طفلًا أيمن أثقل أو ${LRI('r₁')} أصغر.`));
+ if(find==='m2'&&(ans<20||ans>80))return clr(tr(`The right child would need ${r2d(ans)} kg, but the lab can do 20 to 80 kg.`,`يجب أن تكون كتلة الطفل الأيمن ${LRI(r2d(ans)+' kg')}، لكن المختبر يعمل من ${LRI('20')} إلى ${LRI('80 kg')}.`));
+ m.textContent=tr('Ready. Press “Solve it in the lab”.','جاهز. اضغط «حلّه في المختبر».');
+ const g_=LRI('g = 9.8 N/kg'),one=`يجلس طفل كتلته ${LRI(m1+' kg')} على بُعد ${LRI(d1+' m')} من محور أرجوحة.`;
+ $('#exText').textContent=find==='d2'?tr(`A ${m1} kg child sits ${d1} m from the pivot of a seesaw. A ${m2} kg child sits on the other side. (g = 9.8 N/kg)`,`${one} ويجلس طفل كتلته ${LRI(m2+' kg')} في الجهة الأخرى. (${g_})`)
+  :tr(`A ${m1} kg child sits ${d1} m from the pivot of a seesaw. A second child sits ${d2} m from the pivot on the other side, and the seesaw balances. (g = 9.8 N/kg)`,`${one} ويجلس طفل ثانٍ على بُعد ${LRI(d2+' m')} من المحور في الجهة الأخرى، فتتزن الأرجوحة. (${g_})`);
+ $('#exQs').innerHTML=[tr('Find the torque from the left child.','أوجد العزم الناتج عن الطفل الأيسر.'),find==='d2'?tr('Where must the right child sit to balance the seesaw?','أين يجب أن يجلس الطفل الأيمن لتتزن الأرجوحة؟'):tr('Find the mass of the right child.','أوجد كتلة الطفل الأيمن.')].map(q=>'<li>'+q+'</li>').join('');
  return {k:'see',find,m1,d1,m2,d2,ans}}
 ['exF','exR','exT','exM1','exD1','exM2','exD2','exFind'].forEach(id=>{$('#'+id).addEventListener('input',exRead);$('#'+id).addEventListener('change',exRead)});
 $('#exEg').onclick=()=>{if(exK==='door'){$('#exF').value=50;$('#exR').value=0.25;$('#exT').value=90}else{$('#exFind').value='d2';$('#exM1').value=30;$('#exD1').value=1.5;$('#exM2').value=45}exRead()};
@@ -1027,53 +1049,57 @@ if(window.LabParts){
  const wD=$('#doorSvg').parentNode,wS=$('#seeSvg').parentNode;
  const rot=(x,y,cx,cy,deg)=>{const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c]};
  const bb=pts=>[Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))];
- window.__lp=LabParts.attach({key:'torque-door',wrap:wD,stage:$('#doorSvg'),bar:$('#p-door .transport'),max:5,parts:()=>{const sv=$('#doorSvg');if(!sv.getClientRects().length)return [];const {X,Y,B}=LabParts.svgMap(sv,wD),L=[],R=(x,y)=>rot(x,y,HX,HY,-D.ang);
+ window.__lp=LabParts.attach({key:'torque-door',tr,wrap:wD,stage:$('#doorSvg'),bar:$('#p-door .transport'),max:5,parts:()=>{const sv=$('#doorSvg');if(!sv.getClientRects().length)return [];const {X,Y,B}=LabParts.svgMap(sv,wD),L=[],R=(x,y)=>rot(x,y,HX,HY,-D.ang);
   const a=-D.ang*Math.PI/180,px=HX+D.r*PXM*Math.cos(a),py=HY+D.r*PXM*Math.sin(a),th=D.th*Math.PI/180,dir=a-th,fl=20+D.F*1.6,fx=Math.cos(dir),fy=Math.sin(dir),sx=px-fx*fl,sy=py-fy*fl;
   const door=bb([R(HX,HY-9),R(HX+0.9*PXM,HY-9),R(HX+0.9*PXM,HY+9),R(HX,HY+9)]),hd=bb([R(HX+0.8*PXM-30,HY-22),R(HX+0.8*PXM+10,HY-22),R(HX+0.8*PXM+10,HY+22),R(HX+0.8*PXM-30,HY+22)]);
-  L.push({id:'hinge',name:'Hinge (axis of rotation)',what:'The door turns about this line. Distances (r) and lever arms are measured from here.',hint:'Where the door is fixed to the wall.',q:'Find the axis of rotation.',x:X(HX-22),y:Y(HY-40),boxes:[B(HX-14,HY-14,HX+22,HY+14)]});
-  L.push({id:'door',name:'Door',what:'A rigid object that can rotate. It turns faster when the torque on it is bigger: α = τ / I.',hint:'The long wooden board.',q:'Which object rotates?',x:X(HX+0.45*PXM),y:Y(HY+34),boxes:[B(door[0],door[1],door[2],door[3])]});
-  L.push({id:'handle',name:'Handle',what:'Put far from the hinge: a large r gives a large torque for the same force.',hint:'Near the free end of the door.',q:'Why is the handle far from the hinge? Find it.',x:X(HX+0.8*PXM-10),y:Y(HY-40),boxes:[B(hd[0],hd[1],hd[2],hd[3])]});
-  if(D.F>0)L.push({id:'force',name:'Force F',what:'The push on the door. Torque τ = F × r × sin θ: only the part of F perpendicular to the door turns it.',hint:'The arrow pushing the door.',q:'Find the force arrow.',x:X(sx-14),y:Y(sy-14),boxes:[B(Math.min(sx,px)-8,Math.min(sy,py)-8,Math.max(sx,px)+8,Math.max(sy,py)+8)]});
-  L.push({id:'point',name:'Point where the force acts',what:'Its distance from the hinge is r. Push here at 90° for the biggest torque.',hint:'The dot where the arrow touches the door.',q:'Where does the force act on the door?',x:X(px+18),y:Y(py+18),boxes:[B(px-8,py-8,px+8,py+8)]});
-  const Lm=D.r*Math.sin(th);if(Math.abs(Lm)>0.004&&D.F>0){const t=((HX-px)*fx+(HY-py)*fy),qx=px+fx*t,qy=py+fy*t;L.push({id:'arm',name:'Lever arm',what:'The perpendicular distance from the axis to the line of the force: lever arm = r sin θ. Torque = F × lever arm.',hint:'The dashed line from the hinge to the line of the force.',q:'Find the lever arm.',x:X((HX+qx)/2-16),y:Y((HY+qy)/2-16),boxes:[B(Math.min(HX,qx)-6,Math.min(HY,qy)-6,Math.max(HX,qx)+6,Math.max(HY,qy)+6)]})}
-  L.push({id:'wall',name:'Wall',what:'The door frame is fixed in the wall; the door swings open into the room.',hint:'Along the bottom.',q:'Find the wall.',x:X(40),y:Y(HY+70),boxes:[B(0,HY+12,HX-14,HY+38)]});
+  L.push({id:'hinge',name:tr('Hinge (axis of rotation)','المفصلة (محور الدوران)'),what:tr('The door turns about this line. Distances (r) and lever arms are measured from here.',`يدور الباب حول هذا الخط. تُقاس منه المسافات (${LRI('r')}) وأذرع القوى.`),hint:tr('Where the door is fixed to the wall.','مكان تثبيت الباب في الجدار.'),q:tr('Find the axis of rotation.','أين محور الدوران؟'),x:X(HX-22),y:Y(HY-40),boxes:[B(HX-14,HY-14,HX+22,HY+14)]});
+  L.push({id:'door',name:tr('Door','الباب'),what:tr('A rigid object that can rotate. It turns faster when the torque on it is bigger: α = τ / I.',`جسم صلب يمكنه الدوران. تسارعه الزاوي أكبر عندما يكون العزم المؤثر فيه أكبر: ${LRI('α = τ / I')}.`),hint:tr('The long wooden board.','اللوح الخشبي الطويل.'),q:tr('Which object rotates?','أي جسم يدور؟'),x:X(HX+0.45*PXM),y:Y(HY+34),boxes:[B(door[0],door[1],door[2],door[3])]});
+  L.push({id:'handle',name:tr('Handle','المقبض'),what:tr('Put far from the hinge: a large r gives a large torque for the same force.',`يوضع بعيدًا عن المفصلة: عندما تكون ${LRI('r')} كبيرة يكون العزم كبيرًا للقوة نفسها.`),hint:tr('Near the free end of the door.','قرب الطرف الحر للباب.'),q:tr('Why is the handle far from the hinge? Find it.','لماذا يوضع المقبض بعيدًا عن المفصلة؟ أين هو؟'),x:X(HX+0.8*PXM-10),y:Y(HY-40),boxes:[B(hd[0],hd[1],hd[2],hd[3])]});
+  if(D.F>0)L.push({id:'force',name:tr('Force F','القوة '+LRI('F')),what:tr('The push on the door. Torque τ = F × r × sin θ: only the part of F perpendicular to the door turns it.',`الدفع المؤثر في الباب. العزم ${LRI('τ = F × r × sin θ')}: الجزء العمودي على الباب من ${LRI('F')} هو وحده الذي يديره.`),hint:tr('The arrow pushing the door.','السهم الذي يدفع الباب.'),q:tr('Find the force arrow.','أين سهم القوة؟'),x:X(sx-14),y:Y(sy-14),boxes:[B(Math.min(sx,px)-8,Math.min(sy,py)-8,Math.max(sx,px)+8,Math.max(sy,py)+8)]});
+  L.push({id:'point',name:tr('Point where the force acts','نقطة تأثير القوة'),what:tr('Its distance from the hinge is r. Push here at 90° for the biggest torque.',`بُعدها عن المفصلة هو ${LRI('r')}. ادفع هنا بزاوية ${LRI('90°')} لأكبر عزم.`),hint:tr('The dot where the arrow touches the door.','النقطة التي يلامس فيها السهم الباب.'),q:tr('Where does the force act on the door?','أين تؤثر القوة في الباب؟'),x:X(px+18),y:Y(py+18),boxes:[B(px-8,py-8,px+8,py+8)]});
+  const Lm=D.r*Math.sin(th);if(Math.abs(Lm)>0.004&&D.F>0){const t=((HX-px)*fx+(HY-py)*fy),qx=px+fx*t,qy=py+fy*t;L.push({id:'arm',name:tr('Lever arm','ذراع القوة'),what:tr('The perpendicular distance from the axis to the line of the force: lever arm = r sin θ. Torque = F × lever arm.',`البعد العمودي من المحور إلى خط تأثير القوة: ${LRI('L = r sin θ')}، والعزم ${LRI('τ = F × L')}.`),hint:tr('The dashed line from the hinge to the line of the force.','الخط المتقطع من المفصلة إلى خط تأثير القوة.'),q:tr('Find the lever arm.','أين ذراع القوة؟'),x:X((HX+qx)/2-16),y:Y((HY+qy)/2-16),boxes:[B(Math.min(HX,qx)-6,Math.min(HY,qy)-6,Math.max(HX,qx)+6,Math.max(HY,qy)+6)]})}
+  L.push({id:'wall',name:tr('Wall','الجدار'),what:tr('The door frame is fixed in the wall; the door swings open into the room.','إطار الباب مثبّت في الجدار، ويُفتح الباب نحو الغرفة.'),hint:tr('Along the bottom.','على امتداد الأسفل.'),q:tr('Find the wall.','أين الجدار؟'),x:X(40),y:Y(HY+70),boxes:[B(0,HY+12,HX-14,HY+38)]});
   return L}});
- window.__lp2=LabParts.attach({key:'torque-seesaw',wrap:wS,stage:$('#seeSvg'),bar:$('#p-see .transport'),max:5,parts:()=>{const sv=$('#seeSvg');if(!sv.getClientRects().length)return [];const {X,Y,B}=LabParts.svgMap(sv,wS),L=[];
+ window.__lp2=LabParts.attach({key:'torque-seesaw',tr,wrap:wS,stage:$('#seeSvg'),bar:$('#p-see .transport'),max:5,parts:()=>{const sv=$('#seeSvg');if(!sv.getClientRects().length)return [];const {X,Y,B}=LabParts.svgMap(sv,wS),L=[];
   const net=S.m1*9.8*S.d1-S.m2*9.8*S.d2,tilt=Math.max(-11,Math.min(11,net/40)),R=(x,y)=>rot(x,y,CX,CY,-tilt);
   const plank=bb([R(CX-1.9*PX2,CY-6),R(CX+1.9*PX2,CY-6),R(CX+1.9*PX2,CY+8),R(CX-1.9*PX2,CY+8)]);
-  L.push({id:'pivot',name:'Pivot (fulcrum)',what:'The seesaw turns about this point. Each child’s torque is weight × distance from here.',hint:'The triangle under the middle of the plank.',q:'Find the pivot.',x:X(CX+52),y:Y(CY+50),boxes:[B(CX-36,CY-8,CX+36,CY+70)]});
-  L.push({id:'plank',name:'Plank',what:'A rigid beam marked every 0.1 m from the pivot, so you can read each distance.',hint:'The long board.',q:'Find the plank.',x:X(CX+120),y:Y(CY+34),boxes:[B(plank[0],plank[1],plank[2],plank[3])]});
-  [['L',S.m1,S.d1,-1],['R',S.m2,S.d2,1]].forEach(([sd,m,d,sg])=>{const sc=0.75+m/160,[kx,ky]=R(CX+sg*d*PX2,CY-6);
-   L.push({id:'kid'+sd,name:(sd==='L'?'Left':'Right')+' child ('+m+' kg)',what:`Sits ${d.toFixed(2)} m from the pivot. Torque = m g d = ${m} × 9.8 × ${d.toFixed(2)} = ${Math.round(m*9.8*d)} N·m, turning ${sd==='L'?'counter-clockwise':'clockwise'}.`,hint:`On the ${sd==='L'?'left':'right'} of the plank.`,q:`Find the ${sd==='L'?'left':'right'} child.`,x:X(kx-sg*30),y:Y(ky-80*sc),boxes:[B(kx-14*sc,ky-76*sc,kx+14*sc,ky)]});
-   L.push({id:'w'+sd,name:'Weight of the '+(sd==='L'?'left':'right')+' child',what:`The force of gravity on the child: W = m g = ${Math.round(m*9.8)} N, straight down.`,hint:'The red arrow under that child.',q:`Find the weight arrow of the ${sd==='L'?'left':'right'} child.`,x:X(kx+sg*26),y:Y(ky+30),boxes:[B(kx-6,ky+2,kx+6,ky+46+m*.6)]})});
+  L.push({id:'pivot',name:tr('Pivot (fulcrum)','المحور (نقطة الارتكاز)'),what:tr('The seesaw turns about this point. Each child’s torque is weight × distance from here.','تدور الأرجوحة حول هذه النقطة. عزم كل طفل = وزنه × بُعده عنها.'),hint:tr('The triangle under the middle of the plank.','المثلث تحت منتصف اللوح.'),q:tr('Find the pivot.','أين المحور؟'),x:X(CX+52),y:Y(CY+50),boxes:[B(CX-36,CY-8,CX+36,CY+70)]});
+  L.push({id:'plank',name:tr('Plank','اللوح'),what:tr('A rigid beam marked every 0.1 m from the pivot, so you can read each distance.',`لوح صلب عليه علامة كل ${LRI('0.1 m')} من المحور، لتقرأ كل مسافة.`),hint:tr('The long board.','اللوح الطويل.'),q:tr('Find the plank.','أين اللوح؟'),x:X(CX+120),y:Y(CY+34),boxes:[B(plank[0],plank[1],plank[2],plank[3])]});
+  [['L',S.m1,S.d1,-1],['R',S.m2,S.d2,1]].forEach(([sd,m,d,sg])=>{const sc=0.75+m/160,[kx,ky]=R(CX+sg*d*PX2,CY-6),left=sd==='L',side=left?'left':'right',sideAr=left?'الأيسر':'الأيمن';
+   L.push({id:'kid'+sd,name:tr((left?'Left':'Right')+' child ('+m+' kg)',`الطفل ${sideAr} (${LRI(m+' kg')})`),what:tr(`Sits ${d.toFixed(2)} m from the pivot. Torque = m g d = ${m} × 9.8 × ${d.toFixed(2)} = ${Math.round(m*9.8*d)} N·m, turning ${left?'counter-clockwise':'clockwise'}.`,`يجلس على بُعد ${LRI(d.toFixed(2)+' m')} من المحور. عزمه يدير الأرجوحة ${left?'عكس':'مع'} عقارب الساعة:<bdi dir="ltr" style="display:block">m g d = ${m} × 9.8 × ${d.toFixed(2)} = ${Math.round(m*9.8*d)} N·m</bdi>`),hint:tr(`On the ${side} of the plank.`,`على الطرف ${sideAr} من اللوح.`),q:tr(`Find the ${side} child.`,`أين الطفل ${sideAr}؟`),x:X(kx-sg*30),y:Y(ky-80*sc),boxes:[B(kx-14*sc,ky-76*sc,kx+14*sc,ky)]});
+   L.push({id:'w'+sd,name:tr('Weight of the '+side+' child','وزن الطفل '+sideAr),what:tr(`The force of gravity on the child: W = m g = ${Math.round(m*9.8)} N, straight down.`,`قوة الجاذبية المؤثرة في الطفل: ${LRI(`W = m g = ${Math.round(m*9.8)} N`)}، رأسيًا إلى أسفل.`),hint:tr('The red arrow under that child.','السهم الأحمر تحت ذلك الطفل.'),q:tr(`Find the weight arrow of the ${side} child.`,`أين سهم وزن الطفل ${sideAr}؟`),x:X(kx+sg*26),y:Y(ky+30),boxes:[B(kx-6,ky+2,kx+6,ky+46+m*.6)]})});
   return L}})}
 
 exRead();
 function exSolve(){const X=exRead();if(!X||!window.Tour)return;
- const calc=t=>'<div class="t-calc">'+t+'</div>',go=t=>()=>goTo(t);
+ const calc=t=>'<div class="t-calc">'+t+'</div>',go=t=>()=>goTo(t),b=t=>'<b dir="ltr">'+t+'</b>';
  const setR=(id,v)=>{const e=$('#'+id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},box=id=>()=>$('#'+id).closest('.slider');
- const steps=[];
+ const steps=[],inLab=tr('Lab: ','المختبر: ');
+ const compare='<p>'+tr('Compare them with your own working.','قارنها بحلّك.')+'</p>';
  if(X.k==='door'){const {F,r,t}=X,L=r*Math.sin(t*Math.PI/180),tau=F*L,s=Math.sin(t*Math.PI/180);
-  steps.push({title:'Solve it in the lab',html:'<p>'+$('#exText').textContent+'</p><p>We set the same force, distance and angle on the door, then calculate and check.</p>',onShow:go('door')},
-   {el:box('sF'),title:'Force F = '+F+' N',html:`<p>Drag the slider to <b>${F} N</b>.</p>`,wait:()=>D.F===F,doIt:()=>setR('sF',F),done:`F = ${F} N.`},
-   {el:box('sR'),title:'Distance r = '+r+' m',html:`<p>Drag to <b>${f1(r)} m</b> from the hinge.</p>`,wait:()=>Math.abs(D.r-r)<1e-6,doIt:()=>setR('sR',r),done:`r = ${f1(r)} m.`},
-   {el:box('sT'),title:'Angle θ = '+t+'°',html:`<p>Drag to <b>${t}°</b>. θ is measured between the force and the door.</p>`,wait:()=>D.th===t,doIt:()=>setR('sT',t),done:`θ = ${t}°.`},
-   {el:()=>$('#rL').closest('.cell'),title:'Lever arm L',html:calc(`L = r sin θ\nL = ${f1(r)} × sin ${t}°\nL = ${f1(r)} × ${f1(s,3)}\nL = ${f1(Math.abs(L),2)} m`)+(t===90?'<p>At 90° the lever arm is the whole distance r.</p>':t===0||t===180?'<p>The force points along the door, through the hinge: no lever arm.</p>':'<p>Only the part of the force at right angles to the door turns it.</p>'),wait:()=>true,done:()=>'Lab: L = '+$('#rL').textContent+'.'},
-   {el:()=>$('#rTau').closest('.cell'),title:'Torque τ',html:calc(`τ = F r sin θ = F × L\nτ = ${F} × ${f1(Math.abs(L),2)}\nτ = ${f1(Math.abs(tau),1)} N·m`),wait:()=>true,done:()=>'Lab: τ = '+$('#rTau').textContent+'.'},
-   {el:'#pushBtn',title:'Watch it turn',interactive:true,html:`<p>Press <b>Push the door</b>. ${tau<0.05?'With no torque, the door does not turn.':'The bigger the torque, the faster the door starts to turn: α = τ / I.'}</p>`},
-   {title:'Your answers',html:calc(`Lever arm  L = r sin θ = ${f1(Math.abs(L),2)} m\nTorque     τ = F r sin θ = ${f1(Math.abs(tau),1)} N·m`)+'<p>Compare them with your own working.</p>'})}
+  steps.push({title:tr('Solve it in the lab','حلّه في المختبر'),html:'<p>'+$('#exText').textContent+'</p><p>'+tr('We set the same force, distance and angle on the door, then calculate and check.','نضبط القوة والبعد والزاوية نفسها على الباب، ثم نحسب ونتحقق.')+'</p>',onShow:go('door')},
+   {el:box('sF'),title:tr('Force F = '+F+' N','القوة '+LRI('F = '+F+' N')),html:`<p>${tr('Drag the slider to','اسحب المنزلق إلى')} ${b(F+' N')}.</p>`,wait:()=>D.F===F,doIt:()=>setR('sF',F),done:LRI(`F = ${F} N`)+'.'},
+   {el:box('sR'),title:tr('Distance r = '+r+' m','البعد '+LRI('r = '+r+' m')),html:`<p>${tr(`Drag to ${b(f1(r)+' m')} from the hinge.`,`اسحب إلى ${b(f1(r)+' m')} من المفصلة.`)}</p>`,wait:()=>Math.abs(D.r-r)<1e-6,doIt:()=>setR('sR',r),done:LRI(`r = ${f1(r)} m`)+'.'},
+   {el:box('sT'),title:tr('Angle θ = '+t+'°','الزاوية '+LRI('θ = '+t+'°')),html:`<p>${tr(`Drag to ${b(t+'°')}. θ is measured between the force and the door.`,`اسحب إلى ${b(t+'°')}. تُقاس ${LRI('θ')} بين القوة والباب.`)}</p>`,wait:()=>D.th===t,doIt:()=>setR('sT',t),done:LRI(`θ = ${t}°`)+'.'},
+   {el:()=>$('#rL').closest('.cell'),title:tr('Lever arm L','ذراع القوة '+LRI('L')),html:calc(`L = r sin θ\nL = ${f1(r)} × sin ${t}°\nL = ${f1(r)} × ${f1(s,3)}\nL = ${f1(Math.abs(L),2)} m`)+'<p>'+(t===90?tr('At 90° the lever arm is the whole distance r.',`عند ${LRI('90°')} يكون ذراع القوة هو البعد ${LRI('r')} كاملًا.`):t===0||t===180?tr('The force points along the door, through the hinge: no lever arm.','اتجاه القوة على امتداد الباب ويمر بالمفصلة: لا يوجد ذراع قوة.'):tr('Only the part of the force at right angles to the door turns it.','الجزء العمودي على الباب من القوة هو وحده الذي يديره.'))+'</p>',wait:()=>true,done:()=>inLab+LRI('L = '+$('#rL').textContent)+'.'},
+   {el:()=>$('#rTau').closest('.cell'),title:tr('Torque τ','العزم '+LRI('τ')),html:calc(`τ = F r sin θ = F × L\nτ = ${F} × ${f1(Math.abs(L),2)}\nτ = ${f1(Math.abs(tau),1)} N·m`),wait:()=>true,done:()=>inLab+LRI('τ = '+$('#rTau').textContent)+'.'},
+   {el:'#pushBtn',title:tr('Watch it turn','شاهده يدور'),interactive:true,html:`<p>${tr('Press <b>Push the door</b>.','اضغط <b>ادفع الباب</b>.')} ${tau<0.05?tr('With no torque, the door does not turn.','بلا عزم لا يدور الباب.'):tr('The bigger the torque, the faster the door starts to turn: α = τ / I.',`كلما زاد العزم بدأ الباب بالدوران أسرع: ${LRI('α = τ / I')}.`)}</p>`},
+   {title:tr('Your answers','إجاباتك'),html:calc(`L = r sin θ = ${f1(Math.abs(L),2)} m\nτ = F r sin θ = ${f1(Math.abs(tau),1)} N·m`)+compare})}
  else{const {find,m1,d1,m2,d2,ans}=X,t1=m1*g9*d1,setD2=find==='d2'?Math.round(ans*100)/100:d2,setM2=find==='m2'?Math.round(ans):m2;
-  steps.push({title:'Solve it in the lab',html:'<p>'+$('#exText').textContent+'</p><p>We set up the same seesaw, find the torque from the left child, then balance it.</p>',onShow:()=>{go('see')();if(find==='d2'){setR('d2',0.3)}else setR('m2',20)}},
-   {el:box('m1'),title:'Left child: '+m1+' kg',html:`<p>Set the left child's mass to <b>${m1} kg</b>.</p>`,wait:()=>S.m1===m1,doIt:()=>setR('m1',m1),done:`m₁ = ${m1} kg.`},
-   {el:box('d1'),title:'Left distance: '+d1+' m',html:`<p>Set r₁ = <b>${f1(d1)} m</b> (or drag the child along the beam).</p>`,wait:()=>Math.abs(S.d1-d1)<1e-6,doIt:()=>setR('d1',d1),done:`r₁ = ${f1(d1)} m.`});
-  if(find==='d2')steps.push({el:box('m2'),title:'Right child: '+m2+' kg',html:`<p>Set the right child's mass to <b>${m2} kg</b>.</p>`,wait:()=>S.m2===m2,doIt:()=>setR('m2',m2),done:`m₂ = ${m2} kg.`});
-  else steps.push({el:box('d2'),title:'Right distance: '+d2+' m',html:`<p>Set r₂ = <b>${f1(d2)} m</b>.</p>`,wait:()=>Math.abs(S.d2-d2)<1e-6,doIt:()=>setR('d2',d2),done:`r₂ = ${f1(d2)} m.`});
-  steps.push({el:()=>$('#tL').closest('.cell'),title:'Torque from the left child',html:calc(`F₁ = m₁ g = ${m1} × 9.8 = ${f1(m1*g9,1)} N\nτ₁ = F₁ r₁ = ${f1(m1*g9,1)} × ${f1(d1)} = ${f1(t1,1)} N·m`)+'<p>It turns the seesaw counter-clockwise (left side down).</p>',wait:()=>true,done:()=>'Lab: '+$('#tL').textContent+'.'});
-  if(find==='d2')steps.push({prefer:'right',el:box('d2'),title:'Where must the right child sit?',html:calc(`Balanced: τ₂ = τ₁\nm₂ g r₂ = m₁ g r₁  (g cancels)\nr₂ = m₁ r₁ / m₂ = ${m1} × ${f1(d1)} / ${m2}\nr₂ = ${f1(ans,2)} m`)+`<p>Move the right child to <b>${f1(setD2)} m</b>. ${m2>m1?'The heavier child sits closer to the pivot.':m2<m1?'The lighter child must sit farther from the pivot.':'Same mass, same distance.'}</p>`,wait:()=>Math.abs(S.d2-setD2)<0.0051,doIt:()=>setR('d2',setD2),done:`r₂ = ${f1(setD2)} m.`});
-  else steps.push({prefer:'right',el:box('m2'),title:"The right child's mass",html:calc(`Balanced: τ₂ = τ₁\nm₂ g r₂ = m₁ g r₁  (g cancels)\nm₂ = m₁ r₁ / r₂ = ${m1} × ${f1(d1)} / ${f1(d2)}\nm₂ = ${f1(ans,1)} kg`)+`<p>Set the right child to <b>${setM2} kg</b>.</p>`,wait:()=>S.m2===setM2,doIt:()=>setR('m2',setM2),done:`m₂ = ${setM2} kg.`});
-  steps.push({el:'#seeStatus',title:'Check: is it balanced?',html:'<p>The two torques should be equal, so the net torque is 0 and the seesaw stays level.</p>',done:()=>$('#seeStatus').textContent+' Net torque: '+$('#tN').textContent+'.',wait:()=>/Balanced/.test($('#seeStatus').textContent)});
-  steps.push({title:'Your answers',html:calc(`τ₁ = m₁ g r₁ = ${f1(t1,1)} N·m\n`+(find==='d2'?`r₂ = m₁ r₁ / m₂ = ${f1(ans,2)} m`:`m₂ = m₁ r₁ / r₂ = ${f1(ans,1)} kg`))+'<p>Compare them with your own working.</p>'})}
- setTimeout(()=>Tour.start(steps,{label:'Exercise',skipText:'Stop',doneText:'Finish',lazy:true}),80)}
+  const cancel=tr('(g cancels)',RLI('(تُختصر g)')),balT=tr('Balanced',RLI('عند الاتزان'));
+  steps.push({title:tr('Solve it in the lab','حلّه في المختبر'),html:'<p>'+$('#exText').textContent+'</p><p>'+tr('We set up the same seesaw, find the torque from the left child, then balance it.','نجهّز الأرجوحة نفسها، ونوجد العزم الناتج عن الطفل الأيسر، ثم نوازنها.')+'</p>',onShow:()=>{go('see')();if(find==='d2'){setR('d2',0.3)}else setR('m2',20)}},
+   {el:box('m1'),title:tr('Left child: '+m1+' kg','الطفل الأيسر: '+LRI(m1+' kg')),html:`<p>${tr("Set the left child's mass to",'اضبط كتلة الطفل الأيسر على')} ${b(m1+' kg')}.</p>`,wait:()=>S.m1===m1,doIt:()=>setR('m1',m1),done:LRI(`m₁ = ${m1} kg`)+'.'},
+   {el:box('d1'),title:tr('Left distance: '+d1+' m','البعد الأيسر: '+LRI(d1+' m')),html:`<p>${tr(`Set r₁ = ${b(f1(d1)+' m')} (or drag the child along the beam).`,`اضبط ${b('r₁ = '+f1(d1)+' m')} (أو اسحب الطفل على طول اللوح).`)}</p>`,wait:()=>Math.abs(S.d1-d1)<1e-6,doIt:()=>setR('d1',d1),done:LRI(`r₁ = ${f1(d1)} m`)+'.'});
+  if(find==='d2')steps.push({el:box('m2'),title:tr('Right child: '+m2+' kg','الطفل الأيمن: '+LRI(m2+' kg')),html:`<p>${tr("Set the right child's mass to",'اضبط كتلة الطفل الأيمن على')} ${b(m2+' kg')}.</p>`,wait:()=>S.m2===m2,doIt:()=>setR('m2',m2),done:LRI(`m₂ = ${m2} kg`)+'.'});
+  else steps.push({el:box('d2'),title:tr('Right distance: '+d2+' m','البعد الأيمن: '+LRI(d2+' m')),html:`<p>${tr('Set','اضبط')} ${b('r₂ = '+f1(d2)+' m')}.</p>`,wait:()=>Math.abs(S.d2-d2)<1e-6,doIt:()=>setR('d2',d2),done:LRI(`r₂ = ${f1(d2)} m`)+'.'});
+  steps.push({el:()=>$('#tL').closest('.cell'),title:tr('Torque from the left child','العزم الناتج عن الطفل الأيسر'),html:calc(`F₁ = m₁ g = ${m1} × 9.8 = ${f1(m1*g9,1)} N\nτ₁ = F₁ r₁ = ${f1(m1*g9,1)} × ${f1(d1)} = ${f1(t1,1)} N·m`)+'<p>'+tr('It turns the seesaw counter-clockwise (left side down).','يدير الأرجوحة عكس عقارب الساعة (ينزل الطرف الأيسر).')+'</p>',wait:()=>true,done:()=>inLab+LRI($('#tL').textContent)+'.'});
+  if(find==='d2')steps.push({prefer:'right',el:box('d2'),title:tr('Where must the right child sit?','أين يجب أن يجلس الطفل الأيمن؟'),html:calc(`${balT}: τ₂ = τ₁\nm₂ g r₂ = m₁ g r₁  ${cancel}\nr₂ = m₁ r₁ / m₂ = ${m1} × ${f1(d1)} / ${m2}\nr₂ = ${f1(ans,2)} m`)+`<p>${tr('Move the right child to','حرّك الطفل الأيمن إلى')} ${b(f1(setD2)+' m')}. ${m2>m1?tr('The heavier child sits closer to the pivot.','يجلس الطفل الأثقل أقرب إلى المحور.'):m2<m1?tr('The lighter child must sit farther from the pivot.','يجب أن يجلس الطفل الأخف أبعد عن المحور.'):tr('Same mass, same distance.','الكتلة نفسها، البعد نفسه.')}</p>`,wait:()=>Math.abs(S.d2-setD2)<0.0051,doIt:()=>setR('d2',setD2),done:LRI(`r₂ = ${f1(setD2)} m`)+'.'});
+  else steps.push({prefer:'right',el:box('m2'),title:tr("The right child's mass",'كتلة الطفل الأيمن'),html:calc(`${balT}: τ₂ = τ₁\nm₂ g r₂ = m₁ g r₁  ${cancel}\nm₂ = m₁ r₁ / r₂ = ${m1} × ${f1(d1)} / ${f1(d2)}\nm₂ = ${f1(ans,1)} kg`)+`<p>${tr('Set the right child to','اضبط كتلة الطفل الأيمن على')} ${b(setM2+' kg')}.</p>`,wait:()=>S.m2===setM2,doIt:()=>setR('m2',setM2),done:LRI(`m₂ = ${setM2} kg`)+'.'});
+  steps.push({el:'#seeStatus',title:tr('Check: is it balanced?','تحقق: هل هي متزنة؟'),html:'<p>'+tr('The two torques should be equal, so the net torque is 0 and the seesaw stays level.','يجب أن يتساوى العزمان، فتكون محصلة العزوم صفرًا وتبقى الأرجوحة أفقية.')+'</p>',done:()=>$('#seeStatus').textContent+' '+tr('Net torque','محصلة العزوم')+': '+LRI($('#tN').textContent)+'.',wait:()=>$('#seeStatus').classList.contains('ok')});
+  steps.push({title:tr('Your answers','إجاباتك'),html:calc(`τ₁ = m₁ g r₁ = ${f1(t1,1)} N·m\n`+(find==='d2'?`r₂ = m₁ r₁ / m₂ = ${f1(ans,2)} m`:`m₂ = m₁ r₁ / r₂ = ${f1(ans,1)} kg`))+compare})}
+ if(ar())steps.forEach(q=>q.doLabel='نفّذها لي');
+ setTimeout(()=>{Tour.start(steps,ar()?{label:'تمرينك',skipText:'إيقاف',doneText:'إنهاء',nextText:'التالي',backText:'السابق',lazy:true}:{label:'Exercise',skipText:'Stop',doneText:'Finish',lazy:true});
+  const tip=document.querySelector('.tour-tip');if(tip&&ar()){tip.dir='rtl';tip.lang='ar'}},80)}
 $('#exSolve').onclick=exSolve;
 
 /* the round Reset button: put this screen back to the start */
@@ -1081,7 +1107,7 @@ LAB.reset=()=>({
  door(){cancelAnimationFrame(D.anim);setIn('sF',40);setIn('sR',.8);setIn('sT',90)},
  see(){setIn('m1',56);setIn('d1',1);setIn('m2',43);setIn('d2',1)},
  lever(){LV.items=lvStart();LV.sup=true;LV.ang=LV.vel=0;LV.pred=null;$$pr();$('#lvRuler').checked=$('#lvForce').checked=true;$('#lvSum').checked=false;
-  $('#levMsg').className='status';$('#levMsg').textContent='Put some bricks on the plank, make a prediction, then remove the supports.';newMyst()},
+  $('#levMsg').className='status';say('levMsg','Put some bricks on the plank, make a prediction, then remove the supports.','ضع بعض القوالب على اللوح، وتوقّع، ثم أزل الدعامتين.');newMyst()},
  bal(){if(BAL.mode==='tip'){$('#toWide').click();$('#tReset').click()}else $('#bEx5').click()},
  spin(){stopSpin();SP.t=SP.tMax;setIn('spM',4);setIn('spR',.5);setIn('spT',2)},
  ex(){Object.entries({exF:40,exR:.6,exT:60,exFind:'d2',exM1:56,exD1:1.2,exM2:42,exD2:1.4}).forEach(([k,v])=>$('#'+k).value=v);exRead()},
