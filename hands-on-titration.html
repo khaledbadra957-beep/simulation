@@ -28,7 +28,7 @@
    <h1>Hands-On Lab: Dilution and Titration</h1>
    <p class="lede">Use your own hand to do the two skills from the Titration &amp; Dilution Lab. Close your hand to pick up glassware or to open the burette tap; open your fingers to let go. In the dilution you mix the flask yourself by turning it over.</p>
   </div>
-  <div class="row"><a class="btn" href="titration-lab.html" style="text-decoration:none">2-D Titration &amp; Dilution Lab</a><button class="btn" id="themeBtn" type="button">Dark mode</button></div>
+  <div class="row"><a class="btn" href="titration-lab.html" style="text-decoration:none" aria-label="2-D Titration and Dilution Lab">2-D <span class="lg-only">Titration &amp; Dilution </span>Lab</a><button class="btn" id="themeBtn" type="button">Dark mode</button></div>
  </header>
  <div class="tabs" role="tablist">
   <button class="tab" role="tab" aria-selected="true" data-tab="dil" type="button">1 · Dilution</button>
@@ -85,7 +85,8 @@ const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z||0),fx=(v,d)=>v.toFixed(d);
 let tab='dil';
 const FX=1.1,BOT=-2.6,TX=.2;                      // volumetric flask x, stock bottle x, titration flask x
 const K=HandKit.create({stage:$('stage'),canvas:$('gl'),hud:$('hud'),video:$('video'),intro:$('intro'),startCam:$('startCam'),startMouse:$('startMouse'),showCam:$('showCam'),status:setStatus,
- layout(k){const lx=-(k.halfW-1.0),rx=k.halfW-1.2;pip.userData.home.set(lx+.2,2.35,0);wash.userData.home.set(rx-.2,.82,0);stop.userData.home.set(rx-1.9,.22,.6);fl.userData.home.set(FX,PIV,0);ind.userData.home.set(rx-.4,.62,0);tap.userData.home.copy(TAP);tap.userData.goal.copy(TAP)},
+ up:{w:4.6,bot:-1.6,top:9.4,gear:8.1},
+ layout(k){const lx=k.up?-4.3:-(k.halfW-1.0),rx=k.up?3.9:k.halfW-1.2;pip.userData.home.set(lx+.2,2.35,0);wash.userData.home.set(rx-.2,.82,0);stop.userData.home.set(rx-(k.up?1.3:1.9),.22,.6);fl.userData.home.set(FX,PIV,0);ind.userData.home.set(rx-.4,.62,0);tap.userData.home.copy(TAP);tap.userData.goal.copy(TAP)},
  onGrab,onDrop,onFrame:frame,onHUD:hudDraw,onPinchEmpty(p){if(tab==='dil'&&!D.stop&&D.vol>0&&Math.abs(p.x-FX)<.6&&p.y>1.9&&p.y<4)say('Never turn an open flask over: the solution would spill. Put the stopper on first, then mix.')},
  targets(it){const id=it.userData.id;return id==='pip'?[V(BOT,2.2),V(FX,4.05)]:id==='wash'?[V(FX+.75,3.75)]:id==='stop'?[V(FX,3.75)]:id==='flask'&&!D.done&&!(K.holder(fl)&&K.holder(fl).lms&&!K.holder(fl).ptr)?[V(fl.position.x,fl.position.y+(D.inv?NECK:-NECK))]:id==='ind'?[V(TX,2.75)]:[]}});
 const scene=K.scene,PURPLE=0x8E2AA8;
@@ -275,7 +276,7 @@ function frame(dt,now){const h=K.held&&K.held.userData.id;
 /* ================= heads-up layer: names and the two magnifiers ================= */
 function lens(cx,cy,R,draw){const g=$('hud').getContext('2d');g.save();g.beginPath();g.arc(cx,cy,R,0,6.3);g.fillStyle=K.isDark()?'#0F1B20':'#FFFFFF';g.fill();g.clip();draw(g);g.restore();g.lineWidth=3;g.strokeStyle=K.ink();g.beginPath();g.arc(cx,cy,R,0,6.3);g.stroke()}
 function hudDraw(g){const ink=K.ink();
- for(const it of K.items){const u=it.userData;if(u.hidden||!u.name||it===K.held||u.placed)continue;K.tag(u.name,V(it.position.x,it.position.y-(u.id==='pip'?2.0:u.id==='wash'?1.05:u.id==='tap'?.35:.62),it.position.z),ink,0,true)}
+ for(const it of K.items){const u=it.userData;if(u.hidden||!u.name||it===K.held||u.placed)continue;K.tag(u.name,V(it.position.x,it.position.y+(K.up?{pip:2.45,wash:1.75,stop:.6,tap:-.35,ind:-.62}[u.id]||-.62:u.id==='pip'?-2.0:u.id==='wash'?-1.05:u.id==='tap'?-.35:-.62),it.position.z),ink,0,true)}
  if(tab==='dil'){K.tag('stock',V(BOT,-.3,1.8));K.tag('100 mL volumetric flask',V(FX,-.3,1.8));if(!D.stop)K.tag(`in flask: ${fx(D.vol,1)} mL`,V(FX,4.35,0),K.isDark()?'#56C3DF':'#0A6A88',0,true);
   else if(!D.done)K.tag(K.holder(fl)?`turn ${Math.min(TURNS,D.turns+1)} of ${TURNS}${D.inv?': now back up':': turn it upside down'}`:`not mixed yet: pick up the flask (${D.turns} of ${TURNS} turns)`,V(fl.position.x,Math.min(6.4,fl.position.y+3.6),0),K.isDark()?'#E0A63A':'#8A5A00',0,true);
   else K.tag(`mixed: C = ${(C0*V0/VF).toFixed(4)} mol/L`,V(fl.position.x,Math.min(6.4,fl.position.y+3.6),0),K.isDark()?'#4ACB8A':'#1E8A55',0,true);
@@ -284,18 +285,18 @@ function hudDraw(g){const ink=K.ink();
     g.strokeStyle=ink;g.lineWidth=2;g.beginPath();g.moveTo(p[0]-R*.45,p[1]-R);g.lineTo(p[0]-R*.45,p[1]+R);g.moveTo(p[0]+R*.45,p[1]-R);g.lineTo(p[0]+R*.45,p[1]+R);g.stroke();g.strokeStyle='#C2185B';g.lineWidth=2.5;g.beginPath();g.moveTo(p[0]-R*.6,p[1]);g.lineTo(p[0]+R*.6,p[1]);g.stroke()});
    K.tag(Math.abs(d)<=.6?'on the line':d<0?'below the line':'past the line',V(FX+2.3,3.3,0),Math.abs(d)<=.6?(K.isDark()?'#4ACB8A':'#1E8A55'):ink,R+14,true)}}
  else{K.tag('HCl, 20.0 mL',V(TX,-.3,1.8));K.tag('NaOH 0.10 mol/L',V(TX+1.3,6.3,0));
-  const p=K.toScreen(V(TX+2.4,4.6,0)),R=Math.max(46,K.W*.066),rd=Tt.V,z=R*.9;
+  const LX=TX+(K.up?2.95:2.4),p=K.toScreen(V(LX,4.6,0)),R=Math.max(46,K.W*.066),rd=Tt.V,z=R*.9;
   lens(p[0],p[1],R,g=>{g.fillStyle='rgba(150,195,225,.5)';g.beginPath();g.moveTo(p[0]-R,p[1]-6);g.quadraticCurveTo(p[0]-R*.3,p[1]+6,p[0]+R*.3,p[1]-6);g.lineTo(p[0]+R*.3,p[1]+R);g.lineTo(p[0]-R,p[1]+R);g.closePath();g.fill();
    g.strokeStyle=ink;g.fillStyle=ink;g.font='600 12px "IBM Plex Mono",monospace';g.textAlign='left';g.textBaseline='middle';
    for(let v=Math.floor(rd-1.5);v<=rd+1.5;v+=.1){const vv=Math.round(v*10)/10;if(vv<0||vv>50)continue;const y=p[1]+(vv-rd)*z,maj=Math.abs(vv-Math.round(vv))<1e-6;g.lineWidth=maj?2:1;g.beginPath();g.moveTo(p[0]+R*.3,y);g.lineTo(p[0]+R*(maj?.62:.46),y);g.stroke();if(maj)g.fillText(String(Math.round(vv)),p[0]+R*.66,y)}});
-  K.tag('read the bottom of the meniscus',V(TX+2.4,4.6,0),null,R+14);
+  if(K.up){K.tag('read the bottom',V(LX,4.6,0),null,R+14);K.tag('of the meniscus',V(LX,4.6,0),null,R+34)}else K.tag('read the bottom of the meniscus',V(LX,4.6,0),null,R+14);
   if(K.hover===tap&&!K.held)K.tag(Tt.ind?'hold = flow · quick grab = one drop':'add the indicator first',V(TX+.3,BBOT-.06,.2),ink,-26)}}
 
 K.gear({say,why:'Potassium permanganate stains skin and clothes, and the acid and sodium hydroxide can burn eyes and skin.',ready:'Now carry on with the first step.',onWear:()=>steps()});K.mirror($('mirror'));
 /* parts + "Find the part" (parts.js) */
 if(window.LabParts)window.__lp=LabParts.hand(K,{key:'hands-titration',stage:$('stage'),parts:()=>tab==='dil'?[
  {id:'stock',name:'Stock solution',what:'The concentrated KMnO₄ solution, 0.020 mol/L. You take exactly 10.0 mL of it with the pipette.',hint:'The bottle with the purple solution.',q:'Find the stock solution.',obj:bottle.g,at:'t'},
- {id:'pip',name:'Pipette and filler',what:'A 10 mL volumetric pipette delivers exactly 10.00 mL when filled to the ring. The red rubber filler sucks the liquid up: never use your mouth.',hint:'The long glass tube with a red bulb.',q:'Find the pipette.',obj:pip},
+ {id:'pip',name:'Pipette and filler',what:'A 10 mL volumetric pipette delivers exactly 10.00 mL when filled to the ring. The red rubber filler sucks the liquid up: never use your mouth.',hint:'The long glass tube with a red bulb.',q:'Find the pipette.',obj:pip,at:K.up?'t':'r'},
  {id:'flask',name:'Volumetric flask (100 mL)',what:'Holds exactly 100.0 mL when the bottom of the meniscus sits on the ring on its neck. Use it to make up the diluted solution.',hint:'The flask with the long neck and a ring.',q:'Find the volumetric flask.',obj:fl,at:'t'},
  {id:'wash',name:'Wash bottle',what:'Distilled water. Squeeze it to add water, and add the last drops one at a time so you do not pass the line.',hint:'The squeezy bottle with a bent nozzle.',q:'Find the wash bottle.',obj:wash,at:'t'},
  {id:'stop',name:'Stopper',what:'Closes the flask so you can turn it over several times to mix the solution evenly.',hint:'A small glass plug.',q:'Find the stopper.',obj:stop,at:'t'}]:[

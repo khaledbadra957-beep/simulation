@@ -124,7 +124,8 @@ const R0=d=>Math.hypot(d,COIL.a);
 function linkage(xm,dy,s){const xN=xm+s*MAG.pole,xS=xm-s*MAG.pole,on=(-(R0(CR-xN)-R0(CL-xN))+(R0(CR-xS)-R0(CL-xS)))*MAG.phi0/2*COIL.N/COIL.len;return on/Math.pow(1+Math.pow(dy/COIL.a/1.6,2),1.5)}
 
 const K=HandKit.create({stage:$('stage'),canvas:$('gl'),hud:$('hud'),video:$('video'),intro:$('intro'),startCam:$('startCam'),startMouse:$('startMouse'),showCam:$('showCam'),status:setStatus,
- layout(k){const lx=-k.halfW+1.75,gx=k.halfW-1.7;if(!S.bore)mag.userData.home.set(lx,COIL.y,0);token.userData.home.set(lx,1.05,.3);rest.position.x=lx;layTrack(lx-1.35,CL-.04);galv.g.position.set(gx,0,-.15);leads()},
+ up:{w:4.5,bot:-1.6,top:9.3,shelves:[[.5,4.4,5.1]]},   // phone held upright: the galvanometer stands on a shelf above the coil
+ layout(k){const lx=k.up?-3.2:-k.halfW+1.75,gx=k.up?2.45:k.halfW-1.7,gy=k.up?5.1:0;if(!S.bore)mag.userData.home.set(lx,COIL.y,0);token.userData.home.set(lx,1.05,.3);rest.position.x=lx;layTrack(lx-(k.up?1.2:1.35),CL-.04);galv.g.position.set(gx,gy,-.15);leads()},
  onGrab,onDrop,onFrame:frame,onHUD:hudDraw,
  targets(it){return it===mag&&!S.bore?[V(CL-.35,COIL.y)]:[]}});
 const scene=K.scene,P=PhysParts(K);
@@ -143,7 +144,7 @@ scene.add(track);const prop=P.stand(TRK.y-.03,{fw:.9,fd:.9});scene.add(prop);
 function layTrack(a,b){TRK.L=a;TRK.R=b;track.position.set(a,TRK.y,0);track.scale.x=b-a;prop.position.set(b-.7,0,-.05);const cm=(b-a)*M*100;track.userData.tex.repeat.set(cm/50,1)}
 const galv=P.galvanometer({full:FULL,majors:5,steps:5});galv.g.scale.setScalar(1.3);
 const lead=[P.cable(0x16191C,.042),P.cable(0xC62828,.042)];
-function leads(){coil.g.updateMatrixWorld(true);for(let i=0;i<2;i++){const a=coil.g.localToWorld(coil.posts[i].clone());let b=galv.post(i);const off=i===1&&OPENC;if(off)b=V(b.x-.9,.08,b.z+.5);const m=P.hang(a,b,off?.6:1.9,i?.5:.75);m.unshift(a.clone().add(V(0,.02,.05)));m.push(b.clone().add(V(0,0,.04)));lead[i].set(m)}}
+function leads(){coil.g.updateMatrixWorld(true);for(let i=0;i<2;i++){const a=coil.g.localToWorld(coil.posts[i].clone());let b=galv.post(i);const off=i===1&&OPENC;if(off)b=V(b.x-.9,.08,b.z+.5);const m=P.hang(a,b,off?.6:K.up?.7:1.9,K.up&&!i?-1.2:i?.5:.75);m.unshift(a.clone().add(V(0,.02,.05)));m.push(b.clone().add(V(0,0,.04)));lead[i].set(m)}}
 function setCirc(open){OPENC=open;document.querySelectorAll('#circ button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.c==='open')===open));leads();
  say(open?'One lead is unplugged, so the circuit is open. Push the magnet in now: the EMF graph still moves, but no current flows, the needle stays at zero, and the coil does not push back on the magnet.':'The lead is back in: the circuit is closed, so the EMF can drive a current round it.')}
 document.querySelectorAll('#circ button').forEach(b=>b.onclick=()=>setCirc(b.dataset.c==='open'));
@@ -297,7 +298,7 @@ function graph(){const c=$('graph'),dpr=Math.min(2,window.devicePixelRatio||1),w
 function hudDraw(g){const ink=K.ink(),dk=K.isDark(),x=mag.position.x,y=mag.position.y,se=Math.cos(mag.rotation.y),amber=dk?'#E0A63A':'#A86A00',RED=dk?'#FF8A7A':'#C0392B',BLUE=dk?'#7FB2FF':'#2F6FD0';
  const sc=(px,py)=>K.toScreen(V(px,py,0));
  // open circuit: the EMF is still there, but with no current the coil gets no poles and does not push back (closed: drawn below)
- if(OPENC&&Math.abs(S.emf)>4e-4)K.tag('open circuit: EMF but no current, so no poles and no force',V(COIL.x,COIL.y+1.75,0),amber,0,true);
+ if(OPENC&&Math.abs(S.emf)>4e-4)K.tag(K.up?'open circuit: EMF but no current':'open circuit: EMF but no current, so no poles and no force',V(COIL.x,COIL.y+1.75,0),amber,0,true);
  // the magnet's field lines, from the N pole round to the S pole
  if($('showField').checked&&Math.abs(se)>.25){const xN=x+se*MAG.pole,xS=x-se*MAG.pole;g.lineWidth=1.3;g.strokeStyle=g.fillStyle=dk?'rgba(148,190,205,.5)':'rgba(40,90,110,.4)';
   for(let k=0;k<10;k++){const a0=(k+.5)/10*2*Math.PI;let px=xN+Math.cos(a0)*.24,py=y+Math.sin(a0)*.24,p=sc(px,py),q=p;g.beginPath();g.moveTo(p[0],p[1]);
@@ -317,7 +318,7 @@ function hudDraw(g){const ink=K.ink(),dk=K.isDark(),x=mag.position.x,y=mag.posit
   if(Math.abs(S.v)>.03&&K.holder(mag)){const d=S.v>0?-1:1,p=sc(x,y+.62),L=22+38*s;g.strokeStyle=g.fillStyle=amber;g.lineWidth=4;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0]+d*L,p[1]);g.stroke();g.beginPath();g.moveTo(p[0]+d*(L+10),p[1]);g.lineTo(p[0]+d*L,p[1]-7);g.lineTo(p[0]+d*L,p[1]+7);g.closePath();g.fill();
    K.tag(S.v>0?'the coil pushes the magnet back':'the coil pulls the magnet back',V(x,y+1.05,0),amber)}}
  // labels
- const gx=galv.g.position.x;if(S.gh&&Math.abs(S.gh.a)>.03&&S.time-S.gh.t<4.3)K.tag('last kick: '+(S.gh.a<0?'← ':'')+Math.round(Math.abs(S.gh.a)*FULL)+' µA'+(S.gh.a>0?' →':''),V(gx,3.62,0),amber,0,true);K.tag('I = '+(S.I>=.5?'+':S.I<=-.5?'−':'')+Math.round(Math.abs(S.I))+' µA',V(gx,3.1,0),ink,0,true);
+ const gx=galv.g.position.x,gy=galv.g.position.y;if(S.gh&&Math.abs(S.gh.a)>.03&&S.time-S.gh.t<4.3)K.tag('last kick: '+(S.gh.a<0?'← ':'')+Math.round(Math.abs(S.gh.a)*FULL)+' µA'+(S.gh.a>0?' →':''),V(gx,gy+3.62,0),amber,0,true);K.tag('I = '+(S.I>=.5?'+':S.I<=-.5?'−':'')+Math.round(Math.abs(S.I))+' µA',V(gx,gy+3.1,0),ink,0,true);
  K.tag(S.my?'coil '+S.mys.letter+': ? turns':COIL.N+' turns',V(COIL.x,COIL.y-1.55,.4));if(!K.holder(mag)&&!S.bore)K.tag('bar magnet',V(x,y-.55,0),ink,0,true);
  if(!K.holder(token))K.tag('turn the magnet round',V(token.position.x,token.position.y-.7,.3))}
 
@@ -327,7 +328,7 @@ if(window.LabParts)window.__lp=LabParts.hand(K,{key:'hands-induction',stage:$('s
  {id:'coil',name:sleeve.visible?'Mystery coil (covered)':'Coil of copper wire',what:'Many turns of wire. A changing flux through it induces an EMF: ε = −N ΔΦ/Δt. More turns give a bigger EMF.',hint:'The copper coil on two stands.',q:'Find the coil.',obj:sleeve.visible?sleeve:coil.g,at:'t'},
  {id:'galv',name:'Galvanometer',what:'A centre-zero meter for small currents. The needle swings one way or the other to show the direction of the induced current.',hint:'The meter with a needle.',q:'Find the galvanometer.',obj:galv.g,at:'t'},
  {id:'track',name:'Track',what:'Keeps the magnet on the axis of the coil, so it goes in straight through the open end.',hint:'The metal rail the magnet slides on.',q:'Find the track.',obj:track,at:'b'},
- {id:'turn',name:'Turn-round button',what:'Turns the magnet round, so the other pole faces the coil.',hint:'The small round button.',q:'Find the turn-round button.',obj:K.item('turn'),at:'t'}]});
+ {id:'turn',name:'Turn-round button',what:'Turns the magnet round, so the other pole faces the coil.',hint:'The small round button.',q:'Find the turn-round button.',obj:K.item('turn'),at:K.up?'b':'t'}]});
 HandKit.themeButton($('themeBtn'),K);K.start();steps();S.lam=linkage(mag.position.x,0,1);
 try{const c=(new URLSearchParams(location.search).get('coil')||'').toUpperCase();if(turnsOf(c))mystery(c)}catch(e){}
 window.__HK=Object.assign(K,{MYS,encN,decN,mystery,mystTable,dPhi1,S,COIL,MAG,M,linkage,mag,token,galv,coil,setTurns,flip,event,QS,answer,HIST,startChallenge});

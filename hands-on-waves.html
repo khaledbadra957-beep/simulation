@@ -36,7 +36,7 @@ ol.steps li small{color:var(--muted);font-weight:400}
    <h1>Hands-On Lab: Waves on a Spring</h1>
    <p class="lede">Hold a long spring between your two hands. Flick a hand to send a pulse, shake both to make pulses cross, and shake steadily to build a standing wave. The camera follows both hands; close your hand to hold an end.</p>
   </div>
-  <div class="row"><a class="btn" href="wave-speed-lab.html" style="text-decoration:none">2-D Wave Speed Lab</a><button class="btn" id="themeBtn" type="button">Dark mode</button></div>
+  <div class="row"><a class="btn" href="wave-speed-lab.html" style="text-decoration:none" aria-label="2-D Wave Speed Lab">2-D <span class="lg-only">Wave Speed </span>Lab</a><button class="btn" id="themeBtn" type="button">Dark mode</button></div>
  </header>
  <div class="grid">
   <div class="stage" id="stage">
@@ -97,7 +97,9 @@ const N=120,CLAMP={A:V(-3.4,3.2),B:V(3.4,3.2)},LMAX=3.6;
 const phys=L=>{const Tn=SP.k*Math.max(0,L-SP.L0),mu=SP.m/L;return {T:Tn,mu,v:Math.sqrt(Tn/mu)}};
 
 const K=HandKit.create({hands:2,stage:$('stage'),canvas:$('gl'),hud:$('hud'),video:$('video'),intro:$('intro'),startCam:$('startCam'),startMouse:$('startMouse'),showCam:$('showCam'),status:setStatus,
- layout(k){const lx=-(k.halfW-1.0);gog.userData.home.set(lx+.1,5.75,0);coat.userData.home.set(lx+.1,3.9,0);endA.userData.home.copy(CLAMP.A);endB.userData.home.copy(CLAMP.B)},
+ up:{w:5.9,bot:-1.6,top:9.6},
+ layout(k){const lx=-(k.halfW-1.0);[gog,coat].forEach(q=>q.userData.scale=k.up?1.5:1);if(k.up){gog.userData.home.set(-2.4,8.3,0);coat.userData.home.set(2.4,8.2,0);endA.userData.home.copy(CLAMP.A);endB.userData.home.copy(CLAMP.B);return}
+  gog.userData.home.set(lx+.1,5.75,0);coat.userData.home.set(lx+.1,3.9,0);endA.userData.home.copy(CLAMP.A);endB.userData.home.copy(CLAMP.B)},
  onGrab,onDrop,onFrame:frame,onHUD:hudDraw,
  targets(it){return it===gog?[V(0,5.75)]:it===coat?[V(0,4.4)]:[]}});
 const scene=K.scene,chrome=K.metal(0xC9D1D6);
@@ -213,7 +215,7 @@ function frame(dt0,now){const dt=Math.min(.12,Math.max(.001,(now-(frame.last||no
 
 /* ---------- heads-up layer ---------- */
 function hudDraw(g){const ink=K.ink(),L=endA.position.distanceTo(endB.position)*M,ph=phys(Math.max(.5,L)),dk=K.isDark();
- for(const it of [gog,coat]){if(!it.userData.hidden&&!K.holder(it))K.tag(it.userData.name,V(it.position.x,it.position.y-(it===coat?.95:.6),0),ink,0,true)}
+ for(const it of [gog,coat]){if(!it.userData.hidden&&!K.holder(it))K.tag(it.userData.name,V(it.position.x,it.position.y-(it===coat?.95:.6)*it.scale.y,0),ink,0,true)}
  // where the goggles and the coat go: on you
  const hg=K.holder(gog),hc=K.holder(coat);if(hg||hc){g.setLineDash([7,7]);g.lineWidth=2.5;g.strokeStyle=dk?'rgba(86,195,223,.9)':'rgba(10,106,136,.85)';
   if(hg){const p=K.toScreen(V(0,5.75,0)),r=K.W*.055;g.beginPath();g.ellipse(p[0],p[1],r*.85,r*1.1,0,0,6.3);g.stroke();K.tag('your face',V(0,5.75,0),ink,-r*1.1-16,true)}
@@ -223,9 +225,9 @@ function hudDraw(g){const ink=K.ink(),L=endA.position.distanceTo(endB.position)*
   for(let i=N;i>=0;i--){const u=i/N,p=K.toScreen(V(X[i],Y[0]+(Y[N]-Y[0])*u-ENV[i],0));g.lineTo(p[0],p[1])}g.closePath();g.fill();
   for(let j=0;j<=S.res;j++){const i=Math.round(j/S.res*N);K.tag('N',V(X[i],Y[0]+(Y[N]-Y[0])*(i/N)-.75,0),ink,0,true)}for(let j=0;j<S.res;j++){const i=Math.round((j+.5)/S.res*N);K.tag('A',V(X[i],Y[0]+(Y[N]-Y[0])*(i/N)+ENV[i]+.5,0),dk?'#FF6FA8':'#C2185B',0,true)}}
  // length, clamps, rule
- K.tag(`L = ${fx(L,2)} m`,V((endA.position.x+endB.position.x)/2,Math.min(endA.position.y,endB.position.y)-1.15,0),L>LMAX?(dk?'#FF8A7A':'#C0392B'):ink,0,true);
+ K.tag(`L = ${fx(L,2)} m`,V((endA.position.x+endB.position.x)/2,Math.min(endA.position.y,endB.position.y)-(K.up?.95:1.15),0),L>LMAX?(dk?'#FF8A7A':'#C0392B'):ink,0,true);
  if(!K.holder(endA))K.tag('fixed end (clamp)',V(CLAMP.A.x,CLAMP.A.y+.75,0));if(!K.holder(endB))K.tag('fixed end (clamp)',V(CLAMP.B.x,CLAMP.B.y+.75,0));
- K.tag('metre rule',V(RULE0+.9,1.1,-.7));
+ K.tag('metre rule',V(RULE0+.9,K.up?.85:1.1,-.7));
  if(L>LMAX)K.tag('OVERSTRETCHED: bring your hands closer',V(0,5.9,0),dk?'#FF8A7A':'#C0392B',0,true);
  // rhythm helper: a dot that moves at f_n beside the held end
  if(S.helper&&S.gog){const fn=S.helper*ph.v/(2*Math.max(.5,L)),it=K.holder(endB)?endB:K.holder(endA)?endA:endB,side=it===endB?1:-1,c=V(it.position.x+side*.95,S.shake[it===endB?'B':'A'].mean||it.position.y,0),a=.55,yy=Math.sin(S.time*2*Math.PI*fn)*a;
