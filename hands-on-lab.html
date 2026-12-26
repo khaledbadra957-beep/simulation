@@ -19,6 +19,21 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
 <link rel="stylesheet" href="hand-kit.css">
 <link rel="stylesheet" href="site.css">
+<style>
+/* a phone or tablet held upright: the bench first, its buttons and the messages right under it */
+@media (max-width:900px) and (orientation:portrait){
+ .rot-hint{display:none!important}
+ #stage{scroll-margin-top:8px}
+ .grid:not(.fs-on)>.lp-hcol{display:flex;flex-direction:column}
+ .grid:not(.fs-on)>.lp-hcol>.lp-hbar{order:1;margin:10px 0 0;justify-content:flex-start}
+ .grid:not(.fs-on)>.lp-hcol>.lp-panel{order:2}
+ .grid:not(.fs-on) .hk-toast{display:none}
+ .grid.fs-on .hk-toast{top:auto;bottom:10px}   /* under the beakers, not over the shelf */
+ aside>.card{order:4}aside>.card:has(#status){order:1}aside>.card:has(#say){order:2}aside>.card:has(#steps){order:3}aside>.small{order:5}
+}
+@media (max-width:600px){.lg-only{display:none}header .row .btn{padding-inline:12px}}
+.tones.out{position:static;width:fit-content;margin-top:10px;background:none}
+</style>
 </head><body>
 <div class="wrap">
  <a class="mk-home" href="index.html"><span aria-hidden="true">&larr;</span> All simulations</a>
@@ -28,7 +43,7 @@
    <h1>Hands-On Lab: Galvanic Cell</h1>
    <p class="lede">Build the same zinc–copper cell as in the Galvanic Cell Lab, with your own hand. Hold your hand up to the camera, close your hand to pick something up, move it, and open your fingers to let go.</p>
   </div>
-  <div class="row"><a class="btn" href="galvanic-cell-lab.html" style="text-decoration:none">2-D Galvanic Cell Lab</a><button class="btn" id="themeBtn" type="button">Dark mode</button></div>
+  <div class="row"><a class="btn" href="galvanic-cell-lab.html" style="text-decoration:none" aria-label="2-D Galvanic Cell Lab">2-D <span class="lg-only">Galvanic Cell </span>Lab</a><button class="btn" id="themeBtn" type="button">Dark mode</button></div>
  </header>
  <main id="main" class="grid">
   <div class="stage" id="stage">
@@ -85,13 +100,34 @@ const BX=1.95,SLOT={zn:V(-BX,1.95),cu:V(BX,1.95),bridge:V(0,3.3,.35),lamp:V(2.35
 const LABELPOS={anode:V(-4.25,3.0,.4),cathode:V(4.25,3.0,.4),saltb:V(0,.95,1.0)};
 const CARDTARGET={anode:V(-BX,2.5),cathode:V(BX,2.5),saltb:V(0,3.0)};
 const occupied={L:null,R:null};let cards=[];
+/* Phone held upright: the whole cell stays in view, with a shelf above it that holds only what the current step needs. */
+const UPRIGHT=matchMedia('(max-width:900px) and (orientation:portrait)');
+const upAr=()=>Math.min(.95,Math.max(.72,(innerWidth-28)/Math.max(300,innerHeight-230)));
+const CARDUP={anode:V(-2.62,-.88,2),cathode:V(2.62,-.88,2),saltb:V(0,-.88,2)};
 const K=HandKit.create({stage:$('stage'),canvas:$('gl'),hud:$('hud'),video:$('video'),intro:$('intro'),startCam:$('startCam'),startMouse:$('startMouse'),showCam:$('showCam'),status:setStatus,
- layout(k){const lx=-(k.halfW-1.15),rx=k.halfW-1.25,wide=k.halfW>6.7;
+ view:a=>a<1?{halfW:Math.max(4.5,6.2*a),y:4.1,lo:-.6,hi:9.6}:null,
+ ar:a=>UPRIGHT.matches?frameAr:a,
+ camera:()=>UPRIGHT.matches?{width:1280,height:960}:null,   // 4:3 is the full camera picture on most phones: more room at the sides for a hand
+ lost:()=>K.up?'I cannot see a hand. Stand the phone up, move back an arm\'s length, and hold your hand beside your face.':'',
+ layout(k){shelf();if(k.up){zn.userData.home.set(-3.65,8.2,0);cu.userData.home.set(-2.3,8.2,0);bridge.userData.home.set(.35,8.8,0);lamp.userData.home.set(3.2,7.6,0);
+   cards.forEach((c,i)=>c.userData.home.set((i-1)*2.95,7.9,.4));return}
+  const lx=-(k.halfW-1.15),rx=k.halfW-1.25,wide=k.halfW>6.7;
   zn.userData.home.set(lx-.4,1.77,0);cu.userData.home.set(lx+.5,1.77,0);if(wide)bridge.userData.home.set(lx+2.1,2.25,0);else bridge.userData.home.set(lx+.3,5.9,0);
   lamp.userData.home.set(rx,5.3,0);cards.forEach((c,i)=>c.userData.home.set(rx,3.7-i*.85,.4))},
  onGrab(it){unplace(it);steps()},onDrop:drop,onFrame:frame,onHUD:hudDraw,
  targets(it){const u=it.userData;return u.kind==='strip'?[SLOT.zn,SLOT.cu]:u.kind==='bridge'?[SLOT.bridge]:u.kind==='lamp'?[SLOT.lamp]:Object.values(CARDTARGET)}});
 const scene=K.scene;
+/* what the shelf shows: safety gear, then the four parts, then the word cards. On a wide bench everything is out. */
+function shelf(){const up=!!K.up,built=[zn,cu,bridge,lamp].every(i=>i.userData.placed),parts=K.safe()&&!built;
+ const show=(it,on)=>{on=on||!up||it.userData.placed||K.held===it;it.visible=on;it.userData.hidden=!on};
+ [zn,cu,bridge,lamp].forEach(i=>show(i,parts));zn.userData.r=cu.userData.r=up?1.6:1;
+ cards.forEach(c=>{const u=c.userData;show(c,K.safe()&&built);u.scale=up?(u.locked?1.2:1.38):1;u.r=up?1.4:.95;c.userData.paint(up);if(u.locked)u.goal.copy((up?CARDUP:LABELPOS)[u.id])});
+ const tn=document.querySelector('.tones');if(tn&&tn.classList.contains('out')!==up){tn.classList.toggle('out',up);(up?$('showCam').closest('.card'):$('stage')).appendChild(tn)}}
+/* the frame of the bench: tall when the phone is upright (so the bench and the messages under it fit one screen), else the shape of the camera picture */
+let frameAr=upAr(),wasW=innerWidth;
+function fitFrame(){const v=$('video');if(UPRIGHT.matches)$('stage').style.setProperty('--ar',(frameAr=upAr()).toFixed(4));else $('stage').style.setProperty('--ar',v.videoWidth&&v.srcObject?(v.videoWidth/v.videoHeight).toFixed(4):'1.7778')}
+addEventListener('resize',()=>{if(innerWidth!==wasW){wasW=innerWidth;fitFrame()}});   // not on height alone: the phone's address bar slides in and out
+for(const b of ['startCam','startMouse'])$(b).addEventListener('click',()=>{if(UPRIGHT.matches&&!document.querySelector('.fs-on'))$('stage').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 
 /* ---------- fixed apparatus, laid out like the 2-D lab ---------- */
 const bkL=K.beaker(-BX,{r:1.3,h:2.8,liq:0xB7D3E3,op:.42,level:1.75}),bkR=K.beaker(BX,{r:1.3,h:2.8,liq:0x2F86D6,op:.72,level:1.75});
@@ -142,7 +178,9 @@ const lamp=new T.Group();let bulbMat,filMat;{const board=new T.Mesh(new T.BoxGeo
  for(const s of [-1,1]){const t=new T.Mesh(new T.SphereGeometry(.07,10,8),brass);t.position.set(s*.47,.12,.05);lamp.add(t)}}
 K.addItem('lamp',lamp,{name:'bulb',kind:'lamp'});
 dress('lamp-board',lamp,lamp.children.filter(m=>m.material!==bulbMat&&m.material!==filMat),{board:lamp.children[0].material,terminals:brass});
-cards=[['anode','ANODE (−)','oxidation','#C0392B'],['cathode','CATHODE (+)','reduction','#2F6FD0'],['saltb','SALT BRIDGE','ions move','#1E1A10']].map(([id,t,s,c])=>K.addItem(id,K.card(t,s,c),{name:'',kind:'card',r:.95}));
+cards=[['anode','ANODE (−)','oxidation','#C0392B'],['cathode','CATHODE (+)','reduction','#2F6FD0'],['saltb','SALT BRIDGE','ions move','#1E1A10']].map(([id,t,s,c])=>{const m=K.card(t,s,c),small=m.material.map;let big=null;   // on a phone the same card gets bigger letters
+ const paint=up=>{if(up&&!big)big=K.canvasTex(512,168,x=>{x.fillStyle='#FFFBEE';x.strokeStyle='#CFC6A8';x.lineWidth=6;x.fillRect(4,4,504,160);x.strokeRect(4,4,504,160);x.textAlign='center';x.fillStyle=c;x.font='800 66px "Bricolage Grotesque","Trebuchet MS",sans-serif';x.fillText(t,256,76,480);x.fillStyle='#3F3824';x.font='700 54px "Atkinson Hyperlegible",sans-serif';x.fillText(s,256,138,480)});m.material.map=up?big:small};
+ return K.addItem(id,m,{name:'',kind:'card',r:.95,paint})});
 const glow=new T.PointLight(0xFFC060,0,9);scene.add(glow);
 const halo=new T.Sprite(new T.SpriteMaterial({map:K.canvasTex(128,128,(x)=>{const gr=x.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,'rgba(255,225,150,1)');gr.addColorStop(.3,'rgba(255,180,70,.6)');gr.addColorStop(1,'rgba(255,160,50,0)');x.fillStyle=gr;x.fillRect(0,0,128,128)}),transparent:true,opacity:0,depthWrite:false}));halo.scale.set(2.6,2.6,1);scene.add(halo);
 
@@ -168,7 +206,7 @@ function buildWires(){wires.forEach(w=>{scene.remove(w);w.geometry.dispose()});w
 /* ---------- rules ---------- */
 const state={power:0,done:false,eT:0};
 const running=()=>zn.userData.placed&&cu.userData.placed&&bridge.userData.placed&&lamp.userData.placed;
-function steps(){const all=cards.every(c=>c.userData.locked);let first=true;
+function steps(){shelf();const all=cards.every(c=>c.userData.locked);let first=true;
  document.querySelectorAll('#steps li').forEach(li=>{const k=li.dataset.s,d=k==='safe'?K.safe():k==='cards'?all:!!({zn,cu,bridge,lamp})[k].userData.placed;li.classList.toggle('done',d);li.classList.toggle('now',!d&&first);if(!d)first=false});
  if(running()&&all&&!state.done){state.done=true;say('Cell complete! Zinc is oxidised (anode), copper ions are reduced (cathode), electrons travel through the wire and light the bulb, and the salt bridge keeps both solutions neutral. E° = 1.10 V.');setStatus('Well done: the cell works and every part is named.','ok')}}
 function unplace(it){const u=it.userData;if(!u.placed)return;u.placed=false;if(u.kind==='strip'){if(occupied.L===it)occupied.L=null;if(occupied.R===it)occupied.R=null}state.done=false;buildWires()}
@@ -185,7 +223,7 @@ function drop(it){const u=it.userData,near=(v,r)=>K.near(it,v,r),home=()=>K.home
   const need={anode:zn,cathode:cu,saltb:bridge}[best];
   if(best!==u.id){home();say(u.id==='anode'?'Not there. The anode is where oxidation happens: the metal that loses electrons more easily. That is zinc.':u.id==='cathode'?'Not there. The cathode is where reduction happens: ions gain electrons. That is the copper side.':'Not there. The salt bridge is the tube that joins the two beakers.');return}
   if(!need.userData.placed){home();say('Put that part of the cell in place first, then name it.');return}
-  u.placed=true;u.locked=true;u.goal.copy(LABELPOS[u.id]);say(u.id==='anode'?'Correct: zinc is the anode (−). Zn → Zn²⁺ + 2e⁻ is oxidation.':u.id==='cathode'?'Correct: copper is the cathode (+). Cu²⁺ + 2e⁻ → Cu is reduction.':'Correct: ions move through the salt bridge, negative ions toward the zinc side and positive ions toward the copper side.')}
+  u.placed=true;u.locked=true;u.goal.copy((K.up?CARDUP:LABELPOS)[u.id]);say(u.id==='anode'?'Correct: zinc is the anode (−). Zn → Zn²⁺ + 2e⁻ is oxidation.':u.id==='cathode'?'Correct: copper is the cathode (+). Cu²⁺ + 2e⁻ → Cu is reduction.':'Correct: ions move through the salt bridge, negative ions toward the zinc side and positive ions toward the copper side.')}
  buildWires();
  if(zn.userData.placed&&cu.userData.placed&&lamp.userData.placed&&!bridge.userData.placed&&u.kind!=='card')say('The bulb stays dark and the meter reads 0. Electrons start to move, but charge builds up in the beakers and stops them. Add the salt bridge.');
  if(running()&&u.kind!=='card')say('The bulb lights! Electrons flow from zinc, through the switch, the meter and the bulb, to copper. The cell\'s emf is 1.10 V; with the bulb drawing 169 mA the meter reads 0.85 V.');
@@ -198,9 +236,9 @@ function frame(dt,now){const on=running()?1:0;state.power+=(on-state.power)*Math
  state.eT+=dt*.11*p;electrons.forEach((e,i)=>{e.visible=!!path&&p>.05;if(e.visible){e.position.copy(path.getPointAt(((i/electrons.length)+state.eT)%1));e.position.z+=.12}});
  for(const s of ions){const u=s.userData;u.vx+=(Math.random()-.5)*dt*1.6;u.vy+=(Math.random()-.5)*dt*1.6;u.vx*=.96;u.vy*=.96;u.x+=u.vx*dt*3;u.y+=u.vy*dt*3;if(Math.abs(u.x)>1.0){u.x=Math.sign(u.x)*1.0;u.vx*=-1}if(u.y<.28){u.y=.28;u.vy*=-1}if(u.y>1.7){u.y=1.7;u.vy*=-1}s.position.set(u.cx+u.x,u.y,u.z)}
  for(const c of cards)c.rotation.z=c===K.held?Math.sin(now/180)*.04:0}
-function hudDraw(){for(const it of K.items){const u=it.userData;if(u.name&&!u.placed&&it!==K.held)K.tag(u.name,V(it.position.x,it.position.y-(u.kind==='strip'?2.05:u.kind==='bridge'?2.4:.42),0),K.ink(),0,true)}
+function hudDraw(){for(const it of K.items){const u=it.userData;if(u.name&&!u.placed&&!u.hidden&&it!==K.held)K.tag(u.name,V(it.position.x,it.position.y-(u.kind==='strip'?2.05:u.kind==='bridge'?2.4:.42),0),K.ink(),0,true)}
  K.tag('ZnSO₄(aq)',V(-BX,-.3,1.8));K.tag('CuSO₄(aq)',V(BX,-.3,1.8));K.tag('switch closed',V(-2.35,4.72,.3));
- if(zn.userData.placed)K.tag('Zn',V(-BX-.75,3.35,0),K.ink(),0,true);if(cu.userData.placed)K.tag('Cu',V(BX+.75,3.35,0),K.ink(),0,true);
+ const ty=K.up?2.35:3.35;if(zn.userData.placed)K.tag('Zn',V(-BX-.75,ty,0),K.ink(),0,true);if(cu.userData.placed)K.tag('Cu',V(BX+.75,ty,0),K.ink(),0,true);
  if(bridge.userData.placed&&!cards[2].userData.locked){K.tag('salt bridge',V(0,2.5,.4),K.ink(),0,true);K.tag('KNO₃ gel (K⁺ + NO₃⁻)',V(0,2.5,.4),null,22)}
  if(state.power>.5)K.tag('e⁻ →',V(-2.35,5.85,0),'#C98A12',0,true)}
 
@@ -214,8 +252,10 @@ if(window.LabParts)window.__lp=LabParts.hand(K,{key:'hands-galvanic',stage:$('st
  {id:'bridge',name:'Salt bridge',what:'A U-tube of gel with a salt such as KNO₃. Its ions move to keep both solutions neutral, so the current keeps flowing.',hint:'The upside-down U tube.',q:'Find the salt bridge.',obj:bridge,at:'t'},
  {id:'lamp',name:'Bulb',what:'Lights when the cell pushes a current round the circuit.',hint:'The bulb on a small wooden board.',q:'Find the bulb.',obj:lamp,at:'t'},
  {id:'sw',name:'Switch',what:'Closes the circuit. With the switch closed, electrons can flow from zinc to copper.',hint:'On the rail, on the left.',q:'Find the switch.',wb:[[-3.03,4.96,-.25,-1.67,5.45,.25]],at:'t'},
- {id:'meter',name:'Multimeter (voltmeter)',what:'Measures the cell voltage. A zinc–copper cell gives about 1.10 V.',hint:'The yellow meter in the middle of the rail.',q:'Find the voltmeter.',wb:[[-.75,4.96,-.17,.75,6.11,.19]],at:'t'}]});
-HandKit.themeButton($('themeBtn'),K);lcd('0.00','0');buildWires();K.gear({say,why:'Copper sulfate solution is harmful and irritates eyes and skin.',ready:'Pick up the zinc strip first.',onWear:()=>steps(),x0:k=>k.halfW>6.7?-k.halfW+1.35:-k.halfW+2.7});K.mirror($('mirror'));K.start();steps();
+ {id:'meter',name:'Multimeter (voltmeter)',what:'Measures the cell voltage. A zinc–copper cell gives about 1.10 V.',hint:'The yellow meter in the middle of the rail.',q:'Find the voltmeter.',wb:[[-.75,4.96,-.17,.75,6.11,.19]],at:'t'}].map(p=>K.up?{...p,at:p.id==='bkL'||p.id==='bkR'?'l':'c'}:p)});
+HandKit.themeButton($('themeBtn'),K);lcd('0.00','0');buildWires();K.gear({say,why:'Copper sulfate solution is harmful and irritates eyes and skin.',ready:'Pick up the zinc strip first.',onWear:()=>steps(),x0:k=>k.halfW>6.7?-k.halfW+1.35:-k.halfW+2.7});
+{const wide=K.gearHome,at={gog:[-3,8.2],coat:[0,8.2],gloves:[3,8.2]};K.gearHome=()=>{wide();for(const n in at){const u=K.item(n).userData;u.tagWide=u.tagWide||u.tagY;u.scale=K.up?1.15:.85;u.tagY=K.up?u.tagWide*1.35:u.tagWide;if(K.up)u.home.set(at[n][0],at[n][1],0)}}}
+fitFrame();K.mirror($('mirror'));K.start();steps();
 window.__HL=Object.assign(K,{SLOT,CARDTARGET,running});
 })();
 </script>

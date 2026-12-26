@@ -3,7 +3,10 @@
    seen by the camera (MediaPipe hand tracking: close the hand into a fist to grab, open it to let go) or with mouse / touch.
    The look follows the 2-D labs: same wall, bench, glass, metal and label colours, light and dark theme.
    o: { stage, canvas, hud, video, intro, startCam, startMouse, showCam, status(text, cls),
-        layout(k), onGrab(item), onDrop(item), onFrame(dt, now), onHUD(g), targets(item) } */
+        layout(k), onGrab(item), onDrop(item), onFrame(dt, now), onHUD(g), targets(item),
+        optional, for a phone held upright (a lab that leaves them out is not changed):
+        view(aspect) -> null or { halfW, y, lo, hi }: how much of the bench to show, and how low and high things can be carried; k.up is then true,
+        ar(cameraAspect) -> the shape of the bench frame, camera() -> { width, height } to ask the camera for, lost() -> the text when no hand is seen } */
 (function () {
   'use strict';
   var MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
@@ -12,7 +15,7 @@
   var isDark = function () { var t = root.getAttribute('data-theme'); return t ? t === 'dark' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); };
 
   function create(o) {
-    var T = window.THREE, k = { T: T, items: [], W: 640, H: 360, halfW: 7, isDark: isDark };
+    var T = window.THREE, k = { T: T, items: [], W: 640, H: 360, halfW: 7, yLo: .3, yHi: 6.7, isDark: isDark };
     var stage = o.stage, video = o.video, hud = o.hud, g = hud.getContext('2d');
     var NH = o.hands || 1, hands = k.hands = [];
     for (var hi = 0; hi < NH; hi++) hands.push({ i: hi, cur: { sx: 0, sy: 0, has: false }, pinch: false, lms: null, seen: 0, ptr: false, pid: null, ratio: 0, held: null, hover: null, grabOff: new T.Vector3(), world: new T.Vector3(), pose: 0 });
@@ -494,7 +497,9 @@
     function resize() {
       var r = stage.getBoundingClientRect(); k.W = Math.max(2, Math.round(r.width)); k.H = Math.max(2, Math.round(r.height));
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(k.W, k.H, false); cam.aspect = k.W / k.H; cam.updateProjectionMatrix(); hud.width = k.W; hud.height = k.H;
-      k.halfW = Math.tan(20 * Math.PI / 180) * 11.5 * cam.aspect; if (o.layout) o.layout(k); if (k.gearHome) k.gearHome();
+      var vw = o.view ? o.view(cam.aspect) : null, dist = vw ? vw.halfW / (Math.tan(20 * Math.PI / 180) * cam.aspect) : 11.5;
+      if (o.view) { k.up = !!vw; k.yLo = vw ? vw.lo : .3; k.yHi = vw ? vw.hi : 6.7; cam.position.set(0, vw ? vw.y + .7 : 3.6, dist); cam.lookAt(0, vw ? vw.y : 2.9, 0); cam.updateMatrixWorld(); }
+      k.halfW = Math.tan(20 * Math.PI / 180) * dist * cam.aspect; if (o.layout) o.layout(k); if (k.gearHome) k.gearHome();
       k.items.forEach(function (it) { if (!it.userData.placed && k.held !== it) it.userData.goal.copy(it.userData.home); });
     }
     k.resize = resize;
@@ -505,7 +510,7 @@
       requestAnimationFrame(frame); var dt = Math.min(.05, (now - tPrev) / 1000 || .016); tPrev = now; if (k.paused) return;
       hands.forEach(function (h) {
         if (!h.cur.has) { h.hover = null; return; } var p = k.toWorld(h.cur.sx, h.cur.sy); h.world.copy(p);
-        if (h.held && !h.held.userData.fixed) h.held.position.set(Math.max(-k.halfW + .4, Math.min(k.halfW - .4, p.x + h.grabOff.x)), Math.max(.3, Math.min(6.7, p.y + h.grabOff.y)), h.held.userData.liftZ == null ? .9 : h.held.userData.liftZ);
+        if (h.held && !h.held.userData.fixed) h.held.position.set(Math.max(-k.halfW + .4, Math.min(k.halfW - .4, p.x + h.grabOff.x)), Math.max(k.yLo, Math.min(k.yHi, p.y + h.grabOff.y)), h.held.userData.liftZ == null ? .9 : h.held.userData.liftZ);
         h.hover = h.held ? null : nearestFree(p, h);
       });
       k.cursorWorld = hands[0].world;
@@ -550,9 +555,11 @@
       if (o.intro) o.intro.hidden = true; st.mode = 'mouse'; starting = true;
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { var e0 = new Error(/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|TikTok|; wv\)/i.test(navigator.userAgent) ? 'the app you opened this link in has no camera access. Open the page in Chrome or Safari (menu \u2192 Open in browser)' : 'this browser will not give this page a camera'); e0.name = 'NoCamera'; throw e0; }
-        say('Asking for the camera…'); stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+        var ask = o.camera && o.camera() || { width: 1280, height: 720 };
+        say('Asking for the camera…'); stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: ask.width }, height: { ideal: ask.height } }, audio: false });
         video.srcObject = stream; video.hidden = o.showCam ? !o.showCam.checked : false; await video.play();
-        if (video.videoWidth) stage.style.setProperty('--ar', (video.videoWidth / video.videoHeight).toFixed(4));
+        var fit = function () { if (!video.videoWidth) return; var a = video.videoWidth / video.videoHeight; stage.style.setProperty('--ar', (o.ar ? o.ar(a) : a).toFixed(4)); };
+        fit(); if (o.ar) video.addEventListener('resize', fit);   // the phone was turned
         where = 'hand tracker'; say('Camera on. Loading the hand tracker (the first time can take 30 seconds on mobile data). You can use touch meanwhile.');
         slow = setTimeout(function () { if (starting) say('Still loading the hand tracker on a slow connection. Touch works meanwhile.'); }, 20000);
         var vision = await import(MP + '/vision_bundle.mjs'), files = await vision.FilesetResolver.forVisionTasks(MP + '/wasm');
@@ -568,7 +575,7 @@
               if (pl) { if (!body || now - bodySeen > 800) body = pl.map(function (q) { return { x: q.x, y: q.y, v: q.visibility == null ? 1 : q.visibility }; }); else pl.forEach(function (q, n) { var bq = body[n]; bq.x += (q.x - bq.x) * .6; bq.y += (q.y - bq.y) * .6; bq.v = q.visibility == null ? 1 : q.visibility; }); bodySeen = now; } } catch (e2) { }
               poseNext = now + Math.max(60, Math.min(400, (performance.now() - t0) * 2.5)); }
             k.feedAll(L.map(function (lm, n) { return { lms: lm, label: hd[n] && hd[n][0] ? hd[n][0].categoryName : '' }; }), now);
-            if (!l) { if (!lost) lost = now; if (now - lost > 1500 && !hands.some(function (q) { return q.ptr; })) say(NH > 1 ? 'I cannot see your hands. Hold them up in front of the camera, with light on them.' : 'I cannot see a hand. Hold it up in front of the camera, with light on it.', 'bad'); } else { if (lost) say(NH > 1 ? 'Hands found. Pinch to grab, open to drop.' : 'Hand found. Pinch to grab, open to drop.', 'ok'); lost = 0; } }
+            if (!l) { if (!lost) lost = now; if (now - lost > 1500 && !hands.some(function (q) { return q.ptr; })) say(NH > 1 ? 'I cannot see your hands. Hold them up in front of the camera, with light on them.' : o.lost && o.lost() || 'I cannot see a hand. Hold it up in front of the camera, with light on it.', 'bad'); } else { if (lost) say(NH > 1 ? 'Hands found. Pinch to grab, open to drop.' : 'Hand found. Pinch to grab, open to drop.', 'ok'); lost = 0; } }
           catch (e) { say('The tracker hit an error: ' + e.message, 'bad'); } })();
       } catch (err) {
         clearTimeout(slow); starting = false; st.mode = 'mouse';   // fall back to touch: the overlay never comes back
