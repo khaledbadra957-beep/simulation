@@ -22,7 +22,7 @@
 <style>
 /* Stage layout (DESIGN.md §1, §6). Colours, type and controls come from site.css; only this lab's roles are set here:
    red = force, dashed teal = lever arm, amber = counter-clockwise, blue = clockwise, the same on every screen. */
-:root{--force:#C73B3B;--arm:#0B7C7C;--cw:#2A67C4;--ccw:#A3650A;--wood-dark:#8F6E3A}
+:root{--force:#C73B3B;--arm:#0A7272;--cw:#2A67C4;--ccw:#8F5808;--wood-dark:#8F6E3A}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--force:#FF7B7B;--arm:#4FD1C5;--cw:#7FB0FF;--ccw:#F2B45A;--wood-dark:#7A5C2E}}
 :root[data-theme="dark"]{--force:#FF7B7B;--arm:#4FD1C5;--cw:#7FB0FF;--ccw:#F2B45A;--wood-dark:#7A5C2E}
 html body .tb-lang{font-family:Tahoma,"Noto Sans Arabic",var(--body)}
@@ -616,9 +616,9 @@ function drawBal(){
   $('#bkA').innerHTML=tr('Sawhorse A force F<sub>A</sub>','قوة الحامل A (<span dir="ltr">F<sub>A</sub></span>)');
   $('#bkB').innerHTML=tr('Sawhorse B force F<sub>B</sub>','قوة الحامل B (<span dir="ltr">F<sub>B</sub></span>)');
   $('#bvNetF').textContent=okEq?'0.0 N ✓':tr('≠ 0 (tips!)','≠ 0 (ينقلب!)');
-  $('#bvNetF').style.color=okEq?css('--ok'):css('--force');
+  $('#bvNetF').style.color=okEq?css('--ok-fg'):css('--force');
   $('#bvNetT').textContent=okEq?'0.0 N·m ✓':f1(Math.abs(netT),1)+' N·m';
-  $('#bvNetT').style.color=okEq?css('--ok'):css('--force');
+  $('#bvNetT').style.color=okEq?css('--ok-fg'):css('--force');
   $('#bvA').textContent=f1(fA,1)+' N'+(balIsEx5()?' (≈\u00a041\u00a0N)':'');
   $('#bvB').textContent=f1(fB,1)+' N'+(balIsEx5()?' (≈\u00a016\u00a0N)':'');
   const st=$('#balStatus');
