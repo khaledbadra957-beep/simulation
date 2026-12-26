@@ -14,6 +14,8 @@ const txtD=(x,s,a,b,col,size=12,align='left',base='alphabetic',wt=500,fam='"IBM 
  x.save();x.direction=dir;x.fillStyle=col;x.font=`${wt} ${size}px ${fam}`;x.textAlign=align;x.textBaseline=base;
  if(maxW)x.fillText(s,a,b,maxW);else x.fillText(s,a,b);x.restore();
 };
+/* a label on a small plate, so moving particles or the piston rod do not run through the words */
+const tagD=(x,s,cx,y,col,size,wt,fam,dir,maxW)=>{x.save();x.font=`${wt} ${size}px ${fam}`;x.direction=dir;const w=Math.min(x.measureText(s).width,maxW||1e9)+14;x.fillStyle=C.stage;x.globalAlpha=.94;rrect(x,cx-w/2,y-size-3,w,size+10,6);x.fill();x.restore();txtD(x,s,cx,y,col,size,'center','alphabetic',wt,fam,dir,maxW)};
 function arNoun(n,one,two,few,many,hund){
  const a=Math.abs(n),r=a%100;
  if(a===0)return `0 ${hund||many}`;
@@ -83,10 +85,10 @@ function sUI(){const s=solub(S.salt,S.T),U=Math.max(0,S.add-S.D),sm=smax(S.salt)
  $('#sTo').textContent=S.T+' °C';$('#sA').textContent=gfmt(S.add)+' g';$('#sD').textContent=gfmt(S.D)+' g';$('#sU').textContent=gfmt(U)+' g';$('#sS').textContent=gfmt(s)+' g / 100 g';
  const m=$('#sMsg');
  if(ar()){
-  if(S.super){m.className='rule bad';m.innerHTML=`<b>فوق مشبع:</b> ذاب ${BDI(gfmt(S.D)+' g')}، مع أن المسموح عند ${BDI(S.T+' °C')} هو ${BDI(gfmt(s)+' g')} فقط. وهو غير مستقر. أسقط بلورة نواة.`}
-  else if(U>1e-6){m.className='rule ok';m.innerHTML=`<b>مشبع:</b> يحمل الماء ${BDI(gfmt(s)+' g')}، وهو أقصى ما يمكن عند ${BDI(S.T+' °C')}. ويبقى الفائض (${BDI(gfmt(U)+' g')}) على شكل بلورات. تذوب البلورات وتتبلور بالمعدل نفسه (اتزان ديناميكي).`}
+  if(S.super){m.className='rule bad';m.innerHTML=`<b>فوق مشبع:</b> ذاب ${BDI(gfmt(S.D)+' g')}، مع أن أقصى ما يذوب عادةً عند ${BDI(S.T+' °C')} هو ${BDI(gfmt(s)+' g')} فقط. وهو غير مستقر. أسقط نواة تبلور.`}
+  else if(U>1e-6){m.className='rule ok';m.innerHTML=`<b>مشبع:</b> يُذيب الماء ${BDI(gfmt(s)+' g')}، وهو أقصى ما يمكن عند ${BDI(S.T+' °C')}. ويبقى الفائض (${BDI(gfmt(U)+' g')}) على شكل بلورات. تذوب البلورات وتتبلور بالمعدل نفسه (اتزان ديناميكي).`}
   else if(S.add>0){m.className='rule';m.innerHTML=`<b>غير مشبع:</b> ذاب ${BDI(gfmt(S.add)+' g')}. ويمكنه أن يُذيب ${BDI(gfmt(s-S.add)+' g')} إضافية عند ${BDI(S.T+' °C')}.`}
-  else{m.className='rule';m.innerHTML=`أضف ${SALTS[S.salt][4]} باستخدام الأزرار بالأسفل.`}
+  else{m.className='rule';m.innerHTML=`أضف ${SALTS[S.salt][4]} بالأزرار الموجودة أسفل الرسم.`}
  }else{
   if(S.super){m.className='rule bad';m.innerHTML=`<b>Supersaturated:</b> ${gfmt(S.D)} g is dissolved but only ${gfmt(s)} g should be at ${S.T} °C. It is unstable. Drop in a seed crystal.`}
   else if(U>1e-6){m.className='rule ok';m.innerHTML=`<b>Saturated:</b> the water holds ${gfmt(s)} g, the most it can at ${S.T} °C. The extra ${gfmt(U)} g stays as crystals. Crystals dissolve and form at the same rate (dynamic equilibrium).`}
@@ -109,7 +111,7 @@ function drawSC(){const c=$('#sc');if(!c.offsetParent)return;const {x:X,w,h}=fit
  for(let i=0;i<n;i++){const [u,v,p,pl]=ions[i],x=bx+8+((u*(bw-16)+Math.sin(t+p)*14)%(bw-16)+(bw-16))%(bw-16),y=lv+8+((v*(by+bh-lv-30)+Math.cos(t*.8+p)*10)%(by+bh-lv-30)+(by+bh-lv-30))%(by+bh-lv-30);X.fillStyle=pl?C.accent:C.rose;X.beginPath();X.arc(x,y,3,0,7);X.fill()}
  const nc=Math.round(clamp(U/(sm?0.006:0.6),0,176)),fl=S.flash&&performance.now()-S.flash<900;X.fillStyle=fl?C.brass:C.ink;
  for(let i=0;i<nc;i++){const row=Math.floor(i/22),col=i%22,x=bx+bw/2+(col-10.5)*(bw-20)/22*Math.min(1,.4+row*.15)+((i*37)%7-3),y=by+bh-7-row*6;X.globalAlpha=.75;X.fillRect(x-3,y-3,6,6)}X.globalAlpha=1;
- if(S.super){txtD(X,tr('supersaturated: unstable','فوق مشبع: غير مستقر'),bx+bw/2,lv+22,C.bad,13,'center','alphabetic',700,ar()?AR_FONT:'"IBM Plex Sans",sans-serif',ar()?'rtl':'ltr',bw-10)}
+ if(S.super){tagD(X,tr('supersaturated: unstable','فوق مشبع: غير مستقر'),bx+bw/2,lv+24,C.bad,13,700,ar()?AR_FONT:'"IBM Plex Sans",sans-serif',ar()?'rtl':'ltr',bw-24)}
  X.strokeStyle=C.ink;X.lineWidth=3;X.beginPath();X.moveTo(bx-6,by);X.lineTo(bx,by+4);X.lineTo(bx,by+bh);X.lineTo(bx+bw,by+bh);X.lineTo(bx+bw,by+4);X.lineTo(bx+bw+6,by);X.stroke();
  X.strokeStyle=alpha(C.fill,.7);X.lineWidth=2;X.beginPath();X.moveTo(bx,lv);X.lineTo(bx+bw,lv);X.stroke();
  txtD(X,tr('100 g water',`${LRI('100 g')} ماء`),bx+bw-6,lv-6,C.muted,11,'right','alphabetic',500,ar()?AR_FONT:'"IBM Plex Mono",monospace',ar()?'rtl':'ltr',bw-8);
@@ -125,7 +127,7 @@ function drawSG(){const c=$('#sg');if(!c.offsetParent)return;const {x:X,w,h}=fit
  for(let v=0;v<=ym+1e-9;v+=st){X.strokeStyle=C.grid;X.lineWidth=1;X.beginPath();X.moveTo(L,sy(v));X.lineTo(L+pw,sy(v));X.stroke();txtD(X,sm?fx(v,2):String(+v.toFixed(2)),L-6,sy(v)+4,C.muted,11,'right','alphabetic',500,'"IBM Plex Mono",monospace','ltr')}
  for(let t=0;t<=100;t+=20){X.strokeStyle=C.grid;X.beginPath();X.moveTo(sx(t),T);X.lineTo(sx(t),T+ph);X.stroke();txtD(X,String(t),sx(t),T+ph+15,C.muted,11,'center','alphabetic',500,'"IBM Plex Mono",monospace','ltr')}
  X.strokeStyle=C.ink;X.lineWidth=1.5;X.beginPath();X.moveTo(L,T);X.lineTo(L,T+ph);X.lineTo(L+pw,T+ph);X.stroke();
- txtD(X,tr('g per 100 g water',`${LRI('g')} لكل ${LRI('100 g')} ماء`),ar()?w-12:6,T-12,C.ink,11.5,ar()?'right':'left','alphabetic',600,ar()?AR_FONT:'"IBM Plex Mono",monospace',ar()?'rtl':'ltr',w-24);
+ txtD(X,tr('g per 100 g water',`${LRI('g')} لكل ${LRI('100 g')} ماء`),6,T-12,C.ink,11.5,'left','alphabetic',600,ar()?AR_FONT:'"IBM Plex Mono",monospace',ar()?'rtl':'ltr',w-24);
  txtD(X,'T (°C)',L+pw,T+ph+28,C.ink,11.5,'right','alphabetic',600,'"IBM Plex Mono",monospace','ltr');
  X.save();X.beginPath();X.rect(L,T,pw,ph);X.clip();
  SALTS.forEach((s,i)=>{if((smax(i)<1)!==sm)return;const me=i===S.salt;X.strokeStyle=me?C.accent:alpha(C.muted,.5);X.lineWidth=me?3:1.5;X.beginPath();for(let t=0;t<=100;t+=2){const y=sy(solub(i,t));t?X.lineTo(sx(t),y):X.moveTo(sx(t),y)}X.stroke()});
@@ -213,7 +215,7 @@ const MX=[
 ];
 function mUI(){$('#mTorch').textContent=M.torch?tr('Torch off','إطفاء المصباح'):tr('Torch on','تشغيل المصباح');const s=M.settle>.95,f=M.filt;
  if(ar()){
-  $('#mMsg').innerHTML=(M.torch?'<b>المصباح يعمل:</b> يظهر الشعاع في الغروي والمعلّق لأن جسيماتهما تشتّت الضوء (ظاهرة تندال). أما جسيمات المحلول فصغيرة جدًا فلا يظهر الشعاع فيه. ':'شغّل المصباح وراقب الشعاع. ')+(s?'<b>بعد الانتظار:</b> يترسب المعلّق وحده، بينما تبقى جسيمات الغروي منتشرة (الحركة البراونية). ':'')+(f?'<b>الترشيح:</b> تحتجز ورقة الترشيح جسيمات المعلّق، بينما تمرّ جسيمات الغروي والمحلول.':'');
+  $('#mMsg').innerHTML=(M.torch?'<b>المصباح يعمل:</b> يظهر الشعاع في الغروي والمعلّق لأن جسيماتهما تشتّت الضوء (تأثير تندال). أما جسيمات المحلول فصغيرة جدًا فلا يظهر الشعاع فيه. ':'شغّل المصباح وراقب الشعاع. ')+(s?'<b>بعد الانتظار:</b> يترسب المعلّق وحده، بينما تبقى جسيمات الغروي منتشرة (الحركة البراونية). ':'')+(f?'<b>الترشيح:</b> تحتجز ورقة الترشيح جسيمات المعلّق، بينما تمرّ جسيمات الغروي والمحلول.':'');
   $('#mTbl').innerHTML=MX.map(m=>`<div><b>${m[5]}</b> (${m[6]}): ${m[7].replace(/1–1000 nm|1000 nm|1 nm/g,x=>BDI(x))}</div>`).join('');
  }else{
   $('#mMsg').innerHTML=(M.torch?'<b>Torch on:</b> the beam shows in the colloid and the suspension because their particles scatter light (the Tyndall effect). The solution’s particles are too small, so the beam is invisible in it. ':'Turn on the torch and look at the beam. ')+(s?'<b>After standing:</b> only the suspension settles; the colloid’s particles stay spread out (Brownian motion). ':'')+(f?'<b>Filtering:</b> the filter paper catches the suspension’s particles. Colloid and solution particles pass through.':'');
@@ -262,7 +264,7 @@ const EXEG=[
   sAr:`يحتوي محلول وريدي على ${BDI('5.10 g')} من الجلوكوز (${BDI('C₆H₁₂O₆')}) في ${BDI('100.5 mL')} من المحلول. ما مولاريته؟`},
  {k:'conc',v:{type:'dil',M1:'2.00',M2:'0.300',V2:'0.50'},
   s:'How many litres of 2.00 M CaCl₂ stock solution do you need to make 0.50 L of 0.300 M CaCl₂?',
-  sAr:`كم لترًا من محلول ${BDI('CaCl₂')} القياسي بتركيز ${BDI('2.00 M')} تحتاج لتحضير ${BDI('0.50 L')} من محلول ${BDI('CaCl₂')} بتركيز ${BDI('0.300 M')}؟`},
+  sAr:`كم لترًا من محلول ${BDI('CaCl₂')} المركّز (${BDI('2.00 M')}) تحتاج لتحضير ${BDI('0.50 L')} من محلول ${BDI('CaCl₂')} بتركيز ${BDI('0.300 M')}؟`},
  {k:'conc',v:{type:'m',sol:'0',ms:'4.5',mv:'100.0'},
   s:'4.5 g of NaCl is dissolved in 100.0 g of water. What is the molality?',
   sAr:`أُذيبت ${BDI('4.5 g')} من ${BDI('NaCl')} في ${BDI('100.0 g')} من الماء. ما المولالية؟`},
@@ -282,7 +284,7 @@ function exBuild(){const v=ex.v;let h='';
  const inp=(k,l)=>`<label><span>${l}</span><input data-v="${k}" inputmode="decimal" value="${v[k]??''}"></label>`;
  if(exk==='conc'){
   h=`<label>${tr('Find','أوجد')}${sel('type',[['pm',tr('percent by mass','النسبة المئوية بالكتلة')],['M',tr('molarity (M)','المولارية (M)')],['m',tr('molality (m)','المولالية (m)')],['dil',tr('dilution volume V₁','حجم التخفيف V₁')]])}</label>`;
-  if(v.type==='dil')h+=inp('M1',ar()?`مولارية المحلول القياسي ${BDI('M₁ (M)')}`:'Stock molarity M₁ (M)')+inp('M2',ar()?`المولارية الجديدة ${BDI('M₂ (M)')}`:'New molarity M₂ (M)')+inp('V2',ar()?`الحجم الجديد ${BDI('V₂ (L)')}`:'New volume V₂ (L)');
+  if(v.type==='dil')h+=inp('M1',ar()?`مولارية المحلول المركّز ${BDI('M₁ (M)')}`:'Stock molarity M₁ (M)')+inp('M2',ar()?`المولارية الجديدة ${BDI('M₂ (M)')}`:'New molarity M₂ (M)')+inp('V2',ar()?`الحجم الجديد ${BDI('V₂ (L)')}`:'New volume V₂ (L)');
   else h+=(v.type==='pm'?'':`<label>${tr('Solute','المذاب')}${sel('sol',SOL.map((s,i)=>[i,ar()?`${s[2].replace(/C₆H₁₂O₆|C₁₂H₂₂O₁₁|NaCl|KCl|CaCl₂|NaOH|KNO₃/g,x=>LRI(x))} (${LRI(s[1]+' g/mol')})`:`${s[0]} (${s[1]} g/mol)`]))}</label>`)+inp('ms',ar()?`كتلة المذاب (${BDI('g')})`:'Mass of solute (g)')+inp('mv',v.type==='M'?(ar()?`حجم المحلول (${BDI('mL')})`:'Volume of solution (mL)'):(ar()?`كتلة الماء (${BDI('g')})`:'Mass of water (g)'));
  }
  if(exk==='henry')h=inp('S1',ar()?`الذائبية ${BDI('S₁ (g/L)')}`:'Solubility S₁ (g/L)')+inp('P1',ar()?`الضغط ${BDI('P₁ (atm)')}`:'Pressure P₁ (atm)')+inp('P2',ar()?`الضغط ${BDI('P₂ (atm)')}`:'Pressure P₂ (atm)');
@@ -302,7 +304,7 @@ function exUpdate(){const r=exSolve();if(!r){$('#exMsg').innerHTML=ar()?`اكت�
  const v=ex.v;
  if(ar()){
   const sn=BDI(SOL[+v.sol||0][2].split('، ')[0]);
-  $('#exText').innerHTML=exk==='conc'?(v.type==='dil'?`كم لترًا من محلول قياسي تركيزه ${BDI(v.M1+' M')} يلزم لتحضير ${BDI(v.V2+' L')} من محلول تركيزه ${BDI(v.M2+' M')}؟`:v.type==='pm'?`أُذيبت ${BDI(v.ms+' g')} من المذاب في ${BDI(v.mv+' g')} من الماء. ما النسبة المئوية بالكتلة؟`:v.type==='M'?`أُذيبت ${BDI(v.ms+' g')} من ${sn} لتحضير ${BDI(v.mv+' mL')} من المحلول. ما المولارية؟`:`أُذيبت ${BDI(v.ms+' g')} من ${sn} في ${BDI(v.mv+' g')} من الماء. ما المولالية؟`)
+  $('#exText').innerHTML=exk==='conc'?(v.type==='dil'?`كم لترًا من محلول مركّز تركيزه ${BDI(v.M1+' M')} يلزم لتحضير ${BDI(v.V2+' L')} من محلول تركيزه ${BDI(v.M2+' M')}؟`:v.type==='pm'?`أُذيبت ${BDI(v.ms+' g')} من المذاب في ${BDI(v.mv+' g')} من الماء. ما النسبة المئوية بالكتلة؟`:v.type==='M'?`أُذيبت ${BDI(v.ms+' g')} من ${sn} لتحضير ${BDI(v.mv+' mL')} من المحلول. ما المولارية؟`:`أُذيبت ${BDI(v.ms+' g')} من ${sn} في ${BDI(v.mv+' g')} من الماء. ما المولالية؟`)
    :exk==='henry'?`ذائبية غاز تساوي ${BDI(v.S1+' g/L')} عند ${BDI(v.P1+' atm')}. ما ذائبيته عند ${BDI(v.P2+' atm')} ودرجة الحرارة نفسها؟`
    :exk==='coll'?`محلول تركيزه ${BDI(v.m+' m')} من ${CS[+v.cs][2]==='السكر (السكروز)'?'السكر':BDI(CS[+v.cs][0])} في ${SV[+v.sv][5]}. أوجد درجتَي التجمّد والغليان الجديدتين.`
    :`أُضيفت ${BDI(v.g+' g')} من ${SALTS[+v.salt][4]} إلى ${BDI('100 g')} من الماء عند ${BDI(v.T+' °C')}. هل يذوب جميعه؟`;
@@ -322,7 +324,7 @@ function exSteps(r){const v=ex.v,S=[];
   if(v.type==='dil'){
    S.push({title:tr('Dilution','التخفيف'),html:tr('<p>Adding water does not change the moles of solute, so moles before = moles after:</p>','<p>إضافة الماء لا تغيّر عدد مولات المذاب، إذن عدد المولات قبل التخفيف يساوي عددها بعده:</p>')+calcLtr('M₁V₁ = M₂V₂')});
    S.push({title:tr('Rearrange and substitute','رتّب المعادلة وعوّض'),html:calcLtr(`V₁ = M₂V₂ ÷ M₁\nV₁ = ${v.M2} M × ${v.V2} L ÷ ${v.M1} M\nV₁ = ${sf(r.X,2)} L = ${sf(r.X*1000,2)} mL`)});
-   S.push({title:tr('Your answer','إجابتك'),html:calcLtr(`V₁ = ${sf(r.X,2)} L`)+(ar()?`<p>قس ${BDI(sf(r.X*1000,2)+' mL')} من المحلول القياسي في دورق حجمي سعته ${BDI(v.V2+' L')} وأضف الماء حتى العلامة.</p>`:`<p>Measure ${sf(r.X*1000,2)} mL of stock into a ${v.V2} L volumetric flask and add water to the mark.</p>`)});return S;
+   S.push({title:tr('Your answer','إجابتك'),html:calcLtr(`V₁ = ${sf(r.X,2)} L`)+(ar()?`<p>قس ${BDI(sf(r.X*1000,2)+' mL')} من المحلول المركّز في دورق حجمي سعته ${BDI(v.V2+' L')} وأضف الماء حتى العلامة.</p>`:`<p>Measure ${sf(r.X*1000,2)} mL of stock into a ${v.V2} L volumetric flask and add water to the mark.</p>`)});return S;
   }
   if(v.type==='pm'){
    S.push({title:tr('Percent by mass','النسبة المئوية بالكتلة'),
@@ -363,7 +365,7 @@ function exSteps(r){const v=ex.v,S=[];
  }
  const sname=ar()?SALTS[+v.salt][4]:SALTS[+v.salt][1];
  S.push({title:tr('Read the solubility curve','اقرأ منحنى الذائبية'),
-  html:ar()?`<p>عند ${BDI(v.T+' °C')}، يمكن أن يحمل ${BDI('100 g')} من الماء <b>${BDI(gfmt(r.S)+' g')}</b> من ${sname}.</p>`
+  html:ar()?`<p>عند ${BDI(v.T+' °C')}، يمكن أن يُذيب ${BDI('100 g')} من الماء <b>${BDI(gfmt(r.S)+' g')}</b> من ${sname}.</p>`
    :`<p>At ${v.T} °C, 100 g of water can hold <b>${gfmt(r.S)} g</b> of ${sname}.</p>`});
  S.push({el:'#sAdd5',title:tr('Do it in the lab','نفّذه في المختبر'),
   html:ar()?`<p>يضع المختبر ${BDI(v.g+' g')} من ${sname} في ${BDI('100 g')} من الماء عند ${BDI(v.T+' °C')}.</p>`
@@ -379,7 +381,7 @@ function S_set(i,T,g){S.salt=i;$('#sSalt').value=i;S.T=Math.round(T);$('#sT').va
    ========================================================= */
 const uniqVals=(right,wr,unit,f=sf)=>{const s=[right,...wr].map(x=>f(x)+unit),o=[];s.forEach(x=>{if(!o.includes(x))o.push(x)});let k=1;while(o.length<4){const x=f(right*(1+.37*k++))+unit;if(!o.includes(x))o.push(x)}return o.slice(0,4)};
 const CONCEPT=[
- [['Which mixture shows the Tyndall effect?','أي خليط يُظهر ظاهرة تندال؟'],
+ [['Which mixture shows the Tyndall effect?','أي خليط يُظهر تأثير تندال؟'],
   [['Milk diluted with water','Salt water','Sugar water','Air'],['حليب مخفّف بالماء','ماء مالح','ماء وسكر','هواء']],
   ['Milk is a colloid: its particles are big enough to scatter light.','الحليب غروي: جسيماته كبيرة بما يكفي لتشتيت الضوء.']],
  [['What happens to the solubility of a gas in water when the water is heated?','ماذا يحدث لذائبية غاز في الماء عند تسخين الماء؟'],
@@ -391,9 +393,9 @@ const CONCEPT=[
  [['“Like dissolves like” means…','عبارة «المتشابه يذيب المتشابه» تعني أن…'],
   [['polar solvents dissolve polar and ionic solutes','all solids dissolve in water','oil dissolves in water','heavy solutes dissolve in heavy solvents'],['المذيبات القطبية تُذيب المذابات القطبية والأيونية','جميع المواد الصلبة تذوب في الماء','الزيت يذوب في الماء','المذابات الثقيلة تذوب في المذيبات الثقيلة']],
   ['Water (polar) dissolves NaCl and sugar; oil (non-polar) dissolves in hexane.',`الماء (قطبي) يُذيب ${LRI('NaCl')} والسكر؛ والزيت (غير قطبي) يذوب في الهكسان.`]],
- [['A seed crystal is added to a solution and a lot of crystals form at once. The solution was…','أُضيفت بلورة نواة إلى محلول فتكوّنت بلورات كثيرة دفعة واحدة. كان المحلول…'],
+ [['A seed crystal is added to a solution and a lot of crystals form at once. The solution was…','أُضيفت بلورة صغيرة (نواة تبلور) إلى محلول فتكوّنت بلورات كثيرة دفعة واحدة. كان المحلول…'],
   [['supersaturated','unsaturated','saturated','a suspension'],['فوق مشبع','غير مشبع','مشبع','معلّق']],
-  ['Only a supersaturated solution holds extra solute that can come out on the seed.','المحلول فوق المشبع وحده يحمل مذابًا إضافيًا يمكن أن يترسب على البلورة النواة.']],
+  ['Only a supersaturated solution holds extra solute that can come out on the seed.','المحلول فوق المشبع وحده يحتوي على مذاب زائد يمكن أن يتبلور على نواة التبلور.']],
  [['Which solution has the lowest freezing point?','أي محلول له أدنى درجة تجمّد؟'],
   [['1 m CaCl₂','1 m NaCl','1 m sugar','pure water'],[LRI('1 m CaCl₂'),LRI('1 m NaCl'),`${LRI('1 m')} سكر`,'ماء نقي']],
   ['CaCl₂ gives 3 particles per unit: the biggest particle molality.',`يعطي ${LRI('CaCl₂')} ثلاثة جسيمات لكل وحدة صيغة: أعلى مولالية للجسيمات.`]],
@@ -405,7 +407,7 @@ const CONCEPT=[
   ['Mud particles are large enough to settle and be filtered. Fog is a colloid; vinegar and brass are solutions.','جسيمات الطين كبيرة بما يكفي لتترسب وتُرشَّح. الضباب غروي؛ والخل والنحاس الأصفر محلولان.']],
  [['Why is salt spread on icy roads?','لماذا يُنثر الملح على الطرق المتجمدة؟'],
   [['It lowers the freezing point of water','It raises the boiling point of ice','It is heavier than ice','It reacts with ice to make heat'],['يخفض درجة تجمّد الماء','يرفع درجة غليان الجليد','أثقل من الجليد','يتفاعل مع الجليد لإنتاج حرارة']],
-  ['Dissolved ions lower the freezing point, so the ice melts at temperatures below 0 °C.',`الأيونات المذابة تخفض درجة التجمّد، فيذوب الجليد عند درجات حرارة أقل من ${LRI('0 °C')}.`]]
+  ['Dissolved ions lower the freezing point, so the ice melts at temperatures below 0 °C.',`الأيونات المذابة تخفض درجة التجمّد، فينصهر الجليد عند درجات حرارة أقل من ${LRI('0 °C')}.`]]
 ];
 const GEN=[
  ()=>{const ms=rint(2,20),mw=pick([50,80,100,150,200]),p=ms/(ms+mw)*100,opts=uniqVals(p,[ms/mw*100,mw/(ms+mw)*100,ms/(ms+mw)],' %');
@@ -418,7 +420,7 @@ const GEN=[
    opts:[opts,opts],ans:0,num:true,
    exp:[`n = ${sf(m)} ÷ ${s[1]} = ${n} mol; M = ${n} ÷ ${V/1000} L = ${sf(M)} M.`,`${LRI(`n = ${sf(m)} ÷ ${s[1]} = ${n} mol`)}؛ ${LRI(`M = ${n} ÷ ${V/1000} L = ${sf(M)} M`)}.`]}},
  ()=>{const M1=pick([1,2,3,6]),M2=pick([0.1,0.2,0.25,0.5]),V2=pick([0.25,0.5,1]),V1=M2*V2/M1,opts=uniqVals(V1,[M1*V2/M2,M1*M2*V2,V2-V1],' L');
-  return {q:[`What volume of ${M1}.0 M stock is needed to make ${V2} L of ${M2} M solution?`,`ما حجم المحلول القياسي بتركيز ${LRI(M1+'.0 M')} اللازم لتحضير ${LRI(V2+' L')} من محلول تركيزه ${LRI(M2+' M')}؟`],
+  return {q:[`What volume of ${M1}.0 M stock is needed to make ${V2} L of ${M2} M solution?`,`ما حجم المحلول المركّز (${LRI(M1+'.0 M')}) اللازم لتحضير ${LRI(V2+' L')} من محلول تركيزه ${LRI(M2+' M')}؟`],
    opts:[opts,opts],ans:0,num:true,
    exp:[`M₁V₁ = M₂V₂ → V₁ = ${M2} × ${V2} ÷ ${M1} = ${sf(V1)} L.`,`${LRI(`M₁V₁ = M₂V₂ → V₁ = ${M2} × ${V2} ÷ ${M1} = ${sf(V1)} L`)}.`]}},
  ()=>{const S1=pick([0.5,0.85,1.2,2.0]),P1=pick([1,2,4]),P2=pick([2,3,5,0.5].filter(x=>x!==P1)),S2=S1*P2/P1,opts=uniqVals(S2,[S1*P1/P2,S1,S1+P2-P1],' g/L');
@@ -443,7 +445,7 @@ function renderQ(){
  if(!curQ)return;
  const A=ar(),q=curQ.q,opts=curQ.order.map(k=>({t:q.opts[A?1:0][k],k}));
  $('#qText').textContent=q.q[A?1:0];
- $('#score').textContent=A?`النتيجة ${score} / ${tries}`:`Score ${score} / ${tries}`;
+ $('#score').textContent=A?`النتيجة ${LRI(score+' / '+tries)}`:`Score ${score} / ${tries}`;
  const box=$('#qOpts');box.innerHTML='';
  opts.forEach(o=>{
   const b=document.createElement('button');b.type='button';b.textContent=o.t;
@@ -516,7 +518,7 @@ function syncChrome(){
  /* Screen 1: Solubility */
  const sc=$('#sc');if(sc)sc.setAttribute('aria-label',tr('A beaker with 100 g of water on a hot plate. Undissolved crystals sit at the bottom.','كأس به 100 g من الماء فوق سخّان. تستقر البلورات غير الذائبة في القاع.'));
  const sg=$('#sg');if(sg)sg.setAttribute('aria-label',tr('Solubility curves: grams of solute per 100 g of water against temperature','منحنيات الذائبية: غرامات المذاب لكل 100 g من الماء مقابل درجة الحرارة'));
- const sSeed=$('#sSeed');if(sSeed)sSeed.textContent=tr('Drop a seed crystal','أسقط بلورة نواة');
+ const sSeed=$('#sSeed');if(sSeed)sSeed.textContent=tr('Drop a seed crystal','أسقط نواة تبلور');
  const sPour=$('#sPour');if(sPour)sPour.textContent=tr('Pour off the crystals','صفِّ البلورات');
  const sReset=$('#sReset');if(sReset)sReset.textContent=tr('Empty','تفريغ');
  const sGrp=$('#sSalt')?.closest('.group');if(sGrp){const h=sGrp.querySelector('h2');if(h)h.innerHTML=A?`إذابة مادة صلبة في ${BDI('100 g')} من الماء`:'Dissolve a solid in 100 g of water'}
