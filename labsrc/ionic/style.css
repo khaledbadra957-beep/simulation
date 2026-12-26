@@ -12,3 +12,34 @@
 .panel select{font:600 14px var(--data);padding:7px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--stage);color:var(--ink);width:100%}
 .key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted);margin:4px 0 0}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .btnrow{display:flex;flex-wrap:wrap;gap:6px}.btnrow .btn{padding:6px 10px}
+html body .tb-lang{font-family:Tahoma,"Noto Sans Arabic",var(--body)}
+html[lang="ar"] .tb-lang{font-family:var(--body)}
+html[lang="ar"] body,
+html[lang="ar"] :is(h1,h2,h3,p,li,dt,label,button,select,summary,.tb-tag,.rule,.note,.status,.q,.flabel){
+  font-family:Tahoma,"Noto Sans Arabic",var(--body);
+  letter-spacing:0!important;
+}
+html[lang="ar"] body,
+html[lang="ar"] :is(h2,h3,p,li,dt,label,summary,.rule,.note,.status,.q,.flabel){
+  line-height:1.65;
+}
+html[lang="ar"] .topbar h1{line-height:1.35}
+[dir="rtl"] .tb-back svg,[dir="rtl"] #exSolve svg{transform:scaleX(-1)}
+[dir="rtl"] .readouts dd{text-align:right}
+[dir="rtl"] .key i{margin-right:0;margin-left:5px}
+[dir="rtl"] .transport .btn.small svg{margin:0 0 0 5px!important}
+html[lang="ar"] #iF{direction:ltr;unicode-bidi:isolate;text-align:right}
+html[lang="ar"] #iE,html[lang="ar"] #iQ{direction:ltr;unicode-bidi:isolate;text-align:right}
+.exgrid label>span{display:inline}
+html.stage-ui[dir="rtl"] :is(.status.ok,.status.bad){padding:10px 42px 10px 12px}
+html[lang="ar"] body .lg-help>span:nth-child(2){display:none}
+html[lang="ar"] body .lg-help>.ar{color:var(--ink)}
+html[lang="ar"] body .lg-help{padding:0 8px 0 14px}
+.lg-panel,.lh-panel{direction:ltr}
+@media (max-width:860px){
+  html[lang="ar"] body .topbar{gap:6px}
+  html[lang="ar"] body .topbar .tb-space{display:none}
+  html[lang="ar"] body .topbar h1{flex:1}
+  html[lang="ar"] body .tb-lang{font-size:0}
+  html[lang="ar"] body .tb-lang::after{content:"EN";font-size:15px}
+}
