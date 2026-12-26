@@ -489,7 +489,7 @@ function renderQ(){
  const q=curQ.raw,A=ar();
  $('#qText').innerHTML=A&&q[4]?htmlLri(q[4]):escH(q[0]);
  const opts=A&&q[5]?q[5]:q[1];
- $('#score').textContent=A?`النتيجة ${score} / ${tries}`:`Score ${score} / ${tries}`;
+ $('#score').textContent=A?`النتيجة ${LRI(score+' / '+tries)}`:`Score ${score} / ${tries}`;
  const box=$('#qOpts');box.innerHTML='';
  curQ.order.forEach(k=>{
   const b=document.createElement('button');b.type='button';

@@ -221,6 +221,7 @@ html.stage-ui[dir="rtl"] :is(.status.ok,.status.bad){padding:10px 42px 10px 12px
 html[lang="ar"] body .lg-help>span:nth-child(2){display:none}
 html[lang="ar"] body .lg-help>.ar{color:var(--ink)}
 html[lang="ar"] body .lg-help{padding:0 8px 0 14px}
+html[lang="ar"] body #p-chal #score{font-family:Tahoma,"Noto Sans Arabic",var(--body)}
 .lg-panel,.lh-panel{direction:ltr}
 @media (max-width:860px){
   html[lang="ar"] body .topbar{gap:6px}
@@ -795,7 +796,7 @@ function renderQ(){
  const q=curQ.raw,A=ar();
  $('#qText').innerHTML=A&&q[4]?htmlLri(q[4]):escH(q[0]);
  const opts=A&&q[5]?q[5]:q[1];
- $('#score').textContent=A?`النتيجة ${score} / ${tries}`:`Score ${score} / ${tries}`;
+ $('#score').textContent=A?`النتيجة ${LRI(score+' / '+tries)}`:`Score ${score} / ${tries}`;
  const box=$('#qOpts');box.innerHTML='';
  curQ.order.forEach(k=>{
   const b=document.createElement('button');b.type='button';
