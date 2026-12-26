@@ -12,7 +12,7 @@
     '.sa iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.sa .sa-w{position:absolute;inset:80px 16px auto;text-align:center;margin:0;font:400 16px/1.5 var(--body)}' +
     '.sa .sa-x{position:absolute;width:auto!important;margin:0!important;top:8px;right:14px;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:88px;height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--border-strong,#768791);background:var(--surface,#fff);color:var(--ink,#13232B);font:700 15px/1 var(--body);cursor:pointer}' +
     '@media (max-width:859px){.sa{width:100vw;height:100dvh;border:0;border-radius:0}}@media print{.sa-btn{display:none!important}}';
-  function arabic() { return root.lang === 'ar' || !!document.querySelector('.screen:not([hidden]) .panel[dir="rtl"], .screen:not([hidden])[dir="rtl"], main[dir="rtl"]'); }
+  function arabic() { return (window.PageLang ? PageLang.ar() : root.lang === 'ar') || !!document.querySelector('.screen:not([hidden]) .panel[dir="rtl"], .screen:not([hidden])[dir="rtl"], main[dir="rtl"]'); }
   function dark() { var t = root.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
   function open() {
     var ar = arabic(), was = D && D.dataset.ar, tag = document.querySelector('.tb-tag');
@@ -31,7 +31,8 @@
     var s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s);
     var b = document.createElement('button'); b.type = 'button'; b.className = 'sa-btn'; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-label', 'Solve any exercise / حُلّ أي تمرين'); b.title = 'Solve any exercise';
     b.innerHTML = '<i aria-hidden="true" dir="ltr">x=?</i><span></span>'; b.onclick = open;
-    var say = function () { b.lastChild.textContent = root.lang === 'ar' ? 'حُلّ' : 'Solve'; }; say(); new MutationObserver(say).observe(root, { attributes: true, attributeFilter: ['lang'] }); nav.insertBefore(b, nav.querySelector('.btn-reset') || nav.querySelector('.lg-btn')); return true;
+    b.lastChild.textContent = 'Solve';   // lab-guide.js (PageLang) makes it Arabic when the lab is in Arabic
+    nav.insertBefore(b, nav.querySelector('.btn-reset') || nav.querySelector('.lg-btn')); return true;
   }
   window.SolveAll = { open: open, close: close, label: label };
   var n = 0; if (window.HTMLDialogElement) (function wait() { if (!place() && n++ < 40) setTimeout(wait, 250); })();

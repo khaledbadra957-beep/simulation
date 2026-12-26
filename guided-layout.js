@@ -19,7 +19,7 @@ window.GuidedLayout = {
         <h3 class="gl-compare-title"></h3><div class="gl-presets"></div>
         <details><summary></summary><div class="gl-adjust"></div></details>
       </section></div>
-      <section class="gl-explain"><h3></h3><p></p><output dir="ltr" aria-live="off"></output></section>
+      <section class="gl-explain"><h3 aria-level="2" role="heading"></h3><p></p><output dir="ltr" aria-live="off"></output></section>
       <dialog class="gl-dialog"><div class="gl-sheet-head"><b></b><button type="button" data-gl="close"></button></div></dialog>`;
     const find = selector => layout.querySelector(selector);
     const button = name => find('[data-gl="'+name+'"]');

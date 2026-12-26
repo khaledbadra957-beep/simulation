@@ -116,7 +116,7 @@
     '.lg-flow .t{font:600 13px ui-monospace,monospace;opacity:.75;grid-row:span 2}' +
     '.lg-mis{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px}' +
     '.lg-mis small{display:block;opacity:.75}' +
-    '.lg-watch{list-style:none;padding-left:0}.lg-watch li{border-left:4px solid #D98A00;padding:4px 0 4px 10px}.lg-watch li b{color:#B36B00;font-size:.82em;letter-spacing:.04em;text-transform:uppercase;display:block}' +
+    '.lg-watch{list-style:none;padding-left:0}.lg-watch li{border-left:4px solid #D98A00;padding:4px 0 4px 10px}.lg-watch li b{color:#8A5200;font-size:.82em;letter-spacing:.04em;text-transform:uppercase;display:block}' +
     '[data-theme="dark"] .lg-watch li b,.dark .lg-watch li b{color:#F2B84B}@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .lg-watch li b{color:#F2B84B}}' +
     '.lg-ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:5px}' +
     '.lg-pres{align-self:flex-start;border:1.5px solid #0A6A88;background:none;color:inherit;border-radius:9px;padding:8px 12px;font:700 14px var(--body,system-ui);cursor:pointer}' +
@@ -416,17 +416,17 @@
       tb.insertBefore(tourBtn, fsB || null);
     }
     function tourSteps() {
-      var vis = function (sel) { return Array.prototype.filter.call(document.querySelectorAll(sel), function (e) { var r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && !e.closest('[hidden]'); }); };
+      var T = PageLang.t, vis = function (sel) { return Array.prototype.filter.call(document.querySelectorAll(sel), function (e) { var r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && !e.closest('[hidden]'); }); };
       var g = vis('.screen:not([hidden]) .panel > .group')[0], gh = g && g.querySelector('h2'), pb = vis('.screen:not([hidden]) .transport .btn.primary')[0];
-      var st = [{ el: function () { return vis('.screen:not([hidden]) .scene')[0] || vis('.screen:not([hidden]) .solo-in')[0]; }, title: 'The experiment', text: 'Everything you change shows up here. Click or drag what you see.' }];
-      (LAB.tour || []).forEach(function (q) { st.push(q); });
-      if (g) st.push({ el: g, title: gh ? gh.textContent.trim() : 'Controls', text: 'Change one thing at a time, then look at the experiment again.' });
-      if (pb) st.push({ el: pb, title: 'Run it', text: 'Press “' + pb.textContent.trim() + '” to run the experiment.' });
-      st.push({ el: '.lg-nav .scr', title: 'Screens', text: 'Intro is the simplest. Each screen adds a little more. Home shows them all.' });
-      st.push({ el: '.lg-nav .btn-reset', title: 'Reset', text: 'Puts this screen back to the start.' });
-      if (document.querySelector('.sa-btn')) st.push({ el: '.lg-nav .sa-btn', title: 'Solve', text: 'Type an exercise from any topic. The solver shows the answer and every step.' });
-      st.push({ el: '.lg-nav .lg-btn', title: 'Guide', text: 'The big idea, things to try, key words and questions. Teachers can print a worksheet from here.' });
-      st.push({ el: '[data-tool="theme"]', title: 'Light or dark', text: 'Dark is easier on the eyes in a dim room. Every lab remembers your choice.' });
+      var st = [{ el: function () { return vis('.screen:not([hidden]) .scene')[0] || vis('.screen:not([hidden]) .solo-in')[0]; }, title: T('The experiment'), text: T('Everything you change shows up here. Click or drag what you see.') }];
+      (LAB.tour || []).forEach(function (q) { st.push(Object.assign({}, q, { title: T(q.title), text: T(q.text) })); });
+      if (g) st.push({ el: g, title: gh ? gh.textContent.trim() : T('Controls'), text: T('Change one thing at a time, then look at the experiment again.') });
+      if (pb) st.push({ el: pb, title: T('Run it'), text: PageLang.ar() ? 'اضغط «' + pb.textContent.trim() + '» لتشغيل التجربة.' : 'Press “' + pb.textContent.trim() + '” to run the experiment.' });
+      st.push({ el: '.lg-nav .scr', title: T('Screens'), text: T('Intro is the simplest. Each screen adds a little more. Home shows them all.') });
+      st.push({ el: '.lg-nav .btn-reset', title: T('Reset'), text: T('Puts this screen back to the start.') });
+      if (document.querySelector('.sa-btn')) st.push({ el: '.lg-nav .sa-btn', title: T('Solve'), text: T('Type an exercise from any topic. The solver shows the answer and every step.') });
+      st.push({ el: '.lg-nav .lg-btn', title: T('Guide'), text: T('The big idea, things to try, key words and questions. Teachers can print a worksheet from here.') });
+      st.push({ el: '[data-tool="theme"]', title: T('Light or dark'), text: T('Dark is easier on the eyes in a dim room. Every lab remembers your choice.') });
       return st;
     }
     function runTour() { if (!window.Tour) return; if (document.querySelector('.lg-home')) setScreen(ids[0]); setTimeout(function () { Tour.start(tourSteps(), { key: 'lab:' + stem }); }, 60); }
@@ -434,7 +434,7 @@
     LAB.startTour = runTour;
     var tj = document.createElement('script'); tj.src = 'tour.js'; tj.onload = function () {
       // offer the tour once, after the first screen opens
-      var tryOffer = function () { if (document.querySelector('.lg-home') || !tourBtn) return false; Tour.offer({ key: 'lab:' + stem, near: tourBtn, corner: true, title: 'New to this lab?', text: 'A 30-second tour shows what each part does.', start: runTour }); return true; };
+      var tryOffer = function () { if (document.querySelector('.lg-home') || !tourBtn) return false; Tour.offer({ key: 'lab:' + stem, near: tourBtn, corner: true, title: PageLang.t('New to this lab?'), text: PageLang.t('A 30-second tour shows what each part does.'), start: runTour }); return true; };
       if (!tryOffer()) { var iv = setInterval(function () { if (tryOffer()) clearInterval(iv); }, 800); setTimeout(function () { clearInterval(iv); }, 120000); }
     }; document.head.appendChild(tj);
     window.addEventListener('hashchange', function () { var h = (location.hash || '').slice(1); if (ids.indexOf(h) >= 0 && root.getAttribute('data-screen') !== h) setScreen(h, false); });
@@ -759,7 +759,7 @@
   var TAGS = '.lock,.tag,.badge,.chip';
   function textOf(o) {
     if (o.querySelector(TAGS)) { var c = o.cloneNode(true); [].forEach.call(c.querySelectorAll(TAGS), function (e) { e.remove(); }); return c.textContent || ''; }
-    return (o.innerText != null && o.offsetParent !== null ? o.innerText : o.textContent) || '';
+    return (o.innerText != null && o.offsetParent !== null ? o.innerText : '') || o.textContent || '';   // inside a closed "More settings" innerText is empty
   }
   function tagOf(o) { var t = o.querySelector(TAGS); return t ? t.textContent.trim() : ''; }
   function pillFor(r) {
@@ -1202,6 +1202,7 @@
     '.lg-help.lg-float{width:auto!important;position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 52px);z-index:59;box-shadow:0 4px 14px rgba(0,0,0,.18);align-self:auto;margin:0}' +
     '.lg-help:hover{border-color:var(--accent,#0A6A88)}.lg-help:focus-visible,.lh-x:focus-visible{outline:3px solid #F59E5B;outline-offset:2px}' +
     '@media (any-pointer:coarse){.lg-help{min-height:44px}}' +
+    '@media (max-width:860px){.lg-help.lg-float{position:static;display:flex;width:max-content!important;margin:4px 16px 16px;box-shadow:none}}' +
     '@media (max-width:860px),(max-height:560px){.stage-ui .screen>.panel>.lg-help,.stage-ui .screen>.lg-help{order:3}}' +
     '.lh-back{position:fixed;inset:0;z-index:90;background:rgba(10,20,26,.5)}' +
     '.lh-panel{position:fixed;z-index:91;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--surface,#fff);color:var(--ink,#13232B);border:1px solid var(--line,#D3DAD4);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.35);padding:16px 18px 18px;font-family:var(--body,system-ui,sans-serif)}' +
@@ -1290,4 +1291,78 @@ document.documentElement.classList.remove('lg-wait');
   'use strict';
   if (window.SolveAll) return;
   var s = document.createElement('script'); s.src = 'solve-all.js'; document.head.appendChild(s);
+})();
+
+/* The shared bars speak the language of the lab.
+   A lab is in Arabic when <html lang="ar">, when <html data-lab-lang="ar">, or when the title in its top bar is Arabic.
+   Then the words this site writes itself (top bar, bottom bar, Home, tour, "New to this lab?") are Arabic too.
+   Only the exact English words below are changed, so a lab that writes its own Arabic keeps it.
+   Other shared files use PageLang.ar() and PageLang.t('English words'). */
+(function () {
+  'use strict';
+  if (window.PageLang) return;
+  var root = document.documentElement, AR = {
+    'Home': 'الرئيسية', 'Reset': 'إعادة الضبط', 'Guide': 'الدليل', 'Solve': 'حُلّ', 'Tour': 'جولة', 'Full screen': 'ملء الشاشة', 'Exit': 'خروج', 'Exit full screen': 'الخروج من ملء الشاشة', 'Dark': 'داكن', 'Light': 'فاتح',
+    'Dark mode': 'الوضع الداكن', 'Light mode': 'الوضع الفاتح', 'Screens': 'الشاشات', 'Home screen': 'الشاشة الرئيسية', 'Lab guide': 'دليل المختبر', 'Take a tour of this lab': 'جولة في هذا المختبر', 'All simulations': 'جميع المختبرات',
+    '← All simulations': '→ جميع المختبرات', 'Solve any exercise': 'حُلّ أي تمرين', 'Solve any exercise / حُلّ أي تمرين': 'حُلّ أي تمرين',
+    'New to this lab?': 'هل هذا المختبر جديد عليك؟', 'A 30-second tour shows what each part does.': 'جولة من 30 ثانية تعرّفك بكل جزء.', 'Show me': 'أرني', 'No thanks': 'لا، شكرًا', 'Take the tour?': 'هل تريد الجولة؟',
+    'Skip tour': 'تخطَّ الجولة', 'Back': 'السابق', 'Next': 'التالي', 'Done': 'إنهاء', 'Do it for me': 'نفّذها عني', 'Done.': 'تمّ.',
+    'The experiment': 'التجربة', 'Everything you change shows up here. Click or drag what you see.': 'كل ما تغيّره يظهر هنا. انقر على ما تراه أو اسحبه.',
+    'Controls': 'أدوات التحكم', 'Change one thing at a time, then look at the experiment again.': 'غيّر شيئًا واحدًا في كل مرة، ثم انظر إلى التجربة من جديد.',
+    'Run it': 'شغّل التجربة', 'Intro is the simplest. Each screen adds a little more. Home shows them all.': 'شاشة المقدمة هي الأسهل، وكل شاشة تضيف القليل. تعرض «الرئيسية» الشاشات كلها.',
+    'Puts this screen back to the start.': 'يعيد هذه الشاشة إلى البداية.', 'Type an exercise from any topic. The solver shows the answer and every step.': 'اكتب تمرينًا من أي موضوع، ويعرض لك الحل الإجابة وكل خطوة.',
+    'The big idea, things to try, key words and questions. Teachers can print a worksheet from here.': 'الفكرة الرئيسة وتجارب مقترحة ومفردات وأسئلة. ويستطيع المعلّم طباعة ورقة عمل من هنا.',
+    'Light or dark': 'فاتح أو داكن', 'Dark is easier on the eyes in a dim room. Every lab remembers your choice.': 'الوضع الداكن أريح للعين في الغرفة المعتمة. وتتذكر كل المختبرات اختيارك.',
+    /* the labs' own tour steps (LAB.tour): many labs use the same ones */
+    'The story': 'القصة', 'Press Next to follow the lab scene by scene.': 'اضغط «التالي» لتتابع المختبر مشهدًا بعد مشهد.', 'Press Next to follow the forces scene by scene.': 'اضغط «التالي» لتتابع القوى مشهدًا بعد مشهد.',
+    'Press Next to follow the motion scene by scene.': 'اضغط «التالي» لتتابع الحركة مشهدًا بعد مشهد.', 'Press Next to follow the cart scene by scene.': 'اضغط «التالي» لتتابع العربة مشهدًا بعد مشهد.',
+    'Camera': 'الكاميرا', 'Watch from the side, zoom in, or ride along.': 'شاهد من الجانب، أو كبّر المشهد، أو رافِق الجسم.', 'Watch from the side, zoom in, or switch view.': 'شاهد من الجانب، أو كبّر المشهد، أو غيّر زاوية الرؤية.',
+    'Watch from the side, zoom in, or follow the motion where available.': 'شاهد من الجانب، أو كبّر المشهد، أو تابع الحركة إن كان ذلك متاحًا.', 'Observer, Zoom in, or ride in the cart.': 'شاهد من بعيد، أو كبّر المشهد، أو اركب العربة.',
+    'Guided scenes': 'مشاهد موجَّهة', 'Choose a starting point.': 'اختر نقطة البداية.', 'Choose Next for another investigation.': 'اضغط «التالي» لتجربة أخرى.', 'Select Next to explore each change.': 'اضغط «التالي» لتستكشف كل تغيير.',
+    'Try it': 'جرّب بنفسك', 'Change one value. Watch the diagram.': 'غيّر قيمة واحدة وراقب الرسم.', 'Change one value. Watch the circuit.': 'غيّر قيمة واحدة وراقب الدائرة.', 'Use these controls below the diagram.': 'استخدم أدوات التحكم أسفل الرسم.',
+    'Book examples': 'أمثلة الكتاب', 'Choose a circuit to investigate.': 'اختر دائرة لتدرسها.', 'Your view': 'طريقة العرض', 'Pause or switch between 2D and 3D.': 'أوقف الحركة مؤقتًا، أو بدّل بين العرض ثنائي الأبعاد والعرض ثلاثي الأبعاد.',
+    'Tap a part': 'المس جزءًا', 'Choose a part to see what it does.': 'اختر جزءًا لترى وظيفته.', 'Tap or turn': 'المس أو أدر', 'Explore': 'استكشف',
+    'Tap parts of the 2D molecules to see what they are or change them, or turn the 3D model.': 'المس أجزاء الجزيئات في الرسم ثنائي الأبعاد لتعرف ما هي أو لتغيّرها، أو أدر النموذج ثلاثي الأبعاد.',
+    'Tap any part of the drawing or 3D model to see what it means or change it.': 'المس أي جزء من الرسم أو من النموذج ثلاثي الأبعاد لتعرف معناه أو لتغيّره.', 'Drag the round handles on 2D screens or turn the 3D scene.': 'اسحب المقابض الدائرية في الشاشات ثنائية الأبعاد، أو أدر المشهد ثلاثي الأبعاد.',
+    'More settings': 'إعدادات أخرى', 'Open the controls and see the steps.': 'افتح أدوات التحكم وشاهد الخطوات.', 'Open More settings for extra views and backup controls.': 'افتح «إعدادات أخرى» لترى طرق عرض أخرى وأدوات إضافية.',
+    'Open More settings for presets and how to calculate.': 'افتح «إعدادات أخرى» لترى أمثلة جاهزة وطريقة الحساب.', 'Open More settings for backup sliders and how to calculate.': 'افتح «إعدادات أخرى» لترى منزلقات إضافية وطريقة الحساب.',
+    'Choose': 'اختر', 'Pick a strong or weak acid or base.': 'اختر حمضًا قويًا أو ضعيفًا، أو قاعدة قوية أو ضعيفة.', 'Concentration': 'التركيز', 'Each step of ×10 in concentration moves a strong acid by one pH unit.': 'كلما تغيّر التركيز 10 مرات، تغيّر الرقم الهيدروجيني للحمض القوي وحدة واحدة.',
+    'Step by step': 'خطوة خطوة', 'Weigh, read the water, drop the metal in, read again.': 'زِن القطعة، واقرأ مستوى الماء، وأسقط الفلز فيه، ثم اقرأ المستوى من جديد.', 'Density': 'الكثافة', 'Density = mass ÷ volume. Compare it with the table to name the metal.': 'الكثافة = الكتلة ÷ الحجم. قارنها بالجدول لتعرف اسم الفلز.',
+    'Choose a formula': 'اختر صيغة', 'The rules give some oxidation numbers; the last one makes the total equal the charge.': 'تعطي القواعد بعض أعداد التأكسد، ويُحسب العدد الأخير ليصبح المجموع مساويًا للشحنة.', 'The rules': 'القواعد', 'Each rule used is listed in order.': 'تظهر كل قاعدة مستخدمة بالترتيب.',
+    'Heat it': 'سخّن', 'Start the heater and watch the particles and the curve.': 'شغّل السخّان وراقب الجسيمات والمنحنى.', 'The heating curve': 'منحنى التسخين', 'Flat parts are phase changes: the energy breaks forces instead of raising the temperature.': 'الأجزاء الأفقية هي تغيّرات في الحالة: تتغلب الطاقة على قوى التجاذب بدلًا من أن ترفع درجة الحرارة.'
+  }, EN = {}, now = null, queued = false, k;
+  /* the subject and the grade beside the title */
+  [['Physics', 'الفيزياء'], ['Chemistry', 'الكيمياء'], ['Science', 'العلوم']].forEach(function (q) {
+    ['7', '8', '9', '10', '11', '12', '11–12', '10–12'].forEach(function (g) { AR[q[0] + ' · G' + g] = q[1] + (g === '11–12' ? ' · الصفان ' : g.length > 2 ? ' · الصفوف ' : ' · الصف ') + g; }); });
+  for (k in AR) if (!EN[AR[k]] || k.length < EN[AR[k]].length) EN[AR[k]] = k;
+  EN['حُلّ أي تمرين'] = 'Solve any exercise / حُلّ أي تمرين';
+  function title() { return document.querySelector('.topbar h1'); }
+  function ar() { var h = title(); return root.lang === 'ar' || root.getAttribute('data-lab-lang') === 'ar' || !!(h && /[\u0621-\u064a]{2}/.test(h.textContent)); }
+  function here() { return ar() || !!document.querySelector('.screen:not([hidden]) .panel[dir="rtl"],.screen:not([hidden])[dir="rtl"],main[dir="rtl"]'); }   // also true when only the story on this screen is in Arabic
+  function t(s) { return here() && AR[s] || s; }
+  function names() {   // a language button is read in its own language
+    [].forEach.call(document.querySelectorAll('button'), function (b) { var s = b.textContent.trim(), l = /^(عربي|العربية|ع)$/.test(s) ? 'ar' : s === 'English' || s === 'EN' ? 'en' : ''; if (l && b.lang !== l) b.lang = l; });
+  }
+  function swap() {
+    names();
+    queued = false; var on = ar(), M = on ? AR : EN, had = now; now = on;
+    root.toggleAttribute('data-bars-rtl', on);   // site.css: the top and bottom bars start on the right on every screen of an Arabic lab
+    if (!on && !had) return;   // an English page that was never Arabic: nothing to do
+    [].forEach.call(document.querySelectorAll('.topbar .tb-back,.topbar .tb-tag,.topbar .tb-btn,.lg-nav,.lg-nav .ph.home,.lg-nav .btn-reset,.lg-nav .sa-btn,.lg-nav .lg-btn,.lg-home .back,.tour-offer'), function (e) {
+      if (e.className === 'tour-offer') { e.dir = on ? 'rtl' : 'ltr'; e.lang = on ? 'ar' : 'en'; }
+      ['aria-label', 'title'].forEach(function (a) { var v = e.getAttribute(a); if (v && M[v] && M[v] !== v) e.setAttribute(a, M[v]); });
+      if (e.classList.contains('lg-nav')) return;
+      var w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) { var v = n.nodeValue.trim(); if (v && M[v] && M[v] !== v) n.nodeValue = M[v]; }
+    });
+  }
+  function later() { if (!queued) { queued = true; setTimeout(swap, 0); } }
+  window.PageLang = { ar: here, t: t, sync: swap };
+  function start() {
+    document.addEventListener('click', later); later();
+    var ob = new MutationObserver(later), tb = document.querySelector('.topbar'); ob.observe(root, { attributes: true, attributeFilter: ['lang', 'data-lab-lang', 'data-theme'] });
+    if (tb) ob.observe(tb, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['aria-label'] });
+    new MutationObserver(function (m) { for (var i = 0; i < m.length; i++) for (var j = 0; j < m[i].addedNodes.length; j++) { var n = m[i].addedNodes[j]; if (n.nodeType === 1 && /lg-(nav|home|btn)/.test(n.className)) { if (/lg-nav/.test(n.className)) ob.observe(n, { childList: true, characterData: true, subtree: true }); later(); } } }).observe(document.body, { childList: true });
+    var nv = document.querySelector('.lg-nav'); if (nv) ob.observe(nv, { childList: true, characterData: true, subtree: true }); later();
+  }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
