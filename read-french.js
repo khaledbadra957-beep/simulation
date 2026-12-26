@@ -290,7 +290,8 @@ agissant = acting
 agir = act
 exerce une force = pushes with a force
 (?:faut-il |doit-on |doit-il )?exercer = is required
-exercee?s?(?: sur| par)? = that acts on
+exercee?s?(?: sur)? = that acts on
+exercee par|exercees par|exerce par|exerces par = by
 exerce-t-il|exerce-t-elle|exerce = exerts
 exercent = exert
 subit|subie? par = feels
@@ -834,7 +835,7 @@ voltage maximale?|voltage maximum = maximum voltage
 tension efficace|voltage efficace|valeur efficace de la tension|valeur efficace = effective voltage
 intensite maximale|courant maximal = maximum current
 intensite efficace|courant efficace = effective current
-alternatif|sinusoidale? = AC
+alternatif|alternative(?! sinus)|sinusoidale? = AC
 generateur alternatif|alternateur = AC generator
 recue?s?|fournie?s?|delivree?s? = 
 puissance dissipee|puissance dissipee par effet joule = power
@@ -1179,6 +1180,120 @@ condition = condition
 serie = series
 le long (?:de la|du|d'une?) = along the
 peut|peuvent|doit|doivent = can
+/ words of the official exams
+montrer que|montrez que|montrer alors que|en deduire que|deduire que|verifier que|verifiez que|prouver que = show that
+la surface libre(?= (?:de l'eau|du liquide|de la mer|du))|sous la surface libre de = the surface
+sous la surface libre de l'eau de mer = below the surface of the sea water
+sous la surface libre de l'eau = below the surface of the water
+extremite libre|extremite inferieure = free end
+longueur a vide|longueur initiale = natural length
+de longueur a vide = of natural length
+(?:en appliquant |d'apres |selon |en utilisant )?la loi de hooke = using Hooke's law
+(?:en appliquant |d'apres |selon |en utilisant )?la loi d'ohm = using Ohm's law
+(?:en appliquant |d'apres |selon |en utilisant )?(?:le principe|la loi) d'archimede = using Archimedes' principle
+naviguer?|flotte immobile = moves
+capteur = sensor
+affiche|indique alors|affiche alors = reads
+affichent|indiquent = read
+traverse(?= .(?:r|l|d)\\d) = flows through
+qui traverse|traversant|qui parcourt|parcourant|qui circule dans = through
+traversee? par = carries
+un courant d'intensite|courant d'intensite|d'un courant d'intensite = a current
+intensite(?= \w{1,3}\d? du courant) = strength
+l'intensite \w{0,2}\d? ?du courant|intensite \w{0,2}\d? ?du courant = the current
+intensite maximale du courant|intensite maximale = maximum current
+du courant principal|courant principal = main current
+intensite de la poussee d'archimede|valeur de la poussee d'archimede|poussee d'archimede = buoyant force
+completement immergee? dans|totalement immergee? dans|entierement immergee? dans|immergee? completement dans|immergee? totalement dans|immergee? entierement dans|immergee? dans = submerged in
+immergee? = submerged
+force pressante = force
+surface d'aire = area
+pouvant (?:traverser|circuler dans|passer dans) = that can pass through
+supportee? par|que peut supporter = that can be taken by
+puissance maximale = maximum power
+valeur maximale = maximum value
+valeur minimale = minimum value
+portant l'inscription|portant les inscriptions|portant les indications|porte les indications|porte l'inscription|porte les inscriptions|portant l'indication = marked
+les indications suivantes|l'indication suivante|les inscriptions suivantes = the values
+sur sa plaque signaletique|sur la plaque signaletique|plaque signaletique = on its label
+il lit|on lit = it reads
+brille|eclaire = glows
+fonctionnement normal|en fonctionnement normal|fonctionne normalement|fonctionnent normalement = normal use
+pour un fonctionnement normal de = in
+pendant un fonctionnement normal de = in
+fonctionne pendant|fonctionne durant = is used for
+assimilable a|assimilee? a|se comporte comme|equivalente? a = the same as
+boulanger|boulangere|menagere|proprietaire|locataire|technicien|electricien|plongeur sous-marin = person
+achete = buys
+a raison de = for
+heures = hours
+par mois|mensuelle|mensuel = per month
+intensite du courant principal|courant principal = main current
+principale? = main
+somme mensuelle a payer|somme a payer|montant mensuel a payer|montant a payer|facture mensuelle|facture a payer|facture = cost
+tension du secteur|tension du reseau = supply voltage
+aux bornes d'une prise de la maison|aux bornes d'une prise|a une prise de courant = 
+(?:groupes|groupees|montes|montees|associes|associees|relies|reliees) en serie = connected in series
+(?:groupes|groupees|montes|montees|associes|associees|relies|reliees) en (?:derivation|parallele) = connected in parallel
+de resistances respectives|de resistances(?= r\\d) = of resistances
+fait de la plongee|pratique la plongee|plonge(?= dans) = dives
+plongee?s? entierement dans|entierement plongee?s? dans|plongee?s? totalement dans = submerged in
+eau douce = fresh water
+eau salee = salt water
+surface libre = surface
+oreille = ear
+chauffe-eaux? = heater
+consommateur|consommatrice|client = person
+utilisateur|usager = person
+contact = contact
+remplie? de|remplie? du|remplie? d' = filled with
+helium = helium
+(?:en appliquant |d'apres |selon |en utilisant )?la loi d'additivite des (?:tensions|intensites) = using the sum law
+rhéostat|rheostat = rheostat
+secteur = mains
+reservoir|vase = tank
+lac = lake
+prix moyen|prix = price
+du kwh|d'un kwh|de 1 kwh = of one kWh
+le conducteur ohmique equivalent a|la resistance equivalente a = the equivalent resistance of
+resistance (?:re|req|r) du conducteur ohmique equivalent a|resistance du conducteur ohmique equivalent a = equivalent resistance of
+alimentee? sous(?: une)? tension(?: alternative)?(?: sinusoidale)?(?: de valeur efficace)? = connected to a voltage of
+installation = circuit
+domestique|menagere = home
+sinusoidale|alternative sinusoidale = AC
+support fixe = support
+fixe = fixed
+constitue|constituent = is
+comporte|comprend = has
+au repos a l'equilibre|a l'equilibre|en equilibre stable = at rest
+etat d'equilibre = rest
+verticale? = vertical
+sous-marin = submarine
+sas = room
+porte = door
+supposee?s? = 
+negligeable = negligible
+sommet = top
+homogene = uniform
+cylindrique|cubique|spherique|rectangulaire = shaped
+base = base
+de cote = with side
+ampoule = lamp
+appareils? electriques?|appareils? electromenagers? = devices
+electrique = electric
+dispositif = device
+totale? = total
+fer a repasser = iron
+seche-cheveux = hair dryer
+refrigerateur|televiseur|climatiseur|aspirateur|lave-linge|machine a laver = appliance
+durant = for
+image nette|une image nette = image
+ecran = screen
+grandeur|taille = height
+centre optique = center
+perpendiculairement a l'axe optique|perpendiculaire a l'axe optique|perpendiculairement a l'axe principal = 
+axe optique|axe principal = axis
+de la lentille a l'image|entre la lentille et l'image = between the lens and the image
 `;
   const UNIT = [['metres? par seconde(?: au)? carree?|metres? par seconde par seconde', 'm/s²'], ['metres? par seconde', 'm/s'], ['kilometres? (?:par|a l\')\\s?heure', 'km/h'], ['radians? par seconde(?: au)? carree?', 'rad/s²'], ['radians? par seconde', 'rad/s'], ['kilogrammes? par metre cube', 'kg/m³'], ['grammes? par centimetre cube', 'g/cm³'], ['grammes? par litre', 'g/L'], ['moles? par litre', 'mol/L'], ['newtons? par metre', 'N/m'], ['newtons? par kilogramme', 'N/kg'], ['newtons? metres?', 'N·m'],
     ['metres? cubes?', 'm³'], ['metres? carres?', 'm²'], ['centimetres? cubes?', 'cm³'], ['centimetres? carres?', 'cm²'], ['kilowatts?[ -]?heures?', 'kWh'], ['kilometres?', 'km'], ['centimetres?', 'cm'], ['millimetres?', 'mm'], ['metres?', 'm'], ['kilogrammes?|kilos?', 'kg'], ['grammes?', 'g'], ['tonnes?', 't'], ['secondes?', 's'], ['minutes?', 'min'], ['heures?', 'h'], ['jours?', 'days'], ['ans?|annees?', 'years'], ['litres?', 'L'], ['millilitres?', 'mL'], ['newtons?', 'N'], ['kilonewtons?', 'kN'], ['joules?', 'J'], ['kilojoules?', 'kJ'], ['watts?', 'W'], ['kilowatts?', 'kW'], ['volts?', 'V'], ['amperes?', 'A'], ['milliamperes?', 'mA'], ['ohms?', 'Ω'], ['hertz', 'Hz'], ['pascals?', 'Pa'], ['degres? celsius', '°C'], ['degres?', '°'], ['teslas?', 'T'], ['coulombs?', 'C'], ['farads?', 'F'], ['moles?', 'mol'], ['tours?\\/min|tr\\/min', 'rpm'], ['tours?\\/s|tr\\/s', 'Hz']];
@@ -1193,23 +1308,24 @@ peut|peuvent|doit|doivent = can
 
   /* ---------- is it French? ---------- */
   const FR = /^(?:un|une|le|la|les|l|des|du|de|d|et|est|sont|dans|avec|sur|pour|par|qui|que|quel|quelle|quels|quelles|calculer|calcule|calculez|trouver|trouvez|determiner|determinez|deduire|donner|combien|au|aux|en|son|sa|ses|cette|ce|il|elle|se|vitesse|masse|onde|poids|longueur|si|sachant|on|pendant|puis|sans|vers|entre|hauteur|rayon|chaleur|travail|puissance|resistance)$/, STRONG = /^(?:quel|quelle|calculer|calculez|trouver|trouvez|determiner|combien|equilibrer|deduire|donner)$/, EN = /^(?:the|of|is|are|what|how|an|and|with|to|from|at|it|its|does|do|find|in|for|that|by|has|was|on)$/;
-  function isFrench(t) { let f = 0, e = 0; (t.toLowerCase().match(/[a-zà]+/g) || []).forEach(w => { if (STRONG.test(w)) f += 2; else if (FR.test(w)) f++; if (EN.test(w)) e++; if (w === 'à') f += 2; }); return f >= 2 && f > e; }
+  function isFrench(t) { let f = 0, e = 0; (t.replace(/\([A-Z]['′]?\d?\)/g, ' ').replace(/\bL\b(?!['’])/g, ' ').toLowerCase().match(/[a-zà]+/g) || []).forEach(w => { if (STRONG.test(w)) f += 2; else if (FR.test(w)) f++; if (EN.test(w)) e++; if (w === 'à') f += 2; }); return f >= 2 && f > e; }
 
   /* the word after "calculer la …" is what the question asks: it must be known. And words that mean: look at a picture, explain, say where to */
   const ASKED = /(?:calcul|determin|trouv|dedui|donn|cherch|evalu|estim|indiqu|quel)\w*(?: est| sont)? (?:le |la |les |l'|un |une |son |sa |ses |leur )?$/i;
-  const LOOK = /\b(?:figure|schema|graph\w*|courbes?|tableau|documents?|oscillogrammes?|ci-contre|ci-dessous|pourquoi|montrer|montrez|verifier|justifi\w+|comparer|expliquer|nature|role|litterale?|vraie?s?|fausse?s?|ces forces|quelle est la direction|quel est le sens|direction et le sens|choisir|completer|tracer|representer|construire)\b/i;
+  const LOOK = /\b(?:figure|schema|graph\w*|courbes?|tableau|documents?|oscillogrammes?|ci-contre|ci-dessous|pourquoi|montrer(?! (?:alors )?que)|montrez(?! que)|verifier(?! que)|justifi\w+|comparer|expliquer|nature|role|litterale?|vraie?s?|fausse?s?|ces forces|quelle est la direction|quel est le sens|direction et le sens|choisir|completer|tracer|representer|construire)\b/i;
   /* a part of a quantity, "times", "%" or "not": easy to read wrongly, so the student always checks */
   const CARE = /\b(?:tiers|quarts?|moitie|demie?(?!-vie)|double|triple|quadruple|cinquieme|dixieme(?! pres)|multiplie|divise|fois (?:plus|moins|la|le|sa|son)|respectivement|successivement|et (?:celles?|celui|ceux)|de plus que|de moins que)\b|\d ?% (?:de|du)\b|\b(?:ne |n')(?!(?:change|varie|pese) )[^.?]{0,30}\b(?:pas|plus|jamais)\b/i;
   const OF = /^ (?:de la|du|de l'|des|de sa|de son|de cette|de ce) ?(?:distance|vitesse|hauteur|masse|longueur|temps|duree|volume|energie|trajet|parcours|force|pression|tension|resistance|chaleur|charge|poids|valeur|periode|frequence|acceleration|quantite)/i;
   const QTY = /^(?:mass|speed|velocity|weight|force|length|radius|diameter|height|depth|width|distance|time|area|volume|pressure|temperature|angle|power|energy|work|heat|density|current|voltage|tension|resistance|capacitance|charge|frequency|period|wavelength|field|acceleration|deceleration|constant|torque|inertia|efficiency|momentum|impulse|concentration|molarity|emf|friction|amplitude|value|displacement|reading|index|refraction|pull|coefficient|altitude|flux|pH|function|potential|difference|ice|rate|curvature|incidence|end|is|and|or|that|total)$/;
   function translate(text) {
     if (/[\u0600-\u06ff]/.test(text)) return null; let t = fold(String(text)); if (!isFrench(t)) return null; const unknown = [];
+    t = t.replace(/\bchauffe-eaux?\b/gi, 'rechaud');
     /* numbers and units as French books write them: 3,05 · 3.10⁸ · 5.10^-3 · m.s⁻¹ · kW.h */
     const sup = s => s.replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => '-0123456789'['⁻⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)]);
     t = t.replace(/(\d)\s?[.·×x*]\s?10\s?(?:\^\s?\(?([-−+]?\d+)\)?|([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)|(?<=\.\s?10)([-−]\d+))/g, (m, a, b, c, d) => a + ' × 10^' + (b || c && sup(c) || d).replace('−', '-')).replace(/(\d),(\d)/g, '$1.$2').replace(/(\d)\s*;\s*(?=\d)/g, '$1 and ').replace(/([VWAΩ])\s*[;/–-]\s*(?=\d)/g, '$1 and ')
       .replace(/([A-Za-z°μΩ]+)[.·]([A-Za-z]+)(?:\^?[-−]1|⁻¹)[.·]([A-Za-z°]+)(?:\^?[-−]1|⁻¹)/g, '$1/($2·$3)').replace(/([A-Za-zΩμ°]+)[.·]([A-Za-z]+)(?:\^?[-−]([123])|⁻([¹²³]))(?![\d\w])/g, (m, a, b, c, d) => a + '/' + b + ({ 2: '²', 3: '³', '²': '²', '³': '³' }[c || d] || '')).replace(/\bkW\.h\b/g, 'kWh').replace(/\bN\.m\b/g, 'N·m').replace(/\bkg\.m[2²]/g, 'kg·m²').replace(/\bkg\.m\/s/g, 'kg·m/s').replace(/\bdm[3³]/g, 'L');
     UNIT.forEach(([a, b]) => { t = t.replace(new RegExp('(\\d(?: ?[a-z]{0,0})?) ?(?:' + a + ')(?![A-Za-z])', 'gi'), '$1 ' + b).replace(new RegExp("(?<=\\b(?:en|une|un|chaque) )(?:" + a + ')(?=\\s*(?:[?.,;]|$))', 'gi'), (m, i) => /^(?:tour|tr)/.test(m) ? m : b); });
-    const low = t.toLowerCase(), elec = /[\d ][kmμ]?(?:V|A|Ω|F)\b|Ω/.test(t) || /courant|condensateur|\bpile\b|\blampe|generateur|transformateur|bobine|spires|electrique|bornes|circuit/.test(low), rope = /\bcorde|\bcable|ficelle|poulie|ascenseur|suspendu/.test(low);
+    const low = t.toLowerCase(), elec = /\d ?[kmμ]?(?:V|A|Ω|F)\b|Ω/.test(t) || /tension (?:alternative|sinuso|continue|\(?u\)?(?![a-z])|efficace|maximale)|valeur efficace|courant|condensateur|\bpile\b|\blampe|generateur|transformateur|bobine|spires|electrique|bornes|circuit/.test(low), rope = /ressort|\bcorde|\bcable|ficelle|poulie|ascenseur|suspendu/.test(low);
     if (elec && !rope) t = t.replace(/\btension(s?)\b(?! (?:de la corde|du fil))/gi, 'voltage$1'); else t = t.replace(/\bfil\b/gi, 'string').replace(/\bcordes? vibrantes?/gi, 'string');
     let out = t.replace(BIG, function () { const a = arguments, m = a[0]; let n = 1; for (; n <= rules.length; n++) if (a[n] !== undefined) break;
       if (n <= rules.length) { if (m === 'A' || m === 'Y') return m; if (/^à une? $/i.test(m + ' ')) return 'at a'; return rules[n - 1][1] === '' ? ' ' : (/^-/.test(m) ? ' ' : '') + rules[n - 1][1] + (/'$/.test(m) ? ' ' : ''); }
