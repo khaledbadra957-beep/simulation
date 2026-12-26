@@ -1852,9 +1852,16 @@ var CONTACT = {
 <script>
 (function(){
   var b = document.getElementById('toFilters'), f = document.querySelector('.filters'), n = document.getElementById('tfN');
-  if (!b || !f || !window.IntersectionObserver) return;
-  // show the button once the filter row has scrolled out of view (it never does where the row is sticky)
-  new IntersectionObserver(function(e){ b.classList.toggle('on', !e[0].isIntersecting && e[0].boundingClientRect.top < 0); }).observe(f);
+  if (!b || !f) return;
+  // show the button only while the student scrolls back up through the lab list, with the filter row out of view above
+  // (never where the row is sticky). Scrolling down, or past the list, hides it, so it does not sit on the text.
+  var labs = document.getElementById('labs'), last = window.scrollY, up = false, due = 0;
+  function show(){
+    due = 0; var y = window.scrollY;
+    if (Math.abs(y - last) > 6) { up = y < last; last = y; }
+    b.classList.toggle('on', up && f.getBoundingClientRect().bottom < 0 && labs.getBoundingClientRect().bottom > window.innerHeight);
+  }
+  window.addEventListener('scroll', function(){ if (!due) due = requestAnimationFrame(show); }, { passive: true });
   function summary(){
     var g = document.querySelector('#gradeSeg [aria-pressed="true"]'), sb = document.querySelector('#subSeg [aria-pressed="true"]'), q = document.getElementById('q');
     var parts = [];

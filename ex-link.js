@@ -6,7 +6,7 @@
     en: { b: 'Share this exercise', p: 'The link opens this exercise with the same numbers filled in. Paste it in Classera or WhatsApp, or let students scan the code.', url: 'Link to this exercise', share: 'Share…', copy: 'Copy link', close: 'Close', done: 'Copied ✓', hand: 'Select and copy', note: 'Exercise opened from a link: the numbers are filled in.', go: 'Solve it', x: 'Dismiss' },
     ar: { b: 'شارك هذا التمرين', p: 'يفتح الرابط هذا التمرين بالأعداد نفسها. الصقه في كلاسيرا أو واتساب، أو دع الطلاب يمسحون الرمز.', url: 'رابط هذا التمرين', share: 'مشاركة…', copy: 'نسخ الرابط', close: 'إغلاق', done: 'تم النسخ ✓', hand: 'حدّد النص وانسخه', note: 'فُتح التمرين من رابط، والأعداد مكتوبة في الخانات.', go: 'حُلّ التمرين', x: 'إغلاق' }
   };
-  function lang() { return window.SolveKit && SolveKit.current && SolveKit.current.lang === 'ar' ? 'ar' : 'en'; }
+  function lang() { return window.SolveKit && SolveKit.current && SolveKit.current.lang === 'ar' || window.LAB && typeof LAB.lang === 'function' && LAB.lang() === 'ar' ? 'ar' : 'en'; }
   var SOLVE = '#exSolve, #mySolve';
   function solveBtn() { return document.querySelector(SOLVE); }
   function box() { var b = solveBtn(); return b ? (b.closest('section, .screen, [id^="p-"]') || b.parentElement) : null; }
@@ -89,6 +89,7 @@
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn xl-btn' + (s.classList.contains('small') ? ' small' : '');
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>' + T[lang()].b;
     b.onclick = openPop; css();
+    window.addEventListener('lablang', function () { b.lastChild.textContent = T[lang()].b; });   /* a lab without SolveKit that changed its language (LAB.lang) */
     s.parentNode.insertBefore(b, s.nextSibling);
     var row = s.parentNode; if (getComputedStyle(row).display.indexOf('flex') >= 0) { row.style.flexWrap = 'wrap'; if (!row.style.gap && getComputedStyle(row).gap === 'normal') row.style.gap = '8px'; }
     var up = row.parentNode; if (up && getComputedStyle(up).display.indexOf('flex') >= 0) { up.style.flexWrap = 'wrap'; row.style.minWidth = '0'; row.style.maxWidth = '100%'; row.style.flexShrink = '1'; }

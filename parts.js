@@ -8,7 +8,8 @@
      stage: canvasOrSvg,            // the drawing itself (clicks are caught above it during the quiz)
      bar: el,                       // where the two buttons go
      parts: () => [{ id, name, what, hint, q, x, y, boxes: [[x0,y0,x1,y1], …], show: true }],   // CSS px inside wrap
-     max: 6                         // questions per round
+     max: 6,                        // questions per round
+     tr: (en, ar) => en             // optional: the lab's own language function; then call api.lang() after a language change
    });
    A part can instead give el: a CSS selector (inside wrap) or a function returning element(s) of an SVG/HTML drawing;
    its boxes are then measured, and the marker goes on side pos: 'l' | 'r' | 't' | 'b' | 'c' (plus dx, dy).
@@ -28,7 +29,7 @@ window.siteBest = siteBest;
     '.lp-panel{background:var(--stage,#fff);border:1.5px solid var(--line,#C6D2D1);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin-top:10px}' +
     '.lp-panel.lp-float{position:absolute;top:10px;width:min(300px,40%);max-height:calc(100% - 20px);overflow:auto;margin:0;z-index:5;box-shadow:0 10px 30px -10px rgba(0,0,0,.35)}.lp-panel[hidden]{display:none}.lp-k{display:flex;justify-content:space-between;gap:8px;font:600 12px/1.3 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#52646C)}' +
     '.lp-list{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px 12px}' +
-    '.lp-list button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:4px 2px;font:inherit;color:inherit;cursor:pointer;border-radius:6px}.lp-list button:hover,.lp-list button.on{background:var(--surface,#F8FAF9)}' +
+    '.lp-list button{display:flex;gap:8px;align-items:center;width:100%;text-align:start;border:0;background:none;padding:4px 2px;font:inherit;color:inherit;cursor:pointer;border-radius:6px}.lp-list button:hover,.lp-list button.on{background:var(--surface,#F8FAF9)}' +
     '.lp-list i{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font:700 11px/17px system-ui;text-align:center;font-style:normal}' +
     '.lp-card h4{margin:0;font-size:1.05rem}.lp-card p{margin:2px 0 0}.lp-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.lp-row .sp{flex:1}' +
     '.lp-q{margin:0;font-size:1.08rem;font-weight:700}.lp-bars{display:flex;gap:4px}.lp-bars i{flex:1;height:4px;border-radius:2px;background:var(--line,#C6D2D1)}.lp-bars i.d{background:var(--ink,#13232B)}.lp-bars i.ok{background:var(--ok,#1E8A55)}.lp-bars i.no{background:var(--bad,#C0392B)}' +
@@ -42,9 +43,10 @@ window.siteBest = siteBest;
   function attach(o) {
     if (!document.getElementById('lp-css')) { var st = el('style'); st.id = 'lp-css'; st.textContent = CSS; document.head.appendChild(st); }
     if (getComputedStyle(o.wrap).position === 'static') o.wrap.style.position = 'relative';
+    var T = o.tr || function (en) { return en; }, isAr = function () { return T('en', 'ar') === 'ar'; };
     var wrap = o.wrap, layer = el('div', 'lp-layer'), hi = el('div', 'lp-hi'), catcher = el('div', 'lp-catch'), panel = el('div', 'lp-panel');
     hi.hidden = true; catcher.hidden = true; panel.hidden = true; layer.appendChild(hi); wrap.appendChild(layer); wrap.appendChild(catcher); wrap.parentNode.insertBefore(panel, wrap.nextSibling);
-    var bL = el('button', 'btn small', ICON_L + 'Parts'), bQ = el('button', 'btn small', ICON_Q + 'Find the part');
+    var bL = el('button', 'btn small', ICON_L + '<span>' + T('Parts', 'الأجزاء') + '</span>'), bQ = el('button', 'btn small', ICON_Q + '<span>' + T('Find the part', 'أين الجزء؟') + '</span>');
     [bL, bQ].forEach(function (b) { b.type = 'button'; b.style.whiteSpace = 'nowrap'; b.style.display = 'inline-flex'; b.style.alignItems = 'center'; b.style.flexDirection = 'row'; b.setAttribute('aria-pressed', 'false'); o.bar.appendChild(b); });
     var mode = null, sel = -1, P = [], timer = 0, Q = null, marks = { ids: '', list: [] }, KEY = 'lp:' + (o.key || location.pathname);
     function best() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
@@ -80,9 +82,9 @@ window.siteBest = siteBest;
     function loop() { clearInterval(timer); if (mode) timer = setInterval(place, 400); }
     /* ---------- labels ---------- */
     function renderLabels() {
-      var h = '<div class="lp-k"><span>Parts · ' + P.length + '</span><button class="btn small" type="button" data-x>Close</button></div>';
-      if (sel >= 0) { var p = P[sel]; h += '<div class="lp-card"><h4>' + (sel + 1) + ' · ' + esc(p.name) + '</h4><p>' + p.what + '</p></div><div class="lp-row"><button class="btn small" type="button" data-pv>← Back</button><button class="btn small" type="button" data-nx>Next →</button><span class="sp"></span><button class="btn small" type="button" data-all>All parts</button></div>'; }
-      else h += '<ol class="lp-list">' + P.map(function (p, i) { return '<li><button type="button" data-i="' + i + '"><i>' + (i + 1) + '</i>' + esc(p.name) + '</button></li>'; }).join('') + '</ol><p class="lp-k" style="text-transform:none;letter-spacing:0">Tap a number on the drawing or a name here.</p>';
+      var h = '<div class="lp-k"><span>' + T('Parts', 'الأجزاء') + ' · ' + P.length + '</span><button class="btn small" type="button" data-x>' + T('Close', 'إغلاق') + '</button></div>';
+      if (sel >= 0) { var p = P[sel]; h += '<div class="lp-card"><h4>' + (sel + 1) + ' · ' + esc(p.name) + '</h4><p>' + p.what + '</p></div><div class="lp-row"><button class="btn small" type="button" data-pv>' + T('← Back', '→ السابق') + '</button><button class="btn small" type="button" data-nx>' + T('Next →', 'التالي ←') + '</button><span class="sp"></span><button class="btn small" type="button" data-all>' + T('All parts', 'كل الأجزاء') + '</button></div>'; }
+      else h += '<ol class="lp-list">' + P.map(function (p, i) { return '<li><button type="button" data-i="' + i + '"><i>' + (i + 1) + '</i>' + esc(p.name) + '</button></li>'; }).join('') + '</ol><p class="lp-k" style="text-transform:none;letter-spacing:0">' + T('Tap a number on the drawing or a name here.', 'اضغط رقمًا على الرسم أو اسمًا هنا.') + '</p>';
       panel.innerHTML = h;
       panel.querySelectorAll('[data-i]').forEach(function (b) { b.onclick = function () { pick(+b.dataset.i); }; });
       var q = function (s) { return panel.querySelector(s); };
@@ -98,16 +100,16 @@ window.siteBest = siteBest;
       Q = { qs: qs, i: 0, score: 0, res: [], tries: 0, hinted: false, done: false, show: null, fb: null }; renderQuiz();
     }
     function renderQuiz() {
-      var n = Q.qs.length, h = '<div class="lp-k"><span>Find the part</span><span>' + (Q.done ? 'Done' : 'Question ' + (Q.i + 1) + ' of ' + n) + '</span></div><div class="lp-bars">' +
+      var n = Q.qs.length, h = '<div class="lp-k"><span>' + T('Find the part', 'أين الجزء؟') + '</span><span>' + (Q.done ? T('Done', 'انتهى') : T('Question ' + (Q.i + 1) + ' of ' + n, 'السؤال ' + (Q.i + 1) + ' من ' + n)) + '</span></div><div class="lp-bars">' +
         Q.qs.map(function (_, k) { return '<i class="' + (Q.res[k] === true ? 'ok' : Q.res[k] === false ? 'no' : k === Q.i && !Q.done ? 'd' : '') + '"></i>'; }).join('') + '</div>';
-      if (Q.done) { var b = best(), msg = Q.score === n ? 'Flawless — you know this equipment by sight.' : Q.score >= n - 2 ? 'Nice work. One more round and you’ll get them all.' : 'Open Parts, look again, then try another round.';
-        h += '<p class="lp-q">Score: ' + Q.score + ' / ' + n + '</p><p style="margin:0">' + msg + (b ? ' Best on this device: ' + b.s + ' / ' + b.n + '.' : '') + '</p><div class="lp-row"><button class="btn small primary" type="button" data-again>Play again</button><button class="btn small" type="button" data-lab>Show the parts</button><span class="sp"></span><button class="btn small" type="button" data-x>Close</button></div>'; }
+      if (Q.done) { var b = best(), msg = Q.score === n ? T('Flawless — you know this equipment by sight.', 'ممتاز! تعرف كل الأجزاء.') : Q.score >= n - 2 ? T('Nice work. One more round and you’ll get them all.', 'أحسنت. جولة أخرى وتعرفها كلها.') : T('Open Parts, look again, then try another round.', 'افتح «الأجزاء» وراجعها، ثم جرّب جولة أخرى.');
+        h += '<p class="lp-q">' + T('Score', 'النتيجة') + ': ' + Q.score + ' / ' + n + '</p><p style="margin:0">' + msg + (b ? T(' Best on this device: ', ' أفضل نتيجة على هذا الجهاز: ') + b.s + ' / ' + b.n + '.' : '') + '</p><div class="lp-row"><button class="btn small primary" type="button" data-again>' + T('Play again', 'العب مجددًا') + '</button><button class="btn small" type="button" data-lab>' + T('Show the parts', 'أظهر الأجزاء') + '</button><span class="sp"></span><button class="btn small" type="button" data-x>' + T('Close', 'إغلاق') + '</button></div>'; }
       else { var p = Q.qs[Q.i];
-        h += '<p class="lp-q">' + esc(p.q || 'Find the ' + (/^[A-Z][a-z]/.test(p.name) ? p.name[0].toLowerCase() + p.name.slice(1) : p.name) + '.') + '</p>' + (Q.fb ? '<p class="lp-fb ' + Q.fb[0] + '">' + Q.fb[1] + '</p>' : '<p class="lp-k" style="text-transform:none;letter-spacing:0">Click it on the drawing.</p>') +
-          '<div class="lp-row">' + (Q.show && Q.show.cls !== 'bad' ? '<button class="btn small primary" type="button" data-next>Next →</button>' : '<button class="btn small" type="button" data-hint>Hint</button><button class="btn small" type="button" data-skip>Skip</button>') + '<span class="sp"></span><span class="lp-k">Score ' + Q.score + '</span><button class="btn small" type="button" data-x>Close</button></div>'; }
+        h += '<p class="lp-q">' + esc(p.q || 'Find the ' + (/^[A-Z][a-z]/.test(p.name) ? p.name[0].toLowerCase() + p.name.slice(1) : p.name) + '.') + '</p>' + (Q.fb ? '<p class="lp-fb ' + Q.fb[0] + '">' + Q.fb[1] + '</p>' : '<p class="lp-k" style="text-transform:none;letter-spacing:0">' + T('Click it on the drawing.', 'اضغط عليه في الرسم.') + '</p>') +
+          '<div class="lp-row">' + (Q.show && Q.show.cls !== 'bad' ? '<button class="btn small primary" type="button" data-next>' + T('Next →', 'التالي ←') + '</button>' : '<button class="btn small" type="button" data-hint>' + T('Hint', 'تلميح') + '</button><button class="btn small" type="button" data-skip>' + T('Skip', 'تخطَّ') + '</button>') + '<span class="sp"></span><span class="lp-k">' + T('Score', 'النتيجة') + ' ' + Q.score + '</span><button class="btn small" type="button" data-x>' + T('Close', 'إغلاق') + '</button></div>'; }
       panel.innerHTML = h; var q = function (s) { return panel.querySelector(s); };
       if (q('[data-hint]')) q('[data-hint]').onclick = function () { Q.hinted = true; Q.fb = ['info', esc(Q.qs[Q.i].hint || 'Look at the labels: ' + Q.qs[Q.i].name + '.')]; renderQuiz(); };
-      if (q('[data-skip]')) q('[data-skip]').onclick = function () { Q.res[Q.i] = false; Q.show = { p: Q.qs[Q.i], cls: '' }; Q.fb = ['bad', 'Answer: ' + esc(Q.qs[Q.i].name) + '. It is outlined on the drawing.']; renderQuiz(); place(); };
+      if (q('[data-skip]')) q('[data-skip]').onclick = function () { Q.res[Q.i] = false; Q.show = { p: Q.qs[Q.i], cls: '' }; Q.fb = ['bad', T('Answer: ', 'الإجابة: ') + esc(Q.qs[Q.i].name) + T('. It is outlined on the drawing.', '. وهو محدد على الرسم.')]; renderQuiz(); place(); };
       if (q('[data-next]')) q('[data-next]').onclick = next;
       if (q('[data-again]')) q('[data-again]').onclick = startQuiz;
       if (q('[data-lab]')) q('[data-lab]').onclick = function () { open('labels'); };
@@ -122,8 +124,8 @@ window.siteBest = siteBest;
     catcher.addEventListener('click', function (e) {
       if (mode !== 'quiz' || !Q || Q.done || (Q.show && Q.show.cls !== 'bad')) return; P = list();
       var r = wrap.getBoundingClientRect(), p = hit(e.clientX - r.left, e.clientY - r.top), want = Q.qs[Q.i];
-      if (p && p.id === want.id) { var first = Q.tries === 0 && !Q.hinted; if (Q.res[Q.i] == null) Q.res[Q.i] = first; if (first) Q.score++; Q.show = { p: p, cls: 'ok' }; Q.fb = ['ok', 'Correct — ' + esc(p.name) + '. ' + p.what]; }
-      else { Q.tries++; Q.show = p ? { p: p, cls: 'bad' } : null; Q.fb = ['bad', p ? 'Not quite — that is the ' + esc(/^[A-Z][a-z]/.test(p.name) ? p.name[0].toLowerCase() + p.name.slice(1) : p.name) + '. Try again.' : 'Not quite. Try again.']; }
+      if (p && p.id === want.id) { var first = Q.tries === 0 && !Q.hinted; if (Q.res[Q.i] == null) Q.res[Q.i] = first; if (first) Q.score++; Q.show = { p: p, cls: 'ok' }; Q.fb = ['ok', T('Correct — ', 'صحيح: ') + esc(p.name) + '. ' + p.what]; }
+      else { Q.tries++; Q.show = p ? { p: p, cls: 'bad' } : null; Q.fb = ['bad', p ? isAr() ? 'ليس هذا. هذا: ' + esc(p.name) + '. حاول مرة أخرى.' : 'Not quite — that is the ' + esc(/^[A-Z][a-z]/.test(p.name) ? p.name[0].toLowerCase() + p.name.slice(1) : p.name) + '. Try again.' : T('Not quite. Try again.', 'ليس هذا. حاول مرة أخرى.')]; }
       renderQuiz(); place();
     });
     /* ---------- open / close ---------- */
@@ -133,7 +135,15 @@ window.siteBest = siteBest;
     bL.onclick = function () { mode === 'labels' ? close() : open('labels'); };
     bQ.onclick = function () { mode === 'quiz' ? close() : open('quiz'); };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && mode) close(); });
-    return { refresh: place, close: close, open: open, parts: list, hit: function (x, y) { P = list(); var p = hit(x, y); return p && p.id; }, get mode() { return mode; } };
+    /* the lab changed its language: new words on the two buttons and in an open panel (an open quiz starts again) */
+    function relang() {
+      bL.lastChild.textContent = T('Parts', 'الأجزاء'); bQ.lastChild.textContent = T('Find the part', 'أين الجزء؟');
+      if (isAr()) { panel.dir = 'rtl'; panel.lang = 'ar'; } else { panel.removeAttribute('dir'); panel.removeAttribute('lang'); }
+      marks.ids = ''; marks.list.forEach(function (m) { m.remove(); }); marks.list = [];
+      if (mode === 'labels') { P = list(); renderLabels(); } else if (mode === 'quiz') { showHi(null); startQuiz(); }
+      place();
+    }
+    return { lang: relang, refresh: place, close: close, open: open, parts: list, hit: function (x, y) { P = list(); var p = hit(x, y); return p && p.id; }, get mode() { return mode; } };
   }
   /* map viewBox coordinates of an <svg> (preserveAspectRatio "xMidYMid meet") to CSS px inside wrap */
   function svgMap(svg, wrap) {
