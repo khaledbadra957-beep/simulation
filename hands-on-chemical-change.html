@@ -29,7 +29,7 @@
    <h1>Hands-On Lab: Chemical or Physical Change?</h1>
    <p class="lede">Do five experiments with your own hand. Close your hand to pick up a bottle, hold it over the beaker and tilt your hand to pour. Watch closely, then drop the signs you saw on the beaker and decide what kind of change it was.</p>
   </div>
-  <div class="row"><a class="btn" href="chemical-change-lab.html" style="text-decoration:none">2-D Chemical Change Lab</a><button class="btn" id="themeBtn" type="button">Dark mode</button></div>
+  <div class="row"><a class="btn" href="chemical-change-lab.html" style="text-decoration:none" aria-label="2-D Chemical Change Lab">2-D <span class="lg-only">Chemical Change </span>Lab</a><button class="btn" id="themeBtn" type="button">Dark mode</button></div>
  </header>
  <div class="tabs" role="tablist" id="tabs"></div>
  <div class="grid">
@@ -95,10 +95,12 @@ const SIGNYES={gas:'Yes! Bubbles mean a gas was made that was not there before.'
 const BX=.6,RIM=2.3;
 let cur=0,E=null;const done={},first={};
 const K=HandKit.create({stage:$('stage'),canvas:$('gl'),hud:$('hud'),video:$('video'),intro:$('intro'),startCam:$('startCam'),startMouse:$('startMouse'),showCam:$('showCam'),status:setStatus,
- layout(k){const lx=-(k.halfW-1.0),rx=k.halfW-1.25;botA.it.userData.home.set(lx+1.2,.92,0);botB.it.userData.home.set(lx+3.0,botB.it.userData.scale*.92,0);dish.userData.home.set(lx+3.0,.12,0);
+ up:{w:4.5,bot:-1.6,top:10.8,gear:8.8},
+ layout(k){SIGNID.forEach((id,i)=>cards[id].userData.i=i);shelf();if(k.up){botA.it.userData.home.set(-3.5,.92,0);botB.it.userData.home.set(-1.75,botB.it.userData.scale*.92,0);dish.userData.home.set(-1.75,.12,0);return}
+  const lx=-(k.halfW-1.0),rx=k.halfW-1.25;botA.it.userData.home.set(lx+1.2,.92,0);botB.it.userData.home.set(lx+3.0,botB.it.userData.scale*.92,0);dish.userData.home.set(lx+3.0,.12,0);
   SIGNID.forEach((id,i)=>{const c=cards[id],u=c.userData;u.home.set(rx,5.55-i*.82,.4);if(u.placed)u.goal.set(BX+2.75,4.7-u.slot*.72,.4)});cards.chem.userData.home.set(rx,1.95,.4);cards.phys.userData.home.set(rx,1.1,.4);if(cards.chem.userData.placed)cards.chem.userData.goal.set(BX-1.95,3.9,.6);if(cards.phys.userData.placed)cards.phys.userData.goal.set(BX-1.95,3.9,.6)},
  onGrab,onDrop,onFrame:frame,onHUD:hudDraw,
- onPinchEmpty(p){if(E&&E.r<1&&p.x>K.halfW-2.4)say('Do the experiment first. The cards unlock when the change has finished.')},
+ onPinchEmpty(p){if(E&&E.r<1&&(K.up?p.y>6.5:p.x>K.halfW-2.4))say('Do the experiment first. The cards unlock when the change has finished.')},
  targets(it){const u=it.userData;return u.pour?[V(BX-.9,3.95)]:u.kind==='card'?[V(BX,2.0)]:[]}});
 const scene=K.scene;
 
@@ -133,9 +135,13 @@ cards.chem=K.addItem('chem',K.card('CHEMICAL','a new substance is made','#C0392B
 cards.phys=K.addItem('phys',K.card('PHYSICAL','still the same substance','#2F6FD0'),{kind:'card',verdict:'phys',r:.95,locked:true});
 
 /* ---------- state ---------- */
+/* phone held upright: the cards wait on a shelf above the beaker, after the safety gear is on, and get bigger */
+const SIGNAT=n=>K.up?V(-3,5.55-n*.85,.4):V(BX+2.75,4.7-n*.72,.4);
+function shelf(){const up=!!K.up,on=!up||K.safe();for(const id in cards){const c=cards[id],u=c.userData;u.scale=up?(u.placed?1.22:1.7):1;u.r=up?1.5:u.r0||(u.r0=u.r);c.visible=on;u.hidden=!on;
+ if(up)u.home.copy(u.sign?V(u.i%2?1.75:-1.75,u.i<2?9.3:8.1,.4):V(id==='phys'?1.75:-1.75,6.75,.4));if(u.placed)u.goal.copy(u.sign?SIGNAT(u.slot):V(BX-1.95,3.9,.6))}}
 const STEPS=[['safe','Put on goggles, lab coat and gloves'],['a',''],['b',''],['watch','Watch the beaker and the thermometer'],['signs','Drop every sign you saw on the beaker'],['verdict','Decide: chemical or physical change?']];
 function stepState(k){return k==='safe'?K.safe():k==='a'?E.a>=1:k==='b'?E.b>=1:k==='watch'?E.r>=1:k==='signs'?E.r>=1&&(E.x.need.every(s=>E.found.has(s))&&(E.x.need.length>0||E.verdict)):E.verdict}
-function steps(){const x=E.x;let first1=true;$('expH').textContent='Experiment '+(cur+1)+' of '+EXP.length;
+function steps(){shelf();const x=E.x;let first1=true;$('expH').textContent='Experiment '+(cur+1)+' of '+EXP.length;
  $('steps').innerHTML=STEPS.map(([k,t])=>{const txt=k==='a'?'Pour the '+x.a+' into the beaker':k==='b'?(x.bKind==='powder'?'Tip the '+x.b+' into the beaker':x.bKind==='dye'?'Add drops of '+x.b:'Pour in the '+x.b):t,d=stepState(k),now=!d&&first1;if(!d)first1=false;return `<li class="${d?'done':''}${now?' now':''}"><i></i><span>${txt}</span></li>`}).join('');
  const n=Object.keys(done).length,f=Object.keys(first).length;$('score').textContent=n?`Done: ${n} of ${EXP.length} · right first time: ${f}`:'';
  document.querySelectorAll('#tabs .tab').forEach((b,i)=>{b.setAttribute('aria-selected',i===cur);b.classList.toggle('ok',!!done[EXP[i].id])})}
@@ -154,7 +160,7 @@ function onDrop(it){const u=it.userData,x=E.x;
  if(u.pour){K.home(it);return}
  if(!K.near(it,V(BX,2.0),1.9)){K.home(it);return}
  if(u.sign){const s=u.sign;
-  if(x.need.includes(s)||x.ok.includes(s)){E.found.add(s);u.placed=true;u.locked=true;u.slot=E.slot++;u.goal.set(BX+2.75,4.7-u.slot*.72,.4);
+  if(x.need.includes(s)||x.ok.includes(s)){E.found.add(s);u.placed=true;u.locked=true;u.slot=E.slot++;u.goal.copy(SIGNAT(u.slot));
    const left=x.need.filter(q=>!E.found.has(q)).length;say((x.need.includes(s)?SIGNYES[s]:SIGNOK[s])+(left?' There is still '+(left>1?left+' more signs':'one more sign')+' to find.':' Now give your verdict: chemical or physical?'))}
   else{K.home(it);say(SIGNS[s][3])}}
  else{E.tries++;
@@ -207,7 +213,7 @@ function frame(dt,now){const x=E.x,t=now/1000;
 /* ---------- heads-up layer ---------- */
 function hudDraw(g){const x=E.x,ink=K.ink(),dk=K.isDark();
  const nm=(it,txt,dy,px)=>{if(!it.userData.hidden&&!K.holder(it))K.tag(txt,V(it.position.x,it.position.y-dy,it.position.z),ink,px||0,true)};
- nm(botA.it,x.la||x.a,1.15);if(x.bKind==='powder')nm(dish,x.b,.42);else nm(botB.it,x.lb||x.b,x.bKind==='dye'?.75:1.15,24);
+ nm(botA.it,x.la||x.a,1.15);if(x.bKind==='powder')nm(dish,x.b,.42,K.up?24:0);else nm(botB.it,x.lb||x.b,x.bKind==='dye'?.75:1.15,24);
  // thermometer read-out
  const p=K.toScreen(V(BX+1.25,3.95,0)),w=Math.max(96,K.W*.11),h=w*.44;g.fillStyle=dk?'#0F1B20':'#FFFFFF';g.strokeStyle=ink;g.lineWidth=2.5;g.beginPath();g.rect(p[0]-w/2,p[1]-h/2,w,h);g.fill();g.stroke();
  const T1=E.a>.2?E.T:null;g.fillStyle=T1==null?(dk?'#94A7AE':'#52646C'):Math.abs(E.T-x.t0)<.4?ink:E.T>x.t0?'#C0392B':'#2F6FD0';g.font='700 '+Math.round(h*.5)+'px "IBM Plex Mono",monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(T1==null?'-- °C':T1.toFixed(1)+' °C',p[0],p[1]+1);
@@ -215,17 +221,17 @@ function hudDraw(g){const x=E.x,ink=K.ink(),dk=K.isDark();
  const hd=K.holder(botA.it)||K.holder(botB.it)||K.holder(dish);
  if(hd){const it=hd.held,u=it.userData,over=Math.abs(it.position.x-BX)<1.75&&it.position.y>2.9;if(over&&Math.abs(u.th)<.7&&hd.lms&&!hd.ptr)K.tag('tilt your hand to pour',V(it.position.x,it.position.y+1.5,0),dk?'#E0A63A':'#8A5A00',0,true);else if(!over)K.tag('hold it over the beaker',V(BX-.9,3.95,0),null,44)}
  if(E.r>=1&&!E.verdict&&!K.held)K.tag(x.need.length&&!x.need.every(s=>E.found.has(s))||!E.found.size&&x.need.length?'drop the signs you saw here':'now choose: chemical or physical?',V(BX,2.9,1.0),dk?'#E0A63A':'#8A5A00',0,true);
- if(E.r<1){const rx=K.halfW-1.25;K.tag('locked for now',V(rx,6.15,.4))}}
+ if(E.r<1){const rx=K.halfW-1.25;if(!K.up)K.tag('locked for now',V(rx,6.15,.4));else if(K.safe())K.tag('locked for now',V(0,10.2,.4))}}
 
 K.gear({say,why:'Even kitchen chemicals can splash into your eyes, and hydrogen peroxide irritates the skin.',ready:'Pick up the first bottle, hold it over the beaker and tilt it to pour.',onWear:()=>steps()});K.mirror($('mirror'));
 /* parts + "Find the part" (parts.js) */
 if(window.LabParts)window.__lp=LabParts.hand(K,{key:'hands-chemchange',stage:$('stage'),parts:()=>{const x=E.x,pw=x.bKind==='powder';return [
- {id:'beaker',name:'Beaker',what:'Where the two substances meet. Watch it closely for the signs of a change.',hint:'The big glass beaker in the middle.',q:'Find the beaker.',obj:beaker.g,at:'l'},
+ {id:'beaker',name:'Beaker',what:'Where the two substances meet. Watch it closely for the signs of a change.',hint:'The big glass beaker in the middle.',q:'Find the beaker.',obj:beaker.g,at:K.up?'c':'l'},
  {id:'thermo',name:'Digital thermometer',what:'Shows the temperature of the mixture. Getting hotter or colder is a sign of an energy change.',hint:'The yellow probe standing in the beaker.',q:'Find the thermometer.',wb:[[BX+.55,.2,-.3,BX+1.15,3.6,-.1]],at:'r'},
  {id:'a',name:'Bottle of '+x.a,what:'The first substance. Tilt the bottle over the beaker to pour it in.',hint:'A bottle with a label.',q:'Find the '+x.a+'.',obj:botA.it,at:'t'},
  {id:'b',name:(pw?'Weighing dish of ':'Bottle of ')+x.b,what:'The second substance. Add it to the beaker and watch what happens.',hint:pw?'The small white dish with a heap of powder.':'The second bottle.',q:'Find the '+x.b+'.',obj:pw?dish:botB.it,at:'t'},
- {id:'signs',name:'Sign cards',what:'One card for each sign: gas, a new solid, a colour change, an energy change. Drop each sign you see on the beaker.',hint:'The four cards at the side.',q:'Find the sign cards.',obj:SIGNID.map(k=>cards[k])},
- {id:'verdict',name:'Chemical or physical cards',what:'Your final decision: was a new substance made (chemical) or is it still the same substance (physical)?',hint:'The red and blue cards.',q:'Find the chemical or physical cards.',obj:[cards.chem,cards.phys]}]}});
+ {id:'signs',name:'Sign cards',what:'One card for each sign: gas, a new solid, a colour change, an energy change. Drop each sign you see on the beaker.',hint:'The four cards at the side.',q:'Find the sign cards.',obj:SIGNID.map(k=>cards[k]),at:K.up?'c':'r'},
+ {id:'verdict',name:'Chemical or physical cards',what:'Your final decision: was a new substance made (chemical) or is it still the same substance (physical)?',hint:'The red and blue cards.',q:'Find the chemical or physical cards.',obj:[cards.chem,cards.phys],at:K.up?'c':'r'}]}});
 HandKit.themeButton($('themeBtn'),K);setExp(0,true);K.start();setExp(0);
 window.__HK=Object.assign(K,{EXP,BX,getE:()=>E,setExp,botA:botA.it,botB:botB.it,dish,cards,done,first});
 })();

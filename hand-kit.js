@@ -4,9 +4,9 @@
    The look follows the 2-D labs: same wall, bench, glass, metal and label colours, light and dark theme.
    o: { stage, canvas, hud, video, intro, startCam, startMouse, showCam, status(text, cls),
         layout(k), onGrab(item), onDrop(item), onFrame(dt, now), onHUD(g), targets(item),
-        optional, for a phone held upright (a lab that leaves them out is not changed):
-        view(aspect) -> null or { halfW, y, lo, hi }: how much of the bench to show, and how low and high things can be carried; k.up is then true,
-        ar(cameraAspect) -> the shape of the bench frame, camera() -> { width, height } to ask the camera for, lost() -> the text when no hand is seen } */
+        optional: up { w, bot, top, gear, shelves }, for a phone held upright. The view then shows x from -w to w and y from bot to top, k.up is true
+        while it does (layout(k) can then put the loose things on a shelf above the apparatus), gear is the height of the safety gear and
+        shelves [[x0, x1, y], ...] are drawn as planks. A lab without it is not changed. */
 (function () {
   'use strict';
   var MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
@@ -16,6 +16,7 @@
 
   function create(o) {
     var T = window.THREE, k = { T: T, items: [], W: 640, H: 360, halfW: 7, yLo: .3, yHi: 6.7, isDark: isDark };
+    var UPQ = o.up && window.matchMedia && matchMedia('(max-width:900px) and (orientation:portrait)'), upright = function () { return !!(UPQ && UPQ.matches); };
     var stage = o.stage, video = o.video, hud = o.hud, g = hud.getContext('2d');
     var NH = o.hands || 1, hands = k.hands = [];
     for (var hi = 0; hi < NH; hi++) hands.push({ i: hi, cur: { sx: 0, sy: 0, has: false }, pinch: false, lms: null, seen: 0, ptr: false, pid: null, ratio: 0, held: null, hover: null, grabOff: new T.Vector3(), world: new T.Vector3(), pose: 0 });
@@ -99,10 +100,14 @@
         if (label) { c.fillStyle = ink || '#10202A'; c.font = '700 44px "IBM Plex Mono",monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(label, 48, 50); } });
       var s = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false })); s.scale.set(size || .3, size || .3, 1); return s;
     };
+    var cardList = [];
+    function cardTex(text, sub, col, big) {   // big: the letters for a phone held upright
+      return canvasTex(512, 168, function (x) { var r = 26; x.fillStyle = '#FFFBEE'; x.beginPath(); x.moveTo(r, 4); x.arcTo(508, 4, 508, 164, r); x.arcTo(508, 164, 4, 164, r); x.arcTo(4, 164, 4, 4, r); x.arcTo(4, 4, 508, 4, r); x.fill(); x.strokeStyle = '#CFC6A8'; x.lineWidth = 6; x.stroke();
+        x.fillStyle = col || '#1E1A10'; x.textAlign = 'center'; x.font = '800 ' + (big ? 66 : 56) + 'px "Bricolage Grotesque","Trebuchet MS",sans-serif'; x.fillText(text, 256, big ? 76 : 78, 484); x.font = (big ? '700 54' : '600 34') + 'px "Atkinson Hyperlegible",sans-serif'; x.fillStyle = big ? '#3F3824' : '#5A5036'; x.fillText(sub, 256, big ? 138 : 130, 484); });
+    }
     k.card = function (text, sub, col) {
-      var tex = canvasTex(512, 168, function (x) { var r = 26; x.fillStyle = '#FFFBEE'; x.beginPath(); x.moveTo(r, 4); x.arcTo(508, 4, 508, 164, r); x.arcTo(508, 164, 4, 164, r); x.arcTo(4, 164, 4, 4, r); x.arcTo(4, 4, 508, 4, r); x.fill(); x.strokeStyle = '#CFC6A8'; x.lineWidth = 6; x.stroke();
-        x.fillStyle = col || '#1E1A10'; x.textAlign = 'center'; x.font = '800 56px "Bricolage Grotesque","Trebuchet MS",sans-serif'; x.fillText(text, 256, 78); x.font = '600 34px "Atkinson Hyperlegible",sans-serif'; x.fillStyle = '#5A5036'; x.fillText(sub, 256, 130); });
-      return new T.Mesh(new T.PlaneGeometry(1.9, .62), new T.MeshBasicMaterial({ map: tex, transparent: true }));
+      var small = cardTex(text, sub, col), m = new T.Mesh(new T.PlaneGeometry(1.9, .62), new T.MeshBasicMaterial({ map: small, transparent: true }));
+      cardList.push({ m: m, small: small, big: null, text: text, sub: sub, col: col }); return m;
     };
 
     /* ---------- things that can be picked up ---------- */
@@ -360,7 +365,8 @@
     /* ---------- labels on the heads-up layer, styled like the 2-D labs ---------- */
     k.tag = function (txt, v, col, dy, bold) {
       var p = k.toScreen(v), x = p[0], y = p[1] + (dy || 0), dk = isDark(); g.font = (bold ? '700 ' : '600 ') + Math.max(11, Math.min(15, k.W * .014)) + 'px "IBM Plex Mono",monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      var w = g.measureText(txt).width + 14; g.fillStyle = dk ? 'rgba(15,27,32,.74)' : 'rgba(255,255,255,.82)'; g.beginPath(); var r = 10, X = x - w / 2, Y = y - 10;
+      var w = g.measureText(txt).width + 14, sp; if (k.up && w > k.W * .62 && (sp = txt.indexOf(' ', txt.length / 2 - 4)) > 0) { k.tag(txt.slice(0, sp), v, col, (dy || 0) - 10, bold); k.tag(txt.slice(sp + 1), v, col, (dy || 0) + 11, bold); return; }   // a long label takes two lines on an upright phone
+      if (k.up) x = Math.max(w / 2 + 3, Math.min(k.W - w / 2 - 3, x)); g.fillStyle = dk ? 'rgba(15,27,32,.74)' : 'rgba(255,255,255,.82)'; g.beginPath(); var r = 10, X = x - w / 2, Y = y - 10;
       g.moveTo(X + r, Y); g.arcTo(X + w, Y, X + w, Y + 20, r); g.arcTo(X + w, Y + 20, X, Y + 20, r); g.arcTo(X, Y + 20, X, Y, r); g.arcTo(X, Y, X + w, Y, r); g.fill();
       g.fillStyle = col || (dk ? '#94A7AE' : '#52646C'); g.fillText(txt, x, y + .5);
     };
@@ -412,7 +418,8 @@
       dressGear('glove-box', box, { box: bx.material, glove: tng.material }, [bx, tng]);
       var all = { gog: [gog, 'safety goggles', .7], coat: [coat, 'lab coat', .95], gloves: [box, 'gloves', .6] };
       opt.list.forEach(function (n) { gearItems[n] = k.addItem(n, all[n][0], { gname: all[n][1], gear: n, managed: true, firm: true, r: .95, scale: .85, tagY: all[n][2] }); });
-      k.gearHome = function () { var x = opt.x0 ? opt.x0(k) : -k.halfW + 1.35, row = { gog: [0, 5.9], coat: [1.55, 5.65], gloves: [3.0, 5.85] }; opt.list.forEach(function (n) { gearItems[n].userData.home.set(x + row[n][0], row[n][1], 0); }); };
+      k.gearHome = function () { opt.list.forEach(function (n, i) { var u = gearItems[n].userData; u.tagWide = u.tagWide || u.tagY; u.wide = u.wide || u.scale; u.tagY = k.up ? u.tagWide * 1.35 : u.tagWide; u.scale = k.up ? 1.15 : u.wide; if (k.up) u.home.set((i - (opt.list.length - 1) / 2) * Math.min(3, k.halfW * .66), o.up.gear || 8.2, 0); }); if (k.up) return;
+        var x = opt.x0 ? opt.x0(k) : -k.halfW + 1.35, row = { gog: [0, 5.9], coat: [1.55, 5.65], gloves: [3.0, 5.85] }; opt.list.forEach(function (n) { gearItems[n].userData.home.set(x + row[n][0], row[n][1], 0); }); };
       k.gearHome();
     };
     /* the mirror card. host: an empty element in the page; list: which gear this lab uses */
@@ -493,12 +500,34 @@
       });
     }
 
+    /* ---------- a phone held upright (labs that give o.up; styles in hand-kit.css under html.hk-fit) ---------- */
+    var planks = [], wasW = window.innerWidth;
+    function upLook() {
+      cardList.forEach(function (c) { if (k.up && !c.big) c.big = cardTex(c.text, c.sub, c.col, true); c.m.material.map = k.up ? c.big : c.small; });
+      if (k.up && !planks.length) (o.up.shelves || []).forEach(function (q) { var m = new T.Mesh(new T.BoxGeometry(q[1] - q[0], .12, 1.1), new T.MeshStandardMaterial({ color: 0xC08A54, roughness: .8 })); m.position.set((q[0] + q[1]) / 2, q[2] - .06, -.25); m.receiveShadow = true; scene.add(m); planks.push(m); });
+      planks.forEach(function (m) { m.visible = k.up; });
+      if (toneBox && toneBox.classList.contains('out') !== k.up) { toneBox.classList.toggle('out', k.up); var card = o.showCam && o.showCam.closest('.card'); (k.up && card ? card : stage).appendChild(toneBox); }
+    }
+    /* the frame of the bench: upright it is as tall as the lab needs, so the bench and the messages under it fit one screen; else it has the shape of the camera picture */
+    function fitFrame() {
+      var v = video.videoWidth && video.srcObject ? video.videoWidth / video.videoHeight : 0, a = v;
+      root.classList.toggle('hk-fit', upright());
+      if (upright()) a = Math.max(Math.min(.95, 2 * o.up.w / (o.up.top - o.up.bot)), Math.min(.95, Math.max(.72, (window.innerWidth - 28) / Math.max(300, window.innerHeight - 230))));
+      else if (a < 1) a = 0;   // turned sideways, but the camera picture is still upright: keep the wide frame, the picture fills it
+      if (a) stage.style.setProperty('--ar', a.toFixed(4)); else stage.style.removeProperty('--ar');
+    }
+    if (o.up) {
+      window.addEventListener('resize', function () { if (window.innerWidth !== wasW) { wasW = window.innerWidth; fitFrame(); } });   // not on height alone: the phone's address bar slides in and out
+      [o.startCam, o.startMouse].forEach(function (b) { if (b) b.addEventListener('click', function () { if (upright() && !document.querySelector('.fs-on')) stage.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }); });
+      fitFrame();
+    }
+
     /* ---------- frame loop ---------- */
     function resize() {
       var r = stage.getBoundingClientRect(); k.W = Math.max(2, Math.round(r.width)); k.H = Math.max(2, Math.round(r.height));
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(k.W, k.H, false); cam.aspect = k.W / k.H; cam.updateProjectionMatrix(); hud.width = k.W; hud.height = k.H;
-      var vw = o.view ? o.view(cam.aspect) : null, dist = vw ? vw.halfW / (Math.tan(20 * Math.PI / 180) * cam.aspect) : 11.5;
-      if (o.view) { k.up = !!vw; k.yLo = vw ? vw.lo : .3; k.yHi = vw ? vw.hi : 6.7; cam.position.set(0, vw ? vw.y + .7 : 3.6, dist); cam.lookAt(0, vw ? vw.y : 2.9, 0); cam.updateMatrixWorld(); }
+      var u = o.up && cam.aspect < 1 ? o.up : null, dist = u ? Math.max(u.w, (u.top - u.bot) / 2 * cam.aspect) / (Math.tan(20 * Math.PI / 180) * cam.aspect) : 11.5;
+      if (o.up) { k.up = !!u; k.yLo = u ? u.bot + 1.5 : .3; k.yHi = u ? u.top - .7 : 6.7; var cy = u ? (u.top + u.bot) / 2 : 2.9; cam.position.set(0, cy + .7, dist); cam.lookAt(0, cy, 0); cam.updateMatrixWorld(); upLook(); }
       k.halfW = Math.tan(20 * Math.PI / 180) * dist * cam.aspect; if (o.layout) o.layout(k); if (k.gearHome) k.gearHome();
       k.items.forEach(function (it) { if (!it.userData.placed && k.held !== it) it.userData.goal.copy(it.userData.home); });
     }
@@ -555,11 +584,11 @@
       if (o.intro) o.intro.hidden = true; st.mode = 'mouse'; starting = true;
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { var e0 = new Error(/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|TikTok|; wv\)/i.test(navigator.userAgent) ? 'the app you opened this link in has no camera access. Open the page in Chrome or Safari (menu \u2192 Open in browser)' : 'this browser will not give this page a camera'); e0.name = 'NoCamera'; throw e0; }
-        var ask = o.camera && o.camera() || { width: 1280, height: 720 };
+        var ask = upright() ? { width: 1280, height: 960 } : { width: 1280, height: 720 };   // 4:3 is the full camera picture on most phones: more room at the sides for a hand
         say('Asking for the camera…'); stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: ask.width }, height: { ideal: ask.height } }, audio: false });
         video.srcObject = stream; video.hidden = o.showCam ? !o.showCam.checked : false; await video.play();
-        var fit = function () { if (!video.videoWidth) return; var a = video.videoWidth / video.videoHeight; stage.style.setProperty('--ar', (o.ar ? o.ar(a) : a).toFixed(4)); };
-        fit(); if (o.ar) video.addEventListener('resize', fit);   // the phone was turned
+        if (o.up) { fitFrame(); video.addEventListener('resize', fitFrame); }   // the phone was turned
+        else if (video.videoWidth) stage.style.setProperty('--ar', (video.videoWidth / video.videoHeight).toFixed(4));
         where = 'hand tracker'; say('Camera on. Loading the hand tracker (the first time can take 30 seconds on mobile data). You can use touch meanwhile.');
         slow = setTimeout(function () { if (starting) say('Still loading the hand tracker on a slow connection. Touch works meanwhile.'); }, 20000);
         var vision = await import(MP + '/vision_bundle.mjs'), files = await vision.FilesetResolver.forVisionTasks(MP + '/wasm');
@@ -575,7 +604,7 @@
               if (pl) { if (!body || now - bodySeen > 800) body = pl.map(function (q) { return { x: q.x, y: q.y, v: q.visibility == null ? 1 : q.visibility }; }); else pl.forEach(function (q, n) { var bq = body[n]; bq.x += (q.x - bq.x) * .6; bq.y += (q.y - bq.y) * .6; bq.v = q.visibility == null ? 1 : q.visibility; }); bodySeen = now; } } catch (e2) { }
               poseNext = now + Math.max(60, Math.min(400, (performance.now() - t0) * 2.5)); }
             k.feedAll(L.map(function (lm, n) { return { lms: lm, label: hd[n] && hd[n][0] ? hd[n][0].categoryName : '' }; }), now);
-            if (!l) { if (!lost) lost = now; if (now - lost > 1500 && !hands.some(function (q) { return q.ptr; })) say(NH > 1 ? 'I cannot see your hands. Hold them up in front of the camera, with light on them.' : o.lost && o.lost() || 'I cannot see a hand. Hold it up in front of the camera, with light on it.', 'bad'); } else { if (lost) say(NH > 1 ? 'Hands found. Pinch to grab, open to drop.' : 'Hand found. Pinch to grab, open to drop.', 'ok'); lost = 0; } }
+            if (!l) { if (!lost) lost = now; if (now - lost > 1500 && !hands.some(function (q) { return q.ptr; })) say(k.up ? (NH > 1 ? 'I cannot see your hands. Stand the phone up, move back an arm\'s length, and hold your hands beside your face.' : 'I cannot see a hand. Stand the phone up, move back an arm\'s length, and hold your hand beside your face.') : NH > 1 ? 'I cannot see your hands. Hold them up in front of the camera, with light on them.' : 'I cannot see a hand. Hold it up in front of the camera, with light on it.', 'bad'); } else { if (lost) say(NH > 1 ? 'Hands found. Pinch to grab, open to drop.' : 'Hand found. Pinch to grab, open to drop.', 'ok'); lost = 0; } }
           catch (e) { say('The tracker hit an error: ' + e.message, 'bad'); } })();
       } catch (err) {
         clearTimeout(slow); starting = false; st.mode = 'mouse';   // fall back to touch: the overlay never comes back

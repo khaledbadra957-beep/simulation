@@ -109,7 +109,12 @@ const TIP=1.32;                                             // the test charge s
 const S={tab:0,q:1,done:{},rec:{},hold:0,tipPrev:null,tipV:0,pins:[],elec:'plates',time:0,told:{}};
 
 const K=HandKit.create({stage:$('stage'),canvas:$('gl'),hud:$('hud'),video:$('video'),intro:$('intro'),startCam:$('startCam'),startMouse:$('startMouse'),showCam:$('showCam'),status:setStatus,
- layout(k){const lx=-k.halfW+.95,rx=k.halfW-1.05;tray.position.x=lx;spheres.forEach((s,i)=>{const u=s.userData;u.home.set(lx,5.2-i*1.25,.3);if(u.slot!=null)u.goal.copy(SLOT[u.slot])});
+ up:{w:4.5,bot:-1.6,top:9.7},
+ layout(k){tray.rotation.z=k.up?Math.PI/2:0;tray.position.y=k.up?7.7:0;
+  if(k.up){/* phone held upright: the spheres and the sensor wait above the panel, the two boxes stand in front of the board */
+   tray.position.x=1.9;spheres.forEach((s,i)=>{const u=s.userData;u.home.set(-3.4+i*1.3,8.3,.3);if(u.slot!=null)u.goal.copy(SLOT[u.slot])});if(!sensor.userData.placed)sensor.userData.home.set(2.8,7.2,.3);
+   sup.g.position.set(-3.2,0,.7);vm.g.position.set(3.4,0,.7);if(!rprobe.userData.placed)rprobe.userData.home.set(.6,.85,.6);wires2();return}
+  const lx=-k.halfW+.95,rx=k.halfW-1.05;tray.position.x=lx;spheres.forEach((s,i)=>{const u=s.userData;u.home.set(lx,5.2-i*1.25,.3);if(u.slot!=null)u.goal.copy(SLOT[u.slot])});
   if(!sensor.userData.placed)sensor.userData.home.set(rx,.95,.3);
   sup.g.position.set(-k.halfW+1.5,0,.1);vm.g.position.set(k.halfW-1.45,0,.15);if(!rprobe.userData.placed)rprobe.userData.home.set(k.halfW-1.6,2.25,.35);wires2()},
  onGrab,onDrop,onFrame:frame,onHUD:hudDraw,
@@ -287,7 +292,7 @@ function hudDraw(g){const ink=K.ink(),dk=K.isDark(),amber=dk?'#F2B84B':'#B36B00'
      if(i===14){const an=Math.atan2(p[1]-q[1],p[0]-q[0])+(dir<0?Math.PI:0);g.stroke();g.beginPath();g.moveTo(p[0]+Math.cos(an)*6,p[1]+Math.sin(an)*6);g.lineTo(p[0]+Math.cos(an+2.5)*6,p[1]+Math.sin(an+2.5)*6);g.lineTo(p[0]+Math.cos(an-2.5)*6,p[1]+Math.sin(an-2.5)*6);g.closePath();g.fill();g.beginPath();g.moveTo(p[0],p[1])}}g.stroke()}}}
   if($('vec1').checked&&ps.length){for(let x=PAN.x0+.5;x<PAN.x1;x+=.75)for(let y=PAN.y0+.4;y<PAN.y1;y+=.7){if(ps.some(o=>Math.hypot(x-SLOT[o.userData.slot].x,y-SLOT[o.userData.slot].y)<.5))continue;const [ex,ey]=field(x,y),E=Math.hypot(ex,ey);if(E<1)continue;const L=Math.min(26,6+Math.sqrt(E)*.12),p=sc(x,y);
     arrow(g,p[0]-ex/E*L/2,p[1]+ey/E*L/2,p[0]+ex/E*L/2,p[1]-ey/E*L/2,dk?'rgba(224,166,58,.55)':'rgba(179,107,0,.5)',2)}}
-  spheres.forEach(s=>{const u=s.userData;if(!K.holder(s)&&(K.W>520||u.slot!=null))K.tag(u.name,V(s.position.x,s.position.y+.58,.4),u.charge>0?RED:BLUE,0,true)});
+  spheres.forEach(s=>{const u=s.userData;if(!K.holder(s)&&(K.W>520||K.up||u.slot!=null))K.tag(u.name,V(s.position.x,s.position.y+.58,.4),u.charge>0?RED:BLUE,0,true)});
   // the force on the test charge
   const r=S.last1;if(r&&ps.length&&onPanel(r.t)){const p=sc(r.t.x,r.t.y,.3);
    // superposition: the force from each sphere (same scale, in µN), the second drawn from the tip of the first, and the total
@@ -301,7 +306,7 @@ function hudDraw(g){const ink=K.ink(),dk=K.isDark(),amber=dk?'#F2B84B':'#B36B00'
    }
    if(!sup&&r.F>1e-9){const L=clamp(14+Math.sqrt(r.F*1e6)*9,16,90);arrow(g,p[0],p[1],p[0]+r.ex/r.E*L,p[1]-r.ey/r.E*L,amber,4)}
    K.tag('F = '+fx(r.F*1e6,1)+' µN'+(r.dx!=null?' · '+fx(r.near,1)+' cm':''),V(r.t.x,r.t.y+.55,.3),amber,0,true);ring(p,S.hold/.9)}
-  if(!K.holder(sensor)&&!sensor.userData.placed&&K.W>520)K.tag('force sensor',V(sensor.position.x,sensor.position.y-.55,.3),ink,0,true);
+  if(!K.holder(sensor)&&!sensor.userData.placed&&(K.W>520||K.up))K.tag('force sensor',V(sensor.position.x,sensor.position.y-.55,.3),ink,0,true);
   SLOT.forEach((p,i)=>{if(!slotted(i))K.tag(i?'holder':'holder (0 cm)',V(p.x,p.y-.55,.3),null)})}
  else{
   if($('lines2').checked){// equipotentials every 1 V (marching squares on the solved grid) and field lines from the 6 V electrode
@@ -316,13 +321,13 @@ function hudDraw(g){const ink=K.ink(),dk=K.isDark(),amber=dk?'#F2B84B':'#B36B00'
   S.pins.forEach(q=>K.tag(fx(q.v,2)+' V',V(q.x,q.y+.24,-.02),dk?'#E7EFF1':'#13232B'));
   const e=EL[S.elec];K.tag('0 V',V(e[0].x,PAPER.y1-.3,-.06),BLUE,0,true);K.tag('6 V',V(e[1].x,PAPER.y1-.3,-.06),RED,0,true);
   const tp=V(rprobe.position.x,rprobe.position.y);if(onPaper(tp)){ring(sc(tp.x,tp.y,.12),S.hold/.9);K.tag(fx(volt(tp.x,tp.y),2)+' V',V(tp.x+.55,tp.y+.25,.12),amber,0,true)}
-  else if(!K.holder(rprobe)&&K.W>520)K.tag('red probe',V(rprobe.position.x-.3,rprobe.position.y-.75,.35),ink,0,true)}}
+  else if(!K.holder(rprobe)&&(K.W>520||K.up))K.tag('red probe',V(rprobe.position.x-.3,rprobe.position.y-(K.up?1.2:.75),.35),ink,0,true)}}
 
 const theme0=K.theme;K.theme=()=>{theme0();trayM.color.set(K.isDark()?0x2A3A41:0xD9DFDC);if(G1.userData.regrid)G1.userData.regrid()};
 /* parts + "Find the part" (parts.js) */
 if(window.LabParts)window.__lp=LabParts.hand(K,{key:'hands-fields',stage:$('stage'),gear:false,parts:()=>S.tab===0?[
  {id:'panel',name:'Acrylic panel with a 1 cm grid',what:'The charged spheres sit in its holders. The grid and the cm scale let you measure distances from a charge.',hint:'The big clear panel with a grid.',q:'Find the acrylic panel.',wb:[[PAN.x0,PAN.y0,-.1,PAN.x1,PAN.y1,0]],at:'b'},
- {id:'sphere',name:'Charged spheres (±20 nC)',what:'Small metal spheres carrying +20 nC or −20 nC. Field lines leave + charges and end on − charges.',hint:'The red and blue balls.',q:'Find a charged sphere.',obj:spheres.filter(s=>s.visible)},
+ {id:'sphere',name:'Charged spheres (±20 nC)',what:'Small metal spheres carrying +20 nC or −20 nC. Field lines leave + charges and end on − charges.',hint:'The red and blue balls.',q:'Find a charged sphere.',obj:spheres.filter(s=>s.visible),at:K.up?'c':'r'},
  {id:'sensor',name:'Force sensor with a test charge',what:'Measures the force F on a small test charge q at its tip. The field strength is E = F / q.',hint:'The yellow box with a small ball on a stick.',q:'Find the force sensor.',obj:sensor,at:'t'},
  {id:'tray',name:'Tray',what:'Holds the spheres you are not using.',hint:'The grey tray at the side.',q:'Find the tray.',obj:tray}]:[
  {id:'paper',name:'Conducting paper',what:'Black paper that conducts a little. A current spreads through it, so every point on it has a potential you can measure.',hint:'The big black sheet in the wooden frame.',q:'Find the conducting paper.',wb:[[PAPER.x0,PAPER.y0,-.1,PAPER.x1,PAPER.y1,0]],at:'b'},

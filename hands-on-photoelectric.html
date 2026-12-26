@@ -128,9 +128,10 @@ function current(f,W,bright,v){const ke=f?f.E-W:0;if(!f||ke<=0||bright<=0)return
 const TX=-.9,TY=1.75,NOSE=V(1.05,4.75),S={metal:'na',filt:null,bright:60,V:0,I:0,done:{},data:emptyMeasurements(),time:0,acc:0,t:{},bmin:null,bmax:null,solved:false};
 const G_EB={t:0};
 const K=HandKit.create({stage:$('stage'),canvas:$('gl'),hud:$('hud'),video:$('video'),intro:$('intro'),startCam:$('startCam'),startMouse:$('startMouse'),showCam:$('showCam'),status:setStatus,
- layout(k){const lx=-k.halfW+.85,mx=Math.min(k.halfW-1.45,4.7);rack.position.x=lx+.95;
-  FILT.forEach((f,i)=>{const u=slides[f.id].userData;u.home.set(lx+(i%3)*.95,i<3?4.75:3.6,0);if(S.filt===f.id)u.goal.copy(SLOT)});
-  ballast.g.position.set(-k.halfW+1.35,0,0);sup.g.position.set(mx,0,0);amm.g.position.set(mx,1.57,0);
+ up:{w:4.8,bot:-1.6,top:9.8,gear:8.7,shelves:[[-4.6,-1.8,7.5]]},   // phone held upright: the filters and the lamp's box go above the tube
+ layout(k){const up=k.up?1.5:0,lx=k.up?-3.95:-k.halfW+.85,mx=k.up?3.55:Math.min(k.halfW-1.45,4.7);rack.position.set(lx+.95,up,0);
+  FILT.forEach((f,i)=>{const u=slides[f.id].userData;u.home.set(lx+(i%3)*.95,(i<3?4.75:3.6)+up,0);if(S.filt===f.id)u.goal.copy(SLOT)});
+  ballast.g.position.set(k.up?-3.2:-k.halfW+1.35,k.up?7.5:0,0);sup.g.position.set(mx,0,0);amm.g.position.set(mx,1.57,0);
   [[vk,sup],[bk,ballast]].forEach(([it,box])=>{box.g.updateMatrixWorld(true);const s=K.toScreen(box.g.localToWorld(box.knobAt.clone())),q=K.toWorld(s[0],s[1]);it.userData.home.set(q.x,q.y,0)});wires()},
  onGrab,onDrop,onFrame:frame,onHUD:hudDraw,
  targets(it){return it.userData.filt?[V(SLOT.x,SLOT.y)]:[]}});
@@ -151,7 +152,7 @@ const wire=[P.cable(0x16191C,.04),P.cable(0xC62828,.04),P.cable(0xC62828,.04),P.
 function wires(){const c=tube.post(0),a=tube.post(1),s0=sup.post(0),s1=sup.post(1),m0=amm.post(0),m1=amm.post(1);
  wire[0].set([c,V(c.x-.1,c.y-.5,.5),V(c.x+.4,.07,.95),V((c.x+s0.x)/2,.06,1.25),V(s0.x-.4,.07,.9),s0]);wire[1].set([a,V(a.x+.3,a.y+.25,.3),V(m0.x-.5,m0.y+.1,.5),m0]);
  wire[2].set([m1,V(m1.x+.25,m1.y-.3,.55),V(s1.x+.6,s1.y+.5,.6),V(s1.x+.2,s1.y+.05,.5),s1]);
- const b=ballast.g.position,lb=V(NOSE.x+Math.cos(TH)*2.4,NOSE.y+Math.sin(TH)*2.4,0);wire[3].set([V(b.x+.6,1.25,-.25),V(b.x+.9,2.6,-.6),V(b.x+1.6,6.2,-.9),V(lb.x-1.2,6.9,-.8),V(lb.x+.1,lb.y+.25,-.2),lb])}
+ const b=ballast.g.position,lb=V(NOSE.x+Math.cos(TH)*2.4,NOSE.y+Math.sin(TH)*2.4,0);wire[3].set(K.up?[V(b.x+.95,b.y+.6,-.3),V(b.x+1.9,b.y+.9,-.6),V(lb.x-1.2,lb.y+.8,-.7),V(lb.x+.1,lb.y+.25,-.2),lb]:[V(b.x+.6,1.25,-.25),V(b.x+.9,2.6,-.6),V(b.x+1.6,6.2,-.9),V(lb.x-1.2,6.9,-.8),V(lb.x+.1,lb.y+.25,-.2),lb])}
 // the beam, photons and electrons
 const beamM=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.14,depthWrite:false,side:T.DoubleSide}),beam=new T.Mesh(new T.CylinderGeometry(.26,.46,BLEN,24,1,true),beamM);
 beam.position.copy(NOSE).addScaledVector(DIR,BLEN/2);beam.quaternion.setFromUnitVectors(V(0,-1,0),DIR);beam.visible=false;scene.add(beam);
@@ -279,10 +280,10 @@ function frame(dt0,now){if(now-(G_EB.t||0)>200){G_EB.t=now;drawEB()}const dt=Mat
 
 /* ---------- heads-up layer ---------- */
 function hudDraw(g){const ink=K.ink(),dk=K.isDark(),f=filt(),m=metal(),on=lit(),amber=dk?'#E0A63A':'#A86A00';
- const wide=K.W>520;if(wide)FILT.forEach(q=>{const it=slides[q.id];if(S.filt!==q.id&&!K.holder(it))K.tag(q.name==='ultraviolet'?'UV':q.name,V(it.position.x,it.position.y-.62,0),ink,0,true)});
+ const wide=K.W>520||K.up;if(wide)FILT.forEach(q=>{const it=slides[q.id];if(S.filt!==q.id&&!K.holder(it))K.tag(q.name==='ultraviolet'?'UV':q.name,V(it.position.x,it.position.y-.62,0),ink,0,true)});
  if(!S.filt)K.tag(K.safe()&&wide?'slide a filter in here':'filter slot',V(NOSE.x-.35,NOSE.y+.75,0),null,0);
  if(on){const p=V(NOSE.x+DIR.x*BLEN*.5+1.9,NOSE.y+DIR.y*BLEN*.5+.1,0);K.tag((f.name==='ultraviolet'?'UV':f.name)+' photons: hf = '+fx(f.E,2)+' eV',p,ink,0,true)}
- K.tag(m.name.toLowerCase()+' plate'+(S.metal==='x'||!wide?'':': W = '+fx(m.W,2)+' eV'),V(CAT.x-.2,TY-1.15,.6),ink,0,true);K.tag('collector '+(S.V<0?'(−)':S.V>0?'(+)':''),V(ANO.x+.25,TY-1.15,.6),S.V<0?(dk?'#7FB2FF':'#2F6FD0'):S.V>0?(dk?'#FF8A7A':'#C0392B'):null,0,true);
+ K.tag(m.name.toLowerCase()+' plate'+(S.metal==='x'||!wide?'':': W = '+fx(m.W,2)+' eV'),V(CAT.x-.2,TY-1.15,.6),ink,K.up?22:0,true);K.tag('collector '+(S.V<0?'(−)':S.V>0?'(+)':''),V(ANO.x+.25,TY-1.15,.6),S.V<0?(dk?'#7FB2FF':'#2F6FD0'):S.V>0?(dk?'#FF8A7A':'#C0392B'):null,0,true);
  if(on&&f.E<=m.W)K.tag('no electrons',V(TX,TY+.05,.8),amber,0,true);else if(on&&S.I<.05&&S.V<0)K.tag('every electron is turned back',V(TX,TY+1.05,.8),amber,0,true);
  const s=sup.g.position;if(wide)K.tag('photocurrent',V(s.x,3.02,0));if(K.holder(vk)||K.holder(bk))K.tag('move left or right to turn',V(K.holder(vk)?vk.position.x:bk.position.x,(K.holder(vk)?vk.position.y:bk.position.y)+.75,0),amber,0,true)}
 
