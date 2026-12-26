@@ -345,16 +345,16 @@ $('#bSer').onclick=()=>bdSeries(false);
 function bdUI(){const N=BD.A-BD.Z,c=bandN(BD.Z),m=stableMode(BD.Z,BD.A);$('#bZ').textContent=BD.Z;$('#bN').textContent=N;$('#bR').textContent=fx(N/BD.Z,2)+' : 1';$('#bPos').textContent=BD.Z>83?'too heavy (Z > 83)':m==='bm'?'above the band':m?'below the band':'in the band (stable)';
  $('#bEq').textContent=BD.eq||`${iso(BD.Z,BD.A)} (${nameOf(BD.Z,BD.A)})`;$('#bMsg').innerHTML=BD.msg||`Choose a decay. ${m==='bm'?'Too many neutrons: which decay turns a neutron into a proton?':m==='a'?'Too heavy: which decay removes 2 protons and 2 neutrons?':m?'Too few neutrons: which decay turns a proton into a neutron?':'This nucleus is stable.'}`;drawBC()}
 let BG=null;
-function drawBC(){const c=$('#bc');if(!c.offsetParent)return;const {x:X,w,h}=fit(c);X.clearRect(0,0,w,h);const zm=BD.zoom,Zx=zm?32:96,Nx=zm?40:150,L=50,R=16,T=18,B=36,pw=w-L-R,ph=h-T-B,sx=z=>L+z/Zx*pw,sy=n=>T+ph-n/Nx*ph;BG={sx,sy};
+function drawBC(){const c=$('#bc');if(!c.offsetParent)return;const {x:X,w,h}=fit(c);X.clearRect(0,0,w,h);const zm=BD.zoom,Zx=zm?32:96,Nx=zm?40:150,L=50,R=16,T=28,B=36,pw=w-L-R,ph=h-T-B,sx=z=>L+z/Zx*pw,sy=n=>T+ph-n/Nx*ph;BG={sx,sy};
  const st=zm?5:10;for(let z=0;z<=Zx;z+=st){X.strokeStyle=C.grid;X.lineWidth=1;X.beginPath();X.moveTo(sx(z),T);X.lineTo(sx(z),T+ph);X.stroke();txt(X,String(z),sx(z),T+ph+15,C.muted,11,'center')}
  for(let n=0;n<=Nx;n+=st*(zm?1:2)){X.strokeStyle=C.grid;X.beginPath();X.moveTo(L,sy(n));X.lineTo(L+pw,sy(n));X.stroke();txt(X,String(n),L-6,sy(n)+4,C.muted,11,'right')}
- X.strokeStyle=C.ink;X.lineWidth=1.5;X.beginPath();X.moveTo(L,T);X.lineTo(L,T+ph);X.lineTo(L+pw,T+ph);X.stroke();txt(X,'neutrons N',6,T-4,C.ink,11.5,'left','alphabetic',600);txt(X,'protons Z',L+pw,T+ph+30,C.ink,11.5,'right','alphabetic',600);
+ X.strokeStyle=C.ink;X.lineWidth=1.5;X.beginPath();X.moveTo(L,T);X.lineTo(L,T+ph);X.lineTo(L+pw,T+ph);X.stroke();txt(X,'neutrons N',6,T-14,C.ink,11.5,'left','alphabetic',600);txt(X,'protons Z',L+pw,w<460?T+ph-7:T+ph+30,C.ink,11.5,'right','alphabetic',600);
  X.save();X.beginPath();X.rect(L,T,pw,ph);X.clip();X.fillStyle=alpha(C.ok,.25);X.beginPath();for(let z=1;z<=83;z+=.5)X.lineTo(sx(z),sy(bandN(z)+bandW(z)));for(let z=83;z>=1;z-=.5)X.lineTo(sx(z),sy(Math.max(0,bandN(z)-bandW(z))));X.closePath();X.fill();
  X.setLineDash([5,4]);X.strokeStyle=C.muted;X.beginPath();X.moveTo(sx(0),sy(0));X.lineTo(sx(Math.min(Zx,Nx)),sy(Math.min(Zx,Nx)));X.stroke();X.setLineDash([]);
  X.strokeStyle=C.accent;X.lineWidth=2.5;BD.hist.forEach(([z1,a1,z2,a2,k])=>{X.strokeStyle=k==='a'?C.rose:k==='bm'?C.solid:C.brass;X.beginPath();X.moveTo(sx(z1),sy(a1-z1));X.lineTo(sx(z2),sy(a2-z2));X.stroke();X.fillStyle=X.strokeStyle;X.beginPath();X.arc(sx(z2),sy(a2-z2),3.5,0,7);X.fill()});X.restore();
  txt(X,'band of stability',sx(zm?20:60),sy(bandN(zm?20:60)+bandW(zm?20:60))-6,C.ok,12,'center','alphabetic',700,'"IBM Plex Sans",sans-serif');txt(X,'N = Z',sx(Math.min(Zx,Nx)*.85),sy(Math.min(Zx,Nx)*.85)+16,C.muted,11,'left');
  const x=sx(BD.Z),y=sy(BD.A-BD.Z);if(x<=L+pw&&y>=T){X.fillStyle=C.accent;X.strokeStyle=C.stage;X.lineWidth=2;X.beginPath();X.arc(x,y,7,0,7);X.fill();X.stroke();txt(X,`${SYM[BD.Z]}-${BD.A}`,x+10,y-8,C.ink,13,'left','alphabetic',800)}
- txt(X,'α: ↙ 2 left, 2 down   β⁻: ↖ 1 right, 1 down   β⁺/EC: 1 left, 1 up',w/2,h-4,C.muted,11,'center','alphabetic',600,'"IBM Plex Sans",sans-serif')}
+ txt(X,w<460?'α ↙ 2 left, 2 down · β⁻ ↘ 1 right, 1 down · β⁺/EC ↖ 1 left, 1 up':'α: ↙ 2 left, 2 down   β⁻: ↘ 1 right, 1 down   β⁺/EC: ↖ 1 left, 1 up',w/2,h-4,C.muted,w<460?10:11,'center','alphabetic',600,'"IBM Plex Sans",sans-serif')}
 
 /* =========================================================
    HALF-LIFE
