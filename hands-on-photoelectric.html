@@ -47,7 +47,7 @@ table.data th{font-weight:600;color:var(--muted)}table.data th:first-child,table
   </div>
   <div class="row"><button class="btn" id="themeBtn" type="button">Dark mode</button></div>
  </header>
- <div class="grid">
+ <div class="grid" role="main">
   <div class="stage" id="stage">
    <video id="video" playsinline muted autoplay hidden></video>
    <canvas id="gl" aria-label="3-D lab bench with a lamp, six colour filters, a vacuum tube with two metal plates, a voltage supply and an ammeter"></canvas>
@@ -76,8 +76,8 @@ table.data th{font-weight:600;color:var(--muted)}table.data th:first-child,table
     <p class="small" id="ebNote" style="margin-top:6px"></p></div>
    <div class="card ctl">
     <div><h3>Metal plate</h3><div class="seg g2" id="metal"><button type="button" data-m="na" aria-pressed="true">Sodium</button><button type="button" data-m="cs" aria-pressed="false">Caesium</button><button type="button" data-m="mg" aria-pressed="false">Magnesium</button><button type="button" data-m="ag" aria-pressed="false">Silver</button><button type="button" data-m="x" aria-pressed="false">Mystery</button></div></div>
-    <label class="sl"><span>Brightness</span><output id="oB">60 %</output><input type="range" id="sB" min="0" max="100" step="1" value="60"></label>
-    <label class="sl"><span>Voltage on the collector</span><output id="oV">0.00 V</output><input type="range" id="sV" min="-3.5" max="2" step="0.01" value="0"></label>
+    <label class="sl"><span id="sBn">Brightness</span><output id="oB">60 %</output><input type="range" id="sB" aria-labelledby="sBn" min="0" max="100" step="1" value="60"></label>
+    <label class="sl"><span id="sVn">Voltage on the collector</span><output id="oV">0.00 V</output><input type="range" id="sV" aria-labelledby="sVn" min="-3.5" max="2" step="0.01" value="0"></label>
     <div class="row"><button class="btn" id="vDn" type="button" aria-label="Voltage down by 0.01 volt">−0.01 V</button><button class="btn" id="vUp" type="button" aria-label="Voltage up by 0.01 volt">+0.01 V</button><button class="btn primary" id="rec" type="button">Record stopping voltage</button></div>
    </div>
    <div class="card"><h3>Stopping voltage against frequency</h3><canvas id="graph" aria-label="Graph of stopping voltage against the frequency of the light"></canvas>

@@ -259,8 +259,9 @@ html.stage-ui:not([data-phase="intro"]) [data-intro-only]{display:none!important
   html.stage-ui,html.stage-ui body{height:auto}
   .stage-ui .topbar{position:sticky}
   .stage-ui .topbar .tb-tag{display:none}
-  .stage-ui .tb-btn span{display:none}
-  .stage-ui .tb-btn{width:44px;padding:0;justify-content:center}
+  /* the word is hidden from the eye but a screen reader still says it */
+  .stage-ui .tb-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .stage-ui .tb-btn{position:relative;width:44px;padding:0;justify-content:center}
   .stage-ui .screens{position:static;padding:10px 10px calc(var(--bar-h) + 16px + env(safe-area-inset-bottom,0px))}
   .stage-ui .screen{display:flex;flex-direction:column;height:auto}
   .stage-ui .scene{flex:none;aspect-ratio:4/3;max-height:62vh;min-height:220px}
@@ -861,4 +862,9 @@ html body .grid.fs-on.fs-clean{
  html body .grid.fs-on:not(.fs-clean){
   --fsh:min(var(--fs-height),calc((100vw - 302px) / var(--ar,1.7778)));
   grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"tools tools" "bench controls"}
+}
+
+/* An iPhone zooms the whole page when a tapped box has text under 16px. !important: the labs set 14-15px in their own styles. */
+@media (pointer:coarse) and (max-width:960px){
+ html body :is(input:not([type=range],[type=checkbox],[type=radio],[type=color],[type=button]),select,textarea){font-size:16px!important}
 }
