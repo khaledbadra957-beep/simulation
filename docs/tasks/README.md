@@ -11,6 +11,7 @@ Read the whole brief before you start. Follow AGENTS.md as well.
 |---|---|---|---|
 | chatgpt-task-r-light-lab.md | ChatGPT | Light: Brightness, Colour and Polarization (Physics M15) | 62 |
 | chatgpt-task-s-work-machines-lab.md | ChatGPT (after R's PR is open) | Work, Power and Machines (Physics M10) | 63 |
+| chatgpt-task-t-thermal-energy-lab.md | ChatGPT | Thermal Energy: Heat, Calorimetry and Engines (Physics M11) | 66 |
 | gemini-task-10-gravitation-lab.md | Gemini | Gravitation: Satellites and Newton's Cannon (Physics M7) | 64 |
 | gemini-task-11-chemistry-of-life-lab.md | Gemini (after 10's PR is open) | The Chemistry of Life (Chemistry M22) | 65 |
 | gemini-task-15-calm-switch-proj-gen.md | Gemini | Calm screens, tap cards and 2D/3D switch: Projectiles, then Generators | 46, 55 |
