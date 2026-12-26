@@ -26,6 +26,8 @@ Do not change `site.css`, `lab-guide.js`, `solve-all.js`, `sim-kit.js`, `parts.j
 
 **Translate everything the student sees:** tabs, titles, labels, buttons, lists to choose from, words in the drawings, messages, the five Lewis steps, the guided solution steps, the tour, the Exercise screen, the Parts panel, and the Challenge questions, answers and explanations. Also the labels for screen readers.
 
+The top bar, the bottom bar and the common words of the tour change to Arabic by themselves when the lab sets `document.documentElement.lang='ar'` and an Arabic title (`lab-guide.js` does it). Do not translate them again.
+
 ## Rules
 
 1. English must stay exactly as it is now, also after a change to Arabic and back.
@@ -52,7 +54,7 @@ Do not change `site.css`, `lab-guide.js`, `solve-all.js`, `sim-kit.js`, `parts.j
 4. **Axis titles** must stay next to their own axis, also in Arabic.
 5. **Words over a line or a moving part** could not be read. Put them on a small plate with `tagD`, or move them.
 6. **Equations in the side panel** (`.eqn`) start at the right in Arabic. Copy the rule from `labsrc/gas/style.css`.
-7. **Buttons on phones** jumped to strange places because of `.grow`. Copy the rule from `labsrc/gas/style.css`.
+7. **Buttons on phones** jumped to strange places because of `.grow`. `site.css` does this for every lab now: do not write your own rule.
 8. The quiz button is **أين الجزء؟** (this comes from `parts.js`; do not write your own).
 
 ## Science words
@@ -92,7 +94,7 @@ node tools/ux_check.js molecule-shapes-lab nuclear-lab
 
 It opens every screen in three sizes, light and dark, English and Arabic. It measures contrast, touch size, text that is cut off, things that leave the screen, English that is left in Arabic, and more. **It must say 0 FAIL.** Before your work it says 0 FAIL, so every FAIL is new. Lines that start with `shared` are not yours. Copy the last line and every LOOK line into the pull request.
 
-The tool cannot see the drawings. Look at the screenshots yourself for those.
+The tool also reads the words in the drawings: it says `LOOK drawing` when two words are on top of each other, cut off or too small. It cannot see lines and colours. Look at the screenshots yourself for those.
 
 ## Test in a browser, then write PASS or FAIL for each line in the pull request
 
