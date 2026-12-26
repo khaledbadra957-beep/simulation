@@ -15,6 +15,7 @@ Read the whole brief before you start. Follow AGENTS.md as well.
 | gemini-task-11-chemistry-of-life-lab.md | Gemini (after 10's PR is open) | The Chemistry of Life (Chemistry M22) | 65 |
 | gemini-task-15-calm-switch-proj-gen.md | Gemini | Calm screens, tap cards and 2D/3D switch: Projectiles, then Generators | 46, 55 |
 | gemini-task-17-arabic-pages.md | Gemini | Arabic for the 38 pages that have none or only a part (start with Atom + Mixtures) | — |
+| gemini-task-18-arabic-gas-solutions.md | Gemini | Arabic for Gas Laws and Solutions (next part of Task 17) | — |
 | chatgpt-task-u-stage-layout-old-pages.md | ChatGPT | Move the 10 oldest pages to the stage layout (pilot: Torque + Esterification) | — |
 
 3D models: see docs/sculta-guide.md.
