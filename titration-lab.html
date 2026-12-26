@@ -82,7 +82,7 @@ html.stage-ui .solo-in.wide{width:min(1180px,100%)}
 .shelf-fly{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%) scale(1.15);background:var(--surface);border-color:var(--accent)!important;box-shadow:0 8px 22px rgba(0,0,0,.25);opacity:.95}
 .shelf-msg.info{background:rgba(10,106,136,.1)}.shelf-row.tools{border-bottom-width:1.5px;background:none}
 
-html.stage-ui .shelf-it{width:62px;font:600 13px/1.15 var(--body);min-height:44px;cursor:grab}
+html.stage-ui .shelf-it{width:68px;font:600 13px/1.15 var(--body);min-height:44px;cursor:grab}
 html.stage-ui .slot small{font-size:13px}.slot b{font-size:13.5px}.slot{min-height:92px}
 .shelf-msg{margin:0;padding:8px 10px;border-radius:var(--r-ctl);font-size:14px;background:var(--bad-bg)}.shelf-msg.info{background:var(--accent-soft)}
 #glassBox>div{display:flex;flex-direction:column;gap:9px;padding-top:4px}
@@ -113,7 +113,7 @@ html.stage-ui .scene.sheet{overflow:auto;background:var(--surface);padding:14px 
 .rlunc .rlgrid{margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .rltable td{padding:4px 6px}
 .rltable input{width:6.2em;padding:5px 7px;text-align:right}
-.rltable input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.rltable .tick{display:grid!important;place-items:center;min-width:44px;min-height:44px}.rltable input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .rltable tr.conc td:nth-child(4){color:var(--ok);font-weight:700}
 .rltable tr.out td:nth-child(4){color:var(--muted);text-decoration:line-through}
 .rltable tbody tr{cursor:default}
@@ -135,7 +135,7 @@ html.stage-ui .scene.sheet{overflow:auto;background:var(--surface);padding:14px 
 @media (max-width:520px){.rltable input{width:4.4em;padding:5px 5px}.rltable th,.rltable td{padding:4px 4px;font-size:.8125rem}.rltable .del{padding:4px}}
 .rlres.empty{font-family:var(--body);font-size:1rem;font-weight:400;color:var(--muted)}
 
-html.stage-ui .rltable input:not([type=checkbox]){width:100%;max-width:7.5em;text-align:end}.rltable .del{min-height:40px;min-width:36px;cursor:pointer}
+html.stage-ui .rltable input:not([type=checkbox]){width:100%;max-width:7.5em;text-align:end}.rltable .del{min-height:44px;min-width:44px;cursor:pointer}
 html.stage-ui .rlf :is(input,select),html.stage-ui #rlPh{width:100%}
 .rlgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.rlunc .rlgrid{grid-template-columns:minmax(0,1fr)}.rlbar{font-size:14px}.rlres small{font-size:14px}
 #rlLine,#rlCurve{width:100%;background:var(--stage);border:1px solid var(--line);border-radius:var(--r-ctl)}
@@ -372,7 +372,7 @@ html.stage-ui .rlf :is(input,select),html.stage-ui #rlPh{width:100%}
      </details>
     <details class="rlph"><summary><b>pH meter readings</b> <span class="note">(optional)</span></summary>
      <p class="note">Volume added and pH, one pair per line, for example <span class="mono">10.0, 2.4</span></p>
-     <textarea id="rlPh" rows="5" spellcheck="false" placeholder="0, 1.0&#10;5, 1.2&#10;10, 1.5"></textarea>
+     <textarea id="rlPh" aria-label="Your readings: volume, pH" rows="5" spellcheck="false" placeholder="0, 1.0&#10;5, 1.2&#10;10, 1.5"></textarea>
     </details>
   </section>
   <section class="group"><div class="ans"><button class="btn small" id="rlClear" type="button">Clear my data</button><span class="note">Saved on this device only.</span></div></section>
@@ -624,7 +624,7 @@ function drawLens(){const c=$('#lens');const {x,w,h}=fit(c);x.clearRect(0,0,w,h)
  x.strokeStyle=C.ink;x.lineWidth=3;x.beginPath();x.moveTo(cx-nw/2,0);x.lineTo(cx-nw/2,h);x.moveTo(cx+nw/2,0);x.lineTo(cx+nw/2,h);x.stroke();
  x.strokeStyle=C.rose;x.lineWidth=2.5;x.beginPath();x.moveTo(cx-nw/2-16,lineY);x.lineTo(cx+nw/2+16,lineY);x.stroke();txt(x,'calibration line',cx+nw/2+20,lineY+4,C.rose,12);
  x.setLineDash([4,4]);x.strokeStyle=C.muted;x.lineWidth=1;x.beginPath();x.moveTo(cx+nw/2,top);x.lineTo(cx+nw/2+60,top);x.stroke();x.setLineDash([]);txt(x,'bottom of meniscus',cx+nw/2+64,top+(Math.abs(top-lineY)<14?18:4),C.muted,12);
- txt(x,'👁 eye level →',8,lineY+4,C.muted,12);txt(x,d<-0.04?`${fx(-d,2)} mL to go`:d>0.04?'too high!':'on the line ✓',w-10,20,d>0.04?C.bad:Math.abs(d)<=0.04?C.ok:C.ink,13,'right','alphabetic',700)}
+ txt(x,'eye level →',8,lineY+4,C.muted,12);txt(x,d<-0.04?`${fx(-d,2)} mL to go`:d>0.04?'too high!':'on the line ✓',w-10,20,d>0.04?C.bad:Math.abs(d)<=0.04?C.ok:C.ink,13,'right','alphabetic',700)}
 $('#dilNew').onclick=dilTask;
 
 /* =========================================================
@@ -753,7 +753,7 @@ function drawTit(){if(tab!=='tit'||!$('#tcv').clientWidth)return;const c=$('#tcv
  const reading=tt.init+tt.Vb;for(let v=Math.floor(reading-2);v<=reading+2;v+=0.1){const y=my+(v-reading)*z;const vv=Math.round(v*10)/10;if(vv<0||vv>50)continue;const major=Math.abs(vv-Math.round(vv))<1e-6;x.strokeStyle=C.ink;x.lineWidth=major?2:1;x.beginPath();x.moveTo(mx+R*.15,y);x.lineTo(mx+R*(major?.55:.35),y);x.stroke();if(major)txt(x,String(Math.round(vv)),mx+R*.6,y+4,C.ink,12,'left','alphabetic',600)}
  x.fillStyle=tcol;x.beginPath();x.moveTo(mx-R,my-6);x.quadraticCurveTo(mx-R*.4,my+6,mx+R*.1,my+6);x.quadraticCurveTo(mx+R*.4,my+6,mx+R*.5,my-6);x.lineTo(mx+R*.5,my+R);x.lineTo(mx-R,my+R);x.closePath();x.fill();
  x.restore();x.strokeStyle=C.ink;x.lineWidth=3;x.beginPath();x.arc(mx,my,R,0,7);x.stroke();x.beginPath();x.moveTo(mx-R*.7,my+R*.7);x.lineTo(bx+bw,level);x.lineWidth=1;x.setLineDash([3,3]);x.stroke();x.setLineDash([]);
- txt(x,w<480?'bottom of meniscus':'read the bottom of the meniscus',mx,my+R+16,C.muted,10,'center');
+ txt(x,w<480?'bottom of meniscus':'read the bottom of the meniscus',mx,my+R+18,C.muted,10,'center');
  // particles in the flask (macro ↔ micro)
  LabViz.lens(x,w*.8,pcy,PR,(x,cx,cy,R)=>drawParticles(x,cx,cy,R),{from:[fxp+s*.3,fbase-s*.35],title:'inside the flask'});
  // pH meter
@@ -872,7 +872,7 @@ const RL_ERR=[
  {d:-1,t:'Some unknown splashed out or stayed in the pipette'},
  {d:-1,t:'Indicator changes colour too early for this acid (e.g. methyl orange with CH₃COOH)'}];
 function rlRows(){const tb=$('#rlTb');tb.innerHTML='';
- rl.trials.forEach((t,n)=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${n+1}</td><td><input data-k="i" value="${t.i}" inputmode="decimal" aria-label="Trial ${n+1} initial reading"></td><td><input data-k="f" value="${t.f}" inputmode="decimal" aria-label="Trial ${n+1} final reading"></td><td class="mono" data-v></td><td><input type="checkbox" data-k="rough" ${t.rough?'checked':''} aria-label="Trial ${n+1} is a rough trial"></td><td><button class="del" type="button" aria-label="Delete trial ${n+1}">×</button></td>`;
+ rl.trials.forEach((t,n)=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${n+1}</td><td><input data-k="i" value="${t.i}" inputmode="decimal" aria-label="Trial ${n+1} initial reading"></td><td><input data-k="f" value="${t.f}" inputmode="decimal" aria-label="Trial ${n+1} final reading"></td><td class="mono" data-v></td><td><label class="tick"><input type="checkbox" data-k="rough" ${t.rough?'checked':''} aria-label="Trial ${n+1} is a rough trial"></label></td><td><button class="del" type="button" aria-label="Delete trial ${n+1}">×</button></td>`;
   tr.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{t[inp.dataset.k]=inp.type==='checkbox'?inp.checked:inp.value;rlCalc()}));
   tr.querySelector('.del').onclick=()=>{rl.trials.splice(n,1);if(!rl.trials.length)rl.trials.push({i:'',f:'',rough:false});rlRows();rlCalc()};
   tb.appendChild(tr)})}
@@ -1589,7 +1589,7 @@ function handDraw(I){
  const html='<span>'+t(g[0])+'</span><small>'+t(g[1])+'</small>'+(pill?'<span class="pill">'+pill+'</span>':'');
  if(html!==HD.coach){HD.coach=html;hEl.coach.innerHTML=html;hEl.coach.dir=lang==='ar'?'rtl':'ltr';hEl.coach.lang=lang}
 }
-function handLabel(){if(!hEl.btn)return;hEl.btn.textContent=HD.on?B('✋ Stop hand control','✋ أوقف التحكم باليد'):B('✋ Use your hand','✋ استخدم يدك');hEl.btn.setAttribute('aria-pressed',String(HD.on));hEl.btn.lang=lang;
+function handLabel(){if(!hEl.btn)return;hEl.btn.textContent=HD.on?B('Stop hand control','أوقف التحكم باليد'):B('Use your hand','استخدم يدك');hEl.btn.setAttribute('aria-pressed',String(HD.on));hEl.btn.lang=lang;
  if(hEl.ask&&!hEl.ask.hidden)askText()}
 function askText(){const ar=lang==='ar',d=hEl.ask.firstChild;d.dir=ar?'rtl':'ltr';d.lang=lang;
  d.innerHTML='<h3>'+B('Do the practical with your hand','نفّذ التجربة بيدك')+'</h3><p style="margin:0">'+B('This turns on your camera to follow one hand. The picture stays on this device. Nothing is sent or saved.','سيُشغَّل الكاميرا لمتابعة يد واحدة. تبقى الصورة على هذا الجهاز، ولا يُرسَل أو يُحفَظ شيء.')+'</p><ol><li>'+B('Close your hand on a glowing tool, carry it to the ring, open your hand.','اقبض يدك على الأداة المضيئة، واحملها إلى الحلقة، ثم افتح يدك.')+'</li><li>'+B('Turn your wrist to open the burette tap. A quick squeeze adds one drop.','أدر معصمك لفتح صنبور السحاحة. والضغطة السريعة تضيف قطرة واحدة.')+'</li><li>'+B('Move your hand up or down to bring your eye level with the meniscus.','حرّك يدك لأعلى أو لأسفل لتكون عينك بمستوى السطح الهلالي.')+'</li></ol><div class="pr-row"><button type="button" class="btn primary" data-h="go">'+B('Start the camera','شغّل الكاميرا')+'</button><button type="button" class="btn" data-h="no">'+B('Cancel','إلغاء')+'</button></div>'}

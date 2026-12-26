@@ -177,6 +177,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 .stage-ui .transport .status.grow{margin:0;flex:1 1 300px}
 .stage-ui .steps{font-size:14px}
 .stage-ui .legend3{font-size:12.5px}
+@media (max-width:860px){.stage-ui .legend3{left:92px;max-width:calc(100% - 102px)}}
 .stage-ui #axis{border:1px solid var(--line);border-radius:10px}
 .stage-ui .solo-in{padding:8px 4px 20px}
 .stage-ui .exhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.stage-ui .exhead h2{margin:0;font:800 1.4rem/1.2 var(--display)}
@@ -838,7 +839,7 @@ function lens(x,X0,Y0,W,H,which,show){const m=which==='A'?cell.A:cell.K;const R=
  x.fillStyle=C.ink;x.font='700 13px "IBM Plex Mono",monospace';x.textAlign='left';
  const narrow=W<300;const title=which==='A'?(show?`${m.s} anode${narrow?'':': oxidation'}`:'? electrode'):(show?`${m.s} cathode${narrow?'':': reduction'}`:'? electrode');x.fillText(title,X0+10,Y0+18);
  if(show){x.font='500 12px "IBM Plex Mono",monospace';x.fillStyle=C.muted;const e=m.z===1?'e⁻':m.z+'e⁻';x.fillText(which==='A'?`${m.s} → ${ionOf(m)} + ${e}`:`${ionOf(m)} + ${e} → ${m.s}`,X0+10,Y0+H-10)}
- if(!(cell.I>0&&cell.dev!=='volt')){x.fillStyle=C.muted;x.font='500 12px "IBM Plex Mono",monospace';x.textAlign='right';x.fillText(W<300?'no current':'no current: nothing happens',X0+W-10,Y0+18)}}
+ if(!(cell.I>0&&cell.dev!=='volt')){x.fillStyle=C.muted;x.font='500 12px "IBM Plex Mono",monospace';x.textAlign='right';x.fillText(W<300?'I = 0':'no current: nothing happens',X0+W-10,Y0+18)}}
 
 /* ---------- direct manipulation on the stage ---------- */
 let CVT={s:1,ox:0,oy:0},bDrag=0,drag=null;
@@ -866,7 +867,7 @@ function drawVG(){const c=$('#vg');const {x,w,h}=fit(c);x.clearRect(0,0,w,h);con
  const X=t=>L+t/tmaxS*(w-L-Rm),YV=v=>h-B-v/E0*(h-T-B),YI=v=>h-B-v/Imax*(h-T-B);txt2(x,'— V (voltmeter)',L+6,h-B-6,C.accent,10,'left');txt2(x,'— I (mA)',L+130,h-B-6,C.rose,10,'left');
  x.strokeStyle=C.grid;x.lineWidth=1;for(let k=0;k<=4;k++){const y=T+(h-T-B)*k/4;x.beginPath();x.moveTo(L,y);x.lineTo(w-Rm,y);x.stroke();txt2(x,fx(E0*(1-k/4),2),L-4,y+4,C.accent,10,'right');txt2(x,String(Math.round(Imax*(1-k/4))),w-Rm+4,y+4,C.rose,10,'left')}
  txt2(x,`lab time (${tmax<2?Math.round(tmaxS/60)+' min':fx(tmax,1)+' h'} wide)`,w-Rm,h-6,C.muted,10,'right');
- if(H.length<2){txt2(x,'Close the switch with the bulb or motor to record V and I',(L+w-Rm)/2,h/2,C.muted,11,'center');VG={X,YV,L,Rm,T,B,w,h,tmaxS};LabViz.drawReadout(x,c);return}
+ if(H.length<2){const say=w<520?['Close the switch with the bulb','or motor to record V and I']:['Close the switch with the bulb or motor to record V and I'];say.forEach((s,i)=>txt2(x,s,(L+w-Rm)/2,h/2-8+i*16,C.muted,12,'center'));VG={X,YV,L,Rm,T,B,w,h,tmaxS};LabViz.drawReadout(x,c);return}
  const ln=(k,Y,col)=>{x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();H.forEach((q,i)=>i?x.lineTo(X(q[0]),Y(q[k])):x.moveTo(X(q[0]),Y(q[k])));x.stroke()};ln(2,YI,C.rose);ln(1,YV,C.accent);
  const lq=H[H.length-1];LabViz.tracer(x,X(lq[0]),YV(lq[1]),C.accent);VG={X,YV,L,Rm,T,B,w,h,tmaxS};LabViz.drawReadout(x,c)}
 function txt2(x,s,a,b,col,size,al){x.fillStyle=col;x.font=`600 ${size}px "IBM Plex Mono",monospace`;x.textAlign=al;x.fillText(s,a,b)}

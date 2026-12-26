@@ -46,11 +46,13 @@ $('#hIso').onchange=e=>{HL.s=+e.target.value;hlReset()};$('#hM').addEventListene
 function hlReset(){HL.t=0;HL.run=false;HL.alive=Array(400).fill(true);HL.hist=[[0,400]];hlUI()}
 function hlSim(jump){if(jump){const n=HL.t/HL.iso().h,p=Math.pow(.5,n);HL.alive=HL.alive.map(()=>Math.random()<p);HL.hist=[];for(let k=0;k<=20;k++){const t=HL.t*k/20;HL.hist.push([t,400*Math.pow(.5,t/HL.iso().h)])}HL.hist[HL.hist.length-1][1]=HL.alive.filter(Boolean).length}}
 function hlUI(){const I=HL.iso(),n=HL.t/I.h,f=Math.pow(.5,n),cnt=HL.alive.filter(Boolean).length;$('#hMo').textContent=fx(HL.m0,1)+' g';$('#hT').textContent=`${sf(HL.t,3)} ${I.u==='y'?'years':'days'}`;$('#hN').textContent=fx(n,2);$('#hF').textContent=fx(f,3);$('#hML').textContent=sf(HL.m0*f,3)+' g';$('#hC').textContent=cnt;$('#hGo').textContent=HL.run?'Pause':HL.t>0?'Carry on':'Start';drawHC()}
-function drawHC(){const c=$('#hc');if(!c.offsetParent)return;const {x:X,w,h}=fit(c);X.clearRect(0,0,w,h);const I=HL.iso(),wide=w>620,gs=wide?Math.min(h-60,w*.4):Math.min(w-40,h*.45),cell=gs/20,gx=wide?24:(w-gs)/2,gy=30;
+function drawHC(){const c=$('#hc');if(!c.offsetParent)return;const {x:X,w,h}=fit(c);X.clearRect(0,0,w,h);const I=HL.iso(),low=w<=620&&h<300,wide=w>620||low,gs=low?Math.min(h-60,w*.38):wide?Math.min(h-60,w*.4):Math.min(w-40,h*.45),cell=gs/20,gx=low?12:wide?24:(w-gs)/2,gy=low?40:30;   // low: a phone. The curve stands beside the atoms, below them there is no room
  HL.alive.forEach((a,i)=>{const x=gx+(i%20)*cell+cell/2,y=gy+Math.floor(i/20)*cell+cell/2;X.fillStyle=a?C.rose:alpha(C.muted,.35);X.beginPath();X.arc(x,y,cell*.36,0,7);X.fill()});
- txt(X,`● ${I.n} (parent)   ● decayed (daughter)`,gx,gy-10,C.muted,11.5,'left','alphabetic',600,'"IBM Plex Sans",sans-serif');
- const L=wide?gx+gs+70:56,T2=wide?30:gy+gs+30,pw=w-L-20,ph=wide?h-80:h-T2-40;if(ph<60)return;const nmax=5,sx=t=>L+t/(I.h*nmax)*pw,sy=v=>T2+ph-v/400*ph;
- for(let k=0;k<=nmax;k++){X.strokeStyle=C.grid;X.lineWidth=1;X.beginPath();X.moveTo(sx(k*I.h),T2);X.lineTo(sx(k*I.h),T2+ph);X.stroke();txt(X,k?`${k} t½`:'0',sx(k*I.h),T2+ph+15,C.muted,11,'center')}
+ /* the legend: each dot has the colour of its nuclei */
+ X.font='600 11.5px "IBM Plex Sans",sans-serif';const ln=[[`${I.n} (parent)`,C.rose],['decayed (daughter)',alpha(C.muted,.55)]].map(q=>[...q,X.measureText(q[0]).width+14]),ly=low?18:gy-10;let lx=gx;
+ ln.forEach(([s,col,lw])=>{X.fillStyle=col;X.beginPath();X.arc(lx+4,ly-4,4,0,7);X.fill();txt(X,s,lx+12,ly,C.muted,11.5,'left','alphabetic',600,'"IBM Plex Sans",sans-serif');lx+=lw+14});
+ const L=low?gx+gs+50:wide?gx+gs+70:56,T2=low?40:wide?30:gy+gs+30,pw=w-L-(low?12:20),ph=low?h-86:wide?h-80:h-T2-40;if(ph<60)return;const nmax=5,sx=t=>L+t/(I.h*nmax)*pw,sy=v=>T2+ph-v/400*ph;
+ for(let k=0;k<=nmax;k++){X.strokeStyle=C.grid;X.lineWidth=1;X.beginPath();X.moveTo(sx(k*I.h),T2);X.lineTo(sx(k*I.h),T2+ph);X.stroke();txt(X,k&&!low?`${k} t½`:String(k),sx(k*I.h),T2+ph+15,C.muted,11,'center')}if(low)txt(X,'time (half-lives, t½)',L+pw,T2+ph+32,C.muted,11,'right');
  [400,200,100,50].forEach(v=>{X.strokeStyle=C.grid;X.beginPath();X.moveTo(L,sy(v));X.lineTo(L+pw,sy(v));X.stroke();txt(X,v===400?'100 %':v===200?'50 %':v===100?'25 %':'12.5 %',L-6,sy(v)+4,C.muted,11,'right')});
  X.strokeStyle=C.ink;X.lineWidth=1.5;X.beginPath();X.moveTo(L,T2);X.lineTo(L,T2+ph);X.lineTo(L+pw,T2+ph);X.stroke();
  X.setLineDash([5,4]);X.strokeStyle=C.muted;X.lineWidth=1.5;X.beginPath();for(let k=0;k<=100;k++){const t=I.h*nmax*k/100;k?X.lineTo(sx(t),sy(400*Math.pow(.5,t/I.h))):X.moveTo(sx(t),sy(400))}X.stroke();X.setLineDash([]);

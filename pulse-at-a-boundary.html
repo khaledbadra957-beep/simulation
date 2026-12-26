@@ -120,11 +120,12 @@ select.key{padding:0 34px 0 12px;font-weight:600;-webkit-appearance:none;appeara
 
 /* a number you can drag sideways (scrub) */
 .scrubnum{cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none;border-bottom:1.5px dashed currentColor;padding-bottom:0}
+.pill.scrubnum::after{content:"";position:absolute;inset:-12px}
 .scrubnum:focus-visible{outline:2px solid var(--ochre);outline-offset:3px;border-radius:3px}
 
 /* colour-bound matte pills */
 .pill{display:inline-block;font:600 15px/1 var(--data);font-variant-numeric:tabular-nums;padding:5px 8px 4px;border-radius:5px;color:#0a0b0d;background:var(--pc,var(--i-muted));vertical-align:baseline;white-space:nowrap}
-.pill.scrubnum{border-bottom:0;box-shadow:inset 0 -2px 0 rgba(0,0,0,.35)}
+.pill.scrubnum{position:relative;border-bottom:0;box-shadow:inset 0 -2px 0 rgba(0,0,0,.35)}
 .pill.g{--pc:var(--green)} .pill.r{--pc:var(--terra)} .pill.t{--pc:var(--teal)} .pill.o{--pc:var(--ochre)}
 
 .checks{display:flex;flex-direction:column;gap:2px}
@@ -237,7 +238,7 @@ select.key{padding:0 34px 0 12px;font-weight:600;-webkit-appearance:none;appeara
 @media (max-width:860px),(max-height:560px){.stage-ui #gv{aspect-ratio:4/3}}
 .stage-ui .exhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.stage-ui .exhead h2{margin:0;font:800 1.4rem/1.2 var(--display)}
 .stage-ui .exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 18px}
-.stage-ui .exgrid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}.stage-ui .exgrid label.ck{flex-direction:row;align-items:center;gap:8px;align-self:end;min-height:38px}
+.stage-ui .exgrid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}.stage-ui .exgrid label.ck{flex-direction:row;align-items:center;gap:8px;align-self:end;min-height:44px}
 .stage-ui .exgrid span{display:flex;align-items:center;gap:6px;font:600 14px var(--data);color:var(--muted)}
 .stage-ui .exgrid input[type=number]{width:7.5em;font:600 15px var(--data);padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--stage);color:var(--ink)}
 .stage-ui .exgrid input[aria-invalid="true"]{border-color:var(--bad,#C0392B)}.stage-ui .exgrid input:disabled{opacity:.5}

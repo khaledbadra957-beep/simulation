@@ -467,7 +467,7 @@ function arrow2D(x,x0,y0,x1,y1,c,w){
  x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-9*Math.cos(a-.45),y1-9*Math.sin(a-.45));x.lineTo(x1-9*Math.cos(a+.45),y1-9*Math.sin(a+.45));x.fill();
 }
 function drawTag2D(x,text,cx,cy,col,bg){
- x.save();x.font='700 14px var(--body,system-ui)';
+ x.save();x.font='700 14px "Atkinson Hyperlegible",system-ui,sans-serif';
  const plain=text.replace(/[\u2066-\u2069]/g,'');
  const w=x.measureText(plain).width+16,h=26;
  x.fillStyle=bg;x.beginPath();
@@ -477,7 +477,7 @@ function drawTag2D(x,text,cx,cy,col,bg){
  x.fillText(text,cx,cy+.5);x.restore();
 }
 function drawHintPill(x,V,C,A,txt){
- x.save();x.font='700 14px '+(A?'system-ui':'var(--body,system-ui)');
+ x.save();x.font='700 14px '+(A?'system-ui':'"Atkinson Hyperlegible",system-ui');
  const pw=Math.min(V.w-20,x.measureText(txt.replace(/[\u2066-\u2069]/g,'')).width+24),ph=30,px=(V.w-pw)/2,py=10;
  x.fillStyle=C.surface||'#fff';x.strokeStyle=C.accent||'#0A6A88';x.lineWidth=2;
  x.beginPath();x.roundRect?x.roundRect(px,py,pw,ph,14):x.rect(px,py,pw,ph);x.fill();x.stroke();
@@ -656,7 +656,7 @@ function makeSpeedModule(is3dMode){
    /* Label on left (>=14px) */
    x.fillStyle=i===0?(C.accent||'#0A6A88'):C.ink;
    x.direction=A?'rtl':'ltr';x.textAlign='right';
-   x.font='700 14px '+(A?'system-ui':'var(--body,system-ui)');
+   x.font='700 14px '+(A?'system-ui':'"Atkinson Hyperlegible",system-ui');
    x.fillText(A?m.ar:m.en,x0-10,cy+5);
    /* Medium bar */
    x.fillStyle=alpha2(m.col,C.dark?.24:.15);
@@ -1013,7 +1013,7 @@ function makeDopplerModule(is3dMode){
   x.fillStyle=C.ok||'#1E8A55';
   x.beginPath();x.arc(dx,cy-11*sSc,9.5*sSc,0,TAU);x.fill();
   x.beginPath();x.roundRect?x.roundRect(dx-7*sSc,cy,14*sSc,22*sSc,5):x.rect(dx-7*sSc,cy,14*sSc,22*sSc);x.fill();
-  drawTag2D(x,'f_d ≈ '+nf(K.fd,0)+' Hz',dx,cy+roadH+42,K.fd>=P.fs-.05?(C.ok||'#1E8A55'):(C.hot||'#D9534F'),bgTag);
+  drawTag2D(x,'f_d ≈ '+nf(K.fd,0)+' Hz',dx,cy+roadH+42+(Math.abs(dx-sx)<112?22:0),K.fd>=P.fs-.05?(C.ok||'#1E8A55'):(C.hot||'#D9534F'),bgTag);
 
   /* Clean pitch comparison bars near bottom (no overlapping boxes) */
   const bx=w*.08,bw=w*.84,by=h-(isPhone?66:84),bh=isPhone?14:18,fMax=Math.max(1000,P.fs*1.25,K.fd*1.15);
