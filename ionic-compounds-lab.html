@@ -489,10 +489,10 @@ function translateLpPanel(){
    else{
     for(const x of LP_TXT){
      if(s===x[5]||s===x[6]){fb.textContent=A?x[6]:x[5];break}
-     if(s.startsWith('Correct — '+x[1])||s.startsWith('صحيح — '+x[2])){fb.textContent=A?`صحيح — ${x[2]}. ${x[4]}`:`Correct — ${x[1]}. ${x[3]}`;break}
-     if(s.startsWith('Answer: '+x[1])||s.startsWith('الإجابة: '+x[2])){fb.textContent=A?`الإجابة: ${x[2]}. هي محددة على الرسم.`:`Answer: ${x[1]}. It is outlined on the drawing.`;break}
-     if(s.includes(x[1].toLowerCase())&&/^Not quite/.test(s)){fb.textContent=A?`ليس تمامًا — هذا ${x[2]}. حاول مرة أخرى.`:`Not quite — that is the ${x[1][0].toLowerCase()+x[1].slice(1)}. Try again.`;break}
-     if(s.includes(x[2])&&/^ليس تمامًا/.test(s)){fb.textContent=A?`ليس تمامًا — هذا ${x[2]}. حاول مرة أخرى.`:`Not quite — that is the ${x[1][0].toLowerCase()+x[1].slice(1)}. Try again.`;break}
+     if(s.startsWith('Correct — '+x[1])||s.startsWith('Correct — '+x[2])||s.startsWith('صحيح — '+x[2])){fb.textContent=A?`صحيح — ${x[2]}. ${x[4]}`:`Correct — ${x[1]}. ${x[3]}`;break}
+     if(s.startsWith('Answer: '+x[1])||s.startsWith('Answer: '+x[2])||s.startsWith('الإجابة: '+x[2])){fb.textContent=A?`الإجابة: ${x[2]}. هي محددة على الرسم.`:`Answer: ${x[1]}. It is outlined on the drawing.`;break}
+     if(s.includes(x[1].toLowerCase())&&/^Not quite/.test(s)){fb.textContent=A?`ليس تمامًا — هذه ${x[2]}. حاول مرة أخرى.`:`Not quite — that is the ${x[1][0].toLowerCase()+x[1].slice(1)}. Try again.`;break}
+     if(s.includes(x[2])&&/^(Not quite|ليس تمامًا)/.test(s)){fb.textContent=A?`ليس تمامًا — هذه ${x[2]}. حاول مرة أخرى.`:`Not quite — that is the ${x[1][0].toLowerCase()+x[1].slice(1)}. Try again.`;break}
     }
    }
   }
@@ -809,13 +809,13 @@ const GEN=[
   return [`What is the formula of ${k.name}?`,opts,0,`${c[0]}${supc(c[2])} and ${a[0]}${supc(a[2])}: ${k.nc} × ${c[2]} = ${k.na} × ${-a[2]}, so ${k.formula}.`,
    `ما الصيغة الكيميائية لمركب ${k.nameAr}؟`,opts,`${LRI(c[0]+supc(c[2]))} و${LRI(a[0]+supc(a[2]))}: ${LRI(k.nc+' × '+c[2]+' = '+k.na+' × '+(-a[2]))}، إذن الصيغة هي ${LRI(k.formula)}.`]},
  ()=>{const ci=rint(0,CATS.length-1),ai=rint(0,ANS.length-1),k=compound(ci,ai),oEn=[k.name],oAr=[k.nameAr];
-  const pairs=[[ci,(ai+3)%ANS.length],[ci,(ai+1)%ANS.length],[(ci+5)%CATS.length,ai]];
+  const pairs=[[ci,{9:10,10:9,14:15,15:14}[ai]??(ai+3)%ANS.length],[ci,(ai+1)%ANS.length],[(ci+5)%CATS.length,ai]];
   pairs.forEach(([x,y])=>{const m=compound(x,y);if(!oEn.includes(m.name)){oEn.push(m.name);oAr.push(m.nameAr)}});
   let g=0;while(oEn.length<4&&g++<50){const m=compound(rint(0,CATS.length-1),rint(0,ANS.length-1));if(!oEn.includes(m.name)){oEn.push(m.name);oAr.push(m.nameAr)}}
   return [`What is the name of ${k.formula}?`,oEn.slice(0,4),0,`${k.c[0]}${supc(k.c[2])} is ${k.c[4]||k.c[1]}, ${k.a[0]}${supc(k.a[2])} is ${k.a[1]}.`,
    `ما اسم المركب ${LRI(k.formula)}؟`,oAr.slice(0,4),`${LRI(k.c[0]+supc(k.c[2]))} هو ${catDisplayAr(k.c,ci)}، و${LRI(k.a[0]+supc(k.a[2]))} هو ${ANS_AR_DEF[ai]}.`]},
  ()=>{const q=pick([['Mg',2,'loses',2],['Al',3,'loses',3],['K',1,'loses',1],['O',-2,'gains',2],['N',-3,'gains',3],['Br',-1,'gains',1],['S',-2,'gains',2],['Ca',2,'loses',2]]);
-  const opts=[`${q[0]}${supc(q[1])}`,`${q[0]}${supc(-q[1])}`,`${q[0]}${supc(q[1]>0?q[1]+1:q[1]-1)}`,`${q[0]}${supc(q[1]>0?(q[1]===1?2:1):(q[1]===-1?-2:-1))}`];
+  const opts=[`${q[0]}${supc(q[1])}`,`${q[0]}${supc(-q[1])}`,`${q[0]}${supc(q[1]>0?q[1]+1:q[1]-1)}`,`${q[0]}${supc(q[1]>0?(q[1]===1?3:1):(q[1]===-1?-3:-1))}`];
   return [`What ion does ${q[0]} usually form?`,opts,0,`${q[0]} ${q[2]} ${q[3]} electron${q[3]>1?'s':''} to reach a noble-gas configuration.`,
    `ما الأيون الذي تكوّنه ذرة ${LRI(q[0])} عادةً؟`,opts,`${q[2]==='loses'?'تفقد':'تكتسب'} ذرة ${LRI(q[0])} ${arElectron(q[3],'acc')} لتصل إلى التركيب الإلكتروني للغاز النبيل.`]},
  ()=>{const p=shuffle(LAT.slice()).slice(0,2);const hi=p[0][1]>p[1][1]?p[0]:p[1],lo=hi===p[0]?p[1]:p[0];if(hi[1]===lo[1])return GEN[0]();

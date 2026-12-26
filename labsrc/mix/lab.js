@@ -137,10 +137,10 @@ function translateLpPanel(){
    else{
     for(const x of LP_TXT){
      if(s===x[5]||s===x[6]){fb.textContent=A?x[6]:x[5];break}
-     if(s.startsWith('Correct — '+x[1])||s.startsWith('صحيح — '+x[2])){fb.textContent=A?`صحيح — ${x[2]}. ${x[4]}`:`Correct — ${x[1]}. ${x[3]}`;break}
-     if(s.startsWith('Answer: '+x[1])||s.startsWith('الإجابة: '+x[2])){fb.textContent=A?`الإجابة: ${x[2]}. هي محددة على الرسم.`:`Answer: ${x[1]}. It is outlined on the drawing.`;break}
+     if(s.startsWith('Correct — '+x[1])||s.startsWith('Correct — '+x[2])||s.startsWith('صحيح — '+x[2])){fb.textContent=A?`صحيح — ${x[2]}. ${x[4]}`:`Correct — ${x[1]}. ${x[3]}`;break}
+     if(s.startsWith('Answer: '+x[1])||s.startsWith('Answer: '+x[2])||s.startsWith('الإجابة: '+x[2])){fb.textContent=A?`الإجابة: ${x[2]}. هي محددة على الرسم.`:`Answer: ${x[1]}. It is outlined on the drawing.`;break}
      if(s.includes(x[1].toLowerCase())&&/^Not quite/.test(s)){fb.textContent=A?`ليس تمامًا — هذه ${x[2]}. حاول مرة أخرى.`:`Not quite — that is the ${x[1][0].toLowerCase()+x[1].slice(1)}. Try again.`;break}
-     if(s.includes(x[2])&&/^ليس تمامًا/.test(s)){fb.textContent=A?`ليس تمامًا — هذه ${x[2]}. حاول مرة أخرى.`:`Not quite — that is the ${x[1][0].toLowerCase()+x[1].slice(1)}. Try again.`;break}
+     if(s.includes(x[2])&&/^(Not quite|ليس تمامًا)/.test(s)){fb.textContent=A?`ليس تمامًا — هذه ${x[2]}. حاول مرة أخرى.`:`Not quite — that is the ${x[1][0].toLowerCase()+x[1].slice(1)}. Try again.`;break}
     }
    }
   }
@@ -364,7 +364,7 @@ function drawCC(){const c=$('#cc');if(!c.offsetParent)return;const {x:X,w,h}=fit
  X.fillStyle=alpha(C.fill,.18);X.fillRect(px-20,py+ph-30,pw+40,30);X.strokeStyle=C.ink;X.lineWidth=2;X.strokeRect(px-24,py+ph-70,pw+48,70);
  X.fillStyle='#F7F5EC';X.fillRect(px,py,pw,ph-10);X.fillStyle=alpha(C.fill,.12);X.fillRect(px,sf_,pw,py+ph-10-sf_);
  X.strokeStyle='#888';X.lineWidth=1;X.beginPath();X.moveTo(px+6,start);X.lineTo(px+pw-6,start);X.stroke();
- if(A){const plX=(CH.sel&&CH.t>=1&&(CH.sel.ink==='unknown'||CH.sel.ink==='green'))?CH.sel.x-14:px+pw-6;txtD(X,'خط القلم الرصاص',plX,start-14,'#666',pw<340?10:11,'right','alphabetic',500,AR_FONT,DF)}
+ if(A){const plX=(CH.sel&&CH.t>=1&&(CH.sel.ink==='unknown'||CH.sel.ink==='green'))?CH.sel.x-14:px+pw-6;txtD(X,'خط قلم الرصاص',plX,start-14,'#666',pw<340?10:11,'right','alphabetic',500,AR_FONT,DF)}
  else txtD(X,'pencil line',px+pw-8,start+(pw<340?13:14),'#666',pw<340?10:11,'right','alphabetic',500,'"IBM Plex Mono",monospace','ltr');
  if(CH.t>0){X.setLineDash([4,3]);X.strokeStyle=C.fill;X.lineWidth=1.5;X.beginPath();X.moveTo(px,sf_);X.lineTo(px+pw,sf_);X.stroke();X.setLineDash([]);txtD(X,tr('solvent front','جبهة المذيب'),px+pw-(A?6:8),sf_-5,C.fill,pw<340?10:11,'right','alphabetic',600,A?AR_FONT:'"IBM Plex Mono",monospace',DF)}
  CH.spots=[];const gap=pw/(INKS.length+1);INKS.forEach(([n,ds],i)=>{const x=px+gap*(i+1);txtD(X,A?INK_AR[n]:n,x,start+30,'#333',12,'center','alphabetic',700,SF,DF);
@@ -411,7 +411,7 @@ const wrapAr=h=>ar()?`<div dir="rtl" style="font-family:Tahoma,'Noto Sans Arabic
 function tourGoAr(steps){if(!window.Tour)return;setTimeout(()=>Tour.start(steps,{label:tr('Exercise','تمرين'),skipText:tr('Stop','إيقاف'),backText:tr('Back','السابق'),nextText:tr('Next','التالي'),doneText:tr('Finish','إنهاء'),lazy:true}),80)}
 function exSteps(r){const v=ex.v;
  if(exk==='rf'){return [
-  {title:tr('Solve it in the lab','حلّه في المختبر'),html:wrapAr((ar()?calcRtl(`${BDI('Rf')} = مسافة الصبغة ÷ مسافة المذيب`):calcLtr('Rf = distance moved by the dye ÷ distance moved by the solvent'))+`<p>${tr('Both distances are measured from the pencil line.','تُقاس المسافتان انطلاقًا من خط القلم الرصاص.')}</p>`)},
+  {title:tr('Solve it in the lab','حلّه في المختبر'),html:wrapAr((ar()?calcRtl(`${BDI('Rf')} = مسافة الصبغة ÷ مسافة المذيب`):calcLtr('Rf = distance moved by the dye ÷ distance moved by the solvent'))+`<p>${tr('Both distances are measured from the pencil line.','تُقاس المسافتان انطلاقًا من خط قلم الرصاص.')}</p>`)},
   {el:'#cc',title:tr('In the lab','في المختبر'),html:wrapAr(`<p>${tr('The lab runs a chromatogram. Tap any spot to see its distances.','يشغّل المختبر رسمًا كروماتوغرافيًا. اضغط على أي بقعة لترى مسافتها.')}</p>`),onShow:()=>{go('chrom');CH.t=1;CH.run=false;CH.sel=null;chUI()}},
   {title:tr('Substitute','التعويض'),html:wrapAr(calcLtr(`Rf = ${v.d} ÷ ${v.f} = ${fx(r.X,2)}`))},
   {title:tr('Your answer','إجابتك'),html:wrapAr(calcLtr(`Rf = ${fx(r.X,2)}`)+`<p>${tr('Rf has no unit and is always between 0 and 1.',`ليس لقيمة ${BDI('Rf')} وحدة وهي دائمًا بين ${BDI('0')} و${BDI('1')}.`)}</p>`)}

@@ -21,7 +21,7 @@ function arNoun(n,one,two,few,many,hund){
  if(r>=11&&r<=99)return `${n} ${many}`;
  return `${n} ${hund||many}`;
 }
-const arAtom=n=>arNoun(n,'ذرة واحدة','ذرتين','ذرات','ذرةً','ذرة');
+const arAtom=n=>arNoun(n,'ذرة واحدة','ذرتان','ذرات','ذرةً','ذرة');
 const AR_FONT='Tahoma,"Noto Sans Arabic",sans-serif';
 const txtD=(x,s,a,b,col,size=12,align='left',base='alphabetic',wt=500,fam='"IBM Plex Mono",monospace',dir='ltr',maxW)=>{
  x.save();x.direction=dir;x.fillStyle=col;x.font=`${wt} ${size}px ${fam}`;x.textAlign=align;x.textBaseline=base;
@@ -148,10 +148,10 @@ function translateLpPanel(){
    else{
     for(const x of LP_TXT){
      if(s===x[5]||s===x[6]){fb.textContent=A?x[6]:x[5];break}
-     if(s.startsWith('Correct — '+x[1])||s.startsWith('صحيح — '+x[2])){fb.textContent=A?`صحيح — ${x[2]}. ${x[4]}`:`Correct — ${x[1]}. ${x[3]}`;break}
-     if(s.startsWith('Answer: '+x[1])||s.startsWith('الإجابة: '+x[2])){fb.textContent=A?`الإجابة: ${x[2]}. هي محددة على الرسم.`:`Answer: ${x[1]}. It is outlined on the drawing.`;break}
-     if(s.includes(x[1].toLowerCase())&&/^Not quite/.test(s)){fb.textContent=A?`ليس تمامًا — هذا ${x[2]}. حاول مرة أخرى.`:`Not quite — that is the ${x[1][0].toLowerCase()+x[1].slice(1)}. Try again.`;break}
-     if(s.includes(x[2])&&/^ليس تمامًا/.test(s)){fb.textContent=A?`ليس تمامًا — هذا ${x[2]}. حاول مرة أخرى.`:`Not quite — that is the ${x[1][0].toLowerCase()+x[1].slice(1)}. Try again.`;break}
+     if(s.startsWith('Correct — '+x[1])||s.startsWith('Correct — '+x[2])||s.startsWith('صحيح — '+x[2])){fb.textContent=A?`صحيح — ${x[2]}. ${x[4]}`:`Correct — ${x[1]}. ${x[3]}`;break}
+     if(s.startsWith('Answer: '+x[1])||s.startsWith('Answer: '+x[2])||s.startsWith('الإجابة: '+x[2])){fb.textContent=A?`الإجابة: ${x[2]}. هي محددة على الرسم.`:`Answer: ${x[1]}. It is outlined on the drawing.`;break}
+     if(s.includes(x[1].toLowerCase())&&/^Not quite/.test(s)){fb.textContent=A?`ليس تمامًا — ${x[0]==='map'?'هذه':'هذا'} ${x[2]}. حاول مرة أخرى.`:`Not quite — that is the ${x[1][0].toLowerCase()+x[1].slice(1)}. Try again.`;break}
+     if(s.includes(x[2])&&/^(Not quite|ليس تمامًا)/.test(s)){fb.textContent=A?`ليس تمامًا — ${x[0]==='map'?'هذه':'هذا'} ${x[2]}. حاول مرة أخرى.`:`Not quite — that is the ${x[1][0].toLowerCase()+x[1].slice(1)}. Try again.`;break}
     }
    }
   }
@@ -268,6 +268,8 @@ function syncChrome(){
  });
  translateLpPanel();
 }
+/* names of the typed-number boxes (made by lab-guide.js), for screen readers */
+function nbNames(){$$('.nb').forEach(n=>{const l=n.__r&&n.__r.id&&$(`label[for="${n.__r.id}"]`);if(l)n.setAttribute('aria-label',l.textContent.trim()+tr(': type a number',': اكتب رقمًا'))})}
 function applyLang(){
  syncChrome();
  mUI();hUI();stUI();
@@ -275,7 +277,7 @@ function applyLang(){
  exBuild();
  $$('#exF [data-v]').forEach(el=>el.toggleAttribute('aria-invalid',prevBad.includes(el.dataset.v)));
  renderQ();
- drawAll();
+ drawAll();nbNames();
 }
 
 /* =========================================================
@@ -309,7 +311,7 @@ $('#mSub').onchange=e=>{MM.s=+e.target.value;mUI()};$('#mV').addEventListener('i
 $$('[data-ms]').forEach(b=>b.onclick=()=>{const st=mState();MM.set=b.dataset.ms;segPick(b);MM.lv=Math.log10(MM.set==='g'?st.g:st.n);$('#mV').min=MM.set==='g'?-2:-3;$('#mV').max=MM.set==='g'?3:1.3;mUI()});
 function mState(){const s=SUBS[MM.s],M_=molar(s[0]),v=Math.pow(10,MM.lv),g=MM.set==='g'?v:v*M_,n=MM.set==='g'?v/M_:v;return {s,M:M_,g,n,P:n*NA,A:n*NA*atomsPer(s[0])}}
 function mUI(){const st=mState(),s=st.s;$('#mV').value=MM.lv;
- $('#mVl').textContent=MM.set==='g'?tr('Mass','الكتلة'):tr('Moles','المولات');
+ $('#mVl').textContent=MM.set==='g'?tr('Mass','الكتلة'):tr('Moles','المولات');nbNames();
  $('#mVo').textContent=MM.set==='g'?sf(st.g)+' g':sf(st.n)+' mol';
  $('#mMM').innerHTML=ar()?`${BDI(pretty(s[0])+': '+mmText(s[0]))}`:`${pretty(s[0])}: ${mmText(s[0])}`;
  $('#mG').textContent=sf(st.g)+' g';$('#mN').textContent=sf(st.n)+' mol';
@@ -338,7 +340,7 @@ function drawMC(){const c=$('#mc');if(!c.offsetParent)return;const {x:X,w,h}=fit
   txtD(X,A?`المولات ⇄ الجسيمات: ${LRI('× / ÷ 6.02 × 10²³')}`:'moles ⇄ particles: × or ÷ 6.02 × 10²³',mx+mw/2,ys+nodeH+35,C.accent,11,'center','alphabetic',700,A?AR_FONT:'"IBM Plex Mono",monospace',DF,mw);
  }
  txtD(X,tr('The mole is at the centre: always go through moles.','المول في المركز: مرّ بالمولات دائمًا.'),mx+mw/2,ys+nodeH+(wide?34:55),C.muted,wide?12.5:11.5,'center','alphabetic',600,SF,DF,mw);
- if(s[2]!=='atom'&&wide)txtD(X,A?`${s[2]==='molecule'?'جزيء واحد':'وحدة صيغة واحدة'} من ${LRI(pretty(s[0]))} فيها ${arAtom(atomsPer(s[0]))} ← ${LRI(sci(st.A,2))} ذرة`:`1 ${s[2]} of ${pretty(s[0])} has ${atomsPer(s[0])} atoms → ${sci(st.A,2)} atoms`,mx+mw/2,ys+nodeH+56,C.muted,12.5,'center','alphabetic',600,SF,DF,mw)}
+ if(s[2]!=='atom'&&wide)txtD(X,A?`${s[2]==='molecule'?'جزيء واحد':'وحدة صيغة واحدة'} من ${LRI(pretty(s[0]))} ${s[2]==='molecule'?'فيه':'فيها'} ${arAtom(atomsPer(s[0]))} ← ${LRI(sci(st.A,2))} ذرة`:`1 ${s[2]} of ${pretty(s[0])} has ${atomsPer(s[0])} atoms → ${sci(st.A,2)} atoms`,mx+mw/2,ys+nodeH+56,C.muted,12.5,'center','alphabetic',600,SF,DF,mw)}
 
 /* =========================================================
    TAB 2: hydrate
@@ -405,7 +407,7 @@ function drawHC(){const c=$('#hc');if(!c.offsetParent)return;const {x:X,w,h}=fit
 const RX=[{eq:'2H₂ + O₂ → 2H₂O',r:[['H2',2],['O2',1]],p:[['H2O',2]]},{eq:'N₂ + 3H₂ → 2NH₃',r:[['N2',1],['H2',3]],p:[['NH3',2]]},{eq:'P₄ + 5O₂ → P₄O₁₀',r:[['P4',1],['O2',5]],p:[['P4O10',1]]},{eq:'4Fe + 3O₂ → 2Fe₂O₃',r:[['Fe',4],['O2',3]],p:[['Fe2O3',2]]},{eq:'2Mg + O₂ → 2MgO',r:[['Mg',2],['O2',1]],p:[['MgO',2]]},{eq:'2AgNO₃ + K₂CrO₄ → Ag₂CrO₄ + 2KNO₃',r:[['AgNO3',2],['K2CrO4',1]],p:[['Ag2CrO4',1],['KNO3',2]]}];
 const ST={r:1,n:[1,3],t:0,anim:null,done:false};
 const PCOL={H2:'#DDDDDD',O2:'#E5322B',N2:'#3D5BE8',H2O:'#5AA8E8',NH3:'#7C8CF0',P4:'#F08A1C',P4O10:'#E8B35A',Fe:'#8A8F96',Fe2O3:'#B5502B',Mg:'#B8B8B8',MgO:'#F0F0EA',AgNO3:'#E0E0E0',K2CrO4:'#E8C23A',Ag2CrO4:'#B23A3A',KNO3:'#CFCFE8'};
-$('#sR').innerHTML=RX.map((r,i)=>`<option value="${i}">${r.eq}</option>`).join('');$('#sR').onchange=e=>{ST.r=+e.target.value;const R=RX[ST.r];ST.n=R.r.map(x=>x[1]);ST.t=0;stSl();stUI()};
+$('#sR').innerHTML=RX.map((r,i)=>`<option value="${i}">${r.eq}</option>`).join('');$('#sR').value=ST.r;$('#sR').onchange=e=>{ST.r=+e.target.value;const R=RX[ST.r];ST.n=R.r.map(x=>x[1]);ST.t=0;stSl();stUI()};
 function stSl(){const R=RX[ST.r];$('#sSl').innerHTML=R.r.map(([f],i)=>`<div class="field"><div class="field-head"><label for="sN${i}" dir="ltr">${pretty(f)}</label><output id="sNo${i}"></output></div><input id="sN${i}" type="range" min="0" max="6" step="0.1" value="${ST.n[i]}"></div>`).join('');R.r.forEach((_,i)=>$('#sN'+i).addEventListener('input',e=>{ST.n[i]=+e.target.value;ST.t=0;stUI()}))}
 function stCalc(){const R=RX[ST.r],ext=Math.min(...R.r.map(([f,c],i)=>ST.n[i]/c)),lim=R.r.findIndex(([f,c],i)=>Math.abs(ST.n[i]/c-ext)<1e-9);
  return {R,ext,lim,after:R.r.map(([f,c],i)=>ST.n[i]-c*ext),prod:R.p.map(([f,c])=>c*ext)}}
