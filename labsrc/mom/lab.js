@@ -455,8 +455,9 @@ function makeSpn3(tapCb){
 function drawBarBox(x,dX,dY,dW,dH,wide,title,metric,bars,A){
  x.fillStyle='#0b1920';x.strokeStyle='#365765';x.lineWidth=1.5;
  x.beginPath();x.roundRect?x.roundRect(dX,dY,dW,dH,10):x.rect(dX,dY,dW,dH);x.fill();x.stroke();
+ x.font='700 14px "IBM Plex Mono",monospace';const mW=Math.min(dW*.46,x.measureText(metric).width);
  x.fillStyle='#a8cdd2';x.font='700 14px '+uiFont;x.direction=A?'rtl':'ltr';x.textAlign=A?'right':'left';
- x.fillText(title,A?dX+dW-12:dX+12,dY+(wide?22:20),wide?dW-24:dW*.52);
+ x.fillText(title,A?dX+dW-12:dX+12,dY+(wide?22:20),wide?dW-24:dW-34-mW);
  x.fillStyle='#e6f5f5';x.font=(wide?'700 20px ':'700 14px ')+'"IBM Plex Mono",monospace';
  x.direction='ltr';
  if(wide){x.textAlign=A?'right':'left';x.fillText(metric,A?dX+dW-12:dX+12,dY+48,dW-24)}
@@ -523,7 +524,7 @@ function drawFlat2D(baseId,x,V,C,S,P){
   x.fillStyle='#0b1920';x.strokeStyle='#365765';x.lineWidth=1.5;
   x.beginPath();x.roundRect?x.roundRect(dX,dY,dW,dH,10):x.rect(dX,dY,dW,dH);x.fill();x.stroke();
   x.fillStyle='#a8cdd2';x.font='700 14px '+uiFont;x.direction=A?'rtl':'ltr';x.textAlign=A?'right':'left';
-  x.fillText(tr(S.lang,'Force vs time (area = Δp)','القوة مع الزمن (المساحة = Δp)'),A?dX+dW-12:dX+12,dY+20,wide?dW-24:dW*.56);
+  x.fillText(wide?tr(S.lang,'Force vs time (area = Δp)','القوة مع الزمن (المساحة = Δp)'):tr(S.lang,'F–t: area = Δp','F–t: المساحة = Δp'),A?dX+dW-12:dX+12,dY+20,wide?dW-24:dW*.56);
   x.direction='ltr';x.fillStyle='#ff8a80';x.font='700 14px "IBM Plex Mono",monospace';
   if(!wide){x.textAlign=A?'left':'right';x.fillText('F = '+sciN(K.F)+' N',A?dX+12:dX+dW-12,dY+20,dW*.42)}
   const gx=dX+18,gy=dY+(wide?46:32),gw=dW-36,gh=dH-(wide?100:46);

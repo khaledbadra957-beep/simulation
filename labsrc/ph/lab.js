@@ -255,13 +255,13 @@ $('#pSub').onchange=e=>{A.i=+e.target.value;aUI()};
 $('#pInd').innerHTML=IND.map((x,i)=>`<option value="${i}">${x.en}</option>`).join('');$('#pInd').onchange=e=>{A.ind=+e.target.value;aUI()};
 $('#pDil').onclick=()=>{A.lc=Math.max(-6,+(A.lc-1).toFixed(2));$('#pC').value=A.lc;aUI()};$('#pC').addEventListener('input',e=>{A.lc=+e.target.value;aUI()});
 let PG=null;
-function drawPC(){const c=$('#pc');if(!c.offsetParent)return;const {x:X,w,h}=fit(c);X.clearRect(0,0,w,h);const st=aState(),wide=w>620;
+function drawPC(){const c=$('#pc');if(!c.offsetParent)return;const {x:X,w,h}=fit(c);X.clearRect(0,0,w,h);const st=aState(),wide=w>620&&h>300;
  const sh=86,top=18,bh=Math.min(h-sh-top-60,330),bw=Math.min(bh*.9,wide?w*.26:w*.42),bx=wide?Math.max(20,w*.06):16,by=top+20,lv=by+bh*.25;PG={bx,by,bw,bh};
  const ic=IND[A.ind].col(st.pH);X.fillStyle=ic[0];X.globalAlpha=ic[1];X.fillRect(bx,lv,bw,by+bh-lv);X.globalAlpha=1;
  X.strokeStyle=C.ink;X.lineWidth=3;X.beginPath();X.moveTo(bx-6,by);X.lineTo(bx,by+4);X.lineTo(bx,by+bh);X.lineTo(bx+bw,by+bh);X.lineTo(bx+bw,by+4);X.lineTo(bx+bw+6,by);X.stroke();
  txt(X,A.k==='w'?'water':`${sf(st.C,2)} M ${st.s[0]}`,bx+bw/2,by-6,C.ink,13,'center','alphabetic',700);const mx=bx+bw+(wide?40:14),mw=wide?118:96,mh=58,my=by+8,iln=IND[A.ind].en.toLowerCase();
  if(wide)txt(X,'+ '+iln+': '+ic[2][0],bx+bw/2,by+bh+20,C.muted,13,'center','alphabetic',500,'"IBM Plex Sans",sans-serif');
- else{txt(X,'+ '+iln,mx,my+mh+20,C.muted,13,'left','alphabetic',500,'"IBM Plex Sans",sans-serif');txt(X,ic[2][0],mx,my+mh+37,C.ink,13,'left','alphabetic',700,'"IBM Plex Sans",sans-serif')}X.strokeStyle=C.ink;X.lineWidth=2;X.beginPath();X.moveTo(mx+20,my+mh);X.quadraticCurveTo(mx+10,lv-20,bx+bw*.7,lv-10);X.lineTo(bx+bw*.7,by+bh-24);X.stroke();X.fillStyle=C.muted;X.fillRect(bx+bw*.7-4,by+bh-30,8,10);
+ else txt(X,'+ '+iln+': '+ic[2][0],w>480?mx+mw+12:mx,w>480?my+34:my+mh+20,C.muted,13,'left','alphabetic',500,'"IBM Plex Sans",sans-serif');X.strokeStyle=C.ink;X.lineWidth=2;X.beginPath();X.moveTo(mx+20,my+mh);X.quadraticCurveTo(mx+10,lv-20,bx+bw*.7,lv-10);X.lineTo(bx+bw*.7,by+bh-24);X.stroke();X.fillStyle=C.muted;X.fillRect(bx+bw*.7-4,by+bh-30,8,10);
  X.fillStyle='#1F2A30';rrect(X,mx,my,mw,mh,8);X.fill();X.fillStyle='#CFE8C8';rrect(X,mx+8,my+8,mw-16,mh-24,4);X.fill();txt(X,fx(st.pH,2),mx+mw/2,my+mh-21,'#16351C',wide?24:20,'center','alphabetic',700);txt(X,'pH meter',mx+mw/2,my+mh-4,'#CFE8C8',12,'center','alphabetic',600,'"IBM Plex Sans",sans-serif');
  if(wide){const gx=mx+mw+40,gw=w-gx-24,yA=by+40,yB=by+150,lx=v=>gx+(Math.log10(v)+14)/14*gw;
   [[yA,'[H⁺]',st.h,C.rose],[yB,'[OH⁻]',st.oh,C.solid]].forEach(([y,l,v,col])=>{txt(X,l+' = '+sci(v,1)+' M',gx,y-12,col,14,'left','alphabetic',700);X.fillStyle=C.surface;rrect(X,gx,y,gw,18,9);X.fill();X.fillStyle=col;rrect(X,gx,y,Math.max(9,lx(v)-gx),18,9);X.fill();
@@ -329,7 +329,7 @@ function drawBC(){const c=$('#bc');if(!c.offsetParent)return;const {x:X,w,h}=fit
  const gx=wide?b2+bw+60:20,gy=wide?20:by+bh+48,gw=w-gx-20,gh=wide?h-56:h-gy-34;if(gh<60)return;const L=gx+32,pw=gw-32,sx=k=>L+k/24*pw,sy=p=>gy+gh-p/14*gh;
  for(let p=0;p<=14;p+=gh<140?7:2){X.strokeStyle=C.grid;X.lineWidth=1;X.beginPath();X.moveTo(L,sy(p));X.lineTo(L+pw,sy(p));X.stroke();txt(X,String(p),L-6,sy(p)+4,C.muted,13,'right')}
  for(let k=0;k<=24;k+=4)txt(X,String(k),sx(k),gy+gh+16,C.muted,13,'center');X.strokeStyle=C.ink;X.lineWidth=1.5;X.beginPath();X.moveTo(L,gy);X.lineTo(L,gy+gh);X.lineTo(L+pw,gy+gh);X.stroke();
- txt(X,'pH',gx,gh<140?gy-6:gy+8,C.ink,13,'left','alphabetic',600);txt(X,'drops added',L+pw,gy+gh+30,C.ink,13,'right','alphabetic',600);
+ txt(X,'pH',gx,gy-10,C.ink,13,'left','alphabetic',600);txt(X,'drops added',L+pw,gy+gh+30,C.ink,13,'right','alphabetic',600);
  const ser=(idx,col,p0)=>{X.strokeStyle=col;X.lineWidth=2.5;X.beginPath();X.moveTo(sx(0),sy(p0));B.pts.forEach((p,k)=>X.lineTo(sx(k+1),sy(p[idx])));X.stroke();X.fillStyle=col;B.pts.forEach((p,k)=>{X.beginPath();X.arc(sx(k+1),sy(p[idx]),3.5,0,7);X.fill()})};
  ser(0,C.muted,7);ser(1,C.accent,BUF[B.sys][1]);txt(X,'water',L+pw,gy+12,C.muted,13,'right','alphabetic',700);txt(X,'buffer',L+pw,gy+30,C.accent,13,'right','alphabetic',700)}
 

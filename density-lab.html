@@ -517,7 +517,8 @@ function rkRes(S,P){const R=RKS[P.rock],hm=S.hm,mK=hm?hm.weighed:S.t>=6.2+RK_D,v
  return {R,mK,v1K,v2K,V1,V2,V,d,best,n,err:Math.abs(d-best[2])/best[2]*100}}
 function rkPanel(x,B,C,hi,title,arf){x.globalAlpha=.94;x.fillStyle=C.surface||'#fff';x.strokeStyle=hi?C.accent:C.line;x.lineWidth=hi?2.5:1;x.beginPath();x.roundRect?x.roundRect(B.x,B.y,B.w,B.h,8):x.rect(B.x,B.y,B.w,B.h);x.fill();x.stroke();x.globalAlpha=1;
  x.fillStyle=C.ink;x.font='700 '+(B.w<170?10:12)+'px '+(arf?'system-ui':'"IBM Plex Mono",monospace');x.textAlign=arf?'right':'left';x.fillText(title,arf?B.x+B.w-8:B.x+8,B.y+14);x.textAlign='left'}
-function rkBoxes(V){const top=30;if(V.w>=640){const W=Math.min(300,V.w*.32),h1=Math.min(250,(V.h-top-20)*.6),h2=Math.min(170,V.h-top-20-h1-8);return [{x:V.w-W-12,y:top,w:W,h:h1},{x:V.w-W-12,y:top+h1+8,w:W,h:h2}]}
+function rkBoxes(V){const top=30;if(V.w>=640&&V.h<270){const W=Math.min(228,V.w*.32),h=Math.min(140,V.h-60);return [{x:V.w-W-12,y:top,w:W,h},{x:12,y:8,w:200,h}]}   // a phone held sideways: no room for one under the other
+ if(V.w>=640){const W=Math.min(300,V.w*.32),h1=Math.min(250,(V.h-top-20)*.6),h2=Math.min(170,V.h-top-20-h1-8);return [{x:V.w-W-12,y:top,w:W,h:h1},{x:V.w-W-12,y:top+h1+8,w:W,h:h2}]}
  const w=(V.w-30)/2,h=Math.min(130,V.h*.42),y=8;return [{x:12,y,w,h},{x:18+w,y,w,h}]}
 /* magnifier: the scale near the water, the meniscus, the eye and the line of sight */
 function rkMag(x,B,C,S,P,L,hi){const A=rkAr(L),sm=B.w<170;rkPanel(x,B,C,hi,A?'عدسة مكبّرة':'Magnifier',A);

@@ -31,6 +31,7 @@ Based on the 20 Nov 2026 review (PhET's interview research, PhET, Brilliant, CK-
 - **Bottom bar = the only navigation.** One level of screens, each with a real thumbnail. No second row of tabs.
 - **Reset is the same round orange button, bottom right, on every lab.**
 - **Phones (< 860 px wide):** top bar (one line), scene, play controls, then the panel; the page scrolls.
+- **The x=? icon** floats over every lab (`solve-all.js`). Its place is the bottom corner on the Guide side. Keep fixed buttons out of that corner; a panel gets free space at its end so everything can scroll clear of the icon.
 - **Phone held sideways:** the whole drawing fits between the two bars (`--low-scene` in `site.css`).
 - **Arabic:** the top and bottom bars start on the right on *every* screen of the lab. `lab-guide.js` turns them; a lab does not.
 - **Words in a canvas:** write the font by name (`"Atkinson Hyperlegible"`, `"IBM Plex Mono"`). A canvas cannot read `var(--body)` and makes the words 10 px.

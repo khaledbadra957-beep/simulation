@@ -98,6 +98,13 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
  html body .screen.sk-expanded .transport button{width:auto;min-width:44px;padding-inline:8px;white-space:nowrap;font-size:14px}
 }
 @media(max-width:760px) and (orientation:landscape){html body .screen.sk-wrap.sk-expanded:not(.sk-clean){grid-template-columns:minmax(0,1fr) min(43vw,310px)}}
+/* phone: the 2D / 3D button stands above the 3D picture, at the place it has in 2D, and hides nothing */
+@media(max-width:600px){html body .screen:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen) .scene.scene:has(>.sk-expand):has(>:is(.opt-bar,[class$="-view"])){overflow:visible!important;margin-top:54px}
+ html body .screen:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen) .scene.scene:has(>.sk-expand):has(>:is(.opt-bar,[class$="-view"]))>canvas{border-radius:inherit}
+ html body .screen:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen) .scene.scene:has(>.sk-expand):has(>:is(.opt-bar,[class$="-view"]))>.sk-expand{top:-54px!important;bottom:auto!important;inset-inline:auto 0!important}
+ html body .screen:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen) .scene.scene:has(>.sk-expand):has(>:is(.opt-bar,[class$="-view"]))>:is(.opt-bar,[class$="-view"]){top:-56px!important;bottom:auto!important;inset-inline:auto 52px!important;transform:none!important}
+ html body .screen:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen) .scene.scene:has(>.sk-expand):has(>.opt-bar.opt-bar)>.opt-bar{inset-inline:auto 0!important}
+ html body .screen:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen) .scene.scene:has(>.sk-expand):has(>.opt-bar.opt-bar)>.sk-expand{inset-inline:auto 106px!important}}
 @media(max-width:355px){.sk-fs-tools .sk-fs-toggle svg{display:none}}
 
 `;
@@ -368,7 +375,7 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
       var arabic = L === 'ar', names = arabic ? {auto:'تلقائي',simple:'بسيط',full:'كامل'} : {auto:'Auto',simple:'Simple',full:'Full'};
       bQuality.textContent = (arabic ? 'الرسومات: ' : 'Graphics: ') + names[graphicsMode];
       card.dir = bQuality.dir = badge.dir = arabic ? 'rtl' : 'ltr';
-      question.textContent = arabic ? 'هذا الجهاز بطيء. هل تريد التبديل إلى العرض المسطّح ثنائي الأبعاد؟' : 'This computer is slow. Switch to the flat 2D view?';
+      question.textContent = arabic ? 'هذا الجهاز بطيء. هل تريد التبديل إلى العرض المسطّح ثنائي الأبعاد؟' : 'This device is slow. Switch to the flat 2D view?';
       bFlat.textContent = arabic ? 'بدّل' : 'Switch'; bKeep.textContent = arabic ? 'أبقِ ثلاثي الأبعاد' : 'Keep 3D';
       bReturn.textContent = arabic ? 'العودة إلى العرض ثلاثي الأبعاد' : 'Return to 3D'; bReturn.hidden = viewChoice !== 'flat';
       cv.setAttribute('aria-label', T(SPEC.alt, L) || T(SPEC.title, L) || '');
@@ -452,6 +459,26 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
         if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault();
           if (camMode === 'ride') { if (k === 'ArrowLeft') cam.yaw += s; if (k === 'ArrowRight') cam.yaw -= s; if (k === 'ArrowUp') cam.pitch += s; if (k === 'ArrowDown') cam.pitch -= s; }
           else { if (k === 'ArrowLeft') cam.az += s; if (k === 'ArrowRight') cam.az -= s; if (k === 'ArrowUp') cam.el += s; if (k === 'ArrowDown') cam.el -= s; } } }); }
+    /* On a phone the labels in the 3D picture would be 6-7 px high. Make each one big enough to read. It grows away from the
+       middle of the picture, stays inside it, and no two run into each other. */
+    var LB, LS;
+    function readable(w, h) { var L = [], i, j, n, a, b; LB = LB || new three.Vector3(); LS = LS || new three.Vector3();
+      S3.traverseVisible(function (o) { var im = o.isSprite && o.material.map && o.material.map.image; if (!im || !(im.width >= im.height * 2.4)) return;
+        var u = o.userData; if (u.fitY && Math.abs(o.scale.y - u.fitY) < 1e-6) { o.scale.x *= u.fitS / u.fitY; o.scale.y = u.fitS; } u.fitS = o.scale.y; u.fitY = 0;
+        if (w >= 600) { o.center.set(.5, .5); return; } o.getWorldPosition(LB); o.getWorldScale(LS); LB.applyMatrix4(C3.matrixWorldInverse); if (LB.z > -C3.near) return;
+        var t = String(u.txt || '').split(/#|rgb/)[0].length, need = !t ? 26 : t < 7 ? 22 : t < 13 ? 26 : 32,   // the longer the words, the smaller the lab wrote them
+          p = h / 2 * C3.projectionMatrix.elements[5] / -LB.z, y = LS.y * p, x = LS.x * p; LB.applyMatrix4(C3.projectionMatrix);
+        u.fitD = u.fitD || 0; L.push({ o: o, u: u, d: 0, x: (LB.x + 1) * w / 2, y: (1 - LB.y) * h / 2, w: x * .94, h: y * .84, dx: Math.max(-1, Math.min(1, LB.x * 4)), dy: Math.max(-1, Math.min(1, -LB.y * 4)), f: Math.max(1, Math.min(2.4, need / y)) }); });
+      function cx(a, f) { return a.x + a.dx * (f - 1) * a.w / 2; } function cy(a, f) { return a.y + a.dy * (f - 1) * a.h / 2 + (a.u.fitD || 0); }
+      function hit(a, b, f, g) { return Math.abs(cx(a, f) - cx(b, g)) * 2 < a.w * f + b.w * g && Math.abs(cy(a, f) - cy(b, g)) * 2 < a.h * f + b.h * g; }
+      for (n = 0; n < 12; n++) for (i = 0; i < L.length; i++) for (j = 0; j < i; j++) { a = L[i]; b = L[j]; if (hit(a, b, a.f, b.f) && !hit(a, b, 1, 1)) { a.f = Math.max(1, a.f * .93); b.f = Math.max(1, b.f * .93); } }
+      for (i = 0; i < L.length; i++) for (j = 0; j < i; j++) { a = L[i]; b = L[j]; if (!hit(a, b, 1, 1)) continue;   // they lie on each other already: one up, one down
+        if (a.y > b.y) { n = a; a = b; b = n; } n = Math.min(18, ((a.h * a.f + b.h * b.f) / 2 + 2 - (b.y - a.y)) / 2); if (n > 0) { a.d -= n; b.d += n; } }
+      L.forEach(function (a) { a.u.fitD += (a.d - a.u.fitD) * .15; var f = a.u.fitF = a.u.fitF ? a.u.fitF + (a.f - a.u.fitF) * .2 : a.f, X = cx(a, f), Y = cy(a, f), W = a.w * f / 2 + 2, H = a.h * f / 2 + 2;
+        if (f > 1.01) { a.o.scale.x *= f; a.o.scale.y *= f; a.u.fitY = a.o.scale.y; }
+        if (a.x > 0 && a.x < w && a.y > 0 && a.y < h && W * 2 < w) {
+          X = Math.max(W, Math.min(w - W, X)); Y = Math.max(H, Math.min(h - H, Y)); }
+        a.o.center.set(.5 - (X - a.x) / (a.w / .94 * f), .5 + (Y - a.y) / (a.h / .84 * f)); }); }
     function draw3d(dt, colors) { var r = scene.getBoundingClientRect(), w = Math.max(10, r.width), h = Math.max(10, r.height);
       if (cv.__w !== w || cv.__h !== h) { R3.setSize(w, h, false); C3.aspect = w / h; C3.updateProjectionMatrix(); cv.__w = w; cv.__h = h; }
       // Fit a landscape bench in a portrait viewport. The optics cameras already fit their own bounds.
@@ -471,6 +498,7 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
       cam.cur = tg; C3.position.set(tg.pos[0], tg.pos[1], tg.pos[2]); C3.lookAt(tg.look[0], tg.look[1], tg.look[2]);
       if (lookOpt()) { if (lookN++ % 30 === 0) Look3D.tag(three, S3, R3, colors.dark);
         Look3D.follow(S3, tg.look, Math.hypot(tg.pos[0] - tg.look[0], tg.pos[1] - tg.look[1], tg.pos[2] - tg.look[2])); }
+      C3.updateMatrixWorld(); S3.updateMatrixWorld(); readable(w, h);
       R3.render(S3, C3); }
 
     function visible() { return active && inView && !document.hidden; }

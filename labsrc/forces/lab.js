@@ -366,13 +366,15 @@ function drawPush2D(x,V,C,S,P,L,is2d){
 
  // Big cart (>=22% of board width on laptop, >=28% on phone)
  const cartW=Math.round(foClamp(V.w*(sm?.30:.24),sm?100:136,220));
- const cartH=Math.round(foClamp(mainH*.30,52,88));
+ const low=mainH<170;   // a phone held sideways: the metre numbers give way to the force labels
+ const cartH=Math.round(foClamp(mainH*.30,low?34:52,88));
  const trackY=Math.round(mainH*.68);
  const wheelR=Math.round(foClamp(cartH*.18,9,14));
  const trackPad=Math.round(Math.max(66,cartW*.65));
- const X=v=>trackPad+(v-xMin)/(xMax-xMin)*Math.max(40,V.w-trackPad*2);
  const gapX=Math.max(84,V.w*(sm?.235:.16)); // free space kept on each side of the cart for the push arrows
- const cx=foClamp(X(m.x),cartW/2+gapX,V.w-cartW/2-gapX);
+ const side=low&&V.w>600,padL=side?cartW/2+230:trackPad,padR=side?cartW/2+gapX:trackPad;   // low: the whole track starts clear of the 2D/3D switch
+ const X=v=>padL+(v-xMin)/(xMax-xMin)*Math.max(40,V.w-padL-padR);
+ const cx=foClamp(X(m.x),side?padL:cartW/2+gapX,V.w-cartW/2-gapX);
  const cy=trackY-wheelR-cartH/2;
 
  // Track floor & meter ticks (keep clear of Fg arrow column)
@@ -385,15 +387,15 @@ function drawPush2D(x,V,C,S,P,L,is2d){
   const px=X(v);if(px<26||px>V.w-26||px-lastTx<58||Math.abs(px-cx)<30)continue;lastTx=px;
   x.beginPath();x.moveTo(px,trackY);x.lineTo(px,trackY+7);x.stroke();
   const txt=v.toFixed(0)+' m',tw=x.measureText(txt).width+6;
-  x.fillText(txt,px,trackY+12);
-  tickRects.push({x:px-tw/2,y:trackY+12,w:tw,h:16});
+  if(!low)x.fillText(txt,px,trackY+12);
+  tickRects.push({x:px-tw/2,y:trackY+12,w:tw,h:16,txt,px});
  }
 
  // Time/mass caption strip (on narrow phones, put t inside the graph header so FN has room)
  x.font=`700 14px ${monoFont}`;x.fillStyle=C.muted;x.textAlign='left';x.textBaseline='top';
  const labels=[],cartRect={x:cx-cartW/2,y:cy-cartH/2,w:cartW,h:cartH+wheelR*2};
- const avoid=[cartRect,...tickRects];
- if(!sm)placeLbl(x,`m = ${(+P.m.toFixed(1))} kg · t = ${S.t.toFixed(1)} s`,is2d?10:200,16,'left',C.muted,14,V,4,mainH-4,labels,avoid);
+ const avoid=low?[cartRect]:[cartRect,...tickRects];
+ if(!sm)placeLbl(x,`m = ${(+P.m.toFixed(1))} kg · t = ${S.t.toFixed(1)} s`,low||is2d?10:200,16,'left',C.muted,14,V,4,mainH-4,labels,avoid);
 
  // Cart body + wheels
  x.save();
@@ -419,7 +421,7 @@ function drawPush2D(x,V,C,S,P,L,is2d){
  arrow(x,cx,fnY0,cx,fnY1,cOk,3.5);
  x.fillStyle=C.ink;x.beginPath();x.arc(cx,cy,4,0,6.3);x.fill();
  avoid.push({x:cx-5,y:fnY1,w:10,h:up*2});
- const fgLbl=placeLbl(x,'Fg '+fN(W),cx+12,Math.max(fgY1-4,trackY+20),'left',cHot,14,V,trackY+2,mainH-2,labels,avoid,bgPill);
+ const fgLbl=placeLbl(x,'Fg '+fN(W),low?cx-nDir*12:cx+12,Math.max(fgY1-4,trackY+20),low&&nDir>0?'right':'left',cHot,14,V,trackY+2,mainH-2,labels,avoid,bgPill);
  placeLbl(x,'FN '+fN(W),cx-nDir*12,Math.min(fnY1+(sm?4:8),cy-cartH/2-14),nDir>0?'right':'left',cOk,14,V,2,cy-cartH/2,labels,avoid,bgPill);
 
  // Push A arrow (blue, acts right)
@@ -455,11 +457,12 @@ function drawPush2D(x,V,C,S,P,L,is2d){
  // Net force arrow Fnet above cart
  let netRect={x:cx,y:cy-cartH/2-18,w:44,h:44,hide:fn===0};
  if(fn!==0){
-  const nl=fLen(fn),ny=cy-cartH/2-(sm?13:22),dir=nDir,nx0=cx+dir*10,nx1=nx0+dir*nl;
+  const nl=fLen(fn),ny=cy-cartH/2-(low?11:sm?13:22),dir=nDir,nx0=cx+dir*10,nx1=nx0+dir*nl;
   arrow(x,nx0,ny,nx1,ny,cHot,4);
-  placeLbl(x,'Fnet '+fN(Math.abs(fn))+(dir>0?' →':' ←'),nx0,ny-19,dir>0?'left':'right',cHot,14,V,2,mainH-4,labels,avoid,bgPill);
+  placeLbl(x,'Fnet '+fN(Math.abs(fn))+(dir>0?' →':' ←'),low?nx1+dir*8:nx0,low?ny:ny-19,dir>0?'left':'right',cHot,14,V,2,mainH-4,labels,avoid,bgPill);
   netRect={x:(cx+nx1)/2,y:ny,w:Math.max(52,Math.abs(nx1-cx)+16),h:44};
  }
+ if(low){x.save();x.font=`600 14px ${monoFont}`;x.fillStyle=C.muted;x.textAlign='center';x.textBaseline='top';tickRects.forEach(r=>{if(!labels.some(q=>rectsOverlap(q,r,2)))x.fillText(r.txt,r.px,trackY+12)});x.restore()}
 
  // Third-law reaction pairs (pink, pointing opposite on the people)
  let pairsRect={x:cx,y:10,w:44,h:44,hide:!P.pairs};
@@ -638,11 +641,11 @@ function drawFall2D(x,V,C,S,P,L,is2d){
  x.fillStyle=alpha2(C.ink,.12);x.fillRect(10,bot,V.w-20,10);
  x.strokeStyle=C.muted;x.lineWidth=2;x.beginPath();x.moveTo(poleX,top);x.lineTo(poleX,bot);x.stroke();
  x.font=`600 14px ${monoFont}`;x.fillStyle=C.muted;x.textAlign='right';x.textBaseline='middle';
- const st=H>6?2:H>2.5?1:.5;
- for(let v=0;v<=H+1e-9;v+=st){
+ const st=H>6?2:H>2.5?1:.5;let nth=1;while(nth<8&&Math.abs(Y(0)-Y(st))*nth<17)nth*=2;   // a low screen: fewer numbers
+ for(let v=0,q=0;v<=H+1e-9;v+=st,q++){
   const py=Y(v);if(py<14||py>bot+2)continue;
   x.beginPath();x.moveTo(poleX-7,py);x.lineTo(poleX,py);x.stroke();
-  x.fillText((+v.toFixed(1))+' m',poleX-10,py);
+  if(q%nth===0)x.fillText((+v.toFixed(1))+' m',poleX-10,py);
  }
 
  // Objects A & B with honest weight/drag/hand arrows

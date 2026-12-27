@@ -1244,7 +1244,7 @@ function makeProteinsModule(is3dMode){
 
  function draw2d(ctx,v,col,s,P,hi){
   const w=v.w,h=v.h,dark=col.dark,pal=atomPalette(dark),L=lifeLang;
-  const isPhone=w<560;
+  const isPhone=w<560||h<260;
   ctx.fillStyle=col.stage;ctx.fillRect(0,0,w,h);
   const bgTag=dark?'rgba(15,23,42,.82)':'rgba(255,255,255,.88)';
 
@@ -1455,8 +1455,8 @@ function makeProteinsModule(is3dMode){
     board.syncPicks(ov.svg,[
      {id:'aa1',shape:'rect',label:tr(L,`Left amino acid (${leftAA(s)})`,`الحمض الأميني الأيسر (${leftAA(s)})`),attrs:{x:Math.max(4,xL-stepX-rHeavy-28),y:cy-vert-rHeavy,width:stepX*2+rHeavy*2+28,height:vert*2.6+rHeavy*2,rx:12},center:{x:xL,y:cy}},
      {id:'aa2',shape:'rect',label:tr(L,`Right amino acid (${rightAA(s)})`,`الحمض الأميني الأيمن (${rightAA(s)})`),attrs:{x:xR-stepX-rHeavy,y:cy-vert-rHeavy,width:stepX*2+rHeavy*2+36,height:vert*2.6+rHeavy*2,rx:12},center:{x:xR,y:cy}},
-     {id:'leave',shape:'circle',label:tr(L,'H and OH leaving as water','ذرة H ومجموعة OH تغادران كجزيء ماء'),attrs:{cx:cx,cy:wY,r:Math.max(26,rHeavy*2.2)},center:{x:cx,y:wY}},
-     {id:'peptide',shape:'rect',label:tr(L,'Peptide bond','الرابطة الببتيدية'),attrs:{x:cx-Math.max(24,stepX*.6),y:cy-22,width:Math.max(48,stepX*1.2),height:76,rx:10},center:{x:cx,y:cy+12}}
+     {id:'peptide',shape:'rect',label:tr(L,'Peptide bond','الرابطة الببتيدية'),attrs:{x:cx-Math.max(24,stepX*.6),y:cy-22,width:Math.max(48,stepX*1.2),height:92,rx:10},center:{x:cx,y:cy+12}},
+     {id:'leave',shape:'circle',label:tr(L,'H and OH leaving as water','ذرة H ومجموعة OH تغادران كجزيء ماء'),attrs:{cx:cx,cy:wY,r:Math.max(26,rHeavy*2.2)},center:{x:cx,y:wY}}
     ]);
     const xStart=w*.74,xEnd=w*.54;
     const kx=xStart-(xStart-xEnd)*p;
@@ -2338,7 +2338,7 @@ function makeCarbsLipidsModule(is3dMode){
 
  function draw2d(ctx,v,col,s,P){
   const w=v.w,h=v.h,dark=col.dark,pal=atomPalette(dark),L=lifeLang;
-  const isPhone=w<560;
+  const isPhone=w<560||h<260;
   ctx.fillStyle=col.stage;ctx.fillRect(0,0,w,h);
   const bgTag=dark?'rgba(15,23,42,.82)':'rgba(255,255,255,.88)';
   const cx=w/2,cy=h*.54,p=s.prog;
@@ -2499,7 +2499,7 @@ function makeCarbsLipidsModule(is3dMode){
     };
    }
 
-   drawTag2D(ctx,p>.5?tr(L,'Glucose ring (C₆H₁₂O₆)','حلقة الغلوكوز (C₆H₁₂O₆)'):tr(L,'Glucose open chain (C₆H₁₂O₆)','سلسلة الغلوكوز المفتوحة (C₆H₁₂O₆)'),cx,isPhone?18:22,pal.N,bgTag);
+   drawTag2D(ctx,p>.5?tr(L,'Glucose ring (C₆H₁₂O₆)','حلقة الغلوكوز (C₆H₁₂O₆)'):tr(L,'Glucose open chain (C₆H₁₂O₆)','سلسلة الغلوكوز المفتوحة (C₆H₁₂O₆)'),h<260&&w>=560?w-10:cx,isPhone?18:22,pal.N,bgTag,h<260&&w>=560?'right':undefined);   // low screen: beside the ring, not on it
    const allX=[...C,...O].map(q=>q[0]),allY=[...C,...O].map(q=>q[1]);
    const bx0=Math.max(8,Math.min(...allX)-26),by0=Math.max(36,Math.min(...allY)-26);
    const bx1=Math.min(w-8,Math.max(...allX)+26),by1=Math.min(h-48,Math.max(...allY)+26);
@@ -3253,7 +3253,7 @@ function makeDnaModule(is3dMode){
 
  function draw2d(ctx,v,col,s,P){
   const w=v.w,h=v.h,dark=col.dark,pal=atomPalette(dark),L=lifeLang;
-  const isPhone=w<560;
+  const isPhone=w<560||h<260;
   ctx.fillStyle=col.stage;ctx.fillRect(0,0,w,h);
   const bgTag=dark?'rgba(15,23,42,.82)':'rgba(255,255,255,.88)';
   const cx=w/2,topY=h*.14,botY=h*.90,n=6,dy=(botY-topY)/(n-1);
@@ -3371,7 +3371,7 @@ function makeDnaModule(is3dMode){
    {id:'phos',shape:'circle',label:tr(L,'Phosphate group (P)','مجموعة الفوسفات (P)'),attrs:{cx:xL-pOff,cy:topY-(isPhone?12:16),r:Math.max(22,rP+8)},center:{x:xL-pOff,y:topY-(isPhone?12:16)}}
   );
 
-  drawTag2D(ctx,s.isRna?tr(L,'RNA — single strand (ribose, U)','RNA — شريط مفرد (رايبوز، U)'):tr(L,'DNA — A–T (2 H-bonds) · G–C (3 H-bonds)','DNA — A–T (رابطتان) · G–C (3 روابط)'),cx,isPhone?17:20,s.isRna?pal.U:pal.N,bgTag);
+  if(!isPhone||s.isRna)drawTag2D(ctx,s.isRna?tr(L,'RNA — single strand (ribose, U)','RNA — شريط مفرد (رايبوز، U)'):tr(L,'DNA — A–T (2 H-bonds) · G–C (3 H-bonds)','DNA — A–T (رابطتان) · G–C (3 روابط)'),cx,isPhone?17:20,s.isRna?pal.U:pal.N,bgTag);
 
   if(!is3dMode&&hostEl&&board){
    const ov=ensureOverlay(hostEl);

@@ -358,7 +358,7 @@
       '.lg-home .card{width:min(240px,42vw);background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:8px 8px 12px;color:inherit;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:8px;font:inherit;margin:0;transition:transform .12s,border-color .12s,box-shadow .12s}' +
       '.lg-home .card:hover,.lg-home .card:focus-visible{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 10px 24px rgba(19,35,43,.14);outline:none}' +
       '.lg-home .card .pic{display:block;aspect-ratio:16/10;border-radius:9px;background-color:var(--sunk);background-size:cover;background-position:center}' +
-      '.lg-home .card b{font:800 20px/1.1 var(--display);padding:0 4px}' +
+      '.lg-home .card b{font:800 clamp(15px,4.2vw,20px)/1.1 var(--display);padding:0 4px}' +
       '.lg-home .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:700;font-size:14px;text-decoration:none;padding:9px 14px;border-radius:999px}.lg-home .back:hover{color:var(--ink);background:var(--sunk)}' +
       '.lg-nav .th{transition:border-color .2s,transform .25s cubic-bezier(.2,.7,.2,1)}.lg-nav button.ph[aria-current="true"] .th{transform:translateY(-2px)}.lg-nav button.ph:active .th{transform:scale(.95)}' +
       '.lg-nav .btn-reset{transition:filter .15s}.lg-nav .btn-reset:hover{filter:brightness(1.08)}.lg-nav .btn-reset.spin svg{animation:lgSpin .55s cubic-bezier(.3,.7,.3,1)}@keyframes lgSpin{to{transform:rotate(-360deg)}}' +
@@ -424,7 +424,7 @@
       if (pb) st.push({ el: pb, title: T('Run it'), text: PageLang.ar() ? 'اضغط «' + pb.textContent.trim() + '» لتشغيل التجربة.' : 'Press “' + pb.textContent.trim() + '” to run the experiment.' });
       st.push({ el: '.lg-nav .scr', title: T('Screens'), text: T('Intro is the simplest. Each screen adds a little more. Home shows them all.') });
       st.push({ el: '.lg-nav .btn-reset', title: T('Reset'), text: T('Puts this screen back to the start.') });
-      if (document.querySelector('.sa-btn')) st.push({ el: '.lg-nav .sa-btn', title: T('Solve'), text: T('Type an exercise from any topic. The solver shows the answer and every step.') });
+      if (document.querySelector('.sa-fab')) st.push({ el: '.sa-fab', title: T('Solve'), text: T('Type an exercise from any topic. The solver shows the answer and every step.') });
       st.push({ el: '.lg-nav .lg-btn', title: T('Guide'), text: T('The big idea, things to try, key words and questions. Teachers can print a worksheet from here.') });
       st.push({ el: '[data-tool="theme"]', title: T('Light or dark'), text: T('Dark is easier on the eyes in a dim room. Every lab remembers your choice.') });
       return st;
@@ -1286,7 +1286,7 @@
    does not jump while it loads. Show it now. A 3 s timer in the <head> shows it anyway if this file fails. */
 document.documentElement.classList.remove('lg-wait');
 
-/* The "Solve" button in every lab: one solver for all the topics (solve-all.js opens solver.html). */
+/* The floating "x=?" icon in every lab: one solver for all the topics (solve-all.js opens solver.html). */
 (function () {
   'use strict';
   if (window.SolveAll) return;
@@ -1348,7 +1348,7 @@ document.documentElement.classList.remove('lg-wait');
     queued = false; var on = ar(), M = on ? AR : EN, had = now; now = on;
     root.toggleAttribute('data-bars-rtl', on);   // site.css: the top and bottom bars start on the right on every screen of an Arabic lab
     if (!on && !had) return;   // an English page that was never Arabic: nothing to do
-    [].forEach.call(document.querySelectorAll('.topbar .tb-back,.topbar .tb-tag,.topbar .tb-btn,.lg-nav,.lg-nav .ph.home,.lg-nav .btn-reset,.lg-nav .sa-btn,.lg-nav .lg-btn,.lg-home .back,.tour-offer'), function (e) {
+    [].forEach.call(document.querySelectorAll('.topbar .tb-back,.topbar .tb-tag,.topbar .tb-btn,.lg-nav,.lg-nav .ph.home,.lg-nav .btn-reset,.lg-nav .lg-btn,.lg-home .back,.tour-offer'), function (e) {
       if (e.className === 'tour-offer') { e.dir = on ? 'rtl' : 'ltr'; e.lang = on ? 'ar' : 'en'; }
       ['aria-label', 'title'].forEach(function (a) { var v = e.getAttribute(a); if (v && M[v] && M[v] !== v) e.setAttribute(a, M[v]); });
       if (e.classList.contains('lg-nav')) return;

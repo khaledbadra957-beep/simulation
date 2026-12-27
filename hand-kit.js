@@ -366,7 +366,7 @@
     k.tag = function (txt, v, col, dy, bold) {
       var p = k.toScreen(v), x = p[0], y = p[1] + (dy || 0), dk = isDark(); g.font = (bold ? '700 ' : '600 ') + Math.max(11, Math.min(15, k.W * .014)) + 'px "IBM Plex Mono",monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
       var w = g.measureText(txt).width + 14, sp; if (k.up && w > k.W * .62 && (sp = txt.indexOf(' ', txt.length / 2 - 4)) > 0) { k.tag(txt.slice(0, sp), v, col, (dy || 0) - 10, bold); k.tag(txt.slice(sp + 1), v, col, (dy || 0) + 11, bold); return; }   // a long label takes two lines on an upright phone
-      if (k.up) x = Math.max(w / 2 + 3, Math.min(k.W - w / 2 - 3, x)); g.fillStyle = dk ? 'rgba(15,27,32,.74)' : 'rgba(255,255,255,.82)'; g.beginPath(); var r = 10, X = x - w / 2, Y = y - 10;
+      if (k.up || (x > 0 && x < k.W)) x = Math.max(w / 2 + 3, Math.min(k.W - w / 2 - 3, x)); g.fillStyle = dk ? 'rgba(15,27,32,.74)' : 'rgba(255,255,255,.82)'; g.beginPath(); var r = 10, X = x - w / 2, Y = y - 10;
       g.moveTo(X + r, Y); g.arcTo(X + w, Y, X + w, Y + 20, r); g.arcTo(X + w, Y + 20, X, Y + 20, r); g.arcTo(X, Y + 20, X, Y, r); g.arcTo(X, Y, X + w, Y, r); g.fill();
       g.fillStyle = col || (dk ? '#94A7AE' : '#52646C'); g.fillText(txt, x, y + .5);
     };
@@ -703,3 +703,5 @@
   function hook() { document.querySelectorAll('.wrap > header .lede').forEach(function (el) { if (el.dataset.tap) return; el.dataset.tap = '1'; el.addEventListener('click', function () { el.classList.toggle('open'); }); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
 })();
+/* the floating "x=?" icon: the solver for every exercise */
+(function () { if (window.SolveAll) return; var s = document.createElement('script'); s.src = 'solve-all.js'; document.head.appendChild(s); })();

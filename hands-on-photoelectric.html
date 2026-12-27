@@ -216,7 +216,7 @@ function fit(rows){const p=rows.filter(r=>r.Vs!=null);if(p.length<2)return null;
 function results(){const rows=S.data[S.metal].slice().sort((a,b)=>a.f.f-b.f.f),q=fit(rows);
  $('tbl').innerHTML=rows.length?'<tr><th>Light</th><th>f (10¹⁴ Hz)</th><th>V stop (V)</th></tr>'+rows.map(r=>`<tr><td><span class="sw" style="background:${r.f.css}"></span>${r.f.nm} nm</td><td>${fx(r.f.f,2)}</td><td>${r.Vs==null?'no electrons':fx(r.Vs,2)}</td></tr>`).join(''):'';
  $('fit').textContent=q?'Line through your points: slope '+fx(q.a,3)+' V per 10¹⁴ Hz, so h = slope × e = '+fx(q.h*1e34,2)+' × 10⁻³⁴ J·s. Threshold f₀ = '+fx(q.f0,2)+' × 10¹⁴ Hz, W = '+fx(q.W,2)+' eV.':rows.length?'One more colour gives you a line.':'Record a stopping voltage to plot your first point.';graph()}
-function graph(){const c=$('graph'),dpr=Math.min(2,window.devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(!w)return;if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+function graph(){const c=$('graph'),dpr=Math.min(2,window.devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(!w)return;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
  const g=c.getContext('2d'),dk=K.isDark(),ink=dk?'#E7EFF1':'#13232B',mut=dk?'#94A7AE':'#52646C';g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
  const L=34,R=8,Tp=10,B=26,x0=0,x1=13,y0=-1,y1=3.2,X=f=>L+(f-x0)/(x1-x0)*(w-L-R),Y=v=>Tp+(y1-v)/(y1-y0)*(h-Tp-B);g.font='600 10px "IBM Plex Mono",monospace';g.lineWidth=1;
  for(let v=-1;v<=3;v++){g.strokeStyle=v===0?mut:(dk?'rgba(255,255,255,.1)':'rgba(0,0,0,.09)');g.beginPath();g.moveTo(L,Y(v));g.lineTo(w-R,Y(v));g.stroke();g.fillStyle=mut;g.textAlign='right';g.textBaseline='middle';g.fillText(String(v),L-5,Y(v))}
@@ -231,7 +231,7 @@ $('reset').onclick=()=>{Object.assign(S,{metal:'na',filt:null,done:{},data:empty
 
 /* ---------- every frame ---------- */
 /* energy bars: hf = W + KE(max); a retarding voltage takes e|V| from each electron, so the current stops when e|V| ≥ KE(max) */
-function drawEB(){const c=$('eb');if(!c)return;const w=c.clientWidth||300,h=c.clientHeight||190,dpr=Math.min(2,window.devicePixelRatio||1);if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+function drawEB(){const c=$('eb');if(!c)return;const w=c.clientWidth||300,h=c.clientHeight||190,dpr=Math.min(2,window.devicePixelRatio||1);if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
  const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);const dk=K.isDark(),ink=dk?'#C9D6DB':'#24414F',mut=dk?'#94A7AE':'#52646C',grid=dk?'rgba(200,220,230,.13)':'rgba(40,80,100,.13)';
  const f=filt(),m=metal(),on=lit(),myst=S.metal==='x',W=m.W,E=f?f.E:0,ke=Math.max(0,E-W),ret=S.V<0?-S.V:0;
  const top=Math.max(5,Math.ceil(Math.max(E,W,ret)+.3)),X0=30,Y0=h-26,Y1=10,sy=v=>Y0-(Y0-Y1)*v/top,bw=Math.min(64,(w-X0-20)/3-14);

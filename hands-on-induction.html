@@ -286,7 +286,7 @@ function frame(dt0,now){const dt=Math.min(.1,Math.max(.004,(now-(frame.last||now
  HIST.push([S.time,lam,S.emf]);while(HIST.length&&S.time-HIST[0][0]>6.2)HIST.shift();if((frame.n=(frame.n||0)+1)%2===0)graph()}
 
 let eMax=.002;
-function graph(){const c=$('graph'),dpr=Math.min(2,window.devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(!w)return;if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+function graph(){const c=$('graph'),dpr=Math.min(2,window.devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(!w)return;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
  const g=c.getContext('2d'),dk=K.isDark(),ink=dk?'#94A7AE':'#52646C',blue=dk?'#7FB2FF':'#2F6FD0',red=dk?'#FF8A7A':'#C0392B';g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
  const lMax=.72*COIL.N*MAG.phi0;let m=.0015;for(const p of HIST)m=Math.max(m,Math.abs(p[2]));eMax+=(m*1.2-eMax)*(m*1.2>eMax?.5:.03);
  const half=h/2,tx=t=>w-(S.time-t)/6*w;g.font='600 11px "IBM Plex Mono",monospace';g.textBaseline='top';
