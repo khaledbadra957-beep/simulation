@@ -969,8 +969,8 @@ function makeProteinsModule(is3dMode){
     board.syncPicks(ov.svg,[
      {id:'aa1',shape:'rect',label:tr(L,`Left amino acid (${leftAA(s)})`,`الحمض الأميني الأيسر (${leftAA(s)})`),attrs:{x:Math.max(4,xL-stepX-rHeavy-28),y:cy-vert-rHeavy,width:stepX*2+rHeavy*2+28,height:vert*2.6+rHeavy*2,rx:12},center:{x:xL,y:cy}},
      {id:'aa2',shape:'rect',label:tr(L,`Right amino acid (${rightAA(s)})`,`الحمض الأميني الأيمن (${rightAA(s)})`),attrs:{x:xR-stepX-rHeavy,y:cy-vert-rHeavy,width:stepX*2+rHeavy*2+36,height:vert*2.6+rHeavy*2,rx:12},center:{x:xR,y:cy}},
-     {id:'leave',shape:'circle',label:tr(L,'H and OH leaving as water','ذرة H ومجموعة OH تغادران كجزيء ماء'),attrs:{cx:cx,cy:wY,r:Math.max(26,rHeavy*2.2)},center:{x:cx,y:wY}},
-     {id:'peptide',shape:'rect',label:tr(L,'Peptide bond','الرابطة الببتيدية'),attrs:{x:cx-Math.max(24,stepX*.6),y:cy-22,width:Math.max(48,stepX*1.2),height:76,rx:10},center:{x:cx,y:cy+12}}
+     {id:'peptide',shape:'rect',label:tr(L,'Peptide bond','الرابطة الببتيدية'),attrs:{x:cx-Math.max(24,stepX*.6),y:cy-22,width:Math.max(48,stepX*1.2),height:92,rx:10},center:{x:cx,y:cy+12}},
+     {id:'leave',shape:'circle',label:tr(L,'H and OH leaving as water','ذرة H ومجموعة OH تغادران كجزيء ماء'),attrs:{cx:cx,cy:wY,r:Math.max(26,rHeavy*2.2)},center:{x:cx,y:wY}}
     ]);
     const xStart=w*.74,xEnd=w*.54;
     const kx=xStart-(xStart-xEnd)*p;

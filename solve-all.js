@@ -45,9 +45,19 @@
   function rest() {   // no choice yet: the bottom corner, above anything that stays at the bottom of the screen
     var y = limits()[1];
     [].forEach.call(document.querySelectorAll('.lg-help.lg-float,.screen:not([hidden]) :is(.transport,.sx-btns)'), function (e) { var p = getComputedStyle(e).position, r = e.getBoundingClientRect(); if ((p === 'fixed' || p === 'sticky') && r.height) y = Math.min(y, innerHeight - edge('.lg-nav', true) - r.height - B.offsetHeight - 20); });
+    return small() ? clear(y) : y;
+  }
+  /* on a phone: the lowest place at this edge where the icon covers no button, no drawing and no words. If there is none, words may be covered. */
+  function clear(y) {
+    var w = B.classList.contains('wide') ? 60 : B.offsetWidth, h = B.offsetHeight, l = root.hasAttribute('data-bars-rtl') ? 8 : innerWidth - 8 - w, min = Math.max(limits()[0], y - 260), R = [], S = document.querySelector('.screen:not([hidden])'); if (!S) return y;
+    [].forEach.call(S.querySelectorAll('button,a,input,select,summary,canvas,svg,img'), function (e) { if (e.getClientRects().length) R.push(e.getBoundingClientRect()); });
+    for (var g = document.createRange(), k = document.createTreeWalker(S, NodeFilter.SHOW_TEXT), n; (n = k.nextNode());) if (n.nodeValue.trim() && n.parentElement.getClientRects().length) { g.selectNodeContents(n); [].forEach.call(g.getClientRects(), function (q) { R.push({ left: q.left, right: q.right, top: q.top, bottom: q.bottom, width: q.width, words: 1 }); }); }
+    R = R.filter(function (r) { return r.width > 1 && r.right > l - 4 && r.left < l + w + 4 && r.bottom > min && r.top < y + h; });
+    for (var pass = 0; pass < 2; pass++) for (var t = y; t >= min; t -= 6) if (!R.some(function (r) { return !(pass && r.words) && r.bottom > t - 3 && r.top < t + h + 3; })) return t;
     return y;
   }
-  function busy() { return [].some.call(document.querySelectorAll('.sx'), function (e) { return e.offsetParent; }); }   // the Exercise screen of a lab is a solver already
+  function offer() { return small() && document.querySelector('.tour-offer'); }   // on a phone there is no room for the tour card and the icon together
+  function busy() { return offer() || [].some.call(document.querySelectorAll('.sx'), function (e) { return e.offsetParent; }); }   // the Exercise screen of a lab is a solver already
   function put1() {
     B.hidden = !!(D && D.open) || busy(); if (B.hidden) return;
     var s = get(KEY), L = limits(), left = s ? s.l : root.hasAttribute('data-bars-rtl'), y = s ? L[0] + s.y * (L[1] - L[0]) : rest();
@@ -102,9 +112,10 @@
     var s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s);
     B = document.createElement('button'); B.type = 'button'; B.className = 'sa-fab'; B.setAttribute('aria-haspopup', 'dialog'); B.innerHTML = '<i aria-hidden="true" dir="ltr">x=?</i><b aria-hidden="true"></b>';
     document.body.appendChild(B); words(); put1(); drag();
-    if (!get(HELLO)) { B.classList.add('wide'); setTimeout(function () { narrow(); put(HELLO, 1); }, 9000); }   // the first time, it says what it is
+    function hello() { if (get(HELLO) || offer()) return; B.classList.add('wide'); setTimeout(function () { narrow(); put(HELLO, 1); }, 9000); }   // the first time, it says what it is
+    hello(); var had = !!offer(); new MutationObserver(function () { var now = !!offer(); if (now === had) return; had = now; if (now) narrow(); else hello(); put1(); }).observe(document.body, { childList: true });
     addEventListener('resize', function () { if (!B.classList.contains('drag')) put1(); });
-    new MutationObserver(function () { words(); put1(); setTimeout(put1, 400); }).observe(root, { attributes: true, attributeFilter: ['lang', 'dir', 'data-bars-rtl', 'data-screen'] });
+    new MutationObserver(function () { words(); put1(); setTimeout(put1, 400); setTimeout(put1, 1500); }).observe(root, { attributes: true, attributeFilter: ['lang', 'dir', 'data-bars-rtl', 'data-screen'] });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && D && D.open && D.classList.contains('side') && document.querySelectorAll('dialog[open]').length === 1) close(); });
     return true;
   }

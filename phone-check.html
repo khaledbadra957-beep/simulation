@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Phone check · Science Simulations</title>
+<link rel="stylesheet" href="site.css">
+<!-- phone-check.html: opens every lab on THIS phone, writes down what goes wrong and gives a report to copy. The rules are in phone-check.js. Nothing is sent anywhere. -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body,system-ui,sans-serif)}
+#start{max-width:640px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 40px}
+h1{font:800 30px/1.1 var(--display,system-ui,sans-serif);margin:8px 0}
+h2{font:800 20px/1.2 var(--display,system-ui,sans-serif);margin:26px 0 8px}
+p{margin:0 0 12px}[lang=ar]{direction:rtl;text-align:right;line-height:1.7;color:var(--muted)}
+.b{font:700 16px/1.2 var(--body,system-ui,sans-serif);min-height:48px;padding:0 18px;border-radius:10px;border:1.5px solid var(--border-strong,#6b7c84);background:var(--surface);color:var(--ink);cursor:pointer}
+.b.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}.row select{flex:1 1 180px;min-height:48px;font-size:16px;border-radius:10px;border:1.5px solid var(--border-strong,#6b7c84);background:var(--surface);color:var(--ink);padding:0 10px}
+textarea{width:100%;height:260px;font:14px/1.5 var(--data,monospace);border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:10px}
+#run{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}#run[hidden],#rep[hidden]{display:none}
+#bar{display:flex;align-items:center;gap:8px;padding:max(4px,env(safe-area-inset-top)) 8px 4px;background:var(--surface);border-bottom:2px solid var(--accent)}
+#bar b{flex:1;min-width:0;font-size:14px;line-height:1.2}#bar .b{min-height:44px;padding:0 12px;font-size:14px}
+iframe{flex:1;width:100%;border:0;min-height:0}
+</style>
+</head>
+<body>
+<main id="start">
+<h1>Phone check</h1>
+<p>This page opens every lab on <b>your</b> phone and writes down what goes wrong. Nothing is sent. You copy the report at the end.</p>
+<p lang="ar">تفتح هذه الصفحة كل المختبرات على هاتفك وتسجّل الأخطاء. لا يُرسَل أي شيء. انسخ التقرير في النهاية.</p>
+<h2>1 · Check all labs by itself</h2>
+<p>Keep the phone open and the screen on. If the page closes or starts again, press <b>Go on</b>.</p>
+<div class="row"><button class="b go" id="all">Start</button><button class="b" id="more" hidden>Go on</button></div>
+<h2>2 · Look at one lab yourself</h2>
+<p>You see each screen. Press <b>Looks wrong</b> when something is not right.</p>
+<div class="row"><select id="lab" aria-label="Lab"></select><button class="b" id="see">Open</button></div>
+<section id="rep" hidden><h2>Report</h2><p id="sum"></p><div class="row"><button class="b go" id="copy">Copy the report</button><button class="b" id="clear">Delete the report</button></div><textarea id="out" readonly aria-label="Report"></textarea></section>
+</main>
+<div id="run" hidden><div id="bar"><b id="now" aria-live="polite"></b><button class="b" id="bad" hidden>Looks wrong</button><button class="b go" id="next" hidden>Next</button><button class="b" id="stop">Stop</button></div></div>
+<script src="phone-check.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); }, KEY = 'phone-check', S = null, LABS = [], F = null, stop = false, P = PhoneCheck;
+  function load() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { } if (!S || !S.found) S = { i: 0, at: '', found: [], done: 0, screens: 0, presses: 0, crash: {} }; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+  function note(lab, screen, rule, say) { S.found.push([lab, screen, rule, say]); save(); }
+  function report() {
+    var G = {}, o = []; S.found.forEach(function (f) { var k = f[2] + ': ' + f[3]; (G[k] = G[k] || []).push(f[0].replace('-lab', '') + (f[1] ? '#' + f[1] : '')); });
+    o.push('PHONE CHECK · ' + S.done + ' of ' + LABS.length + ' labs · ' + S.screens + ' screens · ' + S.presses + ' presses', navigator.userAgent, 'screen ' + innerWidth + '×' + innerHeight + ' · dpr ' + devicePixelRatio + ' · touch ' + navigator.maxTouchPoints + ' · ' + (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'), '');
+    Object.keys(G).sort().forEach(function (k) { o.push('• ' + k + '\n   ' + G[k].slice(0, 12).join(', ') + (G[k].length > 12 ? ' and ' + (G[k].length - 12) + ' more' : '')); });
+    if (!S.found.length) o.push('No problems found.'); return o.join('\n');
+  }
+  function show() {
+    $('run').hidden = true; $('start').hidden = false; if (F) { F.remove(); F = null; }
+    $('more').hidden = !(S.i > 0 && S.i < LABS.length); $('all').textContent = S.i > 0 ? 'Start again' : 'Start';
+    if (S.done || S.found.length) { $('rep').hidden = false; $('out').value = report(); $('sum').textContent = S.done + ' of ' + LABS.length + ' labs checked. ' + S.found.length + ' things to look at.'; } else $('rep').hidden = true;
+  }
+  function frame(page) {   // a new frame for each lab, so the phone gets its memory back
+    if (F) { F.src = 'about:blank'; F.remove(); } F = document.createElement('iframe'); F.title = page; $('run').appendChild(F);
+    return new Promise(function (ok) {
+      var t = setTimeout(function () { ok(false); }, 25000), w = F.contentWindow, seen = null;
+      (function hook() { try { if (w.location.href !== 'about:blank' && w.document && w.document !== seen) { seen = w.document; P.watch(w); } } catch (e) { } if (!seen) setTimeout(hook, 0); })();
+      F.onload = function () { clearTimeout(t); P.watch(F.contentWindow); ok(true); }; F.src = page + '.html';
+    });
+  }
+  function say(t) { $('now').textContent = t; }
+  async function all() {
+    stop = false; $('start').hidden = true; $('run').hidden = false; $('bad').hidden = $('next').hidden = true;
+    var wake = null; try { wake = await navigator.wakeLock.request('screen'); } catch (e) { }
+    for (; S.i < LABS.length && !stop; S.i++) {
+      var p = LABS[S.i], n = (S.i + 1) + '/' + LABS.length + ' · ' + p; say(n); S.at = p; save();
+      var ok = await frame(p), w = F.contentWindow; if (!ok) note(p, '', 'slow', 'the lab did not open in 25 seconds'); await P.wait(700);
+      try {
+        var ids = P.screens(w); if (ids.length) P.look(w).forEach(function (f) { note(p, 'menu', f.rule, f.say); });
+        for (var k = 0; k < Math.max(1, ids.length) && !stop; k++) {
+          var id = ids[k] || ''; say(n + (id ? ' · ' + id : '')); S.at = p + (id ? '#' + id : ''); save(); if (id) await P.open(w, id);
+          (await P.drawn(w, 7000)).concat(P.look(w)).forEach(function (f) { note(p, id, f.rule, f.say); }); S.screens++;
+        }
+        for (k = 0; k < Math.max(1, ids.length) && !stop; k++) {
+          id = ids[k] || ''; say(n + (id ? ' · ' + id : '') + ' · pressing'); S.at = p + (id ? '#' + id : '') + ' (pressing)'; save(); if (id) await P.open(w, id);
+          var r = await P.press(w, 5000); S.presses += r.pressed; r.found.forEach(function (f) { note(p, id, f.rule, f.say); });
+        }
+        P.watch(w).forEach(function (e) { note(p, '', 'error', e); });
+      } catch (e) { note(p, '', 'test', String(e.message || e)); }
+      if (!stop) S.done++;
+    }
+    if (stop && S.i > 0) S.i--; S.i = Math.max(0, S.i); S.at = ''; save(); try { wake && wake.release(); } catch (e) { } show(); scrollTo(0, document.body.scrollHeight);
+  }
+  async function see(p) {
+    $('start').hidden = true; $('run').hidden = false; $('bad').hidden = $('next').hidden = false; stop = false; say(p); await frame(p); await P.wait(600);
+    var w = F.contentWindow, ids = P.screens(w), list = ids.length ? [''].concat(ids) : [''];
+    for (var k = 0; k < list.length && !stop; k++) {
+      if (list[k]) await P.open(w, list[k]); say((k + 1) + '/' + list.length + ' · ' + p + (list[k] ? ' · ' + list[k] : ''));
+      await new Promise(function (go) { $('next').onclick = go; $('stop').onclick = function () { stop = true; go(); }; $('bad').onclick = function () { var t = prompt('What is wrong? (short)') || 'looks wrong'; note(p, list[k] || 'menu', 'teacher', t); }; });
+    }
+    $('stop').onclick = function () { stop = true; }; show();
+  }
+  $('all').onclick = function () { localStorage.removeItem(KEY); load(); all(); }; $('more').onclick = all; $('stop').onclick = function () { stop = true; say('Stopping…'); };
+  $('see').onclick = function () { see($('lab').value); }; $('clear').onclick = function () { localStorage.removeItem(KEY); load(); show(); };
+  $('copy').onclick = function () { var b = this, t = report(); function ok() { b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = 'Copy the report'; }, 2500); } function old() { $('out').focus(); $('out').setSelectionRange(0, 99999); try { document.execCommand('copy'); ok(); } catch (e) { } } if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, old); else old(); };
+  load(); try { localStorage.setItem('tour:any', '1'); } catch (e) { }
+  fetch('index.html').then(function (r) { return r.text(); }).then(function (h) {   // the labs that are on the homepage today
+    var d = new DOMParser().parseFromString(h, 'text/html'); [].forEach.call(d.querySelectorAll('a[href]'), function (a) { var m = /^(?:\.\/)?([\w-]+)\.html(?:[?#].*)?$/.exec(a.getAttribute('href')); if (m && LABS.indexOf(m[1]) < 0 && !/^(index|phone-check)$/.test(m[1])) LABS.push(m[1]); }); LABS.sort(); if (LABS.indexOf('solver') < 0) LABS.push('solver');
+    LABS.forEach(function (l) { var o = document.createElement('option'); o.value = l; o.textContent = l.replace(/-/g, ' '); $('lab').appendChild(o); });
+    if (S.at) { var c = S.crash[S.at] = (S.crash[S.at] || 0) + 1; note(S.at.split('#')[0], (S.at.split('#')[1] || ''), 'CRASH', 'the phone closed or reloaded the page here'); S.at = ''; if (c > 0) S.i++; save(); }
+    show();
+  });
+})();
+</script>
+</body>
+</html>

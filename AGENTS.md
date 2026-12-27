@@ -131,6 +131,11 @@ Every lab must still work with WebGL off (2D drawing) and in Arabic.
 3. Open the browser console: **no errors.**
 4. Press the Arabic button: the text reads right-to-left, and equations are not broken.
 5. Check every number you changed against the book, and write the book page in the PR.
+6. **Phone test** (Dec 2026). A small Chrome window does not find what goes wrong on a phone. Three ways, all with the rules of `phone-check.js` (page too wide, cut words, covered or unreachable buttons, empty drawing, errors, every button pressed):
+   - `python3 tools/phone_test.py all --shots <dir>`: WebKit, the engine of Safari, at the size an iPhone shows (393×659). Set-up is in the file.
+   - `node tools/phone_test.js all`: Android Chrome with touch, 360×640. Add `--lang ar`, `--size 734x343` (sideways), `--first on` (first visit).
+   - `phone-check.html` on the live site, opened on a **real phone**: it checks all labs by itself and gives a report to copy. Nothing is sent.
+   Then look at the pictures yourself. A rule cannot see that a label in a 3D picture is too small to read.
 
 If you cannot run a browser, say so clearly in the PR ("not tested in a browser").
 

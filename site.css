@@ -264,7 +264,7 @@ html.stage-ui:not([data-phase="intro"]) [data-intro-only]{display:none!important
   .stage-ui .tb-btn{position:relative;width:44px;padding:0;justify-content:center}
   .stage-ui .screens{position:static;padding:10px 10px calc(var(--bar-h) + 16px + env(safe-area-inset-bottom,0px))}
   .stage-ui .screen{display:flex;flex-direction:column;height:auto}
-  .stage-ui .scene{flex:none;aspect-ratio:4/3;max-height:62vh;min-height:220px}
+  .stage-ui .scene{flex:none;aspect-ratio:4/3;max-height:62vh;min-height:220px;max-width:100%}
   .stage-ui .panel{overflow:visible}
 }
 @media (max-width:860px) and (orientation:landscape),(max-height:560px){.stage-ui .scene{aspect-ratio:16/8}}
@@ -871,8 +871,12 @@ html body .grid.fs-on.fs-clean{
  html body :is(input:not([type=range],[type=checkbox],[type=radio],[type=color],[type=button]),select,textarea){font-size:16px!important}
 }
 
+/* Safari: the hidden end of a long choice made the whole page wider, so it slid sideways under the finger. */
+html body select{max-width:100%;contain:paint}
+
 /* A long answer goes on to a second line on every screen size. */
-html body .opts button{white-space:normal}
+html body .opts button,html.stage-ui body .opts .btn{white-space:normal}
+html.stage-ui body .opts .btn{line-height:1.3;padding-block:8px}
 
 /* Phones: found with tools/ux_check.js and by looking at every lab. */
 @media (max-width:860px){
