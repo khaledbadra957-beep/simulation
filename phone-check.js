@@ -1,5 +1,6 @@
 /* phone-check.js: the rules of the phone test, in one place. Used by phone-check.html (runs on a real phone) and by tools/phone_test.py and tools/phone_test.js.
    PhoneCheck.watch(win)  writes down errors of a page      PhoneCheck.look(win)  measures the screen that is open
+   PhoneCheck.drawn(win)  waits for the drawings, finds empty ones and words that lie on each other
    PhoneCheck.press(win)  presses every button, moves every slider and opens every list, and writes down errors */
 (function () {
   'use strict';
@@ -21,6 +22,17 @@
     /* count what each drawing draws. (Reading a 3D picture back would wipe it in Safari.) */
     try { var H = w.HTMLCanvasElement.prototype, get = H.getContext; H.getContext = function (k) { var x = get.apply(this, arguments); if (x) this.__kind = /webgl/.test(k) ? '3d' : k; return x; };
       ['WebGLRenderingContext', 'WebGL2RenderingContext'].forEach(function (n) { var G = w[n] && w[n].prototype; if (G) ['drawArrays', 'drawElements'].forEach(function (m) { var o = G[m]; G[m] = function () { this.canvas.__drew = true; return o.apply(this, arguments); }; }); }); } catch (e) { }
+    /* remember the words of each 2D drawing and where they stand, so that words() can see two of them on top of each other */
+    try { var P = w.CanvasRenderingContext2D.prototype, ft = P.fillText, cr = P.clearRect, fr = P.fillRect, wd = Object.getOwnPropertyDescriptor(H, 'width');
+      Object.defineProperty(H, 'width', { configurable: true, enumerable: true, get: wd.get, set: function (v) { this.__txt = []; wd.set.call(this, v); } });
+      var wipe = function (x, a) { var c = x.canvas, m = x.getTransform(); if (Math.abs(a[2] * m.a) > c.width * .9 && Math.abs(a[3] * m.d) > c.height * .9) c.__txt = []; };
+      P.clearRect = function () { wipe(this, arguments); return cr.apply(this, arguments); };
+      P.fillRect = function () { if (typeof this.fillStyle !== 'string' || !/^rgba/.test(this.fillStyle)) wipe(this, arguments); return fr.apply(this, arguments); };
+      P.fillText = function (t, X, Y, max) {
+        var c = this.canvas; if (c.isConnected && String(t).trim() && this.globalAlpha > .2) { var T = c.__txt = c.__txt || [], b = this.measureText(t), m = this.getTransform(), k = max && b.width > max ? max / b.width : 1, q = function (x, y) { return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; };
+          var p = q(X - b.actualBoundingBoxLeft * k, Y - b.actualBoundingBoxAscent), r = q(X + b.actualBoundingBoxRight * k, Y + b.actualBoundingBoxDescent); if (T.length < 400) T.push({ t: String(t).trim(), l: Math.min(p[0], r[0]) / c.width, r: Math.max(p[0], r[0]) / c.width, u: Math.min(p[1], r[1]) / c.height, d: Math.max(p[1], r[1]) / c.height }); }
+        return ft.apply(this, arguments);
+      }; } catch (e) { }
     w.addEventListener('unhandledrejection', function (e) { add('error: ' + (e.reason && e.reason.message || e.reason)); });
     w.addEventListener('webglcontextlost', function () { add('3D stopped (the phone took back the 3D memory)'); }, true);
     return L;
@@ -37,10 +49,10 @@
     function add(rule, say) { var t = { rule: rule, say: say }; if (!out.some(function (o) { return o.rule === rule && o.say === say; })) out.push(t); }
     var over = d.documentElement.scrollWidth - W; if (over > 1) add('sideways', 'the page is ' + over + 'px too wide' + wide(w));
     var top = d.querySelector('dialog[open]') || [].filter.call(d.querySelectorAll('.lh-panel,.lg-panel,#help'), function (e) { return seen(w, e) && fixed(w, e) && e.getBoundingClientRect().left < W && e.getBoundingClientRect().right > 0; })[0] || (function () { var h = d.querySelector('.lg-home'); return h && !h.hidden && seen(w, h) ? h : null; })();
-    var A = [].filter.call((top || d).querySelectorAll(CTRL), function (e) { return !e.disabled && !/^Skip to/.test(e.textContent) && !(e.matches('path,polyline,line')) && e.type !== 'hidden' && e.type !== 'file' && seen(w, e); });
+    var A = [].filter.call((top || d).querySelectorAll(CTRL), function (e) { return !e.disabled && !/^(Skip to|انتقل إلى)/.test(e.textContent) && !(e.matches('path,polyline,line')) && e.type !== 'hidden' && e.type !== 'file' && seen(w, e); });
     A.forEach(function (e) {
       var f = parseFloat(w.getComputedStyle(e).fontSize);
-      if (f < 15.99 && (e.matches('select,textarea') || e.matches('input') && !/range|checkbox|radio|button|submit|color/.test(e.type))) add('zoom', '“' + name(e) + '” has ' + f.toFixed(0) + 'px text: an iPhone zooms in when you tap it');
+      if (f < 15.99 && W < 900 && (e.matches('select,textarea') || e.matches('input') && !/range|checkbox|radio|button|submit|color/.test(e.type))) add('zoom', '“' + name(e) + '” has ' + f.toFixed(0) + 'px text: an iPhone zooms in when you tap it');
       /* can a finger reach it? bring it to the middle and see what is really under the finger */
       var small = e.closest('label') || e, fx = fixed(w, e);
       try { e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); } catch (x) { e.scrollIntoView(); }
@@ -73,14 +85,36 @@
     if (c.__kind !== '2d') return c.__kind === '3d' && !c.__drew;   // 3D: has it drawn anything? unknown: no verdict
     try { var t = w.document.createElement('canvas'); t.width = t.height = 24; var x = t.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, 24, 24); var d = x.getImageData(0, 0, 24, 24).data, k = d[0] + ',' + d[1] + ',' + d[2] + ',' + d[3]; for (var i = 4; i < d.length; i += 4) if (Math.abs(d[i] - d[0]) + Math.abs(d[i + 1] - d[1]) + Math.abs(d[i + 2] - d[2]) + Math.abs(d[i + 3] - d[3]) > 12) return false; return true; } catch (e) { return false; }
   }
+  function no3d(w) { if (w.__no3d === undefined) { try { w.__no3d = !w.document.createElement('canvas').getContext('webgl'); } catch (e) { w.__no3d = true; } } return w.__no3d; }
   async function drawn(w, limit) {
     var t0 = Date.now(), left = [];
     do {
-      left = [].filter.call(w.document.querySelectorAll('.screen:not([hidden]) canvas,main canvas'), function (c) { return seen(w, c) && c.getBoundingClientRect().width > 150 && !c.matches('.sk-hud') && !c.closest('.lg-home,.lg-nav'); });
+      left = [].filter.call(w.document.querySelectorAll('.screen:not([hidden]) canvas,main canvas'), function (c) { return seen(w, c) && c.getBoundingClientRect().width > 150 && !c.matches('.sk-hud') && !c.closest('.lg-home,.lg-nav') &&
+        !(no3d(w) && [].some.call(c.parentNode.querySelectorAll('svg'), function (g) { return g.getBoundingClientRect().width > 150; })); });   // no 3D on this phone: the lab shows its flat drawing
       var box = new Map(); await new Promise(function (ok) { var n = 0; (function f() { left.forEach(function (c) { if (!box.get(c)) box.set(c, !flat(w, c)); }); if (++n < 5) w.requestAnimationFrame(f); else ok(); })(); });
-      left = left.filter(function (c) { return !box.get(c); }); if (!left.length) return []; await wait(250);
+      left = left.filter(function (c) { return !box.get(c); }); if (!left.length) return words(w); await wait(250);
     } while (Date.now() - t0 < (limit || 6000));
     return left.map(function (c) { return { rule: 'empty', say: 'a drawing stays empty: ' + (c.id ? '#' + c.id : c.className || 'canvas') }; });
+  }
+  /* words in a drawing that lie on each other or run out of it, three times in a row (a label may pass another one while it moves) */
+  function clash(w) {
+    var out = {}, W = w.document.documentElement.clientWidth, ION = /^.{1,6}[⁺⁻]$/;   // ions in a crowd may touch
+    function test(T, box) {
+      T.forEach(function (a, i) {
+        if (box && (Math.min(a.r, box.right) - Math.max(a.l, box.left)) / (a.r - a.l) > .3 && (Math.min(a.d, box.bottom) - Math.max(a.u, box.top)) / (a.d - a.u) > .3 && Math.max(box.left - a.l, a.r - box.right, box.top - a.u, a.d - box.bottom) > 3) out['cut off|the words “' + a.t.slice(0, 28) + '” run out of the drawing'] = 1;
+        for (var j = i + 1; j < T.length; j++) { var b = T[j], x = Math.min(a.r, b.r) - Math.max(a.l, b.l) + (Math.min(a.t.length, b.t.length) > 3 ? 4 : 0), y = Math.min(a.d, b.d) - Math.max(a.u, b.u); if (a.t !== b.t && !(ION.test(a.t) || ION.test(b.t)) && x > 2 && y > 2.5 && (y > .4 * Math.min(a.d - a.u, b.d - b.u) || x * y > .1 * Math.min((a.r - a.l) * (a.d - a.u), (b.r - b.l) * (b.d - b.u)))) out['words|“' + a.t.slice(0, 28) + '” and “' + b.t.slice(0, 28) + '” lie on each other'] = 1; }
+      });
+    }
+    [].forEach.call(w.document.querySelectorAll('canvas,svg'), function (c) {
+      if (c.ownerSVGElement || !seen(w, c) || c.closest('.lg-home,.lg-nav,.topbar,button,a,dialog')) return; var r = c.getBoundingClientRect(); if (r.width < 150 || r.left > W) return;
+      if (c.tagName === 'CANVAS') test((c.__txt || []).map(function (a) { return { t: a.t, l: r.left + a.l * r.width, r: r.left + a.r * r.width, u: r.top + a.u * r.height, d: r.top + a.d * r.height }; }), r);
+      else test([].filter.call(c.querySelectorAll('text'), function (e) { return e.textContent.trim() && seen(w, e); }).map(function (e) { var q = e.getBoundingClientRect(), h = q.height * .2; return { t: e.textContent.trim(), l: q.left, r: q.right, u: q.top + h, d: q.bottom - h }; }), w.getComputedStyle(c).overflowX === 'visible' || c.querySelector('svg') ? null : r);
+    });
+    return out;
+  }
+  async function words(w) {
+    var all = clash(w); for (var n = 0; n < 2 && Object.keys(all).length; n++) { await wait(450); var now = clash(w); Object.keys(all).forEach(function (k) { if (!now[k]) delete all[k]; }); }
+    return Object.keys(all).map(function (k) { return { rule: k.split('|')[0], say: k.slice(k.indexOf('|') + 1) }; });
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   var LEAVE = /help|مساعدة|camera|كاميرا|full ?screen|ملء|download|handout|print|share|copy|home|كل|all simulations|عربي|العربية|english|dark|light mode|داكن|tour|guide|with camera|hand/i;
@@ -104,5 +138,5 @@
     var o = d.documentElement.scrollWidth - d.documentElement.clientWidth; if (o > 1) out.push({ rule: 'sideways', say: 'after pressing the buttons the page is ' + o + 'px too wide' + wide(w) });
     return { found: out, pressed: done };
   }
-  window.PhoneCheck = { watch: watch, screens: screens, open: open, look: look, drawn: drawn, press: press, wait: wait };
+  window.PhoneCheck = { watch: watch, screens: screens, open: open, look: look, drawn: drawn, words: words, press: press, wait: wait };
 })();

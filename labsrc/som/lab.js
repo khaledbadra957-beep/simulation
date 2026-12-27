@@ -79,10 +79,10 @@ function drawIC(){const c=$('#ic');if(!c.offsetParent)return;const {x:X,w,h}=fit
  const cw=wide?w*.6:w,L=56,R=16,T=30,B=46,pw=cw-L-R,ph=h-T-B,y0=-220,y1=220,sy=t=>T+ph-(t-y0)/(y1-y0)*ph;
  for(let t=-200;t<=200;t+=100){X.strokeStyle=C.grid;X.lineWidth=1;X.beginPath();X.moveTo(L,sy(t));X.lineTo(L+pw,sy(t));X.stroke();txt(X,mns(t),L-6,sy(t)+4,C.muted,11,'right')}
  txt(X,'boiling point (°C)',6,T-12,C.ink,11.5,'left','alphabetic',600);
- X.setLineDash([6,4]);X.strokeStyle=C.bad;X.lineWidth=1.5;X.beginPath();X.moveTo(L,sy(25));X.lineTo(L+pw,sy(25));X.stroke();X.setLineDash([]);txt(X,'room temperature 25 °C',L+4,sy(25)-6,C.bad,11,'left','alphabetic',600);
- const bw=pw/S.length;I.bars=[];S.forEach((s,i)=>{const x=L+bw*i+bw*.2,ww=bw*.6,yt=sy(s[3]),yb=sy(y0);X.fillStyle=iCol(s[4]);X.globalAlpha=i===I.sel?1:.75;rrect(X,x,yt,ww,yb-yt,5);X.fill();X.globalAlpha=1;
+ X.setLineDash([6,4]);X.strokeStyle=C.bad;X.lineWidth=1.5;X.beginPath();X.moveTo(L,sy(25));X.lineTo(L+pw,sy(25));X.stroke();X.setLineDash([]);txt(X,pw/S.length<78?'room 25 °C':'room temperature 25 °C',L+4,sy(25)-6,C.bad,11,'left','alphabetic',600);
+ const bw=pw/S.length;I.bars=[];if(bw<78)txt(X,'g/mol',L-6,T+ph+34,C.muted,11,'right');S.forEach((s,i)=>{const x=L+bw*i+bw*.2,ww=bw*.6,yt=sy(s[3]),yb=sy(y0);X.fillStyle=iCol(s[4]);X.globalAlpha=i===I.sel?1:.75;rrect(X,x,yt,ww,yb-yt,5);X.fill();X.globalAlpha=1;
   if(i===I.sel){X.strokeStyle=C.ink;X.lineWidth=2.5;rrect(X,x-3,yt-3,ww+6,yb-yt+3,6);X.stroke()}
-  txt(X,mns(s[3])+' °C',x+ww/2,yt-7,C.ink,12,'center','alphabetic',700);txt(X,s[0],x+ww/2,T+ph+18,C.ink,15,'center','alphabetic',700);txt(X,fx(s[2],1)+' g/mol',x+ww/2,T+ph+34,C.muted,11,'center');I.bars.push([x-bw*.2,T,x+ww+bw*.2,T+ph+40])});
+  txt(X,mns(s[3])+' °C',x+ww/2,yt-7,C.ink,12,'center','alphabetic',700);txt(X,s[0],x+ww/2,T+ph+18,C.ink,15,'center','alphabetic',700);txt(X,fx(s[2],1)+(bw<78?'':' g/mol'),x+ww/2,T+ph+34,C.muted,11,'center');I.bars.push([x-bw*.2,T,x+ww+bw*.2,T+ph+40])});
  if(wide)drawPair(X,cw+10,T,w-cw-24,h-T-20,S[I.sel])}
 function drawPair(X,x0,y0,w,h,s){const cx=x0+w/2,cy=y0+h/2,k=s[4],r=Math.min(w*.17,h*.16,46),dx=r*1.55;
  txt(X,'Between two '+s[0]+' molecules',cx,y0+8,C.muted,12,'center','alphabetic',600,'"IBM Plex Sans",sans-serif');
@@ -138,10 +138,10 @@ function drawPC(){const c=$('#pc');if(!c.offsetParent)return;const {x:X,w,h}=fit
  txt(X,'1 atm',L+pw-4,sy(101.325)-5,C.bad,11,'right','alphabetic',600);
  const lab=(t,P,s,col,al='center')=>txt(X,s,sx(t),sy(P),col,15,al,'alphabetic',800,'"IBM Plex Sans",sans-serif');
  if(PH.sub==='w'){lab(213,3e3,'SOLID',C.solid);lab(330,3e3,'LIQUID',C.liq);lab(520,0.4,'GAS',C.gas)}else{lab(170,3e3,'SOLID',C.solid);lab(262,3e3,'LIQUID',C.liq);lab(285,8,'GAS',C.gas)}
- if(wide||w>600)txt(X,'supercritical',Math.min(sx(d.Tc)+8,L+pw-6),T+16,C.accent,12,Math.min(sx(d.Tc)+8,L+pw-6)>L+pw-90?'right':'left','alphabetic',700,'"IBM Plex Sans",sans-serif');
+ if((wide||w>600)&&h>300)txt(X,'supercritical',Math.min(sx(d.Tc)+8,L+pw-6),T+16,C.accent,12,Math.min(sx(d.Tc)+8,L+pw-6)>L+pw-90?'right':'left','alphabetic',700,'"IBM Plex Sans",sans-serif');
  const dotp=(t,P,s,dir)=>{const x=sx(t),y=sy(P);X.fillStyle=C.ink;X.beginPath();X.arc(x,y,4.5,0,7);X.fill();txt(X,s,x+(dir||8),y+(dir&&dir<0?-8:14),C.ink,11.5,dir&&dir<0?'right':'left','alphabetic',600,'"IBM Plex Sans",sans-serif')};
  dotp(d.Tt,d.Pt,'triple point');dotp(d.Tc,d.Pc,'critical point',-8);
- if(PH.sub==='w'){dotp(373.15,101.325,'boils 100 °C',-8)}else{dotp(194.65,101.325,'sublimes −78.5 °C',-8)}
+ if(PH.sub==='w'){dotp(373.15,101.325,'boils 100 °C',w<480?8:-8)}else{dotp(194.65,101.325,'sublimes −78.5 °C',-8)}
  const x=sx(PH.T),y=sy(PH.P);X.strokeStyle=C.accent;X.lineWidth=3;X.fillStyle=C.stage;X.beginPath();X.arc(x,y,9,0,7);X.fill();X.stroke();X.fillStyle=C.accent;X.beginPath();X.arc(x,y,4,0,7);X.fill();
  if(wide)drawInset(X,L+pw+24,T+10,R-40,Math.min(ph-20,200),phaseOf(d,PH.T,PH.P))}
 function drawInset(X,x0,y0,w,h,ph){X.fillStyle=C.surface;rrect(X,x0,y0,w,h,10);X.fill();X.strokeStyle=C.line;X.lineWidth=1.5;X.stroke();txt(X,'Particles: '+PNAME[ph],x0+w/2,y0+h+18,C.ink,12,'center','alphabetic',700,'"IBM Plex Sans",sans-serif');

@@ -102,7 +102,9 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
 @media(max-width:600px){html body .screen:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen) .scene.scene:has(>.sk-expand):has(>:is(.opt-bar,[class$="-view"])){overflow:visible!important;margin-top:54px}
  html body .screen:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen) .scene.scene:has(>.sk-expand):has(>:is(.opt-bar,[class$="-view"]))>canvas{border-radius:inherit}
  html body .screen:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen) .scene.scene:has(>.sk-expand):has(>:is(.opt-bar,[class$="-view"]))>.sk-expand{top:-54px!important;bottom:auto!important;inset-inline:auto 0!important}
- html body .screen:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen) .scene.scene:has(>.sk-expand):has(>:is(.opt-bar,[class$="-view"]))>:is(.opt-bar,[class$="-view"]){top:-56px!important;bottom:auto!important;inset-inline:auto 52px!important;transform:none!important}}
+ html body .screen:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen) .scene.scene:has(>.sk-expand):has(>:is(.opt-bar,[class$="-view"]))>:is(.opt-bar,[class$="-view"]){top:-56px!important;bottom:auto!important;inset-inline:auto 52px!important;transform:none!important}
+ html body .screen:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen) .scene.scene:has(>.sk-expand):has(>.opt-bar.opt-bar)>.opt-bar{inset-inline:auto 0!important}
+ html body .screen:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen) .scene.scene:has(>.sk-expand):has(>.opt-bar.opt-bar)>.sk-expand{inset-inline:auto 106px!important}}
 @media(max-width:355px){.sk-fs-tools .sk-fs-toggle svg{display:none}}
 
 `;

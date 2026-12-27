@@ -727,7 +727,7 @@ function drawTit(){if(tab!=='tit'||!$('#tcv').clientWidth)return;const c=$('#tcv
  // burette
  const bx=w*.42,top=40,len=base-200,bw=16;const fa=window.__su?window.__su.age('fill'):Infinity,ff=fa<0?0:Math.min(1,fa/900);const level=top+len*((tt.init+tt.Vb)/50)+(1-ff)*len*(1-(tt.init+tt.Vb)/50);
  const tcol=r.type==='rx'?'rgba(140,30,150,.85)':'rgba(190,215,240,.55)';
- if(SU('burette')){LabViz.glass(x,x=>{x.beginPath();x.rect(bx-bw/2,top,bw,len)},{left:bx-bw/2,right:bx+bw/2,top,bottom:top+len,liquidY:level,liquid:tcol,shadow:false});x.strokeStyle=C.ink;x.lineWidth=1;for(let v=0;v<=50;v+=1){const y=top+len*v/50;const L=v%5===0?8:4;x.beginPath();x.moveTo(bx+bw/2-L,y);x.lineTo(bx+bw/2,y);x.stroke();if(v%10===0)txt(x,String(v),bx+bw/2+4,y+4,C.muted,10)}}
+ if(SU('burette')){LabViz.glass(x,x=>{x.beginPath();x.rect(bx-bw/2,top,bw,len)},{left:bx-bw/2,right:bx+bw/2,top,bottom:top+len,liquidY:level,liquid:tcol,shadow:false});x.strokeStyle=C.ink;x.lineWidth=1;for(let v=0;v<=50;v+=1){const y=top+len*v/50;const L=v%5===0?8:4;x.beginPath();x.moveTo(bx+bw/2-L,y);x.lineTo(bx+bw/2,y);x.stroke();if(v%(len<40?50:len<66?25:10)===0)txt(x,String(v),bx+bw/2+4,y+4,C.muted,10)}}
  // stopcock + tip
  {const sy=top+len;if(SU('burette')){LabViz.glass(x,x=>{x.beginPath();x.moveTo(bx-3.5,sy);x.lineTo(bx-3.5,sy+26);x.lineTo(bx-1.2,sy+40);x.lineTo(bx+1.2,sy+40);x.lineTo(bx+3.5,sy+26);x.lineTo(bx+3.5,sy);x.closePath()},{left:bx-3.5,right:bx+3.5,top:sy,bottom:sy+40,liquidY:SU('fill')&&ff>=1?sy:sy+40,liquid:tcol,shadow:false,base:false});
   const bg=x.createLinearGradient(0,sy+6,0,sy+18);bg.addColorStop(0,'#FFFFFF');bg.addColorStop(1,'#C9D2D8');x.fillStyle=bg;LabViz.rr(x,bx-10,sy+6,20,12,4);x.fill();x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=1;x.stroke();
@@ -753,7 +753,7 @@ function drawTit(){if(tab!=='tit'||!$('#tcv').clientWidth)return;const c=$('#tcv
  const reading=tt.init+tt.Vb;for(let v=Math.floor(reading-2);v<=reading+2;v+=0.1){const y=my+(v-reading)*z;const vv=Math.round(v*10)/10;if(vv<0||vv>50)continue;const major=Math.abs(vv-Math.round(vv))<1e-6;x.strokeStyle=C.ink;x.lineWidth=major?2:1;x.beginPath();x.moveTo(mx+R*.15,y);x.lineTo(mx+R*(major?.55:.35),y);x.stroke();if(major)txt(x,String(Math.round(vv)),mx+R*.6,y+4,C.ink,12,'left','alphabetic',600)}
  x.fillStyle=tcol;x.beginPath();x.moveTo(mx-R,my-6);x.quadraticCurveTo(mx-R*.4,my+6,mx+R*.1,my+6);x.quadraticCurveTo(mx+R*.4,my+6,mx+R*.5,my-6);x.lineTo(mx+R*.5,my+R);x.lineTo(mx-R,my+R);x.closePath();x.fill();
  x.restore();x.strokeStyle=C.ink;x.lineWidth=3;x.beginPath();x.arc(mx,my,R,0,7);x.stroke();x.beginPath();x.moveTo(mx-R*.7,my+R*.7);x.lineTo(bx+bw,level);x.lineWidth=1;x.setLineDash([3,3]);x.stroke();x.setLineDash([]);
- txt(x,w<480?'bottom of meniscus':'read the bottom of the meniscus',mx,my+R+18,C.muted,10,'center');
+ if(my+R+22<pcy-PR)txt(x,w<480?'bottom of meniscus':'read the bottom of the meniscus',mx,my+R+18,C.muted,10,'center');
  // particles in the flask (macro ↔ micro)
  LabViz.lens(x,w*.8,pcy,PR,(x,cx,cy,R)=>drawParticles(x,cx,cy,R),{from:[fxp+s*.3,fbase-s*.35],title:'inside the flask'});
  // pH meter

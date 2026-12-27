@@ -323,7 +323,7 @@ function capTrack(dt){const on=caps.filter(c=>c.userData.edge),hide=S.tab<3&&!on
   '<span class="ce">τ = R·C</span> = '+fx(S.rth,1)+' Ω × '+fx(Ceff*1000,0)+' mF = <b>'+fx(tauRC,2)+' s</b> · '+(span>0?'u = E(1 − e<sup>−t/τ</sup>)':'u = U₀ e<sup>−t/τ</sup>');
  drawCap()}
 function drawCap(){const c=$('capG');if(c.closest('[hidden]'))return;const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.round(r.width),h=Math.round(r.height);if(!w)return;
- if(c.width!==w*d){c.width=w*d;c.height=h*d}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+ if(c.width!==w*d||c.height!==h*d){c.width=w*d;c.height=h*d}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
  const dk=K.isDark(),ink=dk?'#E7EFF1':'#13232B',mut=dk?'#94A7AE':'#52646C',grid=dk?'#22343B':'#E2E9E8',teal='#3898A8',ochre='#D99B26';
  const l=34,b=20,t=10,rr=8,W=w-l-rr,H=h-t-b,Vmax=Math.max(1,S.emf),tauE=isFinite(S.rth)&&S.cyc?S.rth*S.cyc.C:0,tmax=tauE?Math.max(4,tauE*6):Math.max(4,S.ht);
  const X=s=>l+Math.min(1,s/tmax)*W,Y=v=>t+H-(Math.abs(v)/Vmax)*H;

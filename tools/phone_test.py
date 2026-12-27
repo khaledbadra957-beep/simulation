@@ -7,6 +7,8 @@ Chrome made small does not find Safari's own faults. Example: a long choice in a
   python3 tools/phone_test.py all --jobs 4 --shots out          every page of the homepage (about 10 minutes)
   options: --size 393x659   --first (like a first visit)   --ar (Arabic)   --nopress (only look)
 
+A 3D box that is empty in a picture: run that lab again with GALLIUM_DRIVER=softpipe in front. If it draws then, the software graphics of this
+machine (Mesa llvmpipe) were wrong, not the lab (seen with charged-waves-lab).
 It uses the rules of phone-check.js. It is Safari's engine, not a real iPhone: for the last word open phone-check.html on a phone."""
 import sys, os, re, json, subprocess, threading, http.server, collections, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

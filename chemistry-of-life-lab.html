@@ -1244,7 +1244,7 @@ function makeProteinsModule(is3dMode){
 
  function draw2d(ctx,v,col,s,P,hi){
   const w=v.w,h=v.h,dark=col.dark,pal=atomPalette(dark),L=lifeLang;
-  const isPhone=w<560;
+  const isPhone=w<560||h<260;
   ctx.fillStyle=col.stage;ctx.fillRect(0,0,w,h);
   const bgTag=dark?'rgba(15,23,42,.82)':'rgba(255,255,255,.88)';
 
@@ -2338,7 +2338,7 @@ function makeCarbsLipidsModule(is3dMode){
 
  function draw2d(ctx,v,col,s,P){
   const w=v.w,h=v.h,dark=col.dark,pal=atomPalette(dark),L=lifeLang;
-  const isPhone=w<560;
+  const isPhone=w<560||h<260;
   ctx.fillStyle=col.stage;ctx.fillRect(0,0,w,h);
   const bgTag=dark?'rgba(15,23,42,.82)':'rgba(255,255,255,.88)';
   const cx=w/2,cy=h*.54,p=s.prog;
@@ -3253,7 +3253,7 @@ function makeDnaModule(is3dMode){
 
  function draw2d(ctx,v,col,s,P){
   const w=v.w,h=v.h,dark=col.dark,pal=atomPalette(dark),L=lifeLang;
-  const isPhone=w<560;
+  const isPhone=w<560||h<260;
   ctx.fillStyle=col.stage;ctx.fillRect(0,0,w,h);
   const bgTag=dark?'rgba(15,23,42,.82)':'rgba(255,255,255,.88)';
   const cx=w/2,topY=h*.14,botY=h*.90,n=6,dy=(botY-topY)/(n-1);
@@ -3371,7 +3371,7 @@ function makeDnaModule(is3dMode){
    {id:'phos',shape:'circle',label:tr(L,'Phosphate group (P)','مجموعة الفوسفات (P)'),attrs:{cx:xL-pOff,cy:topY-(isPhone?12:16),r:Math.max(22,rP+8)},center:{x:xL-pOff,y:topY-(isPhone?12:16)}}
   );
 
-  drawTag2D(ctx,s.isRna?tr(L,'RNA — single strand (ribose, U)','RNA — شريط مفرد (رايبوز، U)'):tr(L,'DNA — A–T (2 H-bonds) · G–C (3 H-bonds)','DNA — A–T (رابطتان) · G–C (3 روابط)'),cx,isPhone?17:20,s.isRna?pal.U:pal.N,bgTag);
+  if(!isPhone||s.isRna)drawTag2D(ctx,s.isRna?tr(L,'RNA — single strand (ribose, U)','RNA — شريط مفرد (رايبوز، U)'):tr(L,'DNA — A–T (2 H-bonds) · G–C (3 H-bonds)','DNA — A–T (رابطتان) · G–C (3 روابط)'),cx,isPhone?17:20,s.isRna?pal.U:pal.N,bgTag);
 
   if(!is3dMode&&hostEl&&board){
    const ov=ensureOverlay(hostEl);

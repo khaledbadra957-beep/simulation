@@ -685,7 +685,7 @@ function diagram(baseId,x,v,c,s,p){
   const power=p.closed===0?0:brightness(s,p);
   x.globalAlpha=power;circle('#ffc735',270,0,41);x.globalAlpha=1;
   circle(ink,270,0,34,4);stroke(ink,4,[250,20],[290,-20]);stroke(ink,4,[250,-20],[290,20]);
-  label(tr('Slip rings','حلقتا الانزلاق'),155,145);label(tr('End view','منظر جانبي'),-76,145);
+  label(tr('Slip rings','حلقتا الانزلاق'),tr(185,190),145);label(tr('End view','منظر جانبي'),tr(-115,-125),145);
   if(baseId==='lenz'){
    label(samples[0][p.closed][lang]+' · '+effect(p),0,-168,ink,18);
    const pMag=toPx(-234,0), pMot=toPx(-76,0), pSam=toPx(270,0);

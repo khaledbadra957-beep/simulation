@@ -638,11 +638,11 @@ function drawFall2D(x,V,C,S,P,L,is2d){
  x.fillStyle=alpha2(C.ink,.12);x.fillRect(10,bot,V.w-20,10);
  x.strokeStyle=C.muted;x.lineWidth=2;x.beginPath();x.moveTo(poleX,top);x.lineTo(poleX,bot);x.stroke();
  x.font=`600 14px ${monoFont}`;x.fillStyle=C.muted;x.textAlign='right';x.textBaseline='middle';
- const st=H>6?2:H>2.5?1:.5;
- for(let v=0;v<=H+1e-9;v+=st){
+ const st=H>6?2:H>2.5?1:.5;let nth=1;while(nth<8&&Math.abs(Y(0)-Y(st))*nth<17)nth*=2;   // a low screen: fewer numbers
+ for(let v=0,q=0;v<=H+1e-9;v+=st,q++){
   const py=Y(v);if(py<14||py>bot+2)continue;
   x.beginPath();x.moveTo(poleX-7,py);x.lineTo(poleX,py);x.stroke();
-  x.fillText((+v.toFixed(1))+' m',poleX-10,py);
+  if(q%nth===0)x.fillText((+v.toFixed(1))+' m',poleX-10,py);
  }
 
  // Objects A & B with honest weight/drag/hand arrows

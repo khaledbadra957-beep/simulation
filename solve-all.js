@@ -11,7 +11,7 @@
   var ic = function (d) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
   var I = { x: ic('<path d="M6 6l12 12M18 6L6 18"/>'), big: ic('<path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/>'), side: ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M14 5v14"/>') };
   var CSS =
-    '.sa-fab{position:fixed;z-index:56;box-sizing:border-box;width:60px!important;height:60px;min-height:0;margin:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;border:3px solid var(--surface,#fff);border-radius:30px;background:var(--accent,#0A6A88);color:var(--on-accent,#fff);box-shadow:0 2px 5px rgba(10,20,25,.28),0 8px 22px rgba(10,20,25,.28);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .16s ease,box-shadow .16s ease,left .2s ease,top .2s ease}' +
+    '.sa-fab{position:fixed;z-index:58;box-sizing:border-box;width:60px!important;height:60px;min-height:0;margin:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;border:3px solid var(--surface,#fff);border-radius:30px;background:var(--accent,#0A6A88);color:var(--on-accent,#fff);box-shadow:0 2px 5px rgba(10,20,25,.28),0 8px 22px rgba(10,20,25,.28);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .16s ease,box-shadow .16s ease,left .2s ease,top .2s ease}' +
     '.sa-fab i{flex:none;width:54px;text-align:center;font:700 19px/1 var(--data,monospace);font-style:normal;letter-spacing:-.03em;pointer-events:none}' +
     '.sa-fab b{overflow:hidden;max-width:0;font:700 16px/1 var(--body,sans-serif);white-space:nowrap;pointer-events:none;transition:max-width .28s ease,padding .28s ease}.sa-fab[dir="rtl"] b{line-height:1.65}' +
     '.sa-fab.wide{width:max-content!important}.sa-fab.wide b{max-width:200px;padding-inline-end:20px}' +
@@ -19,7 +19,7 @@
     '.sa-fab:focus-visible,.sa-bt:focus-visible{outline:3px solid var(--focus,#0A6A88);outline-offset:3px}' +
     '.sa-fab.drag{cursor:grabbing;transform:scale(1.1);transition:transform .16s ease;box-shadow:0 4px 8px rgba(10,20,25,.3),0 16px 34px rgba(10,20,25,.34)}.sa-fab[hidden]{display:none!important}' +
     /* the solver: a side panel or a big window */
-    '.sa{box-sizing:border-box;position:fixed;margin:0;padding:0;max-width:none;max-height:none;border:1px solid var(--line,#D9DCE1);overflow:hidden;background:var(--bg,#F4F5F7);color:var(--ink,#13232B);z-index:57}' +
+    '.sa{box-sizing:border-box;position:fixed;margin:0;padding:0;max-width:none;max-height:none;border:1px solid var(--line,#D9DCE1);overflow:hidden;background:var(--bg,#F4F5F7);color:var(--ink,#13232B);z-index:58}' +
     '.sa.side{top:var(--sa-top,56px);bottom:var(--sa-bot,64px);left:auto;right:0;width:440px;height:auto;border-width:0 0 0 1px;box-shadow:-8px 0 24px rgba(10,20,25,.12)}.sa.side.l{right:auto;left:0;border-width:0 1px 0 0;box-shadow:8px 0 24px rgba(10,20,25,.12)}' +
     '.sa.big{inset:20px;margin:auto;width:min(1200px,calc(100vw - 40px));height:calc(100dvh - 40px);border-radius:16px}.sa::backdrop{background:var(--bg-scrim,rgba(10,20,25,.55))}' +
     '.sa iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.sa .sa-w{position:absolute;inset:80px 16px auto;text-align:center;margin:0;font:400 16px/1.5 var(--body)}' +
@@ -49,7 +49,7 @@
   }
   /* on a phone: the lowest place at this edge where the icon covers no button, no drawing and no words. If there is none, words may be covered. */
   function clear(y) {
-    var w = B.classList.contains('wide') ? 60 : B.offsetWidth, h = B.offsetHeight, l = root.hasAttribute('data-bars-rtl') ? 8 : innerWidth - 8 - w, min = Math.max(limits()[0], y - 260), R = [], S = document.querySelector('.screen:not([hidden])'); if (!S) return y;
+    var w = B.classList.contains('wide') ? 60 : B.offsetWidth, h = B.offsetHeight, l = root.hasAttribute('data-bars-rtl') ? 8 : innerWidth - 8 - w, T = document.querySelector('.topbar'), min = Math.max(limits()[0], y - 260, T ? T.getBoundingClientRect().bottom + 6 : 0), R = [], S = document.querySelector('.screen:not([hidden])'); if (!S) return y;
     [].forEach.call(S.querySelectorAll('button,a,input,select,summary,canvas,svg,img'), function (e) { if (e.getClientRects().length) R.push(e.getBoundingClientRect()); });
     for (var g = document.createRange(), k = document.createTreeWalker(S, NodeFilter.SHOW_TEXT), n; (n = k.nextNode());) if (n.nodeValue.trim() && n.parentElement.getClientRects().length) { g.selectNodeContents(n); [].forEach.call(g.getClientRects(), function (q) { R.push({ left: q.left, right: q.right, top: q.top, bottom: q.bottom, width: q.width, words: 1 }); }); }
     R = R.filter(function (r) { return r.width > 1 && r.right > l - 4 && r.left < l + w + 4 && r.bottom > min && r.top < y + h; });

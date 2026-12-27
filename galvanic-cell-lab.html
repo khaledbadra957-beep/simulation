@@ -1073,10 +1073,10 @@ $('#eTb').innerHTML=[...M].sort((a,b)=>a.E-b.E).map(m=>`<tr><td>${ionOf(m)}/${m.
 const RANK=[...M].sort((a,b)=>b.E-a.E);function axisGeom(w){const L=36,R=w-40;const X=E=>{const i=RANK.findIndex(m=>m.E===E);return L+i*(R-L)/(RANK.length-1)};return {L,R,X}}
 function drawAxis(){const c=$('#axis');const {x,w,h}=fit(c);x.clearRect(0,0,w,h);const {L,R,X}=axisGeom(w);const y=h*.55;
  x.strokeStyle=C.ink;x.lineWidth=2.5;x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.fillStyle=C.ink;x.beginPath();x.moveTo(R+12,y);x.lineTo(R,y-7);x.lineTo(R,y+7);x.closePath();x.fill();
- x.font='600 12px "IBM Plex Mono",monospace';x.textAlign='right';x.fillStyle=C.bad;x.fillText('tendency to lose e⁻ increases →',R,y+52);x.textAlign='left';x.fillStyle=C.a;x.fillText('← E° increases',L-20,y+70);
+ x.font='600 12px "IBM Plex Mono",monospace';x.textAlign='right';x.fillStyle=C.bad;x.fillText('tendency to lose e⁻ increases →',R,y+((R-L)/(M.length-1)<52?64:52));x.textAlign='left';x.fillStyle=C.a;x.fillText('← E° increases',L-20,y+((R-L)/(M.length-1)<52?82:70));
  const sorted=[...M].sort((a,b)=>a.E-b.E);sorted.forEach((m,i)=>{const px=X(m.E);const up=i%2===0;const sel=pair.includes(m);
   x.fillStyle=m.metal;x.strokeStyle=sel?C.accent:C.ink;x.lineWidth=sel?4:1.5;x.beginPath();x.arc(px,y,15,0,7);x.fill();x.stroke();x.fillStyle='#10202A';x.font='700 11px "IBM Plex Mono",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(m.s,px,y+.5);x.textBaseline='alphabetic';
-  x.fillStyle=C.muted;x.font='500 11px "IBM Plex Mono",monospace';x.fillText(`${m.E>0?'+':''}${fE(m.E)}`,px,y+32)});
+  x.fillStyle=C.muted;x.font='500 11px "IBM Plex Mono",monospace';x.fillText(`${m.E>0?'+':''}${fE(m.E)}`,px,y+(up&&(R-L)/(M.length-1)<52?46:32))});
  if(pair.length===2){const [a,b]=pair[0].E<pair[1].E?pair:[pair[1],pair[0]];x.strokeStyle=C.elec;x.lineWidth=3;const y2=y-52;x.beginPath();x.moveTo(X(a.E),y2);x.lineTo(X(b.E),y2);x.stroke();x.fillStyle=C.elec;x.beginPath();x.moveTo(X(b.E),y2);x.lineTo(X(b.E)+10,y2-6);x.lineTo(X(b.E)+10,y2+6);x.closePath();x.fill();
   x.font='700 12px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText(`e⁻ from ${a.s} to ${b.s}²`.replace('²',''),(X(a.E)+X(b.E))/2,y2-8)}}
 $('#axis').addEventListener('click',e=>{const r=$('#axis').getBoundingClientRect();const {X}=axisGeom(r.width);const px=e.clientX-r.left;let best=null,bd=40;for(const m of M){const d=Math.abs(X(m.E)-px);if(d<bd){bd=d;best=m}}if(!best)return;

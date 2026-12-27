@@ -679,7 +679,7 @@ function drawIC(){const c=$('#ic');if(!c.offsetParent)return;const {x:X,w,h}=fit
  const cap=w<560
   ?(t<1?tr('the metal gives electrons away','يفقد الفلز إلكتروناته'):(A?`${k.e>=3&&k.e<=10?'انتقلت':'انتقل'} ${arElectron(k.e,'nom')}: أيونات مستقرة`:`${k.e} e⁻ moved: noble-gas ions`))
   :(t<1?(ca[3]?tr('electron-dot structures: the metal gives its valence electrons away','التمثيل النقطي: يفقد الفلز إلكترونات التكافؤ'):tr('the metal loses electrons, the nonmetal gains them','يفقد الفلز الإلكترونات ويكتسبها اللافلز')):(A?`${k.e>=3&&k.e<=10?'انتقلت':'انتقل'} ${arElectron(k.e,'nom')}: لكل أيون الآن تركيب الغاز النبيل`:`${k.e} electron${k.e>1?'s':''} moved: every ion now has a noble-gas configuration`));
- txtD(X,cap,w/2,rowY-R-40,C.muted,w<560?11.5:12.5,'center','alphabetic',600,SF,DF,w-16);
+ txtD(X,cap,w/2,Math.max(13,rowY-R-40),C.muted,w<560?11.5:12.5,'center','alphabetic',600,SF,DF,w-16);
  const u=Math.min((w-80)/(k.e*1.05),70),ty=h*.66,tw=u*k.e,tx=w/2-tw/2,th=Math.min(34,h*.07);
  txtD(X,tr('Charge balance','توازن الشحنات'),A?tx+tw:tx,ty-12,C.ink,13,A?'right':'left','alphabetic',700,SF,DF);
  for(let i=0;i<k.nc;i++){const x=tx+i*ca[2]*u;X.fillStyle=alpha(C.rose,.85);rrect(X,x+1,ty,ca[2]*u-2,th,6);X.fill();txtD(X,`${ca[0]}${supc(ca[2])}`,x+ca[2]*u/2,ty+th/2+5,'#fff',Math.min(15,u*.45+6),'center','alphabetic',700,'"IBM Plex Mono",monospace','ltr')}

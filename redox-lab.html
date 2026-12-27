@@ -557,7 +557,7 @@ let OG=null;
 function drawOC(){const c=$('#oc');if(!c.offsetParent)return;const {x:X,w,h}=fit(c);X.clearRect(0,0,w,h);const R=OX.res;if(!R)return;const {P,r}=R;
  const fs=Math.min(84,w/(P.order.length*2.8+2)),y=h*.55;X.font=`700 ${fs}px "IBM Plex Mono",monospace`;const parts=P.order.map(e=>({e,n:P.c[e]}));
  const widths=parts.map(p=>Math.max(X.measureText(p.e).width+(p.n>1?X.measureText(String(p.n)).width*.6:0),fs*1.15)+fs*.25),tot=widths.reduce((a,b)=>a+b,0)+(P.q?fs:0);let x=w/2-tot/2;OG={y,fs};
- parts.forEach((p,i)=>{const ew=X.measureText(p.e).width;txt(X,p.e,x,y,C.ink,fs,'left','alphabetic',700);if(p.n>1)txt(X,String(p.n),x+ew+2,y+fs*.25,C.ink,fs*.55,'left','alphabetic',700);
+ parts.forEach((p,i)=>{X.font=`700 ${fs}px "IBM Plex Mono",monospace`;const ew=X.measureText(p.e).width;txt(X,p.e,x,y,C.ink,fs,'left','alphabetic',700);if(p.n>1)txt(X,String(p.n),x+ew+2,y+fs*.25,C.ink,fs*.55,'left','alphabetic',700);
   const v=r.k[p.e],cx=x+ew/2;if(v!=null){const col=v>0?C.rose:v<0?C.solid:C.muted;X.fillStyle=alpha(col,.15);rrect(X,cx-fs*.5,y-fs*1.95,fs,fs*.7,8);X.fill();txt(X,sgn(v),cx,y-fs*1.4,col,fs*.5,'center','alphabetic',800);
    X.strokeStyle=alpha(col,.6);X.lineWidth=2;X.beginPath();X.moveTo(cx,y-fs*1.22);X.lineTo(cx,y-fs*.95);X.stroke()}
   x+=widths[i]});

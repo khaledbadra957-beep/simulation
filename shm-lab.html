@@ -1094,7 +1094,7 @@ const HOO_THREE={fov:()=>43,
   for(let cm=0;cm<=24;cm+=6){
    const yEq=1.02,yy=yEq-(cm/100)*7.5;
    const tk=new TH.Mesh(new TH.BoxGeometry(.16,.018,.05),standM);tk.position.set(-1.01,yy,.01);sc.add(tk);
-   const lb=label3(TH,cm+' cm','#334155',.22);lb.position.set(-1.36,yy,.06);sc.add(lb);
+   const lb=label3(TH,cm+' cm','#334155',.22);relabel(lb,cm+' cm','#334155','rgba(255,255,255,.93)');lb.position.set(-1.36,yy,.06);sc.add(lb);
   }
   g.eqLine=dashLine(TH,0x2563eb,2);setLine(g.eqLine,[[-.95,1.02,.05],[.75,1.02,.05]]);sc.add(g.eqLine);
   g.eqLbl=label3(TH,'x = 0','#2563eb',.26);g.eqLbl.position.set(.98,1.02,.05);sc.add(g.eqLbl);
@@ -1594,7 +1594,7 @@ const PEN_MOD={
   }
 
   /* T vs l curve */
-  const gx0=rx0+46,gy0=swY+swH+(wide?28:12),gw=rW-58,gh=Math.max(66,H-gy0-(wide?36:24));
+  const gx0=rx0+46,gy0=swY+swH+(wide?28:12),gw=rW-58,gh=Math.max(wide?66:44,H-gy0-(wide?36:24));
   x.strokeStyle=alpha2(C.ink,.55);x.lineWidth=1.6;
   x.beginPath();x.moveTo(gx0,gy0);x.lineTo(gx0,gy0+gh);x.lineTo(gx0+gw,gy0+gh);x.stroke();
   const tMax=2.6;
