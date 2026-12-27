@@ -220,6 +220,7 @@ html.stage-ui[dir="rtl"] :is(.status.ok,.status.bad){padding:10px 42px 10px 12px
 html[lang="ar"] body .lg-help>span:nth-child(2){display:none}
 html[lang="ar"] body .lg-help>.ar{color:var(--ink)}
 html[lang="ar"] body .lg-help{padding:0 8px 0 14px}
+html[lang="ar"] body #p-chal #score{font-family:Tahoma,"Noto Sans Arabic",var(--body)}
 .lg-panel,.lh-panel{direction:ltr}
 @media (max-width:860px){
   html[lang="ar"] body .topbar{gap:6px}
@@ -707,7 +708,7 @@ function pUI(){const A=ar();$('#pAct').hidden=PP.m!=='hit';$('#pCondG').hidden=P
      aq:A?`<b>محلول ${BDI('NaCl')} يوصل التيار الكهربائي:</b> تنفصل الأيونات في الماء وتتحرك بحرية. المركبات الأيونية إلكتروليتات.`:'<b>Dissolved NaCl conducts:</b> in water the ions separate and move freely. Ionic compounds are electrolytes.'}[PP.st];drawPP()}
 function drawPP(){const c=$('#pc');if(!c.offsetParent)return;const {x:X,w,h}=fit(c);X.clearRect(0,0,w,h);const t=performance.now()/700,A=ar(),SF=A?AR_FONT:'"IBM Plex Sans",sans-serif',DF=A?'rtl':'ltr';
  if(PP.m==='lat'){const L=70,R=20,T=24,B=40,pw=w-L-R,ph=h-T-B,bw=pw/LAT.length,sy=v=>T+ph-v/4000*ph;for(let v=0;v<=4000;v+=1000){X.strokeStyle=C.grid;X.lineWidth=1;X.beginPath();X.moveTo(L,sy(v));X.lineTo(L+pw,sy(v));X.stroke();txtD(X,String(v),L-6,sy(v)+4,C.muted,11,'right')}
-  txtD(X,'kJ/mol',6,T-8,C.ink,11.5,'left','alphabetic',600,'"IBM Plex Mono",monospace','ltr');LAT.forEach(([f,v],i)=>{const x=L+bw*i+bw*.15,ww=bw*.7,two=v>1500;X.fillStyle=two?C.rose:C.accent;rrect(X,x,sy(v),ww,sy(0)-sy(v),4);X.fill();txtD(X,String(v),x+ww/2,sy(v)-6,C.ink,w<600?9:11.5,'center','alphabetic',700);txtD(X,f,x+ww/2,T+ph+16,C.ink,w<600?10:13,'center','alphabetic',700)});
+  txtD(X,'kJ/mol',6,T-8,C.ink,11.5,'left','alphabetic',600,'"IBM Plex Mono",monospace','ltr');LAT.forEach(([f,v],i)=>{const x=L+bw*i+bw*.15,ww=bw*.7,two=v>1500;X.fillStyle=two?C.rose:C.accent;rrect(X,x,sy(v),ww,sy(0)-sy(v),4);X.fill();txtD(X,String(v),x+ww/2,sy(v)-6,C.ink,w<600?9:11.5,'center','alphabetic',700);txtD(X,f,x+ww/2,T+ph+16+(w<600&&i%2?13:0),C.ink,w<600?10:13,'center','alphabetic',700)});
   txtD(X,A?`أيونات ${LRI('1+')} و${LRI('1−')}`:'1+ and 1− ions',L+8,T+14,C.accent,12,'left','alphabetic',700,SF,DF);
   txtD(X,A?`أيونات ${LRI('2+')} و${LRI('2−')} (أو ${LRI('2+')} و${LRI('1−')})`:'2+ and 2− (or 2+ and 1−) ions',L+8,T+30,C.rose,12,'left','alphabetic',700,SF,DF);return}
  if(PP.m==='hit'){const k=PP.anim?clamp((performance.now()-PP.anim)/1400,0,1):PP.hit,half=w/2;
@@ -829,7 +830,7 @@ function renderQ(){
  const q=curQ.raw,A=ar();
  $('#qText').innerHTML=A&&q[4]?htmlLri(q[4]):escH(q[0]);
  const opts=A&&q[5]?q[5]:q[1];
- $('#score').textContent=A?`النتيجة ${score} / ${tries}`:`Score ${score} / ${tries}`;
+ $('#score').textContent=A?`النتيجة ${LRI(score+' / '+tries)}`:`Score ${score} / ${tries}`;
  const box=$('#qOpts');box.innerHTML='';
  curQ.order.forEach(k=>{
   const b=document.createElement('button');b.type='button';

@@ -592,10 +592,10 @@ function drawFlat2D(baseId,x,V,C,S,P){
   if(K.scn===0){
    x.fillStyle='#214756';x.fillRect(fX+8,cy+26,fW-16,22);
    p1x=moClamp(cx+q.x1*sc,fX+44,fX+fW-44);p2x=moClamp(cx+q.x2*sc,fX+44,fX+fW-44);p1y=cy;p2y=cy;
-   const drawS=(px,col,m,v)=>{const s=moClamp(Math.cbrt(m/65),.82,1.25)*(wide?1.35:1);x.fillStyle=col;x.fillRect(px-13*s,cy-22*s,26*s,34*s);x.beginPath();x.arc(px,cy-32*s,10*s,0,TAU);x.fill();
-    x.fillStyle='#e6f5f5';x.font='700 14px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText(m+' kg',px,cy+44);
-    if(q.after){const l=Math.sign(v)*Math.min(72,24+Math.abs(v)*18);arrow(x,px,cy-50*s,px+l,cy-50*s,col,3);x.fillText(sgn(v,2)+' m/s',px+l/2,cy-58*s)}};
-   drawS(p1x,'#60a5fa',K.m1,q.v1);drawS(p2x,'#4ade80',K.m2,q.v2);
+   const mid=(p1x+p2x)/2,drawS=(px,col,m,v,sd)=>{const s=moClamp(Math.cbrt(m/65),.82,1.25)*(wide?1.35:1);x.fillStyle=col;x.fillRect(px-13*s,cy-22*s,26*s,34*s);x.beginPath();x.arc(px,cy-32*s,10*s,0,TAU);x.fill();
+    x.fillStyle='#e6f5f5';x.font='700 14px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText(m+' kg',sd<0?Math.min(px,mid-34):Math.max(px,mid+34),cy+44);
+    if(q.after){const l=Math.sign(v)*Math.min(72,24+Math.abs(v)*18);arrow(x,px,cy-50*s,px+l,cy-50*s,col,3);x.fillText(sgn(v,2)+' m/s',moClamp(px+l/2,fX+48,fX+fW-48),cy-58*s)}};
+   drawS(p1x,'#60a5fa',K.m1,q.v1,-1);drawS(p2x,'#4ade80',K.m2,q.v2,1);
   }else if(K.scn===1){
    x.fillStyle='#0c1420';x.fillRect(fX+4,fY+4,fW-8,fH-8);
    p1x=moClamp(cx+q.x1*sc,fX+52,fX+fW-90);p1y=cy;p2x=Math.min(fX+fW-46,p1x+96);p2y=cy;
@@ -633,9 +633,9 @@ function drawFlat2D(baseId,x,V,C,S,P){
   x.fillStyle='#3b82f6';x.beginPath();x.moveTo(cx-14*sc,cy-24*sc);x.lineTo(cx+14*sc,cy-24*sc);x.lineTo(cx+22*sc,cy+26*sc);x.lineTo(cx-22*sc,cy+26*sc);x.closePath();x.fill();
   x.fillStyle='#d2a478';x.beginPath();x.arc(cx,cy-38*sc,12*sc,0,TAU);x.fill();
   x.strokeStyle='#cbd5e1';x.lineWidth=6*sc;x.beginPath();x.moveTo(cx-4*sc,cy+24*sc);x.lineTo(cx-5*sc,cy+66*sc);x.moveTo(cx+4*sc,cy+24*sc);x.lineTo(cx+5*sc+q.ext*18*cs*sc,cy+62*sc);x.stroke();
-  const lLen=Math.min(72*sc,36+K.L*3.2);arrow(x,cx,cy-54*sc,cx,cy-54*sc-lLen,'#fbbf24',3.5);
-  x.fillStyle='#fbbf24';x.font='700 14px "IBM Plex Mono",monospace';x.textAlign='left';x.fillText('L = '+nf(K.L,1)+' kg·m²/s',cx+10,cy-54*sc-lLen*.5);
-  x.fillStyle='#86efac';x.textAlign='center';x.fillText(`ω = ${nf(q.w,1)} rad/s (${fmtF(q.f)} rev/s)`,cx,Math.min(fY+fH-10,cy+96*sc));
+  const lLen=Math.min(72*sc,36+K.L*3.2,cy-54*sc-fY-8);arrow(x,cx,cy-54*sc,cx,cy-54*sc-lLen,'#fbbf24',3.5);
+  x.fillStyle='#fbbf24';x.font='700 14px "IBM Plex Mono",monospace';x.textAlign='left';x.fillText('L = '+nf(K.L,1)+' kg·m²/s',cx+10,Math.max(fY+18,cy-54*sc-lLen*.5));
+  {const oy=wide?Math.min(fY+fH-10,cy+96*sc):fY+fH-8,ot=`ω = ${nf(q.w,1)} rad/s (${fmtF(q.f)} rev/s)`;if(!wide){const ow=x.measureText(ot).width+12;x.fillStyle='#17323c';x.fillRect(cx-ow/2,oy-15,ow,21)}x.fillStyle='#86efac';x.textAlign='center';x.fillText(ot,cx,oy)}
   S.rects={arms:{x:moClamp(cx+armReach,fX+36,fX+fW-28),y:cy-14*sc,val:P.I2,text:nf(P.I2,2)+' kg·m²'},body:{x:cx,y:cy,w:64,h:96},angL:{x:cx,y:cy-54*sc-lLen/2,w:72,h:72}};
   drawBarBox(x,dX,dY,dW,dH,wide,tr(S.lang,'Conserved L = Iω','الزخم الزاوي L = Iω'),`L = ${nf(K.L,1)} kg·m²/s`,[
    {lbl:tr(S.lang,'Inertia I₂','القصور I₂'),v:q.curI,txt:nf(q.curI,2)+' kg·m²',col:'#fbbf24'},

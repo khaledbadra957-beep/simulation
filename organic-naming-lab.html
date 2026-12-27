@@ -95,7 +95,7 @@ p{margin:0}
 .exin{display:flex;flex-direction:column;gap:6px;font-weight:700}.exin input{font:600 1.2rem var(--mono);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink);width:100%}
 #p-ex .card+.card{margin-top:14px}#exPick{max-width:100%}.exqs{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}#exMol{max-height:240px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.card h3{font-family:var(--mono);font-size:.8125rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.card :is(h2,h3){font-family:var(--mono);font-size:.8125rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .caption{font-size:.87rem;color:var(--muted)}
 .h2msg{margin:6px 0;padding:8px 12px;border-left:4px solid var(--accent);background:var(--surface,transparent);border-radius:6px;font-size:.95rem}.h2msg span{display:block;color:var(--muted);font-size:.87rem;margin-top:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -251,7 +251,7 @@ body.fs-on{overflow:hidden}
 .stage-ui #p-build .o3dhost{height:clamp(240px,calc(100vh - 560px),420px)}
 .stage-ui #p-build .o3dwrap{margin-top:0}
 .stage-ui .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.stage-ui .card h3{letter-spacing:.06em}
+.stage-ui .card :is(h2,h3){letter-spacing:.06em}
 .stage-ui .btn.small{min-height:36px;font-size:13.5px;padding:0 11px}
 .stage-ui .btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .stage-ui .o3dhead .btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
@@ -281,7 +281,7 @@ body.fs-on{overflow:hidden}
   <section class="tabp screen solo" id="p-build" data-screens="build" role="tabpanel" aria-labelledby="t-build"><div class="solo-in">
     <div class="lab">
       <div class="card">
-        <h3>Molecule builder</h3>
+        <h2>Molecule builder</h2>
         <div class="row">
           <label class="flabel" for="bPreset">Start from</label>
           <select id="bPreset"></select>
@@ -290,7 +290,7 @@ body.fs-on{overflow:hidden}
       </div>
       <div class="col">
       <div class="card">
-        <h3>Name</h3>
+        <h2>Name</h2>
         <div class="row"><label class="row" style="gap:6px;font-size:.9rem"><input type="checkbox" id="bGuess"> Hide the name so I can guess first</label></div>
         <div id="bGuessBox" class="namebox" hidden>
           <div class="guess"><input type="text" id="bAns" placeholder="Type the name, e.g. 2-methylbutane" autocomplete="off" spellcheck="false" autocapitalize="off"><button class="btn primary" id="bCheck">Check</button><button class="btn" id="bReveal">Show</button></div>
@@ -299,12 +299,12 @@ body.fs-on{overflow:hidden}
         <div id="bNameBox" class="namebox" aria-live="polite"></div>
         <div id="bFacts" class="chips"></div>
         <div id="bWarn" class="explain"></div>
-        <h3 class="explain">How the name is built</h3>
+        <h2 class="explain">How the name is built</h2>
         <ol class="steps explain" id="bSteps"></ol>
       </div>
     <div class="card o3d">
         <div class="row o3dhead">
-          <h3 style="margin:0">3D model</h3>
+          <h2 style="margin:0">3D model</h2>
           <div class="row" role="group" aria-label="Model style"><button class="btn small" id="o3dBS" aria-pressed="true">Ball-and-stick</button><button class="btn small" id="o3dSF" aria-pressed="false">Space-filling</button></div>
           <label class="row" style="gap:6px;font-size:.9rem"><input type="checkbox" id="o3dH" checked> Show H atoms</label>
           <button class="btn small" id="o3dRot">Auto-rotate: on</button><button class="btn small" id="o3dReset">Reset view</button>
@@ -346,12 +346,12 @@ body.fs-on{overflow:hidden}
     </div>
     <div class="lab" id="qNameMode">
       <div class="card">
-        <h3>Name this compound</h3>
+        <h2>Name this compound</h2>
         <div class="molwrap"><svg class="mol" id="qSvg" role="img" aria-label="Structure to name"></svg></div>
         <p class="caption explain">Condensed structural formula. The straight row you see is not always the longest chain.</p>
       </div>
       <div class="card">
-        <h3>Your answer</h3>
+        <h2>Your answer</h2>
         <div class="guess"><input type="text" id="qAns" aria-label="Your answer: the name of the molecule" placeholder="e.g. 3-methylpent-1-ene or 3-methyl-1-pentene" autocomplete="off" spellcheck="false" autocapitalize="off"><button class="btn primary" id="qCheck">Check</button></div>
         <div id="qMsg" class="verdict wait" aria-live="polite">Both styles are accepted: but-2-ene or 2-butene.</div>
         <div class="row"><button class="btn small" id="qHint">Hint</button><button class="btn small" id="qShow">Show the answer</button><button class="btn small primary" id="qNext">Next compound →</button></div>
@@ -360,12 +360,12 @@ body.fs-on{overflow:hidden}
     </div>
     <div class="lab" id="qBuildMode" hidden>
       <div class="card">
-        <h3>Build this compound</h3>
+        <h2>Build this compound</h2>
         <div class="target" id="qTarget"></div>
         <div id="qBuilder"></div>
       </div>
       <div class="card">
-        <h3>Check</h3>
+        <h2>Check</h2>
         <div class="row"><button class="btn primary" id="qBCheck">Check my structure</button><button class="btn small" id="qBShow">Show a correct structure</button><button class="btn small primary" id="qBNext">Next name →</button></div>
         <div id="qBMsg" class="verdict wait" aria-live="polite">Build the molecule on the left, then check.</div>
         <ol class="steps explain"><li><b class="t">Tip</b>Read the name from the end: the last part gives the chain length and the family (-ane, -ene, -yne, -ol, -al, -one, -oic acid, -amine). Then add the groups in front at their numbers.</li></ol>
@@ -378,7 +378,7 @@ body.fs-on{overflow:hidden}
     <div class="lab">
       <div class="card">
         <div class="row" style="justify-content:space-between">
-          <h3>Build an isomer</h3>
+          <h2>Build an isomer</h2>
           <div class="row"><label class="flabel" for="iSet">Formula</label><select id="iSet"></select></div>
         </div>
         <div class="target" id="iTarget"></div>
@@ -387,7 +387,7 @@ body.fs-on{overflow:hidden}
         <div id="iMsg" class="verdict wait" aria-live="polite">Build a molecule with this formula, then add it.</div>
       </div>
       <div class="card">
-        <h3>Isomers found</h3>
+        <h2>Isomers found</h2>
         <div class="row"><div class="slots" id="iSlots"></div><span class="score" id="iCount"></span></div>
         <div class="progressbar" aria-hidden="true"><span id="iBar" style="width:0%"></span></div>
         <div class="found" id="iFound"></div>
@@ -417,20 +417,20 @@ body.fs-on{overflow:hidden}
     <div class="lab">
       <div class="card">
         <div class="part">
-          <div class="row" style="justify-content:space-between"><h3 id="xLabA">Part A</h3><div class="row"><label class="flabel" for="xPreA">Start from</label><select id="xPreA"></select></div></div>
+          <div class="row" style="justify-content:space-between"><h2 id="xLabA">Part A</h2><div class="row"><label class="flabel" for="xPreA">Start from</label><select id="xPreA"></select></div></div>
           <div id="xBuilderA"></div>
         </div>
         <div class="part" id="xPartB">
-          <div class="row" style="justify-content:space-between"><h3 id="xLabB">Part B</h3><div class="row"><label class="flabel" for="xPreB">Start from</label><select id="xPreB"></select></div></div>
+          <div class="row" style="justify-content:space-between"><h2 id="xLabB">Part B</h2><div class="row"><label class="flabel" for="xPreB">Start from</label><select id="xPreB"></select></div></div>
           <div id="xBuilderB"></div>
         </div>
         <div class="part" id="xNbox" hidden>
-          <h3>Groups on the nitrogen</h3>
+          <h2>Groups on the nitrogen</h2>
           <div class="nbox"><label for="xN1">First group on N<select id="xN1"></select></label><label for="xN2">Second group on N<select id="xN2"></select></label></div>
         </div>
       </div>
       <div class="card">
-        <h3>Name</h3>
+        <h2>Name</h2>
         <div class="row"><label class="row" style="gap:6px;font-size:.9rem"><input type="checkbox" id="xGuess"> Hide the name so I can guess first</label></div>
         <div id="xGuessBox" class="namebox" hidden>
           <div class="guess"><input type="text" id="xAns" placeholder="e.g. propan-2-yl ethanoate" autocomplete="off" spellcheck="false" autocapitalize="off"><button class="btn primary" id="xCheck">Check</button><button class="btn" id="xShow">Show</button></div>
@@ -439,12 +439,12 @@ body.fs-on{overflow:hidden}
         <div id="xName" class="namebox" aria-live="polite"></div>
         <div class="eqbox" id="xEq"></div>
         <div id="xFacts" class="chips"></div>
-        <h3 class="explain">How the name is built</h3>
+        <h2 class="explain">How the name is built</h2>
         <ol class="steps explain" id="xSteps"></ol>
       </div>
     </div>
     <div class="card">
-      <div class="row" style="justify-content:space-between"><h3>Isomer hunt for this family</h3><div class="row"><label class="flabel" for="xSet">Formula</label><select id="xSet"></select></div></div>
+      <div class="row" style="justify-content:space-between"><h2>Isomer hunt for this family</h2><div class="row"><label class="flabel" for="xSet">Formula</label><select id="xSet"></select></div></div>
       <div class="row"><button class="btn primary" id="xAdd">Add this isomer</button><span class="caption" id="xLive"></span><span class="score" id="xCount"></span></div>
       <div class="progressbar" aria-hidden="true"><span id="xBar" style="width:0%"></span></div>
       <div id="xMsg" class="verdict wait" aria-live="polite">Build a molecule with this formula, then add it.</div>
@@ -457,18 +457,18 @@ body.fs-on{overflow:hidden}
   <section class="tabp screen solo" id="p-lab" data-screens="lab" role="tabpanel" aria-labelledby="t-lab" hidden><div class="solo-in">
     <div class="card">
       <div class="row" style="justify-content:space-between">
-        <h3>Six unknown bottles: choose one, then run a test</h3>
+        <h2>Six unknown bottles: choose one, then run a test</h2>
         <button class="btn small" id="lNew">New set of bottles</button>
       </div>
       <div class="bottles" id="lBottles" role="group" aria-label="Unknown bottles"></div>
     </div>
     <div class="lab">
       <div class="card">
-        <h3>Tests</h3>
+        <h2>Tests</h2>
         <div class="tests" id="lTests"></div>
       </div>
       <div class="card">
-        <h3>Test tube</h3>
+        <h2>Test tube</h2>
         <div class="bench">
           <svg id="lTube" viewBox="0 0 120 230" role="img" aria-label="Test tube"></svg>
           <div class="obs" id="lObs" aria-live="polite"><b>Choose a bottle and a test.</b>Each test uses a fresh sample, so you can repeat tests as often as you like.</div>
@@ -477,7 +477,7 @@ body.fs-on{overflow:hidden}
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
-        <h3>Results and identification</h3>
+        <h2>Results and identification</h2>
         <button class="btn primary small" id="lCheck">Check my identifications</button>
       </div>
       <div class="tablewrap"><table class="res" id="lTable"></table></div>
@@ -497,7 +497,7 @@ body.fs-on{overflow:hidden}
       <select id="exPick" aria-label="Pick a structure from the class list"></select>
       <div id="exMsg" class="verdict wait" aria-live="polite"></div>
     </div>
-    <div class="card"><h3>Your exercise</h3><p id="exText" style="margin:0"></p><div class="molwrap"><svg class="mol" id="exMol" role="img" aria-label="The structure the lab read from your exercise"></svg></div><ol id="exQs" class="exqs"></ol></div>
+    <div class="card"><h2>Your exercise</h2><p id="exText" style="margin:0"></p><div class="molwrap"><svg class="mol" id="exMol" role="img" aria-label="The structure the lab read from your exercise"></svg></div><ol id="exQs" class="exqs"></ol></div>
   </div></section>
 
 </main>

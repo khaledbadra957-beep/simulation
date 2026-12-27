@@ -157,7 +157,7 @@ html.fs-lock,html.fs-lock body{overflow:hidden}
   html body input:is([type="text"],[type="number"],[type="search"],:not([type])){min-height:44px}
   html body input[type="range"]{height:44px}
   html body input:is([type="checkbox"],[type="radio"]){width:22px;height:22px}
-  html body label:has(> input:is([type="checkbox"],[type="radio"])){min-height:44px;align-items:center}
+  html body label:has(> input:is([type="checkbox"],[type="radio"])),html.stage-ui body :is(.chk label,.ownf label.ck):has(> input){min-height:44px;align-items:center}
   html body label:has(> input:is([type="checkbox"],[type="radio"])):not([style*="display"]){display:inline-flex;gap:8px}
   /* the round hand-colour buttons keep their size but get a bigger invisible area to tap */
   .tones{gap:12px}
@@ -671,14 +671,17 @@ html body .nb { transition:none; }
 html body .panel .btn:disabled { opacity:1; color:var(--muted); background:var(--surface); }
 html body .sk-wrap:has(.panel[dir=rtl]) { direction:rtl; }
 html body .sk-wrap .scene { direction:ltr; }
-html body:has(.gl-layout[dir=rtl],.sk-wrap:not([hidden]) .panel[dir=rtl]) .topbar { direction:rtl; }
-html body:has(.gl-layout[dir=rtl],.sk-wrap:not([hidden]) .panel[dir=rtl]) .tb-back svg { transform:scaleX(-1); }
+/* The bars follow the language of their own words (lab-guide.js sets this), so they never change sides between two screens. */
+html[data-bars-rtl] body :is(.topbar,.lg-nav) { direction:rtl; }
+html[data-bars-rtl] body .tb-back svg { transform:scaleX(-1); }
 html body .wrap:has(.gl-layout[dir=rtl]) { direction:rtl; }
 html body .sk-wrap .transport { flex-wrap:wrap; }
 html body .gl-layout[dir=rtl] .gl-stage [data-gl=controls] { direction:rtl; }
 @media(max-width:860px) {
   html body .sk-wrap .transport .grow { display:none; }
-  html body .sk-wrap .transport { gap:6px; }
+  html body .sk-wrap .transport { gap:8px; }
+  /* play, sound and language share the first line; the cameras get their own line */
+  html body .sk-wrap .transport > .seg { order:1; }
   html body .sk-wrap .transport .btn { padding-inline:10px; }
   html.stage-ui body .topbar h1 { font-size:16px; white-space:normal; line-height:1.1; flex:1; overflow-wrap:anywhere; }
   html.stage-ui body .topbar .tb-space { display:none; }
@@ -695,7 +698,6 @@ html body .gl-layout[dir=rtl] .gl-stage [data-gl=controls] { direction:rtl; }
   html body .gl-layout[dir=rtl] .gl-tools { left:16px; right:auto; }
 }
 
-html body:has(.gl-layout[dir=rtl],.sk-wrap:not([hidden]) .panel[dir=rtl],#chalBox[dir=rtl]) .lg-nav { direction:rtl; }
 @media(max-width:560px) {
   html body .lg-nav .scr { padding-inline:0 12px; mask-image:none; }
   /* Keep the floor and ramp tabs in view together at 375 px. */
@@ -716,7 +718,7 @@ html body .gl-adjust label:has(input[type=checkbox]) { display:flex; align-items
 @media(max-width:860px) {
   html body .sk-wrap .scene:has(.sk-hint:not([hidden])) {
     overflow:visible;
-    margin-bottom:54px;
+    margin-bottom:30px;
   }
   html body .sk-wrap .scene canvas { border-radius:var(--r-card); }
   html body .sk-wrap .scene .sk-hint {
@@ -867,4 +869,37 @@ html body .grid.fs-on.fs-clean{
 /* An iPhone zooms the whole page when a tapped box has text under 16px. !important: the labs set 14-15px in their own styles. */
 @media (pointer:coarse) and (max-width:960px){
  html body :is(input:not([type=range],[type=checkbox],[type=radio],[type=color],[type=button]),select,textarea){font-size:16px!important}
+}
+
+/* A long answer goes on to a second line on every screen size. */
+html body .opts button{white-space:normal}
+
+/* Phones: found with tools/ux_check.js and by looking at every lab. */
+@media (max-width:860px){
+ /* choices that do not fit on one line go on to the next line; they used to run into each other */
+ html body .transport .seg{flex-wrap:wrap}
+ /* the empty space that pushes buttons apart on a laptop throws them to strange places here */
+ html body .transport .grow:empty{display:none}
+}
+
+/* A phone held sideways: the whole drawing fits between the top bar and the bottom bar.
+   Before, some drawings were up to five times taller than the screen. */
+@media (max-width:860px) and (max-height:500px) and (orientation:landscape){
+ html{--low-scene:max(228px,calc(100dvh - var(--tb-h) - var(--bar-h) - 20px))}
+ /* these have a line of words above the drawing */
+ html body .screens :is(.lesson-board,.gwell,.scene.two,.screen:has(.cvbox)){--low-scene:max(200px,calc(100dvh - var(--tb-h) - var(--bar-h) - 72px))}
+ html body .screens .sk-wrap:not(.sk-expanded,.lab-wide) .scene,
+ html body .screens .lesson-board.lesson-board.lesson-board:not(.sk-expanded,.lab-wide) .scene.scene{height:var(--low-scene);min-height:0;max-height:none;aspect-ratio:auto}
+ html body .lesson-board .diagram{flex-direction:row}
+ /* the question and the 2D / 3D buttons share one line */
+ html body .lesson-board:not(.sk-expanded,.lab-wide) .play:has(>.opt-bar){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ html body .lesson-board:not(.sk-expanded,.lab-wide) .play:has(>.opt-bar)>:not(.question,.opt-bar){grid-column:1/-1}
+ html body .lesson-board:not(.sk-expanded,.lab-wide) .play>.question{text-align:start}
+ /* a drawing beside its graph */
+ html body .scene .exp-stage.exp-stage{height:clamp(150px,44vh,220px);flex-direction:row}
+ html.stage-ui .scene .pair.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html.stage-ui .scene .cvbox.cvbox.cvbox{height:var(--low-scene);aspect-ratio:auto}
+ html.stage-ui .screens .scene.two.two{grid-template-columns:repeat(2,minmax(0,1fr));height:var(--low-scene)}
+ html.stage-ui .screens .scene.vessels{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);height:auto;min-height:0;aspect-ratio:auto}
+ html.stage-ui .screens .gwell canvas{aspect-ratio:auto;height:var(--low-scene)}
 }

@@ -545,8 +545,11 @@ function drawCircle2D(x,V,C,S,P){
   // String
   x.strokeStyle=C.ink;x.lineWidth=2.6;x.beginPath();x.moveTo(cx,cy);x.lineTo(sx,sy);x.stroke();
   // Radius label along string
-  x.font='700 12px "IBM Plex Mono",monospace';x.fillStyle=C.ink;x.textAlign='center';
-  x.fillText('r = '+qn(P.r,2)+' m',(cx+sx)/2,(cy+sy)/2-9);
+  // a name beside a line, on the side (nx, ny), so it never lies on the line
+  const beside=(t,mx,my,nx,ny)=>{const h=Math.abs(nx)>.4;x.textAlign=h?(nx>0?'left':'right'):'center';x.fillText(t,mx+nx*(h?11:0),my+ny*(h?11:16)+4)};
+  const sd=Math.hypot(sx-cx,sy-cy)||1,nx=-(sy-cy)/sd,ny=(sx-cx)/sd;
+  x.font='700 12px "IBM Plex Mono",monospace';x.fillStyle=C.ink;
+  beside('r = '+qn(P.r,2)+' m',cx+(sx-cx)*.45,cy+(sy-cy)*.45,nx,ny);
   // Velocity arrow (tangent, blue)
   velTip=[sx+q.vx/vn*vl,sy+q.vz/vn*vl];
   arrow(x,sx,sy,velTip[0],velTip[1],VXC(C),3.2);
@@ -559,8 +562,9 @@ function drawCircle2D(x,V,C,S,P){
   x.beginPath();x.arc(sx,sy,11,0,TAU);x.fill();x.stroke();
   // Labels
   x.font='700 12.5px "IBM Plex Mono",monospace';
-  x.fillStyle=VXC(C);x.textAlign='left';x.fillText('v = '+qn(K.v,2)+' m/s',prClamp(velTip[0]+6,8,V.w-108),prClamp(velTip[1]+4,16,V.h-10));
-  x.fillStyle=VYC(C);x.textAlign='left';x.fillText('ac, Fc',prClamp(frcTip[0]+6,8,V.w-64),prClamp(frcTip[1]-6,16,V.h-10));
+  x.fillStyle=VXC(C);beside('v = '+qn(K.v,2)+' m/s',prClamp(velTip[0],108,V.w-108),prClamp(velTip[1],16,V.h-16),q.vx/vn,q.vz/vn);
+  x.fillStyle=VYC(C);// on the other side of the string from "r = …"
+  beside('ac, Fc',(sx+frcTip[0])/2,(sy+frcTip[1])/2,-nx,-ny);
  }
 
  // Top-left label for top-down view + summary values

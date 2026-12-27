@@ -945,7 +945,7 @@ function drawMoons(){
     var R = m.r * sc; c.strokeStyle = m.mine ? 'rgba(51,255,51,.5)' : 'rgba(255,255,255,.25)'; c.lineWidth = 1.3;
     c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.stroke();
     var a = TAU * tM / m.T + i * 0.9, x = cx + R * Math.cos(a), y = cy - R * Math.sin(a);
-    dot(c, x, y, m.mine ? 6 : 5.5, m.c); label(c, m.n, x + 9, y - 9, { c: m.c, w: '700', s: 12 });
+    dot(c, x, y, m.mine ? 6 : 5.5, m.c); var lf = x < cx && x > 72; label(c, m.n, lf ? x - 9 : x + 9, x < cx && !lf ? y + 17 : y - 9, { a: lf ? 'right' : 'left', c: m.c, w: '700', s: 12 });   // away from Jupiter's own name
   });
   label(c, 'Day ' + tM.toFixed(1), 14, 16, { c: C.text, f: MONO, w: '600' });
   if ($('mHide').checked) label(c, 'Distances hidden: rank by period', s.W - 12, 16, { a: 'right', c: C.amber, w: '700', s: 12 });
@@ -961,7 +961,7 @@ function drawTR(){
   label(c, hide ? 'r³ (hidden for the card sort)' : 'r³ (×10¹⁵ km³) →', m.l + pw, s.H - 10, { a: 'right', c: C.dim, s: 11 });
   if (hide) return;
   line(c, X(0), Y(0), X(xmax), Y(K3 * xmax), 'rgba(242,169,59,.7)', 1.6, [5, 5]);
-  list.forEach(function(o){ var x = X(Math.pow(o.r, 3)), y = Y(o.T * o.T); dot(c, x, y, 5, o.c); label(c, o.n, x - 8, y - 10, { a: 'right', c: o.c, w: '700', s: 12 }); });
+  list.forEach(function(o){ var x = X(Math.pow(o.r, 3)), y = Y(o.T * o.T); dot(c, x, y, 5, o.c); var io = o.n === 'Io'; label(c, o.n, io ? x + 12 : x - 8, io ? y + 1 : y - 10, { a: io ? 'left' : 'right', c: o.c, w: '700', s: 12 }); });
 }
 function moonsText(){
   var hide = $('mHide').checked;

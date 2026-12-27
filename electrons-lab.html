@@ -191,6 +191,8 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 .ptable button.s{border-color:var(--sblk)}.ptable button.p{border-color:var(--pblk)}.ptable button.d{border-color:var(--dblk)}
 .ptable button[aria-pressed="true"]{background:var(--fill);color:var(--accent-ink);border-color:var(--fill)}
 .ptable button:disabled{opacity:.3;cursor:default}
+/* phones: every box keeps its full size and the table slides sideways (the boxes used to lie on top of each other) */
+@media (max-width:860px){.ptable{grid-template-columns:repeat(18,minmax(44px,1fr));overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:6px}.ptable button{height:44px;font-size:15px}}
 .cfg{font:600 1.05rem/1.5 var(--data);overflow-wrap:anywhere;margin:0}.cfg sup{font-size:.7em}
 .big-el{display:flex;align-items:center;gap:12px}.big-el .box{width:64px;height:64px;border:2px solid var(--fill);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--data);line-height:1}
 .big-el .box small{font-size:11px;color:var(--muted)}.big-el .box b{font:800 26px/1 var(--display)}
@@ -468,7 +470,7 @@ function setMode(m){cf.mode=m;segPick($(`[data-mode="${m}"]`));cf.anim=null;
  if(m==='show'){cf.box=boxesFor(config(cf.z));cf.hist=[];say('ok',`<b>${nameOf(cf.z)}:</b> ${cfgText(config(cf.z),true)}`+(EXC[cf.z]?' <br>An exception: a '+(cf.z===24?'half-filled':'filled')+' 3d sublevel is extra stable, so 4s has only one electron.':''))}
  else clearBoxes();
  $('#nextE').textContent=m==='show'?'Fill it step by step':'Add the next electron';drawOrb();readCfg()}
-function setZ(z){cf.z=Math.max(1,Math.min(ZBUILD,z));$$('#pt1 button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.z===cf.z)));
+function setZ(z){cf.z=Math.max(1,Math.min(ZBUILD,z));$$('#pt1 button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.z===cf.z)));showCell();
  $('#eZ').textContent=cf.z;$('#eSym').textContent=sym(cf.z);$('#eName').innerHTML=nameOf(cf.z)+`<small>${cf.z} electron${cf.z>1?'s':''}</small>`;
  if(cf.mode==='show')setMode('show');else clearBoxes();readCfg()}
 /* the readout uses the boxes while building, the real configuration when it is complete or shown */
@@ -488,6 +490,9 @@ function drawLewis(z,v){const s=$('#lewis'),ink=C.ink||'#13232B',acc=C.fill||'#0
 /* periodic table buttons, H to Kr */
 (function(){const g=$('#pt1');let h='';for(let p=1;p<=4;p++)for(let c=1;c<=18;c++){const z=EL.findIndex((e,i)=>i&&i<=ZBUILD&&e[3]===p&&e[2]===c);
   h+=z>0?`<button type="button" class="${blockOf(z)}" data-z="${z}" title="${nameOf(z)} (${z})" aria-pressed="false">${sym(z)}</button>`:'<span></span>'}g.innerHTML=h})();
+/* on phones the table is wider than the screen: slide it until the chosen element is in the middle */
+function showCell(){const g=$('#pt1'),b=g.querySelector('[aria-pressed="true"]');if(b&&g.scrollWidth>g.clientWidth+4)g.scrollLeft=b.offsetLeft-g.offsetLeft-(g.clientWidth-b.offsetWidth)/2}
+addEventListener('resize',showCell);
 $('#pt1').addEventListener('click',e=>{const b=e.target.closest('button[data-z]');if(b)setZ(+b.dataset.z)});
 $('#zDn').onclick=()=>setZ(cf.z-1);$('#zUp').onclick=()=>setZ(cf.z+1);
 $$('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
@@ -568,7 +573,7 @@ function drawTrend(){const c=$('#tr');if(!c.getClientRects().length)return;const
  txt(x,'period →',x0,y0+cs*5+18,C.muted,12,'left','alphabetic',700);
  GT={cells};drawTrendGraph();drawCmp()}
 function drawTrendGraph(){const c=$('#trg');if(!c.getClientRects().length)return;const {x,w,h}=fit(c);x.clearRect(0,0,w,h);
- const L=48,R=12,T=14,B=26,[lo0,hi0]=range(tr.prop),lo=tr.prop==='en'?0:0,hi=hi0*1.08,X=z=>L+(z-1)/(ZMAX-1)*(w-L-R),Y=v=>h-B-(v-lo)/(hi-lo)*(h-T-B);
+ const L=48,R=12,T=30,B=26,[lo0,hi0]=range(tr.prop),lo=tr.prop==='en'?0:0,hi=hi0*1.08,X=z=>L+(z-1)/(ZMAX-1)*(w-L-R),Y=v=>h-B-(v-lo)/(hi-lo)*(h-T-B);
  x.strokeStyle=C.grid;x.lineWidth=1;for(const nz of [2,10,18,36]){x.setLineDash([4,4]);x.beginPath();x.moveTo(X(nz+.5),T);x.lineTo(X(nz+.5),h-B);x.stroke();x.setLineDash([])}
  [[1,2,'1'],[3,10,'2'],[11,18,'3'],[19,36,'4'],[37,54,'5']].forEach(([a,b,n])=>txt(x,(X(b)-X(a)>70?'period ':X(b)-X(a)>30?'P':'')+n,(X(a)+X(b))/2,h-8,C.muted,10.5,'center'));
  const ticks=5;for(let i=0;i<=ticks;i++){const v=lo+(hi-lo)*i/ticks;txt(x,tr.prop==='en'?fx(v,1):String(Math.round(v)),L-6,Y(v)+4,C.muted,10,'right')}
@@ -576,7 +581,7 @@ function drawTrendGraph(){const c=$('#trg');if(!c.getClientRects().length)return
  for(let z=1;z<=ZMAX;z++){const v=val(z);if(v==null)continue;const s=z===tr.a?C.fill:z===tr.b?C.brass:null;x.fillStyle=s||C.accent;x.beginPath();x.arc(X(z),Y(v),s?5.5:2.2,0,Math.PI*2);x.fill();
   if(s)txt(x,sym(z),X(z),Y(v)-9,s,12,'center','alphabetic',700);
   if([1,3,11,19,37].includes(z)&&!s&&tr.prop!=='en')txt(x,sym(z),X(z),Y(v)-6,C.muted,10,'center')}
- txt(x,PROPS[tr.prop].name+' against atomic number',L,T+4,C.muted,11,'left','alphabetic',700)}
+ txt(x,PROPS[tr.prop].name+' against atomic number',L,14,C.muted,11,'left','alphabetic',700)}
 /* why A and B differ */
 function ionReason(a,b){const va=val(a,'ion'),vb=val(b,'ion');if(va==null||vb==null)return `${nameOf(va==null?a:b)} has no ion in the book's figure (noble gases and most transition metals are left out).`;
  const big=va>=vb?a:b,small=big===a?b:a,qa=ION[big][1],qb=ION[small][1];let why;

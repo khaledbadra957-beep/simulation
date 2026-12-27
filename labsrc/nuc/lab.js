@@ -25,16 +25,16 @@ $('#bSer').onclick=()=>bdSeries(false);
 function bdUI(){const N=BD.A-BD.Z,c=bandN(BD.Z),m=stableMode(BD.Z,BD.A);$('#bZ').textContent=BD.Z;$('#bN').textContent=N;$('#bR').textContent=fx(N/BD.Z,2)+' : 1';$('#bPos').textContent=BD.Z>83?'too heavy (Z > 83)':m==='bm'?'above the band':m?'below the band':'in the band (stable)';
  $('#bEq').textContent=BD.eq||`${iso(BD.Z,BD.A)} (${nameOf(BD.Z,BD.A)})`;$('#bMsg').innerHTML=BD.msg||`Choose a decay. ${m==='bm'?'Too many neutrons: which decay turns a neutron into a proton?':m==='a'?'Too heavy: which decay removes 2 protons and 2 neutrons?':m?'Too few neutrons: which decay turns a proton into a neutron?':'This nucleus is stable.'}`;drawBC()}
 let BG=null;
-function drawBC(){const c=$('#bc');if(!c.offsetParent)return;const {x:X,w,h}=fit(c);X.clearRect(0,0,w,h);const zm=BD.zoom,Zx=zm?32:96,Nx=zm?40:150,L=50,R=16,T=18,B=36,pw=w-L-R,ph=h-T-B,sx=z=>L+z/Zx*pw,sy=n=>T+ph-n/Nx*ph;BG={sx,sy};
+function drawBC(){const c=$('#bc');if(!c.offsetParent)return;const {x:X,w,h}=fit(c);X.clearRect(0,0,w,h);const zm=BD.zoom,Zx=zm?32:96,Nx=zm?40:150,L=50,R=16,T=28,B=36,pw=w-L-R,ph=h-T-B,sx=z=>L+z/Zx*pw,sy=n=>T+ph-n/Nx*ph;BG={sx,sy};
  const st=zm?5:10;for(let z=0;z<=Zx;z+=st){X.strokeStyle=C.grid;X.lineWidth=1;X.beginPath();X.moveTo(sx(z),T);X.lineTo(sx(z),T+ph);X.stroke();txt(X,String(z),sx(z),T+ph+15,C.muted,11,'center')}
  for(let n=0;n<=Nx;n+=st*(zm?1:2)){X.strokeStyle=C.grid;X.beginPath();X.moveTo(L,sy(n));X.lineTo(L+pw,sy(n));X.stroke();txt(X,String(n),L-6,sy(n)+4,C.muted,11,'right')}
- X.strokeStyle=C.ink;X.lineWidth=1.5;X.beginPath();X.moveTo(L,T);X.lineTo(L,T+ph);X.lineTo(L+pw,T+ph);X.stroke();txt(X,'neutrons N',6,T-4,C.ink,11.5,'left','alphabetic',600);txt(X,'protons Z',L+pw,T+ph+30,C.ink,11.5,'right','alphabetic',600);
+ X.strokeStyle=C.ink;X.lineWidth=1.5;X.beginPath();X.moveTo(L,T);X.lineTo(L,T+ph);X.lineTo(L+pw,T+ph);X.stroke();txt(X,'neutrons N',6,T-14,C.ink,11.5,'left','alphabetic',600);txt(X,'protons Z',L+pw,w<460?T+ph-7:T+ph+30,C.ink,11.5,'right','alphabetic',600);
  X.save();X.beginPath();X.rect(L,T,pw,ph);X.clip();X.fillStyle=alpha(C.ok,.25);X.beginPath();for(let z=1;z<=83;z+=.5)X.lineTo(sx(z),sy(bandN(z)+bandW(z)));for(let z=83;z>=1;z-=.5)X.lineTo(sx(z),sy(Math.max(0,bandN(z)-bandW(z))));X.closePath();X.fill();
  X.setLineDash([5,4]);X.strokeStyle=C.muted;X.beginPath();X.moveTo(sx(0),sy(0));X.lineTo(sx(Math.min(Zx,Nx)),sy(Math.min(Zx,Nx)));X.stroke();X.setLineDash([]);
  X.strokeStyle=C.accent;X.lineWidth=2.5;BD.hist.forEach(([z1,a1,z2,a2,k])=>{X.strokeStyle=k==='a'?C.rose:k==='bm'?C.solid:C.brass;X.beginPath();X.moveTo(sx(z1),sy(a1-z1));X.lineTo(sx(z2),sy(a2-z2));X.stroke();X.fillStyle=X.strokeStyle;X.beginPath();X.arc(sx(z2),sy(a2-z2),3.5,0,7);X.fill()});X.restore();
  txt(X,'band of stability',sx(zm?20:60),sy(bandN(zm?20:60)+bandW(zm?20:60))-6,C.ok,12,'center','alphabetic',700,'"IBM Plex Sans",sans-serif');txt(X,'N = Z',sx(Math.min(Zx,Nx)*.85),sy(Math.min(Zx,Nx)*.85)+16,C.muted,11,'left');
  const x=sx(BD.Z),y=sy(BD.A-BD.Z);if(x<=L+pw&&y>=T){X.fillStyle=C.accent;X.strokeStyle=C.stage;X.lineWidth=2;X.beginPath();X.arc(x,y,7,0,7);X.fill();X.stroke();txt(X,`${SYM[BD.Z]}-${BD.A}`,x+10,y-8,C.ink,13,'left','alphabetic',800)}
- txt(X,'α: ↙ 2 left, 2 down   β⁻: ↖ 1 right, 1 down   β⁺/EC: 1 left, 1 up',w/2,h-4,C.muted,11,'center','alphabetic',600,'"IBM Plex Sans",sans-serif')}
+ txt(X,w<460?'α ↙ 2 left, 2 down · β⁻ ↘ 1 right, 1 down · β⁺/EC ↖ 1 left, 1 up':'α: ↙ 2 left, 2 down   β⁻: ↘ 1 right, 1 down   β⁺/EC: ↖ 1 left, 1 up',w/2,h-4,C.muted,w<460?10:11,'center','alphabetic',600,'"IBM Plex Sans",sans-serif')}
 
 /* =========================================================
    HALF-LIFE
@@ -46,11 +46,13 @@ $('#hIso').onchange=e=>{HL.s=+e.target.value;hlReset()};$('#hM').addEventListene
 function hlReset(){HL.t=0;HL.run=false;HL.alive=Array(400).fill(true);HL.hist=[[0,400]];hlUI()}
 function hlSim(jump){if(jump){const n=HL.t/HL.iso().h,p=Math.pow(.5,n);HL.alive=HL.alive.map(()=>Math.random()<p);HL.hist=[];for(let k=0;k<=20;k++){const t=HL.t*k/20;HL.hist.push([t,400*Math.pow(.5,t/HL.iso().h)])}HL.hist[HL.hist.length-1][1]=HL.alive.filter(Boolean).length}}
 function hlUI(){const I=HL.iso(),n=HL.t/I.h,f=Math.pow(.5,n),cnt=HL.alive.filter(Boolean).length;$('#hMo').textContent=fx(HL.m0,1)+' g';$('#hT').textContent=`${sf(HL.t,3)} ${I.u==='y'?'years':'days'}`;$('#hN').textContent=fx(n,2);$('#hF').textContent=fx(f,3);$('#hML').textContent=sf(HL.m0*f,3)+' g';$('#hC').textContent=cnt;$('#hGo').textContent=HL.run?'Pause':HL.t>0?'Carry on':'Start';drawHC()}
-function drawHC(){const c=$('#hc');if(!c.offsetParent)return;const {x:X,w,h}=fit(c);X.clearRect(0,0,w,h);const I=HL.iso(),wide=w>620,gs=wide?Math.min(h-60,w*.4):Math.min(w-40,h*.45),cell=gs/20,gx=wide?24:(w-gs)/2,gy=30;
+function drawHC(){const c=$('#hc');if(!c.offsetParent)return;const {x:X,w,h}=fit(c);X.clearRect(0,0,w,h);const I=HL.iso(),low=w<=620&&h<300,wide=w>620||low,gs=low?Math.min(h-60,w*.38):wide?Math.min(h-60,w*.4):Math.min(w-40,h*.45),cell=gs/20,gx=low?12:wide?24:(w-gs)/2,gy=low?40:30;   // low: a phone. The curve stands beside the atoms, below them there is no room
  HL.alive.forEach((a,i)=>{const x=gx+(i%20)*cell+cell/2,y=gy+Math.floor(i/20)*cell+cell/2;X.fillStyle=a?C.rose:alpha(C.muted,.35);X.beginPath();X.arc(x,y,cell*.36,0,7);X.fill()});
- txt(X,`● ${I.n} (parent)   ● decayed (daughter)`,gx,gy-10,C.muted,11.5,'left','alphabetic',600,'"IBM Plex Sans",sans-serif');
- const L=wide?gx+gs+70:56,T2=wide?30:gy+gs+30,pw=w-L-20,ph=wide?h-80:h-T2-40;if(ph<60)return;const nmax=5,sx=t=>L+t/(I.h*nmax)*pw,sy=v=>T2+ph-v/400*ph;
- for(let k=0;k<=nmax;k++){X.strokeStyle=C.grid;X.lineWidth=1;X.beginPath();X.moveTo(sx(k*I.h),T2);X.lineTo(sx(k*I.h),T2+ph);X.stroke();txt(X,k?`${k} t½`:'0',sx(k*I.h),T2+ph+15,C.muted,11,'center')}
+ /* the legend: each dot has the colour of its nuclei */
+ X.font='600 11.5px "IBM Plex Sans",sans-serif';const ln=[[`${I.n} (parent)`,C.rose],['decayed (daughter)',alpha(C.muted,.55)]].map(q=>[...q,X.measureText(q[0]).width+14]),ly=low?18:gy-10;let lx=gx;
+ ln.forEach(([s,col,lw])=>{X.fillStyle=col;X.beginPath();X.arc(lx+4,ly-4,4,0,7);X.fill();txt(X,s,lx+12,ly,C.muted,11.5,'left','alphabetic',600,'"IBM Plex Sans",sans-serif');lx+=lw+14});
+ const L=low?gx+gs+50:wide?gx+gs+70:56,T2=low?40:wide?30:gy+gs+30,pw=w-L-(low?12:20),ph=low?h-86:wide?h-80:h-T2-40;if(ph<60)return;const nmax=5,sx=t=>L+t/(I.h*nmax)*pw,sy=v=>T2+ph-v/400*ph;
+ for(let k=0;k<=nmax;k++){X.strokeStyle=C.grid;X.lineWidth=1;X.beginPath();X.moveTo(sx(k*I.h),T2);X.lineTo(sx(k*I.h),T2+ph);X.stroke();txt(X,k&&!low?`${k} t½`:String(k),sx(k*I.h),T2+ph+15,C.muted,11,'center')}if(low)txt(X,'time (half-lives, t½)',L+pw,T2+ph+32,C.muted,11,'right');
  [400,200,100,50].forEach(v=>{X.strokeStyle=C.grid;X.beginPath();X.moveTo(L,sy(v));X.lineTo(L+pw,sy(v));X.stroke();txt(X,v===400?'100 %':v===200?'50 %':v===100?'25 %':'12.5 %',L-6,sy(v)+4,C.muted,11,'right')});
  X.strokeStyle=C.ink;X.lineWidth=1.5;X.beginPath();X.moveTo(L,T2);X.lineTo(L,T2+ph);X.lineTo(L+pw,T2+ph);X.stroke();
  X.setLineDash([5,4]);X.strokeStyle=C.muted;X.lineWidth=1.5;X.beginPath();for(let k=0;k<=100;k++){const t=I.h*nmax*k/100;k?X.lineTo(sx(t),sy(400*Math.pow(.5,t/I.h))):X.moveTo(sx(t),sy(400))}X.stroke();X.setLineDash([]);

@@ -8,6 +8,9 @@
   'use strict';
   if (window.Tour) return;
   var doc = document, root = doc.documentElement;
+  function T(s) { return window.PageLang ? PageLang.t(s) : s; }   // the card's own buttons in the language of the lab (lab-guide.js)
+  function face(el, title, body) {   // right to left when the title is Arabic (or, with no title, the text)
+    var A = /[\u0621-\u064a]/, a = title ? A.test(title) : A.test(body); el.dir = a ? 'rtl' : 'ltr'; el.lang = a ? 'ar' : 'en'; }
   var CSS =
     '.tour-block{position:fixed;z-index:1000;background:rgba(8,16,20,.58)}.tour-cover{background:transparent!important}' +
     '.tour-hole{position:fixed;z-index:1001;border-radius:12px;pointer-events:none;box-shadow:0 0 0 3px var(--accent,#0A6A88)}' +
@@ -66,13 +69,13 @@
       var e = stepEl(s);
       if (s.el && !e && !s.lazy && !opts.lazy) { if (i < list.length - 1) { i++; draw(); } else finish(); return; }
       var last = i === list.length - 1, live = typeof s.wait === 'function';
-      tip.setAttribute('aria-label', (opts.label || 'Tour') + ', step ' + (i + 1) + ' of ' + list.length + ': ' + (s.title || ''));
+      tip.setAttribute('aria-label', (opts.label || T('Tour')) + ', ' + (i + 1) + ' / ' + list.length + ': ' + (s.title || '')); face(tip, s.title, s.html || s.text || '');
       tip.innerHTML = '<span class="t-arrow"></span><span class="t-n">' + esc(opts.label ? opts.label + ' · ' : '') + (i + 1) + ' / ' + list.length + '</span>' + (s.title ? '<h3>' + esc(s.title) + '</h3>' : '') +
         '<div class="t-body">' + (s.html || '<p>' + esc(s.text) + '</p>') + '</div>' + (live ? '<p class="t-done" hidden></p>' : '') +
         '<div class="t-dots" aria-hidden="true">' + list.map(function (_, k) { return '<i' + (k === i ? ' class="on"' : k < i ? ' class="was"' : '') + '></i>'; }).join('') + '</div>' +
-        '<div class="t-row"><button type="button" class="t-skip">' + (last ? '' : (opts.skipText || 'Skip tour')) + '</button><span class="sp"></span>' +
-        (i ? '<button type="button" class="t-back">' + (opts.backText || 'Back') + '</button>' : '') + (live && s.doIt ? '<button type="button" class="t-do">' + esc(s.doLabel || 'Do it for me') + '</button>' : '') +
-        '<button type="button" class="t-next">' + (last ? (opts.doneText || 'Done') : (opts.nextText || 'Next')) + '</button></div>';
+        '<div class="t-row"><button type="button" class="t-skip">' + (last ? '' : (opts.skipText || T('Skip tour'))) + '</button><span class="sp"></span>' +
+        (i ? '<button type="button" class="t-back">' + (opts.backText || T('Back')) + '</button>' : '') + (live && s.doIt ? '<button type="button" class="t-do">' + esc(s.doLabel || T('Do it for me')) + '</button>' : '') +
+        '<button type="button" class="t-next">' + (last ? (opts.doneText || T('Done')) : (opts.nextText || T('Next'))) + '</button></div>';
       var sk = tip.querySelector('.t-skip'); if (!sk.textContent) sk.style.visibility = 'hidden'; sk.onclick = function () { finish(); };
       var bk = tip.querySelector('.t-back'); if (bk) bk.onclick = function () { go(-1); };
       var nx = tip.querySelector('.t-next'); nx.onclick = function () { go(1); };
@@ -89,7 +92,7 @@
       if (!ok) return; isDone = true; clearInterval(poll);
       var nx = tip.querySelector('.t-next'), dn = tip.querySelector('.t-done'), dob = tip.querySelector('.t-do');
       if (dob) dob.remove(); nx.disabled = false; nx.focus({ preventScroll: true });
-      var msg = typeof s.done === 'function' ? s.done() : s.done; if (dn) { dn.hidden = false; dn.textContent = '✓ ' + (msg || 'Done.'); }
+      var msg = typeof s.done === 'function' ? s.done() : s.done; if (dn) { dn.hidden = false; dn.textContent = '✓ ' + (msg || T('Done.')); }
       tip.classList.add('ok'); place();
       if (s.auto) adv = setTimeout(function () { if (list[i] === s) go(1); }, s.auto === true ? 1400 : s.auto);
     }
@@ -147,8 +150,8 @@
   function offer(opts) {
     if (!opts || seen(opts.key) || seen('any')) return; css(); dismissOffer();
     var near = typeof opts.near === 'string' ? doc.querySelector(opts.near) : opts.near; if (!near) return;
-    offerEl = doc.createElement('div'); offerEl.className = 'tour-offer'; offerEl.setAttribute('role', 'dialog'); offerEl.setAttribute('aria-label', 'Take the tour?');
-    offerEl.innerHTML = '<b>' + esc(opts.title || 'New here?') + '</b>' + esc(opts.text || 'Take a 30-second tour of the buttons.') + '<div class="t-row"><button type="button" class="go">' + esc(opts.goText || 'Show me') + '</button><button type="button" class="no">' + esc(opts.noText || 'No thanks') + '</button></div>';
+    offerEl = doc.createElement('div'); offerEl.className = 'tour-offer'; offerEl.setAttribute('role', 'dialog'); offerEl.setAttribute('aria-label', T('Take the tour?')); face(offerEl, opts.title || 'New here?', '');
+    offerEl.innerHTML = '<b>' + esc(opts.title || 'New here?') + '</b>' + esc(opts.text || 'Take a 30-second tour of the buttons.') + '<div class="t-row"><button type="button" class="go">' + esc(opts.goText || T('Show me')) + '</button><button type="button" class="no">' + esc(opts.noText || T('No thanks')) + '</button></div>';
     beaconEl = doc.createElement('span'); beaconEl.className = 'tour-beacon'; beaconEl.setAttribute('aria-hidden', 'true');
     doc.body.appendChild(offerEl); doc.body.appendChild(beaconEl);
     function pos() { if (!offerEl) return; var r = near.getBoundingClientRect(), W = innerWidth, w = offerEl.offsetWidth, h = offerEl.offsetHeight;

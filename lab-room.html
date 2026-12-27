@@ -34,6 +34,10 @@ body.touch #joy{display:block}
 [dir=rtl] #hbox{right:auto;left:12px}
 #near .prog{height:4px;border-radius:2px;background:var(--hot);width:0;margin-top:6px}
 [dir=rtl] #joy{left:auto;right:18px}
+#flat{position:absolute;inset:0;overflow:auto;padding:92px 16px 24px;max-width:980px;margin:auto;line-height:1.5}#flat p{font-size:17px;margin:0 0 14px}
+#flat ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}
+#flat a{display:block;min-height:64px;padding:12px 14px;border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 1px 4px #0002}#flat a:is(:hover,:focus-visible){outline:3px solid var(--accent)}
+#flat b,#flat span{display:block}#flat span{color:var(--muted);font-size:14px}.bar [hidden]{display:none}
 @media (max-width:560px){.title small{display:none}.btn{padding:8px 9px;font-size:13px}#near{bottom:150px}}
 .bar{flex-wrap:wrap}
 .bar .btn{min-height:44px}
@@ -106,7 +110,21 @@ var STATIONS=[
 var GR={G9:{en:'Grade 9',ar:'الصف التاسع'},G10:{en:'Grade 10',ar:'الصف العاشر'},G11:{en:'Grade 11',ar:'الصف الحادي عشر'}};
 var SUBJ={chem:{en:'Chemistry',ar:'الكيمياء'},phys:{en:'Physics',ar:'الفيزياء'}};
 var RW=22,RD=15; /* room width (x) and depth (z) in metres */
-var cv=document.getElementById('c'),R=new TH.WebGLRenderer({canvas:cv,antialias:true});
+/* No 3D on this device: the same labs as a plain list, in both languages, so the page is never empty. */
+function flatRoom(){
+ var l='en',main=document.createElement('main');main.id='flat';document.getElementById('help').hidden=true;
+ ['view','hand','roomFull','roomControls','helpBtn'].forEach(function(i){document.getElementById(i).hidden=true});document.getElementById('c').hidden=true;
+ function draw(){document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
+  document.querySelectorAll('.bar [data-en]').forEach(function(e){e.textContent=e.getAttribute('data-'+l)});
+  document.querySelector('.bar .title small').textContent=l==='ar'?'اختر مختبرًا':'Choose a lab';
+  var b=document.getElementById('lang');b.textContent=l==='ar'?'English':'عربي';b.lang=l==='ar'?'en':'ar';
+  document.getElementById('home').firstChild.nodeValue=l==='ar'?'→ ':'← ';
+  main.innerHTML='<p>'+(l==='ar'?'لا يستطيع هذا الجهاز عرض الغرفة ثلاثية الأبعاد. افتح أي مختبر من هنا.':'This device cannot show the 3D room. Open any lab from here.')+'</p><ul>'+STATIONS.map(function(x){return '<li><a href="'+x.f+'"><b>'+x[l]+'</b><span>'+SUBJ[x.s][l]+' · '+GR[x.g][l]+'</span></a></li>'}).join('')+'</ul>';}
+ document.body.appendChild(main);try{if(localStorage.getItem('labroom.lang')==='ar')l='ar'}catch(e){}draw();
+ document.getElementById('lang').onclick=function(){l=l==='ar'?'en':'ar';draw();try{localStorage.setItem('labroom.lang',l)}catch(e){}};
+}
+var cv=document.getElementById('c'),R;
+try{R=new TH.WebGLRenderer({canvas:cv,antialias:true})}catch(e){flatRoom();throw e}
 var simple=SimKit.graphicsMode==='simple',big=Math.min(screen.width,screen.height)>700;
 R.setPixelRatio(SimKit.pixelRatio(simple));R.shadowMap.enabled=big&&!simple;R.shadowMap.type=TH.PCFSoftShadowMap;
 var roomMeter=SimKit.frameMeter(function(fps){
@@ -277,6 +295,7 @@ var help=document.getElementById('help');document.getElementById('go').onclick=f
 try{if(sessionStorage.getItem('labroom.pos'))help.hidden=true}catch(e){}
 function setLang(l){L=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
  document.querySelectorAll('[data-en]').forEach(function(el){el.textContent=el.getAttribute('data-'+l)});
+ document.getElementById('home').firstChild.nodeValue=l==='ar'?'→ ':'← ';
  var lb=document.getElementById('lang');lb.textContent=l==='ar'?'English':'عربي';lb.lang=l==='ar'?'en':'ar';
  benches.forEach(function(b){setLabel(b.sign,b.st[l]);setLabel(b.gl,GR[b.st.g][l])});if(typeof VN!=='undefined')vb.textContent=VN[mode][l==='ar'?1:0];if(hmsg.dataset.k)hsay(hmsg.dataset.k);var nb=nearB;nearB=null;setNear(nb);document.title=l==='ar'?'مختبر العلوم الافتراضي':'Virtual Science Lab: walk to a bench, open a lab';
  try{localStorage.setItem('labroom.lang',l)}catch(e){}}

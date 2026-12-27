@@ -26,13 +26,13 @@
       sound: 'Sound', graphs: 'Graphs', on: 'on', off: 'off', lang: 'عربي', observer: 'Observer', zoom: 'Zoom in', ride: 'Ride along',
       camera: 'Camera', step: 'Scene', of: 'of', free: 'Free explore: move the sliders and the camera.',
       drag: 'Drag to look around. Arrow keys also work.', orbit: 'Drag to turn the view. Scroll to zoom.',
-      no3d: '3D is not available on this device, so you see the 2D view.' },
+      no3d: 'No 3D on this device. You see the 2D view.' },
     ar: { story: 'القصة الموجَّهة', back: 'السابق', next: 'التالي', explore: 'استكشف بحرية', restartStory: 'ابدأ القصة من جديد',
       controls: 'التحكم', now: 'الآن', parts: 'الأجزاء', play: 'تشغيل', pause: 'إيقاف مؤقت', restart: 'إعادة',
       sound: 'الصوت', graphs: 'الرسوم', on: 'يعمل', off: 'متوقف', lang: 'English', observer: 'مراقب', zoom: 'تكبير', ride: 'رافِق الجسم',
       camera: 'الكاميرا', step: 'المشهد', of: 'من', free: 'استكشاف حر: حرّك المنزلقات والكاميرا.',
       drag: 'اسحب للنظر حولك. تعمل الأسهم أيضًا.', orbit: 'اسحب لتدوير المنظر. مرّر للتكبير.',
-      no3d: 'العرض ثلاثي الأبعاد غير متاح على هذا الجهاز، لذلك ترى العرض ثنائي الأبعاد.' }
+      no3d: 'لا يدعم هذا الجهاز العرض ثلاثي الأبعاد. ترى العرض ثنائي الأبعاد.' }
   };
   var CSS = '' +
     '.sk-quality-card{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;background:var(--surface,#fff);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 2px 12px #0003}.sk-quality-card p{margin:0 0 8px}.sk-quality-card button+button{margin-inline-start:6px}' +
@@ -49,6 +49,7 @@
     '.sk-pnote{margin:0;font-size:14px;color:var(--muted);min-height:1.2em}' +
     '.sk-hint{position:absolute;left:10px;bottom:8px;font:600 12px var(--body);color:var(--muted);background:color-mix(in srgb,var(--stage) 80%,transparent);padding:3px 8px;border-radius:6px;pointer-events:none}' +
     '.sk-badge{position:absolute;right:10px;top:8px;font:700 12px var(--data);color:var(--muted);pointer-events:none}' +
+    '.sk-badge:not(:empty){padding:3px 7px;border-radius:6px;color:var(--ink);background:color-mix(in srgb,var(--surface) 88%,transparent)}' +
     '.sk-wrap [dir="rtl"] .readouts dd,.sk-wrap [dir="rtl"] output{direction:ltr;unicode-bidi:isolate;text-align:right}' +
     '.sk-wrap [lang="ar"] .readouts dd,.sk-wrap [lang="ar"] .sk-step,.sk-wrap [lang="ar"] output{font-family:var(--body)}' +
     '.sk-wrap .readouts{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:0}' +
@@ -152,7 +153,10 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
     if (!document.getElementById('sk-css')) { var st = el('style', { id: 'sk-css' }); st.textContent = CSS; document.head.appendChild(st); }
     var L = SPEC.lang || 'en', M = SPEC.module, P = {}, beat = SPEC.beats && SPEC.beats.length ? 0 : -1, playing = true, hi = null, active = true;
     var UI = JSON.parse(JSON.stringify(UI0));
-    if (SPEC.ui) ['en', 'ar'].forEach(function (l) { if (SPEC.ui[l]) for (var k in SPEC.ui[l]) UI[l][k] = SPEC.ui[l][k]; });
+    if (SPEC.ui) ['en', 'ar'].forEach(function (l) { if (SPEC.ui[l]) for (var k in SPEC.ui[l]) if (SPEC.ui[l][k] !== undefined) UI[l][k] = SPEC.ui[l][k]; });
+    if (window.matchMedia && matchMedia('(pointer:coarse)').matches) {   // a finger: no wheel and no arrow keys
+      UI.en.orbit = UI.en.orbit.replace('Scroll to zoom', 'Pinch to zoom'); UI.ar.orbit = UI.ar.orbit.replace('مرّر للتكبير', 'باعد بين إصبعيك للتكبير');
+      UI.en.drag = UI.en.drag.replace(' Arrow keys also work.', ''); UI.ar.drag = UI.ar.drag.replace(' تعمل الأسهم أيضًا.', ''); }
     /* In Arabic, wrap Latin and number runs ("15 m", "v = √(2gh)") in LTR isolates so they read correctly. */
     function iso(t) { return L === 'ar' ? String(t).replace(/[A-Za-z0-9½√(μΔθφΣπλ][A-Za-z0-9 .,=×÷–≈−+\-()√²³½·\/%°μΔθφΣπλₖₛ⁻¹₀₁₂₃′]*[A-Za-z0-9)²³¹%°μθφπλₖₛ₀₁₂₃′]|[A-Za-z0-9μθφπλ]/g, function (m) { return '\u2066' + m.replace(/ /g, '\u00a0') + '\u2069'; }) : t; }
     (SPEC.params || []).forEach(function (p) { P[p.id] = p.value; });
@@ -422,7 +426,13 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
         var up = o.parent, shown = true; while (up) { if (!up.visible) { shown = false; break; } up = up.parent; } if (!shown) continue;
         while (o && !(o.userData && o.userData.part)) o = o.parent; if (o) return { id: o.userData.part, object: o, point: hits[i].point }; }
       return null; }
-    function bindDrag() { var down = null, start = null;
+    function bindDrag() { var down = null, start = null, fingers = {}, gap = 0;
+      /* two fingers: move them apart to come closer, together to go back */
+      function spread() { var k = Object.keys(fingers); return k.length === 2 ? Math.max(1, Math.hypot(fingers[k[0]].x - fingers[k[1]].x, fingers[k[0]].y - fingers[k[1]].y)) : 0; }
+      scene.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'touch' || !use3d) return; fingers[e.pointerId] = { x: e.clientX, y: e.clientY }; gap = spread(); }, true);
+      scene.addEventListener('pointermove', function (e) { if (!fingers[e.pointerId]) return; fingers[e.pointerId] = { x: e.clientX, y: e.clientY }; var g = spread(); if (!g) return;
+        e.stopImmediatePropagation(); down = start = null; if (gap && camMode !== 'ride') { cam.dist = Math.max(.35, Math.min(2.2, cam.dist * gap / g)); draw(); } gap = g; }, true);
+      ['pointerup', 'pointercancel'].forEach(function (k) { scene.addEventListener(k, function (e) { if (spread()) down = start = null; delete fingers[e.pointerId]; gap = 0; }, true); });
       scene.addEventListener('pointerdown', function (e) { if (!use3d || (M.ownsPointer && M.ownsPointer(state, P))) return; down = { x: e.clientX, y: e.clientY }; start = { x: e.clientX, y: e.clientY }; scene.classList.add('sk-drag'); try { scene.setPointerCapture(e.pointerId); } catch (x) {} });
       scene.addEventListener('pointerup', function (e) {
         if (!start || !M.three || !M.three.tap) { start = null; return; }

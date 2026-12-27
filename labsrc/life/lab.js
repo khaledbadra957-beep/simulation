@@ -547,7 +547,7 @@ function drawAtom2D(x,cx,cy,r,sym,col,dark,opts){
  x.stroke();
  if(sym){
   x.fillStyle=sym==='H'?'#1e293b':(sym==='C'&&dark?'#0f172a':'#ffffff');
-  x.font=`700 ${Math.max(14,Math.round(r*.92))}px var(--data,monospace)`;
+  x.font=`700 ${Math.max(14,Math.round(r*.92))}px "IBM Plex Mono",monospace`;
   x.textAlign='center';x.textBaseline='middle';
   x.fillText(sym,cx,cy+.5);
  }
@@ -569,7 +569,7 @@ function drawBond2D(x,x1,y1,x2,y2,col,opts){
 }
 function drawTag2D(x,text,cx,cy,col,bg,align){
  x.save();
- x.font='700 14px var(--body,sans-serif)';
+ x.font='700 14px "Atkinson Hyperlegible",system-ui,sans-serif';
  const w=x.measureText(text).width+16,h=25;
  const lx=align==='left'?cx:align==='right'?cx-w:cx-w/2;
  x.fillStyle=bg;
@@ -912,7 +912,7 @@ function makeProteinsModule(is3dMode){
     }
     ctx.closePath();ctx.stroke();
     ctx.beginPath();ctx.arc(cX,hxY,hr*.52,0,TAU);ctx.strokeStyle=alpha2(pal.A,.65);ctx.lineWidth=isPhone?1.8:2.4;ctx.stroke();
-    ctx.fillStyle=pal.A;ctx.font=`700 ${isPhone?11:13}px var(--data,monospace)`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle=pal.A;ctx.font=`700 ${isPhone?11:13}px "IBM Plex Mono",monospace`;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText('C₆H₅',cX,hxY);
     ctx.restore();
     drawAtom2D(ctx,cX,rY,rHeavy*.95,'C',pal.C,dark);
@@ -1446,7 +1446,7 @@ function makeEnzymesModule(is3dMode){
   ctx.save();
   ctx.strokeStyle=col.ink;ctx.lineWidth=2.4;
   ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx,gy+gh);ctx.lineTo(gx+gw,gy+gh);ctx.stroke();
-  ctx.fillStyle=col.muted;ctx.font='700 14px var(--body,sans-serif)';
+  ctx.fillStyle=col.muted;ctx.font='700 14px "Atkinson Hyperlegible",system-ui,sans-serif';
   ctx.textAlign='left';ctx.fillText(tr(L,'Energy','الطاقة'),gx+8,gy+15);
   ctx.textAlign='right';ctx.fillText(tr(L,'Reaction progress →','تقدّم التفاعل ←'),gx+gw,gy+gh+20);
 
@@ -1996,7 +1996,7 @@ function makeCarbsLipidsModule(is3dMode){
     drawAtom2D(ctx,C[i][0],C[i][1],rC,'C',pal.C,dark);
    }
    /* Subtle C1 & C6 carbon labels positioned in clean open space */
-   ctx.save();ctx.fillStyle=col.muted;ctx.font='700 12px var(--data,monospace)';ctx.textAlign='center';
+   ctx.save();ctx.fillStyle=col.muted;ctx.font='700 12px "IBM Plex Mono",monospace';ctx.textAlign='center';
    ctx.fillText('C6',p>.5?C[5][0]+rC+10:C[5][0]+rC+12,p>.5?C[5][1]+rC+8:C[5][1]-rC-6);
    ctx.fillText('C1',p>.5?C[0][0]:C[0][0]+rC+14,p>.5?C[0][1]-rC-8:C[0][1]+4);
    ctx.restore();
@@ -2094,7 +2094,7 @@ function makeCarbsLipidsModule(is3dMode){
     ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
     /* Ring O vertex on each glucose unit */
     drawAtom2D(ctx,mx+Math.cos(-Math.PI/3)*r,my+Math.sin(-Math.PI/3)*r,isPhone?10:13,'O',pal.O,dark);
-    ctx.fillStyle=col.ink;ctx.font='700 14px var(--body,sans-serif)';
+    ctx.fillStyle=col.ink;ctx.font='700 14px "Atkinson Hyperlegible",system-ui,sans-serif';
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Glc',mx,my);
    }
    drawTag2D(ctx,isPhone?tr(L,'Polysaccharide: starch (chain shortened)','سكر عديد: نشا (سلسلة مختصرة)'):tr(L,'Polysaccharide: starch, glycogen, cellulose (chain shortened)','سكر عديد: النشا، الغلايكوجين، السيليلوز (سلسلة مختصرة)'),cx,h*.13,pal.N,bgTag);
@@ -2808,7 +2808,7 @@ function makeDnaModule(is3dMode){
     if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
    }
    ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
-   ctx.fillStyle='#fff';ctx.font='700 14px var(--data,monospace)';ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillStyle='#fff';ctx.font='700 14px "IBM Plex Mono",monospace';ctx.textAlign='center';ctx.textBaseline='middle';
    ctx.fillText(s.isRna?'R':'D',xL,y+1);
 
    /* Left base bar */
@@ -2818,7 +2818,7 @@ function makeDnaModule(is3dMode){
    ctx.beginPath();
    if(ctx.roundRect)ctx.roundRect(bxL,y-barH/2,bw,barH,8);else ctx.rect(bxL,y-barH/2,bw,barH);
    ctx.fill();
-   ctx.fillStyle='#fff';ctx.font='700 16px var(--data,monospace)';ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillStyle='#fff';ctx.font='700 16px "IBM Plex Mono",monospace';ctx.textAlign='center';ctx.textBaseline='middle';
    ctx.fillText(b1,bxL+bw/2,y+1);ctx.restore();
 
    if(!s.isRna){
@@ -2832,7 +2832,7 @@ function makeDnaModule(is3dMode){
      if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
     }
     ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
-    ctx.fillStyle='#fff';ctx.font='700 14px var(--data,monospace)';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#fff';ctx.font='700 14px "IBM Plex Mono",monospace';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText('D',xR,y+1);
 
     const rx=xR-rS-(isPhone?6:10)-bw;
@@ -2842,7 +2842,7 @@ function makeDnaModule(is3dMode){
     ctx.beginPath();
     if(ctx.roundRect)ctx.roundRect(rx,y-barH/2,bw,barH,8);else ctx.rect(rx,y-barH/2,bw,barH);
     ctx.fill();if(!matched)ctx.stroke();
-    ctx.fillStyle=matched?'#fff':col.ink;ctx.font='700 16px var(--data,monospace)';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle=matched?'#fff':col.ink;ctx.font='700 16px "IBM Plex Mono",monospace';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(matched?b2:'?',rx+bw/2,y+1);ctx.restore();
 
     /* Hydrogen bonds (2 for A-T, 3 for G-C) */

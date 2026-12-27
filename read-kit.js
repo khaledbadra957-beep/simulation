@@ -204,7 +204,10 @@
     const sure = PH && !PH.ask.length, kg = sure && PH.nums.some(o => o.unit === 'kg');
     if (CH && !CH.none && !(sure && (CH.ask.length || CH.lab === 'energy' && kg || CH.lab === 'gas'))) return CH;   // both can do heat: with kilograms it is physics (J/(kg·°C)), with grams chemistry
     if (sure) return PH;   // torque, energy, gravity, fluids, heat, waves, light, fields, modern physics: read-phys.js
-    const r = read1(text), left = x => x.nums.filter(o => !o.id).length; return PH && (r.none || r.ask.includes('kind') || r.ask.length && left(PH) < left(r)) ? PH : r;
+    let r = read1(text);
+    /* force, time, mass and one speed: the forces reader is not sure, so try it as an impulse question */
+    if (r.lab === 'forces' && r.kind === 'net' && r.ask.length && root.ReadMomentum && ['force', 'time', 'mass', 'vel'].every(q => r.nums.filter(o => o.q === q).length === 1) && r.nums.length === 4 && !R('friction|incline|ramp|rope|string|lift|elevator|weight|gravity|pulley|distance|accelerat', 'احتكاك|مائل|حبل|خيط|مصعد|وزن|جاذبية|بكرة|مسافة|تسارع').test(norm(text).toLowerCase())) { const m = root.ReadMomentum(text, norm, { lab: 'momentum', kind: 'imp' }); if (m && !m.none && !m.ask.length) r = m; }
+    const left = x => x.nums.filter(o => !o.id).length; return PH && (r.none || r.ask.includes('kind') || r.ask.length && left(PH) < left(r)) ? PH : r;
   }
   function read1(text, chosen) {
     const CH = root.ReadChem && root.ReadChem(text, norm, chosen); if (CH) return CH;   // chemistry: read-chem.js

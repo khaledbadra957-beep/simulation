@@ -154,7 +154,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 .stage-ui .readouts dd{font-size:1rem}
 .stage-ui .measure{display:flex;flex-direction:column;gap:10px;padding-top:8px}
 .stage-ui .ans{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.stage-ui .ans input{width:6.5em;min-height:40px}
+.stage-ui .ans input{width:6.5em;min-height:44px}
 .stage-ui .btn.small{min-height:34px;font-size:13.5px;padding:0 10px}
 .stage-ui .btn.rose{background:var(--rose);border-color:var(--rose);color:var(--rose-ink)}
 .stage-ui .status{font-size:14px;padding:8px 10px}
@@ -167,7 +167,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 .stage-ui .chal h2{font-size:16px}
 .stage-ui .q{font-size:1.25rem}
 .stage-ui .credit{text-align:center}
-.stage-ui .transport .chk label{min-height:40px}
+.stage-ui .transport .chk label{min-height:44px}
 .stage-ui .exhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.stage-ui .exhead h2{margin:0;font:800 1.4rem/1.2 var(--display)}
 .stage-ui .exf,.stage-ui .exq{background:var(--surface);border:1px solid var(--line)}
 .stage-ui .exf .seg{width:auto;max-width:100%}.stage-ui .exf .seg button{min-height:38px}
@@ -198,21 +198,21 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 #p-real h3{margin:0;font:700 15px/1.25 var(--body)}
 #p-real .card{background:var(--surface);border:1px solid var(--line)}
 #p-real .exhead .transport{gap:8px}
-#p-real .seg button{min-height:40px}
+#p-real .seg button{min-height:44px}
 .rlgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
 .rlf{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;min-width:0}
 .rlf.rlwide{grid-column:1/-1}
 .rlf[hidden],.rlgrid[hidden]{display:none}
-.rlf input,.rlf select,.rltable input{font:600 15px var(--data);font-variant-numeric:tabular-nums;padding:7px 9px;border-radius:8px;border:1.5px solid var(--line);background:var(--stage);color:var(--ink);min-width:0;width:100%;min-height:40px}
+.rlf input,.rlf select,.rltable input{font:600 15px var(--data);font-variant-numeric:tabular-nums;padding:7px 9px;border-radius:8px;border:1.5px solid var(--line);background:var(--stage);color:var(--ink);min-width:0;width:100%;min-height:44px}
 .rlf select{font-family:var(--body);font-weight:600}
-.rlunc summary,.rlmath summary{cursor:pointer;font-weight:700;color:var(--muted);min-height:40px;display:flex;align-items:center;gap:6px}
+.rlunc summary,.rlmath summary{cursor:pointer;font-weight:700;color:var(--muted);min-height:44px;display:flex;align-items:center;gap:6px}
 .rlunc .rlgrid{margin-top:8px}
 .rltable td{padding:4px 6px;vertical-align:middle}
 .rltable input{width:5.6em;padding:5px 7px;text-align:right}
-.rltable input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--accent)}
+.rltable .tick{display:grid!important;place-items:center;min-width:44px;min-height:44px}.rltable input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--accent)}
 .rltable tr.out td[data-v]{color:var(--muted);text-decoration:line-through}
 .rltable tr.odd td[data-v]{color:var(--bad);font-weight:700}
-.rltable .del{border:0;background:none;color:var(--muted);font-size:1.2rem;min-width:40px;min-height:40px;cursor:pointer}
+.rltable .del{border:0;background:none;color:var(--muted);font-size:1.2rem;min-width:44px;min-height:44px;cursor:pointer}
 .rlres{margin:0;font-family:var(--data);font-size:1.4rem;font-weight:600;font-variant-numeric:tabular-nums}
 .rlres small{display:block;font-family:var(--body);font-size:14px;font-weight:400;color:var(--muted);margin-top:2px}
 .rlres.empty{font-family:var(--body);font-size:15px;font-weight:400;color:var(--muted)}
@@ -1094,7 +1094,7 @@ function rows(){const t=rl.m==='time',p=P(),loop=rl.fl.kind==='loop';
  p.rows.forEach((r,i)=>{const tr_=document.createElement('tr'),n=i+1;
   const inp=(k,lab)=>`<td><input data-k="${k}" value="${esc(r[k])}" inputmode="decimal" autocomplete="off" aria-label="${lab} ${n}"></td>`;
   tr_.innerHTML=`<td>${n}</td>`+(t?inp('t',tr('Time, trial','الزمن، المحاولة')):inp('f',tr('Frequency, trial','التردّد، المحاولة'))+inp('x',tr('Distance, trial','المسافة، المحاولة'))+inp('c',tr('Count, trial','العدد، المحاولة'))+'<td class="mono" data-l></td>')+
-   `<td class="mono" data-v></td><td><input type="checkbox" data-k="out" ${r.out?'checked':''} aria-label="${tr('Leave out trial','استبعد المحاولة')} ${n}"></td><td><button class="del" type="button" aria-label="${tr('Delete trial','احذف المحاولة')} ${n}">×</button></td>`;
+   `<td class="mono" data-v></td><td><label class="tick"><input type="checkbox" data-k="out" ${r.out?'checked':''} aria-label="${tr('Leave out trial','استبعد المحاولة')} ${n}"></label></td><td><button class="del" type="button" aria-label="${tr('Delete trial','احذف المحاولة')} ${n}">×</button></td>`;
   tr_.querySelectorAll('input').forEach(el=>el.addEventListener(el.type==='checkbox'?'change':'input',()=>{r[el.dataset.k]=el.type==='checkbox'?el.checked:el.value;calc()}));
   tr_.querySelector('.del').onclick=()=>{p.rows.splice(i,1);if(!p.rows.length)p.rows.push(t?blankT():blankF());rows();calc()};
   tb.appendChild(tr_)})}

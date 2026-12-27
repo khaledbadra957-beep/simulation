@@ -618,10 +618,11 @@ function diagram(baseId,x,v,c,s,p){
    label(String(sign<0?p.Np:p.Ns),sign*273,14,col,20);
   }
   const tv=transformerValues(p);
-  label('Vₚ = '+p.Vp.toFixed(1)+' V',-273,56,copper,16);
-  label('Vₛ = '+pretty(tv.voltage)+' V',273,56,c.accent,16);
-  label('Iₚ = '+pretty(tv.current,4)+' A',-273,-62,c.muted,15);
-  label('Iₛ = '+p.Is.toFixed(1)+' A',273,-62,c.muted,15);
+  const far=compact?183:0;   // on a phone the numbers go above and below the coils, not on them
+  label('Vₚ = '+p.Vp.toFixed(1)+' V',far?-190:-273,far||56,copper,16);
+  label('Vₛ = '+pretty(tv.voltage)+' V',far?190:273,far||56,c.accent,16);
+  label('Iₚ = '+pretty(tv.current,4)+' A',far?-190:-273,far?-far:-62,c.muted,15);
+  label('Iₛ = '+p.Is.toFixed(1)+' A',far?190:273,far?-far:-62,c.muted,15);
   label(tv.kind,0,0,ink,18);
   const d=Math.cos(s.time*4)>=0?1:-1;vector(c.dark?'#0f202b':'#ffffff',-58*d,-142,58*d,-142);
 
@@ -708,7 +709,7 @@ function diagram(baseId,x,v,c,s,p){
 
  // Compact live EMF vs Angle sine graph at bottom of 2D AC Generator view
  if(baseId==='ac'){
-  const gx=54, gw=v.w-74, gy=drawH+8, gh=acGraphH-28, mid=gy+gh/2, amp=gh*.38;
+  const gx=54, gw=v.w-74, gy=drawH+22, gh=acGraphH-42, mid=gy+gh/2, amp=gh*.38;
   x.save();
   x.fillStyle=c.dark?'#142834':'#ffffff';
   x.fillRect(0,drawH,v.w,acGraphH);
@@ -738,7 +739,7 @@ function diagram(baseId,x,v,c,s,p){
   x.fillStyle='#d9534f';x.beginPath();x.arc(mx,my,5.5,0,tau);x.fill();
   const av=acValues(s,p);
   x.font='700 11.5px "IBM Plex Mono",monospace';x.fillStyle=c.ink;x.textAlign='right';
-  x.fillText(Math.round(s.angle)+'° · '+pretty(av.instant,4)+' V (Veff = '+pretty(av.effective,4)+' V)',gx+gw,gy+12);
+  x.fillText(Math.round(s.angle)+'° · '+pretty(av.instant,4)+' V (Veff = '+pretty(av.effective,4)+' V)',gx+gw,gy-7);
   x.restore();
  }
 
@@ -1136,7 +1137,7 @@ function buildCalmPanel(screenId,baseId,kit){
   [...targetGroup.querySelectorAll(':scope > .field')].forEach(f=>body.appendChild(f));
   const pre=document.createElement('div');pre.className='gn-presets';body.appendChild(pre);
   const calc=document.createElement('div');calc.className='gn-calc';
-  calc.innerHTML='<h4 class="gn-calc-h"></h4><p class="gn-calc-lines"></p>';
+  calc.innerHTML='<h3 class="gn-calc-h"></h3><p class="gn-calc-lines"></p>';
   body.appendChild(calc);
   const link=document.createElement('a');link.href='hands-on-induction.html';link.className='g-see';
   body.appendChild(link);
@@ -1321,7 +1322,8 @@ function localize(screenId){
  if(!kit||!host)return;
  if(host.querySelector('.panel').lang!==lang)kit.setLang(lang);
  host.querySelector('.transport').lang=lang;
- refreshPanel(screenId);
+ // a new language builds the panel again, so our buttons and settings must go back in
+ if(!host.querySelector('.panel .gn-tip'))buildCalmPanel(screenId,baseOf(screenId),kit);else refreshPanel(screenId);
  if(gnCards[screenId])gnCards[screenId].refresh();
 }
 
