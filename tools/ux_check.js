@@ -36,7 +36,7 @@ function recorder() {
 /* runs in the page, once for each screen */
 function measure(phone, ar) {
   const out = [], seen = new Set(), add = (rule, el, say) => {
-    const shared = !!el.closest('.topbar,.lg-nav,.lg-panel,.lh-panel,.lg-help,.sv-btn,.tour-tip'), t = (el.getAttribute('aria-label') || el.textContent || el.id || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 34), k = rule + t + say;
+    const shared = !!el.closest('.topbar,.lg-nav,.lg-panel,.lh-panel,.lg-help,.sv-btn,.sa-fab,.tour-tip'), t = (el.getAttribute('aria-label') || el.textContent || el.id || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 34), k = rule + t + say;
     if (!seen.has(k)) { seen.add(k); out.push({ rule, shared, say: `“${t}” ${say}` }); }
   };
   const vis = e => { if (!e.offsetParent && getComputedStyle(e).position !== 'fixed') return false; const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.visibility !== 'hidden' && +s.opacity > .05 && r.width > 1 && r.height > 1 && !e.closest('.vh,[hidden],[aria-hidden=true]'); };

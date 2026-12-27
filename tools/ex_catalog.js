@@ -1,6 +1,6 @@
 /* Makes two files from the solver labs:
    - ex-catalog.js: the instructions that "Fill from text" (ex-read.js) copies for an AI app
-   - solve-kinds.js: every kind of exercise with its equations, for solver.html (the Solve button in every lab)
+   - solve-kinds.js: every kind of exercise with its equations, for solver.html (the floating x=? icon in every lab)
    They list every kind of exercise in the solver labs, straight from the lab sources, so they are never out of date.
    Run after any change to the kinds, options or quantities of a solver lab:   node tools/ex_catalog.js
    Check only (exit code 1 if one of them is old):                             node tools/ex_catalog.js --check

@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><script>try{var t=localStorage.getItem("site-theme"),q=/[?&]theme=(dark|light)/.exec(location.search);if(q)t=q[1];if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<!-- solver.html: one solver for every lab. The Solve button of a lab (solve-all.js) opens this page in a window; it also works as a page of its own.
+<!-- solver.html: one solver for every lab. The floating x=? icon of a lab (solve-all.js) opens this page beside the lab; it also works as a page of its own.
      The kinds of exercise come from solve-kinds.js, which tools/ex_catalog.js makes: change them in labsrc/<lab>/lab.js (physics) or labsrc/solver/<topic>.js (chemistry), never here. -->
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Solve any exercise</title>
@@ -40,6 +40,8 @@ html body .sb[aria-pressed=true]{background:var(--accent-primary);color:var(--ac
 html body .tp{min-height:44px;padding:6px 14px;border-radius:var(--r-ctl);border:1.5px solid var(--border-strong);background:var(--surface);color:var(--ink);font:700 15px/1.2 var(--body);cursor:pointer;text-align:start}
 html body .tp:hover{border-color:var(--accent);background:var(--bg-subtle)}
 html body .tp[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--ink)}
+html body .tc{display:none}   /* only in the window beside a lab: the topics are closed, so the exercise is in view */
+@media (max-width:859px){html.embed body .tc{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;flex:1 1 180px;min-height:44px;padding:6px 14px;border-radius:var(--r-ctl);border:1.5px solid var(--border-strong);background:var(--surface);color:var(--ink);font:700 15px/1.2 var(--body);text-align:start;cursor:pointer}.embed .tps:not(.open) :is(.sub,.ls){display:none}.embed .tps.open .tc svg{transform:rotate(180deg)}.tc:focus-visible{outline:3px solid var(--focus);outline-offset:2px}}
 .work{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 .work>:is(section,.wait){background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;min-width:0}
 .work h2{margin:0 0 10px;font:800 18px/1.2 var(--display)}[lang=ar] .work h2,[lang=ar] h2{font-family:var(--arabic)}
@@ -61,7 +63,7 @@ html body .tp[aria-pressed=true]{background:var(--accent-soft);border-color:var(
 <h1 id="svH"></h1><button class="btn" type="button" id="svLang"></button><button class="btn" type="button" id="svTheme"></button></header>
 <main id="svMain">
  <div class="ask"><label for="svQ" id="svQl"></label><div class="r"><textarea id="svQ" rows="2" dir="auto" autocomplete="off"></textarea><button class="btn primary" type="button" id="svRead"></button></div></div>
- <div class="tps" role="group" aria-labelledby="svTl"><div class="hd"><b id="svTl"></b><div class="sub" id="svS"></div></div><div class="ls" id="svT"></div></div>
+ <div class="tps" role="group" aria-labelledby="svTl"><div class="hd"><b id="svTl"></b><button class="tc" type="button" id="svC" aria-expanded="false" aria-controls="svT"><span></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="sub" id="svS"></div></div><div class="ls" id="svT"></div></div>
  <div class="work" id="svW"><div class="wait"><p id="svWait"></p></div></div>
  <noscript>This page needs JavaScript.</noscript>
 </main>
@@ -83,6 +85,7 @@ const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v
 /* labs without a solver tab of their own start on the nearest topic, or on one kind of it: topic/kind */
 const NEAR={'equilibrium-table-lab':'ramp','capacitors-lab':'power','torque-lab':'torque','work-machines-lab':'work','roller-coaster-lab':'work/conserve','gravitation-lab':'gravity','keplers-laws':'gravity/kepler','fluids-lab':'fluids','density-lab':'fluids/density',
  'wave-speed-lab':'waves','pulse-at-a-boundary':'waves','sound-lab':'waves/doppler','shm-lab':'waves/swing','resonance-on-a-string':'waves/string','optics-lab':'optics','light-lab':'optics/lamp','waveoptics-lab':'optics/doubleslit','charge-lab':'fields','magnetism-lab':'fields/wireforce','charged-waves-lab':'fields/moving','generators-lab':'fields/emf','solid-state-lab':'quantum/semiconductor','mole-lab':'moles','gas-laws-lab':'gas','solutions-lab':'solutions','mixtures-lab':'solutions/percent','acids-bases-ph-lab':'acids','titration-lab':'acids/titration','enthalpy-lab':'energy','thermal-energy-lab':'heat','states-of-matter-lab':'energy/curve','entropy-lab':'energy/gibbs',
+ 'hands-on-chemical-change':'reactions/bal','hands-on-circuits':'power','hands-on-fields':'fields','hands-on-induction':'fields/emf','hands-on-lab':'electro','hands-on-photoelectric':'quantum','hands-on-radioactivity':'atoms/nuclear','hands-on-titration':'acids/titration','hands-on-waves':'waves',
  'kinetics-lab':'rates','reaction-rates-lab':'rates','chemical-equilibrium-lab':'equilibrium','galvanic-cell-lab':'electro','electrolysis-lab':'electro/plating','redox-lab':'moles/ox','atom-lab':'atoms','electrons-lab':'atoms/light','quantum-lab':'quantum','nuclear-lab':'atoms/nuclear','binding-energy-lab':'atoms/binding','chemical-change-lab':'reactions/bal','five-types-of-chemical-reactions':'reactions/bal','esterification-lab':'reactions'},SUBS=['phys','chem'];
 let L=(Q.get('lang')||get(KEY))==='ar'?'ar':'en',lab='';const last={};
 const kits={},byPage=p=>(LABS.find(l=>l.page===p)||{}).id||NEAR[p];
@@ -92,7 +95,8 @@ const of=id=>LABS.find(l=>l.id===id);
 function kitOf(id){const {page}=of(id);return kits[id]||(kits[id]=SolveKit.create({id,kinds:SOLVE_KINDS[id](),watch:()=>page==='solver'?null:{en:T.en.watch,ar:T.ar.watch},
  onWatch(){const u=ExLink.link(page);if(embed)window.open(u,'_blank','noopener');else location.href=u}}))}
 function use(id,kind){if(!SOLVE_KINDS[id])return;lab=id;last[of(id).sub]=id;const w=$('#svW'),wait=w.querySelector('.wait');w.querySelectorAll('section').forEach(e=>e.remove());const k=kitOf(id);k.render(w,L);if(kind)k.setKind(kind);w.append(wait);topics();$('#svQ').placeholder=T[L][of(id).sub==='chem'?'phc':'ph']}
-function topics(){const s=of(lab).sub;$('#svS').innerHTML=SUBS.map(x=>`<button class="sb" type="button" data-s="${x}" aria-pressed="${x===s}">${T[L][x]}</button>`).join('');$('#svT').innerHTML=LABS.filter(l=>l.sub===s).map(l=>`<button class="tp" type="button" data-t="${l.id}" aria-pressed="${l.id===lab}">${l.topic[L==='ar'?1:0]}</button>`).join('')}
+function topics(){const s=of(lab).sub;$('#svS').innerHTML=SUBS.map(x=>`<button class="sb" type="button" data-s="${x}" aria-pressed="${x===s}">${T[L][x]}</button>`).join('');$('#svT').innerHTML=LABS.filter(l=>l.sub===s).map(l=>`<button class="tp" type="button" data-t="${l.id}" aria-pressed="${l.id===lab}">${l.topic[L==='ar'?1:0]}</button>`).join('');$('#svC span').textContent=of(lab).topic[L==='ar'?1:0]}
+function list(o){$('.tps').classList.toggle('open',o);$('#svC').setAttribute('aria-expanded',o)}
 /* the box follows the language the student types in; empty, it follows the page */
 function side(){const q=$('#svQ');q.dir=q.value.trim()?'auto':L==='ar'?'rtl':'ltr'}
 function words(){const X=T[L],m=$('#svMain');document.documentElement.lang=L;m.lang=L;m.dir=L==='ar'?'rtl':'ltr';$('#svH').lang=L;document.title=$('#svH').textContent=X.h;$('#svQl').textContent=X.q;side();$('#svRead').textContent=X.read;$('#svTl').textContent=X.or;$('#svWait').textContent=X.wait;
@@ -108,7 +112,8 @@ if(embed)document.documentElement.classList.add('embed');
 $('#svLang').onclick=()=>setLang(L==='ar'?'en':'ar');
 $('#svTheme').onclick=()=>{const n=dark()?'light':'dark';set('site-theme',n);setTheme(n)};
 $('#svS').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;use(last[s]||LABS.find(l=>l.sub===s).id);$(`[data-s="${s}"]`).focus()};
-$('#svT').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const id=b.dataset.t;use(id);$(`[data-t="${id}"]`).focus()};
+$('#svT').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const id=b.dataset.t;use(id);if($('#svC').offsetParent){list(false);$('#svC').focus()}else $(`[data-t="${id}"]`).focus()};
+$('#svC').onclick=()=>list(!$('.tps').classList.contains('open'));
 const read=()=>{const t=$('#svQ').value.trim();if(!t)return $('#svQ').focus();ExRead.open(t)};
 $('#svQ').oninput=side;$('#svRead').onclick=read;$('#svQ').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();read()}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&embed&&!document.querySelector('dialog[open],.xl-pop'))try{parent.SolveAll.close()}catch(x){}});

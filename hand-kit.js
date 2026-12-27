@@ -703,3 +703,5 @@
   function hook() { document.querySelectorAll('.wrap > header .lede').forEach(function (el) { if (el.dataset.tap) return; el.dataset.tap = '1'; el.addEventListener('click', function () { el.classList.toggle('open'); }); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
 })();
+/* the floating "x=?" icon: the solver for every exercise */
+(function () { if (window.SolveAll) return; var s = document.createElement('script'); s.src = 'solve-all.js'; document.head.appendChild(s); })();
