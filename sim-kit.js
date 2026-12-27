@@ -375,7 +375,7 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
       var arabic = L === 'ar', names = arabic ? {auto:'تلقائي',simple:'بسيط',full:'كامل'} : {auto:'Auto',simple:'Simple',full:'Full'};
       bQuality.textContent = (arabic ? 'الرسومات: ' : 'Graphics: ') + names[graphicsMode];
       card.dir = bQuality.dir = badge.dir = arabic ? 'rtl' : 'ltr';
-      question.textContent = arabic ? 'هذا الجهاز بطيء. هل تريد التبديل إلى العرض المسطّح ثنائي الأبعاد؟' : 'This computer is slow. Switch to the flat 2D view?';
+      question.textContent = arabic ? 'هذا الجهاز بطيء. هل تريد التبديل إلى العرض المسطّح ثنائي الأبعاد؟' : 'This device is slow. Switch to the flat 2D view?';
       bFlat.textContent = arabic ? 'بدّل' : 'Switch'; bKeep.textContent = arabic ? 'أبقِ ثلاثي الأبعاد' : 'Keep 3D';
       bReturn.textContent = arabic ? 'العودة إلى العرض ثلاثي الأبعاد' : 'Return to 3D'; bReturn.hidden = viewChoice !== 'flat';
       cv.setAttribute('aria-label', T(SPEC.alt, L) || T(SPEC.title, L) || '');
