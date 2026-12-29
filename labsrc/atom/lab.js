@@ -57,7 +57,7 @@ function setTrailText(el,s){
 }
 function fsActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 function lpData(){
- const c=$('#rc').getBoundingClientRect();
+ const c=boxIn($('#rc'));
  return LP_TXT.map((p,i)=>({
   id:p[0],name:ar()?p[2]:p[1],what:ar()?p[4]:p[3],hint:ar()?p[6]:p[5],q:ar()?p[8]:p[7],
   x:i===0?24:c.width*.55,y:i===0?c.height/2:c.height*.5,
@@ -356,8 +356,9 @@ function drawAC(){const c=$('#ac');if(!c.offsetParent)return;const {x:X,w,h}=fit
  txtD(X,tr('abundance','نسبة الوفرة'),6,T-12,C.ink,11.5,'left','alphabetic',600,ar()?AR_FONT:'"IBM Plex Mono",monospace',ar()?'rtl':'ltr');
  txtD(X,tr('mass (amu)',`الكتلة (${LRI('amu')})`),L+pw,T+ph+32,C.ink,11.5,'right','alphabetic',600,ar()?AR_FONT:'"IBM Plex Mono",monospace',ar()?'rtl':'ltr');
  I.forEach(([m,a])=>{const x=sx(m);X.fillStyle=C.accent;X.fillRect(x-9,sy(a),18,sy(0)-sy(a));txtD(X,`${d[1]}-${Math.round(m)}`,x,sy(a)-22,C.ink,13,'center','alphabetic',700);txtD(X,fx(a,a<1?2:1)+' %',x,sy(a)-7,C.muted,12,'center')});
+ const hit=X.canvas.__k>1&&I.some(([m,a])=>sx(m)>sx(M)-35&&sx(m)<sx(M)+185&&sy(a)-34<T+14);/* Present mode: not on the name of a bar */
  X.setLineDash([6,4]);X.strokeStyle=C.bad;X.lineWidth=2;X.beginPath();X.moveTo(sx(M),T);X.lineTo(sx(M),T+ph);X.stroke();X.setLineDash([]);
- txtD(X,tr(`average ${fx(M,2)} amu`,`المتوسط ${LRI(fx(M,2)+' amu')}`),sx(M)+6,T+12,C.bad,12.5,'left','alphabetic',700,ar()?AR_FONT:'"IBM Plex Mono",monospace',ar()?'rtl':'ltr')}
+ txtD(X,tr(`average ${fx(M,2)} amu`,`المتوسط ${LRI(fx(M,2)+' amu')}`),sx(M)+(hit?-6:6),hit?sy(60):T+12,C.bad,12.5,hit?'right':'left','alphabetic',700,ar()?AR_FONT:'"IBM Plex Mono",monospace',ar()?'rtl':'ltr')}
 
 /* =========================================================
    EXERCISE

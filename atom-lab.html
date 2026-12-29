@@ -323,7 +323,12 @@ $('#fsBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.e
 document.addEventListener('fullscreenchange',()=>{$('#fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen';setTimeout(drawAll,60)});
 function segPick(btn){btn.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===btn))}
 function fit(c){const r=c.getBoundingClientRect();const d=window.devicePixelRatio||1;const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
- if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w,h}}
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');k=presK(w,h);x.setTransform(d*k,0,0,d*k,0,0);c.__k=k;return {x,w:w/k,h:h/k,k}}
+// Present mode (classroom screen): draw up to 1.8 times bigger, but keep room for the wide layout. 10 px words become 18 px.
+function presK(w,h){return document.documentElement.classList.contains('lg-present')&&innerWidth>=1200?Math.max(1,Math.min(1.8,w/780,h/160)):1}
+function boxIn(c){const r=c.getBoundingClientRect(),k=c.__k||1;return {width:r.width/k,height:r.height/k}}
+// where the pointer is, in the units of the drawing
+function ptIn(c,e){const r=c.getBoundingClientRect(),k=c.__k||1;return [(e.clientX-r.left)/k,(e.clientY-r.top)/k]}
 function txt(x,s,a,b,col,size=12,align='left',base='alphabetic',wt=500,fam='"IBM Plex Mono",monospace'){x.fillStyle=col;x.font=`${wt} ${size}px ${fam}`;x.textAlign=align;x.textBaseline=base;x.fillText(s,a,b)}
 const go=id=>{const b=document.querySelector('.lg-nav [data-ph="'+id+'"]');if(b&&root.getAttribute('data-screen')!==id)b.click();else{const t=LAB.screens.find(s=>s.id===id);if(t){const tb=document.querySelector('.tab[data-tab="'+t.tab+'"]');if(tb&&tab!==t.tab)tb.click()}}};
 
@@ -408,7 +413,7 @@ function setTrailText(el,s){
 }
 function fsActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 function lpData(){
- const c=$('#rc').getBoundingClientRect();
+ const c=boxIn($('#rc'));
  return LP_TXT.map((p,i)=>({
   id:p[0],name:ar()?p[2]:p[1],what:ar()?p[4]:p[3],hint:ar()?p[6]:p[5],q:ar()?p[8]:p[7],
   x:i===0?24:c.width*.55,y:i===0?c.height/2:c.height*.5,
@@ -707,8 +712,9 @@ function drawAC(){const c=$('#ac');if(!c.offsetParent)return;const {x:X,w,h}=fit
  txtD(X,tr('abundance','نسبة الوفرة'),6,T-12,C.ink,11.5,'left','alphabetic',600,ar()?AR_FONT:'"IBM Plex Mono",monospace',ar()?'rtl':'ltr');
  txtD(X,tr('mass (amu)',`الكتلة (${LRI('amu')})`),L+pw,T+ph+32,C.ink,11.5,'right','alphabetic',600,ar()?AR_FONT:'"IBM Plex Mono",monospace',ar()?'rtl':'ltr');
  I.forEach(([m,a])=>{const x=sx(m);X.fillStyle=C.accent;X.fillRect(x-9,sy(a),18,sy(0)-sy(a));txtD(X,`${d[1]}-${Math.round(m)}`,x,sy(a)-22,C.ink,13,'center','alphabetic',700);txtD(X,fx(a,a<1?2:1)+' %',x,sy(a)-7,C.muted,12,'center')});
+ const hit=X.canvas.__k>1&&I.some(([m,a])=>sx(m)>sx(M)-35&&sx(m)<sx(M)+185&&sy(a)-34<T+14);/* Present mode: not on the name of a bar */
  X.setLineDash([6,4]);X.strokeStyle=C.bad;X.lineWidth=2;X.beginPath();X.moveTo(sx(M),T);X.lineTo(sx(M),T+ph);X.stroke();X.setLineDash([]);
- txtD(X,tr(`average ${fx(M,2)} amu`,`المتوسط ${LRI(fx(M,2)+' amu')}`),sx(M)+6,T+12,C.bad,12.5,'left','alphabetic',700,ar()?AR_FONT:'"IBM Plex Mono",monospace',ar()?'rtl':'ltr')}
+ txtD(X,tr(`average ${fx(M,2)} amu`,`المتوسط ${LRI(fx(M,2)+' amu')}`),sx(M)+(hit?-6:6),hit?sy(60):T+12,C.bad,12.5,hit?'right':'left','alphabetic',700,ar()?AR_FONT:'"IBM Plex Mono",monospace',ar()?'rtl':'ltr')}
 
 /* =========================================================
    EXERCISE

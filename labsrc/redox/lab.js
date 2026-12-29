@@ -127,7 +127,7 @@ const GEN=[
    ========================================================= */
 function drawAll(){if(!C.ink)readColors();if(tab==='ox')drawOC();if(tab==='bal')drawBC()}
 addEventListener('resize',drawAll);
-if(window.LabParts){window.__lp=LabParts.attach({key:'redox',wrap:$('#bc').parentElement,stage:$('#bc'),bar:$('#bBar'),max:2,parts:()=>{const G=BG;if(!G)return [];const c=$('#bc').getBoundingClientRect();return [
+if(window.LabParts){window.__lp=LabParts.attach({key:'redox',wrap:$('#bc').parentElement,stage:$('#bc'),bar:$('#bBar'),max:2,parts:()=>{const G=BG;if(!G)return [];const c=boxIn($('#bc'));return [
  {id:'up',name:'Oxidation arrow',what:'Above the equation: the atom whose oxidation number rises loses electrons (oxidized).',hint:'The red arc on top.',q:'Which arrow shows oxidation?',x:c.width/2,y:G.y-60,boxes:[[20,G.y-110,c.width-20,G.y-30]]},
  {id:'down',name:'Reduction arrow',what:'Below the equation: the atom whose oxidation number falls gains electrons (reduced).',hint:'The blue arc underneath.',q:'Which arrow shows reduction?',x:c.width/2,y:G.y+40,boxes:[[20,G.y+5,c.width-20,G.y+80]]}]}})}
 readColors();oUI();blUI();setExK('ox');nextQ();themeLabel();

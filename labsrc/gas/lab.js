@@ -195,7 +195,7 @@ function drawCyl(){const c=$('#cyl'),{x:X,w,h}=fit(c);X.clearRect(0,0,w,h);
  const p=Pnow(),sc=[100,200,500,1000,2000,5000].find(s=>s>=p*1.04)||5000,a0=.75*Math.PI,sw=1.5*Math.PI;
  X.fillStyle=C.surface;X.strokeStyle=C.ink;X.lineWidth=2;X.beginPath();X.arc(gx,gy,gr,0,7);X.fill();X.stroke();
  for(let i=0;i<=10;i++){const a=a0+sw*i/10,maj=i%2===0;X.strokeStyle=C.ink;X.lineWidth=maj?2:1;X.beginPath();X.moveTo(gx+Math.cos(a)*gr*.86,gy+Math.sin(a)*gr*.86);X.lineTo(gx+Math.cos(a)*gr*(maj?.7:.78),gy+Math.sin(a)*gr*(maj?.7:.78));X.stroke();
-  if(maj&&gr>44)txtD(X,String(sc*i/10),gx+Math.cos(a)*gr*.55,gy+Math.sin(a)*gr*.55+4,C.muted,Math.max(9,Math.min(13,gr*.14)),'center','alphabetic',500,'"IBM Plex Mono",monospace','ltr')}
+  if(maj&&gr>44)txtD(X,String(sc*i/10),gx+Math.cos(a)*gr*.55,gy+Math.sin(a)*gr*.55+4,C.muted,Math.max(X.canvas.__k>1?10.2:9,Math.min(13,gr*.14)),'center','alphabetic',500,'"IBM Plex Mono",monospace','ltr')}
  const na=a0+sw*Math.min(p/sc,1.03);X.strokeStyle=C.bad;X.lineWidth=2.5;X.beginPath();X.moveTo(gx,gy);X.lineTo(gx+Math.cos(na)*gr*.8,gy+Math.sin(na)*gr*.8);X.stroke();X.fillStyle=C.ink;X.beginPath();X.arc(gx,gy,3.5,0,7);X.fill();
  txtD(X,'kPa',gx,gy+gr*.62,C.muted,Math.max(10,gr*.15),'center','alphabetic',600,'"IBM Plex Mono",monospace','ltr');
  txtD(X,kpa(p)+' kPa',wide?gx+gr*.15:gx+6,gy+gr+22,C.ink,wide?Math.max(13,Math.min(20,gr*.22)):12,'center','alphabetic',700,'"IBM Plex Mono",monospace','ltr');
@@ -207,8 +207,8 @@ function drawCyl(){const c=$('#cyl'),{x:X,w,h}=fit(c);X.clearRect(0,0,w,h);
  txtD(X,'K',tx,ty0-5,C.muted,11,'center','alphabetic',600,'"IBM Plex Mono",monospace','ltr')}
 const cv=$('#cyl');let drag=false;
 const onPist=(x,y)=>GEO&&!locked('V')&&x>GEO.x0-10&&x<GEO.x0+GEO.cw+10&&y>GEO.pistY-34&&y<GEO.pistY+18;
-cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();if(onPist(e.clientX-r.left,e.clientY-r.top)){drag=true;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
-cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(drag){setV((GEO.base-(y+GEO.pistH/2))/GEO.Hmax*VSHOW)}else cv.style.cursor=onPist(x,y)?'ns-resize':''});
+cv.addEventListener('pointerdown',e=>{if(onPist(...ptIn(cv,e))){drag=true;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+cv.addEventListener('pointermove',e=>{const [x,y]=ptIn(cv,e);if(drag){setV((GEO.base-(y+GEO.pistH/2))/GEO.Hmax*VSHOW)}else cv.style.cursor=onPist(x,y)?'ns-resize':''});
 ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>drag=false));
 
 /* ---------- the graph ---------- */

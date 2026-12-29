@@ -280,7 +280,12 @@ $('#fsBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.e
 document.addEventListener('fullscreenchange',()=>{$('#fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen';setTimeout(drawAll,60)});
 function segPick(btn){btn.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===btn))}
 function fit(c){const r=c.getBoundingClientRect();const d=window.devicePixelRatio||1;const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
- if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w,h}}
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');k=presK(w,h);x.setTransform(d*k,0,0,d*k,0,0);c.__k=k;return {x,w:w/k,h:h/k,k}}
+// Present mode (classroom screen): draw up to 1.8 times bigger, but keep room for the wide layout. 10 px words become 18 px.
+function presK(w,h){return document.documentElement.classList.contains('lg-present')&&innerWidth>=1200?Math.max(1,Math.min(1.8,w/780,h/160)):1}
+function boxIn(c){const r=c.getBoundingClientRect(),k=c.__k||1;return {width:r.width/k,height:r.height/k}}
+// where the pointer is, in the units of the drawing
+function ptIn(c,e){const r=c.getBoundingClientRect(),k=c.__k||1;return [(e.clientX-r.left)/k,(e.clientY-r.top)/k]}
 function txt(x,s,a,b,col,size=12,align='left',base='alphabetic',wt=500,fam='"IBM Plex Mono",monospace'){x.fillStyle=col;x.font=`${wt} ${size}px ${fam}`;x.textAlign=align;x.textBaseline=base;x.fillText(s,a,b)}
 const go=id=>{const b=document.querySelector('.lg-nav [data-ph="'+id+'"]');if(b&&root.getAttribute('data-screen')!==id)b.click();else{const t=LAB.screens.find(s=>s.id===id);if(t){const tb=document.querySelector('.tab[data-tab="'+t.tab+'"]');if(tb&&tab!==t.tab)tb.click()}}};
 
@@ -419,7 +424,7 @@ function drawAll(){if(!C.ink)readColors();if(tab==='cell')drawCC();if(tab==='ele
 addEventListener('resize',drawAll);let lastF=0;
 function loop(t){const dt=Math.min(.05,(t-(lastF||t))/1000);lastF=t;if(tab==='cell'&&t-(loop.c||0)>40){loop.c=t;if(CL.run){const net=E0-CL.V,rate=net*0.004*dt;CL.zn=clamp(CL.zn-rate*65.38/63.55,5,35);CL.cu=clamp(CL.cu+rate,5,35);if(Math.abs(net)>0.01&&t-(loop.u||0)>400){loop.u=t;$('#cZn').textContent=fx(CL.zn,3)+' g';$('#cCu').textContent=fx(CL.cu,3)+' g'}}drawCC()}
  if(tab==='elec'){if(EL.run){EL.t+=dt*60;if(t-(loop.e||0)>250){loop.e=t;elUI()}}if(t-(loop.d||0)>40){loop.d=t;drawEC()}}requestAnimationFrame(loop)}
-if(window.LabParts){window.__lp=LabParts.attach({key:'electrolysis',wrap:$('#cc').parentElement,stage:$('#cc'),bar:$('#cBar'),max:3,parts:()=>{const G=CG;if(!G)return [];const c=$('#cc').getBoundingClientRect();return [
+if(window.LabParts){window.__lp=LabParts.attach({key:'electrolysis',wrap:$('#cc').parentElement,stage:$('#cc'),bar:$('#cBar'),max:3,parts:()=>{const G=CG;if(!G)return [];const c=boxIn($('#cc'));return [
  {id:'zn',name:'Zinc half-cell',what:'Zn in Zn²⁺ solution. Anode in the voltaic cell, cathode when the supply wins.',hint:'The left beaker.',q:'Where is the zinc half-cell?',x:G.b1+G.bw/2,y:G.by+G.bh/2,boxes:[[G.b1,G.by-G.up,G.b1+G.bw,G.by+G.bh]]},
  {id:'cu',name:'Copper half-cell',what:'Cu in Cu²⁺ solution (blue). Cathode in the voltaic cell, anode when reversed.',hint:'The right beaker.',q:'Where is the copper half-cell?',x:G.b2+G.bw/2,y:G.by+G.bh/2,boxes:[[G.b2,G.by-G.up,G.b2+G.bw,G.by+G.bh]]},
  {id:'ps',name:'Power supply',what:'Pushes electrons against the cell. Above 1.10 V it reverses the reaction.',hint:'The box on the wire.',q:'What can reverse the cell?',x:c.width/2,y:G.wy,boxes:[[c.width/2-44,G.wy-26,c.width/2+44,G.wy+26]]}]}})}

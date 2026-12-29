@@ -3,6 +3,7 @@
      node tools/phone_test.js forces-lab --size 667x331              an iPhone held sideways
      node tools/phone_test.js forces-lab --lang ar --press off       Arabic, only looking
      node tools/phone_test.js forces-lab --first on --shots out      like a first visit (tour card, long icon), with pictures in out/
+     node tools/phone_test.js gas-laws-lab --present on --size 1920x1080   the classroom screen in Present mode (off: the same screen without it)
      node tools/phone_test.js all --webgl off                        every page of the homepage, without 3D (faster)
    The iPhone part is tools/phone_test.py (Safari's engine). The real phone: open phone-check.html on it. Needs playwright with chromium. */
 'use strict';
@@ -10,7 +11,7 @@ const fs = require('fs'), http = require('http'), path = require('path'), ROOT =
 let pw; try { pw = require('playwright'); } catch (e) { pw = require(path.join(require('child_process').execSync('npm root -g').toString().trim(), 'playwright')); }
 const opt = {}, args = process.argv.slice(2); let pages = [];
 for (let i = 0; i < args.length; i++) args[i].startsWith('--') ? (opt[args[i].slice(2)] = args[++i]) : pages.push(args[i].replace(/\.html$/, ''));
-if (!pages.length) { console.log('node tools/phone_test.js <page>… | all [--size 360x640] [--lang ar] [--press off] [--first on] [--webgl off] [--shots dir] [--jobs 3]'); process.exit(2); }
+if (!pages.length) { console.log('node tools/phone_test.js <page>… | all [--size 360x640] [--lang ar] [--press off] [--first on] [--webgl off] [--present on --size 1920x1080] [--shots dir] [--jobs 3]'); process.exit(2); }
 if (pages[0] === 'all') pages = [...new Set([...fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/href="(?:\.\/)?([\w-]+)\.html/g)].map(m => m[1]))].filter(p => p !== 'index').concat('index', 'solver').filter((p, i, a) => a.indexOf(p) === i);
 if (opt.part) { const [a, b] = opt.part.split('/').map(Number); pages = pages.filter((p, i) => i % b === a - 1); }
 const [W, H] = (opt.size || '360x640').split('x').map(Number), TYPE = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', mp4: 'video/mp4' };
@@ -18,8 +19,8 @@ const server = http.createServer((q, r) => { const f = path.join(ROOT, path.norm
 const found = new Map(); let screens = 0, presses = 0;
 const note = (p, s, f) => { const k = f.rule + ' | ' + f.say; if (!found.has(k)) found.set(k, []); found.get(k).push(p + (s ? '#' + s : '')); };
 async function one(b, name) {
-  const c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: opt.shots ? 1 : 2, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-A156B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36' }), p = await c.newPage();
-  await p.addInitScript({ content: `${opt.first === 'on' ? '' : "try{localStorage.setItem('tour:any','1');localStorage.setItem('solve-hello','1')}catch(e){}"}${opt.lang === 'ar' ? "try{localStorage.setItem('site-lang','ar')}catch(e){}" : ''}` });
+  const c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: opt.shots || opt.present ? 1 : 2, isMobile: !opt.present, hasTouch: true, userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-A156B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36' }), p = await c.newPage();
+  await p.addInitScript({ content: `${opt.first === 'on' ? '' : "try{localStorage.setItem('tour:any','1');localStorage.setItem('solve-hello','1')}catch(e){}"}${opt.lang === 'ar' ? "try{localStorage.setItem('site-lang','ar')}catch(e){}" : ''}${opt.present ? `try{localStorage.setItem('lg:present','${opt.present === 'on' ? 1 : 0}')}catch(e){}` : ''}` });
   await p.addInitScript({ path: path.join(ROOT, 'phone-check.js') }); await p.addInitScript('PhoneCheck.watch(window)');
   try {
     await p.goto(`http://127.0.0.1:${server.address().port}/${name}.html`, { waitUntil: 'load', timeout: 40000 }); await p.waitForTimeout(700);

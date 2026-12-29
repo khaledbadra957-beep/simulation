@@ -283,7 +283,12 @@ $('#fsBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.e
 document.addEventListener('fullscreenchange',()=>{$('#fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen';setTimeout(drawAll,60)});
 function segPick(btn){btn.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===btn))}
 function fit(c){const r=c.getBoundingClientRect();const d=window.devicePixelRatio||1;const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
- if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w,h}}
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');k=presK(w,h);x.setTransform(d*k,0,0,d*k,0,0);c.__k=k;return {x,w:w/k,h:h/k,k}}
+// Present mode (classroom screen): draw up to 1.8 times bigger, but keep room for the wide layout. 10 px words become 18 px.
+function presK(w,h){return document.documentElement.classList.contains('lg-present')&&innerWidth>=1200?Math.max(1,Math.min(1.8,w/780,h/160)):1}
+function boxIn(c){const r=c.getBoundingClientRect(),k=c.__k||1;return {width:r.width/k,height:r.height/k}}
+// where the pointer is, in the units of the drawing
+function ptIn(c,e){const r=c.getBoundingClientRect(),k=c.__k||1;return [(e.clientX-r.left)/k,(e.clientY-r.top)/k]}
 function txt(x,s,a,b,col,size=12,align='left',base='alphabetic',wt=500,fam='"IBM Plex Mono",monospace'){x.fillStyle=col;x.font=`${wt} ${size}px ${fam}`;x.textAlign=align;x.textBaseline=base;x.fillText(s,a,b)}
 const go=id=>{const b=document.querySelector('.lg-nav [data-ph="'+id+'"]');if(b&&root.getAttribute('data-screen')!==id)b.click();else{const t=LAB.screens.find(s=>s.id===id);if(t){const tb=document.querySelector('.tab[data-tab="'+t.tab+'"]');if(tb&&tab!==t.tab)tb.click()}}};
 
@@ -445,7 +450,7 @@ const GEN=[
 function drawAll(){if(!C.ink)readColors();if(tab==='lewis')drawLC();if(tab==='shape')drawSC()}
 addEventListener('resize',drawAll);let lastF=0;
 function loop(t){const dt=Math.min(.05,(t-(lastF||t))/1000);lastF=t;if(tab==='shape'&&SH.rot&&!SH.drag){SH.ay+=dt*.45;drawSC()}requestAnimationFrame(loop)}
-if(window.LabParts){window.__lp=LabParts.attach({key:'molecules',wrap:$('#lc').parentElement,stage:$('#lc'),bar:$('#lBar'),max:3,parts:()=>{const G=LG;if(!G)return [];const c=$('#lc').getBoundingClientRect();return [
+if(window.LabParts){window.__lp=LabParts.attach({key:'molecules',wrap:$('#lc').parentElement,stage:$('#lc'),bar:$('#lBar'),max:3,parts:()=>{const G=LG;if(!G)return [];const c=boxIn($('#lc'));return [
  {id:'cen',name:'Central atom',what:'The atom in the middle: the one with the least attraction for shared electrons. Hydrogen is never central.',hint:'The atom joined to all the others.',q:'Which atom is in the centre?',x:G.cx,y:G.cy,boxes:[[G.cx-30,G.cy-30,G.cx+30,G.cy+30]]},
  {id:'bond',name:'Bonding pair',what:'A shared pair of electrons, drawn as a line. A double bond is two lines (one sigma + one pi bond).',hint:'The lines between atoms.',q:'What does a line stand for?',x:G.cx+G.L*.5,y:G.cy,boxes:[[G.cx-G.L,G.cy-G.L,G.cx+G.L,G.cy+G.L]]},
  {id:'count',name:'Electron count',what:'All the valence electrons must be used, no more and no fewer.',hint:'The bar at the bottom.',q:'How many electrons have you used?',x:c.width/2,y:c.height-28,boxes:[[c.width/2-210,c.height-50,c.width/2+210,c.height-16]]}]}})}

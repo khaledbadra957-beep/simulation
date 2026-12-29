@@ -319,7 +319,12 @@ $('#fsBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.e
 document.addEventListener('fullscreenchange',()=>{$('#fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen';setTimeout(drawAll,60)});
 function segPick(btn){btn.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===btn))}
 function fit(c){const r=c.getBoundingClientRect();const d=window.devicePixelRatio||1;const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
- if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w,h}}
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');k=presK(w,h);x.setTransform(d*k,0,0,d*k,0,0);c.__k=k;return {x,w:w/k,h:h/k,k}}
+// Present mode (classroom screen): draw up to 1.8 times bigger, but keep room for the wide layout. 10 px words become 18 px.
+function presK(w,h){return document.documentElement.classList.contains('lg-present')&&innerWidth>=1200?Math.max(1,Math.min(1.8,w/780,h/160)):1}
+function boxIn(c){const r=c.getBoundingClientRect(),k=c.__k||1;return {width:r.width/k,height:r.height/k}}
+// where the pointer is, in the units of the drawing
+function ptIn(c,e){const r=c.getBoundingClientRect(),k=c.__k||1;return [(e.clientX-r.left)/k,(e.clientY-r.top)/k]}
 function txt(x,s,a,b,col,size=12,align='left',base='alphabetic',wt=500,fam='"IBM Plex Mono",monospace'){x.fillStyle=col;x.font=`${wt} ${size}px ${fam}`;x.textAlign=align;x.textBaseline=base;x.fillText(s,a,b)}
 const go=id=>{const b=document.querySelector('.lg-nav [data-ph="'+id+'"]');if(b&&root.getAttribute('data-screen')!==id)b.click();else{const t=LAB.screens.find(s=>s.id===id);if(t){const tb=document.querySelector('.tab[data-tab="'+t.tab+'"]');if(tb&&tab!==t.tab)tb.click()}}};
 
@@ -602,8 +607,8 @@ $('#pSub').onchange=e=>{A.i=+e.target.value;aUI()};
 $('#pInd').innerHTML=IND.map((x,i)=>`<option value="${i}">${x.en}</option>`).join('');$('#pInd').onchange=e=>{A.ind=+e.target.value;aUI()};
 $('#pDil').onclick=()=>{A.lc=Math.max(-6,+(A.lc-1).toFixed(2));$('#pC').value=A.lc;aUI()};$('#pC').addEventListener('input',e=>{A.lc=+e.target.value;aUI()});
 let PG=null;
-function drawPC(){const c=$('#pc');if(!c.offsetParent)return;const {x:X,w,h}=fit(c);X.clearRect(0,0,w,h);const st=aState(),wide=w>620&&h>300;
- const sh=86,top=18,bh=Math.min(h-sh-top-60,330),bw=Math.min(bh*.9,wide?w*.26:w*.42),bx=wide?Math.max(20,w*.06):16,by=top+20,lv=by+bh*.25;PG={bx,by,bw,bh};
+function drawPC(){const c=$('#pc');if(!c.offsetParent)return;const {x:X,w,h,k}=fit(c),big=k>1;X.clearRect(0,0,w,h);const st=aState(),wide=w>620&&h>300;
+ const sh=86,top=18,bh=Math.min(h-sh-top-(big?88:60),330),bw=Math.min(bh*.9,wide?w*.26:w*.42),bx=wide?Math.max(20,w*.06):16,by=top+20,lv=by+bh*.25;PG={bx,by,bw,bh};
  const ic=IND[A.ind].col(st.pH);X.fillStyle=ic[0];X.globalAlpha=ic[1];X.fillRect(bx,lv,bw,by+bh-lv);X.globalAlpha=1;
  X.strokeStyle=C.ink;X.lineWidth=3;X.beginPath();X.moveTo(bx-6,by);X.lineTo(bx,by+4);X.lineTo(bx,by+bh);X.lineTo(bx+bw,by+bh);X.lineTo(bx+bw,by+4);X.lineTo(bx+bw+6,by);X.stroke();
  txt(X,A.k==='w'?'water':`${sf(st.C,2)} M ${st.s[0]}`,bx+bw/2,by-6,C.ink,13,'center','alphabetic',700);const mx=bx+bw+(wide?40:14),mw=wide?118:96,mh=58,my=by+8,iln=IND[A.ind].en.toLowerCase();
@@ -616,7 +621,8 @@ function drawPC(){const c=$('#pc');if(!c.offsetParent)return;const {x:X,w,h}=fit
   txt(X,`[H⁺] × [OH⁻] = ${sci(st.h*st.oh,1)} = Kw`,gx,by+240,C.ink,15,'left','alphabetic',600)}
  const sy=h-sh+8,sx0=24,sw=w-48,px=p=>sx0+p/14*sw;for(let i=0;i<280;i++){X.fillStyle=uiCol(i/20);X.fillRect(px(i/20),sy,sw/280+1,16)}
  for(let p=0;p<=14;p++){if(wide||p%2===0)txt(X,String(p),px(p),sy+31,C.ink,13,'center','alphabetic',600)}
- const EVS=wide?EVERY.map((e,i)=>i):[0,3,6,9,11];EVS.forEach((i,j)=>{const [p,n]=EVERY[i],up=(wide?i:j)%2===0;X.strokeStyle=C.muted;X.lineWidth=1;X.beginPath();X.moveTo(px(p),sy);X.lineTo(px(p),sy-(up?8:22));X.stroke();txt(X,n,px(p),sy-(up?11:25),C.muted,wide?13:12,'center','alphabetic',500,'"IBM Plex Sans",sans-serif')});
+ const EVS=wide?EVERY.map((e,i)=>i):[0,3,6,9,11];const EF='500 13px "IBM Plex Sans",sans-serif',ends=[];/* Present mode: each word takes the lowest row with room */
+ EVS.forEach((i,j)=>{const [p,n]=EVERY[i],up=(wide?i:j)%2===0;if(big){X.font=EF;const hw=X.measureText(n).width/2;let r=0;while(ends[r]!=null&&px(p)-hw<ends[r]+8)r++;ends[r]=px(p)+hw;const y=sy-8-r*15;X.strokeStyle=C.muted;X.lineWidth=1;X.beginPath();X.moveTo(px(p),sy);X.lineTo(px(p),y);X.stroke();txt(X,n,px(p),y-3,C.muted,13,'center','alphabetic',500,'"IBM Plex Sans",sans-serif');return}X.strokeStyle=C.muted;X.lineWidth=1;X.beginPath();X.moveTo(px(p),sy);X.lineTo(px(p),sy-(up?8:22));X.stroke();txt(X,n,px(p),sy-(up?11:25),C.muted,wide?13:12,'center','alphabetic',500,'"IBM Plex Sans",sans-serif')});
  const xm=px(clamp(st.pH,0,14));X.fillStyle=C.ink;X.beginPath();X.moveTo(xm,sy+18);X.lineTo(xm-7,sy+30);X.lineTo(xm+7,sy+30);X.closePath();X.fill();
  txt(X,'acidic',sx0,sy+50,C.rose,13,'left','alphabetic',700,'"IBM Plex Sans",sans-serif');txt(X,'neutral',px(7),sy+50,C.ok,13,'center','alphabetic',700,'"IBM Plex Sans",sans-serif');txt(X,'basic',sx0+sw,sy+50,C.solid,13,'right','alphabetic',700,'"IBM Plex Sans",sans-serif')}
 
@@ -629,8 +635,8 @@ $('#sB').onchange=e=>{SW.b=+e.target.value;sUI()};$('#sC').addEventListener('inp
 function swState(){const C=Math.pow(10,SW.lc),hA=solveH('sa',0,C),w=ACIDS.wa[SW.b],hB=solveH('wa',w[2],C);return {C,hA,hB,w,iA:1,iB:(hB-Kw/hB)/C}}
 function sUI(){const s=swState();$('#sCo').textContent=sf(s.C,2)+' M';$('#sApH').textContent=fx(pHof(s.hA),2);$('#sBl').textContent=s.w[0]+': pH';$('#sBpH').textContent=fx(pHof(s.hB),2);$('#sAi').textContent='100 %';$('#sBi').textContent=(s.iB*100<0.1?sf(s.iB*100,2):fx(s.iB*100,1))+' %';
  $('#sMsg').innerHTML=`<b>Same concentration, different strength.</b> HCl gives all its H⁺ to water: HCl + H₂O → H₃O⁺ + Cl⁻. ${s.w[0]} gives up H⁺ in only about 1 molecule in ${Math.max(2,Math.round(1/s.iB))}, so there are far fewer ions: the bulb is dimmer and the pH is higher.`;drawSC()}
-function drawSC(){const c=$('#sc');if(!c.offsetParent)return;const {x:X,w,h}=fit(c);X.clearRect(0,0,w,h);const s=swState(),t=performance.now()/700;
- const half=w/2,bw=Math.min(half*.5,170),bh=Math.min(h*.36,170),by=h*.30;
+function drawSC(){const c=$('#sc');if(!c.offsetParent)return;const {x:X,w,h,k:big}=fit(c);X.clearRect(0,0,w,h);const s=swState(),t=performance.now()/700;
+ const half=w/2,bw=Math.min(half*.5,170),bh=Math.min(h*.36,170),by=h*(big>1?.24:.30);
  [[0,'HCl',s.C,1,'0.'],[1,s.w[0],s.C,s.iB]].forEach(([k,name,C_,ion])=>{const cx=half*k+half/2,bx=cx-bw/2,lv=by+bh*.2;
   X.fillStyle=alpha(C.fill,.15);X.fillRect(bx,lv,bw,by+bh-lv);X.strokeStyle=C.ink;X.lineWidth=3;X.beginPath();X.moveTo(bx,by);X.lineTo(bx,by+bh);X.lineTo(bx+bw,by+bh);X.lineTo(bx+bw,by);X.stroke();
   const e1=bx+bw*.3,e2=bx+bw*.7,bulbY=by-56,glow=k===0?1:Math.sqrt(clamp(ion,0,1));X.fillStyle=C.muted;X.fillRect(e1-4,lv-30,8,by+bh-30-lv+30);X.fillRect(e2-4,lv-30,8,by+bh-30-lv+30);
@@ -755,7 +761,7 @@ const GEN=[
 function drawAll(){if(!C.ink)readColors();if(tab==='beaker'){if(!window.__ib)window.__ib=SimKit.mount($('#p-beaker'),IB_SPEC);window.__ib.setActive(true)}else if(window.__ib)window.__ib.setActive(false);if(tab==='ph')drawPC();if(tab==='str')drawSC();if(tab==='buf')drawBC()}
 addEventListener('resize',drawAll);
 function loop(t){if(t-(loop.p||0)>50){loop.p=t;if(tab==='str')drawSC();if(tab==='buf'&&B.drop&&t-B.drop.t<800)drawBC()}requestAnimationFrame(loop)}
-if(window.LabParts){window.__lp=LabParts.attach({key:'ph',wrap:$('#pc').parentElement,stage:$('#pc'),bar:$('#pBar'),max:3,parts:()=>{const G=PG;if(!G)return [];const c=$('#pc').getBoundingClientRect();return [
+if(window.LabParts){window.__lp=LabParts.attach({key:'ph',wrap:$('#pc').parentElement,stage:$('#pc'),bar:$('#pBar'),max:3,parts:()=>{const G=PG;if(!G)return [];const c=boxIn($('#pc'));return [
  {id:'beaker',name:'Universal indicator',what:'A mixture of indicators that changes colour across the whole pH range: red (acidic) through green (neutral) to violet (basic).',hint:'The coloured liquid.',q:'What shows the pH by colour?',x:G.bx+G.bw/2,y:G.by+G.bh*.6,boxes:[[G.bx,G.by+G.bh*.25,G.bx+G.bw,G.by+G.bh]]},
  {id:'meter',name:'pH meter',what:'Measures the pH exactly with a glass electrode, to two decimal places.',hint:'The box with the number.',q:'What measures the pH exactly?',x:G.bx+G.bw+70,y:G.by+30,boxes:[[G.bx+G.bw+10,G.by,G.bx+G.bw+170,G.by+70]]},
  {id:'scale',name:'pH scale',what:'0 to 14 at 25 °C. Below 7 acidic, 7 neutral, above 7 basic. Each step is ×10 in [H⁺].',hint:'The coloured strip at the bottom.',q:'Where is the pH scale?',x:c.width/2,y:c.height-62,boxes:[[20,c.height-70,c.width-20,c.height-30]]}]}})}

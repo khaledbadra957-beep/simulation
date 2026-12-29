@@ -292,7 +292,12 @@ $('#fsBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.e
 document.addEventListener('fullscreenchange',()=>{$('#fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen';setTimeout(drawAll,60)});
 function segPick(btn){btn.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===btn))}
 function fit(c){const r=c.getBoundingClientRect();const d=window.devicePixelRatio||1;const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
- if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w,h}}
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');k=presK(w,h);x.setTransform(d*k,0,0,d*k,0,0);c.__k=k;return {x,w:w/k,h:h/k,k}}
+// Present mode (classroom screen): draw up to 1.8 times bigger, but keep room for the wide layout. 10 px words become 18 px.
+function presK(w,h){return document.documentElement.classList.contains('lg-present')&&innerWidth>=1200?Math.max(1,Math.min(1.8,w/780,h/160)):1}
+function boxIn(c){const r=c.getBoundingClientRect(),k=c.__k||1;return {width:r.width/k,height:r.height/k}}
+// where the pointer is, in the units of the drawing
+function ptIn(c,e){const r=c.getBoundingClientRect(),k=c.__k||1;return [(e.clientX-r.left)/k,(e.clientY-r.top)/k]}
 function txt(x,s,a,b,col,size=12,align='left',base='alphabetic',wt=500,fam='"IBM Plex Mono",monospace'){x.fillStyle=col;x.font=`${wt} ${size}px ${fam}`;x.textAlign=align;x.textBaseline=base;x.fillText(s,a,b)}
 const go=id=>{const b=document.querySelector('.lg-nav [data-ph="'+id+'"]');if(b&&root.getAttribute('data-screen')!==id)b.click();else{const t=LAB.screens.find(s=>s.id===id);if(t){const tb=document.querySelector('.tab[data-tab="'+t.tab+'"]');if(tb&&tab!==t.tab)tb.click()}}};
 
@@ -352,7 +357,7 @@ function drawBC(){const c=$('#bc');if(!c.offsetParent)return;const {x:X,w,h}=fit
  X.save();X.beginPath();X.rect(L,T,pw,ph);X.clip();X.fillStyle=alpha(C.ok,.25);X.beginPath();for(let z=1;z<=83;z+=.5)X.lineTo(sx(z),sy(bandN(z)+bandW(z)));for(let z=83;z>=1;z-=.5)X.lineTo(sx(z),sy(Math.max(0,bandN(z)-bandW(z))));X.closePath();X.fill();
  X.setLineDash([5,4]);X.strokeStyle=C.muted;X.beginPath();X.moveTo(sx(0),sy(0));X.lineTo(sx(Math.min(Zx,Nx)),sy(Math.min(Zx,Nx)));X.stroke();X.setLineDash([]);
  X.strokeStyle=C.accent;X.lineWidth=2.5;BD.hist.forEach(([z1,a1,z2,a2,k])=>{X.strokeStyle=k==='a'?C.rose:k==='bm'?C.solid:C.brass;X.beginPath();X.moveTo(sx(z1),sy(a1-z1));X.lineTo(sx(z2),sy(a2-z2));X.stroke();X.fillStyle=X.strokeStyle;X.beginPath();X.arc(sx(z2),sy(a2-z2),3.5,0,7);X.fill()});X.restore();
- txt(X,'band of stability',sx(zm?20:60),sy(bandN(zm?20:60)+bandW(zm?20:60))-6,C.ok,12,'center','alphabetic',700,'"IBM Plex Sans",sans-serif');txt(X,'N = Z',sx(Math.min(Zx,Nx)*.85),sy(Math.min(Zx,Nx)*.85)+16,C.muted,11,'left');
+ const bz=X.canvas.__k>1&&Math.abs(BD.Z-(zm?20:60))<(zm?6:16)?(zm?12:35):zm?20:60;txt(X,'band of stability',sx(bz),sy(bandN(bz)+bandW(bz))-6-(bz<20?10:0),C.ok,12,'center','alphabetic',700,'"IBM Plex Sans",sans-serif');txt(X,'N = Z',sx(Math.min(Zx,Nx)*.85),sy(Math.min(Zx,Nx)*.85)+16,C.muted,11,'left');
  const x=sx(BD.Z),y=sy(BD.A-BD.Z);if(x<=L+pw&&y>=T){X.fillStyle=C.accent;X.strokeStyle=C.stage;X.lineWidth=2;X.beginPath();X.arc(x,y,7,0,7);X.fill();X.stroke();txt(X,`${SYM[BD.Z]}-${BD.A}`,x+10,y-8,C.ink,13,'left','alphabetic',800)}
  txt(X,w<460?'α ↙ 2 left, 2 down · β⁻ ↘ 1 right, 1 down · β⁺/EC ↖ 1 left, 1 up':'α: ↙ 2 left, 2 down   β⁻: ↘ 1 right, 1 down   β⁺/EC: ↖ 1 left, 1 up',w/2,h-4,C.muted,w<460?10:11,'center','alphabetic',600,'"IBM Plex Sans",sans-serif')}
 
