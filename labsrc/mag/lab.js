@@ -1426,7 +1426,7 @@ const MOT_MOD={
    x.fillStyle=C.surface||'#fff';x.beginPath();x.arc(px,py,16,0,TAU);x.fill();
    if(pol!==0)drawSymB(x,px,py,15,pol<0,col);
    else{x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();x.arc(px,py,15,0,TAU);x.stroke()}
-   x.fillStyle=col;x.font='700 14px "IBM Plex Mono",monospace';x.fillText(tag,px+(px<cx?-26:26),py);
+   x.fillStyle=col;x.font='700 14px "IBM Plex Mono",monospace';if(V.k>1)x.fillText(tag,px,py+(pol<0?-28:28));else x.fillText(tag,px+(px<cx?-26:26),py);   // Present mode: on the side without the force arrow
    if(pol!==0){
     const fl=Math.min(wide?76:48,30+q.Fside*78)*pol;
     arrow(x,px,py,px,py-fl,hot,3.6);

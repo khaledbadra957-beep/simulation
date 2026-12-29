@@ -1009,7 +1009,8 @@ function drawFlat2D(baseId,x,V,C,S,P){
   let p1x,p1y,p2x,p2y;
   if(K.scn===0){
    x.fillStyle='#214756';x.fillRect(fX+8,cy+26,fW-16,22);
-   p1x=moClamp(cx+q.x1*sc,fX+44,fX+fW-44);p2x=moClamp(cx+q.x2*sc,fX+44,fX+fW-44);p1y=cy;p2y=cy;
+   const edge=V.k>1?84:44;   // Present mode: room for the arrow inside the frame
+   p1x=moClamp(cx+q.x1*sc,fX+edge,fX+fW-edge);p2x=moClamp(cx+q.x2*sc,fX+edge,fX+fW-edge);p1y=cy;p2y=cy;
    const mid=(p1x+p2x)/2,drawS=(px,col,m,v,sd)=>{const s=moClamp(Math.cbrt(m/65),.82,1.25)*(wide?1.35:1);x.fillStyle=col;x.fillRect(px-13*s,cy-22*s,26*s,34*s);x.beginPath();x.arc(px,cy-32*s,10*s,0,TAU);x.fill();
     x.fillStyle='#e6f5f5';x.font='700 14px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText(m+' kg',sd<0?Math.min(px,mid-34):Math.max(px,mid+34),cy+44);
     if(q.after){const l=Math.sign(v)*Math.min(72,24+Math.abs(v)*18);arrow(x,px,cy-50*s,px+l,cy-50*s,col,3);x.fillText(sgn(v,2)+' m/s',moClamp(px+l/2,fX+48,fX+fW-48),cy-58*s)}};

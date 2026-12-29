@@ -166,6 +166,7 @@
       '<h3>Questions to try</h3><ol class="lg-qs">' + G.qs.slice(0, 3).map(function (q, i) { return '<li>' + esc(q) + (A[i] ? '<span class="a" hidden>' + esc(A[i]) + '</span>' : '') + '</li>'; }).join('') + '</ol>' +
       '<div class="lg-row">' + (A.length ? '<button type="button" class="lg-act" data-reveal>Reveal answers</button>' : '') + '<button type="button" class="lg-act pri" data-print="0">Print worksheet</button></div>';
   }
+  function dropEmpty(box, tag) { box.querySelectorAll(tag).forEach(function (h) { var n = h.nextElementSibling; if (n && /^(UL|OL|DIV)$/.test(n.tagName) && !n.children.length) { n.remove(); h.remove(); } }); }
   function teacherHTML() {
     return '<button type="button" class="lg-pres" id="lgPres"></button>' +
       '<h3>Learning goals: students will be able to</h3><ol class="lg-ol">' + G.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ol>' +
@@ -192,6 +193,7 @@
         '<div class="foot">' + qr + '<span>Open the lab: ' + esc(url) + '<br>Science Simulations · Mr Khaled</span></div>';
       var el = document.querySelector('.lg-print'); if (!el) { el = document.createElement('div'); el.className = 'lg-print'; document.body.appendChild(el); }
       el.innerHTML = html;
+      dropEmpty(el, 'h2'); el.querySelectorAll('h2').forEach(function (h, i) { h.textContent = h.textContent.replace(/^\d+/, i + 1); });
       try { window.print(); } catch (e) { }
     }
     if (window.QR) build();
@@ -207,7 +209,9 @@
   var back, panel, side = state.side || 'student', lastFocus;
   function presLabel() { var on = document.documentElement.classList.contains('lg-present'); var b = document.getElementById('lgPres'); if (b) b.textContent = on ? 'Present mode: on (bigger text)' : 'Present mode: off: turn on for the classroom screen'; }
   function render() {
+    ['tryThis', 'mis', 'words', 'goals', 'flow', 'qs'].forEach(function (k) { G[k] = G[k] || []; });   // a guide with a part missing still opens
     panel.querySelector('.lg-body').innerHTML = side === 'student' ? studentHTML() : teacherHTML();
+    dropEmpty(panel.querySelector('.lg-body'), 'h3');
     panel.querySelectorAll('.lg-tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.side === side)); });
     panel.querySelectorAll('.lg-list input').forEach(function (cb) {
       cb.onchange = function () { state.done = state.done || {}; state.done[cb.dataset.i] = cb.checked; save(state);
