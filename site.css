@@ -200,6 +200,14 @@ html.stage-ui :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .stage-ui .tb-btn{flex:none;display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 14px;border-radius:var(--r-ctl);border:1.5px solid var(--border-strong);background:var(--surface);color:var(--ink);font:700 14px/1 var(--body);cursor:pointer;white-space:nowrap}
 .stage-ui .tb-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--bg-subtle)}
 .stage-ui .tb-btn svg{width:18px;height:18px;flex:none}
+/* Present mode button (lab-guide.js): only on a wide screen, where Present mode makes the drawings bigger */
+.stage-ui .topbar .tb-pres{display:none}
+@media (min-width:1200px){
+ .stage-ui .topbar .tb-pres{display:inline-flex}
+ html body .topbar .tb-pres[aria-pressed="true"],html body .topbar .tb-pres[aria-pressed="true"]:hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+}
+/* the bigger words of Present mode on a small laptop: keep room for a long lab name */
+@media (min-width:1200px) and (max-width:1279px){html.lg-present body .topbar .tb-btn{padding:0 9px}}
 
 /* the screens area: exactly the space between the two bars */
 .stage-ui .screens{position:fixed;left:0;right:0;top:calc(var(--tb-h) + env(safe-area-inset-top,0px));bottom:calc(var(--bar-h) + env(safe-area-inset-bottom,0px));
