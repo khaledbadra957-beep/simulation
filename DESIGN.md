@@ -90,7 +90,7 @@ No grid paper on lab pages; a grid appears only inside a scene where it measures
 - Touch targets ≥ 44 px on touch screens.
 
 ### Present mode (the classroom screen)
-Guide > For teachers > Present mode sets `html.lg-present` and stays on in every lab. At 1920×1080: words and numbers 18 px or more, buttons and small tags 16 px or more, no page scroll.
+The **Present** button in the top bar (from 1200 px wide) and Guide > For teachers > Present mode set `html.lg-present`, and it stays on in every lab. Both use `LabPresent` in `lab-guide.js` (`on()`, `toggle()`, event `labpresent`). At 1920×1080: words and numbers 18 px or more, buttons and small tags 16 px or more, no page scroll.
 - `sim-kit.js` draws the 2D picture `V.k` times bigger (up to 1.65) on a smaller `V.w` × `V.h`. Draw with `V.w` and `V.h` as always. `V.k > 1` means Present mode is on.
 - The 14 built chemistry labs draw with `fit(canvas)` from `labsrc/core_base.js`. In Present mode it scales the drawing up to 1.8 times and gives a smaller `w` × `h`; `canvas.__k > 1` means Present mode is on. For the place of a finger use `ptIn(canvas, event)`, and for the size in drawing units use `boxIn(canvas)`: never `clientX` or `getBoundingClientRect()` alone. `parts.js` scales its marks by itself.
 - `titration-lab.html` has its own `fit`, `fitK` and Present rules in its style block.

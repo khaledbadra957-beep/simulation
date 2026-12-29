@@ -4,6 +4,21 @@
    Teachers: learning goals, a lesson flow (its length is the sum of the steps), common misconceptions, discussion questions.
    Also adds Present mode (bigger text, no intro paragraph) for the classroom screen.
    Content lives in lab-guide-text.js (GUIDES), keyed by the page's file name, and loads when the Guide button is pressed. */
+/* Present mode: one switch for the button in the top bar and the one in the guide. The choice stays on in every lab. */
+(function () {
+  'use strict';
+  if (window.LabPresent) return;
+  var root = document.documentElement, KEY = 'lg:present';
+  function isOn() { return root.classList.contains('lg-present'); }
+  function set(on) {
+    root.classList.toggle('lg-present', on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
+    window.dispatchEvent(new Event('labpresent')); window.dispatchEvent(new Event('resize'));
+  }
+  window.LabPresent = { on: isOn, toggle: function () { set(!isOn()); } };
+  try { if (localStorage.getItem(KEY) === '1') root.classList.add('lg-present'); } catch (e) {}
+})();
+
 (function () {
   'use strict';
   /* The guide text (GUIDES and ANSWERS) is in lab-guide-text.js. It loads the first time the Guide button is
@@ -152,7 +167,6 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   var state = load();
-  try { if (localStorage.getItem('lg:present') === '1') document.documentElement.classList.add('lg-present'); } catch (e) {}
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function studentHTML() {
@@ -213,7 +227,7 @@
   document.body.appendChild(btn);
 
   var back, panel, side = state.side || 'student', lastFocus;
-  function presLabel() { var on = document.documentElement.classList.contains('lg-present'); var b = document.getElementById('lgPres'); if (b) b.textContent = on ? 'Present mode: on (bigger text)' : 'Present mode: off: turn on for the classroom screen'; }
+  function presLabel() { var on = LabPresent.on(); var b = document.getElementById('lgPres'); if (b) b.textContent = on ? 'Present mode: on (bigger text)' : 'Present mode: off: turn on for the classroom screen'; }
   function render() {
     ['tryThis', 'mis', 'words', 'goals', 'flow', 'qs'].forEach(function (k) { G[k] = G[k] || []; });   // a guide with a part missing still opens
     panel.querySelector('.lg-body').innerHTML = side === 'student' ? studentHTML() : teacherHTML();
@@ -227,7 +241,7 @@
     if (rv) rv.onclick = function () { var as = panel.querySelectorAll('.lg-qs .a'), show = as.length && as[0].hidden; as.forEach(function (a) { a.hidden = !show; }); rv.textContent = show ? 'Hide answers' : 'Reveal answers'; };
     panel.querySelectorAll('[data-print]').forEach(function (b) { b.onclick = function () { printSheet(b.dataset.print === '1'); }; });
     var pb = document.getElementById('lgPres');
-    if (pb) { presLabel(); pb.onclick = function () { var on = document.documentElement.classList.toggle('lg-present'); try { localStorage.setItem('lg:present', on ? '1' : '0'); } catch (e) {} presLabel(); window.dispatchEvent(new Event('resize')); }; }
+    if (pb) { presLabel(); pb.onclick = function () { LabPresent.toggle(); presLabel(); }; }
   }
   function open() {
     lastFocus = document.activeElement;
@@ -424,6 +438,13 @@
       tourBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg><span>Tour</span>';
       tourBtn.setAttribute('aria-label', 'Take a tour of this lab');
       tb.insertBefore(tourBtn, fsB || null);
+      // Present mode: shown only on wide screens (site.css, .tb-pres)
+      var prB = document.createElement('button'); prB.type = 'button'; prB.className = 'tb-btn tb-pres'; prB.dataset.tool = 'present';
+      prB.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18M5 4v11h14V4M12 15v3M8 21l4-3 4 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
+      prB.title = 'Bigger words and drawings for the classroom screen';
+      var prL = function () { var on = LabPresent.on(); prB.setAttribute('aria-pressed', String(on)); prB.querySelector('span').textContent = on ? 'Present: on' : 'Present'; };
+      prL(); prB.onclick = LabPresent.toggle; window.addEventListener('labpresent', prL);
+      tb.insertBefore(prB, fsB || null);
     }
     function tourSteps() {
       var T = PageLang.t, vis = function (sel) { return Array.prototype.filter.call(document.querySelectorAll(sel), function (e) { var r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && !e.closest('[hidden]'); }); };
@@ -1312,7 +1333,7 @@ document.documentElement.classList.remove('lg-wait');
   'use strict';
   if (window.PageLang) return;
   var root = document.documentElement, AR = {
-    'Home': 'الرئيسية', 'Reset': 'إعادة الضبط', 'Guide': 'الدليل', 'Solve': 'حُلّ', 'Tour': 'جولة', 'Full screen': 'ملء الشاشة', 'Exit': 'خروج', 'Exit full screen': 'الخروج من ملء الشاشة', 'Dark': 'داكن', 'Light': 'فاتح',
+    'Home': 'الرئيسية', 'Reset': 'إعادة الضبط', 'Guide': 'الدليل', 'Solve': 'حُلّ', 'Tour': 'جولة', 'Present': 'وضع العرض', 'Present: on': 'وضع العرض: مفعّل', 'Bigger words and drawings for the classroom screen': 'كلمات ورسوم أكبر لشاشة الصف', 'Full screen': 'ملء الشاشة', 'Exit': 'خروج', 'Exit full screen': 'الخروج من ملء الشاشة', 'Dark': 'داكن', 'Light': 'فاتح',
     'Dark mode': 'الوضع الداكن', 'Light mode': 'الوضع الفاتح', 'Screens': 'الشاشات', 'Home screen': 'الشاشة الرئيسية', 'Lab guide': 'دليل المختبر', 'Take a tour of this lab': 'جولة في هذا المختبر', 'All simulations': 'جميع المختبرات',
     '← All simulations': '→ جميع المختبرات', 'Solve any exercise': 'حُلّ أي تمرين', 'Solve any exercise / حُلّ أي تمرين': 'حُلّ أي تمرين',
     'New to this lab?': 'هل هذا المختبر جديد عليك؟', 'A 30-second tour shows what each part does.': 'جولة من 30 ثانية تعرّفك بكل جزء.', 'Show me': 'أرني', 'No thanks': 'لا، شكرًا', 'Take the tour?': 'هل تريد الجولة؟',
