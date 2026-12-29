@@ -903,7 +903,7 @@ html.stage-ui body .opts .btn{line-height:1.3;padding-block:8px}
 /* A phone held sideways: the whole drawing fits between the top bar and the bottom bar.
    Before, some drawings were up to five times taller than the screen. */
 @media (max-width:860px) and (max-height:500px) and (orientation:landscape){
- html{--low-scene:max(228px,calc(100dvh - var(--tb-h) - var(--bar-h) - 20px))}
+ html{--low-free:calc(100dvh - var(--tb-h) - var(--bar-h));--low-scene:max(228px,calc(var(--low-free) - 20px));--low-own:max(200px,min(228px,var(--low-free)),calc(var(--low-free) - 20px))}
  /* these have a line of words above the drawing */
  html body .screens :is(.lesson-board,.gwell,.scene.two,.screen:has(.cvbox)){--low-scene:max(200px,calc(100dvh - var(--tb-h) - var(--bar-h) - 72px))}
  html body .screens .sk-wrap:not(.sk-expanded,.lab-wide) .scene,
@@ -920,6 +920,18 @@ html.stage-ui body .opts .btn{line-height:1.3;padding-block:8px}
  html.stage-ui .screens .scene.two.two{grid-template-columns:repeat(2,minmax(0,1fr));height:var(--low-scene)}
  html.stage-ui .screens .scene.vessels{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);height:auto;min-height:0;aspect-ratio:auto}
  html.stage-ui .screens .gwell canvas{aspect-ratio:auto;height:var(--low-scene)}
+ /* labs with a drawing of their own: --low-own is never taller than the free space. The story labs keep --low-scene: their labels touch when it gets smaller */
+ html.stage-ui .dock .graph.graph{height:var(--low-own)}
+ html.stage-ui .half .cv.cv{height:calc(var(--low-scene) - 46px)}
+ html.stage-ui .half .gauge.gauge{height:92px}
+ html body .screens .screen:not(.lab-wide) .scene>svg.apparatus.apparatus{max-height:var(--low-own)}
+ html body .screens .screen:not(.fs) svg.mol.mol{max-height:var(--low-own)}
+ html body #p-ex canvas#eg.stage,html body #p-race .scene.scene,html body #p-practical:not(.lab-wide)>#pr-kit .scene.scene{height:var(--low-own);min-height:0;max-height:none;aspect-ratio:auto}
+ html body .gl-active:is(.screen,#_) .gl-layout.gl-layout{height:auto;min-height:0;grid-template-rows:auto var(--low-own) auto auto}
+ /* equilibrium table: the bars beside the words, above the step buttons */
+ html body .screens .sheet .two.two:has(>.col>:is(#bars,#cBars)){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ html body .screens .sheet .two :is(#bars,#cBars){max-height:calc(var(--low-free) - 60px)}
+ html body .screens .sheet .two :is(#bars,#cBars) text{font-size:17px}
 }
 
 /* Present mode (Guide > For teachers): the classroom screen, read from the back of the class.

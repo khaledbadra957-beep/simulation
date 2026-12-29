@@ -452,7 +452,7 @@ function stage(id, sizer){
   if (window.ResizeObserver) new ResizeObserver(function(){ s.fit(); }).observe(cv); else window.addEventListener('resize', s.fit);
   stages.push(s); return s;
 }
-function ratio(r, minH){ return function(w){ return Math.max(minH || 0, w * r); }; }
+function ratio(r, minH){ return function(w){ var h = Math.max(minH || 0, w * r); return innerHeight <= 500 && innerWidth > innerHeight && innerWidth <= 860 ? Math.min(h, Math.max(190, innerHeight - 130)) : h; }; } // a phone held sideways: the graph fits between the bars
 var WIDE = 700;   // wide enough for the graphs to float beside the orbit
 function clear(s){ s.ctx.clearRect(0, 0, s.W, s.H); }
 function dot(c, x, y, r, col){ c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = col; c.fill(); }
