@@ -481,7 +481,7 @@ function fit(c){const r=c.getBoundingClientRect();const d=window.devicePixelRati
  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w,h}}
 /* the benches are drawn in units that grow with the screen, so a smartboard shows bigger glassware and labels */
 let TXT=12,BIG=false;
-function fitK(c,W,H){const f=fit(c),k=Math.max(1,Math.min(2.2,f.w/W,f.h/H));f.x.scale(k,k);BIG=document.documentElement.classList.contains('lg-present')&&innerWidth>=1200;TXT=BIG?Math.max(12,Math.min(14,18/k)):12;/* Present mode: words of 18 px */return {x:f.x,w:f.w/k,h:f.h/k,k}}
+function fitK(c,W,H,low=0){const f=fit(c);let k=Math.max(1,Math.min(2.2,f.w/W,f.h/H));if(f.h<low)k=Math.max(.6,f.h/low);/* low: a phone held sideways. The whole set-up gets smaller, the words do not */f.x.scale(k,k);BIG=document.documentElement.classList.contains('lg-present')&&innerWidth>=1200;TXT=BIG?Math.max(12,Math.min(14,18/k)):k<1?11.5/k:12;/* Present mode: words of 18 px */return {x:f.x,w:f.w/k,h:f.h/k,k}}
 const scaled=(L,k)=>{k=k||1;return L.map(p=>Object.assign(p,p.x==null?{}:{x:p.x*k,y:p.y*k},p.boxes?{boxes:p.boxes.map(b=>b.map(v=>v*k))}:{},p.spot?{spot:p.spot.map(v=>v*k)}:{}))};
 function txt(x,s,a,b,col,size=12,align='left',base='alphabetic',wt=500){x.fillStyle=col;x.font=`${wt} ${Math.max(TXT,size)}px "IBM Plex Mono",monospace`;x.textAlign=align;x.textBaseline=base;x.fillText(s,a,b)}
 function rgba(rgb,a){return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`}
@@ -735,14 +735,14 @@ $('#cSol').onclick=()=>{const r=tt.rx,ve=Veq();const el=$('#cSolTxt');el.hidden=
  :`${r.rule}\nTrue V_E = ${fx(ve,2)} mL (your concordant trials should agree)\nCₐ = ${r.z===2?'C_b × V_E / (2 × Vₐ)':'C_b × V_E / Vₐ'} = ${r.Cb} × ${fx(ve,2)} / ${r.z===2?'(2 × '+r.Va+')':r.Va} = ${(r.Cb*ve/(r.z*r.Va)).toPrecision(3)} mol/L`};
 const TG={};
 const SU=id=>!window.__su||window.__su.has(id);
-function drawTit(){if(tab!=='tit'||!$('#tcv').clientWidth)return;const c=$('#tcv');const {x,w,h,k}=fitK(c,900,430);x.clearRect(0,0,w,h);const base=h-24;const r=tt.rx;LabViz.bench(x,w,h,base);
+function drawTit(){if(tab!=='tit'||!$('#tcv').clientWidth)return;const c=$('#tcv');const {x,w,h,k}=fitK(c,900,430,320);x.clearRect(0,0,w,h);const base=h-24;const r=tt.rx;LabViz.bench(x,w,h,base);
  const SUa=!!(window.__su&&window.__su.active),SUd=SUa&&SU('flask')&&SU('fill')&&SU('burette')&&SU('stirbar');
  // stand (Set it up: only the pieces already placed are drawn)
  if(SU('clamp'))LabViz.stand(x,w*.16+3,20,base,w*.3,91,w*.42);else if(SU('stand'))LabViz.stand(x,w*.16+3,20,base,w*.3);
  // burette
  const bx=w*.42,top=40,len=base-200,bw=16;const fa=window.__su?window.__su.age('fill'):Infinity,ff=fa<0?0:Math.min(1,fa/900);const level=top+len*((tt.init+tt.Vb)/50)+(1-ff)*len*(1-(tt.init+tt.Vb)/50);
  const tcol=r.type==='rx'?'rgba(140,30,150,.85)':'rgba(190,215,240,.55)';
- if(SU('burette')){LabViz.glass(x,x=>{x.beginPath();x.rect(bx-bw/2,top,bw,len)},{left:bx-bw/2,right:bx+bw/2,top,bottom:top+len,liquidY:level,liquid:tcol,shadow:false});x.strokeStyle=C.ink;x.lineWidth=1;for(let v=0;v<=50;v+=1){const y=top+len*v/50;const L=v%5===0?8:4;x.beginPath();x.moveTo(bx+bw/2-L,y);x.lineTo(bx+bw/2,y);x.stroke();if(v%(len<40?50:len<66?25:10)===0)txt(x,String(v),bx+bw/2+4,y+4,C.muted,10)}}
+ if(SU('burette')){LabViz.glass(x,x=>{x.beginPath();x.rect(bx-bw/2,top,bw,len)},{left:bx-bw/2,right:bx+bw/2,top,bottom:top+len,liquidY:level,liquid:tcol,shadow:false});x.strokeStyle=C.ink;x.lineWidth=1;for(let v=0;v<=50;v+=1){const y=top+len*v/50;const L=v%5===0?8:4;x.beginPath();x.moveTo(bx+bw/2-L,y);x.lineTo(bx+bw/2,y);x.stroke();if(v%(len<40?50:len<66||k<1?25:10)===0)txt(x,String(v),bx+bw/2+4,y+4,C.muted,10)}}
  // stopcock + tip
  {const sy=top+len;if(SU('burette')){LabViz.glass(x,x=>{x.beginPath();x.moveTo(bx-3.5,sy);x.lineTo(bx-3.5,sy+26);x.lineTo(bx-1.2,sy+40);x.lineTo(bx+1.2,sy+40);x.lineTo(bx+3.5,sy+26);x.lineTo(bx+3.5,sy);x.closePath()},{left:bx-3.5,right:bx+3.5,top:sy,bottom:sy+40,liquidY:SU('fill')&&ff>=1?sy:sy+40,liquid:tcol,shadow:false,base:false});
   const bg=x.createLinearGradient(0,sy+6,0,sy+18);bg.addColorStop(0,'#FFFFFF');bg.addColorStop(1,'#C9D2D8');x.fillStyle=bg;LabViz.rr(x,bx-10,sy+6,20,12,4);x.fill();x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=1;x.stroke();
@@ -774,7 +774,7 @@ function drawTit(){if(tab!=='tit'||!$('#tcv').clientWidth)return;const c=$('#tcv
  // pH meter
  if(r.type==='ab'&&$('#cMeter').checked){const pv=pHof(tt.Vb),mx0=w*.025,mw=Math.max(96,w*.15),my0=base-96,ftop=fbase-s*1.6,p0=[fxp-15,ftop-62],p1=[fxp-5,fbase-26];TG.meter=[mx0,my0,mw];TG.probe=[p0,p1];
   LabViz.contact(x,mx0+mw/2,base,mw*.6);const mg=x.createLinearGradient(0,my0,0,base);mg.addColorStop(0,'#3A444A');mg.addColorStop(1,'#1E2428');x.fillStyle=mg;LabViz.rr(x,mx0,my0,mw,96,8);x.fill();
-  LabViz.lcd(x,mx0+8,my0+12,mw-16,30,fx(pv,2),{unit:'pH'});x.fillStyle='#9AA3AA';x.font=`600 ${BIG?TXT:9}px "IBM Plex Mono",monospace`;x.textAlign='center';x.fillText('pH METER',mx0+mw/2,my0+60);
+  LabViz.lcd(x,mx0+8,my0+12,mw-16,30,fx(pv,2),{unit:'pH'});x.fillStyle='#9AA3AA';x.font=`600 ${BIG||k<1?TXT:9}px "IBM Plex Mono",monospace`;x.textAlign='center';x.fillText('pH METER',mx0+mw/2,my0+60);
   for(let k=0;k<3;k++){x.fillStyle=k===0?'#4FB3D9':'#5B666C';LabViz.rr(x,mx0+10+k*(mw-20)/3,my0+68,(mw-20)/3-6,14,3);x.fill()}
   x.strokeStyle='#1A1F22';x.lineWidth=3.5;x.lineCap='round';x.beginPath();x.moveTo(mx0+mw,my0+20);x.bezierCurveTo(mx0+mw+60,my0-40,p0[0]-50,p0[1]-50,p0[0],p0[1]-12);x.stroke();x.lineCap='butt';
   x.save();x.translate(p0[0],p0[1]);x.rotate(Math.atan2(p1[1]-p0[1],p1[0]-p0[0])-Math.PI/2);const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);x.fillStyle='#1F2529';LabViz.rr(x,-4,-14,8,16,2);x.fill();
