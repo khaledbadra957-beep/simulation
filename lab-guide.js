@@ -1,7 +1,7 @@
 /* Lab Guide — one shared helper for every simulation on the site.
    Adds a "Guide" button that opens a panel with two sides:
    Students: the big idea, a "Try this" checklist (ticks are remembered on this device), words to know.
-   Teachers: learning goals, a 15-minute lesson flow, common misconceptions, discussion questions.
+   Teachers: learning goals, a lesson flow (its length is the sum of the steps), common misconceptions, discussion questions.
    Also adds Present mode (bigger text, no intro paragraph) for the classroom screen.
    Content lives in lab-guide-text.js (GUIDES), keyed by the page's file name, and loads when the Guide button is pressed. */
 (function () {
@@ -167,10 +167,16 @@
       '<div class="lg-row">' + (A.length ? '<button type="button" class="lg-act" data-reveal>Reveal answers</button>' : '') + '<button type="button" class="lg-act pri" data-print="0">Print worksheet</button></div>';
   }
   function dropEmpty(box, tag) { box.querySelectorAll(tag).forEach(function (h) { var n = h.nextElementSibling; if (n && /^(UL|OL|DIV)$/.test(n.tagName) && !n.children.length) { n.remove(); h.remove(); } }); }
+  // the length of the lesson is the sum of its steps; steps without minutes give no length
+  function lessonTitle(flow) {
+    var min = 0;
+    for (var i = 0; i < flow.length; i++) { var m = /^(\d+) min$/.exec(flow[i][0]); if (!m) return 'Lesson steps'; min += +m[1]; }
+    return min + '-minute lesson';
+  }
   function teacherHTML() {
     return '<button type="button" class="lg-pres" id="lgPres"></button>' +
       '<h3>Learning goals: students will be able to</h3><ol class="lg-ol">' + G.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ol>' +
-      '<h3>15-minute lesson</h3><ul class="lg-flow">' + G.flow.map(function (f) { return '<li><span class="t">' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b><span>' + esc(f[2]) + '</span></li>'; }).join('') + '</ul>' +
+      '<h3>' + lessonTitle(G.flow) + '</h3><ul class="lg-flow">' + G.flow.map(function (f) { return '<li><span class="t">' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b><span>' + esc(f[2]) + '</span></li>'; }).join('') + '</ul>' +
       '<h3>Common misconceptions</h3><ul class="lg-mis">' + G.mis.map(function (m) { return '<li>“' + esc(m[0]) + '”<small>How the lab shows it: ' + esc(m[1]) + '</small></li>'; }).join('') + '</ul>' +
       '<h3>Discussion questions</h3><ol class="lg-qs">' + G.qs.map(function (q, i) { return '<li>' + esc(q) + (A[i] ? '<span class="a">' + esc(A[i]) + '</span>' : '') + '</li>'; }).join('') + '</ol>' +
       '<div class="lg-row"><button type="button" class="lg-act pri" data-print="0">Print worksheet</button>' + (A.length ? '<button type="button" class="lg-act" data-print="1">Print answer key</button>' : '') + '</div>';
