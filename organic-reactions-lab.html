@@ -277,7 +277,12 @@ $('#fsBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.e
 document.addEventListener('fullscreenchange',()=>{$('#fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen';setTimeout(drawAll,60)});
 function segPick(btn){btn.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===btn))}
 function fit(c){const r=c.getBoundingClientRect();const d=window.devicePixelRatio||1;const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
- if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w,h}}
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');k=presK(w,h);x.setTransform(d*k,0,0,d*k,0,0);c.__k=k;return {x,w:w/k,h:h/k,k}}
+// Present mode (classroom screen): draw up to 1.8 times bigger, but keep room for the wide layout. 10 px words become 18 px.
+function presK(w,h){return document.documentElement.classList.contains('lg-present')&&innerWidth>=1200?Math.max(1,Math.min(1.8,w/780,h/160)):1}
+function boxIn(c){const r=c.getBoundingClientRect(),k=c.__k||1;return {width:r.width/k,height:r.height/k}}
+// where the pointer is, in the units of the drawing
+function ptIn(c,e){const r=c.getBoundingClientRect(),k=c.__k||1;return [(e.clientX-r.left)/k,(e.clientY-r.top)/k]}
 function txt(x,s,a,b,col,size=12,align='left',base='alphabetic',wt=500,fam='"IBM Plex Mono",monospace'){x.fillStyle=col;x.font=`${wt} ${size}px ${fam}`;x.textAlign=align;x.textBaseline=base;x.fillText(s,a,b)}
 const go=id=>{const b=document.querySelector('.lg-nav [data-ph="'+id+'"]');if(b&&root.getAttribute('data-screen')!==id)b.click();else{const t=LAB.screens.find(s=>s.id===id);if(t){const tb=document.querySelector('.tab[data-tab="'+t.tab+'"]');if(tb&&tab!==t.tab)tb.click()}}};
 
@@ -433,7 +438,7 @@ function drawAll(){if(!C.ink)readColors();if(tab==='rx')drawRC();if(tab==='poly'
 addEventListener('resize',drawAll);
 function loop(t){if(tab==='rx'&&OR.anim){OR.t=Math.min(1,(t-OR.anim)/700);if(OR.t>=1){OR.anim=null;orUI()}else drawRC()}
  if(tab==='poly'){if(PL.auto&&t-(loop.a||0)>500){loop.a=t;if(PL.n<40){PL.n++;PL.anim=t;plUI()}else{PL.auto=false;$('#pAuto').textContent='Grow it'}}if(PL.anim&&t-PL.anim<700)drawPC()}requestAnimationFrame(loop)}
-if(window.LabParts){window.__lp=LabParts.attach({key:'orgrx',wrap:$('#rc').parentElement,stage:$('#rc'),bar:$('#rBar'),max:2,parts:()=>{const G=RG;if(!G)return [];const c=$('#rc').getBoundingClientRect();return [
+if(window.LabParts){window.__lp=LabParts.attach({key:'orgrx',wrap:$('#rc').parentElement,stage:$('#rc'),bar:$('#rBar'),max:2,parts:()=>{const G=RG;if(!G)return [];const c=boxIn($('#rc'));return [
  {id:'arrow',name:'Reaction arrow and conditions',what:'The reagent or catalyst and conditions (UV light, heat, acid) are written on the arrow.',hint:'The arrow in the middle.',q:'Where are the conditions written?',x:c.width/2,y:G.cy-10,boxes:[[c.width*.3,G.cy-40,c.width*.7,G.cy+16]]},
  {id:'col',name:'Coloured atoms',what:'In the products, the atoms or bonds that changed are coloured.',hint:'Look for the coloured parts after React.',q:'Which atoms changed?',x:c.width*.78,y:G.cy,boxes:[[c.width*.55,G.cy-80,c.width-10,G.cy+80]]}]}})}
 readColors();orUI();plUI();setExK('rx');nextQ();themeLabel();requestAnimationFrame(loop);

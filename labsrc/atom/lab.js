@@ -57,7 +57,7 @@ function setTrailText(el,s){
 }
 function fsActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 function lpData(){
- const c=$('#rc').getBoundingClientRect();
+ const c=boxIn($('#rc'));
  return LP_TXT.map((p,i)=>({
   id:p[0],name:ar()?p[2]:p[1],what:ar()?p[4]:p[3],hint:ar()?p[6]:p[5],q:ar()?p[8]:p[7],
   x:i===0?24:c.width*.55,y:i===0?c.height/2:c.height*.5,

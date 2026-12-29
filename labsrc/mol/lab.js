@@ -134,7 +134,7 @@ const GEN=[
 function drawAll(){if(!C.ink)readColors();if(tab==='lewis')drawLC();if(tab==='shape')drawSC()}
 addEventListener('resize',drawAll);let lastF=0;
 function loop(t){const dt=Math.min(.05,(t-(lastF||t))/1000);lastF=t;if(tab==='shape'&&SH.rot&&!SH.drag){SH.ay+=dt*.45;drawSC()}requestAnimationFrame(loop)}
-if(window.LabParts){window.__lp=LabParts.attach({key:'molecules',wrap:$('#lc').parentElement,stage:$('#lc'),bar:$('#lBar'),max:3,parts:()=>{const G=LG;if(!G)return [];const c=$('#lc').getBoundingClientRect();return [
+if(window.LabParts){window.__lp=LabParts.attach({key:'molecules',wrap:$('#lc').parentElement,stage:$('#lc'),bar:$('#lBar'),max:3,parts:()=>{const G=LG;if(!G)return [];const c=boxIn($('#lc'));return [
  {id:'cen',name:'Central atom',what:'The atom in the middle: the one with the least attraction for shared electrons. Hydrogen is never central.',hint:'The atom joined to all the others.',q:'Which atom is in the centre?',x:G.cx,y:G.cy,boxes:[[G.cx-30,G.cy-30,G.cx+30,G.cy+30]]},
  {id:'bond',name:'Bonding pair',what:'A shared pair of electrons, drawn as a line. A double bond is two lines (one sigma + one pi bond).',hint:'The lines between atoms.',q:'What does a line stand for?',x:G.cx+G.L*.5,y:G.cy,boxes:[[G.cx-G.L,G.cy-G.L,G.cx+G.L,G.cy+G.L]]},
  {id:'count',name:'Electron count',what:'All the valence electrons must be used, no more and no fewer.',hint:'The bar at the bottom.',q:'How many electrons have you used?',x:c.width/2,y:c.height-28,boxes:[[c.width/2-210,c.height-50,c.width/2+210,c.height-16]]}]}})}

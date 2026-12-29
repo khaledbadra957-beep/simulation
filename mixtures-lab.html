@@ -306,7 +306,12 @@ $('#fsBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.e
 document.addEventListener('fullscreenchange',()=>{$('#fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen';setTimeout(drawAll,60)});
 function segPick(btn){btn.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===btn))}
 function fit(c){const r=c.getBoundingClientRect();const d=window.devicePixelRatio||1;const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
- if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w,h}}
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');k=presK(w,h);x.setTransform(d*k,0,0,d*k,0,0);c.__k=k;return {x,w:w/k,h:h/k,k}}
+// Present mode (classroom screen): draw up to 1.8 times bigger, but keep room for the wide layout. 10 px words become 18 px.
+function presK(w,h){return document.documentElement.classList.contains('lg-present')&&innerWidth>=1200?Math.max(1,Math.min(1.8,w/780,h/160)):1}
+function boxIn(c){const r=c.getBoundingClientRect(),k=c.__k||1;return {width:r.width/k,height:r.height/k}}
+// where the pointer is, in the units of the drawing
+function ptIn(c,e){const r=c.getBoundingClientRect(),k=c.__k||1;return [(e.clientX-r.left)/k,(e.clientY-r.top)/k]}
 function txt(x,s,a,b,col,size=12,align='left',base='alphabetic',wt=500,fam='"IBM Plex Mono",monospace'){x.fillStyle=col;x.font=`${wt} ${size}px ${fam}`;x.textAlign=align;x.textBaseline=base;x.fillText(s,a,b)}
 const go=id=>{const b=document.querySelector('.lg-nav [data-ph="'+id+'"]');if(b&&root.getAttribute('data-screen')!==id)b.click();else{const t=LAB.screens.find(s=>s.id===id);if(t){const tb=document.querySelector('.tab[data-tab="'+t.tab+'"]');if(tb&&tab!==t.tab)tb.click()}}};
 
@@ -377,7 +382,7 @@ function setTrailText(el,s){
 function fsActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 function lpData(){
  const G=SG;if(!G)return [];
- const c=$('#sc').getBoundingClientRect();
+ const c=boxIn($('#sc'));
  return LP_TXT.map((p,i)=>({
   id:p[0],name:ar()?p[2]:p[1],what:ar()?p[4]:p[3],hint:ar()?p[6]:p[5],q:ar()?p[8]:p[7],
   x:i===0?G.cx:c.width*.85,y:i===0?G.base-G.bh/2:c.height*.3,
@@ -706,7 +711,7 @@ function drawCC(){const c=$('#cc');if(!c.offsetParent)return;const {x:X,w,h}=fit
   ds.forEach(d=>{const y=start-(start-sf_)*DYES[d][1];X.fillStyle=alpha(DYES[d][0],.85);X.beginPath();X.ellipse(x,y,9,6+CH.t*2,0,0,7);X.fill();CH.spots.push({x,y,ink:n,col:{y:'yellow',r:'red',b:'blue',g:'green',p:'purple'}[d],d:(start-y)/cm,f:(start-sf_)/cm})})});
  if(CH.sel&&CH.t>=1){const s=CH.sel,x=s.x+22;X.strokeStyle=C.ink;X.lineWidth=1.5;X.beginPath();X.moveTo(x,start);X.lineTo(x,s.y);X.moveTo(x-4,s.y);X.lineTo(x+4,s.y);X.moveTo(x-4,start);X.lineTo(x+4,start);X.stroke();txtD(X,fx(s.d,1)+' cm',x+6,(start+s.y)/2,C.ink,11,'left','alphabetic',700);
   X.strokeStyle=C.fill;X.beginPath();X.moveTo(px+12,start);X.lineTo(px+12,sf_);X.stroke();txtD(X,fx(s.f,1)+' cm',px+16,(start+sf_)/2,C.fill,11,'left','alphabetic',700)}}
-$('#cc').addEventListener('click',e=>{if(CH.t<1)return;const r=$('#cc').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=20;CH.spots.forEach(s=>{const d=Math.hypot(s.x-x,s.y-y);if(d<bd){bd=d;best=s}});if(best){CH.sel=best;chUI()}});
+$('#cc').addEventListener('click',e=>{if(CH.t<1)return;const [x,y]=ptIn($('#cc'),e);let best=null,bd=20;CH.spots.forEach(s=>{const d=Math.hypot(s.x-x,s.y-y);if(d<bd){bd=d;best=s}});if(best){CH.sel=best;chUI()}});
 
 /* =========================================================
    EXERCISE

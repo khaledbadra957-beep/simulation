@@ -128,7 +128,7 @@ function drawAll(){if(!C.ink)readColors();if(tab==='rx')drawRC();if(tab==='poly'
 addEventListener('resize',drawAll);
 function loop(t){if(tab==='rx'&&OR.anim){OR.t=Math.min(1,(t-OR.anim)/700);if(OR.t>=1){OR.anim=null;orUI()}else drawRC()}
  if(tab==='poly'){if(PL.auto&&t-(loop.a||0)>500){loop.a=t;if(PL.n<40){PL.n++;PL.anim=t;plUI()}else{PL.auto=false;$('#pAuto').textContent='Grow it'}}if(PL.anim&&t-PL.anim<700)drawPC()}requestAnimationFrame(loop)}
-if(window.LabParts){window.__lp=LabParts.attach({key:'orgrx',wrap:$('#rc').parentElement,stage:$('#rc'),bar:$('#rBar'),max:2,parts:()=>{const G=RG;if(!G)return [];const c=$('#rc').getBoundingClientRect();return [
+if(window.LabParts){window.__lp=LabParts.attach({key:'orgrx',wrap:$('#rc').parentElement,stage:$('#rc'),bar:$('#rBar'),max:2,parts:()=>{const G=RG;if(!G)return [];const c=boxIn($('#rc'));return [
  {id:'arrow',name:'Reaction arrow and conditions',what:'The reagent or catalyst and conditions (UV light, heat, acid) are written on the arrow.',hint:'The arrow in the middle.',q:'Where are the conditions written?',x:c.width/2,y:G.cy-10,boxes:[[c.width*.3,G.cy-40,c.width*.7,G.cy+16]]},
  {id:'col',name:'Coloured atoms',what:'In the products, the atoms or bonds that changed are coloured.',hint:'Look for the coloured parts after React.',q:'Which atoms changed?',x:c.width*.78,y:G.cy,boxes:[[c.width*.55,G.cy-80,c.width-10,G.cy+80]]}]}})}
 readColors();orUI();plUI();setExK('rx');nextQ();themeLabel();requestAnimationFrame(loop);

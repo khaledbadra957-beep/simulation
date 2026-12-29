@@ -53,7 +53,7 @@ window.siteBest = siteBest;
     function list() {
       var wr = wrap.getBoundingClientRect();
       return (o.parts() || []).filter(function (p) { return p.show !== false; }).map(function (p) {
-        if (!p.el) return p;
+        if (!p.el) return scaled(p);
         var els = typeof p.el === 'function' ? p.el() : wrap.querySelectorAll(p.el); if (!els) return null; if (els.nodeType) els = [els];
         var boxes = []; Array.prototype.forEach.call(els, function (e) { var r = e.getBoundingClientRect(); var bx = [Math.max(0, r.left - wr.left), Math.max(0, r.top - wr.top), Math.min(wr.width, r.right - wr.left), Math.min(wr.height, r.bottom - wr.top)]; if (bx[2] - bx[0] > 1 && bx[3] - bx[1] > 1) boxes.push(bx); });   // only the part you can see (tables that scroll sideways)
         if (!boxes.length) return null; var q = {}; for (var k in p) q[k] = p[k]; q.boxes = boxes; var b = boxOf(q), pos = p.pos || 'l', W = wrap.clientWidth;
@@ -62,6 +62,8 @@ window.siteBest = siteBest;
         if (p.dx) q.x += p.dx; if (p.dy) q.y += p.dy; return q;
       }).filter(Boolean);
     }
+    /* Present mode draws the canvas bigger (stage.__k); the lab gives the places in the units of the drawing */
+    function scaled(p) { var k = (o.stage && o.stage.__k) || 1; if (k === 1) return p; var q = {}; for (var i in p) q[i] = p[i]; q.x = p.x * k; q.y = p.y * k; q.boxes = p.boxes.map(function (b) { return b.map(function (v) { return v * k; }); }); return q; }
     function boxOf(p) { var b = p.boxes[0].slice(); p.boxes.forEach(function (q) { b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[2]); b[3] = Math.max(b[3], q[3]); }); return b; }
     function showHi(p, cls) { if (!p) { hi.hidden = true; return; } var b = boxOf(p), pad = 4; hi.hidden = false; hi.className = 'lp-hi' + (cls ? ' ' + cls : ''); hi.style.left = (b[0] - pad) + 'px'; hi.style.top = (b[1] - pad) + 'px'; hi.style.width = (b[2] - b[0] + 2 * pad) + 'px'; hi.style.height = (b[3] - b[1] + 2 * pad) + 'px'; }
     function place() {

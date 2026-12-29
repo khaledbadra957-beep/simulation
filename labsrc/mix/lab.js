@@ -43,7 +43,7 @@ function setTrailText(el,s){
 function fsActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 function lpData(){
  const G=SG;if(!G)return [];
- const c=$('#sc').getBoundingClientRect();
+ const c=boxIn($('#sc'));
  return LP_TXT.map((p,i)=>({
   id:p[0],name:ar()?p[2]:p[1],what:ar()?p[4]:p[3],hint:ar()?p[6]:p[5],q:ar()?p[8]:p[7],
   x:i===0?G.cx:c.width*.85,y:i===0?G.base-G.bh/2:c.height*.3,
@@ -372,7 +372,7 @@ function drawCC(){const c=$('#cc');if(!c.offsetParent)return;const {x:X,w,h}=fit
   ds.forEach(d=>{const y=start-(start-sf_)*DYES[d][1];X.fillStyle=alpha(DYES[d][0],.85);X.beginPath();X.ellipse(x,y,9,6+CH.t*2,0,0,7);X.fill();CH.spots.push({x,y,ink:n,col:{y:'yellow',r:'red',b:'blue',g:'green',p:'purple'}[d],d:(start-y)/cm,f:(start-sf_)/cm})})});
  if(CH.sel&&CH.t>=1){const s=CH.sel,x=s.x+22;X.strokeStyle=C.ink;X.lineWidth=1.5;X.beginPath();X.moveTo(x,start);X.lineTo(x,s.y);X.moveTo(x-4,s.y);X.lineTo(x+4,s.y);X.moveTo(x-4,start);X.lineTo(x+4,start);X.stroke();txtD(X,fx(s.d,1)+' cm',x+6,(start+s.y)/2,C.ink,11,'left','alphabetic',700);
   X.strokeStyle=C.fill;X.beginPath();X.moveTo(px+12,start);X.lineTo(px+12,sf_);X.stroke();txtD(X,fx(s.f,1)+' cm',px+16,(start+sf_)/2,C.fill,11,'left','alphabetic',700)}}
-$('#cc').addEventListener('click',e=>{if(CH.t<1)return;const r=$('#cc').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=20;CH.spots.forEach(s=>{const d=Math.hypot(s.x-x,s.y-y);if(d<bd){bd=d;best=s}});if(best){CH.sel=best;chUI()}});
+$('#cc').addEventListener('click',e=>{if(CH.t<1)return;const [x,y]=ptIn($('#cc'),e);let best=null,bd=20;CH.spots.forEach(s=>{const d=Math.hypot(s.x-x,s.y-y);if(d<bd){bd=d;best=s}});if(best){CH.sel=best;chUI()}});
 
 /* =========================================================
    EXERCISE

@@ -55,7 +55,7 @@ function setTrailText(el,s){
 function fsActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 function lpData(){
  const G=IG;if(!G)return [];
- const c=$('#ic').getBoundingClientRect(),w=c.width,h=c.height;
+ const c=boxIn($('#ic')),w=c.width,h=c.height;
  const coords=[[G.x0,G.rowY,[[G.x0-G.R-20,G.rowY-G.R-20,G.x0+G.R+20,G.rowY+G.R+20]]],[w/2,G.rowY-G.R-12,[[20,G.rowY-G.R-24,w-20,G.rowY+G.R+20]]],[w/2,h*.66+20,[[30,h*.66-20,w-30,h*.66+80]]]];
  return LP_TXT.map((p,i)=>({
   id:p[0],name:ar()?p[2]:p[1],what:ar()?p[4]:p[3],hint:ar()?p[6]:p[5],q:ar()?p[8]:p[7],

@@ -91,7 +91,7 @@ function drawPair(X,x0,y0,w,h,s){const cx=x0+w/2,cy=y0+h/2,k=s[4],r=Math.min(w*.
  X.setLineDash(k==='h'?[4,3]:[2,4]);X.strokeStyle=iCol(k);X.lineWidth=k==='h'?3.5:k==='p'?2.5:1.6;X.beginPath();X.moveTo(cx-dx+r,cy);X.lineTo(cx+dx-r,cy);X.stroke();X.setLineDash([]);
  txt(X,FN[k]+(k==='d'?' (temporary dipoles)':''),cx,cy+r+28,iCol(k),13,'center','alphabetic',700,'"IBM Plex Sans",sans-serif');
  txt(X,k==='h'?'strongest':k==='p'?'medium':'weakest for small molecules',cx,cy+r+46,C.muted,11.5,'center','alphabetic',500,'"IBM Plex Sans",sans-serif')}
-$('#ic').addEventListener('click',e=>{const r=$('#ic').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;I.bars.forEach((b,i)=>{if(x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]){I.sel=i;iUI()}})});
+$('#ic').addEventListener('click',e=>{const [x,y]=ptIn($('#ic'),e);I.bars.forEach((b,i)=>{if(x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]){I.sel=i;iUI()}})});
 
 /* =========================================================
    PHASE DIAGRAMS
@@ -118,7 +118,7 @@ $('#pP').addEventListener('input',e=>{PH.anim=null;setPT(PH.T,Math.pow(10,PR[0]+
 $$('[data-sub]').forEach(b=>b.onclick=()=>{PH.sub=b.dataset.sub;segPick(b);PH.anim=null;setPT(PH.sub==='w'?298:298,101.325)});
 $('#pPath').onclick=()=>{const d=SUB[PH.sub];PH.anim={t:0,seen:[]};setPT(d.Tr[0]+5,101.325)};
 let PG=null;
-function drawPC(){const c=$('#pc');if(!c.offsetParent)return;const {x:X,w,h}=fit(c);X.clearRect(0,0,w,h);const d=SUB[PH.sub],wide=w>760;
+function drawPC(){const c=$('#pc');if(!c.offsetParent)return;const {x:X,w,h,k}=fit(c);X.clearRect(0,0,w,h);const d=SUB[PH.sub],wide=w>760;
  const L=70,R=wide?210:16,T=18,B=40,pw=w-L-R,ph=h-T-B,sx=t=>L+(t-d.Tr[0])/(d.Tr[1]-d.Tr[0])*pw,sy=P=>T+ph-(Math.log10(P)-PR[0])/(PR[1]-PR[0])*ph,Pmin=Math.pow(10,PR[0]),Pmax=Math.pow(10,PR[1]);PG={sx,sy,L,T,pw,ph,d};
  X.save();X.beginPath();X.rect(L,T,pw,ph);X.clip();
  X.fillStyle=alpha(C.gas,.13);X.fillRect(L,T,pw,ph);
@@ -141,15 +141,15 @@ function drawPC(){const c=$('#pc');if(!c.offsetParent)return;const {x:X,w,h}=fit
  if((wide||w>600)&&h>300)txt(X,'supercritical',Math.min(sx(d.Tc)+8,L+pw-6),T+16,C.accent,12,Math.min(sx(d.Tc)+8,L+pw-6)>L+pw-90?'right':'left','alphabetic',700,'"IBM Plex Sans",sans-serif');
  const dotp=(t,P,s,dir)=>{const x=sx(t),y=sy(P);X.fillStyle=C.ink;X.beginPath();X.arc(x,y,4.5,0,7);X.fill();txt(X,s,x+(dir||8),y+(dir&&dir<0?-8:14),C.ink,11.5,dir&&dir<0?'right':'left','alphabetic',600,'"IBM Plex Sans",sans-serif')};
  dotp(d.Tt,d.Pt,'triple point');dotp(d.Tc,d.Pc,'critical point',-8);
- if(PH.sub==='w'){dotp(373.15,101.325,'boils 100 °C',w<480?8:-8)}else{dotp(194.65,101.325,'sublimes −78.5 °C',-8)}
+ if(PH.sub==='w'){dotp(373.15,101.325,'boils 100 °C',w<480||k>1?8:-8)}else{dotp(194.65,101.325,'sublimes −78.5 °C',-8)}
  const x=sx(PH.T),y=sy(PH.P);X.strokeStyle=C.accent;X.lineWidth=3;X.fillStyle=C.stage;X.beginPath();X.arc(x,y,9,0,7);X.fill();X.stroke();X.fillStyle=C.accent;X.beginPath();X.arc(x,y,4,0,7);X.fill();
  if(wide)drawInset(X,L+pw+24,T+10,R-40,Math.min(ph-20,200),phaseOf(d,PH.T,PH.P))}
 function drawInset(X,x0,y0,w,h,ph){X.fillStyle=C.surface;rrect(X,x0,y0,w,h,10);X.fill();X.strokeStyle=C.line;X.lineWidth=1.5;X.stroke();txt(X,'Particles: '+PNAME[ph],x0+w/2,y0+h+18,C.ink,12,'center','alphabetic',700,'"IBM Plex Sans",sans-serif');
  const t=performance.now()/400,col=ph==='s'?C.solid:ph==='l'?C.liq:ph==='g'?C.gas:C.accent,r=6;X.fillStyle=col;
  for(let i=0;i<30;i++){let px,py;if(ph==='s'){px=x0+18+(i%6)*((w-36)/5);py=y0+h-16-Math.floor(i/6)*15+Math.sin(t*3+i)*1.2}else if(ph==='l'){px=x0+14+((i*37+Math.sin(t+i)*20)%(w-28)+(w-28))%(w-28);py=y0+h-14-((i*13+Math.cos(t*.8+i)*6)%62+62)%62}else{const n=ph==='g'?10:30;if(i>=n)break;px=x0+12+(((i*53+t*(ph==='g'?60:25)*(1+i%3))%(w-24))+(w-24))%(w-24);py=y0+12+(((i*31+t*(ph==='g'?45:20)*(1+i%2))%(h-24))+(h-24))%(h-24)}X.beginPath();X.arc(px,py,r,0,7);X.fill()}}
 let pdrag=false;const pc=$('#pc');
-const pPick=e=>{const r=pc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,G=PG;if(!G)return;const d=G.d;setPT(d.Tr[0]+(x-G.L)/G.pw*(d.Tr[1]-d.Tr[0]),Math.pow(10,PR[0]+(G.T+G.ph-y)/G.ph*(PR[1]-PR[0])))};
-pc.addEventListener('pointerdown',e=>{if(!PG)return;const r=pc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(x>PG.L&&x<PG.L+PG.pw&&y>PG.T&&y<PG.T+PG.ph){pdrag=true;PH.anim=null;pc.setPointerCapture(e.pointerId);pPick(e)}});
+const pPick=e=>{const [x,y]=ptIn(pc,e),G=PG;if(!G)return;const d=G.d;setPT(d.Tr[0]+(x-G.L)/G.pw*(d.Tr[1]-d.Tr[0]),Math.pow(10,PR[0]+(G.T+G.ph-y)/G.ph*(PR[1]-PR[0])))};
+pc.addEventListener('pointerdown',e=>{if(!PG)return;const [x,y]=ptIn(pc,e);if(x>PG.L&&x<PG.L+PG.pw&&y>PG.T&&y<PG.T+PG.ph){pdrag=true;PH.anim=null;pc.setPointerCapture(e.pointerId);pPick(e)}});
 pc.addEventListener('pointermove',e=>{if(pdrag)pPick(e)});['pointerup','pointercancel'].forEach(v=>pc.addEventListener(v,()=>pdrag=false));
 
 /* =========================================================
