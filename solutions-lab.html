@@ -510,10 +510,11 @@ function drawSG(){const c=$('#sg');if(!c.offsetParent)return;const {x:X,w,h}=fit
  SALTS.forEach((s,i)=>{if((smax(i)<1)!==sm)return;const me=i===S.salt;X.strokeStyle=me?C.accent:alpha(C.muted,.5);X.lineWidth=me?3:1.5;X.beginPath();for(let t=0;t<=100;t+=2){const y=sy(solub(i,t));t?X.lineTo(sx(t),y):X.moveTo(sx(t),y)}X.stroke()});
  if(!sm){X.fillStyle=alpha(C.accent,.07);X.beginPath();X.moveTo(sx(0),sy(0));for(let t=0;t<=100;t+=2)X.lineTo(sx(t),sy(solub(S.salt,t)));X.lineTo(sx(100),sy(0));X.closePath();X.fill()}
  X.restore();
- const ly={};/* Present mode: two names never on one line; the higher curve keeps the higher name */
- if(X.canvas.__k>1){let q=1e9;SALTS.map((s,i)=>[i,solub(i,100)]).filter(([i,v])=>(smax(i)<1)===sm&&v<=ym).sort((a,b)=>a[1]-b[1]).forEach(([i,v])=>ly[i]=q=Math.min(q-13,clamp(sy(v),T+6,T+ph)+4))}
+ const ly={};/* two names never on one line; the higher curve keeps the higher name */
+ {let q=1e9;SALTS.map((s,i)=>[i,solub(i,100)]).filter(([i,v])=>(smax(i)<1)===sm&&v<=ym).sort((a,b)=>a[1]-b[1]).forEach(([i,v])=>ly[i]=q=Math.min(q-13,clamp(sy(v),T+6,T+ph)+4))}
  SALTS.forEach((s,i)=>{if((smax(i)<1)!==sm)return;const v=solub(i,100),me=i===S.salt,yl=ly[i]??clamp(sy(v),T+6,T+ph)+4;if(v<=ym)txtD(X,s[0],L+pw+6,yl,me?C.accent:C.muted,11.5,'left','alphabetic',me?700:500,'"IBM Plex Mono",monospace','ltr');else if(me){let t=0;while(t<100&&solub(i,t)<ym)t+=1;txtD(X,s[0],sx(t)+4,T+12,me?C.accent:C.muted,11.5,'left','alphabetic',me?700:500,'"IBM Plex Mono",monospace','ltr')}});
- txtD(X,tr('unsaturated (below the curve)','غير مشبع (أسفل المنحنى)'),sx(66),sy(sm?0.03:ym*.08),C.muted,11,'center','alphabetic',600,ar()?AR_FONT:'"IBM Plex Sans",sans-serif',ar()?'rtl':'ltr',pw*0.85);
+ X.font='600 11px '+(ar()?AR_FONT:'"IBM Plex Sans",sans-serif');const uw=X.measureText(tr('unsaturated (below the curve)','غير مشبع (أسفل المنحنى)')).width;/* stays left of the names of the curves */
+ txtD(X,tr('unsaturated (below the curve)','غير مشبع (أسفل المنحنى)'),Math.min(sx(66),L+pw-uw/2-4),sy(sm?0.03:ym*.08),C.muted,11,'center','alphabetic',600,ar()?AR_FONT:'"IBM Plex Sans",sans-serif',ar()?'rtl':'ltr',pw*0.85);
  const x=sx(S.T),y=sy(Math.min(S.add,ym*1.02));X.strokeStyle=S.super?C.bad:C.ink;X.lineWidth=2.5;X.beginPath();X.arc(x,y,7,0,7);X.stroke();if(S.add>S.D+1e-6){X.setLineDash([3,3]);X.beginPath();X.moveTo(x,y);X.lineTo(x,sy(S.D));X.stroke();X.setLineDash([])}
  X.fillStyle=C.accent;X.beginPath();X.arc(x,sy(S.D),4.5,0,7);X.fill()}
 

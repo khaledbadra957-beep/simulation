@@ -617,15 +617,18 @@ function drawDil(){if(tab!=='dil')return;const c=$('#dcv');const {x,w,h,k}=fitK(
  // stock bottle
  const sx=w*.14;LabViz.bottle(x,sx,base,62,118,rgba(dil.st.rgb,.85),[['stock',11],[`${dil.C0} M`,10]],false);
  // pipette
- const p=curPip(),px=w*.38;if(p.type==='cyl'){beaker(x,px,base,26,120,V0()/p.cap*.9,colAt(dil.C0),BIG?'':'cylinder')}else pipette(x,px,62,base-100,p.type,dil.inPip,colAt(dil.C0));txt(x,p.name.replace(' pipette','').replace('Volumetric','vol.').replace('Graduated','grad.'),px,base+16,C.muted,11,'center');
+ const p=curPip(),px=w*.38;if(p.type==='cyl'){beaker(x,px,base,26,120,V0()/p.cap*.9,colAt(dil.C0),'')}else pipette(x,px,62,base-100,p.type,dil.inPip,colAt(dil.C0));const F=curFlask(),fxp=w*.72,pn=p.name.replace(' pipette','').replace('Volumetric','vol.').replace('Graduated','grad.'),fn=F.name.replace('Volumetric flask','vol. flask');
+ // the names under the glassware: on a narrow screen the volume goes on a second line
+ const two=(pn.length+fn.length)*(BIG?TXT:11)*.3+10>fxp-px,under=(s,a)=>{const m=two&&/^(.*) (\d+ mL)$/.exec(s);if(m){txt(x,m[1],a,base+13,C.muted,11,'center');txt(x,m[2],a,base+26,C.muted,11,'center')}else txt(x,s,a,base+16,C.muted,11,'center')};
+ under(pn,px);
  // flask
- const F=curFlask(),fxp=w*.72;const V=F.V;const frac=Math.min(1.02,dil.level/V);const conc=dil.level>0?dil.C0*Math.min(dil.level,V0())/dil.level:0;
+ const V=F.V;const frac=Math.min(1.02,dil.level/V);const conc=dil.level>0?dil.C0*Math.min(dil.level,V0())/dil.level:0;
  x.save();if(dil.swirl){x.translate(fxp,base);x.rotate(dil.swirl*.12);x.translate(-fxp,-base)}if(dil.inv){x.translate(fxp,base-80);x.rotate(dil.inv*1.2);x.translate(-fxp,-(base-80))}
  const s=Math.min(70,h*.2);let geo;
  DG={k,w,h,base,sx,px,fxp,s,ptype:p.type,ftype:F.type,pname:p.name,fname:F.name};
  if(F.type==='vf')geo=volFlask(x,fxp,base,s,frac,colAt(conc),'');else if(F.type==='erl')erlen(x,fxp,base,s,frac,colAt(conc),'');else beaker(x,fxp,base,s*1.8,s*2.4,frac*.8,colAt(conc),'');
  if(dil.stopper&&geo){stopper(x,fxp,geo.neckTop-14,s*.4)}
- x.restore();txt(x,F.name.replace('Volumetric flask','vol. flask'),fxp,base+16,C.muted,11,'center');
+ x.restore();under(fn,fxp);
  if(dil.labelled){x.fillStyle='#FFF8DC';x.fillRect(fxp-48,base-s*.9,96,34);x.strokeStyle=C.ink;x.lineWidth=1;x.strokeRect(fxp-48,base-s*.9,96,34);txt(x,dil.st.n.split(',')[1]?.trim()||'solution',fxp,base-s*.9+14,'#222',11,'center','alphabetic',700);txt(x,`${(dil.C0*V0()/dil.level).toPrecision(3)} mol/L`,fxp,base-s*.9+28,'#222',10,'center')}
  txt(x,`V₀ = ${fx(V0(),1)} mL`,px,24,C.accent,13,'center','alphabetic',700);txt(x,`in flask: ${fx(dil.level,2)} mL`,fxp,24,C.accent,13,'center','alphabetic',700);
  if(!$('#lens').hidden)drawLens()}

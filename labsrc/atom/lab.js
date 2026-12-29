@@ -356,9 +356,13 @@ function drawAC(){const c=$('#ac');if(!c.offsetParent)return;const {x:X,w,h}=fit
  txtD(X,tr('abundance','نسبة الوفرة'),6,T-12,C.ink,11.5,'left','alphabetic',600,ar()?AR_FONT:'"IBM Plex Mono",monospace',ar()?'rtl':'ltr');
  txtD(X,tr('mass (amu)',`الكتلة (${LRI('amu')})`),L+pw,T+ph+32,C.ink,11.5,'right','alphabetic',600,ar()?AR_FONT:'"IBM Plex Mono",monospace',ar()?'rtl':'ltr');
  I.forEach(([m,a])=>{const x=sx(m);X.fillStyle=C.accent;X.fillRect(x-9,sy(a),18,sy(0)-sy(a));txtD(X,`${d[1]}-${Math.round(m)}`,x,sy(a)-22,C.ink,13,'center','alphabetic',700);txtD(X,fx(a,a<1?2:1)+' %',x,sy(a)-7,C.muted,12,'center')});
- const hit=X.canvas.__k>1&&I.some(([m,a])=>sx(m)>sx(M)-35&&sx(m)<sx(M)+185&&sy(a)-34<T+14);/* Present mode: not on the name of a bar */
+ /* the average label: the first place where it does not lie on a bar, a name or a percentage */
+ const avT=tr(`average ${fx(M,2)} amu`,`المتوسط ${LRI(fx(M,2)+' amu')}`),avF=ar()?AR_FONT:'"IBM Plex Mono",monospace';X.font='700 12.5px '+avF;const avW=X.measureText(avT).width;
+ const avOk=([x0,y])=>{const x1=x0+avW;return x0>L+2&&x1<w-2&&!I.some(([m,a])=>{const x=sx(m);return (x+24>x0&&x-24<x1&&y+5>sy(a)-35&&y-12<sy(a)-4)||(x+11>x0&&x-11<x1&&y+5>sy(a)-4)})};
+ const xR=sx(M)+6,xL=sx(M)-6-avW,xB=I.map(([m])=>sx(m)+13).filter(x=>x>xR),avP=[[xR,T+12]];
+ [50,70,30].forEach(a=>[xL,xR,...xB].forEach(x=>avP.push([x,sy(a)+4])));avP.push([w-4-avW,T+12],[L+4,T+12]);const [avX,avY]=avP.find(avOk)||avP[0];
  X.setLineDash([6,4]);X.strokeStyle=C.bad;X.lineWidth=2;X.beginPath();X.moveTo(sx(M),T);X.lineTo(sx(M),T+ph);X.stroke();X.setLineDash([]);
- txtD(X,tr(`average ${fx(M,2)} amu`,`المتوسط ${LRI(fx(M,2)+' amu')}`),sx(M)+(hit?-6:6),hit?sy(60):T+12,C.bad,12.5,hit?'right':'left','alphabetic',700,ar()?AR_FONT:'"IBM Plex Mono",monospace',ar()?'rtl':'ltr')}
+ txtD(X,avT,avX,avY,C.bad,12.5,'left','alphabetic',700,avF,ar()?'rtl':'ltr')}
 
 /* =========================================================
    EXERCISE
