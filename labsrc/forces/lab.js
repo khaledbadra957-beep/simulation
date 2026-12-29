@@ -848,7 +848,7 @@ function createTapBoard(host,cardCtrl,parts){
   b.addEventListener('pointerdown',e=>{e.stopPropagation();down={x:e.clientX,y:e.clientY,d0:pt.start?pt.start():null};moved=false;if(b.setPointerCapture)try{b.setPointerCapture(e.pointerId)}catch(_){}});
   b.addEventListener('pointermove',e=>{
    if(!down)return;if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>=5)moved=true;
-   if(pt.drag&&moved){const rc=view.getBoundingClientRect();pt.onDrag(down.d0,e.clientX-down.x,e.clientY-down.y,e.clientX-rc.left,e.clientY-rc.top);if(cardCtrl.openId===pt.id)cardCtrl.refresh()}
+   if(pt.drag&&moved){const rc=view.getBoundingClientRect(),k=SimKit.viewScale(view);pt.onDrag(down.d0,(e.clientX-down.x)/k,(e.clientY-down.y)/k,(e.clientX-rc.left)/k,(e.clientY-rc.top)/k);if(cardCtrl.openId===pt.id)cardCtrl.refresh()}
   });
   b.addEventListener('pointerup',e=>{if(!down)return;const was=moved;down=null;moved=false;if(!was){const rc=view.getBoundingClientRect();cardCtrl.open(pt.id,{x:e.clientX-rc.left,y:e.clientY-rc.top},false)}});
   b.addEventListener('pointercancel',()=>{down=null;moved=false});

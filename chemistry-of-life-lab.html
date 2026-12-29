@@ -719,7 +719,7 @@ function ensureOverlay(host){
   scene.appendChild(svg);
  }
  const r=scene.getBoundingClientRect();
- const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
+ const k=SimKit.viewScale(scene),w=Math.max(10,Math.round(r.width)/k),h=Math.max(10,Math.round(r.height)/k);
  if(svg.getAttribute('viewBox')!==`0 0 ${w} ${h}`)svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
  return {svg,w,h,scene};
 }
@@ -747,8 +747,8 @@ function syncKnob(svg,id,opts){
    const startX=e.clientX,startY=e.clientY;
    let moved=false;
    const pt=ev=>{
-    const r=svg.getBoundingClientRect();
-    return {x:ev.clientX-r.left,y:ev.clientY-r.top,w:r.width,h:r.height};
+    const r=svg.getBoundingClientRect(),k=SimKit.viewScale(svg.parentNode);
+    return {x:(ev.clientX-r.left)/k,y:(ev.clientY-r.top)/k,w:r.width/k,h:r.height/k};
    };
    const onMove=ev=>{
     if(Math.hypot(ev.clientX-startX,ev.clientY-startY)>=5){

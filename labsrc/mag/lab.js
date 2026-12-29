@@ -292,8 +292,8 @@ function createTapBoard(host,cardCtrl,spec){
    if(!down)return;
    if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>=5)moved=true;
    if(pt.drag&&moved){
-    const rc=view.getBoundingClientRect();
-    pt.onDrag(e.clientX-rc.left,e.clientY-rc.top,rc.width,rc.height);
+    const rc=view.getBoundingClientRect(),k=SimKit.viewScale(view);
+    pt.onDrag((e.clientX-rc.left)/k,(e.clientY-rc.top)/k,rc.width/k,rc.height/k);
     if(cardCtrl.openId===pt.id)cardCtrl.refresh();
    }
   });

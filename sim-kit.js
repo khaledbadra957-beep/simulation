@@ -10,7 +10,7 @@
      init(P) -> state                         P = current slider values {id: number}
      step(dt, P, state, snd)                  advance the physics (dt in s)
      readout(state, P, L) -> [[label, value]] L = 'en' | 'ar'
-     draw2d(ctx, view, theme, state, P, hi)   2D picture (also the fallback); view={w,h}; hi = highlighted part id
+     draw2d(ctx, view, theme, state, P, hi)   2D picture (also the fallback); view={w,h,k} (k > 1: Present mode); hi = highlighted part id
      three: { build(THREE, scene, state, theme, renderer), shadows: true (optional), look: {...} (optional, look3d.js dresses the scene), update(THREE, state, P, theme, hi, camMode),
               observer: {pos, look} or observer(state, P), zoom(state, P) -> {pos, look}, ride(state, P) -> {pos, look} }
      onParam(id, value, state, P)             optional: a slider moved by the user
@@ -138,6 +138,7 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
       localStorage.setItem(key, value);
     } catch (e) { /* Storage is optional on shared devices. */ }
   }
+  var PRESENT = 1.65;   // Present mode: how much bigger the drawing gets (11 px words become 18 px)
   function pixelRatio(simple) { return simple ? 1 : Math.min(window.devicePixelRatio || 1, 1.5); }
   // Use presentation time for measurement, independently of the simulation clock.
   function frameMeter(onWindow) {
@@ -384,9 +385,14 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
 
     /* ---------- 2D ---------- */
     var ctx2 = null;
+    /* Present mode (html.lg-present, a classroom screen): the drawing works in a smaller view and is drawn k times bigger,
+       so words, lines and arrows grow together. The view stays at least 900 px wide: no lab falls back to its phone drawing.
+       --sk-k makes the tap areas over the drawing follow (site.css); SimKit.viewScale(scene) is for drags. */
+    function viewK(w, h) { var k = document.documentElement.classList.contains('lg-present') ? Math.max(1, Math.min(PRESENT, w / 900, h / 400)) : 1;
+      if (scene.__k !== k) { scene.__k = k; scene.style.setProperty('--sk-k', k); } return k; }
     function fit2d() { var r = scene.getBoundingClientRect(), d = pixelRatio(simple), w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
       if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
-      ctx2 = ctx2 || cv.getContext('2d'); ctx2.setTransform(d, 0, 0, d, 0, 0); return { w: w, h: h }; }
+      ctx2 = ctx2 || cv.getContext('2d'); var k = viewK(w, h); ctx2.setTransform(d * k, 0, 0, d * k, 0, 0); return { w: w / k, h: h / k, k: k }; }
 
     /* ---------- 3D ---------- */
     var three = null, R3, S3, C3, lookN = 0, cam = { az: .6, el: .35, dist: 1, yaw: 0, pitch: 0, from: null, to: null, t: 1 };
@@ -462,11 +468,11 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
     /* On a phone the labels in the 3D picture would be 6-7 px high. Make each one big enough to read. It grows away from the
        middle of the picture, stays inside it, and no two run into each other. */
     var LB, LS;
-    function readable(w, h) { var L = [], i, j, n, a, b; LB = LB || new three.Vector3(); LS = LS || new three.Vector3();
+    function readable(w, h) { var L = [], i, j, n, a, b, big = w >= 900 && document.documentElement.classList.contains('lg-present'); LB = LB || new three.Vector3(); LS = LS || new three.Vector3();
       S3.traverseVisible(function (o) { var im = o.isSprite && o.material.map && o.material.map.image; if (!im || !(im.width >= im.height * 2.4)) return;
         var u = o.userData; if (u.fitY && Math.abs(o.scale.y - u.fitY) < 1e-6) { o.scale.x *= u.fitS / u.fitY; o.scale.y = u.fitS; } u.fitS = o.scale.y; u.fitY = 0;
-        if (w >= 600) { o.center.set(.5, .5); return; } o.getWorldPosition(LB); o.getWorldScale(LS); LB.applyMatrix4(C3.matrixWorldInverse); if (LB.z > -C3.near) return;
-        var t = String(u.txt || '').split(/#|rgb/)[0].length, need = !t ? 26 : t < 7 ? 22 : t < 13 ? 26 : 32,   // the longer the words, the smaller the lab wrote them
+        if (w >= 600 && !big) { o.center.set(.5, .5); return; } o.getWorldPosition(LB); o.getWorldScale(LS); LB.applyMatrix4(C3.matrixWorldInverse); if (LB.z > -C3.near) return;
+        var t = String(u.txt || '').split(/#|rgb/)[0].length, need = (!t ? 26 : t < 7 ? 22 : t < 13 ? 26 : 32) * (big ? 1.6 : 1),   // the longer the words, the smaller the lab wrote them
           p = h / 2 * C3.projectionMatrix.elements[5] / -LB.z, y = LS.y * p, x = LS.x * p; LB.applyMatrix4(C3.projectionMatrix);
         u.fitD = u.fitD || 0; L.push({ o: o, u: u, d: 0, x: (LB.x + 1) * w / 2, y: (1 - LB.y) * h / 2, w: x * .94, h: y * .84, dx: Math.max(-1, Math.min(1, LB.x * 4)), dy: Math.max(-1, Math.min(1, -LB.y * 4)), f: Math.max(1, Math.min(2.4, need / y)) }); });
       function cx(a, f) { return a.x + a.dx * (f - 1) * a.w / 2; } function cy(a, f) { return a.y + a.dy * (f - 1) * a.h / 2 + (a.u.fitD || 0); }
@@ -507,8 +513,8 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
       hud.hidden = !hudOn;
       if (M.hud && hudOn) { var r = scene.getBoundingClientRect(), dd = pixelRatio(simple), hw = Math.round(r.width), hh = Math.round(r.height);
         var pw = Math.round(hw * dd), ph = Math.round(hh * dd);
-        if (hud.width !== pw || hud.height !== ph) { hud.width = pw; hud.height = ph; } hctx = hctx || hud.getContext('2d'); hctx.setTransform(dd, 0, 0, dd, 0, 0); hctx.clearRect(0, 0, hw, hh);
-        M.hud(hctx, { w: hw, h: hh }, colors, state, P, L, hi); }
+        if (hud.width !== pw || hud.height !== ph) { hud.width = pw; hud.height = ph; } hctx = hctx || hud.getContext('2d'); var k = viewK(hw, hh); hctx.setTransform(dd * k, 0, 0, dd * k, 0, 0); hctx.clearRect(0, 0, hw / k, hh / k);
+        M.hud(hctx, { w: hw / k, h: hh / k, k: k }, colors, state, P, L, hi); }
       var text = M.badge ? iso(M.badge(state, P, L)) : '';
       if (badge.textContent !== text) badge.textContent = text;
       readout(); }
@@ -537,5 +543,5 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
     return { setActive: function (v) { active = v; schedule(); }, goBeat: goBeat, get state() { return state; }, get P() { return P; },
       setCam: function (m) { if (use3d) setCam(m, false); }, play: function (v) { playing = v !== false; label(); }, get playing() { return playing; }, get el() { return scene; }, get camera() { return use3d ? C3 : null; }, get camMode() { return camMode; }, get is3d() { return use3d; }, setLang: function (l) { L = l; renderPanel(); label(); } };
   }
-  window.SimKit = { mount: mount, T: T, frameMeter: frameMeter, pixelRatio: pixelRatio, get graphicsMode() { return graphicsMode; } };
+  window.SimKit = { mount: mount, viewScale: function (scene) { return scene && scene.__k || 1; }, T: T, frameMeter: frameMeter, pixelRatio: pixelRatio, get graphicsMode() { return graphicsMode; } };
 })();
