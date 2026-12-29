@@ -416,7 +416,7 @@ function drawBeaker(){const c=$('#beaker');const {x,w,h}=fit(c);x.clearRect(0,0,
  const sa=lab.running?performance.now()/120:0;LabViz.stirBar(x,bx+bw/2,by+bh-8,bw*.18,sa);
  x.strokeStyle=C.ink;for(let k=1;k<5;k++){const yy=by+bh-bh*k/5;x.beginPath();x.moveTo(bx+bw-14,yy);x.lineTo(bx+bw,yy);x.lineWidth=1.5;x.stroke();txt(x,String(k*10),bx+bw+4,yy+4,C.muted,10)}
  txt(x,'mL',bx+bw+4,by+14,C.muted,10);
- const tx=bx+bw+30,fs=w<420?11:12;txt(x,`${fx(r.t,1)} min`,tx,by+22,C.ink,w<420?17:22);txt(x,`${r.p.T} °C${r.p.cat?' · catalyst':''}`,tx,by+42,C.muted,fs);
+ const q=$('.sc-eq'),tx=Math.max(bx+bw+30,h<300&&w>560&&q?q.offsetLeft+q.offsetWidth+16:0),fs=w<420?11:12;txt(x,`${fx(r.t,1)} min`,tx,by+22,C.ink,w<420?17:22);txt(x,`${r.p.T} °C${r.p.cat?' · catalyst':''}`,tx,by+42,C.muted,fs);
  txt(x,`[I₂] = ${fx(conc*1000,2)} mmol/L`,tx,by+60,C.muted,fs);
  if(r.t===0)txt(x,w<420?'Press Mix':'Press “Mix and start”',tx,by+80,C.accent,13);
  else if(r.y>=r.ymax*.995)txt(x,'Finished',tx,by+80,C.ok,13);

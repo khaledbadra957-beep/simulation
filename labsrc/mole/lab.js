@@ -329,12 +329,12 @@ function drawMC(){const c=$('#mc');if(!c.offsetParent)return;const {x:X,w,h,k}=f
  X.fillStyle=C.line;X.fillRect(bx+bw*.15,py,bw*.7,6);X.fillStyle=C.ink;rrect(X,bx+bw*.1,py+6,bw*.8,bh*.3,8);X.fill();X.fillStyle='#CFE8C8';rrect(X,bx+bw*.25,py+bh*.08,bw*.5,bh*.15,4);X.fill();
  txtD(X,fx(st.g,st.g<10?3:st.g<100?2:1)+' g',bx+bw/2,py+bh*.08+bh*.12,'#16351C',Math.min(22,bh*.11),'center','alphabetic',700,'"IBM Plex Mono",monospace','ltr');
  txtD(X,A?`${s[3]} · ${LRI(pretty(s[0]))}`:(pretty(s[0])+' · '+s[1]),bx+bw/2,by-(bal?20:0),C.ink,14,'center','alphabetic',700,SF,DF,bw+30);
- const mx=wide?w*(pr_?.34:.38):20,mw=wide?w-mx-20:w-40,my=wide?h*.24:by+bh+40,nodeW=Math.min(150,mw*(wide?(pr_?.195:.22):.3)),nodeH=wide?72:56,gap=(mw-3*nodeW)/2,ys=wide?h*.36:my+30;
+ const mx=wide?w*(pr_?.34:.38):20,mw=wide?w-mx-20:w-40,my=wide?h*.24:by+bh+40,tight=wide&&!pr_&&mw<640,nodeW=Math.min(150,mw*(wide?(pr_||tight?.195:.22):.3)),nodeH=wide?72:56,gap=(mw-3*nodeW)/2,ys=wide?h*.36:my+30;
  const nodes=[[tr('Mass','الكتلة'),sf(st.g)+' g'],[tr('Moles','المولات'),sf(st.n)+' mol'],[A?PART_AR[s[2]][1]:(s[2][0].toUpperCase()+s[2].slice(1)+'s'),sci(st.P,2)]];
  nodes.forEach(([a,b],i)=>{const x=mx+i*(nodeW+gap);X.fillStyle=i===1?alpha(C.accent,.18):C.surface;X.strokeStyle=i===1?C.accent:C.line;X.lineWidth=2;rrect(X,x,ys,nodeW,nodeH,10);X.fill();X.stroke();
   txtD(X,a,x+nodeW/2,ys+20,C.muted,wide?12:11,'center','alphabetic',600,SF,DF,nodeW-8);
   txtD(X,b,x+nodeW/2,ys+(wide?54:44),C.ink,wide?19:13,'center','alphabetic',700,'"IBM Plex Mono",monospace','ltr',nodeW-10)});
- const arr=(x1,x2,y,lab,up)=>{X.strokeStyle=C.ink;X.lineWidth=2;X.beginPath();X.moveTo(x1,y);X.lineTo(x2,y);X.stroke();const d=Math.sign(x2-x1);X.beginPath();X.moveTo(x2,y);X.lineTo(x2-d*8,y-5);X.lineTo(x2-d*8,y+5);X.closePath();X.fillStyle=C.ink;X.fill();txtD(X,lab,(x1+x2)/2,y+(up?-8:16),C.accent,wide?12:10,'center','alphabetic',700,'"IBM Plex Mono",monospace','ltr',pr_?gap-4:undefined)};
+ const arr=(x1,x2,y,lab,up)=>{X.strokeStyle=C.ink;X.lineWidth=2;X.beginPath();X.moveTo(x1,y);X.lineTo(x2,y);X.stroke();const d=Math.sign(x2-x1);X.beginPath();X.moveTo(x2,y);X.lineTo(x2-d*8,y-5);X.lineTo(x2-d*8,y+5);X.closePath();X.fillStyle=C.ink;X.fill();txtD(X,lab,(x1+x2)/2,y+(up?-8:16),C.accent,wide?12:10,'center','alphabetic',700,'"IBM Plex Mono",monospace','ltr',pr_||tight?gap-4:undefined)};
  for(let i=0;i<2;i++){const x1=mx+i*(nodeW+gap)+nodeW+4,x2=x1+gap-8;arr(x1,x2,ys+nodeH*.32,wide?(i===0?`÷ ${fx(st.M,2)} g/mol`:'× 6.02 × 10²³'):'',true);arr(x2,x1,ys+nodeH*.72,wide?(i===0?`× ${fx(st.M,2)} g/mol`:'÷ 6.02 × 10²³'):'',false)}
  if(!wide){
   txtD(X,A?`الكتلة ⇄ المولات: ${LRI('÷ / × '+fx(st.M,2)+' g/mol')}`:`mass ⇄ moles: ÷ or × ${fx(st.M,2)} g/mol`,mx+mw/2,ys+nodeH+18,C.accent,11,'center','alphabetic',700,A?AR_FONT:'"IBM Plex Mono",monospace',DF,mw);
