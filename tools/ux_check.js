@@ -3,6 +3,7 @@
      node tools/ux_check.js gas-laws-lab solutions-lab          all sizes
      node tools/ux_check.js gas-laws-lab --size 390 --lang ar   only the phone, only Arabic
      node tools/ux_check.js forces-lab --size 1440 --webgl off  much faster for 3D labs, and it tests the lab without 3D
+     node tools/ux_check.js forces-lab --size 1920 --present on Present mode: words in drawings and text 18px or more, buttons 16px or more
    FAIL = must be fixed.  LOOK = a person must look (it can be right).  Ends with exit code 1 when there is a FAIL.
    Parts that every page shares (top bar, bottom bar) are listed as "shared": ChatGPT owns them, do not fix them in a lab.
    Words inside a drawing (canvas) are checked too: words on top of each other, words cut off at the edge, words that are too small.
@@ -34,7 +35,7 @@ function recorder() {
   };
 }
 /* runs in the page, once for each screen */
-function measure(phone, ar) {
+function measure(phone, ar, pres) {
   const out = [], seen = new Set(), add = (rule, el, say) => {
     const shared = !!el.closest('.topbar,.lg-nav,.lg-panel,.lh-panel,.lg-help,.sv-btn,.sa-fab,.tour-tip'), t = (el.getAttribute('aria-label') || el.textContent || el.id || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 34), k = rule + t + say;
     if (!seen.has(k)) { seen.add(k); out.push({ rule, shared, say: `“${t}” ${say}` }); }
@@ -54,6 +55,7 @@ function measure(phone, ar) {
     const f = rgb(s.color); f[3] *= op; const c = ratio(over(f, b), b), px = parseFloat(s.fontSize), need = px >= 24 || (px >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5;
     if (c < need - .02) add('contrast', e, `contrast ${c.toFixed(2)}, needs ${need}`);
     if (px > 0 && px < 11) add('small text', e, `is ${+px.toFixed(1)}px`);
+    const min = e.closest('button,.btn,[role=button],a,.chip,.tag,.topbar,.lg-nav') ? 16 : 18; if (pres && px > 0 && px < min - .05 && !e.closest('sub,sup,.lg-help')) add('present: small', e, `is ${+px.toFixed(1)}px, needs ${min}`);
   }
   /* 2 · size and name of everything you can press */
   const name = e => (e.getAttribute('aria-label') || (e.getAttribute('aria-labelledby') || '').split(' ').map(i => (document.getElementById(i) || {}).textContent || '').join(' ') || (e.labels && [...e.labels].map(l => l.textContent).join(' ')) || (/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) ? '' : e.textContent) || e.title || (e.querySelector && e.querySelector('img[alt]') || {}).alt || '').trim();
@@ -83,7 +85,7 @@ function measure(phone, ar) {
     T.forEach((q, i) => {
       const [l, t, r, b] = q.b, out = Math.max(-l, -t, r - W, b - H); if (r < 0 || b < 0 || l > W || t > H) return;
       if (out > 2) add('drawing: cut', c, `the word “${q.s.slice(0, 40)}” goes ${Math.round(out)}px past the edge`);
-      if (q.px > 3 && q.px < 9.5) add('drawing: small', c, `the word “${q.s.slice(0, 40)}” is ${+q.px.toFixed(1)}px`);
+      if (q.px > 3 && q.px < (pres ? 17.9 : 9.5)) add('drawing: small', c, `the word “${q.s.slice(0, 40)}” is ${+q.px.toFixed(1)}px`);
       for (let j = i + 1; j < T.length; j++) { const o = T[j], w = Math.min(r, o.b[2]) - Math.max(l, o.b[0]), h = Math.min(b, o.b[3]) - Math.max(t, o.b[1]); if (w < 2 || h < 2) continue; const part = w * h / Math.min((r - l) * (b - t), (o.b[2] - o.b[0]) * (o.b[3] - o.b[1])); if (part > .12 && !(o.s === q.s && part > .6)) add('drawing: overlap', c, `“${q.s.slice(0, 30)}” and “${o.s.slice(0, 30)}” are on top of each other`); }
     });
   }
@@ -109,12 +111,12 @@ async function focusRing(p) {
   }
   return bad;
 }
-const LOOK = new Set(['cut', 'small text', 'English left', 'drawing: cut', 'drawing: small', 'drawing: overlap']);
+const LOOK = new Set(['present: small', 'cut', 'small text', 'English left', 'drawing: cut', 'drawing: small', 'drawing: overlap']);
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + server.address().port + '/', b = await chromium.launch(opt.webgl === 'off' ? { args: ['--disable-gpu', '--disable-3d-apis'] } : {}), found = new Map(); let views = 0;
   const note = (pg, rule, shared, say, where) => { const k = [pg, rule, shared, say].join('|'); if (!found.has(k)) found.set(k, { pg, rule, shared, say, where: new Set() }); found.get(k).where.add(where); };
   const one = async (pg, [w, h], theme) => {
-    const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, colorScheme: theme, reducedMotion: 'reduce' }); await c.addInitScript(() => { localStorage.setItem('tour:any', '1'); }); await c.addInitScript(recorder);
+    const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, colorScheme: theme, reducedMotion: 'reduce' }); await c.addInitScript(on => { localStorage.setItem('tour:any', '1'); localStorage.setItem('lg:present', on); }, opt.present === 'on' ? '1' : '0'); await c.addInitScript(recorder);
     const p = await c.newPage(); p.on('pageerror', e => !(opt.webgl === 'off' && /WebGL/i.test(e.message)) && note(pg, 'console', false, e.message.slice(0, 120), w + ' ' + theme)); p.on('console', m => m.type() === 'error' && !(opt.webgl === 'off' && /WebGL/i.test(m.text())) && note(pg, 'console', false, m.text().slice(0, 120), w + ' ' + theme));
     await p.goto(base + pg + '.html#ex', { waitUntil: 'domcontentloaded', timeout: 60000 }); await p.waitForFunction(() => !window.LAB || document.querySelector('.lg-nav'), null, { timeout: 60000 }); await p.waitForTimeout(700);
     const AR = `(() => { const t = document.querySelector('.tb-lang'); if (t) { if (/[\u0621-\u064a]/.test(t.textContent)) t.click(); return true; } const b = [...document.querySelectorAll('button')].find(x => x.offsetParent && /^(عربي|العربية|ع)$/.test(x.textContent.trim())); if (b) b.click(); return !!b; })()`;
@@ -125,7 +127,7 @@ const LOOK = new Set(['cut', 'small text', 'English left', 'drawing: cut', 'draw
       for (const t of tabs.length ? tabs : ['']) {
         if (t) { await p.evaluate(s => document.querySelector('.lg-nav [data-ph="' + s + '"]').click(), t); await p.waitForTimeout(150); }
         if (l === 'ar') { if (await p.evaluate(AR)) { on = true; await p.waitForTimeout(200); } else if (!on || !(await p.evaluate(() => window.PageLang ? PageLang.ar() : true))) continue; }   // a screen with no Arabic of its own
-        views++; for (const f of await p.evaluate(`(${measure})(${w < 700},${l === 'ar'})`)) note(pg, f.rule, f.shared, f.say, `${t} ${w} ${theme} ${l}`);
+        views++; for (const f of await p.evaluate(`(${measure})(${w < 700},${l === 'ar'},${opt.present === 'on'})`)) note(pg, f.rule, f.shared, f.say, `${t} ${w} ${theme} ${l}`);
         if (w === 1440) for (const f of await focusRing(p)) note(pg, 'focus', f.shared, `“${f.t}” shows no ring when you reach it with Tab`, `${t} ${w} ${theme} ${l}`);
       }
     }

@@ -811,7 +811,7 @@ function drawLaunch2D(x,V,C,S,P){
  for(let rx=0;rx<=x1;rx=+(rx+stepX).toFixed(2)){
   const px=X(rx);
   x.strokeStyle=alpha2(C.ink,.4);x.lineWidth=1.5;x.beginPath();x.moveTo(px,Y(0));x.lineTo(px,Y(0)+7);x.stroke();
-  x.fillText(rx.toFixed(1)+' m',px,Y(0)+20);
+  x.textAlign=rx?'center':'right';x.fillText(rx.toFixed(1)+' m',rx?px:px-9,Y(0)+20);   // 0.0 m stands beside the arrow of the falling ball
  }
 
  // Counter / launcher
@@ -861,8 +861,8 @@ function drawLaunch2D(x,V,C,S,P){
   const lx=X(b.vx*T),ly=Y(0);
   x.fillStyle=col;x.beginPath();x.arc(lx,ly,5.5,0,TAU);x.fill();
   if(b.vx>0&&(q.land||P.mode===2)){
-   x.font='700 12px "IBM Plex Mono",monospace';x.textAlign='center';x.fillStyle=col;
-   x.fillText(qn(b.vx*T,2)+' m',lx,ly-10-(P.mode===2&&i===1?15:0));
+   const tx=qn(b.vx*T,2)+' m';x.font='700 12px "IBM Plex Mono",monospace';x.textAlign='left';x.fillStyle=col;   // right of the ball: the path comes down on its left
+   x.fillText(tx,Math.min(lx+14,V.w-8-x.measureText(tx).width),ly-13-(P.mode===2&&i===1?15:0));
   }
   // Velocity arrows on main ball (and dropped ball in mode 0)
   if(S.t>=0&&(i===mi||P.mode===0)){
@@ -1267,7 +1267,7 @@ function createTapBoard(host,cardCtrl,parts){
   b.addEventListener('pointerdown',e=>{e.stopPropagation();down={x:e.clientX,y:e.clientY};moved=false;if(b.setPointerCapture)try{b.setPointerCapture(e.pointerId)}catch(_){}});
   b.addEventListener('pointermove',e=>{
    if(!down)return;if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>=5)moved=true;
-   if(pt.drag&&moved){const rc=view.getBoundingClientRect();pt.onDrag(e.clientX-rc.left,e.clientY-rc.top,rc.width,rc.height);if(cardCtrl.openId===pt.id)cardCtrl.refresh()}
+   if(pt.drag&&moved){const rc=view.getBoundingClientRect(),k=SimKit.viewScale(view);pt.onDrag((e.clientX-rc.left)/k,(e.clientY-rc.top)/k,rc.width/k,rc.height/k);if(cardCtrl.openId===pt.id)cardCtrl.refresh()}
   });
   b.addEventListener('pointerup',e=>{if(!down)return;const was=moved;down=null;moved=false;if(!was){const rc=view.getBoundingClientRect();cardCtrl.open(pt.id,{x:e.clientX-rc.left,y:e.clientY-rc.top},false)}});
   b.addEventListener('pointercancel',()=>{down=null;moved=false});

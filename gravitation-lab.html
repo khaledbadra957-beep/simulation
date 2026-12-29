@@ -1035,7 +1035,7 @@ function createTapBoard(host,specId,cfg){
   svg,card,
   syncBox(){
    const r=scene.getBoundingClientRect();
-   const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
+   const k=SimKit.viewScale(scene),w=Math.max(10,Math.round(r.width)/k),h=Math.max(10,Math.round(r.height)/k);
    if(svg.getAttribute('viewBox')!==`0 0 ${w} ${h}`)svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
    return {w,h};
   },
@@ -1521,7 +1521,7 @@ function makeLawModule(is2d){
        knob:{
         id:'law-r',tapPart:'dist',axis:'x',min:0.15,max:1.20,color:'#f59e0b',
         onDrag(e,rect){
-         const px=e.clientX-rect.left;
+         const px=(e.clientX-rect.left)/SimKit.viewScale(e.currentTarget);
          const half=Math.abs(px-geom.cx);
          const u=clamp((half-geom.rMinHalf)/Math.max(10,geom.rMaxHalf-geom.rMinHalf),0,1);
          const nr=+(0.15+u*(1.20-0.15)).toFixed(2);
@@ -1968,7 +1968,7 @@ function makeCanModule(is2d){
         id:'can-v0',tapPart:'cannon',axis:'x',min:1.50,max:8.80,color:'#1E8A55',
         onStart(){kit.state.__noAutoFire=true},
         onDrag(e,rect){
-         const px=e.clientX-rect.left;
+         const px=(e.clientX-rect.left)/SimKit.viewScale(e.currentTarget);
          const frac=clamp((px-geom.vMinX)/Math.max(10,geom.vMaxX-geom.vMinX),0,1);
          const nv=+(1.50+frac*(8.80-1.50)).toFixed(2);
          kit.state.__noAutoFire=true;
@@ -2421,7 +2421,7 @@ function makeSatModule(is2d){
         id:'sat-h',tapPart:'sat',axis:'xy',min:SAT_HMIN,max:SAT_HMAX,color:'#0A6A88',
         onStart(){kit.state.dragging=true},
         onDrag(e,rect){
-         const px=e.clientX-rect.left,py=e.clientY-rect.top;
+         const k=SimKit.viewScale(e.currentTarget),px=(e.clientX-rect.left)/k,py=(e.clientY-rect.top)/k;
          const dx=px-geom.cx,dy=py-geom.cy;
          const dist=Math.hypot(dx,dy);
          const u=(dist-geom.rInner)/Math.max(10,geom.rOuter-geom.rInner);
@@ -2761,7 +2761,7 @@ function makeFldModule(is2d){
        knob:{
         id:'fld-r',tapPart:'probe',axis:'xy',min:1.00,max:5.00,color:'#f59e0b',
         onDrag(e,rect){
-         const px=e.clientX-rect.left,py=e.clientY-rect.top;
+         const k=SimKit.viewScale(e.currentTarget),px=(e.clientX-rect.left)/k,py=(e.clientY-rect.top)/k;
          const dx=px-geom.cx,dy=geom.cy-py;
          kit.state.ang=Math.atan2(dy,dx);
          const nr=+(clamp(fldPxToR(Math.hypot(dx,dy),geom.RePx,geom.rMaxPx),1.00,5.00)).toFixed(2);

@@ -55,7 +55,7 @@ const RD={
  draw2d(x,V,C,S,P,hi){const wide=V.w>=640,R=wide?V.w-Math.min(330,V.w*.36)-30:V.w-12,L0=12,y=V.h*(wide?.55:.72);
   const ts=[0];for(let k=1;k<=TMAX;k++)ts.push(k);const full=Array.from({length:41},(_,i)=>mot(TMAX*i/40,P).x).concat([P.x0]);let a=Math.min(...full),b=Math.max(...full);if(b-a<20){const c=(a+b)/2;a=c-10;b=c+10}a-=4;b+=4;
   const X=v=>L0+(v-a)/(b-a)*(R-L0);x.fillStyle=alpha2(C.ink,.12);x.fillRect(L0,y+8,R-L0,16);
-  x.strokeStyle=C.muted;x.fillStyle=C.muted;x.font='600 10px "IBM Plex Mono",monospace';x.textAlign='center';const st=Math.pow(10,Math.floor(Math.log10((b-a)/5)));const step=(b-a)/st>25?st*5:(b-a)/st>10?st*2:st;
+  x.strokeStyle=C.muted;x.fillStyle=C.muted;x.font='600 '+(V.k>1?11:10)+'px "IBM Plex Mono",monospace';x.textAlign='center';const st=Math.pow(10,Math.floor(Math.log10((b-a)/5)));const step=(b-a)/st>25?st*5:(b-a)/st>10?st*2:st;
   for(let v=Math.ceil(a/step)*step;v<=b;v+=step){x.beginPath();x.moveTo(X(v),y+24);x.lineTo(X(v),y+30);x.stroke();x.fillText(v.toFixed(0)+' m',X(v),y+42)}
   for(let k=0;k<=Math.floor(S.t);k++){const m=mot(k,P);x.fillStyle=hi==='dots'?C.accent:C.ink;x.beginPath();x.arc(X(m.x),y+16,4,0,6.3);x.fill();
    if(Math.abs(m.v)>.05){const L=m.v*(R-L0)/(b-a)*.5;arrow(x,X(m.x),y-4,X(m.x)+L,y-4,C.ok||'#1E8A55')}}
@@ -241,7 +241,7 @@ const FF={
   graph(x,B[2],C,{title:A?'a (m/s²) التسارع':'Acceleration a (m/s²)',short:'a (m/s²)',arf:A,tr,tstep:tr/5,yr:[-g*1.25,g*.25],hi:hi==='at',lines:series.slice(0,1).map(s=>({c:C.hot||'#D9534F',pts:s.map(([t,q])=>[t,q.land?0:-g])}))});
   x.save();x.font='700 15px "IBM Plex Mono",monospace';x.fillStyle=C.ink;x.textAlign='left';if(V.w>=640){x.fillText('t = '+S.t.toFixed(2)+' s',12,22);x.font='600 12px '+(A?'system-ui':'"IBM Plex Mono",monospace');x.fillStyle=C.muted;x.fillText(A?'g = '+g.toFixed(1)+' m/s² · '+WORLDS[P.world][2]:WORLDS[P.world][1]+': g = '+g.toFixed(1)+' m/s²',12,40)}x.restore()},
  draw2d(x,V,C,S,P,hi){const wide=V.w>=640,marker=P.pair?0:P.marker,H=Math.max(2,topH(P),marker)*1.12+.5,top=wide?40:44+Math.min(92,V.h*.3),bot=V.h-30,sc=(bot-top)/H,cx=wide?(V.w-Math.min(330,V.w*.36))*.45:V.w*.5,Y=v=>bot-v*sc;
-  x.fillStyle=alpha2(C.ink,.1);x.fillRect(0,bot,V.w,V.h-bot);x.strokeStyle=C.muted;x.fillStyle=C.muted;x.lineWidth=1.5;x.beginPath();x.moveTo(cx-60,Y(0));x.lineTo(cx-60,Y(H));x.stroke();x.font='600 10px "IBM Plex Mono",monospace';x.textAlign='right';
+  x.fillStyle=alpha2(C.ink,.1);x.fillRect(0,bot,V.w,V.h-bot);x.strokeStyle=C.muted;x.fillStyle=C.muted;x.lineWidth=1.5;x.beginPath();x.moveTo(cx-60,Y(0));x.lineTo(cx-60,Y(H));x.stroke();x.font='600 '+(V.k>1?11:10)+'px "IBM Plex Mono",monospace';x.textAlign='right';
   const st=H>40?10:H>12?5:1;for(let v=0;v<=H;v+=st){x.beginPath();x.moveTo(cx-66,Y(v));x.lineTo(cx-60,Y(v));x.stroke();x.fillText(v+' m',cx-70,Y(v)+3)}
   if(marker){
    x.save();x.strokeStyle=C.accent;x.lineWidth=2;x.setLineDash([6,4]);x.beginPath();

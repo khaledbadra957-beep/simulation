@@ -913,3 +913,31 @@ html.stage-ui body .opts .btn{line-height:1.3;padding-block:8px}
  html.stage-ui .screens .scene.vessels{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);height:auto;min-height:0;aspect-ratio:auto}
  html.stage-ui .screens .gwell canvas{aspect-ratio:auto;height:var(--low-scene)}
 }
+
+/* Present mode (Guide > For teachers): the classroom screen, read from the back of the class.
+   lab-guide.js sets html.lg-present. sim-kit.js draws the pictures bigger; these are the words around them.
+   Phones never get it. :is(…,#_) only makes a rule stronger than a lab's own #p-… rule. The labs name their parts with a short prefix (fo-note, pr-note…), so the ends of the names are used. */
+.scene>[class$="-ov"]{width:calc(100%/var(--sk-k,1));height:calc(100%/var(--sk-k,1));transform:scale(var(--sk-k,1));transform-origin:0 0;inset:0 auto auto 0}
+@media (min-width:1200px){
+ html.lg-present{--pr-text:18px;--pr-ui:17px;--pr-title:22px;--panel-w:380px;font-size:100%}
+ html.lg-present body{font-size:var(--pr-text)}
+ html.lg-present body :is(.panel,.transport,.play,.scene) :is(p,dt,dd,li,label,output,select,input,summary,td,th,.hint,.field-head,.flabel,.val,.sk-step,.sk-hint,.sk-badge,[class$="-note"],[class$="-key"],[class$="-tip"],[class*="-more-sum"],[class*="-calc-"],[class*="-card-"]:not([class$="-x"],[class$="-b"],[class$="-btns"],[class$="-top"])){font-size:var(--pr-text)}
+ html.lg-present body :is(.panel,.transport,.play,.scene,.opt-bar) :is(button,.btn):not(.sk-expand){font-size:var(--pr-ui)}
+ html.lg-present body :is(.panel,.scene) :is(h2,h3,.sk-cap){font-size:var(--pr-title)}
+ html.lg-present body :is(.screens,#_) .readouts dd{font-size:20px}
+ html.lg-present body :is(.screens,#_) .panel .readouts{display:flex;flex-direction:column;gap:6px}
+ html.lg-present body :is(.screens,#_) .panel .readouts>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}
+ html.lg-present body :is(.screens,#_) .panel .readouts dd{overflow-wrap:break-word}
+ html.lg-present body .field-head{flex-wrap:wrap}
+ html.lg-present body .screen[data-mode] .panel .field{grid-template-columns:minmax(9ch,1fr) minmax(0,auto)}
+ html.lg-present body .screen[data-mode] .panel .field output{white-space:normal;text-align:end}
+ html.lg-present body .screen[data-mode] .panel .field>input[type="range"]{grid-column:1/-1}
+ html.lg-present body .topbar :is(button,a,span){font-size:var(--pr-ui)}
+ html.lg-present body .lg-nav button.ph{font-size:16px}
+ html.lg-present body :is(.screens,#_) :is(.nb-u,bdi,dt,dd,.ff-wide,.ff-wide *,legend,.word-help *,.life-subhead,.snd-subhead,.flat-work,.flat-values *,.measure *,.related span,.note div,.note b,.ff *,.result *,.solo-in p,.solo-in li,.flabel,.exgrid label,.group .note):not(sub,sup,button,.btn){font-size:var(--pr-text)}
+ html.lg-present body #p-chal .benchhead .mono{font-size:var(--pr-text)!important}
+ html.lg-present body :is(.screens,#_) :is(.related a,.g-see,.mb-types .btn,.solo-in .btn,.seg button){font-size:var(--pr-ui)}
+ html.lg-present body :is(.screens,main) :is(bdi,dt,dd) sub{font-size:.76em}
+ html.lg-present body :is(.benchhead,.bench,.lg-nav) :is(.btn,.gtxt){font-size:var(--pr-ui)}
+}
+@media (min-width:1700px){html.lg-present{--panel-w:400px}}

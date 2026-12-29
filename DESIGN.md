@@ -89,6 +89,13 @@ No grid paper on lab pages; a grid appears only inside a scene where it measures
 - Radius: 8 px for controls, 12 px for panels and scenes, round only for the Reset button and small tags.
 - Touch targets ≥ 44 px on touch screens.
 
+### Present mode (the classroom screen)
+Guide > For teachers > Present mode sets `html.lg-present` and stays on in every lab. At 1920×1080: words and numbers 18 px or more, buttons and small tags 16 px or more, no page scroll.
+- `sim-kit.js` draws the 2D picture `V.k` times bigger (up to 1.65) on a smaller `V.w` × `V.h`. Draw with `V.w` and `V.h` as always. `V.k > 1` means Present mode is on.
+- In a drag, divide screen positions by `SimKit.viewScale(view)`.
+- Sizes of the panel, captions and buttons: the `--pr-…` tokens at the end of `site.css`.
+- Check: `node tools/ux_check.js <page> --present on --size 1920`.
+
 ## 6 · Components (markup)
 
 ```html

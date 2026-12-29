@@ -592,7 +592,8 @@ function drawFlat2D(baseId,x,V,C,S,P){
   let p1x,p1y,p2x,p2y;
   if(K.scn===0){
    x.fillStyle='#214756';x.fillRect(fX+8,cy+26,fW-16,22);
-   p1x=moClamp(cx+q.x1*sc,fX+44,fX+fW-44);p2x=moClamp(cx+q.x2*sc,fX+44,fX+fW-44);p1y=cy;p2y=cy;
+   const edge=V.k>1?84:44;   // Present mode: room for the arrow inside the frame
+   p1x=moClamp(cx+q.x1*sc,fX+edge,fX+fW-edge);p2x=moClamp(cx+q.x2*sc,fX+edge,fX+fW-edge);p1y=cy;p2y=cy;
    const mid=(p1x+p2x)/2,drawS=(px,col,m,v,sd)=>{const s=moClamp(Math.cbrt(m/65),.82,1.25)*(wide?1.35:1);x.fillStyle=col;x.fillRect(px-13*s,cy-22*s,26*s,34*s);x.beginPath();x.arc(px,cy-32*s,10*s,0,TAU);x.fill();
     x.fillStyle='#e6f5f5';x.font='700 14px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText(m+' kg',sd<0?Math.min(px,mid-34):Math.max(px,mid+34),cy+44);
     if(q.after){const l=Math.sign(v)*Math.min(72,24+Math.abs(v)*18);arrow(x,px,cy-50*s,px+l,cy-50*s,col,3);x.fillText(sgn(v,2)+' m/s',moClamp(px+l/2,fX+48,fX+fW-48),cy-58*s)}};
@@ -755,7 +756,7 @@ function createTapBoard(host,cardCtrl,parts){
   b.addEventListener('pointerdown',e=>{e.stopPropagation();down={x:e.clientX,y:e.clientY};moved=false;if(b.setPointerCapture)try{b.setPointerCapture(e.pointerId)}catch(_){}});
   b.addEventListener('pointermove',e=>{
    if(!down)return;if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>=5)moved=true;
-   if(pt.drag&&moved){const rc=view.getBoundingClientRect();pt.onDrag(e.clientX-rc.left,e.clientY-rc.top,rc.width,rc.height);if(cardCtrl.openId===pt.id)cardCtrl.refresh()}
+   if(pt.drag&&moved){const rc=view.getBoundingClientRect(),k=SimKit.viewScale(view);pt.onDrag((e.clientX-rc.left)/k,(e.clientY-rc.top)/k,rc.width/k,rc.height/k);if(cardCtrl.openId===pt.id)cardCtrl.refresh()}
   });
   b.addEventListener('pointerup',e=>{if(!down)return;const was=moved;down=null;moved=false;if(!was){const rc=view.getBoundingClientRect();cardCtrl.open(pt.id,{x:e.clientX-rc.left,y:e.clientY-rc.top},false)}});
   b.addEventListener('pointercancel',()=>{down=null;moved=false});
