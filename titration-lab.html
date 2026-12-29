@@ -200,7 +200,8 @@ html.stage-ui .rlf :is(input,select),html.stage-ui #rlPh{width:100%}
 @media (min-width:1200px){
  html.lg-present body :is(.screen,#_) :is(summary,.shelf-k,.shelf-msg,.slot small,.slot b,.formula .eq,.formula .live,.ind-chk,.ind-chk small,th,td,.empty td,.src,.sol,.rlf,.rlf span,.rlbar,.rlres small,.rlres.empty,.rltable th,.gl-card *,.gl-panel *):not(button,.btn,sub,sup){font-size:var(--pr-text)}
  html.lg-present body :is(.screen,#_) :is(.btn,.shelf-it,.stepbtns .btn,button){font-size:16px}
- html.lg-present body :is(.screen,#_) :is(.group h2,.gh h2,.exgrid span,#score,#pr-kit .sk-badge){font-size:var(--pr-text)}
+ html.lg-present body :is(.screen,#_) :is(.group h2,.gh h2,.exgrid span,#score,#pr-kit .sk-badge,.pr-kicker,.gl-guide li,.gl-explain h3){font-size:var(--pr-text)}
+ html.lg-present body :is(.screen,#_) .cap h2{font-size:20px}
  html.lg-present body #shelf .shelf-it{width:auto;min-width:66px;max-width:88px;padding-inline:1px}
  html.lg-present body #shelf{gap:6px}html.lg-present body #shelf .shelf-row{gap:1px;padding:4px 3px}
  html.lg-present body #p-tit :is(.gl-explain *,.gl-compare-title,.gl-adjust *):not(button,.btn,sub,sup,h2){font-size:var(--pr-text)}
@@ -791,6 +792,7 @@ function drawParticles(x,cx,cy,R){const {list,water}=speciesList();const t=perfo
  ws.forEach((p,i)=>{const px=cx+p[0]*R+Math.sin(t*1.3+i)*2,py=cy+p[1]*R+Math.cos(t+i)*2;LabViz.ball(x,px,py,r0*.55,'#E05A4A');LabViz.ball(x,px-r0*.45,py+r0*.35,r0*.32,'#F2F2F2');LabViz.ball(x,px+r0*.45,py+r0*.35,r0*.32,'#F2F2F2')});
  list.forEach((k,i)=>{const p=SLOTS[i%SLOTS.length],px=cx+p[0]*R+Math.sin(t+i*1.7)*2.5,py=cy+p[1]*R+Math.cos(t*1.2+i)*2.5;const sp=SP[k];LabViz.ball(x,px,py,r0,sp[1]);
   x.fillStyle='#10202A';x.font=`700 ${Math.max(8,r0*(BIG?.76:.62))}px "IBM Plex Mono",monospace`;x.textAlign='center';x.textBaseline='middle';x.fillText(sp[0],px,py+.5)});x.textBaseline='alphabetic';
+ if(water&&BIG){const tw=TXT*.6*(13+String(water).length)+10;x.fillStyle=C.stage;x.globalAlpha=.9;x.beginPath();x.rect(cx-tw/2,cy-R*.62-TXT,tw,TXT+6);x.fill();x.globalAlpha=1}
  if(water)txt(x,`+ ${water} H₂O formed`,cx,cy-R*.62,C.ink,10,'center','alphabetic',700)}
 function drawTG(){const c=$('#tg');const {x,w,h}=fit(c);x.clearRect(0,0,w,h);const big=document.documentElement.classList.contains('lg-present')&&innerWidth>=1200,q=big?1.5:1;TXT=big?18:12;/* Present mode */const r=tt.rx,L=big?52:40,Rm=big?18:12,T=12,B=big?46:30;const Vmax=Math.min(50,Math.max(20,Math.ceil(Veq()*2/5)*5));const isRx=r.type==='rx';const ymax=isRx?tt.Ca*r.Va*1.1:14;
  const X=v=>L+v/Vmax*(w-L-Rm),Y=v=>h-B-v/ymax*(h-T-B);x.strokeStyle=C.grid;x.lineWidth=1;
@@ -800,7 +802,7 @@ function drawTG(){const c=$('#tg');const {x,w,h}=fit(c);x.clearRect(0,0,w,h);con
  if(!isRx&&$('#indSel').value!=='none'){const ind=IND.find(i=>i.id===$('#indSel').value);const rg={php:[8.2,10],btb:[6,7.6],mo:[3.1,4.4]}[ind.id];x.fillStyle=C.brass;x.globalAlpha=.18;x.fillRect(L,Y(rg[1]),w-L-Rm,Y(rg[0])-Y(rg[1]));x.globalAlpha=1;txt(x,'indicator range',w-Rm-4,Y(rg[1])-3,C.brass,10,'right')}
  x.strokeStyle=C.accent;x.lineWidth=2.5;x.beginPath();tt.hist.forEach(([v,y],i)=>i?x.lineTo(X(v),Y(y)):x.moveTo(X(v),Y(y)));x.stroke();
  tt.gf={X,Y,L,Rm,T,B,w,h,Vmax,ymax,isRx};const lastP=tt.hist[tt.hist.length-1];if(tt.hist.length>1)LabViz.tracer(x,X(lastP[0]),Y(lastP[1]),C.accent);
- if($('#cEq').checked){const ve=Veq();x.setLineDash([5,4]);x.strokeStyle=C.rose;x.beginPath();x.moveTo(X(ve),T);x.lineTo(X(ve),h-B);x.stroke();x.setLineDash([]);txt(x,`equivalence: ${fx(ve,2)} mL${isRx?'':', pH '+fx(pHof(ve),1)}`,X(ve)+4,T+(big?36:24),C.rose,11);
+ if($('#cEq').checked){const ve=Veq();x.setLineDash([5,4]);x.strokeStyle=C.rose;x.beginPath();x.moveTo(X(ve),T);x.lineTo(X(ve),h-B);x.stroke();x.setLineDash([]);txt(x,`equivalence: ${fx(ve,2)} mL${isRx?'':', pH '+fx(pHof(ve),1)}`,X(ve)+(big?8:4),big?Y(ymax*.42):T+24,C.rose,11);
   if(r.Ka){const vh=ve/2;x.fillStyle=C.rose;x.beginPath();x.arc(X(vh),Y(pHof(vh)),4,0,7);x.fill();txt(x,`½V_E: pH = pKa = ${fx(-Math.log10(r.Ka),2)}`,X(vh)+6,Y(pHof(vh))+16*q,C.rose,10);txt(x,`50% HA : 50% A⁻`,X(vh)+6,Y(pHof(vh))+29*q,C.rose,10)}}
  const vEnd=indCheck(isRx);if(vEnd!=null&&vEnd<=Vmax){const rg=IRG[$('#indSel').value],pe=(rg[0]+rg[1])/2,ex=X(vEnd),ey=Y(pe);
   x.fillStyle=C.brass;x.strokeStyle=C.stage||"#fff";x.lineWidth=2;x.beginPath();x.arc(ex,ey,5,0,7);x.fill();x.stroke();if(ex-8>L+60)txt(x,'end point',ex-8,ey-8,C.brass,10,'right');else txt(x,'end point',ex+6,ey+30*q,C.brass,10,'left')}
