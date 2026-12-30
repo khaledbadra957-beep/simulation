@@ -62,13 +62,6 @@
     B.hidden = !!(D && D.open) || busy(); if (B.hidden) return;
     var s = get(KEY), L = limits(), left = s ? s.l : root.hasAttribute('data-bars-rtl'), y = s ? L[0] + s.y * (L[1] - L[0]) : rest();
     B.style.top = Math.max(L[0], Math.min(L[1], y)) + 'px'; var x = small() ? '8px' : '16px'; B.style.left = left ? x : 'auto'; B.style.right = left ? 'auto' : x;
-    inBar(!s);
-  }
-  /* School board look, wide screen, not moved yet: the icon waits in the bar below, beside Reset, where it covers nothing. Dragging it works as before. */
-  function inBar(fresh) {
-    var r = document.querySelector('.lg-nav .btn-reset'), t = document.querySelector('.lg-nav .scr'), ok = fresh && !small() && root.classList.contains('look-bench') && r && t; B.classList.remove('in-bar'); if (!ok) return;
-    r = r.getBoundingClientRect(); t = t.getBoundingClientRect(); var rtl = r.left < t.left; if ((rtl ? t.left - r.right : r.left - t.right) < 84) return;
-    B.classList.add('in-bar'); B.style.top = r.top + r.height / 2 - 22 + 'px'; B.style.left = rtl ? r.right + 10 + 'px' : 'auto'; B.style.right = rtl ? 'auto' : innerWidth - r.left + 10 + 'px';
   }
   function drag() {
     var a = null, moved = false;
