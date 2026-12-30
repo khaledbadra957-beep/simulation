@@ -319,7 +319,7 @@ const RC={
    let f=fs;x.font='500 '+f+'px '+F;while(f>9&&x.measureText(b[0]).width>bw+gap-3){f--;x.font='500 '+f+'px '+F}x.fillText(b[0],bx,by+ns+fs+6)});
   // speed and height, big: read from the back of the class
   const q=[Math.abs(S.v).toFixed(1)+' m/s',e.h.toFixed(1)+' m'],qs=sm?18:big?38:29;x.font='700 '+qs+'px '+F;const qw=Math.max(x.measureText('19.8 m/s').width,x.measureText(q[0]).width)+(sm?16:28);
-  x.fillStyle='#FFD42A';x.fillRect(W,y0,qw,qs*2.7);x.fillStyle='#111';x.textAlign='left';x.fillText(q[0],W+(sm?8:14),y0+qs*1.18);x.fillText(q[1],W+(sm?8:14),y0+qs*2.3);x.restore()},
+  x.globalAlpha=.94;x.fillStyle=C.surface||'#fff';x.fillRect(W-1,y0,qw+1,Hb+ns+fs+(sm?26:38));x.globalAlpha=1;x.fillStyle=ink;x.textAlign='left';x.fillText(q[0],W+(sm?8:14),y0+qs*1.18);x.fillText(q[1],W+(sm?8:14),y0+qs*2.3);x.restore()},
  draw2d(x,V,C,S,P,hi){const T=S.T,pad=20,sc=Math.min((V.w-2*pad)/XEND,(V.h-200)/34),ox=pad,oy=V.h-40,X=v=>ox+v*sc,Y=v=>oy-v*sc;
   x.fillStyle=alpha2(C.ink,.06);x.fillRect(0,oy,V.w,V.h-oy);
   x.strokeStyle=hi==='ref'?C.accent:alpha2(C.prod||'#1E8A55',.7);x.setLineDash([6,5]);x.lineWidth=hi==='ref'?3:1.5;x.beginPath();x.moveTo(X(0),Y(P.ref));x.lineTo(X(XEND),Y(P.ref));x.stroke();x.setLineDash([]);

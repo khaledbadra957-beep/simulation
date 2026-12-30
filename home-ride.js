@@ -43,7 +43,7 @@
   }
 
   function draw() {
-    var C = { d: color('--steel-d'), m: color('--steel-m'), l: color('--steel-l') }, ink = color('--hero-ink'), u = V.sy, last = (V.w - V.x0) / V.sx + 2, i, px;
+    var C = { d: color('--steel-d'), m: color('--steel-m'), l: color('--steel-l') }, ink = color('--ride-ink'), u = V.sy, last = (V.w - V.x0) / V.sx + 2, i, px;
     x.clearRect(0, 0, V.w, V.h); x.lineJoin = 'round'; x.lineCap = 'butt';
     // the start level: with no friction the car never gets above it
     x.save(); x.setLineDash([7, 7]); x.globalAlpha = 0.55; line([[V.x0 + 8 * V.sx, V.base - H * u], [V.x0 + Math.min(last, 50) * V.sx, V.base - H * u]], 1.5, ink); x.restore();
