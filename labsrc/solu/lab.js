@@ -228,7 +228,7 @@ function mUI(){$('#mTorch').textContent=M.torch?tr('Torch off','إطفاء ال�
 $('#mTorch').onclick=()=>{M.torch=!M.torch;mUI()};$('#mWait').onclick=()=>{M.anim='settle'};$('#mFilt').onclick=()=>{M.filt=true;mUI()};$('#mReset').onclick=()=>{M.settle=0;M.filt=false;M.anim=null;mUI()};
 const mp=[];for(let i=0;i<120;i++)mp.push([Math.random(),Math.random(),Math.random()*6.3]);
 function drawMC(){const c=$('#mc');if(!c.offsetParent)return;const {x:X,w,h}=fit(c);X.clearRect(0,0,w,h);const t=performance.now()/700;
- const gap=w*.04,bw=Math.min((w-60-gap*2)/3*.8,170),bh=Math.min(h*.6,300),tot=bw*3+gap*2+70,ox=Math.max(10,(w-tot)/2)+70,by=h*.18,lv=by+bh*.15;
+ const gap=w*.04,bw=Math.min((w-60-gap*2)/3*.8,170),bh=Math.min(h*.6,300),tot=bw*3+gap*2+70,ox=Math.max(10,(w-tot)/2)+70,by=Math.max(h*.18,50),/* room for the two lines of words above */lv=by+bh*.15;
  const beamY=lv+(by+bh-lv)*.45;
  if(M.torch){X.fillStyle=C.ink;rrect(X,ox-70,beamY-12,48,24,5);X.fill();X.fillStyle=C.brass;X.fillRect(ox-24,beamY-9,6,18)}
  else{X.fillStyle=C.muted;rrect(X,ox-70,beamY-12,48,24,5);X.fill()}
