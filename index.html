@@ -49,6 +49,56 @@ h1,h2 { text-wrap:balance; }
 .skip-to-library { position:fixed; inset-block-start:8px; inset-inline-start:8px; z-index:30; padding:10px; background:var(--surface); transform:translateY(-150%); }
 .skip-to-library:focus { transform:none; }
 
+/* the background: down from the sky to the atoms as you scroll (home-scene.js). Pale enough for text to lie on it. */
+html body { --sc-cloud:light-dark(#EFF5F7,#15222A); --sc-cloud2:light-dark(#E7F0F3,#1A2A33); --sc-hill1:light-dark(#EFF5F3,#121D22); --sc-hill2:light-dark(#E7F0EC,#14231F); --sc-pine2:light-dark(#DFEBE6,#182A25); --sc-hill3:light-dark(#DFEBE4,#172A24);
+  --sc-pine3:light-dark(#D5E5DD,#1C332B); --sc-earth:light-dark(#F5F2EC,#1A1917); --sc-earth2:light-dark(#F1EDE5,#1F1D1A); --sc-stone:light-dark(#EAE4D9,#28251F); --sc-line:light-dark(#D6E3E8,#26383F); --sc-line2:light-dark(#E6DFD3,#383228); --sc-deep:light-dark(#F6F8F8,#12191C); --sc-ion:light-dark(#EAF1F3,#18252A); --sc-ion2:light-dark(#F5EAE5,#2A1F1C); --sc-ionl:light-dark(#F6FAFA,#1F3036); }
+.scene { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+.sc-i { position:absolute; top:0; will-change:transform; }
+.sc-i.wide { left:50%; }
+.sc-i.wide svg { width:max(100vw,1200px); height:auto; }
+.sc-i svg { display:block; overflow:visible; }
+.sc-more { height:400vh; background:var(--sc-earth2); }   /* the rock goes on, however tall the screen is */
+.c-cloud { fill:var(--sc-cloud); } .c-cloud2 { fill:var(--sc-cloud2); } .c-hill1 { fill:var(--sc-hill1); } .c-hill2 { fill:var(--sc-hill2); } .c-pine2 { fill:var(--sc-pine2); } .c-hill3 { fill:var(--sc-hill3); } .c-pine3 { fill:var(--sc-pine3); }
+.c-earth { fill:var(--sc-earth); } .c-earth2 { fill:var(--sc-earth2); } .c-deep { fill:var(--sc-deep); } .c-stone { fill:var(--sc-stone); } .c-ion { fill:var(--sc-ion); } .c-ion2 { fill:var(--sc-ion2); } .c-ionl { fill:var(--sc-ionl); }
+.c-line,.c-line2,.c-line3 { fill:none; stroke:var(--sc-line); stroke-width:3; stroke-linejoin:round; stroke-linecap:round; } .c-line2 { stroke:var(--sc-line2); } .c-line3 { stroke:var(--sc-ion); }
+@media (prefers-reduced-motion:no-preference) { .sc-d { animation:drift 46s ease-in-out infinite alternate; } }
+@keyframes drift { from { transform:translateX(calc(var(--d) * -46px)); } to { transform:translateX(calc(var(--d) * 46px)); } }
+@media print { .scene { display:none; } }
+
+/* the student helper (helper.js) */
+.hp { position:fixed; left:0; top:0; z-index:40; width:170px; height:283px; pointer-events:none; }
+.hp-cv,.hp-img { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.hp-b { position:absolute; left:50%; bottom:0; width:48%; height:56%; translate:-50% 0; border:0; border-radius:40px; background:none; pointer-events:auto; }
+.hp-ring { position:fixed; left:0; top:0; z-index:39; border:3px solid var(--accent); border-radius:14px; pointer-events:none; }
+.hp-card { position:fixed; left:0; top:0; z-index:41; width:min(404px,calc(100vw - 20px)); padding:18px 20px 16px; border:1px solid var(--soft-line); border-radius:16px; background:var(--surface); color:var(--ink); box-shadow:var(--sh-dialog); }
+.hp-card.say { width:min(330px,calc(100vw - 118px)); }
+.hp-card h2 { font:600 21px/1.3 var(--display); padding-inline-end:40px; }
+.hp-card p { margin-top:4px; }
+.hp-say { font-size:18px; line-height:1.5; padding-inline-end:36px; }
+.hp-x { position:absolute; top:6px; inset-inline-end:6px; width:44px; height:44px; border:0; border-radius:10px; background:none; color:var(--muted); }
+.hp-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:14px; }
+.hp-row button { min-height:44px; padding:0 16px; border-radius:10px; font-weight:700; }
+.hp-go { border:1px solid var(--accent); background:var(--accent); color:var(--on-accent); }
+.hp-2 { border:1px solid var(--border-strong); background:none; }
+.hp-row .hp-snd { display:grid; place-items:center; width:44px; padding:0; border:0; background:none; color:var(--accent); }
+.hp-snd svg { width:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.hp-n { margin-inline-start:auto; color:var(--muted); font-size:15px; white-space:nowrap; }
+.hp-card .hp-lab { margin-top:16px; color:var(--muted); font-size:16px; }
+.hp-pick { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
+.hp-who { display:flex; align-items:center; gap:10px; min-height:64px; padding:5px 8px 5px 5px; border:1px solid var(--soft-line); border-radius:12px; background:none; text-align:start; font-size:15px; line-height:1.35; color:var(--muted); }
+.hp-who img { flex:none; width:52px; height:52px; border-radius:9px; background:var(--tile); }
+.hp-who b { display:block; font-size:17px; color:var(--ink); }
+.hp-who[aria-pressed=true] { border-color:var(--accent); background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent); }
+.hp-who:hover,.hp-2:hover { border-color:var(--accent); }
+.hp-card .hp-note { margin-top:12px; font-size:15px; line-height:1.45; color:var(--muted); }
+.hp-card.lite :is(.hp-lab,.hp-pick),.hp-card:not(.lite) .hp-more { display:none; }   /* first greeting on a phone: small; the choice of student opens on a press */
+.hp-hide,.hp-more { min-height:44px; padding:0 4px; border:0; background:none; color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+@media (max-width:759px) { .hp { width:112px; height:186px; } .hp-card { padding:14px 16px 12px; } .hp-card.say { width:calc(100vw - 122px); padding:12px 14px; } .hp-say { font-size:17px; } .hp-card.say .hp-row { gap:6px; } .hp-card.say .hp-row button { padding:0 12px; } .hp-card.say .hp-snd { padding:0; } }
+/* room for the student at the end of the page, so no link lies under him or her */
+.home-page .foot { padding-inline-end:max(var(--gutter),128px); }
+@media (max-width:759px) { .home-page .foot { padding-inline-end:var(--gutter); padding-bottom:104px; } }
+@media print { .hp,.hp-card,.hp-ring { display:none; } }
+
 /* header */
 .top,.hero,.sect,.foot { padding-inline:var(--gutter); }
 .top { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; min-height:84px; }
@@ -155,13 +205,9 @@ html[dir="rtl"] .card .body { padding:13px 0 0 48px; }
 .empty button { margin:0; }
 #static-labs a,.static-links a { display:inline-flex; align-items:center; min-height:44px; color:var(--accent); text-decoration:underline; }
 
-/* the standing wave, the words about the site, the footer */
+/* the words about the site, the footer */
 .sect + .sect::before { content:""; display:block; margin-bottom:clamp(40px,4.4vw,72px); border-top:1px solid var(--soft-line); }
 .sect + .sect { padding-block-start:0; }
-.try-it { text-align:center; }
-.try-it .instrument { max-width:600px; margin:12px auto 0; }
-.home-page .instrument .bench-art { pointer-events:none; }
-.home-page .instrument button:hover { border-color:var(--accent); }
 .about-card,.vm { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:36px clamp(36px,6vw,96px); }
 .about-card { align-items:start; }
 .vm { margin-top:22px; }
@@ -184,7 +230,7 @@ html[dir="rtl"] .card .body { padding:13px 0 0 48px; }
 html:not([lang="ar"]) .l-ar,html[lang="ar"] .l-en { display:none; }
 html[lang="ar"] body,html[lang="ar"] body :is(h1,h2,h3,button,input) { font-family:var(--arabic); }
 html[lang="ar"] body :is(h1,h2) { letter-spacing:normal; line-height:1.4; }
-html[lang="ar"] :is(p,.topic,.seg,.card,.newest,.foot,.instrument) { line-height:1.65; }
+html[lang="ar"] :is(p,.topic,.seg,.card,.newest,.foot) { line-height:1.65; }
 html[lang="ar"] .card h3,html[lang="ar"] #nTitle { font-family:var(--display); direction:ltr; unicode-bidi:isolate; text-align:end; }
 
 @media (min-width:900px) and (max-width:1199px) {
@@ -208,10 +254,6 @@ html[lang="ar"] .card h3,html[lang="ar"] #nTitle { font-family:var(--display); d
   .search-g { flex-basis:100%; }
   .browse summary { display:list-item; list-style:revert; min-height:44px; margin:0; padding-block:9px; }
   .cards { gap:28px 16px; }
-  .instrument { max-width:540px; }
-  .instrument figcaption { flex-wrap:wrap; gap:4px 10px; }
-  .instrument label { min-width:118px; }
-  .instrument strong { margin-inline-end:auto; }
   .about-card,.vm { grid-template-columns:minmax(0,1fr); }
   .foot-nav { width:100%; margin-inline-start:-12px; }
 }
@@ -230,7 +272,7 @@ html[lang="ar"] .card h3,html[lang="ar"] #nTitle { font-family:var(--display); d
   .e-bars :is(b,small) { font-size:15px; }
   .hero-view { border-radius:14px; }
 }
-@media (max-width:370px) { .instrument strong { flex-basis:100%; } .seg button { padding-inline:10px; } }
+@media (max-width:370px) { .seg button { padding-inline:10px; } }
 @media (prefers-reduced-motion:reduce) { .pic img { transition:none; } .card:hover img { scale:1.2; } .card:hover :is(img.cut,img.film) { scale:1; } }
 
 /* share: a small button on every card opens a QR code for the board and a copy-link button */
@@ -265,13 +307,13 @@ html[lang="ar"] .card h3,html[lang="ar"] #nTitle { font-family:var(--display); d
 .tofilters .tf-n:empty{display:none}
 @media (prefers-reduced-motion: reduce){.tofilters{transition:none}}
 .tofilters:not(.on) { visibility:hidden; }
-html[dir=rtl] .tofilters { right:auto; left:16px; }
-body .tour-offer,body .tour-beacon::after { animation:none; }
-body .tour-tip { transition:none; }
+.home-page .tofilters { right:auto; left:max(16px,env(safe-area-inset-left,0px)); }
+html[dir=rtl] .home-page .tofilters { left:auto; right:16px; }   /* the guide stands in the other corner */
 </style>
-<noscript><style>.topbtns,.filters,.search-g,.newest,.instrument label,.toggle-wave,.hero-play,.browse,.skip-to-library { display:none; }</style></noscript>
+<noscript><style>.topbtns,.filters,.search-g,.newest,.hero-play,.browse,.skip-to-library { display:none; }</style></noscript>
 </head>
 <body class="home-page">
+<script src="home-scene.js"></script>
 <div class="wrap">
 <script>
 /* ===== Language: one at a time (EN | عربي), remembered on this device as site-lang ===== */
@@ -286,7 +328,7 @@ body .tour-tip { transition:none; }
 <header class="top" id="top">
   <a class="brand" href="#top" aria-label="Khaled Badra, home" data-ar-aria="Khaled Badra، الصفحة الرئيسية"><svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="var(--logo-bg)"/><path d="M19 11h10M21 11v9.5L13.6 33.4A3 3 0 0 0 16.2 38h15.6a3 3 0 0 0 2.6-4.6L27 20.5V11" fill="none" stroke="var(--logo-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.4 31h15.2l1.9 3.4a1.4 1.4 0 0 1-1.2 2.1H15.7a1.4 1.4 0 0 1-1.2-2.1z" fill="var(--logo-liq)"/><ellipse cx="24" cy="27" rx="17" ry="6.2" fill="none" stroke="var(--hot)" stroke-width="2" transform="rotate(-24 24 27)"/><circle cx="38.6" cy="20.3" r="3" fill="var(--hot)"/></svg><span><b>Khaled Badra</b><small data-ar="فيزياء وكيمياء">Physics &amp; Chemistry</small></span></a>
   <nav class="sitenav" aria-label="Sections" data-ar-aria="الأقسام"><a href="#labs" data-ar="المختبرات">Labs</a><a href="lab-room.html" data-ar="المختبر الافتراضي">Virtual lab</a><a href="#about" data-ar="نبذة">About</a><a href="#vision" data-ar="الرؤية">Vision</a><a href="#contact" data-ar="تواصل">Contact</a></nav>
-  <span class="topbtns"><button type="button" class="theme" id="langBtn" lang="ar" dir="rtl" aria-label="التبديل إلى العربية">عربي</button><button type="button" class="theme" id="tourBtn" aria-label="Take a tour of this page" data-ar-aria="جولة في هذه الصفحة"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg><span data-ar="جولة">Tour</span></button>
+  <span class="topbtns"><button type="button" class="theme" id="langBtn" lang="ar" dir="rtl" aria-label="التبديل إلى العربية">عربي</button><button type="button" class="theme" id="tourBtn" aria-label="Guide: show me around" data-ar-aria="المرشد: أرني الموقع"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-ar="المرشد">Guide</span></button>
   <button type="button" class="theme" id="themeBtn" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span>Dark</span></button></span>
 </header>
 
@@ -409,127 +451,6 @@ body .tour-tip { transition:none; }
 </div>
 </section>
 
-<section class="sect try-it" id="try-it" aria-labelledby="tryT">
-  <h2 id="tryT" data-ar="جرّب هنا">Try it here</h2>
-  <figure class="instrument">
-  <svg class="bench-art" viewBox="0 0 800 402" role="img" aria-label="Standing wave on a string" data-ar-aria="موجة واقفة على وتر">
-    <defs>
-      <pattern id="ruler-ticks" width="40" height="14" patternUnits="userSpaceOnUse" x="7">
-        <path d="M0 0v12 M5 0v5 M10 0v5 M15 0v5 M20 0v9 M25 0v5 M30 0v5 M35 0v5" stroke="var(--bench-engraving)"/>
-      </pattern>
-      <linearGradient id="chrome"><stop offset="0" stop-color="var(--bench-steel-shade)"/><stop offset="0.2" stop-color="var(--bench-steel-light)"/><stop offset="0.4" stop-color="var(--bench-glint)"/><stop offset="0.6" stop-color="var(--bench-steel-mid)"/><stop offset="0.8" stop-color="var(--bench-iron)"/><stop offset="1" stop-color="var(--bench-steel-edge)"/></linearGradient>
-      <linearGradient id="iron"><stop offset="0" stop-color="var(--bench-iron-edge)"/><stop offset="0.25" stop-color="var(--bench-steel-edge)"/><stop offset="0.5" stop-color="var(--bench-iron)"/><stop offset="0.75" stop-color="var(--bench-iron-edge)"/><stop offset="1" stop-color="var(--bench-iron-shade)"/></linearGradient>
-      <linearGradient id="brass"><stop offset="0" stop-color="var(--bench-brass-shade)"/><stop offset="0.25" stop-color="var(--bench-brass)"/><stop offset="0.5" stop-color="var(--bench-brass-glint)"/><stop offset="0.75" stop-color="var(--bench-brass-mid)"/><stop offset="1" stop-color="var(--bench-brass-shade)"/></linearGradient>
-      <radialGradient id="bead" cx="30%" cy="20%" r="80%"><stop stop-color="var(--bench-glint)"/><stop offset=".24" stop-color="var(--bench-bead-light)"/><stop offset=".62" stop-color="var(--bench-bead)"/><stop offset="1" stop-color="var(--bench-bead-shade)"/></radialGradient>
-      <g id="screw"><circle r="3.4" fill="var(--bench-iron-shade)"/><circle r="2.5" fill="var(--bench-steel)"/>
-        <path d="M-1.5 1.5l3-3" stroke="var(--bench-iron-edge)"/></g>
-      <path id="string" d="M0 0 C30.55 -50.27 61.1 -96 91.67 -96 S152.78 -50.27 183.33 0 S244.45 96 275 96 S336.1 50.27 366.67 0 S427.78 -96 458.33 -96 S519.45 -50.27 550 0" fill="none" vector-effect="non-scaling-stroke"/>
-      <g id="foot"><rect width="42" height="25" rx="6" fill="url(#iron)"/>
-        <path d="M2 19h38" stroke="var(--bench-recess)" stroke-width="4"/></g>
-    <g id="stand">
-    <g transform="translate(-52 242)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
-    <path d="M0 0h66l38 21.65H38Z" fill="var(--bench-steel)"/>
-    <path d="M0 0l38 21.65v12L0 12Z" fill="var(--bench-iron)"/>
-    <path d="M38 21.65h66v12h-66Z" fill="var(--bench-steel-edge)"/>
-    <path d="M39 22.65h64" stroke="var(--bench-glint)" opacity=".55"/></g>
-    <path d="M-20 270h58v6h-58z" fill="var(--bench-iron-edge)"/>
-    <path d="M-18 272h54" stroke="var(--bench-steel-mid)"/>
-    <use href="#screw" x="-32" y="250"/>
-        <use href="#screw" x="-16" y="259"/>
-        <use href="#screw" x="16" y="250"/>
-        <use href="#screw" x="32" y="259"/>
-    <rect x="-19" y="224" width="38" height="31" fill="url(#iron)" rx="4"/><ellipse cy="224" rx="19" ry="5" fill="var(--bench-steel)"/>
-    <rect x="-10" y="54" width="20" height="171" fill="url(#chrome)" stroke="var(--bench-iron)"/>
-    <path d="M-8 166v49" stroke="var(--bench-glint)" opacity=".8"/>
-    <path d="M2 175h7" stroke="var(--bench-iron-shade)"/>
-        <path d="M2 180h4" stroke="var(--bench-iron-shade)"/>
-        <path d="M2 185h4" stroke="var(--bench-iron-shade)"/>
-        <path d="M2 190h4" stroke="var(--bench-iron-shade)"/>
-        <path d="M2 195h7" stroke="var(--bench-iron-shade)"/>
-        <path d="M2 200h4" stroke="var(--bench-iron-shade)"/>
-        <path d="M2 205h4" stroke="var(--bench-iron-shade)"/>
-        <path d="M2 210h4" stroke="var(--bench-iron-shade)"/>
-        <path d="M2 215h7" stroke="var(--bench-iron-shade)"/>
-    <rect x="-15" y="214" width="30" height="11" rx="2" fill="url(#brass)"/>
-    <g transform="translate(0 -20)"><rect x="-14" y="71" width="28" height="21" fill="url(#iron)"/>
-    <ellipse cy="71" rx="14" ry="4.5" fill="var(--bench-steel)" stroke="var(--bench-iron)"/>
-    <ellipse cy="71" rx="6" ry="2" fill="var(--bench-iron)"/>
-    <g transform="translate(-38 100)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
-    <path d="M0 0h48l28 15.95H28Z" fill="var(--bench-steel)"/>
-    <path d="M0 0l28 15.95v54L0 54Z" fill="var(--bench-iron-shade)"/>
-    <path d="M28 15.95h48v54h-48Z" fill="var(--bench-iron)"/>
-    <path d="M29 16.96h46" stroke="var(--bench-glint)" opacity=".55"/></g>
-    <path d="M-32 112l15 8v31l-15-8z" fill="var(--bench-recess)"/>
-    <path d="M-30 115l11 6" stroke="var(--bench-steel-edge)"/>
-        <path d="M-30 120l11 6" stroke="var(--bench-steel-edge)"/>
-        <path d="M-30 125l11 6" stroke="var(--bench-steel-edge)"/>
-        <path d="M-30 130l11 6" stroke="var(--bench-steel-edge)"/>
-        <path d="M-30 135l11 6" stroke="var(--bench-steel-edge)"/>
-        <path d="M-30 140l11 6" stroke="var(--bench-steel-edge)"/>
-    <circle cx="14" cy="143" r="19" fill="var(--bench-recess)" stroke="var(--bench-steel-light)"/>
-    <circle cx="14" cy="143" r="15" fill="url(#brass)" stroke="var(--bench-iron-shade)"/>
-    <circle cx="14" cy="143" r="12.5" stroke="var(--bench-engraving)" stroke-width="3" fill="none" stroke-dasharray="1 2"/>
-    <circle cx="14" cy="143" r="9" fill="var(--bench-brass)" stroke="var(--bench-engraving)"/>
-    <path d="M10 147l8-8" stroke="var(--bench-engraving)" stroke-width="3"/>
-    <use href="#screw" x="-4" y="122"/>
-        <use href="#screw" x="32" y="164"/></g>
-  </g>
-    </defs>
-    <g transform="translate(0 88) skewY(-8)">
-      <path d="M12 271h688l88 48H100z" fill="var(--ink)" opacity=".08"/>
-      <use href="#foot" x="38" y="255"/>
-        <use href="#foot" x="653" y="255"/>
-        <use href="#foot" x="104" y="288"/>
-        <use href="#foot" x="710" y="288"/>
-      <g transform="translate(19 234)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
-    <path d="M0 0h686l75 42.74H75Z" fill="var(--bench-steel-mid)"/>
-    <path d="M0 0l75 42.74v22L0 22Z" fill="var(--bench-iron-shade)"/>
-    <path d="M75 42.74h686v22h-686Z" fill="var(--bench-iron-edge)"/>
-    <path d="M76 43.74h684" stroke="var(--bench-glint)" opacity=".55"/></g>
-      <path d="M34 237h665l61 35H96Z" fill="var(--bench-steel-edge)" stroke="var(--bench-steel-light)"/>
-      <g transform="translate(41 240)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
-    <path d="M0 0h650l22 12.54H22Z" fill="var(--bench-steel-light)"/>
-    <path d="M0 0l22 12.54v6L0 6Z" fill="var(--bench-steel-shade)"/>
-    <path d="M22 12.54h650v6h-650Z" fill="url(#chrome)"/>
-    <path d="M23 13.54h648" stroke="var(--bench-glint)" opacity=".55"/></g>
-      <g transform="translate(83 264)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
-    <path d="M0 0h650l14 7.97H14Z" fill="var(--bench-steel-light)"/>
-    <path d="M0 0l14 7.97v4L0 4Z" fill="var(--bench-steel-shade)"/>
-    <path d="M14 7.97h650v4h-650Z" fill="var(--bench-steel-edge)"/>
-    <path d="M15 8.98h648" stroke="var(--bench-glint)" opacity=".55"/></g>
-      <path d="M104 282h664v11H104z" fill="var(--bench-recess)"/>
-      <use href="#screw" x="114" y="287.5"/>
-        <use href="#screw" x="328" y="287.5"/>
-        <use href="#screw" x="542" y="287.5"/>
-        <use href="#screw" x="756" y="287.5"/>
-      <g transform="translate(188 277)"><rect width="494" height="16" rx="2" fill="var(--bench-ruler)" stroke="var(--bench-engraving)"/>
-      <rect x="7" width="480" height="14" fill="url(#ruler-ticks)"/>
-      <path d="M487 0v12" stroke="var(--bench-engraving)" stroke-width="2"/></g>
-      <use href="#stand" x="111"/>
-      <use href="#stand" x="661"/>
-      <g transform="translate(125 123)">
-        <path d="M0 0H550" stroke="var(--muted)" stroke-dasharray="6 6"/>
-        <g class="limits" stroke="var(--accent)" opacity=".42" stroke-width="1.4" stroke-dasharray="4 4">
-        <use href="#string"/>
-        <use href="#string" transform="scale(1 -1)"/></g>
-        <g class="strand">
-        <use href="#string" stroke="var(--accent)" stroke-width="5"/>
-        <use href="#string" stroke="var(--bench-glint)" stroke-opacity=".48" stroke-width="1.2"/></g>
-        <g fill="var(--surface)" stroke="var(--accent)" stroke-width="3"><circle cx="183.33" r="5"/><circle cx="366.67" r="5"/></g>
-        <g class="marker" transform="translate(275 96)"><circle r="12" fill="url(#bead)" stroke="var(--bench-bead-shade)" stroke-width="1.2"/><circle cx="-3" cy="-5" r="2.1" fill="var(--bench-glint)"/></g>
-        <use href="#screw"/>
-        <use href="#screw" x="550"/>
-      </g>
-    </g>
-  </svg>
-  <figcaption>
-    <strong data-ar="موجة واقفة">Standing wave</strong>
-    <label><span data-ar="السعة">Amplitude</span><input type="range" min="10" max="100" value="90"></label>
-    <button type="button" class="toggle-wave">Pause</button>
-  </figcaption>
-</figure>
-</section>
-
 <section class="sect about-s" id="about" aria-labelledby="aboutT">
   <div class="about-card">
     <div>
@@ -625,66 +546,6 @@ body .tour-tip { transition:none; }
   new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   systemDark.addEventListener('change', retheme);
   if ('IntersectionObserver' in window) new IntersectionObserver(entries => { visible = entries[0].isIntersecting; sync(); }).observe(box);
-  sync();
-})();
-</script>
-<script>
-(function standingWave() {
-  const instrument = document.querySelector('.instrument');
-  const slider = instrument.querySelector('input');
-  const toggle = instrument.querySelector('button');
-  const limits = instrument.querySelector('.limits');
-  const strand = instrument.querySelector('.strand');
-  const marker = instrument.querySelector('.marker');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let playing = !reduced.matches;
-  let visible = true;
-  let frame = 0;
-  let phase = 0;
-  let lastTime = 0;
-  function render() {
-    const amplitude = slider.valueAsNumber / 100;
-    const displacement = amplitude * Math.cos(phase);
-    strand.setAttribute('transform', `scale(1 ${displacement})`);
-    marker.setAttribute('transform', `translate(275 ${96 * displacement})`);
-  }
-  function tick(time) {
-    if (lastTime) phase += (time - lastTime) * Math.PI / 1800;
-    lastTime = time;
-    render();
-    frame = requestAnimationFrame(tick);
-  }
-  function sync() {
-    cancelAnimationFrame(frame);
-    lastTime = 0;
-    toggle.textContent = playing ? T('Pause', 'إيقاف مؤقت') : T('Play', 'تشغيل');
-    toggle.dataset.playing = playing;
-    if (visible && playing && !document.hidden) frame = requestAnimationFrame(tick);
-    render();
-  }
-  toggle.onclick = () => {
-    playing = !playing;
-    sync();
-  };
-  function setAmplitude() {
-    limits.setAttribute('transform', 'scale(1 ' + slider.valueAsNumber / 100 + ')');
-    render();
-  }
-  slider.oninput = setAmplitude;
-  setAmplitude();
-  document.addEventListener('site-lang', sync);
-  document.addEventListener('visibilitychange', sync);
-  reduced.onchange = () => {
-    playing = false;
-    phase = 0;
-    sync();
-  };
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(entries => {
-      visible = entries[0].isIntersecting;
-      sync();
-    }).observe(instrument);
-  }
   sync();
 })();
 </script>
@@ -1609,7 +1470,6 @@ var GROUPS = [
     window.SITE_LANG = l; try { localStorage.setItem('site-lang', l); } catch (e) { }
     root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
     swapStatic(); tLabel(); drawTopics(); render(false);
-    document.querySelectorAll('.tour-offer').forEach(function (o) { o.remove(); });   // an offer opened in the other language
     document.dispatchEvent(new CustomEvent('site-lang', { detail: l }));
   }
   lb.addEventListener('click', function () { setLang(window.SITE_LANG === 'ar' ? 'en' : 'ar'); });
@@ -1646,27 +1506,30 @@ var CONTACT = {
 })();
 
 </script>
-<script src="tour.js"></script>
+<script src="helper-voice.js"></script>
+<script src="helper.js"></script>
 <script>
+/* the student helper shows visitors around: he or she stands next to a part, points at it, and tries it out */
 (function(){
-  if (!window.Tour) return;
-  function steps() { return [
-    { el: '#q', title: T('Search', 'بحث'), text: T('Type a topic, for example waves, titration or half-life.', 'اكتب موضوعًا، مثل: موجات أو حركة أو كيمياء.') },
-    { el: '#gradeSeg', title: T('Your grade', 'صفّك'), text: T('Pick a grade to see only its labs, in the order of your textbook.', 'اختر صفّك لترى مختبراته فقط، بترتيب كتابك المدرسي.') },
-    { el: '#subSeg', title: T('Subject', 'المادة'), text: T('Physics, chemistry, or both.', 'فيزياء أو كيمياء أو كلاهما.') },
-    { el: function () { return document.querySelector('#list .card'); }, title: T('Open a lab', 'افتح مختبرًا'), text: T('The picture shows what you will see. Tap the card to start.', 'تُظهر الصورة ما ستراه. اضغط على البطاقة للبدء.') },
-    { el: function () { return document.querySelector('#list .card .share'); }, title: T('Share with the class', 'شاركه مع الصف'), text: T('Shows a QR code students can scan, or puts the link big on the board.', 'يعرض رمز QR يمسحه الطلاب، أو يعرض الرابط كبيرًا على السبورة.') },
-    { el: function () { var c = document.querySelector('#list .card a.cam, #list .card .cam'); return c; }, title: T('Camera labs', 'مختبرات الكاميرا'), text: T('Some labs also come with a camera version: you move the apparatus with your own hand.', 'لبعض المختبرات نسخة بالكاميرا: تحرّك الأدوات بيدك.') },
-    { el: '#themeBtn', title: T('Light or dark', 'فاتح أو داكن'), text: T('Dark is easier on the eyes in a dim room. Every lab remembers your choice.', 'الوضع الداكن أريح للعين في الغرفة المعتمة. كل مختبر يتذكّر اختيارك.') }
-  ]; }
-  function L() { return { key: 'home', skipText: T('Skip tour', 'تخطَّ الجولة'), doneText: T('Done', 'تم'), nextText: T('Next', 'التالي'), backText: T('Back', 'السابق') }; }
-  function run() {
-    var more = document.getElementById('moreLabs');
-    if (!more.hidden) more.click();
-    Tour.start(steps(), L());
-  }
-  document.getElementById('tourBtn').onclick = run;
-  setTimeout(function () { Tour.offer({ key: 'home', near: '#tourBtn', corner: matchMedia('(max-width:899px) and (min-height:600px)').matches, /* upright phones: bottom corner, so it never covers the page title */ title: T('New here?', 'جديد هنا؟'), text: T('A 30-second tour shows how to find a lab and share it with your class.', 'جولة مدتها 30 ثانية تريك كيف تجد مختبرًا وتشاركه مع صفك.'), start: run, goText: T('Show me', 'أرني'), noText: T('No thanks', 'لا، شكرًا') }); }, 1200);
+  if (!window.Helper) return;
+  function $(q) { return document.querySelector(q); }
+  var q = document.getElementById('q'), was = null, typing = 0;
+  function type(word) { clearInterval(typing); var i = 0; q.value = ''; typing = setInterval(function () { q.value = word.slice(0, ++i); q.dispatchEvent(new Event('input', { bubbles: true })); if (i >= word.length) clearInterval(typing); }, 170); }
+  function clear() { clearInterval(typing); if (q.value) $('#qClear').click(); if (document.activeElement === q) q.blur(); }
+  function grade(g) { var b = $('[data-grade="' + g + '"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }
+  function remember() { if (was) return; was = { q: q.value, g: $('[data-grade][aria-pressed="true"]').dataset.grade, s: $('[data-sub][aria-pressed="true"]').dataset.sub }; var x = $('#tpX'); if (x) x.click(); clear(); grade('all'); $('[data-sub="all"]').click(); }
+  Helper.start({ key: 'home', steps: [
+    { id: 'hi', on: remember },
+    { id: 'film', el: function () { return $('.hero-view'); } },
+    { id: 'search', el: function () { return $('.search'); }, press: true, on: function () { type(T('waves', 'موجات')); }, off: clear },
+    { id: 'grade', el: function () { return $('#gradeSeg'); }, press: true, on: function () { grade('10'); }, off: function () { grade('all'); } },
+    { id: 'topic', el: function () { return $('#subSeg'); } },
+    { id: 'card', el: function () { return $('#list .card .pic'); } },
+    { id: 'share', el: function () { return $('#list .card .share'); } },
+    { id: 'room', el: function () { return $('.about-card .go'); } },
+    { id: 'end' }
+  ], end: function () { clear(); if (!was) return; grade(was.g); if (was.s !== 'all') $('[data-sub="' + was.s + '"]').click(); if (was.q) { q.value = was.q; q.dispatchEvent(new Event('input', { bubbles: true })); } was = null; } });
+  document.getElementById('tourBtn').onclick = Helper.open;
 })();
 </script>
 

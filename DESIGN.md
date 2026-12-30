@@ -143,6 +143,9 @@ Mr Khaled turned down a bold look (very large black type, dark green board): the
 - The first six labs are chosen by hand (`FIRST`). Use cut-out pictures of our own 3D apparatus (`ART`, `img/home/`) where they exist, screen pictures for the rest.
 - A grade picked: labs in **textbook order**. All grades: the topic groups.
 - One card per experiment. A camera version is a small "Also with camera" link. No SIM numbers, no cut-off descriptions, no icons before words.
+- **Background** (`home-scene.js`): scrolling goes down from the sky, past hills, through rock layers with a fossil, to a salt crystal. Pale paper-cut shapes (`--sc-*`), moved with transforms only. Every scene colour must keep 4.5:1 with ink, muted and accent text. Still for reduced motion.
+- **The student guide** (`helper.js`, `helper-student.js`, `helper-voice.js`) replaces the tour on the homepage. Sami or Noura stands in the corner; on request he or she goes to each part, points, tries it, and says it in English or Arabic. Rules: no sound before a press; every word is also on the card; the visitor's own filters come back at the end; the guide can be hidden; without WebGL a still picture is used. The card says that the voices are made by a computer (the voice licence asks for it).
+- **New words for the guide:** edit `tools/helper_lines.json`, then run `tools/helper_voices.py` (it makes `audio/helper/*.mp3` and `helper-voice.js`).
 
 ## 8 · Before publishing any change
 
@@ -150,7 +153,7 @@ Test at 1440×900, 1920×1080 and 390×844, in light and dark. Check: no page sc
 
 ## 9. Science Simulations front end, proposed 12 December 2026, waiting for Mr Khaled
 
-Show the Roller Coaster lab in the hero: a short silent film of its own 3D ride, light and dark, with live KE, GPE and total bars, a Pause button and a link to the lab (no stock-style art). It stays still for reduced motion and data saver. Place the standing wave under the lab library in “Try it here”. A student can change the amplitude of a standing wave and watch a single rose bead move while the ends stay fixed. Pause holds the string at its current position. The hero film does not mirror in Arabic, because it contains readings and signs. Keep text and readings upright.
+Show the Roller Coaster lab in the hero: a short silent film of its own 3D ride, light and dark, with live KE, GPE and total bars, a Pause button and a link to the lab (no stock-style art). It stays still for reduced motion and data saver. (The standing wave was taken off the homepage on 30 December 2026.) A student can change the amplitude of a standing wave and watch a single rose bead move while the ends stay fixed. Pause holds the string at its current position. The hero film does not mirror in Arabic, because it contains readings and signs. Keep text and readings upright.
 
 Put the lab search, grade and subject choices together directly below the hero. Give topics a compact index beside the experiments on large screens and a single disclosure on phones. Keep module and lesson order under each grade, real thumbnails, camera links, Share and QR, Top labs, the newest lab and the teacher’s bilingual sections. Include every experiment link in the static page.
 
