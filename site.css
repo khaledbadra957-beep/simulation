@@ -959,3 +959,165 @@ html.stage-ui body .opts .btn{line-height:1.3;padding-block:8px}
  html.lg-present body .readouts dd small{font-size:var(--pr-text)!important}
 }
 @media (min-width:1700px){html.lg-present{--panel-w:400px}}
+
+/* ---------- School board: the new look (Mr Khaled, 30 December 2026: not yellow) ----------
+   A page joins with <html class="look-bench"> and the Rubik font link. White, ink and a dark green school board; the other colours mean something: the grade, an energy. Rulers and scales as the layout;
+   real apparatus standing free, never inside a card. Square corners, no soft shadows. Rubik has Latin and Arabic letters. */
+@font-face{font-family:"Rubik Fallback";font-weight:100 599;src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Helvetica"),local("Roboto");size-adjust:104%;ascent-override:89.9%;descent-override:24%;line-gap-override:0%;unicode-range:U+0-2FF,U+2000-22FF}
+@font-face{font-family:"Rubik Fallback";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Helvetica Bold"),local("Roboto Bold");size-adjust:105%;ascent-override:89%;descent-override:23.8%;line-gap-override:0%;unicode-range:U+0-2FF,U+2000-22FF}
+:root.look-bench{
+  /* the grades 7 to 12 have the colours of universal indicator at pH 7 to 12 */
+  --g7:#28823E; --g8:#0A7D71; --g9:#0B779E; --g10:#256BD2; --g11:#5A5ED9; --g12:#8C46C2; --g-ink:#FFFFFF;
+  --brand:var(--g8); --brand-ink:var(--g-ink); --band:#0E3F3A; --band-ink:#FFFFFF;
+  --hero:#FFFFFF; --hero-ink:#111111; --ride:#0E3F3A; --ride-ink:#F3F7F5;
+  --bg-page:#FFFFFF; --bg-surface:#FFFFFF; --bg-subtle:#EEF3F1; --bg-scrim:rgba(17,17,17,.62);
+  --text-primary:#111111; --text-secondary:#4B5654; --border-subtle:#D2DAD7; --border-strong:#111111;
+  --accent-primary:#111111; --accent-primary-hover:#333333; --accent-on-primary:#FFFFFF; --accent-soft:#DDEBE7;
+  --focus:#1649B8; --stage:#FFFFFF; --grid:#E0E7E4; --sh-card:none; --sh-dialog:0 0 0 2px #111111;
+  --kinetic:#1649B8; --potential:#0E6B3C; --total:#111111;
+  --display:"Rubik","Rubik Fallback",system-ui,sans-serif; --body:"Rubik","Rubik Fallback",system-ui,sans-serif; --arabic:"Rubik",Tahoma,"Segoe UI",system-ui,sans-serif;
+  --r-card:4px; --r-ctl:4px; --r-dialog:4px;
+}
+@media (prefers-color-scheme:dark){:root.look-bench:not([data-theme="light"]){
+  --g7:#74CC82; --g8:#52C7B4; --g9:#5CC0E0; --g10:#85B4FF; --g11:#A9ABFF; --g12:#CBA1F2; --g-ink:#101413;
+  --band:#123832; --band-ink:#F3F7F5; --hero:#101413; --hero-ink:#F3F7F5; --ride:#123832; --ride-ink:#F3F7F5;
+  --bg-page:#101413; --bg-surface:#181D1C; --bg-subtle:#212827; --bg-scrim:rgba(0,0,0,.78);
+  --text-primary:#F3F7F5; --text-secondary:#B3BDBA; --border-subtle:#35403D; --border-strong:#84918D;
+  --accent-primary:#F3F7F5; --accent-primary-hover:#FFFFFF; --accent-on-primary:#101413; --accent-soft:#2A3432;
+  --focus:#8DB4FF; --stage:#141918; --grid:#232B29; --sh-dialog:0 0 0 2px #84918D;
+  --kinetic:#6EA0FF; --potential:#4ACB8A; --total:#F3F7F5;
+}}
+:root.look-bench[data-theme="dark"]{
+  --g7:#74CC82; --g8:#52C7B4; --g9:#5CC0E0; --g10:#85B4FF; --g11:#A9ABFF; --g12:#CBA1F2; --g-ink:#101413;
+  --band:#123832; --band-ink:#F3F7F5; --hero:#101413; --hero-ink:#F3F7F5; --ride:#123832; --ride-ink:#F3F7F5;
+  --bg-page:#101413; --bg-surface:#181D1C; --bg-subtle:#212827; --bg-scrim:rgba(0,0,0,.78);
+  --text-primary:#F3F7F5; --text-secondary:#B3BDBA; --border-subtle:#35403D; --border-strong:#84918D;
+  --accent-primary:#F3F7F5; --accent-primary-hover:#FFFFFF; --accent-on-primary:#101413; --accent-soft:#2A3432;
+  --focus:#8DB4FF; --stage:#141918; --grid:#232B29; --sh-dialog:0 0 0 2px #84918D;
+  --kinetic:#6EA0FF; --potential:#4ACB8A; --total:#F3F7F5;
+}
+html.look-bench body{background-image:none}
+.look-bench [data-grade="7"],.look-bench [data-g="7"],.look-bench[data-g="7"]{--gc:var(--g7)}
+.look-bench [data-grade="8"],.look-bench [data-g="8"],.look-bench[data-g="8"]{--gc:var(--g8)}
+.look-bench [data-grade="9"],.look-bench [data-g="9"],.look-bench[data-g="9"]{--gc:var(--g9)}
+.look-bench [data-grade="10"],.look-bench [data-g="10"],.look-bench[data-g="10"]{--gc:var(--g10)}
+.look-bench [data-grade="11"],.look-bench [data-g="11"],.look-bench[data-g="11"]{--gc:var(--g11)}
+.look-bench [data-grade="12"],.look-bench [data-g="12"],.look-bench[data-g="12"]{--gc:var(--g12)}
+.look-bench[data-g]{--brand:var(--gc)}
+.look-bench .gm{display:inline-block;width:.72em;height:.72em;margin-inline-end:.42em;background:var(--gc)}
+.look-bench .gm + .gm{margin-inline-start:calc(2px - .42em)}
+.look-bench [data-grade="all"],.look-bench [data-sub]{--gc:var(--ink)}
+
+/* --- School board: the lab screens --- */
+:root.look-bench{--data:"Rubik","Rubik Fallback",system-ui,sans-serif}
+html.look-bench.stage-ui{--gap:0px;--tb-h:60px;--a:var(--kinetic);--prod:var(--potential)}
+/* a page with no drawing (Challenge, Exercise): room around it, and words that the last row can read */
+html.look-bench body .screens .screen.solo{--gap:20px;padding:clamp(16px,2.4vw,44px) max(16px,3.4vw)}
+html.look-bench body .screens .solo .solo-in{width:min(1120px,100%)}
+html.look-bench body .screens .solo .transport{padding:0}
+html.look-bench body #p-chal .benchhead{border-bottom:3px solid var(--ink)}
+html.look-bench body #p-chal .benchhead h2{font:800 clamp(28px,2.8vw,48px)/1.1 var(--display);letter-spacing:-.02em}
+html.look-bench body #p-chal .q{font-size:clamp(20px,1.75vw,32px);line-height:1.35;font-weight:600}
+html.look-bench body .opts button:not(.right,.wrong){border:2px solid var(--ink);background:none}
+html.look-bench body .opts button{border-width:2px;min-height:60px;font-size:clamp(18px,1.4vw,26px)}
+html.look-bench body :is(.btn,.tb-btn,.seg button,.tab,.lg-nav button,.sk-parts button,.field-head label,.sk-cap,h2,h3){letter-spacing:0}
+/* the bar on top */
+html.look-bench body .topbar{background:var(--hero);color:var(--hero-ink);border:0;border-bottom:3px solid var(--ink);gap:4px;padding-inline:max(8px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))}
+html.look-bench body .topbar :is(.tb-back,h1){color:var(--hero-ink)}
+html.look-bench body .topbar .tb-tag{color:inherit;background:none;border:0;padding:0 14px;font:500 17px/1 var(--body)}
+html.look-bench body .topbar .tb-btn{border:0;background:none;color:var(--hero-ink);font-weight:500}
+html.look-bench body .topbar :is(.tb-btn,.tb-back):hover{background:none;color:var(--hero-ink);box-shadow:inset 0 -4px}
+html.look-bench body .topbar .tb-btn[aria-pressed="true"]{background:var(--hero-ink);color:var(--hero)}
+/* buttons: one solid button; the others are plain words, and the chosen one has the colour of the grade */
+html.look-bench body :is(.btn,.sk-parts button):not(.primary){border:0;background:none;color:var(--ink);font-weight:600;padding-inline:12px}
+html.look-bench body :is(.btn,.sk-parts button):not(.primary):hover:not(:disabled){background:var(--accent-soft)}
+html.look-bench body .btn.primary{border:0;font-weight:700;padding-inline:24px}
+html.look-bench body .btn:disabled{opacity:.4}
+html.look-bench body .seg{padding:0;gap:0;border:0;background:none;border-radius:0}
+html.look-bench body .seg button{min-height:44px;border-radius:0;color:var(--ink);font-weight:600;padding-inline:12px}
+html.look-bench body .seg button:hover{background:var(--accent-soft)}
+html.look-bench body :is(.seg button,.sk-parts button):not(.primary)[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);box-shadow:none}
+html.look-bench body .btn:not(.primary)[aria-pressed="true"]{background:none;color:var(--ink);box-shadow:inset 0 -4px var(--ink)}
+/* the scene fills its side of the screen, with no frame */
+html.look-bench body .screens .scene{border:0;border-radius:0}
+html.look-bench body .screens .transport{padding:8px 14px;gap:4px 6px}
+html.look-bench body .scene :is(.sk-hint,.sk-badge){border-radius:0;font-weight:500}
+html.look-bench body .screens .scene .btn.sk-expand:not(.primary){background:var(--surface);border-radius:0}
+html.look-bench body .screens .scene .btn.sk-expand:not(.primary):hover{background:var(--brand);color:var(--brand-ink)}
+/* the panel: ink rules, no boxes */
+html.look-bench body .screens .panel{gap:0;padding:0;border:0;border-radius:0;border-inline-start:3px solid var(--ink);background:var(--surface)}
+html.look-bench body .screens .panel>.group{padding:18px 20px}
+html.look-bench body .screens .panel>.group+.group{border-block-start:3px solid var(--ink)}
+html.look-bench body .screens .panel .group :is(h2,.gh h2){font:800 21px/1.2 var(--display);letter-spacing:-.015em}
+html.look-bench body .screens .panel .group:has(.sk-cap){background:none}
+html.look-bench body .panel .group:has(.sk-cap) .gh h2{font:500 16px/1.2 var(--body);letter-spacing:0}
+html.look-bench body .panel .sk-cap{text-wrap:balance;font:800 24px/1.15 var(--display);letter-spacing:-.015em}
+html.look-bench body .panel .sk-capt{font-size:17px;line-height:1.45}
+html.look-bench body .sk-dots button::before{border-color:var(--ink);border-radius:0}
+html.look-bench body .sk-dots button[aria-current=true]::before{background:var(--ink)}
+html.look-bench body .panel .field-head label{font-weight:600;font-size:17px}
+html.look-bench body .panel .nb-wrap .nb{border:0;border-bottom:3px solid var(--ink);border-radius:0;background:none;font:700 22px/1 var(--body);text-align:end}
+html.look-bench body .panel .field-head output{border:0;background:none;padding:0;font:600 17px/1.2 var(--body)}
+html.look-bench body .panel .nb-u{font:500 17px/1 var(--body);color:var(--ink)}
+html.look-bench body .screens .panel .readouts{display:block}
+html.look-bench body .screens .panel .readouts>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;background:none;border-radius:0;border-block-end:1.5px solid var(--line)}
+html.look-bench body .screens .panel .readouts dt{font-size:16px;color:var(--ink)}
+html.look-bench body .screens .panel .readouts dd{font:700 20px/1.2 var(--body);font-variant-numeric:tabular-nums}
+html.look-bench body .panel .lg-help{border:0;border-radius:0}
+/* every slider is a ruler: ten marks, a long one at the start, the middle and the end */
+html.look-bench body :is(.panel,.gl-adjust,.play,.solo-in) input[type=range]{-webkit-appearance:none;appearance:none;height:44px;margin:0;padding:0;border-radius:0;color:var(--ink);
+  background:linear-gradient(currentColor,currentColor) 10px 24px/calc(100% - 20px) 3px no-repeat,
+    repeating-linear-gradient(to right,currentColor 0 2px,transparent 2px calc((100% - 2px)/2)) 10px 24px/calc(100% - 20px) 18px no-repeat,
+    repeating-linear-gradient(to right,currentColor 0 2px,transparent 2px calc((100% - 2px)/10)) 10px 24px/calc(100% - 20px) 11px no-repeat}
+html.look-bench body input[type=range]::-webkit-slider-runnable-track{height:44px;background:none}
+html.look-bench body input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:24px;margin-top:0;border:0;border-radius:0;background:var(--ink);clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
+html.look-bench body input[type=range]::-moz-range-track{height:44px;background:none}
+html.look-bench body input[type=range]::-moz-range-thumb{width:20px;height:24px;border:0;border-radius:0;background:var(--ink);clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%);transform:translateY(-10px)}
+/* the bar below: words, not little pictures */
+html.look-bench body .lg-nav{border-top:3px solid var(--ink);padding-block:0}
+html.look-bench body .lg-nav .ph .th{display:none}
+html.look-bench body .lg-nav button.ph{align-self:stretch;justify-content:center;border-radius:0;color:var(--ink);font:600 17px/1.15 var(--body);padding-inline:16px;min-width:0!important}
+html.look-bench body .lg-nav button.ph:hover{background:var(--accent-soft)}
+html.look-bench body .lg-nav button.ph:is([aria-current=true],[aria-pressed=true]){background:var(--brand);color:var(--brand-ink)}
+html.look-bench body .lg-nav button.ph[aria-current="true"]::before{display:none}
+html.look-bench body .lg-nav .btn-reset{background:none;color:var(--ink);box-shadow:none;border-radius:0}
+html.look-bench body .lg-nav .btn-reset:hover{background:var(--accent-soft)}
+html.look-bench body .lg-nav .lg-btn{background:var(--accent);color:var(--on-accent);border:0;box-shadow:none}
+html.look-bench body .sa-fab{border:0;border-radius:4px;background:var(--ink);color:var(--bg);box-shadow:none}
+html.look-bench body .sa-fab.in-bar{height:44px}
+/* the lab's first page */
+html.look-bench body .lg-home{align-items:flex-start;justify-content:safe center;gap:0;background:var(--hero);color:var(--hero-ink);padding-inline:max(20px,3.4vw)}
+html.look-bench body .lg-home .tg{order:2;padding:0;background:none;color:inherit;font:500 clamp(19px,1.53vw,28px)/1.3 var(--body)}
+html.look-bench body .lg-home h1{order:1;max-width:none;text-align:start;font-size:clamp(52px,8.4vw,176px);font-weight:800;line-height:.98;letter-spacing:-.035em;margin-bottom:.16em}
+html.look-bench body .lg-home .cards{order:3;width:100%;max-width:none;flex-wrap:wrap;justify-content:flex-start;gap:clamp(16px,2.2vw,44px);margin-top:clamp(28px,4vw,72px)}
+html.look-bench body .lg-home .card{flex:1 1 0;width:auto;min-width:min(240px,42vw);max-width:30vw;padding:0;border:0;border-radius:0;background:none;gap:12px;flex-direction:column-reverse;justify-content:flex-end;color:inherit}
+html.look-bench body .lg-home .card .pic{border-radius:0;width:100%}
+html.look-bench body .lg-home .card:is(:hover,:focus-visible){box-shadow:none}
+html.look-bench body .lg-home .card b{padding:0;font:700 clamp(21px,2vw,38px)/1.1 var(--display)}
+html.look-bench body .lg-home .card:is(:hover,:focus-visible) b{align-self:flex-start;background:var(--brand);color:var(--brand-ink);box-shadow:0 0 0 6px var(--brand)}
+html.look-bench body .lg-home .back{order:4;margin-top:clamp(24px,3vw,52px);padding:0;min-height:44px;color:inherit;font:600 clamp(17px,1.25vw,24px)/1 var(--body)}
+html.look-bench body .lg-home .back:hover{background:none;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+html.look-bench:lang(ar) body :is(.lg-home h1,.panel h2,.sk-cap){letter-spacing:0;line-height:1.35}
+@media (max-width:899px){
+  html.look-bench body .screens .panel{border-inline-start:0;border-block-start:3px solid var(--ink)}
+  html.look-bench body .lg-home .card{max-width:none;flex:1 1 40%}
+  html.look-bench.stage-ui body .screens{padding:0}
+  html.look-bench body .screens .play .sk-hint{padding-inline:14px}
+  html.look-bench body .screens .scene,html.look-bench body .screens .scene canvas{border-radius:0}
+  html.look-bench body .lg-nav{padding-inline:4px 8px}
+  html.look-bench body .lg-nav .scr{gap:0}
+  html.look-bench body .lg-nav button.ph{width:min-content;flex:none;padding-inline:6px;font-size:15px;line-height:1.1;white-space:normal}
+}
+html.look-bench body #p-chal :is(.fb,.note,[role=status]){font-size:clamp(17px,1.25vw,23px)}
+/* the Guide window: ink rules, no boxes, no side stripes */
+html.look-bench body .lg-panel{background:var(--bg);color:var(--ink);box-shadow:none;border-inline-start:3px solid var(--ink);font-family:var(--body)}
+html.look-bench body .lg-panel .lg-head b{font:800 26px/1.1 var(--display);letter-spacing:-.02em}
+html.look-bench body .lg-panel :is(.lg-x,.lg-pres){border:2px solid var(--ink);border-radius:4px;background:none;color:inherit}
+html.look-bench body .lg-panel .lg-tab[aria-selected="true"]{background:var(--brand);color:var(--brand-ink);border-bottom-color:var(--ink)}
+html.look-bench body .lg-panel .lg-big{border:0;border-radius:0;background:none;color:var(--ink);padding:4px 0 8px;font-size:18px;line-height:1.45}
+html.look-bench body .lg-panel h3{text-transform:none!important;letter-spacing:-.01em!important;font:800 21px/1.2 var(--display)!important;color:var(--ink);opacity:1;margin-top:26px}
+html.look-bench body .lg-panel .lg-prog{font-family:var(--body)}
+html.look-bench body .lg-panel .lg-list label{border:0;border-radius:0;border-block-end:1.5px solid var(--line);background:none;padding-inline:0}
+html.look-bench body .lg-panel .lg-list input{accent-color:var(--accent)}
+html.look-bench body .lg-panel .lg-watch li{border:0;border-radius:0;background:none;padding:10px 0;border-block-end:1.5px solid var(--line)}
+html.look-bench body .lg-panel .lg-watch li>b{text-transform:none;letter-spacing:0;color:var(--bad-fg);font-size:15px}

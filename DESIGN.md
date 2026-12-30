@@ -134,10 +134,26 @@ The **Present** button in the top bar (from 1200 px wide) and Guide > For teache
 
 ## 7 · Homepage
 
-- One filter row: search · Grade (All, 7, 10, 11, 12) · Physics / Chemistry.
-- A grade picked → labs in **textbook order** (Module, Lesson). All grades → about six topic groups.
-- **One card per experiment**: real screenshot, title, grade tag. A camera version is a small "Also with camera" link on the same card.
+- One filter row: search, the grade ruler (All, 7 to 12), Physics / Chemistry.
+- A grade picked → labs in **textbook order** (Module, Lesson). All grades → about ten topic groups.
+- **One row per experiment**: real picture, title, grade. A camera version is a small "Also with camera" link in the same row.
 - No SIM numbers, no cut-off descriptions.
+- The first screen is a working experiment (`home-ride.js`), with the numbers of the Roller Coaster lab.
+
+## 7b · The School board look (Mr Khaled, 30 December 2026)
+
+One real piece of apparatus, free on a flat colour. Very large words. Rulers and ink rules do the work of boxes.
+
+- **Join a page:** put the class `look-bench` on `<html>` and load Rubik (`family=Rubik:wght@400..900`). For a built lab, write `"look": "bench"` in `meta.json`. Pages without the class do not change. The rules are at the end of `site.css`.
+- **Colour:** white, ink, and one dark green school board (`--ride`, `--band`) behind the experiment and the lab room. **No yellow** (Mr Khaled, 30 December 2026).
+- **Every grade has its colour**, `--g7` to `--g12`: the colours of universal indicator at pH 7 to pH 12, green to violet (the exact colours differ a little between makers). They show on the grade ruler, as a small square beside the grade, and on the chosen button in a lab (`data-g` on `<html>`, from the grade in `meta.json`). Always write the grade too: colour alone is not enough.
+- **Colours with a meaning** stay for the science: kinetic energy blue `--kinetic`, potential energy green `--potential`, thermal energy red. The same on the homepage and in the lab.
+- **Type:** one family, Rubik (it has Arabic letters). Titles 800, words 400 to 600, readings 700.
+- **Buttons:** one solid button for each group. The others are plain words. The chosen one has the colour of the grade.
+- **Sliders** look like rulers.
+- **Not in this look:** rounded cards, pills, shadows, small labels over titles, 01 / 02 / 03, coloured side stripes, little line icons as decoration, gradients.
+- **Pictures** in `img/home/` come from our own labs.
+- Now on: the homepage and the Roller Coaster lab.
 
 ## 8 · Before publishing any change
 

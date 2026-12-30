@@ -43,7 +43,8 @@ PREP = {
   'organic-reactions-lab': "(()=>{if(tab==='rx'){OR.r=9;OR.t=1;orUI()}if(tab==='poly'&&PL.n<5){PL.m=1;PL.n=6;plUI()}})()",
   'nuclear-lab': "(()=>{if(tab==='band'&&BD.hist.length<2){bdSeries(true)}if(tab==='half'&&HL.t<1){HL.s=0;HL.t=HL.iso().h*2.2;hlSim(true);hlUI()}})()",
   'states-of-matter-lab': "(()=>{if(tab==='heat'&&H.q<1){H.q=qTot()*0.55;H.run=false;hUI()}if(tab==='phase'){setPT(373,30)}})()",
-  'roller-coaster-lab': "(()=>{if(window.__rc){__rc.goBeat(2)}})()",
+  # Intro: the car at the bottom of the first hill. Lab: the view from the car. No chart and no buttons on the picture.
+  'roller-coaster-lab': "(()=>{const h=location.hash;if(!window.__rc||h==='#chal')return;__rc.goBeat(h==='#ride'?0:2);setTimeout(()=>[...document.querySelectorAll('.transport button')].find(e=>e.textContent.trim()===(h==='#ride'?'Ride in the cart':'Zoom in'))?.click(),300);const g=document.querySelector('.sk-graphs');if(g.getAttribute('aria-pressed')==='true')g.click();document.querySelectorAll('.sk-hint,.sk-badge,.sk-expand').forEach(e=>e.style.visibility='hidden')})()",
   'motion-graphs-lab': "(()=>{if(window.__mg1&&tab==='road'){__mg1.goBeat(4)}if(window.__mg2&&tab==='fall'){__mg2.goBeat(1)}if(window.__mg3&&tab==='ex'){exKit.setKind('meet');exKit.example();exKit.solve()}})()",
   'forces-lab': "(()=>{const k=window.foKits?.[tab],i={push:0,lift:1,fall:2}[tab.replace('3d','')];if(k&&tab.endsWith('3d'))k.goBeat(i);if(tab==='fall'){k.P.slow=.15;k.state.t=0;k.state.done=false}if(k&&tab==='ex'){EXL.kit.setKind('join');EXL.kit.example();EXL.kit.solve()}document.querySelectorAll('.fo-view,.sk-expand,.sk-hint,.dock').forEach(e=>e.style.visibility='hidden')})()",
   'ramp-friction-lab': "(()=>{const k=window.rfKits?.[tab],i={floor:1,ramp:4,vectors:1}[tab.replace('3d','')];if(k&&tab.endsWith('3d'))k.goBeat(i);if(tab==='vectors3d')k.state.t=99;if(k&&tab==='ex'){EXL.kit.setKind('ramp');EXL.kit.example();EXL.kit.solve()}document.querySelectorAll('.rf-view,.sk-expand,.sk-hint,.dock').forEach(e=>e.style.visibility='hidden')})()",
@@ -64,7 +65,7 @@ PREP = {
   'pulse-at-a-boundary': "(()=>{const s=document.getElementById('scrub');document.getElementById('play').click();s.value=330;s.dispatchEvent(new Event('input'))})()",
 }
 # which screen makes the homepage card of a stage-layout lab (default: 'lab', else the first screen)
-CARD = {'equilibrium-table-lab': 'step', 'titration-lab': 'tit', 'reaction-rates-lab': 'box', 'chemical-equilibrium-lab': 'box', 'enthalpy-lab': 'heat', 'entropy-lab': 'spr', 'keplers-laws': 'second', 'torque-lab': 'see', 'esterification-lab': 'eq', 'chemistry-of-life-lab': 'dna3d', 'gravitation-lab': 'sat3d', 'sound-lab': 'doppler', 'shm-lab': 'hooke', 'magnetism-lab': 'fields', 'waveoptics-lab': 'double', 'fluids-lab': 'buoyancy', 'optics-lab': 'mirrors', 'momentum-lab': 'stop', 'projectile-circular-lab': 'launch', 'ramp-friction-lab': 'ramp3d', 'forces-lab': 'lift3d', 'motion-graphs-lab': 'road', 'roller-coaster-lab': 'ride', 'mole-lab': 'sto', 'states-of-matter-lab': 'phase', 'organic-naming-lab': 'build', 'chemical-change-lab': 'signs'}
+CARD = {'equilibrium-table-lab': 'step', 'titration-lab': 'tit', 'reaction-rates-lab': 'box', 'chemical-equilibrium-lab': 'box', 'enthalpy-lab': 'heat', 'entropy-lab': 'spr', 'keplers-laws': 'second', 'torque-lab': 'see', 'esterification-lab': 'eq', 'chemistry-of-life-lab': 'dna3d', 'gravitation-lab': 'sat3d', 'sound-lab': 'doppler', 'shm-lab': 'hooke', 'magnetism-lab': 'fields', 'waveoptics-lab': 'double', 'fluids-lab': 'buoyancy', 'optics-lab': 'mirrors', 'momentum-lab': 'stop', 'projectile-circular-lab': 'launch', 'ramp-friction-lab': 'ramp3d', 'forces-lab': 'lift3d', 'motion-graphs-lab': 'road', 'roller-coaster-lab': 'intro', 'mole-lab': 'sto', 'states-of-matter-lab': 'phase', 'organic-naming-lab': 'build', 'chemical-change-lab': 'signs'}
 
 async def shot_screen(pg):
     """The visible screen's scene; for a solo (scrolling) screen, the part of it in view."""
@@ -97,7 +98,8 @@ async def main(only):
         b = await p.chromium.launch(executable_path=os.environ.get('CHROME', None) or None, args=['--no-sandbox'])
         for lab in labs:
             src = open(lab + '.html', encoding='utf-8').read()
-            stage = 'class="stage-ui"' in src
+            stage = 'class="stage-ui' in src
+            big = 860 if 'look-bench' in src[:300] else 320   # the School board lab page shows its pictures bigger
             ctx = await b.new_context(viewport={'width': 1440, 'height': 900}, color_scheme='light')
             await ctx.add_init_script("try{localStorage.setItem('simkit.graphics','full')}catch(e){}")  # no slow-computer prompt in pictures
             pg = await ctx.new_page()
@@ -109,13 +111,13 @@ async def main(only):
                 for sid in screens:
                     await pg.evaluate(f"(()=>{{try{{Object.keys(localStorage).filter(k=>k.endsWith(':view')).forEach(k=>localStorage.removeItem(k))}}catch(e){{}};location.hash='{sid}'}})()"); await pg.wait_for_timeout(1400)
                     await pg.evaluate("document.querySelector('.lg-home')?.remove()"); await pg.wait_for_timeout(300)   # the lab's home menu can cover the first screen
-                    if lab in PREP: await pg.evaluate(PREP[lab]); await pg.wait_for_timeout(2000)
+                    if lab in PREP: await pg.evaluate(PREP[lab]); await pg.wait_for_timeout(5000 if big == 860 else 2000)
                     png = await shot_screen(pg)
-                    cover(png, 320, 200).save(f'{OUT}/{lab}-{sid}.jpg', quality=82, optimize=True)
+                    cover(png, big, big * 5 // 8).save(f'{OUT}/{lab}-{sid}.jpg', quality=82, optimize=True)
                 card = CARD.get(lab) or ('lab' if 'lab' in screens else screens[0])
                 await pg.evaluate(f"(()=>{{try{{Object.keys(localStorage).filter(k=>k.endsWith(':view')).forEach(k=>localStorage.removeItem(k))}}catch(e){{}};location.hash='{card}'}})()"); await pg.wait_for_timeout(1400)
                 await pg.evaluate("document.querySelector('.lg-home')?.remove()"); await pg.wait_for_timeout(300)
-                if lab in PREP: await pg.evaluate(PREP[lab]); await pg.wait_for_timeout(2000)
+                if lab in PREP: await pg.evaluate(PREP[lab]); await pg.wait_for_timeout(5000 if big == 860 else 2000)
                 png = await shot_screen(pg)
             else:
                 if lab in PREP: await pg.evaluate(PREP[lab]); await pg.wait_for_timeout(1500)

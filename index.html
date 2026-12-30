@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="look-bench">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -20,181 +20,262 @@
 <!-- /og -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..900&display=swap"></noscript>
 <script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="site.css">
 <style>
+/* Homepage of the "School board" look. Colours, fonts and corners are the .look-bench tokens in site.css. */
 :root { color-scheme: light dark; }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
-
 html body {
-  --gutter:max(5%, (100% - 1520px) / 2);
-  --hot: var(--orange-graphic);
-  --logo-bg: var(--surface); --logo-ink: var(--ink); --logo-liq: var(--accent);
-  --phys: var(--subject-physics); --chem: var(--subject-chemistry);
-  --sans: var(--body);
-  margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans);
+  --gutter:max(20px, 3.4vw, (100vw - 1840px) / 2); --sans:var(--body);
+  margin:0; overflow-x:clip; background:var(--bg); color:var(--ink); font:400 18px/1.5 var(--body);
 }
-* { box-sizing: border-box; }
-a { color: inherit; text-decoration: none; }
-button,input { font: inherit; color: inherit; }
-button { cursor: pointer; }
-button:focus-visible,a:focus-visible,input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+* { box-sizing:border-box; }
 [hidden] { display:none !important; }
+h1,h2,h3,p,ul { margin:0; }
+a { color:inherit; text-decoration:none; }
+button,input { font:inherit; color:inherit; }
+button { cursor:pointer; background:none; border:0; border-radius:0; padding:0; }
+:is(a,button,input,.grip):focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+::selection { color:var(--brand-ink); background:var(--brand); }
 .vh { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-.skip-to-library { position:fixed; inset-block-start:8px; inset-inline-start:8px; z-index:30; padding:10px; background:var(--surface); transform:translateY(-150%); }
+.skip-to-library { position:fixed; inset-block-start:8px; inset-inline-start:8px; z-index:30; padding:10px 14px; background:var(--ink); color:var(--bg); transform:translateY(-200%); }
 .skip-to-library:focus { transform:none; }
-.top,.hero,.sect,.foot { padding-inline:var(--gutter); }
-.top { display:flex; align-items:center; gap:24px; min-height:clamp(76px,6.45vw,100px); border-bottom:1px solid var(--line); }
-.brand { display:inline-flex; align-items:center; gap:12px; }
-.brand b,.brand small { display:block; }
-.brand b { font:800 22px/1.15 var(--display); }
-.brand small,.foot,.lede,.meta,.tn { color:var(--muted); }
-.logo-mark { width:46px; height:46px; flex:none; border:1px solid var(--line); border-radius:12px; }
-.sitenav,.foot-nav,.topbtns,.hero-btns,.social,.seg,.meta { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
-.sitenav { margin-inline-start:auto; }
-.sitenav a,.foot-nav a { padding:10px; min-height:44px; align-content:center; }
-.sitenav a:hover,.foot-nav a:hover { color:var(--accent); text-decoration:underline; }
-.theme,.newest,.seg button,.tp-chip,.soc,.btn-sec,.search input,.empty button,.more-labs {
-  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-ctl);
-}
-.theme,.btn-pri,.btn-sec,.newest,.soc,.empty button,.more-labs {
-  display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:44px; padding:8px 16px; font-weight:700;
-}
-.tp-chip { border-radius:var(--r-pill); }
-.theme svg { width:18px; height:18px; }
-.hero { display:grid; }
-.hero-txt { min-width:0; }
-h1,h2,h3,p { margin:0; }
-h1 { font:800 clamp(48px,5.2vw,88px)/.99 var(--display); letter-spacing:-.035em; }
-.lede { font-size:clamp(17px,1.4vw,22px); line-height:1.48; margin:18px 0 26px; max-width:43ch; }
-.hero-btns { gap:12px; }
-.btn-pri,.btn-sec { padding:12px 20px; min-height:50px; }
-.btn-pri { border-radius:var(--r-ctl); color:var(--on-accent); background:var(--accent); }
-.btn-pri:hover,.btn-sec:hover,.newest:hover,.theme:hover,.more-labs:hover,.seg button:hover { outline:1px solid var(--accent); }
-.sect { padding-block:clamp(30px,3.2vw,58px); border-block-start:1px solid var(--line); }
-.sect-h { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:18px; }
-.sect h2 { font:800 clamp(26px,2.5vw,40px)/1.15 var(--display); letter-spacing:-.025em; }
-.topics,.cards { list-style:none; margin:0; padding:0; display:grid; gap:clamp(12px,1.1vw,20px); }
-.topic,.card,.vm-card { color:var(--ink); border:1px solid var(--line); border-radius:var(--r-card); background:var(--surface); box-shadow:var(--sh-card); }
-.topic { width:100%; text-align:start; }
-.topic svg,.vm-ic { grid-row:span 2; width:44px; height:44px; padding:10px; border-radius:10px; background:color-mix(in srgb,var(--icon) 12%,var(--surface)); color:var(--icon); }
-.topic svg { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-.phys,.vm-card { --icon:var(--phys); }
-.chem,.topic[data-tp="atoms"] { --icon:var(--chem); }
-.topic .tt { font-weight:700; line-height:1.2; }
-.topic .tn { grid-column:2; font-size:14px; }
-.topic:hover,.topic[aria-pressed="true"],.card:hover { border-color:var(--accent); }
-.topic[aria-pressed="true"] { outline:1px solid var(--accent); }
-.count { color:var(--muted); }
-.tp-chip { display:inline-flex; align-items:center; gap:6px; padding-inline-start:12px; }
-.tp-chip button,.search .clear { border:0; background:transparent; width:44px; height:44px; }
-.filters { display:flex; align-items:end; flex-wrap:wrap; gap:12px 24px; margin:22px 0; }
-.fgrp { min-width:0; }
-.flab { display:block; margin-bottom:6px; color:var(--muted); }
-.search-g { flex:1 1 240px; }
-.search { position:relative; }
-.search svg { position:absolute; inset-inline-start:12px; top:13px; width:18px; fill:none; stroke:var(--muted); stroke-width:2; }
-.search input { width:100%; min-height:44px; padding-inline:38px 44px; }
+html:not([lang="ar"]) .l-ar,html[lang="ar"] .l-en { display:none !important; }
+h1,h2 { font-family:var(--display); font-weight:800; letter-spacing:-.03em; }
+h2 { font-size:clamp(38px,3.5vw,64px); line-height:1.06; }
+.btn-pri,.btn-band { display:inline-flex; align-items:center; justify-content:center; min-height:clamp(60px,4.45vw,86px); padding:8px clamp(26px,2.2vw,44px); border-radius:var(--r-ctl); font-weight:600; font-size:clamp(19px,1.39vw,27px); background:var(--accent); color:var(--on-accent); }
+.btn-pri:hover { background:var(--accent-primary-hover); }
+
+/* ---- the page top ---- */
+.top,.hero { background:var(--hero); color:var(--hero-ink); }
+.top { position:relative; display:flex; align-items:center; gap:clamp(8px,1.6vw,30px); padding:18px var(--gutter) 0; font-weight:500; font-size:clamp(17px,1.25vw,25px); }
+.brand { margin-inline-end:auto; font-weight:700; font-size:clamp(21px,1.53vw,30px); min-height:44px; align-content:center; }
+.menu,.sitenav,.topbtns { display:flex; align-items:center; gap:clamp(8px,1.6vw,30px); }
+.top #langBtn { order:3; font-weight:700; }
+.sitenav a,.nav-b { min-width:44px; min-height:44px; display:inline-grid; place-items:center; white-space:nowrap; }
+.sitenav a:hover,.nav-b:hover,.foot-nav a:hover,.newest:hover b,.ride-h a:hover { text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:6px; }
+.menu-btn { display:none; }
+.hero h1 { padding:8px var(--gutter) 0; font-size:min(9.15vw,190px); line-height:1.02; letter-spacing:-.035em; white-space:nowrap; }
+.hero-row { display:flex; align-items:center; justify-content:space-between; gap:24px 40px; padding:clamp(12px,1.4vw,26px) var(--gutter) 0; }
+.lede { max-width:29em; font-size:clamp(20px,1.53vw,28px); line-height:1.45; text-wrap:pretty; }
+.hero-btns { display:flex; align-items:center; gap:32px; flex:none; }
+.hero .btn-pri { background:var(--hero-ink); color:var(--hero); }
+.hero .btn-pri:hover { opacity:.84; }
+.btn-line { min-height:44px; align-content:center; font-weight:600; font-size:clamp(19px,1.39vw,27px); box-shadow:inset 0 -3px; }
+.btn-line:hover { box-shadow:inset 0 -6px; }
+
+/* the live ride (home-ride.js): on a dark green school board, in light and dark mode */
+.ride { --steel-d:#5C6972; --steel-m:#A9B5BD; --steel-l:#F2F6F8; --kinetic:#7FB0FF; --potential:#5AD596; --total:#F3F7F5; --focus:#A9CBFF; position:relative; height:clamp(446px,36vw,714px); margin-top:clamp(22px,2.4vw,46px); overflow:hidden; background:var(--ride); color:var(--ride-ink); }
+.track { position:absolute; inset:0; }
+.track canvas { display:block; width:100%; height:100%; }
+.car { position:absolute; left:0; top:0; transform-origin:49% 80%; pointer-events:none; user-select:none; }
+html:not(.js) .ride { display:none; }   /* without scripts the ride cannot move: leave it out */
+.grip { position:absolute; left:0; top:0; width:60px; height:48px; margin:-24px 0 0 -52px; padding:9px 8px; cursor:ns-resize; touch-action:none; }
+.grip svg { display:block; width:44px; height:30px; fill:var(--ride-ink); }
+.ride-top { position:absolute; z-index:2; inset-block-start:clamp(22px,2vw,40px); inset-inline-start:var(--gutter); font-weight:500; font-size:clamp(19px,1.39vw,27px); pointer-events:none; }
+.start-h { display:inline-block; min-width:2.6ch; margin-inline-end:8px; font-weight:700; font-size:clamp(34px,2.4vw,46px); line-height:1.1; font-variant-numeric:tabular-nums; }
+.ride-panel { position:absolute; z-index:2; inset-block-start:16px; inset-inline-end:var(--gutter); width:clamp(340px,27.6vw,520px); }
+.ride-h { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.ride-h a { min-height:44px; align-content:center; font-weight:700; font-size:clamp(21px,1.53vw,30px); }
+.ride-play { min-width:44px; min-height:44px; font-weight:500; text-decoration:underline; text-underline-offset:5px; }
+.chart { --h:clamp(96px,8.6vw,160px); display:grid; grid-template-columns:52px repeat(3,1fr); gap:16px; margin-top:8px; }
+.scale { position:relative; height:var(--h); border-right:2.5px solid; font-size:16px; font-weight:500;
+  background:repeating-linear-gradient(to bottom,currentColor 0 2px,transparent 2px 10%) right/8px 100% no-repeat; }
+.scale i { position:absolute; right:22px; font-style:normal; line-height:1; transform:translateY(-50%); }
+.scale i::after { content:""; position:absolute; right:-22px; top:calc(50% - 1px); width:16px; height:2.5px; background:currentColor; }
+.scale i:nth-child(1) { top:1px; } .scale i:nth-child(2) { top:50%; } .scale i:nth-child(3) { top:calc(100% - 1px); }
+.bar > i { display:block; position:relative; height:var(--h); }
+.bar > i::before { content:""; position:absolute; inset:0; background:var(--c); transform:scaleY(var(--v)); transform-origin:bottom; }
+.ke { --c:var(--kinetic); } .pe { --c:var(--potential); } .tot { --c:var(--total); }
+.bar b { display:block; margin-top:6px; font-weight:700; font-size:clamp(26px,2.2vw,40px); line-height:1.1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+.bar small { display:block; font-size:clamp(16px,1.18vw,23px); font-weight:500; line-height:1.3; white-space:nowrap; }
+.ride-say { margin-top:10px; font-size:clamp(16px,1.18vw,23px); line-height:1.35; font-weight:500; }
+
+/* ---- the labs ---- */
+.sect { padding:clamp(40px,4vw,72px) var(--gutter); }
+.lib { padding-block-start:clamp(48px,5.2vw,96px); }
+.lib-h { display:flex; align-items:flex-end; justify-content:space-between; gap:20px 40px; }
+.lib-h h2 { font-size:clamp(46px,5vw,92px); line-height:1; white-space:nowrap; }
+.search { position:relative; flex:0 1 580px; border-bottom:4px solid var(--ink); }
+.search svg { position:absolute; inset-inline-start:0; inset-block-start:15px; width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2.4; }
+.search input { width:100%; min-height:56px; padding:0 40px; border:0; border-radius:0; background:none; font-size:clamp(18px,1.6vw,24px); }
+.search:focus-within { border-color:var(--focus); }
+.search input:focus-visible { outline:0; }
 .search input::placeholder { color:var(--muted); opacity:1; }
 .search input::-webkit-search-cancel-button { display:none; }
-.search .clear { position:absolute; inset-inline-end:0; }
-.seg button { min-width:44px; min-height:44px; padding:6px 14px; }
-.cards { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.card { position:relative; display:flex; flex-direction:column; justify-content:center; min-width:0; padding:14px; }
-.card .main { display:flex; align-items:center; gap:clamp(10px,1.25vw,22px); flex:1; min-width:0; padding-inline-end:30px; }
-.card img { width:clamp(68px,7.3vw,114px); aspect-ratio:1; object-fit:contain; background:var(--sunk); border:1px solid var(--line); border-radius:10px; }
+.search .clear { position:absolute; inset-inline-end:0; inset-block-start:6px; width:44px; height:44px; }
+.filters { display:flex; align-items:flex-start; gap:24px clamp(32px,4.4vw,80px); margin-top:clamp(26px,2.8vw,48px); }
+.grade-g { flex:1 1 auto; max-width:1240px; min-width:0; }
+.grades { display:flex; }
+.grades button { flex:1 1 0; min-width:44px; min-height:56px; font-weight:600; font-size:clamp(20px,1.8vw,30px); }
+:is(.grades,.subs) button:hover { background:var(--accent-soft); }
+:is(.grades,.subs) button[aria-pressed="true"] { background:var(--gc,var(--ink)); color:var(--bg); font-weight:700; }
+.grades button { border-bottom:12px solid var(--gc,var(--ink)); min-height:68px; }
+/* a ruler: a long mark for each grade, shorter marks between */
+.ticks { display:block; height:24px; border-top:3px solid var(--ink); border-inline-end:2.5px solid var(--ink); --n:7;
+  background:repeating-linear-gradient(to right,var(--ink) 0 2.5px,transparent 2.5px calc(100% / var(--n))) 0 0/100% 100% no-repeat,
+   repeating-linear-gradient(to right,var(--ink) 0 2.5px,transparent 2.5px calc(50% / var(--n))) 0 0/100% 14px no-repeat,
+   repeating-linear-gradient(to right,var(--ink) 0 2px,transparent 2px calc(25% / var(--n))) 0 0/100% 9px no-repeat; }
+.flab { font-weight:500; }
+.subs { display:flex; flex:none; gap:6px; }
+.subs button { min-height:56px; padding:0 14px; font-weight:600; font-size:clamp(19px,1.53vw,26px); }
+.under { display:flex; flex-wrap:wrap; align-items:center; gap:4px 28px; margin-top:8px; }
+.newest { min-height:44px; align-content:center; }
+.newest b { font-weight:500; text-decoration:underline; text-decoration-thickness:1.5px; text-underline-offset:5px; }
+.newest .kick { font-weight:700; }
+.tp-chip { display:inline-flex; align-items:center; min-height:44px; padding-inline-start:14px; background:var(--brand); color:var(--brand-ink); }
+.tp-chip b { margin-inline-start:5px; } .tp-chip button { width:44px; height:44px; }
+
+/* apparatus standing free on the page */
+.apparatus { display:grid; grid-template-columns:minmax(0,41fr) minmax(0,16fr) minmax(0,19fr) minmax(0,16fr); align-items:end; gap:clamp(28px,1.6vw,40px) clamp(28px,3.4vw,70px); margin-top:clamp(20px,2.4vw,48px); }
+.app { display:block; line-height:1.3; font-size:clamp(17px,1.39vw,24px); }
+.app img { display:block; width:100%; height:auto; margin-bottom:18px; }
+.app b { display:block; font-weight:700; font-size:clamp(21px,1.8vw,32px); line-height:1.15; }
+.app > span { display:block; margin-top:4px; }
+.app:hover b { text-decoration:underline; text-decoration-thickness:4px; text-underline-offset:5px; }
+.a1 b { font-size:clamp(28px,2.4vw,42px); }
+.a1 { grid-row:span 2; } .a2 { grid-row:span 2; } .a3,.a4 { grid-column:3 / -1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:1fr auto; column-gap:24px; }
+:is(.a3,.a4) img { grid-row:1 / 3; margin:0; } :is(.a3,.a4) b { align-self:end; } :is(.a3,.a4) > span { grid-column:2; }
+.more-labs { margin-top:clamp(36px,3.6vw,64px); }
+
+/* the list of labs: rows, no boxes */
+.group { margin-top:clamp(36px,3.4vw,60px); }
+.group h2 { display:flex; align-items:baseline; justify-content:space-between; gap:20px; padding-bottom:12px; border-bottom:4px solid var(--ink); font-size:clamp(28px,2.4vw,42px); }
+.group .n { font-size:.66em; font-weight:500; letter-spacing:0; } .group .n:not(:empty) { white-space:nowrap; }
+.cards { list-style:none; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:clamp(32px,3.4vw,70px); }
+.card { position:relative; border-bottom:1.5px solid var(--line); padding-block:16px; }
+.card .main { display:flex; align-items:center; gap:20px; min-height:88px; padding-inline-end:48px; }
+.card img { flex:none; width:clamp(112px,9.7vw,176px); aspect-ratio:1.6; object-fit:cover; background:var(--sunk); }
 .card .body { min-width:0; overflow-wrap:break-word; }
-.card h3 { font:700 clamp(16px,1.22vw,20px)/1.2 var(--sans); }
-.card .meta { margin-top:6px; gap:2px 6px; font-size:15px; }
-.card .share { position:absolute; inset-block-start:5px; inset-inline-end:5px; width:44px; height:44px; border:0; color:var(--muted); background:transparent; border-radius:10px; }
-.card .share:hover { color:var(--accent); background:var(--sunk); }
-.share svg { width:17px; height:17px; }
-.card a.cam,.card .badge { align-self:flex-start; display:inline-flex; align-items:center; gap:6px; font-size:14px; font-weight:700; color:var(--accent); }
-.card a.cam { min-height:44px; padding-inline:4px; }
-.hand { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; }
-.group + .group { margin-top:30px; }
-.group h2 { font-size:20px; margin-bottom:12px; }
-.group .n { font:400 14px var(--sans); color:var(--muted); }
-.empty { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
-.more-labs { margin-top:18px; }
-#top-labs { background:var(--bg); }
-#topList .main { flex-direction:column; align-items:stretch; padding:0; gap:10px; }
-#topList img { width:100%; aspect-ratio:16/9; }
-#topList .share { background:var(--surface); border:1px solid var(--line); }
-.about-s,#contact { background:var(--sunk); }
-.about-card { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:clamp(18px,3vw,46px); }
-.logo-mark.big { width:clamp(64px,7vw,110px); height:auto; }
-.role { font-weight:700; margin-block:4px 12px; }
-.about-card p,.vm-card p,.contact-card p { max-width:85ch; color:var(--muted); font-size:clamp(16px,1.2vw,19px); }
-.vm { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-top:18px; }
-.vm-card { display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 16px; align-content:start; padding:20px; }
-.vm-card h3 { font-size:20px; }
-.vm-card p { grid-column:2; }
-.vm-ic { display:grid; place-items:center; }
-.vm-ic svg { width:24px; height:24px; }
-.contact-card { text-align:center; }
-.contact-card p { margin:8px auto 18px; }
-.social { justify-content:center; }
-.soc { border-radius:10px; padding:8px; min-width:44px; }
-.soc svg { width:20px; height:20px; }
-.social.big .soc { padding-inline:12px; }
-.soc.off { color:var(--muted); }
-.soc small { font-size:13px; }
-.foot { display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; padding-block:22px; border-top:1px solid var(--line); }
-.foot-nav { margin-inline-start:auto; }
-.foot .copy { flex-basis:100%; padding-top:14px; border-top:1px solid var(--line); font-size:14px; }
-html:not([lang="ar"]) .l-ar,html[lang="ar"] .l-en { display:none; }
+.card h3 { font:600 clamp(19px,1.53vw,26px)/1.22 var(--body); letter-spacing:-.01em; }
+.card:hover h3 { text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:5px; }
+.card .meta { display:flex; flex-wrap:wrap; gap:2px 12px; margin-top:5px; color:var(--muted); font-size:17px; }
+.card .share { position:absolute; inset-block-start:12px; inset-inline-end:0; width:44px; height:44px; display:grid; place-items:center; }
+.card .share:hover { background:var(--brand); color:var(--brand-ink); }
+.share svg { width:22px; height:22px; }
+.card :is(a.cam,.badge) { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:17px; font-weight:500; }
+.card a.cam { margin-inline-start:calc(clamp(112px,9.7vw,176px) + 20px); text-decoration:underline; text-underline-offset:5px; }
+.card .badge { min-height:0; margin-bottom:8px; }
+.hand { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; }
+.empty { display:flex; align-items:center; flex-wrap:wrap; gap:16px 28px; margin-top:36px; font-size:22px; }
+
+/* ten topics: a real bar chart */
+.topics { list-style:none; padding:0; margin-top:clamp(20px,2.2vw,40px); display:grid; gap:8px; }
+.topic { display:grid; grid-template-columns:calc(var(--p) * 100%) 1fr; align-items:center; width:100%; min-height:clamp(48px,3.6vw,68px); text-align:start; font-weight:600; font-size:clamp(18px,1.53vw,27px); line-height:1.2; }
+.topic > * { grid-row:1; grid-column:1; }
+.topic i { align-self:stretch; background:var(--ink); }
+.topic .tt { padding-inline:20px 60px; color:var(--bg); }
+.topic .tn { justify-self:end; padding-inline-end:20px; font-weight:800; font-size:1.25em; color:var(--bg); }
+.topic.out .tt { grid-column:2; padding-inline:16px; color:var(--ink); }
+.topic:is(:hover,[aria-pressed="true"]) i { background:var(--brand); }
+.topic:is(:hover,[aria-pressed="true"]) .tn,.topic:not(.out):is(:hover,[aria-pressed="true"]) .tt { color:var(--brand-ink); }
+
+/* the lab room */
+.band { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,44%); align-items:end; gap:40px; margin-top:clamp(24px,3vw,60px); padding:clamp(48px,4.6vw,88px) var(--gutter); background:var(--band); color:var(--band-ink); }
+.band h2 { font-size:clamp(44px,5vw,92px); line-height:1.02; }
+.band p { max-width:31em; margin:clamp(18px,2vw,36px) 0; font-size:clamp(20px,1.53vw,28px); line-height:1.45; }
+.band img { display:block; width:100%; height:auto; margin-block:-20px 0; }
+.btn-band { background:var(--band-ink); color:var(--band); font-weight:700; }
+.btn-band:hover { filter:brightness(.92); }
+
+/* about, vision, mission */
+.story { display:grid; grid-template-columns:minmax(0,34fr) minmax(0,66fr); gap:clamp(28px,3.4vw,60px) 40px; padding-block:clamp(40px,4.4vw,80px) 0; }
+#vision { padding-block:clamp(28px,3.4vw,60px) clamp(64px,6vw,110px); }
+.story p { max-width:36em; font-size:clamp(20px,1.53vw,28px); line-height:1.5; }
+.story .role { margin-bottom:14px; font-weight:700; }
+
+/* contact and foot */
+.contact,.foot { background:var(--hero); color:var(--hero-ink); padding-inline:var(--gutter); }
+.contact { border-top:3px solid var(--ink); }
+.contact { padding-block:clamp(48px,4.6vw,88px) 32px; }
+.contact h2 { font-size:clamp(44px,5vw,92px); }
+.contact > p { margin:16px 0 24px; font-size:clamp(20px,1.53vw,28px); }
+.social { display:flex; flex-wrap:wrap; gap:12px; }
+.soc { display:inline-flex; align-items:center; gap:10px; min-height:56px; padding:0 22px; border-radius:var(--r-ctl); background:var(--hero-ink); color:var(--hero); font-weight:600; font-size:19px; }
+.soc.off { padding-inline:10px; background:none; color:inherit; font-weight:500; }
+.soc svg { width:22px; height:22px; } .soc small { font-size:16px; font-weight:400; }
+.foot { padding-block:20px 32px; }
+.foot-nav { display:flex; flex-wrap:wrap; gap:0 28px; font-weight:500; }
+.foot-nav a { min-height:44px; min-width:44px; align-content:center; }
+.foot .copy { margin-top:8px; font-size:16px; }
+#static-labs a,.static-links a { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; }
+
+/* Arabic */
 html[lang="ar"] body,html[lang="ar"] body :is(h1,h2,h3,button) { font-family:var(--arabic); }
-html[lang="ar"] h1 { letter-spacing:normal; line-height:1.15; }
-html[lang="ar"] p { line-height:1.65; }
-html[lang="ar"] .card h3,html[lang="ar"] #nTitle { direction:ltr; unicode-bidi:isolate; text-align:end; }
-body .tour-offer,body .tour-beacon::after { animation:none; }
-body .tour-tip { transition:none; }
-@media (max-width:1060px) {
-  .top { gap:8px; }
-  .sitenav { gap:0; }
-  .sitenav a { padding-inline:6px; }
-  .cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
-}
-@media (max-width:800px) {
-  html body { --gutter:clamp(16px,4vw,32px); }
-  .top { flex-wrap:wrap; justify-content:space-between; padding-block:12px 4px; }
-  .sitenav { width:100%; order:3; justify-content:space-between; }
-  .foot-nav { margin:0; }
+html[lang="ar"] :is(h1,h2,.bar b) { letter-spacing:0; }
+html[lang="ar"] .hero h1 { font-size:min(10.6vw,210px); line-height:1.2; padding-top:0; }
+html[lang="ar"] h2 { line-height:1.3; }
+html[lang="ar"] :is(.lede,.band p,.story p,.contact > p,.copy,.ride-say) { line-height:1.65; }
+html[lang="ar"] .card h3,html[lang="ar"] #nTitle { direction:ltr; unicode-bidi:isolate; }
+html[lang="ar"] .card h3 { text-align:end; }
+/* the start of the track is on the left in both languages, so the ruler's words stay beside it */
+html[dir="rtl"] .ride-top { inset-inline:auto var(--gutter); }
+html[dir="rtl"] .ride-panel { inset-inline:var(--gutter) auto; }
+
+@media (max-width:1180px) { .top { font-size:17px; } .menu,.sitenav,.topbtns { gap:6px; } .filters { flex-direction:column; } .grade-g { width:100%; } .subs { margin:0; } }
+@media (max-width:899px) {
+  .hero-row { flex-direction:column; align-items:flex-start; }
+  .ride { height:auto; }
+  .ride-top,.ride-panel { position:static; padding-inline:var(--gutter); }
+  .ride-top { padding-top:24px; }
+  .ride-panel { width:auto; max-width:560px; padding-bottom:28px; }
+  .ride { display:flex; flex-direction:column; } .ride-panel { order:3; }
+  .track { position:relative; inset:auto; height:clamp(236px,46vw,380px); }
+  .apparatus { grid-template-columns:repeat(2,minmax(0,1fr)); gap:36px 24px; }
+  .a1 { grid-column:1/-1; grid-row:auto; } .a2 { grid-row:span 2; } .a2 img { width:78%; } .a3,.a4 { grid-column:2; display:block; } :is(.a3,.a4) img { margin-bottom:14px; }
+  .cards { grid-template-columns:minmax(0,1fr); }
+  /* a bar chart for a narrow screen: the words above, the bar below */
+  .topics { gap:16px; }
+  .topic { grid-template-columns:1fr auto; gap:6px 12px; min-height:52px; }
+  .topic .tt,.topic.out .tt { grid-column:1; padding:0; color:var(--ink); }
+  .topic .tn { grid-column:2; padding:0; color:var(--ink); }
+  .topic i { grid-row:2; grid-column:1/-1; width:calc(var(--p) * 100%); height:18px; }
+  .topic:is(:hover,[aria-pressed="true"]) :is(.tt,.tn),.topic:not(.out):is(:hover,[aria-pressed="true"]) .tt { color:var(--ink); }
+  .topic[aria-pressed="true"] .tt { text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:4px; }
+  .band { grid-template-columns:minmax(0,1fr); } .band img { max-width:460px; margin:0; }
+  .story { grid-template-columns:minmax(0,1fr); gap:14px; } #vision h2:nth-of-type(2) { margin-top:28px; }
+  /* the menu */
+  .top { flex-wrap:wrap; padding-top:10px; gap:4px 14px; }
+  .js .menu-btn { display:inline-grid; order:4; }
+  .top #langBtn { order:3; }
+  .menu { order:5; width:100%; flex-direction:column; align-items:stretch; gap:0; padding-bottom:10px; font-size:24px; font-weight:600; border-top:3px solid; }
+  .js .menu:not(.on) { display:none; }
+  .sitenav,.topbtns { flex-direction:column; align-items:stretch; gap:0; }
+  .sitenav a,.menu .nav-b { justify-items:start; min-height:52px; }
 }
 @media (max-width:620px) {
-  .top { gap:5px; }
-  .brand { gap:7px; } .brand b { font-size:17px; } .brand small { font-size:13px; }
-  .logo-mark { width:36px; height:36px; }
-  .topbtns { gap:4px; } .theme { padding:6px 8px; min-width:44px; }
-  #themeBtn span,#tourBtn span { display:none; }
-  .sitenav a { font-size:14px; }
-  .filters { align-items:start; gap:12px; }
-  .search-g { flex-basis:100%; }
-  .seg { gap:4px; }
-  .seg button { font-size:14px; padding:5px 9px; }
-  .cards,.vm { grid-template-columns:minmax(0,1fr); }
-  #topList { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  #topList .card { padding:8px; }
-  .about-card { grid-template-columns:minmax(0,1fr); }
-  .foot-nav { gap:0; }
+  .hero h1 { white-space:normal; font-size:min(15.6vw,96px); line-height:.98; padding-top:10px; }
+  html[lang="ar"] .hero h1 { font-size:15vw; line-height:1.25; }
+  .hero-btns { gap:22px; flex-wrap:wrap; } .hero-btns .btn-pri { min-height:58px; padding-inline:24px; }
+  .hero-btns a { font-size:19px; }
+  .lib-h { flex-direction:column; align-items:stretch; } .search { flex:none; }
+  .grades button { min-width:0; } .subs button { font-size:19px; }
+  .card .main { gap:14px; } .card img { width:112px; } .card a.cam { margin-inline-start:126px; }
+  .ride-top span { display:block; } .chart { gap:12px; } .ride-say { min-height:2.7em; }
 }
+@media (prefers-reduced-motion:no-preference) {
+  .app img { transition:transform 220ms cubic-bezier(.2,.7,.2,1); } .app:hover img { transform:translateY(-8px); }
+  .topic i { transition:background-color 120ms; }
+}
+body .tour-offer,body .tour-beacon::after { animation:none; }
+body .tour-tip { transition:none; }
 
 /* share: a small button on every card opens a QR code for the board and a copy-link button */
 .sh-back{position:fixed;inset:0;z-index:50;background:var(--bg-scrim);display:flex;align-items:center;justify-content:center;padding:16px}
-.sh{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;box-shadow:var(--sh-dialog);display:flex;flex-direction:column;gap:12px}
+.sh{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-ctl);padding:18px 18px 16px;box-shadow:var(--sh-dialog);display:flex;flex-direction:column;gap:12px}
 .sh .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .sh h2{margin:0;font:800 21px/1.15 var(--display)}
 .sh .hd small{display:block;color:var(--muted);font-size:14px;margin-top:3px}
-.sh .x{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 18px/1 var(--sans);cursor:pointer}
-.sh .code{background:var(--surface);border-radius:12px;padding:10px;border:1px solid var(--line)}
+.sh .x{flex:none;width:44px;height:44px;border-radius:var(--r-ctl);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 18px/1 var(--sans);cursor:pointer}
+.sh .code{background:var(--surface);border-radius:var(--r-ctl);padding:10px;border:1px solid var(--line)}
 .sh .code svg{display:block;width:100%;height:auto}
 .sh .url{display:flex;gap:8px}
-.sh .url input{flex:1 1 auto;min-width:0;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);font:500 13.5px var(--mono)}
+.sh .url input{flex:1 1 auto;min-width:0;height:44px;padding:0 12px;border-radius:var(--r-ctl);border:1px solid var(--line);background:var(--sunk);color:var(--ink);font:500 13.5px var(--mono)}
 .sh .btns{display:flex;gap:8px;flex-wrap:wrap}
-.sh .b{flex:1 1 auto;height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 15px var(--sans);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.sh .b{flex:1 1 auto;height:44px;padding:0 16px;border-radius:var(--r-ctl);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 15px var(--sans);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .sh .b.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .sh .note{margin:0;color:var(--muted);font-size:13.5px}
 .sh-back.big{padding:0}
@@ -208,216 +289,16 @@ body .tour-tip { transition:none; }
 
 
 /* back to the filters: phones only (on wider screens the filter row stays on screen) */
-.tofilters{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 15px/1 var(--sans);box-shadow:var(--sh-dialog);cursor:pointer;opacity:0;transform:translateY(12px);pointer-events:none}
+.tofilters{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border-radius:var(--r-ctl);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 15px/1 var(--sans);box-shadow:var(--sh-dialog);cursor:pointer;opacity:0;transform:translateY(12px);pointer-events:none}
 .tofilters.on{opacity:1;transform:none;pointer-events:auto}
 .tofilters svg{width:18px;height:18px}
 .tofilters .tf-n{font-weight:600;color:var(--muted);font-size:13.5px}
 .tofilters .tf-n:empty{display:none}
 @media (prefers-reduced-motion: reduce){.tofilters{transition:none}}
 .tofilters:not(.on) { visibility:hidden; }
-/* Library */
-.top {background:var(--surface)}
-.hero-band { background:linear-gradient(115deg,light-dark(#fff,#080d18),light-dark(#eaf3f8,#102430)); }
-html[dir="rtl"] .hero-band { background:linear-gradient(245deg,light-dark(#fff,#080d18),light-dark(#eaf3f8,#102430)); }
-/* the Roller Coaster lab, filmed from its own 3D ride. The KE and GPE bars are live: they follow the cart's height in the film. */
-.hero-lab { min-width:0; margin:0; position:relative; }
-.hero-view { display:block; position:relative; aspect-ratio:5/3; box-sizing:border-box; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--hero-art) center/cover no-repeat; box-shadow:var(--sh-dialog); }
-.hero-view:hover { border-color:var(--accent); }
-.hero-view video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
-.e-bars { position:absolute; top:12px; right:12px; display:grid; grid-template-columns:repeat(3,1fr); gap:0 6px; width:clamp(168px,27%,214px); box-sizing:border-box; padding:10px 10px 8px; border-radius:10px; border:1px solid var(--line); background:color-mix(in srgb,var(--surface) 92%,transparent); color:var(--ink); text-align:center; }
-.e-bars i { display:block; position:relative; height:clamp(56px,7vw,104px); margin-inline:8px; border-bottom:2px solid var(--border-strong); overflow:hidden; }
-.e-bars i::before { content:""; position:absolute; inset:0; background:var(--bar); transform:scaleY(var(--v,1)); transform-origin:bottom; }
-.e-bars .ke { --bar:light-dark(#2F6FD0,#7FB0FF); --v:.43; }
-.e-bars .gpe { --bar:light-dark(#1E8A55,#4ACB8A); --v:.57; }
-.e-bars .tot i::before { background:none; border:2px solid var(--ink); border-bottom:0; }
-.e-bars b { display:block; margin-top:4px; font-size:15px; line-height:1.3; }
-.e-bars small { display:block; font-size:13px; line-height:1.3; color:var(--muted); font-variant-numeric:tabular-nums; }
-.hero-cap { display:flex; flex-wrap:wrap; align-items:center; gap:0 12px; margin-top:6px; font-size:16px; }
-.hero-cap a { display:inline-flex; align-items:center; min-height:44px; color:var(--ink); font-weight:700; text-decoration:underline; text-decoration-color:var(--border-strong); text-underline-offset:4px; }
-.hero-cap a:hover { color:var(--accent); }
-.hero-cap span { color:var(--muted); }
-.hero-play { margin-inline-start:auto; min-width:44px; min-height:44px; padding:0 14px; border:1px solid var(--border-strong); border-radius:8px; background:transparent; color:var(--ink); font:700 15px/1 var(--sans); cursor:pointer; }
-.hero-play:hover { border-color:var(--accent); }
-.hero-play[hidden] { display:none; }
-:root { --hero-art:url("img/hero/hero-coaster-light.webp"); }
-@media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) { --hero-art:url("img/hero/hero-coaster-dark.webp"); } }
-:root[data-theme="dark"] { --hero-art:url("img/hero/hero-coaster-dark.webp"); }
-.try-it { background:var(--surface); text-align:center; }
-.try-it .instrument { max-width:600px; margin:12px auto 0; }
-.top {min-height:76px;gap:24px}
-.logo-mark {border:0}
-.theme {border-radius:8px;background:transparent;border-color:transparent;padding-inline:10px}
-.topbtns {gap:4px;border-inline-start:1px solid var(--line);padding-inline-start:18px}
-.sitenav a,.foot-nav a,.brand {min-width:44px;min-height:44px;text-align:center}
-.hero {grid-template-columns:minmax(0,43fr) minmax(0,57fr);align-items:center;padding-block:36px 44px;gap:24px}
-@media(min-width:1200px) {
-  .hero { grid-template-columns:minmax(0,2fr) minmax(0,3fr); padding-block:clamp(42px,4.6vw,76px); gap:40px; }
-}
-.hero h1 {font-size:clamp(46px,5.9vw,88px);line-height:1;letter-spacing:-.04em}
-.hero .lede {max-width:43ch;font-size:clamp(18px,1.4vw,22px);margin:18px 0 24px;text-wrap:pretty}
-.btn-pri,.btn-sec {border-radius:8px;min-height:50px;font-size:17px}
-.btn-sec {border-color:var(--border-strong)}
-.newest {background:none;border:none;margin:12px 0 0;padding:0;font-weight:400;gap:12px}
-.newest .kick {background:none;border-radius:0;color:var(--orange-text);font-size:16px;padding:0 12px 0 0;border-inline-end:1px solid var(--line);font-weight:700}
-.newest b {font-weight:400;text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:4px}
-#labs {padding-block:32px 40px}
-.lib .sect-h {display:flex;align-items:center;margin:0;gap:16px}
-.lib .search-g {flex:0 1 440px;margin-inline-start:auto}
-.search-g .flab {display:none}
-.search input,.seg button {border-radius:8px;border:1px solid var(--border-strong)}
-.filters {gap:16px 40px;margin:18px 0 24px;align-items:center;padding:0 0 24px;border-bottom:1px solid var(--line)}
-.filters .fgrp {display:flex;align-items:center;gap:16px}
-.filters .flab {font-weight:700;margin:0;color:var(--muted)}
-.seg {gap:4px}
-.seg button {background:transparent;border-color:transparent;font-size:16px;font-weight:700}
-.seg button[aria-pressed=true] {background:var(--surface);box-shadow:inset 0 -3px var(--accent);color:var(--accent);border-color:var(--line)}
-.seg button:hover {background:var(--surface)}
-.browse {display:grid;grid-template-columns:minmax(244px,22%) minmax(0,1fr);gap:32px}
-.browse summary {font-size:20px;line-height:44px;cursor:pointer;list-style:none;font-weight:700}
-.browse .topics {display:block}
-.browse .topic {min-height:48px;display:flex;gap:12px;align-items:center;padding:8px 0;border:none;border-radius:0;box-shadow:none;background:transparent;border-bottom:1px solid var(--line)}
-.browse .topic svg {width:24px;height:24px;flex:none;padding:0;background:none;border-radius:0}
-.browse .topic .tt b {font-weight:400}
-.browse .topic .tn {margin-inline-start:auto;font-variant-numeric:tabular-nums;font-size:15px}
-.browse .topic:hover {color:var(--accent)}
-.browse .cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.browse #moreLabs {border:1px solid var(--border-strong);border-radius:8px;margin-block-start:20px}
-.browse .card {padding:16px;border-radius:12px;box-shadow:var(--sh-card);}
-.browse .card .main {gap:16px;padding-inline-end:30px}
-.browse .card img {width:clamp(80px,8vw,128px);border-radius:8px;background:var(--sunk);object-fit:contain;aspect-ratio:1.25}
-.browse .card h3 {font-size:clamp(18px,1.4vw,22px);line-height:1.2;text-align:start}
-.browse .meta {gap:10px;align-items:center}
-.browse .meta bdi {border-inline-end:1px solid var(--line);padding-inline-end:10px}
-.mini {width:22px;height:22px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:899px){
-  .top {gap:4px;padding-block:8px 0;min-height:0}
-  .topbtns {padding:0;border:0;margin-inline-start:auto}
-  .theme {padding:4px;min-width:44px}
-  .hero {grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);padding-block:24px;gap:0 6px}
-  .hero-txt {display:contents}
-  .hero .lede,.hero-btns,.newest {grid-column:1/-1}
-    .hero h1 {grid-column:1/-1;font-size:clamp(40px,11vw,62px)}
-  .hero-lab {grid-column:1/-1;margin-top:16px}
-  .hero-cap {font-size:15px}
-  .e-bars {top:8px;right:8px;width:clamp(144px,27%,200px);padding:8px 6px 6px;gap:0 2px}
-  .e-bars i {height:clamp(34px,9vw,80px)}
-  .e-bars b {margin-top:2px;font-size:13px}
-  .hero .newest {justify-self:start}
-  .hero .lede {margin:12px 0 16px;font-size:16px}
-  .hero-btns {gap:8px}
-  .btn-pri,.btn-sec {font-size:15px;padding:8px 10px;min-height:44px}
-  .newest {margin-top:4px;font-size:14px}
-  .newest .kick {padding-inline:0 8px;font-size:14px}
-  .instrument {grid-column:1;justify-self:center}
-  .browse {display:block}
-  .browse summary {list-style:revert}
-  .lib .sect-h {flex-wrap:wrap;gap:12px}
-  .lib .search-g {flex-basis:100%}
-  .filters .fgrp {display:block}
-  .seg {gap:2px}
-  .seg button {padding:6px 8px;font-size:14px}
-  .browse .cards {grid-template-columns:minmax(0,1fr)}
-  #labs {padding-block:20px}
-}
 
-
-html,body { overflow-x:clip; }
-::selection { color:var(--on-accent); background:var(--accent); }
-input { caret-color:var(--accent); }
-h1,h2 { text-wrap:balance; }
-.home-page .topic:active, .home-page .theme:active { background:var(--accent-soft); }
-.home-page .instrument button:hover { border-color:var(--accent); }
-.home-page .instrument .bench-art { pointer-events:none; }
-html[lang=ar] .hero h1 { line-height:1.35; letter-spacing:normal; }
-html[lang=ar] :is(.instrument,.topic,.filters,.card,.newest,.foot) { line-height:1.65; }
-html[lang=ar] input { font-family:var(--arabic); }
-html[dir=rtl] .mini { transform:scaleX(-1); }
-html[dir=rtl] .tofilters { right:auto; left:16px; }
-html[dir=rtl] .newest .kick { padding:0 0 0 12px; }
-.home-page .top { flex-wrap:wrap; }
-.home-page .brand { text-align:start; }
-.home-page .foot { background:var(--surface); padding-block:32px; }
-.home-page .foot-nav a { display:inline-grid; place-items:center; }
-.home-page .sect-h { flex-wrap:wrap; }
-.home-page .card .share:hover { background:var(--accent-soft); color:var(--accent); }
-.home-page .browse .topic[aria-pressed=true] { outline:0; color:var(--accent); box-shadow:inset 0 -2px var(--accent); }
-.home-page .browse .topic[aria-pressed=true] b { font-weight:700; }
-.home-page .browse .topic:focus-visible { outline:3px solid var(--accent); }
-.home-page .browse .topic .tn { white-space:nowrap; }
-.home-page .browse .card .main { min-height:60px; }
-.home-page .group h2 { font-size:22px; }
-.home-page .group h3.module { font:700 17px/1.5 var(--sans); margin-block:16px 8px; color:var(--muted); }
-.home-page .card.chem .mini { stroke:var(--chem); }
-.home-page .mini g { transform-origin:12px 12px; }
-.home-page .seg button { margin:0; }
-.home-page .seg button[aria-pressed=false]:hover { color:var(--accent); }
-#static-labs a,.static-links a { display:inline-flex; align-items:center; min-height:44px; color:var(--accent); text-decoration:underline; }
-@media(min-width:900px) and (max-width:1199px) {
-  .browse .cards { grid-template-columns:minmax(0,1fr); }
-  .instrument figcaption { margin-inline:0; }
-  .instrument strong { font-size:16px; }
-  .hero-btns a { padding-inline:12px; font-size:15px; }
-}
-@media(max-width:899px) {
-  .top { justify-content:space-between; }
-  .sitenav { order:3; width:100%; justify-content:space-between; }
-  .browse summary { margin-bottom:8px; }
-  .filters { padding-bottom:16px; gap:8px; margin:12px 0; }
-  .browse .card { padding:12px; }
-  .browse .card .main { gap:12px; }
-  .browse .card h3 { font-size:17px; }
-  .browse .meta { font-size:14px; gap:6px; }
-  .browse .meta bdi { padding-inline-end:6px; }
-  .browse .card img { width:clamp(62px,19vw,104px); }
-  .browse .topic .tt { font-size:16px; }
-  .instrument { max-width:540px; }
-  .instrument figcaption { flex-wrap:wrap; gap:4px 10px; }
-  .instrument label { min-width:124px; }
-  .instrument strong { margin-inline-end:auto; }
-  .hero .lede { max-width:60ch; }
-  .hero h1 span { text-wrap:balance; }
-}
-@media(max-width:480px) {
-  .home-page .hero-btns a { padding-inline:9px; gap:5px; }
-  .home-page .instrument figcaption { gap:4px 6px; }
-  .home-page .instrument label { min-width:118px; }
-  .home-page .sitenav a { padding-inline:4px; }
-  .home-page .filters .fgrp { width:100%; }
-  .home-page .seg { gap:0; }
-  .home-page .seg button { padding-inline:5px; }
-}
-@media(max-width:370px) {
-  .hero-btns a { flex:1 1 auto; }
-  .instrument strong { flex-basis:100%; }
-}
-@keyframes oscillate { 25%,75% { transform:scaleY(-1); } 50% { transform:scaleY(1); } }
-@keyframes attract { 50% { transform:translateX(2.5px); } }
-@keyframes travel { 40% { transform:translateX(-4px); } 80% { transform:translateX(1px); } }
-@keyframes orbit { to { transform:rotate(180deg); } }
-@keyframes refract { 50% { transform:scaleY(.35); } }
-@keyframes flicker { 30%,70% { transform:scale(.8,1.15); } 50% { transform:scale(1.05,.9); } }
-@keyframes shake { 25%,75% { transform:rotate(8deg); } 50% { transform:rotate(-8deg); } }
-@keyframes rise { 50% { transform:translateY(-3px); opacity:.6; } }
-@media(prefers-reduced-motion:no-preference) {
-  .card { transition:transform 180ms var(--ui-ease); }
-  .card:is(:hover,:focus-within) { transform:translateY(-2px); }
-  .card:is(:hover,:focus-within) .mini g { animation:var(--preview,rise) 900ms ease-in-out; }
-  .mini.waves { --preview:oscillate; }
-  .mini.motion { --preview:travel; }
-  .mini.fields { --preview:attract; }
-  .mini.atoms,.mini.organic { --preview:orbit; }
-  .mini.optics { --preview:refract; }
-  .mini.bonding { --preview:attract; }
-  .mini.bonding g { transform-origin:6px 12px; }
-  .mini.energy { --preview:flicker; }
-  .mini.matter { --preview:shake; }
-  .mini.reactions { --preview:rise; }
-}
-@media(prefers-reduced-motion:reduce) {
-  .home-page .card:is(:hover,:focus-within) { transform:none; }
-}
 </style>
-<noscript><style>.topbtns,.filters,.search-g,.newest,.instrument label,.toggle-wave,.hero-play,.browse,#top-labs,.skip-to-library { display:none; }</style></noscript>
+<noscript><style>.topbtns,.menu-btn,.filters,.search-g,.newest,.ride-panel,.ride-play,.grip,#topics,.more-labs,.skip-to-library{display:none!important}</style></noscript>
 </head>
 <body class="home-page">
 <div class="wrap">
@@ -427,58 +308,70 @@ html[dir=rtl] .newest .kick { padding:0 0 0 12px; }
   var l = 'en'; try { l = localStorage.getItem('site-lang') === 'ar' ? 'ar' : 'en'; } catch (e) { }
   window.SITE_LANG = l;
   window.T = function (en, ar) { return window.SITE_LANG === 'ar' ? ar : en; };
-  document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.classList.add('js'); document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
 })();
 </script>
 <a class="skip-to-library" href="#q" data-ar="انتقل إلى البحث عن مختبر">Skip to lab search</a>
 <header class="top" id="top">
-  <a class="brand" href="#top" aria-label="Khaled Badra, home" data-ar-aria="Khaled Badra، الصفحة الرئيسية"><svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="var(--logo-bg)"/><path d="M19 11h10M21 11v9.5L13.6 33.4A3 3 0 0 0 16.2 38h15.6a3 3 0 0 0 2.6-4.6L27 20.5V11" fill="none" stroke="var(--logo-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.4 31h15.2l1.9 3.4a1.4 1.4 0 0 1-1.2 2.1H15.7a1.4 1.4 0 0 1-1.2-2.1z" fill="var(--logo-liq)"/><ellipse cx="24" cy="27" rx="17" ry="6.2" fill="none" stroke="var(--hot)" stroke-width="2" transform="rotate(-24 24 27)"/><circle cx="38.6" cy="20.3" r="3" fill="var(--hot)"/></svg><span><b>Khaled Badra</b><small data-ar="فيزياء وكيمياء">Physics &amp; Chemistry</small></span></a>
-  <nav class="sitenav" aria-label="Sections" data-ar-aria="الأقسام"><a href="#labs" data-ar="المختبرات">Labs</a><a href="lab-room.html" data-ar="المختبر الافتراضي">Virtual lab</a><a href="#about" data-ar="نبذة">About</a><a href="#vision" data-ar="الرؤية">Vision</a><a href="#contact" data-ar="تواصل">Contact</a></nav>
-  <span class="topbtns"><button type="button" class="theme" id="langBtn" lang="ar" dir="rtl" aria-label="التبديل إلى العربية">عربي</button><button type="button" class="theme" id="tourBtn" aria-label="Take a tour of this page" data-ar-aria="جولة في هذه الصفحة"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg><span data-ar="جولة">Tour</span></button>
-  <button type="button" class="theme" id="themeBtn" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span>Dark</span></button></span>
+  <a class="brand" href="#top" aria-label="Khaled Badra, home" data-ar-aria="Khaled Badra، الصفحة الرئيسية">Khaled Badra</a>
+  <button type="button" class="nav-b" id="langBtn" lang="ar" dir="rtl" aria-label="التبديل إلى العربية">عربي</button>
+  <button type="button" class="nav-b menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu" data-ar="القائمة">Menu</button>
+  <div class="menu" id="menu">
+    <nav class="sitenav" aria-label="Sections" data-ar-aria="الأقسام"><a href="#labs" data-ar="المختبرات">Labs</a><a href="lab-room.html" data-ar="المختبر الافتراضي">Virtual lab</a><a href="#about" data-ar="نبذة">About</a><a href="#vision" data-ar="الرؤية">Vision</a><a href="#contact" data-ar="تواصل">Contact</a></nav>
+    <span class="topbtns"><button type="button" class="nav-b" id="tourBtn" aria-label="Take a tour of this page" data-ar-aria="جولة في هذه الصفحة"><span data-ar="جولة">Tour</span></button><button type="button" class="nav-b" id="themeBtn" aria-label="Dark mode"><span>Dark</span></button></span>
+  </div>
 </header>
 
 <main>
-<div class="hero-band">
 <section class="hero" aria-labelledby="heroT">
-  <div class="hero-txt">
-    <h1 id="heroT"><span class="l-en">Science <br>Simulations</span><span class="l-ar" lang="ar">محاكاة <br>العلوم</span></h1>
+  <h1 id="heroT" data-ar="محاكاة العلوم">Science Simulations</h1>
+  <div class="hero-row">
     <p class="lede l-en">Try the experiment before you read about it. Free interactive labs for grades 7–12 that follow your school book.</p>
     <p class="lede ar l-ar" lang="ar" dir="rtl">جرّب التجربة قبل أن تقرأ عنها. مختبرات تفاعلية مجانية للصفوف <bdi dir="ltr">7–12</bdi> تتبع كتابك المدرسي.</p>
-    <div class="hero-btns"><a class="btn-pri" href="#labs" data-ar="تصفّح المختبرات">Explore the labs</a><a class="btn-sec" href="lab-room.html"><svg class="ic-flask" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9.5 3h5M10.5 3v6L5.8 17.2A2 2 0 0 0 7.5 20h9a2 2 0 0 0 1.7-2.8L13.5 9V3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 15h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg> <span data-ar="المختبر الافتراضي">Virtual Science Lab</span></a></div>
-    <a class="newest" id="newest" href="#"><span class="kick" data-ar="جديد">New</span><b id="nTitle"></b></a>
+    <div class="hero-btns"><a class="btn-pri" href="#labs" data-ar="تصفّح المختبرات">Explore the labs</a><a class="btn-line" href="lab-room.html" data-ar="المختبر الافتراضي">Virtual Science Lab</a></div>
   </div>
-  <figure class="hero-lab" id="heroLab">
-    <a class="hero-view" href="roller-coaster-lab.html" tabindex="-1" aria-hidden="true"><video muted loop playsinline preload="none" width="1280" height="768"></video>
-      <span class="e-bars" dir="ltr"><span class="ke"><i></i><b data-ar="حركية">KE</b><small>42 kJ</small></span><span class="gpe"><i></i><b data-ar="وضع">GPE</b><small>56 kJ</small></span><span class="tot"><i></i><b data-ar="الكلية">Total</b><small>98 kJ</small></span></span></a>
-    <figcaption class="hero-cap"><a href="roller-coaster-lab.html" data-ar="افتح مختبر قطار الملاهي">Open the Roller Coaster lab</a><span data-ar="الصف 10 · فيزياء">Grade 10 · Physics</span><button type="button" class="hero-play">Pause</button></figcaption>
-  </figure>
+  <div class="ride" id="ride">
+    <p class="ride-top"><b class="start-h" dir="ltr">20 m</b> <span data-ar="ارتفاع البداية: اسحب المسطرة">Start height: drag the ruler</span></p>
+    <div class="ride-panel">
+      <div class="ride-h"><a href="roller-coaster-lab.html" data-ar="طاقة قطار الملاهي">Roller Coaster Energy</a><button type="button" class="ride-play">Pause</button></div>
+      <div class="chart" dir="ltr">
+        <span class="scale" aria-hidden="true"><i>100</i><i>50</i><i>0</i></span>
+        <span class="bar ke" style="--v:.245"><i></i><b>24.5</b><small data-ar="حركية">Kinetic</small></span>
+        <span class="bar pe" style="--v:.735"><i></i><b>73.5</b><small data-ar="وضع">Potential</small></span>
+        <span class="bar tot" style="--v:.98"><i></i><b>98.0</b><small data-ar="الكلية (kJ)">Total, kJ</small></span>
+      </div>
+      <p class="ride-say" aria-live="polite"></p>
+    </div>
+    <div class="track" dir="ltr">
+      <canvas role="img" aria-label="A roller coaster track. The second hill is 15 m high." data-ar-aria="مسار قطار ملاهٍ. ارتفاع التل الثاني 15 مترًا."></canvas>
+      <img class="car" src="img/home/car-dark.webp" width="280" height="238" alt="" draggable="false">
+      <div class="grip" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Start height" data-ar-aria="ارتفاع البداية" aria-valuemin="5" aria-valuemax="20" aria-valuenow="20"><svg viewBox="0 0 44 32" aria-hidden="true"><path d="M43 16 27 1H1v30h26Z"/></svg></div>
+    </div>
+  </div>
 </section>
-</div>
 
 <section class="sect lib" id="labs" aria-labelledby="libT">
-  <div class="sect-h"><h2 id="libT" data-ar="مكتبة المختبرات">Lab library</h2><span class="count" id="count" aria-live="polite"></span><span class="tp-chip" id="tpChip" hidden></span>
-  <div class="fgrp search-g"><span class="flab" aria-hidden="true" data-ar="بحث">Search</span>
-  <div class="search">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-    <label class="vh" for="q" data-ar="ابحث في المختبرات">Search the labs</label>
-    <input id="q" type="search" placeholder="Search: waves, titration, half-life…" data-ar-ph="ابحث: موجات، حركة، كيمياء…" autocomplete="off" spellcheck="false">
-    <button type="button" class="clear" id="qClear" hidden aria-label="Clear the search" data-ar-aria="امسح البحث">✕</button>
-  </div></div>
+  <div class="lib-h">
+    <h2 id="libT"><span class="vh" data-ar="مكتبة المختبرات">Lab library</span> <span id="count" aria-live="polite"></span></h2>
+    <div class="search search-g">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <label class="vh" for="q" data-ar="ابحث في المختبرات">Search the labs</label>
+      <input id="q" type="search" placeholder="Search: waves, titration, half-life" data-ar-ph="ابحث: موجات، حركة، كيمياء" autocomplete="off" spellcheck="false">
+      <button type="button" class="clear" id="qClear" hidden aria-label="Clear the search" data-ar-aria="امسح البحث">✕</button>
+    </div>
   </div>
 <nav class="filters" aria-label="Find a lab" data-ar-aria="ابحث عن مختبر">
-
-  <div class="fgrp"><span class="flab" aria-hidden="true" data-ar="الصف">Grade</span>
-  <div class="seg" role="group" aria-label="Grade" data-ar-aria="الصف" id="gradeSeg">
-    <button type="button" data-grade="all" aria-pressed="true" data-ar="كل الصفوف">All grades</button>
-  </div></div>
-  <div class="fgrp"><span class="flab" aria-hidden="true" data-ar="المادة">Subject</span>
-  <div class="seg" role="group" aria-label="Subject" data-ar-aria="المادة" id="subSeg">
+  <div class="grade-g">
+    <div class="grades" role="group" aria-label="Grade" data-ar-aria="الصف" id="gradeSeg"><button type="button" data-grade="all" aria-pressed="true" aria-label="All grades" data-ar-aria="كل الصفوف" data-ar="الكل">All</button></div>
+    <span class="ticks" aria-hidden="true"></span><span class="flab" aria-hidden="true" data-ar="الصف">Grade</span>
+  </div>
+  <div class="subs" role="group" aria-label="Subject" data-ar-aria="المادة" id="subSeg">
     <button type="button" data-sub="all" aria-pressed="true" data-ar="الكل">Both</button>
-    <button type="button" data-sub="phys" aria-pressed="false" class="dot" style="--c:var(--phys)" data-ar="فيزياء">Physics</button>
-    <button type="button" data-sub="chem" aria-pressed="false" class="dot" style="--c:var(--chem)" data-ar="كيمياء">Chemistry</button>
-  </div></div>
+    <button type="button" data-sub="phys" aria-pressed="false" data-ar="فيزياء">Physics</button>
+    <button type="button" data-sub="chem" aria-pressed="false" data-ar="كيمياء">Chemistry</button>
+  </div>
 </nav>
+<p class="under"><span class="tp-chip" id="tpChip" hidden></span><a class="newest" id="newest" href="#"><span class="kick" data-ar="جديد:">New:</span> <b id="nTitle"></b></a></p>
 
 <noscript><ul id="static-labs">
   <li><a href="thermal-energy-lab.html">Thermal Energy: Heat, Calorimetry and Engines</a> (Grade 11, Physics, Module 11)</li>
@@ -544,301 +437,64 @@ html[dir=rtl] .newest .kick { padding:0 0 0 12px; }
   <li><a href="organic-naming-lab.html">Organic Naming</a> (Grade 11–12, Chemistry)</li>
   <li><a href="esterification-lab.html">Esterification</a> (Grade 12, Chemistry)</li>
 </ul></noscript>
-<div class="browse">
-  <details id="topics" open>
-    <summary id="topicsT" data-ar="تصفّح حسب الموضوع">Explore by topic</summary>
-    <ul class="topics" id="topicList"></ul>
-  </details>
-  <div>
-    <div id="list"></div>
-<button type="button" class="more-labs" id="moreLabs" aria-controls="list" data-ar="عرض كل المختبرات">Show all labs</button>
-<p class="empty" id="empty" hidden><span id="emptyMsg">No labs match.</span><button type="button" id="showAll" data-ar="عرض كل المختبرات">Show all labs</button></p>
-  </div>
+<div class="apparatus" id="apparatus">
+  <a class="app a1" href="galvanic-cell-lab.html"><img src="img/home/galvanic.webp" width="1120" height="863" alt="" loading="lazy"><b data-ar="الخلية الجلفانية">Galvanic Cell</b><span><i class="gm" data-g="12"></i><span data-ar="كيمياء الصف 12">Grade 12 Chemistry</span></span></a>
+  <a class="app a2" href="titration-lab.html"><img src="img/home/titration.webp" width="460" height="1311" alt="" loading="lazy"><b data-ar="المعايرة والتخفيف">Titration and Dilution</b><span><i class="gm" data-g="10"></i><i class="gm" data-g="11"></i><i class="gm" data-g="12"></i><span data-ar="كيمياء الصفوف 10–12">Grades 10–12 Chemistry</span></span></a>
+  <a class="app a3" href="gravitation-lab.html"><img src="img/home/earth.webp" width="460" height="460" alt="" loading="lazy"><b data-ar="الجاذبية">Gravitation</b><span><i class="gm" data-g="10"></i><span data-ar="فيزياء الصف 10">Grade 10 Physics</span></span></a>
+  <a class="app a4" href="chemistry-of-life-lab.html"><img src="img/home/dna.webp" width="560" height="676" alt="" loading="lazy"><b data-ar="كيمياء الحياة">Chemistry of Life</b><span><i class="gm" data-g="12"></i><span data-ar="كيمياء الصف 12">Grade 12 Chemistry</span></span></a>
 </div>
+<div id="list"></div>
+<button type="button" class="btn-pri more-labs" id="moreLabs" aria-controls="list" data-ar="عرض كل المختبرات">Show all labs</button>
+<p class="empty" id="empty" hidden><span id="emptyMsg">No labs match.</span></span><button type="button" class="btn-pri" id="showAll" data-ar="عرض كل المختبرات">Show all labs</button></p>
 </section>
 
-<section class="sect try-it" id="try-it" aria-labelledby="tryT">
-  <h2 id="tryT" data-ar="جرّب هنا">Try it here</h2>
-  <figure class="instrument">
-  <svg class="bench-art" viewBox="0 0 800 402" role="img" aria-label="Standing wave on a string" data-ar-aria="موجة واقفة على وتر">
-    <defs>
-      <pattern id="ruler-ticks" width="40" height="14" patternUnits="userSpaceOnUse" x="7">
-        <path d="M0 0v12 M5 0v5 M10 0v5 M15 0v5 M20 0v9 M25 0v5 M30 0v5 M35 0v5" stroke="var(--bench-engraving)"/>
-      </pattern>
-      <linearGradient id="chrome"><stop offset="0" stop-color="var(--bench-steel-shade)"/><stop offset="0.2" stop-color="var(--bench-steel-light)"/><stop offset="0.4" stop-color="var(--bench-glint)"/><stop offset="0.6" stop-color="var(--bench-steel-mid)"/><stop offset="0.8" stop-color="var(--bench-iron)"/><stop offset="1" stop-color="var(--bench-steel-edge)"/></linearGradient>
-      <linearGradient id="iron"><stop offset="0" stop-color="var(--bench-iron-edge)"/><stop offset="0.25" stop-color="var(--bench-steel-edge)"/><stop offset="0.5" stop-color="var(--bench-iron)"/><stop offset="0.75" stop-color="var(--bench-iron-edge)"/><stop offset="1" stop-color="var(--bench-iron-shade)"/></linearGradient>
-      <linearGradient id="brass"><stop offset="0" stop-color="var(--bench-brass-shade)"/><stop offset="0.25" stop-color="var(--bench-brass)"/><stop offset="0.5" stop-color="var(--bench-brass-glint)"/><stop offset="0.75" stop-color="var(--bench-brass-mid)"/><stop offset="1" stop-color="var(--bench-brass-shade)"/></linearGradient>
-      <radialGradient id="bead" cx="30%" cy="20%" r="80%"><stop stop-color="var(--bench-glint)"/><stop offset=".24" stop-color="var(--bench-bead-light)"/><stop offset=".62" stop-color="var(--bench-bead)"/><stop offset="1" stop-color="var(--bench-bead-shade)"/></radialGradient>
-      <g id="screw"><circle r="3.4" fill="var(--bench-iron-shade)"/><circle r="2.5" fill="var(--bench-steel)"/>
-        <path d="M-1.5 1.5l3-3" stroke="var(--bench-iron-edge)"/></g>
-      <path id="string" d="M0 0 C30.55 -50.27 61.1 -96 91.67 -96 S152.78 -50.27 183.33 0 S244.45 96 275 96 S336.1 50.27 366.67 0 S427.78 -96 458.33 -96 S519.45 -50.27 550 0" fill="none" vector-effect="non-scaling-stroke"/>
-      <g id="foot"><rect width="42" height="25" rx="6" fill="url(#iron)"/>
-        <path d="M2 19h38" stroke="var(--bench-recess)" stroke-width="4"/></g>
-    <g id="stand">
-    <g transform="translate(-52 242)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
-    <path d="M0 0h66l38 21.65H38Z" fill="var(--bench-steel)"/>
-    <path d="M0 0l38 21.65v12L0 12Z" fill="var(--bench-iron)"/>
-    <path d="M38 21.65h66v12h-66Z" fill="var(--bench-steel-edge)"/>
-    <path d="M39 22.65h64" stroke="var(--bench-glint)" opacity=".55"/></g>
-    <path d="M-20 270h58v6h-58z" fill="var(--bench-iron-edge)"/>
-    <path d="M-18 272h54" stroke="var(--bench-steel-mid)"/>
-    <use href="#screw" x="-32" y="250"/>
-        <use href="#screw" x="-16" y="259"/>
-        <use href="#screw" x="16" y="250"/>
-        <use href="#screw" x="32" y="259"/>
-    <rect x="-19" y="224" width="38" height="31" fill="url(#iron)" rx="4"/><ellipse cy="224" rx="19" ry="5" fill="var(--bench-steel)"/>
-    <rect x="-10" y="54" width="20" height="171" fill="url(#chrome)" stroke="var(--bench-iron)"/>
-    <path d="M-8 166v49" stroke="var(--bench-glint)" opacity=".8"/>
-    <path d="M2 175h7" stroke="var(--bench-iron-shade)"/>
-        <path d="M2 180h4" stroke="var(--bench-iron-shade)"/>
-        <path d="M2 185h4" stroke="var(--bench-iron-shade)"/>
-        <path d="M2 190h4" stroke="var(--bench-iron-shade)"/>
-        <path d="M2 195h7" stroke="var(--bench-iron-shade)"/>
-        <path d="M2 200h4" stroke="var(--bench-iron-shade)"/>
-        <path d="M2 205h4" stroke="var(--bench-iron-shade)"/>
-        <path d="M2 210h4" stroke="var(--bench-iron-shade)"/>
-        <path d="M2 215h7" stroke="var(--bench-iron-shade)"/>
-    <rect x="-15" y="214" width="30" height="11" rx="2" fill="url(#brass)"/>
-    <g transform="translate(0 -20)"><rect x="-14" y="71" width="28" height="21" fill="url(#iron)"/>
-    <ellipse cy="71" rx="14" ry="4.5" fill="var(--bench-steel)" stroke="var(--bench-iron)"/>
-    <ellipse cy="71" rx="6" ry="2" fill="var(--bench-iron)"/>
-    <g transform="translate(-38 100)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
-    <path d="M0 0h48l28 15.95H28Z" fill="var(--bench-steel)"/>
-    <path d="M0 0l28 15.95v54L0 54Z" fill="var(--bench-iron-shade)"/>
-    <path d="M28 15.95h48v54h-48Z" fill="var(--bench-iron)"/>
-    <path d="M29 16.96h46" stroke="var(--bench-glint)" opacity=".55"/></g>
-    <path d="M-32 112l15 8v31l-15-8z" fill="var(--bench-recess)"/>
-    <path d="M-30 115l11 6" stroke="var(--bench-steel-edge)"/>
-        <path d="M-30 120l11 6" stroke="var(--bench-steel-edge)"/>
-        <path d="M-30 125l11 6" stroke="var(--bench-steel-edge)"/>
-        <path d="M-30 130l11 6" stroke="var(--bench-steel-edge)"/>
-        <path d="M-30 135l11 6" stroke="var(--bench-steel-edge)"/>
-        <path d="M-30 140l11 6" stroke="var(--bench-steel-edge)"/>
-    <circle cx="14" cy="143" r="19" fill="var(--bench-recess)" stroke="var(--bench-steel-light)"/>
-    <circle cx="14" cy="143" r="15" fill="url(#brass)" stroke="var(--bench-iron-shade)"/>
-    <circle cx="14" cy="143" r="12.5" stroke="var(--bench-engraving)" stroke-width="3" fill="none" stroke-dasharray="1 2"/>
-    <circle cx="14" cy="143" r="9" fill="var(--bench-brass)" stroke="var(--bench-engraving)"/>
-    <path d="M10 147l8-8" stroke="var(--bench-engraving)" stroke-width="3"/>
-    <use href="#screw" x="-4" y="122"/>
-        <use href="#screw" x="32" y="164"/></g>
-  </g>
-    </defs>
-    <g transform="translate(0 88) skewY(-8)">
-      <path d="M12 271h688l88 48H100z" fill="var(--ink)" opacity=".08"/>
-      <use href="#foot" x="38" y="255"/>
-        <use href="#foot" x="653" y="255"/>
-        <use href="#foot" x="104" y="288"/>
-        <use href="#foot" x="710" y="288"/>
-      <g transform="translate(19 234)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
-    <path d="M0 0h686l75 42.74H75Z" fill="var(--bench-steel-mid)"/>
-    <path d="M0 0l75 42.74v22L0 22Z" fill="var(--bench-iron-shade)"/>
-    <path d="M75 42.74h686v22h-686Z" fill="var(--bench-iron-edge)"/>
-    <path d="M76 43.74h684" stroke="var(--bench-glint)" opacity=".55"/></g>
-      <path d="M34 237h665l61 35H96Z" fill="var(--bench-steel-edge)" stroke="var(--bench-steel-light)"/>
-      <g transform="translate(41 240)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
-    <path d="M0 0h650l22 12.54H22Z" fill="var(--bench-steel-light)"/>
-    <path d="M0 0l22 12.54v6L0 6Z" fill="var(--bench-steel-shade)"/>
-    <path d="M22 12.54h650v6h-650Z" fill="url(#chrome)"/>
-    <path d="M23 13.54h648" stroke="var(--bench-glint)" opacity=".55"/></g>
-      <g transform="translate(83 264)" stroke-linejoin="round" stroke="var(--bench-iron-edge)" stroke-width="1.1">
-    <path d="M0 0h650l14 7.97H14Z" fill="var(--bench-steel-light)"/>
-    <path d="M0 0l14 7.97v4L0 4Z" fill="var(--bench-steel-shade)"/>
-    <path d="M14 7.97h650v4h-650Z" fill="var(--bench-steel-edge)"/>
-    <path d="M15 8.98h648" stroke="var(--bench-glint)" opacity=".55"/></g>
-      <path d="M104 282h664v11H104z" fill="var(--bench-recess)"/>
-      <use href="#screw" x="114" y="287.5"/>
-        <use href="#screw" x="328" y="287.5"/>
-        <use href="#screw" x="542" y="287.5"/>
-        <use href="#screw" x="756" y="287.5"/>
-      <g transform="translate(188 277)"><rect width="494" height="16" rx="2" fill="var(--bench-ruler)" stroke="var(--bench-engraving)"/>
-      <rect x="7" width="480" height="14" fill="url(#ruler-ticks)"/>
-      <path d="M487 0v12" stroke="var(--bench-engraving)" stroke-width="2"/></g>
-      <use href="#stand" x="111"/>
-      <use href="#stand" x="661"/>
-      <g transform="translate(125 123)">
-        <path d="M0 0H550" stroke="var(--muted)" stroke-dasharray="6 6"/>
-        <g class="limits" stroke="var(--accent)" opacity=".42" stroke-width="1.4" stroke-dasharray="4 4">
-        <use href="#string"/>
-        <use href="#string" transform="scale(1 -1)"/></g>
-        <g class="strand">
-        <use href="#string" stroke="var(--accent)" stroke-width="5"/>
-        <use href="#string" stroke="var(--bench-glint)" stroke-opacity=".48" stroke-width="1.2"/></g>
-        <g fill="var(--surface)" stroke="var(--accent)" stroke-width="3"><circle cx="183.33" r="5"/><circle cx="366.67" r="5"/></g>
-        <g class="marker" transform="translate(275 96)"><circle r="12" fill="url(#bead)" stroke="var(--bench-bead-shade)" stroke-width="1.2"/><circle cx="-3" cy="-5" r="2.1" fill="var(--bench-glint)"/></g>
-        <use href="#screw"/>
-        <use href="#screw" x="550"/>
-      </g>
-    </g>
-  </svg>
-  <figcaption>
-    <strong data-ar="موجة واقفة">Standing wave</strong>
-    <label><span data-ar="السعة">Amplitude</span><input type="range" min="10" max="100" value="90"></label>
-    <button type="button" class="toggle-wave">Pause</button>
-  </figcaption>
-</figure>
+<section class="sect" id="topics" aria-labelledby="topicsT">
+  <h2 id="topicsT" data-ar="عشرة مواضيع">Ten topics</h2>
+  <ul class="topics" id="topicList"></ul>
 </section>
 
-<section class="sect" id="top-labs" aria-labelledby="topT">
-  <div class="sect-h"><h2 id="topT" data-ar="أبرز المختبرات">Top labs</h2></div>
-  <ul class="cards" id="topList"></ul>
-</section>
-
-<section class="sect about-s" id="about" aria-labelledby="aboutT">
-  <div class="about-card">
-    <svg class="logo-mark big" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="var(--logo-bg)"/><path d="M19 11h10M21 11v9.5L13.6 33.4A3 3 0 0 0 16.2 38h15.6a3 3 0 0 0 2.6-4.6L27 20.5V11" fill="none" stroke="var(--logo-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.4 31h15.2l1.9 3.4a1.4 1.4 0 0 1-1.2 2.1H15.7a1.4 1.4 0 0 1-1.2-2.1z" fill="var(--logo-liq)"/><ellipse cx="24" cy="27" rx="17" ry="6.2" fill="none" stroke="var(--hot)" stroke-width="2" transform="rotate(-24 24 27)"/><circle cx="38.6" cy="20.3" r="3" fill="var(--hot)"/></svg>
-    <div>
-      <h2 id="aboutT" data-ar="نبذة">About</h2><p class="role" data-ar="Khaled Badra · معلم الفيزياء والكيمياء · الصفوف 7–12">Khaled Badra, Physics and Chemistry teacher for grades 7–12</p>
-      <p class="l-en">I build these simulations so my students can try each experiment before they read about it. Every lab follows the Saudi Inspire books in book order, with short steps in English and Arabic, and works on a laptop, a tablet or a phone. I believe that when learning gets better and more people see how cool science is, we can lead with new ideas again.</p>
-      <p class="ar l-ar" lang="ar" dir="rtl">أصمّم هذه المحاكاة ليجرّب طلابي كل تجربة قبل أن يقرؤوا عنها. كل مختبر يتبع كتب Inspire السعودية بترتيب الكتاب، مع خطوات قصيرة بالإنجليزية والعربية، ويعمل على الحاسوب والجهاز اللوحي والهاتف. أؤمن أنه حين يتحسّن التعلّم ويرى المزيد من الناس روعة العلوم، نعود لنقود بأفكار جديدة.</p>
-    </div>
+<section class="band" aria-labelledby="roomT">
+  <div>
+    <h2 id="roomT" data-ar="المختبر الافتراضي">Virtual Science Lab</h2>
+    <p class="l-en">Walk around a 3D school lab and open any 3D simulation from its bench. You can also walk with your hand and a camera.</p>
+    <p class="ar l-ar" lang="ar" dir="rtl">تجوّل في مختبر مدرسي ثلاثي الأبعاد، وافتح أي محاكاة ثلاثية الأبعاد من طاولتها. ويمكنك أيضًا أن تمشي بيدك أمام الكاميرا.</p>
+    <a class="btn-band" href="lab-room.html" data-ar="افتح غرفة المختبر">Open the lab room</a>
   </div>
+  <img src="img/home/ph.webp" width="900" height="694" alt="" loading="lazy">
 </section>
 
-<section class="sect" id="vision" aria-labelledby="visionT">
-  <h2 id="visionT" data-ar="الرؤية والرسالة">Vision and mission</h2>
-  <div class="vm">
-    <article class="vm-card"><span class="vm-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></span>
-      <h3 data-ar="رؤيتنا">Our vision</h3>
-      <p class="l-en">Better learning, and more people who find science exciting. Together they can make us a place of new ideas and discovery again.</p>
-      <p class="ar l-ar" lang="ar" dir="rtl">تعلّم أفضل، وعدد أكبر ممن يجدون العلوم ممتعة. بهما نعود مكانًا للأفكار الجديدة والاكتشاف.</p></article>
-    <article class="vm-card"><span class="vm-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></span>
-      <h3 data-ar="رسالتنا">Our mission</h3>
-      <p class="l-en">Free, interactive labs that follow the school books, in simple English and Arabic, so every student can see, try and understand science, on any device, and teachers can use them in class.</p>
-      <p class="ar l-ar" lang="ar" dir="rtl">مختبرات تفاعلية مجانية تتبع الكتب المدرسية، بلغة إنجليزية وعربية بسيطة، ليرى كل طالب العلوم ويجرّبها ويفهمها على أي جهاز، ويستخدمها المعلمون في الصف.</p></article>
-  </div>
+<section class="sect story" id="about" aria-labelledby="aboutT">
+  <h2 id="aboutT" data-ar="نبذة">About</h2>
+  <div><p class="role" data-ar="Khaled Badra، معلم الفيزياء والكيمياء للصفوف 7–12">Khaled Badra, Physics and Chemistry teacher for grades 7–12</p>
+    <p class="l-en">I build these simulations so my students can try each experiment before they read about it. Every lab follows the Saudi Inspire books in book order, with short steps in English and Arabic, and works on a laptop, a tablet or a phone. I believe that when learning gets better and more people see how cool science is, we can lead with new ideas again.</p>
+    <p class="ar l-ar" lang="ar" dir="rtl">أصمّم هذه المحاكاة ليجرّب طلابي كل تجربة قبل أن يقرؤوا عنها. كل مختبر يتبع كتب Inspire السعودية بترتيب الكتاب، مع خطوات قصيرة بالإنجليزية والعربية، ويعمل على الحاسوب والجهاز اللوحي والهاتف. أؤمن أنه حين يتحسّن التعلّم ويرى المزيد من الناس روعة العلوم، نعود لنقود بأفكار جديدة.</p></div>
+</section>
+<section class="sect story" id="vision" aria-labelledby="visionT">
+  <h2 id="visionT" data-ar="رؤيتنا">Our vision</h2>
+  <div><p class="l-en">Better learning, and more people who find science exciting. Together they can make us a place of new ideas and discovery again.</p>
+    <p class="ar l-ar" lang="ar" dir="rtl">تعلّم أفضل، وعدد أكبر ممن يجدون العلوم ممتعة. بهما نعود مكانًا للأفكار الجديدة والاكتشاف.</p></div>
+  <h2 data-ar="رسالتنا">Our mission</h2>
+  <div><p class="l-en">Free, interactive labs that follow the school books, in simple English and Arabic, so every student can see, try and understand science, on any device, and teachers can use them in class.</p>
+    <p class="ar l-ar" lang="ar" dir="rtl">مختبرات تفاعلية مجانية تتبع الكتب المدرسية، بلغة إنجليزية وعربية بسيطة، ليرى كل طالب العلوم ويجرّبها ويفهمها على أي جهاز، ويستخدمها المعلمون في الصف.</p></div>
 </section>
 
-<section class="sect" id="contact" aria-labelledby="contactT">
-  <div class="contact-card">
-    <div><h2 id="contactT" data-ar="تواصل معنا">Contact us</h2>
-      <p class="l-en">Questions, ideas for a new lab, or a mistake you spotted? Send a message.</p>
-      <p class="ar l-ar" lang="ar" dir="rtl">لديك سؤال أو فكرة لمختبر جديد أو لاحظت خطأ؟ أرسل لنا رسالة.</p></div>
-    <noscript><p class="static-links"><a href="mailto:khaledbadra957@gmail.com">Email</a> / <a href="https://wa.me/96170239843">WhatsApp</a></p></noscript>
-    <div class="social big" data-social></div>
-  </div>
+<section class="contact" id="contact" aria-labelledby="contactT">
+  <h2 id="contactT" data-ar="تواصل معنا">Contact us</h2>
+  <p class="l-en">Questions, ideas for a new lab, or a mistake you spotted? Send a message.</p>
+  <p class="ar l-ar" lang="ar" dir="rtl">لديك سؤال أو فكرة لمختبر جديد أو لاحظت خطأ؟ أرسل لنا رسالة.</p>
+  <noscript><p class="static-links"><a href="mailto:khaledbadra957@gmail.com">Email</a> / <a href="https://wa.me/96170239843">WhatsApp</a></p></noscript>
+  <div class="social big" data-social></div>
 </section>
 
 </main>
 
 <footer class="foot">
-  <a class="brand" href="#top" aria-label="Back to top" data-ar-aria="العودة إلى الأعلى"><svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="var(--logo-bg)"/><path d="M19 11h10M21 11v9.5L13.6 33.4A3 3 0 0 0 16.2 38h15.6a3 3 0 0 0 2.6-4.6L27 20.5V11" fill="none" stroke="var(--logo-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.4 31h15.2l1.9 3.4a1.4 1.4 0 0 1-1.2 2.1H15.7a1.4 1.4 0 0 1-1.2-2.1z" fill="var(--logo-liq)"/><ellipse cx="24" cy="27" rx="17" ry="6.2" fill="none" stroke="var(--hot)" stroke-width="2" transform="rotate(-24 24 27)"/><circle cx="38.6" cy="20.3" r="3" fill="var(--hot)"/></svg><span><b>Khaled Badra</b><small data-ar="محاكاة العلوم">Science Simulations</small></span></a>
-  <nav class="foot-nav" aria-label="Footer" data-ar-aria="روابط أسفل الصفحة"><a href="#labs" data-ar="المختبرات">Labs</a><a href="#about" data-ar="نبذة">About</a><a href="#vision" data-ar="الرؤية والرسالة">Vision and mission</a><a href="#contact" data-ar="تواصل">Contact</a><a href="lab-room.html" data-ar="المختبر الافتراضي">Virtual Lab</a></nav>
-  <div class="social" data-social></div>
+  <nav class="foot-nav" aria-label="Footer" data-ar-aria="روابط أسفل الصفحة"><a href="#labs" data-ar="المختبرات">Labs</a><a href="lab-room.html" data-ar="المختبر الافتراضي">Virtual lab</a><a href="#about" data-ar="نبذة">About</a><a href="#vision" data-ar="الرؤية">Vision</a><a href="#top" data-ar="إلى الأعلى">Back to top</a></nav>
   <p class="copy" data-ar="في كل مختبر: شاشات المقدمة والمختبر والتحدي، ودليل للطلاب والمعلمين. © 2026 Khaled Badra.">Every lab has Intro, Lab and Challenge screens and a Guide for students and teachers. © 2026 Khaled Badra.</p>
 </footer>
 </div>
 
-<script>
-/* Hero film of the Roller Coaster lab (start 20 m, second hill 15 m, 500 kg, no friction). H = the cart's height in the film, 15 values a second.
-   GPE = mgh, and KE is the rest of the total, because nothing is lost to friction. */
-(function heroCoaster() {
-  const H = [11.32,10.57,9.79,8.97,8.13,7.27,6.38,5.47,4.55,3.62,2.71,1.83,1.04,0.4,0.04,0.06,0.38,0.94,1.64,2.42,3.25,4.1,4.95,5.79,6.62,7.43,8.22,8.97,9.7,10.39,11.05,11.66,12.24,12.77,13.26,13.7,14.08,14.4,14.66,14.85,14.96,15,14.94,14.79,14.55,14.23,13.84,13.39,12.89,12.33,11.73,11.09,10.4,9.68,8.92,8.12,7.3,6.45,5.58,4.69,3.8,2.91,2.05,1.25,0.58,0.12,0.01,0.19,0.58,1.13,1.76,2.43,3.11,3.78,4.4,4.96,5.43,5.78,5.97,5.98,5.75,5.33,4.77,4.11,3.39,2.64,3.4,5.88,8.65,11.7,14.97,18.28,19.93,19.91,19.89,19.86,19.82,19.78,19.73,19.68,19.61,19.52,19.43,19.31,19.18,19.02,18.85,18.65,18.42,18.16,17.88,17.56,17.21,16.83,16.42,15.97,15.49,14.97,14.42,13.83,13.21,12.55,11.86], RATE = 15, TOTAL = 98, TOP = 20;
-  const box = document.getElementById('heroLab'), film = box.querySelector('video'), button = box.querySelector('.hero-play');
-  const ke = box.querySelector('.ke'), gpe = box.querySelector('.gpe');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)'), systemDark = matchMedia('(prefers-color-scheme: dark)');
-  let playing = !reduced.matches && !(navigator.connection && navigator.connection.saveData), visible = true, frame = 0;
-  function bars(time) {
-    const at = time * RATE, i = Math.floor(at) % H.length, h = H[i] + (H[(i + 1) % H.length] - H[i]) * (at % 1);
-    const part = Math.min(1, h / TOP), g = Math.round(TOTAL * part);
-    gpe.style.setProperty('--v', part); ke.style.setProperty('--v', 1 - part);
-    gpe.lastElementChild.textContent = g + ' kJ'; ke.lastElementChild.textContent = TOTAL - g + ' kJ';
-  }
-  // the bars change with each film frame that is shown, so they always match the cart
-  const byFrame = 'requestVideoFrameCallback' in film;
-  function next() { frame = byFrame ? film.requestVideoFrameCallback(tick) : requestAnimationFrame(tick); }
-  function tick(now, shown) { bars(shown ? shown.mediaTime : film.currentTime); next(); }
-  function stop() { if (byFrame) film.cancelVideoFrameCallback(frame); else cancelAnimationFrame(frame); }
-  function source() {   // one film per theme; only the one in use is downloaded
-    const theme = document.documentElement.dataset.theme, name = 'img/hero/hero-coaster-' + ((theme ? theme === 'dark' : systemDark.matches) ? 'dark' : 'light') + '.mp4';
-    if (film.getAttribute('src') === name) return;
-    const at = film.currentTime; film.src = name;
-    if (at) film.addEventListener('loadedmetadata', () => { film.currentTime = at; }, { once: true });
-  }
-  function sync() {
-    stop();
-    button.textContent = playing ? T('Pause', 'إيقاف مؤقت') : T('Play', 'تشغيل');
-    if (playing && visible && !document.hidden) {
-      source();
-      const started = film.play();
-      if (started) started.catch(error => {
-        if (error.name === 'AbortError') return;                       // paused again before it started
-        if (error.name === 'NotSupportedError') button.hidden = true;   // this browser cannot play the film: keep the still picture
-        playing = false; sync();
-      });
-      next();
-    } else film.pause();
-  }
-  button.onclick = () => { playing = !playing; sync(); };
-  document.addEventListener('site-lang', sync);
-  document.addEventListener('visibilitychange', sync);
-  reduced.addEventListener('change', () => { playing = !reduced.matches; sync(); });
-  const retheme = () => { if (film.getAttribute('src')) { source(); sync(); } };
-  new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  systemDark.addEventListener('change', retheme);
-  if ('IntersectionObserver' in window) new IntersectionObserver(entries => { visible = entries[0].isIntersecting; sync(); }).observe(box);
-  sync();
-})();
-</script>
-<script>
-(function standingWave() {
-  const instrument = document.querySelector('.instrument');
-  const slider = instrument.querySelector('input');
-  const toggle = instrument.querySelector('button');
-  const limits = instrument.querySelector('.limits');
-  const strand = instrument.querySelector('.strand');
-  const marker = instrument.querySelector('.marker');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let playing = !reduced.matches;
-  let visible = true;
-  let frame = 0;
-  let phase = 0;
-  let lastTime = 0;
-  function render() {
-    const amplitude = slider.valueAsNumber / 100;
-    const displacement = amplitude * Math.cos(phase);
-    strand.setAttribute('transform', `scale(1 ${displacement})`);
-    marker.setAttribute('transform', `translate(275 ${96 * displacement})`);
-  }
-  function tick(time) {
-    if (lastTime) phase += (time - lastTime) * Math.PI / 1800;
-    lastTime = time;
-    render();
-    frame = requestAnimationFrame(tick);
-  }
-  function sync() {
-    cancelAnimationFrame(frame);
-    lastTime = 0;
-    toggle.textContent = playing ? T('Pause', 'إيقاف مؤقت') : T('Play', 'تشغيل');
-    toggle.dataset.playing = playing;
-    if (visible && playing && !document.hidden) frame = requestAnimationFrame(tick);
-    render();
-  }
-  toggle.onclick = () => {
-    playing = !playing;
-    sync();
-  };
-  function setAmplitude() {
-    limits.setAttribute('transform', 'scale(1 ' + slider.valueAsNumber / 100 + ')');
-    render();
-  }
-  slider.oninput = setAmplitude;
-  setAmplitude();
-  document.addEventListener('site-lang', sync);
-  document.addEventListener('visibilitychange', sync);
-  reduced.onchange = () => {
-    playing = false;
-    phase = 0;
-    sync();
-  };
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(entries => {
-      visible = entries[0].isIntersecting;
-      sync();
-    }).observe(instrument);
-  }
-  sync();
-})();
-</script>
+<script src="home-ride.js"></script>
 <script src="qr.js"></script>
 <script>
 /* ===== The labs. To add one: add a line here and run tools/thumbs.py for its picture. =====
@@ -1540,6 +1196,7 @@ var GROUPS = [
   function stem(f) { return f.replace(/\.html$/, ''); }
   function subj(L) { return L.s === 'phys' ? T('Physics', 'فيزياء') : L.g === '7' ? T('Science', 'علوم') : T('Chemistry', 'كيمياء'); }   // Grade 7 chemistry is taught as Science
   function gradeText(g) { var a = g.split(' '), r = a.length > 1 ? a[0] + '–' + a[a.length - 1] : a[0]; return T('Grade ' + r, 'الصف ' + r); }
+  function marks(g) { return g.split(' ').map(function (n) { return '<i class="gm" data-g="' + n + '"></i>'; }).join(''); }
   var AR = { waves: 'الموجات والصوت', fields: 'القوى والمجالات والدوائر', atoms: 'الضوء والنواة', optics: 'البصريات الهندسية', motion: 'الحركة والقوى',
     bonding: 'الذرات والروابط والمول', matter: 'الغازات وحالات المادة', reactions: 'التفاعلات والمحاليل', energy: 'الطاقة والسرعة والاتزان', organic: 'الكيمياء العضوية' };
   var gname = {}; GROUPS.forEach(function (x) { gname[x[0]] = x[1]; });
@@ -1552,8 +1209,7 @@ var GROUPS = [
     if (r.fp) out.push(T('Find the part ', 'اعثر على الجزء ') + r.fp.s + '/' + r.fp.n); if (r.su) { var s = Math.round(r.su / 1000); out.push(T('Set up ', 'التركيب ') + Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2)); }
     return out.length ? '<span class="best" title="' + T('Your best on this device', 'أفضل نتيجة لك على هذا الجهاز') + '">★ ' + out.join(' · ') + '</span>' : ''; } catch (e) { return ''; } }
   function card(L) {
-    var meta = '<svg class="mini ' + esc(L.tp) + '" aria-hidden="true" viewBox="0 0 24 24"><g>' +
-      (ICON[L.tp] || ICON.atoms) + '</g></svg><bdi>' + gradeText(L.g) + '</bdi><span>' + subj(L) + '</span>' + bestChip(L.f);
+    var meta = '<span>' + marks(L.g) + '<bdi>' + gradeText(L.g) + '</bdi> ' + subj(L) + '</span>' + (state.grade !== 'all' && L.m ? '<span><bdi>' + T(L.m, L.m.replace(/^Module (.+)$/, 'الوحدة $1').replace(/^Modules (.+)$/, 'الوحدتان $1')) + '</bdi></span>' : '') + bestChip(L.f);
     return '<li class="card ' + L.s + '">' +
       (L.co ? '<span class="badge">' + HAND + T('Camera lab', 'مختبر بالكاميرا') + '</span>' : '') +
       '<button type="button" class="share" data-share="' + L.f + '" aria-label="' + T('Share ' + esc(L.t) + ': QR code and link', 'مشاركة ' + esc(L.t) + ': رمز QR ورابط') + '">' + SHARE + '</button>' +
@@ -1566,34 +1222,15 @@ var GROUPS = [
   document.getElementById('newest').href = nw.f;
   document.getElementById('nTitle').textContent = nw.t;
 
-  /* ---- Topic index and preview artwork ---- */
-  var ICON = {
-    waves: '<path d="M2 12c2.5-6 5-6 7.5 0s5 6 7.5 0 3.5-4 5-2"/>',
-    fields: '<path d="M7 3v8a5 5 0 0 0 10 0V3"/><path d="M7 3h3v8M17 3h-3v8"/><path d="M12 17v4"/>',
-    atoms: '<circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-60 12 12)"/>',
-    optics: '<path d="M12 3c2.5 3 2.5 15 0 18-2.5-3-2.5-15 0-18z"/><path d="M2 8l10 4 10-4M2 16l10-4 10 4"/>',
-    motion: '<circle cx="17" cy="12" r="4"/><path d="M2 9h8M4 12h7M2 15h8"/>',
-    bonding: '<circle cx="6" cy="12" r="3.5"/><circle cx="18" cy="12" r="3.5"/><path d="M9.5 10.5h5M9.5 13.5h5"/>',
-    matter: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.2"/><circle cx="15" cy="8" r="1.2"/><circle cx="11" cy="14" r="1.2"/><circle cx="17" cy="15" r="1.2"/>',
-    reactions: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/>',
-    energy: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
-    organic: '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7l4.3 2.5"/>'
-  };
-  var topics = document.getElementById('topics');
-  var narrow = matchMedia('(max-width:899px)');
-  topics.open = !narrow.matches;
-  narrow.addEventListener('change', function () { topics.open = !narrow.matches; });
+  /* ---- Ten topics as a bar chart: each bar is as long as its number of labs ---- */
   var tl = document.getElementById('topicList');
-  function drawTopics() { if (tl) tl.innerHTML = GROUPS.map(function (G) {
-    var n = LABS.filter(function (L) { return L.tp === G[0]; }).length; if (!n) return '';
-    var sub = LABS.filter(function (L) { return L.tp === G[0]; })[0].s;
-    return '<li><button type="button" class="topic ' + sub + '" data-tp="' + G[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICON[G[0]] || ICON.atoms) + '</svg><span class="tt"><b>' + gTitle(G[0]) + '</b></span><span class="tn">' + labsWord(n) + '</span></button></li>';
-  }).join(''); }
-
-  /* ---- Top labs: chosen by hand (no visitor counts are kept). Change the list here. ---- */
-  var TOP = ['titration-lab.html', 'galvanic-cell-lab.html', 'wave-speed-lab.html', 'waveoptics-lab.html', 'acids-bases-ph-lab.html', 'roller-coaster-lab.html'];
-  var tpl = document.getElementById('topList');
-  function drawTop() { if (tpl) tpl.innerHTML = TOP.map(function (fl) { var L = LABS.filter(function (x) { return x.f === fl; })[0]; return L ? card(L) : ''; }).join(''); }
+  function drawTopics() {
+    var rows = GROUPS.map(function (G) { return [G[0], LABS.filter(function (L) { return L.tp === G[0]; }).length]; }).sort(function (a, b) { return b[1] - a[1]; });
+    tl.innerHTML = rows.map(function (R) {
+      var part = R[1] / rows[0][1];
+      return '<li><button type="button" class="topic' + (part < 0.28 ? ' out' : '') + '" style="--p:' + part.toFixed(3) + '" data-tp="' + R[0] + '" aria-pressed="' + (state.tp === R[0]) + '"><i></i><span class="tt">' + gTitle(R[0]) + '</span> <span class="tn">' + R[1] + '<span class="vh"> ' + T('labs', 'مختبرات') + '</span></span></button></li>';
+    }).join('');
+  }
 
   // Cover the whole catalog grade range, including years awaiting their first lab.
   var catalogGrades = LABS.flatMap(function (lab) { return lab.g.split(' ').map(Number); });
@@ -1639,23 +1276,8 @@ var GROUPS = [
     });
   });
 
-  function bookOrder(records) {
-    var html = '';
-    records.forEach(function (lab, index) {
-      if (!index || lab.m !== records[index - 1].m) {
-        if (index) html += '</ul>';
-        if (lab.m) {
-          var moduleName = lab.m.replace(/^Module (.+)$/, 'الوحدة $1').replace(/^Modules (.+)$/, 'الوحدتان $1');
-          html += '<h3 class="module"><bdi>' + esc(T(lab.m, moduleName)) + '</bdi></h3>';
-        }
-        html += '<ul class="cards">';
-      }
-      html += card(lab);
-    });
-    return html + '</ul>';
-  }
-
   function render(push) {
+    if (state.grade === 'all') document.documentElement.removeAttribute('data-g'); else document.documentElement.dataset.g = state.grade;
     document.querySelectorAll('[data-grade]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.grade === state.grade)); });
     document.querySelectorAll('[data-sub]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.sub === state.sub)); });
     qClear.hidden = !state.q;
@@ -1670,8 +1292,9 @@ var GROUPS = [
     var html = '';
     var overview = !libraryExpanded && hits.length > 6 && state.grade === 'all' && state.sub === 'all' && !state.q && !state.tp && !state.cam;
     moreLabs.hidden = !overview;
+    document.getElementById('apparatus').hidden = !overview;   // the free-standing apparatus: only before anything is chosen
     if (overview) {
-      html = '<ul class="cards">' + hits.slice(0, 6).map(card).join('') + '</ul>';
+      html = '';
     } else if (state.grade === 'all') {
       GROUPS.forEach(function (G) {
         var g = hits.filter(function (L) { return L.tp === G[0]; });
@@ -1680,7 +1303,7 @@ var GROUPS = [
     } else {   // one grade: the textbook order, physics then chemistry
       [['phys', T('Physics', 'فيزياء')], ['chem', state.grade === '7' ? T('Science', 'علوم') : T('Chemistry', 'كيمياء')]].forEach(function (S) {
         var g = hits.filter(function (L) { return L.s === S[0]; }).sort(function (a, b) { return a.o - b.o; });
-        if (g.length) html += '<section class="group"><h2>' + T('Grade ' + state.grade + ' ' + S[1], S[1] + ' الصف ' + state.grade) + ' <span class="n">' + T('in book order', 'بترتيب الكتاب') + '</span></h2>' + bookOrder(g) + '</section>';
+        if (g.length) html += '<section class="group"><h2>' + T('Grade ' + state.grade + ' ' + S[1], S[1] + ' الصف ' + state.grade) + ' <span class="n">' + T('in book order', 'بترتيب الكتاب') + '</span></h2>' + '<ul class="cards">' + g.map(card).join('') + '</ul></section>';
       });
     }
     if (thumbnails) thumbnails.disconnect();
@@ -1745,11 +1368,7 @@ var GROUPS = [
     else if (e.target.closest('#showAll')) { libraryExpanded = true; state = { grade: 'all', sub: 'all', q: '', cam: false, tp: '' }; qIn.value = ''; render(true); }
     else if (e.target.closest('#tpX')) { state.tp = ''; render(true); qIn.focus(); }
     else if (e.target.closest('[data-tp]')) { var t = e.target.closest('[data-tp]').dataset.tp; state.tp = state.tp === t ? '' : t; render(true);
-      if (narrow.matches) {
-        topics.open = false;
-        document.getElementById('topicsT').focus({ preventScroll: true });
-      }
-      var lib = document.getElementById('labs'), rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; if (lib && state.tp) { var lr = lib.getBoundingClientRect(); if (lr.top < 0 || lr.top > innerHeight * 0.6) lib.scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'start' }); } }
+      var lib = document.getElementById('labs'), rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; if (lib && state.tp) { var lr = lib.getBoundingClientRect(); if (lr.top < -80 || lr.top > innerHeight * 0.6) lib.scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'start' }); } }
   });
   var tmr;
   qIn.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(function () { state.q = qIn.value.trim().slice(0, 60); render(true); }, 120); });
@@ -1771,7 +1390,7 @@ var GROUPS = [
   });
   if (window.matchMedia) { var mq = matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', tLabel); }
   tLabel();
-  drawTopics(); drawTop(); render(false);
+  drawTopics(); render(false);
 
   // EN | عربي switch: swap static texts, flip direction, redraw the lists
   var lb = document.getElementById('langBtn');
@@ -1786,7 +1405,7 @@ var GROUPS = [
   function setLang(l) {
     window.SITE_LANG = l; try { localStorage.setItem('site-lang', l); } catch (e) { }
     root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
-    swapStatic(); tLabel(); drawTopics(); drawTop(); render(false);
+    swapStatic(); tLabel(); drawTopics(); render(false);
     document.querySelectorAll('.tour-offer').forEach(function (o) { o.remove(); });   // an offer opened in the other language
     document.dispatchEvent(new CustomEvent('site-lang', { detail: l }));
   }
@@ -1823,6 +1442,16 @@ var CONTACT = {
   drawSocial(); document.addEventListener('site-lang', drawSocial);
 })();
 
+</script>
+<script>
+/* phones: the Menu button opens the links, the tour and the dark mode */
+(function () {
+  var b = document.getElementById('menuBtn'), m = document.getElementById('menu');
+  function set(on) { m.classList.toggle('on', on); b.setAttribute('aria-expanded', on); }
+  b.onclick = function () { set(b.getAttribute('aria-expanded') !== 'true'); };
+  m.addEventListener('click', function (e) { if (e.target.closest('a,#tourBtn')) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.classList.contains('on')) { set(false); b.focus(); } });
+})();
 </script>
 <script src="tour.js"></script>
 <script>
