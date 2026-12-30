@@ -989,7 +989,8 @@ function diagram(baseId,x,v,c,s,p){
  const acGraphH=(baseId==='ac')?(compact?122:118):0;
  const drawH=v.h-acGraphH;
  const cx0=v.w/2, cy0=drawH/2;
- const k=Math.min((v.w-24)/690,(drawH-28)/390);
+ const low=baseId==='ac'&&v.w>drawH*4;   // a phone held sideways: the words go beside the drawing, so it can be bigger
+ const k=low?(drawH-16)/260:Math.min((v.w-24)/690,(drawH-28)/390);
  const toPx=(lx,ly)=>[cx0+lx*k,cy0+ly*k];
  geom2D[baseId]={cx0,cy0,k,w:v.w,h:v.h,drawH};
 
@@ -1006,8 +1007,8 @@ function diagram(baseId,x,v,c,s,p){
   x.beginPath();x.arc(a,b,r,Math.PI/2+gap,Math.PI*2.5-gap);
   if(w){x.lineWidth=w;x.strokeStyle=col;x.stroke();}else{x.fillStyle=col;x.fill();}
  }
- function label(t,a,b,col=ink,sz=20){
-  x.textAlign='center';x.textBaseline='middle';x.font='bold '+Math.max(sz,13/k)+'px system-ui';x.fillStyle=col;x.fillText(t,a,b);
+ function label(t,a,b,col=ink,sz=20,al='center'){
+  x.textAlign=al;x.textBaseline='middle';x.font='bold '+Math.max(sz,13/k)+'px system-ui';x.fillStyle=col;x.fillText(t,a,b);
  }
  function vector(col,a,b,u,w){
   stroke(col,5,[a,b],[u,w]);x.save();x.translate(u,w);x.rotate(Math.atan2(w-b,u-a));
@@ -1127,7 +1128,9 @@ function diagram(baseId,x,v,c,s,p){
   const power=p.closed===0?0:brightness(s,p);
   x.globalAlpha=power;circle('#ffc735',270,0,41);x.globalAlpha=1;
   circle(ink,270,0,34,4);stroke(ink,4,[250,20],[290,-20]);stroke(ink,4,[250,-20],[290,20]);
-  label(tr('Slip rings','حلقتا الانزلاق'),tr(185,190),145);label(tr('End view','منظر جانبي'),tr(-115,-125),145);
+  const rings=tr('Slip rings','حلقتا الانزلاق'), end=tr('End view','منظر جانبي');
+  if(low){label(rings,204,104,ink,20,'left');label(end,-275,104,ink,20,'right');}
+  else{label(rings,tr(185,190),145);label(end,tr(-115,-125),145);}
   if(baseId==='lenz'){
    label(samples[0][p.closed][lang]+' · '+effect(p),0,-168,ink,18);
    const pMag=toPx(-234,0), pMot=toPx(-76,0), pSam=toPx(270,0);
@@ -1140,7 +1143,7 @@ function diagram(baseId,x,v,c,s,p){
    // Draggable crank/loop handle right at the active loop tip (-76 + u, -w)
    const pCoil=toPx(-76+u,-w), pMag=toPx(-234,0), pRing=toPx(155,0), pLamp=toPx(270,0);
    rects={
-    coil:{x:gnClamp(pCoil[0],28,v.w-28),y:gnClamp(pCoil[1],28,drawH-24),val:Math.round(s.angle),text:Math.round(s.angle)+'°'},
+    coil:{x:gnClamp(pCoil[0],28,v.w-28),y:gnClamp(pCoil[1],low?18:28,drawH-(low?18:24)),val:Math.round(s.angle),text:Math.round(s.angle)+'°'},
     magnet:{x:gnClamp(pMag[0],28,v.w-28),y:gnClamp(pMag[1],28,drawH-24),w:64,h:130},
     rings:{x:gnClamp(pRing[0],28,v.w-28),y:gnClamp(pRing[1],28,drawH-24),w:84,h:120},
     lamp:{x:gnClamp(pLamp[0],28,v.w-28),y:gnClamp(pLamp[1],28,drawH-24),w:76,h:76}
