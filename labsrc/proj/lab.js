@@ -11,7 +11,6 @@ const prClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const word=(en,arTxt)=>({en,ar:arTxt});
 const qn=(n,d=2)=>(Math.abs(n)<.5*10**-d?0:n).toFixed(d).replace('-','−'), n1=v=>qn(v,1);
 function alpha2(c,a){const s=(c||'#888').trim().replace('#','');if(!/^[0-9a-f]{6}$/i.test(s))return c;const n=parseInt(s,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
-function fN(v){const a=Math.abs(v);return a<1e-9?'0 N':(a<.1?v.toPrecision(2):a<10?v.toFixed(2):a<100?v.toFixed(1):v.toFixed(0)).replace(/^-/,'−')+' N'}
 
 /* ---------- Shared 2D & 3D drawing helpers ---------- */
 function arrow(x,x0,y0,x1,y1,c,w){

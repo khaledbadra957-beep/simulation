@@ -96,6 +96,7 @@ table.data{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:8px}t
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
+const put=(e,s)=>{if(e.textContent!==s)e.textContent=s};   // the same text is not written again: that would make the browser measure the page on every frame
 const setStatus=(t,c)=>{$('status').textContent=t;$('status').className='status '+(c||'')};
 const say=t=>{$('say').textContent=t};
 if(!window.THREE){setStatus('The 3-D engine could not load. Check the internet connection and reload.','bad');return}
@@ -274,9 +275,9 @@ function frame(dt0,now){const dt=Math.min(.1,Math.max(.004,(now-(frame.last||now
  const active=(S.tab===0?onPanel(tp)&&placed().length>0:onPaper(tp))&&(held||probe.userData.placed);
  if(active){if(!S.anc||tp.distanceTo(S.anc)>.18){S.anc=tp.clone();S.hold=0;S.taken=false;S.sum=V(0,0);S.ns=0}else{S.hold+=dt;S.sum.add(tp);S.ns++}}else{S.hold=0;S.anc=null;S.taken=false}
  const mean=S.ns?S.sum.clone().multiplyScalar(1/S.ns):tp;          // where the tip was, on average, while it was held
- if(S.tab===0){const r=reading1();sLcd.show(fx(r.F*1e6,1),'µN');$('rD').textContent=r.near==null?'no sphere in a holder':fx(r.near,1)+' cm';$('rF').textContent=fx(r.F*1e6,1)+' µN';$('rQ').textContent='+'+S.q+' nC';$('rE').textContent=Math.round(r.E).toLocaleString('en')+' N/C';
+ if(S.tab===0){const r=reading1();sLcd.show(fx(r.F*1e6,1),'µN');put($('rD'),r.near==null?'no sphere in a holder':fx(r.near,1)+' cm');put($('rF'),fx(r.F*1e6,1)+' µN');put($('rQ'),'+'+S.q+' nC');put($('rE'),Math.round(r.E).toLocaleString('en')+' N/C');
   if(S.hold>=.9&&!S.taken){S.taken=true;take1(reading1(mean))}S.last1=r}
- else{const v=onPaper(tp)?volt(tp.x,tp.y):null;vm.show(v==null?'-.--':fx(v,2),'V',v==null);$('rV').textContent=v==null?'probe not on the paper':fx(v,2)+' V';
+ else{const v=onPaper(tp)?volt(tp.x,tp.y):null;vm.show(v==null?'-.--':fx(v,2),'V',v==null);put($('rV'),v==null?'probe not on the paper':fx(v,2)+' V');
   if(S.hold>=.9&&!S.taken){S.taken=true;const far=S.pins.every(q=>Math.hypot(q.x-mean.x,q.y-mean.y)>.18);if(far)addPin(mean);else say('There is already a pin here. Move a little further away to place another.')}
   const kq=rprobe.position.x.toFixed(2)+rprobe.position.y.toFixed(2);if(kq!==S.cab){S.cab=kq;rprobe.updateMatrixWorld(true);const a=rprobe.localToWorld(rprobe.tail.clone()),b=vm.post(1);lead2[2].set([a,V(a.x-.1,Math.max(.12,a.y-.7),a.z+.25),V(b.x+(a.x-b.x)*.3,.07,b.z+.6),V(b.x,.09,b.z+.3),b])}}}
 

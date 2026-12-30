@@ -742,7 +742,7 @@ function rkUI(){const K=window.__rk,host=$('#p-rock');if(!K||!host||host.querySe
  ['pointerdown','pointerup','pointermove'].forEach(k=>ask.addEventListener(k,e=>e.stopPropagation()));
  ask.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;ask.hidden=true;if(a.dataset.a==='go')rkStartCam()});
  /* copy the current step into the big card */
- (function tick(){requestAnimationFrame(tick);const on=RKH.on;coach.hidden=!on;if(!on)return;const b=host.querySelector('.sk-badge'),t=b?b.textContent:'';if(coach.dataset.t!==t){coach.dataset.t=t;
+ (function tick(){requestAnimationFrame(tick);const on=RKH.on;if(coach.hidden===on)coach.hidden=!on;if(!on)return;const b=host.querySelector('.sk-badge'),t=b?b.textContent:'';if(coach.dataset.t!==t){coach.dataset.t=t;
    const hint=RKH.src==='cam'?(/fist|grab|pick/i.test(t)?'✊ close your hand · اقبض يدك':/brush|side/i.test(t)?'🖐 open hand, wave left and right · افتح يدك وحرّكها يمينًا ويسارًا':/let go|open/i.test(t)?'🖐 open your hand to let go · افتح يدك لتترك':''):'';
    coach.innerHTML='';coach.append(document.createTextNode(t));if(hint){const sm=document.createElement('small');sm.textContent=hint;coach.append(sm)}}})();
  let down=false;const toWorld=e=>{const r=scn.getBoundingClientRect(),cam=K.camera,T3=window.THREE;if(cam&&T3){const ndc=new T3.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),rc=new T3.Raycaster();rc.setFromCamera(ndc,cam);const o=rc.ray.origin,d=rc.ray.direction;

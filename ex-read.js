@@ -3,7 +3,7 @@
    what is asked, and puts them in the boxes of "Your exercise". When it is not sure, it asks. No AI, and nothing is sent anywhere.
    For teachers there is a second way: an AI app they already use reads a photo and answers with lines that start with LAB:. Paste them in the same box.
    Nothing is solved until somebody has checked the numbers and pressed "Solve it".
-   read-kit.js, read-chem.js, read-circuit.js, read-momentum.js and ex-catalog.js (made by tools/ex_catalog.js) load only when the window opens. Needs solve-kit.js.
+   read-kit.js, read-chem.js, read-circuit.js, read-momentum.js and ex-catalog.js (made by tools/ex_catalog.js) load only when the window opens; ex-guide.js only for a teacher. Needs solve-kit.js.
    A link can carry the lines too:  <lab>.html?fill=<base64 text>#ex */
 (function () {
   'use strict';
@@ -36,6 +36,7 @@
   function lang() { var k = kit(); return k && k.lang === 'ar' ? 'ar' : 'en'; }
   function load(src, ok, cb) { if (ok()) return cb(ok()); var s = document.createElement('script'); s.src = src; s.onload = function () { cb(ok() || null); }; s.onerror = function () { s.remove(); cb(null); }; document.head.appendChild(s); }
   function catalog(cb) { load('ex-catalog.js', function () { return window.EX_CATALOG; }, cb); }
+  function guide(cb) { load('ex-guide.js', function () { return window.EX_GUIDE; }, cb); }
   /* the readers, one after the other. read-kit.js is last: it asks the others first */
   var READERS = [['solve-chem.js', 'ChemKit'], ['read-chem.js', 'ReadChem'], ['read-circuit.js', 'ReadCircuit'], ['read-momentum.js', 'ReadMomentum'], ['read-phys.js', 'ReadPhys'], ['read-french.js', 'ReadFrench'], ['read-kit.js', 'ReadKit']];
   function reader(cb, i) { i = i || 0; if (i < READERS.length) return load(READERS[i][0], function () { return window[READERS[i][1]]; }, function (ok) { if (ok) reader(cb, i + 1); else cb(null); }); catalog(function (c) { cb(c && window.ReadKit); }); }
@@ -94,10 +95,10 @@
       '<details><summary>' + X.teach + '</summary><div class="q"><p class="m">' + X.s1b + ' <b>' + X.safe + '</b></p><div class="r"><button type="button" class="btn" data-copy>' + X.copy + '</button></div><textarea readonly rows="5" data-ins aria-label="' + X.see + '"></textarea></div></details></div>';
     document.body.appendChild(D); var q = function (s) { return D.querySelector(s); }, box = q('#xr-t'), err = q('.e'), ins = q('[data-ins]'), bc = q('[data-copy]'), go = q('[data-fill]'), Q = q('.q'), R = null;
     var say = function (h) { err.innerHTML = h; if (h) err.scrollIntoView({ block: 'nearest' }); }, end = function () { last = null; D.close(); look(); }, clean = function () { say(''); Q.innerHTML = ''; R = null; go.textContent = X.go1; };
-    catalog(function (c) { if (c) ins.value = c.text; });
+    guide(function (c) { if (c) ins.value = c; });
     D.addEventListener('close', function () { D.remove(); if (last && last.isConnected) last.focus(); }); D.addEventListener('click', function (e) { if (e.target === D) D.close(); });
-    bc.onclick = function () { catalog(function (c) { if (!c) return say(X.load); say(''); ins.value = c.text; var no = function () { ins.focus(); ins.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) { } end(ok); }, end = function (ok) { bc.textContent = ok ? X.done : X.hand; setTimeout(function () { bc.textContent = X.copy; }, 2500); };
-      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(c.text).then(function () { end(true); }, no); else no(); }); };
+    bc.onclick = function () { guide(function (c) { if (!c) return say(X.load); say(''); ins.value = c; var no = function () { ins.focus(); ins.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) { } end(ok); }, end = function (ok) { bc.textContent = ok ? X.done : X.hand; setTimeout(function () { bc.textContent = X.copy; }, 2500); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(c).then(function () { end(true); }, no); else no(); }); };
 
     /* the questions back to the student */
     var opt = function (v, t, on) { return '<option value="' + esc(v) + '"' + (on ? ' selected' : '') + '>' + esc(t) + '</option>'; }, list = function (at, name, body, on) { return '<label><span>' + name + '</span><select ' + at + (on ? ' class="on"' : '') + '>' + body + '</select></label>'; };

@@ -121,7 +121,6 @@
     var world = new T.Vector3(), ray = new T.Vector3();
     k.toWorld = function (sx, sy) { ray.set(sx / k.W * 2 - 1, 1 - sy / k.H * 2, .5).unproject(cam).sub(cam.position).normalize(); return world.copy(cam.position).addScaledVector(ray, -cam.position.z / ray.z); };
     k.toScreen = function (v) { var p = v.clone().project(cam); return [(p.x + 1) / 2 * k.W, (1 - p.y) / 2 * k.H]; };
-    function nearest(p) { var best = null, bd = 1e9; k.items.forEach(function (it) { var u = it.userData; if (u.locked || u.hidden) return; var d = Math.hypot(it.position.x - p.x, it.position.y + u.grabY - p.y); if (d < u.r && d < bd) { bd = d; best = it; } }); return best; }
     function nearestFree(p, h) { var best = null, bd = 1e9; k.items.forEach(function (it) { var u = it.userData, hd = k.holder(it); if (u.locked || u.hidden || (hd && hd !== h)) return; var d = Math.hypot(it.position.x - p.x, it.position.y + u.grabY - p.y); if (d < u.r && d < bd) { bd = d; best = it; } }); return best; }
     function grab(h) { var p = k.toWorld(h.cur.sx, h.cur.sy), it = nearestFree(p, h); if (!it) { if (o.onPinchEmpty) o.onPinchEmpty(p, h); return; }
       var gu = it.userData;

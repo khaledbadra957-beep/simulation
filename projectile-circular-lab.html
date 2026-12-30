@@ -386,7 +386,12 @@ $('#fsBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.e
 document.addEventListener('fullscreenchange',()=>{$('#fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen';setTimeout(drawAll,60)});
 function segPick(btn){btn.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===btn))}
 function fit(c){const r=c.getBoundingClientRect();const d=window.devicePixelRatio||1;const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));
- if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w,h}}
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d'),k=presK(w,h);x.setTransform(d*k,0,0,d*k,0,0);c.__k=k;return {x,w:w/k,h:h/k,k}}
+// Present mode (classroom screen): draw up to 1.8 times bigger, but keep room for the wide layout. 10 px words become 18 px.
+function presK(w,h){return document.documentElement.classList.contains('lg-present')&&innerWidth>=1200?Math.max(1,Math.min(1.8,w/780,h/160)):1}
+function boxIn(c){const r=c.getBoundingClientRect(),k=c.__k||1;return {width:r.width/k,height:r.height/k}}
+// where the pointer is, in the units of the drawing
+function ptIn(c,e){const r=c.getBoundingClientRect(),k=c.__k||1;return [(e.clientX-r.left)/k,(e.clientY-r.top)/k]}
 function txt(x,s,a,b,col,size=12,align='left',base='alphabetic',wt=500,fam='"IBM Plex Mono",monospace'){x.fillStyle=col;x.font=`${wt} ${size}px ${fam}`;x.textAlign=align;x.textBaseline=base;x.fillText(s,a,b)}
 const go=id=>{const b=document.querySelector('.lg-nav [data-ph="'+id+'"]');if(b&&root.getAttribute('data-screen')!==id)b.click();else{const t=LAB.screens.find(s=>s.id===id);if(t){const tb=document.querySelector('.tab[data-tab="'+t.tab+'"]');if(tb&&tab!==t.tab)tb.click()}}};
 
@@ -425,7 +430,6 @@ const prClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const word=(en,arTxt)=>({en,ar:arTxt});
 const qn=(n,d=2)=>(Math.abs(n)<.5*10**-d?0:n).toFixed(d).replace('-','−'), n1=v=>qn(v,1);
 function alpha2(c,a){const s=(c||'#888').trim().replace('#','');if(!/^[0-9a-f]{6}$/i.test(s))return c;const n=parseInt(s,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
-function fN(v){const a=Math.abs(v);return a<1e-9?'0 N':(a<.1?v.toPrecision(2):a<10?v.toFixed(2):a<100?v.toFixed(1):v.toFixed(0)).replace(/^-/,'−')+' N'}
 
 /* ---------- Shared 2D & 3D drawing helpers ---------- */
 function arrow(x,x0,y0,x1,y1,c,w){

@@ -12,7 +12,6 @@ const pHof=h=>-Math.log10(h);
 const UI=[[0,'#C8243A'],[2,'#E8452C'],[4,'#F29B2E'],[6,'#E7D33A'],[7,'#3BAA5C'],[8.5,'#2A8F9E'],[10,'#2F6DC4'],[12,'#4A3FB5'],[14,'#6E2C93']];
 function uiCol(p){p=clamp(p,0,14);for(let i=1;i<UI.length;i++)if(p<=UI[i][0]){const t=(p-UI[i-1][0])/(UI[i][0]-UI[i-1][0]);return mix(UI[i-1][1],UI[i][1],t)}return UI[UI.length-1][1]}
 const btb=p=>p<6?['#E8C72E','yellow']:p<=7.6?['#3BAA5C','green']:['#2F6DC4','blue'];
-const sciS=(v,d=1)=>sci(v,d);
 const EVERY=[[1.5,'stomach acid'],[2.3,'lemon juice'],[2.9,'vinegar'],[5.0,'coffee'],[6.5,'milk'],[7.0,'pure water'],[7.4,'blood'],[8.1,'seawater'],[8.3,'baking soda'],[10.5,'milk of magnesia'],[11.6,'ammonia cleaner'],[12.6,'bleach']];
 
 /* =========================================================

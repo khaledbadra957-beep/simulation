@@ -308,7 +308,6 @@ function fmt(v,sig){sig=sig||3;if(v===null||v===undefined||isNaN(v))return '—'
 function parseNum(str){if(str===null||str===undefined)return NaN;let s=String(str).trim().replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/,/g,'.');
   if(!s)return NaN;s=s.replace(/[×x\*]10\^?\(?([+-]?\d+)\)?$/i,'e$1').replace(/^10\^\(?([+-]?\d+)\)?$/,'1e$1');
   s=s.replace(/%$/,'');const v=Number(s);return isFinite(v)?v:NaN}
-const coefTxt=c=>c===1?'':String(c);
 const prettyCoef=(c,x)=>(c===1?'':c)+x;
 
 /* ---------- the engine ---------- */

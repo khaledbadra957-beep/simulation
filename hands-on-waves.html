@@ -86,6 +86,7 @@ ol.steps li small{color:var(--muted);font-weight:400}
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
+const put=(e,s)=>{if(e.textContent!==s)e.textContent=s};   // the same text is not written again: that would make the browser measure the page on every frame
 const setStatus=(t,c)=>{$('status').textContent=t;$('status').className='status '+(c||'')};
 const say=t=>{$('say').textContent=t};
 if(!window.THREE){setStatus('The 3-D engine could not load. Check the internet connection and reload.','bad');return}
@@ -188,9 +189,9 @@ function frame(dt0,now){const dt=Math.min(.12,Math.max(.001,(now-(frame.last||no
  // safety: overstretch
  const over=L>LMAX;ringMat.color.set(over?0xE0584A:0xD3DADF);if(over&&!S.over){S.over=true;S.slips++;say('Too far! Past about 3.6 m this spring is stretched beyond its elastic limit: it stays deformed and can snap back. Bring your hands closer.')}if(!over&&L<LMAX-.2)S.over=false;
  // readouts
- $('rL').textContent=fx(L,2)+' m';$('rT').textContent=fx(ph.T,2)+' N';$('rMu').textContent=fx(ph.mu,3)+' kg/m';$('rV').textContent=fx(ph.v,2)+' m/s';
- $('rVm').textContent=S.vMeas?fx(S.vMeas,2)+' m/s':'send a pulse';
- if(!S.gog||!any){S.quiet=0;if(!any){S.f=0;$('rF').textContent='–';$('rN').textContent='–'}return}
+ put($('rL'),fx(L,2)+' m');put($('rT'),fx(ph.T,2)+' N');put($('rMu'),fx(ph.mu,3)+' kg/m');put($('rV'),fx(ph.v,2)+' m/s');
+ put($('rVm'),S.vMeas?fx(S.vMeas,2)+' m/s':'send a pulse');
+ if(!S.gog||!any){S.quiet=0;if(!any){S.f=0;put($('rF'),'–');put($('rN'),'–')}return}
  // step: stretch
  if(L>=2.5&&L<=3.2){if(S.stretch<1){S.stretch+=dt/1.0;if(S.stretch>=1){say(`Good: L = ${fx(L,2)} m. The tension is ${fx(ph.T,1)} N and waves will travel at about ${fx(ph.v,1)} m/s. Now flick your hand once, quickly, up and down.`);steps()}}}else if(S.stretch<1)S.stretch=0;
  // pulse timing: from the peak near the hand to the peak near the far end
@@ -209,9 +210,9 @@ function frame(dt0,now){const dt=Math.min(.12,Math.max(.001,(now-(frame.last||no
    if(S.probe&&t-pr.tr>3)S.probe=null}}
  // steady shaking: frequency, loops, standing wave
  const fA=heldA?shakeFreq('A',endA.position.y,t):0,fB=heldB?shakeFreq('B',endB.position.y,t):0,f=Math.max(fA,fB);S.f=f;
- if(f>0){const n=2*L*f/ph.v,ni=Math.round(n),res=ni>=1&&Math.abs(n-ni)<.14&&r.mx>.3;$('rF').textContent=fx(f,2)+' Hz';$('rN').textContent=fx(n,2)+(res?'  → '+ni+(ni===1?' loop':' loops'):'');S.res=res?ni:0;
+ if(f>0){const n=2*L*f/ph.v,ni=Math.round(n),res=ni>=1&&Math.abs(n-ni)<.14&&r.mx>.3;put($('rF'),fx(f,2)+' Hz');put($('rN'),fx(n,2)+(res?'  → '+ni+(ni===1?' loop':' loops'):''));S.res=res?ni:0;
   if(res&&ni===2&&S.stretch>=1){S.stand+=dt;if(S.stand>2.5&&!S.standDone){S.standDone=true;say(`Standing wave, 2nd harmonic: 2 loops, so λ = L = ${fx(L,2)} m and f = ${fx(f,2)} Hz. Check: v = fλ = ${fx(f*L,2)} m/s. The middle point that stays still is a node.`);setStatus('All steps done. Try 1 and 3 loops with the rhythm helper.','ok');steps()}}else S.stand=Math.max(0,S.stand-dt)}
- else{$('rF').textContent='–';$('rN').textContent='–';S.res=0}}
+ else{put($('rF'),'–');put($('rN'),'–');S.res=0}}
 
 /* ---------- heads-up layer ---------- */
 function hudDraw(g){const ink=K.ink(),L=endA.position.distanceTo(endB.position)*M,ph=phys(Math.max(.5,L)),dk=K.isDark();

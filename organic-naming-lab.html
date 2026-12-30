@@ -1459,7 +1459,6 @@ function alkylName(st, grp){
 }
 function alkoxy(alk){ return /\d/.test(alk) ? alk + 'oxy' : alk.replace(/yl$/, 'oxy'); }
 function attachAtom(st, grp){ for (var i = 0; i < st.n; i++) for (var k in st.slots[i]) if (st.slots[i][k] === grp) return { i: i, slot: k }; return null; }
-function countG(st, grp){ var c = 0; st.slots.forEach(function(s){ for (var k in s) if (s[k] === grp) c++; }); return c; }
 function fmtCounts(c){ var t = '', key = '', M_ = 0; ['C', 'H', 'Br', 'Cl', 'F', 'I', 'N', 'O'].forEach(function(e){ if (c[e]){ t += e + (c[e] > 1 ? sub(c[e]) : ''); key += e + (c[e] > 1 ? c[e] : ''); M_ += c[e] * MASS[e]; } }); return { text: t, key: key, M: M_ }; }
 function cnts(st){ var f = formula(toGraph(st)).count, o = {}; for (var k in f) o[k] = f[k]; return o; }
 function addC(a, b, sgn){ var o = {}; for (var k in a) o[k] = a[k]; for (var j in b) o[j] = (o[j] || 0) + sgn * b[j]; return o; }

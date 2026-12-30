@@ -704,7 +704,6 @@ function makeSpeedModule(is3dMode){
     if(ov)board.syncPicks(ov.svg,picks);
    }
   }
-  syncUI(S,P);
  }
 
  const three=is3dMode?{
@@ -762,7 +761,6 @@ function makeSpeedModule(is3dMode){
    });
    const gFrac=Math.min(1,(altAir.v*S.t)/P.dist);
    g.altAir.position.set(-2.3+gFrac*4.6,1.28,0);
-   syncUI(S,P);if(board)board.refresh();
   },
   tap(id,S,P,info){
    if(!board&&hostEl)board=create3DCard(screenId,hostEl,getCardSpec);
@@ -784,7 +782,8 @@ function makeSpeedModule(is3dMode){
    caption:{en:'Over 1500 m underwater, sound travels more than 4 times faster than in air: 1535 m/s in seawater and 1497 m/s in pure water.',ar:'تحت الماء لمسافة '+LRI('1500 m')+' ينتقل الصوت أسرع بأكثر من أربع مرات من الهواء: '+LRI('1535 m/s')+' في ماء البحر و '+LRI('1497 m/s')+' في الماء العذب.'}}
  ];
 
- const mod={init:SPD_CORE.init,onParam:SPD_CORE.onParam,act:SPD_CORE.act,step:SPD_CORE.step,readout,draw2d,three};
+ const mod={init:SPD_CORE.init,onParam:SPD_CORE.onParam,act:SPD_CORE.act,step:SPD_CORE.step,draw2d,three,
+  readout(S,P,L){if(kitRef){syncUI(S,P);if(three&&board)board.refresh()}return readout(S,P,L)}};   // the kit asks about 12 times a second
  return {
   mount(){
    hostEl=$(hostId);if(!hostEl)return null;
@@ -1051,7 +1050,6 @@ function makeDopplerModule(is3dMode){
     }
    }
   }
-  syncUI(S,P);
  }
 
  const three=is3dMode?{
@@ -1140,7 +1138,6 @@ function makeDopplerModule(is3dMode){
    relabel(g.lSrc,'fₛ = '+nf(P.fs,0)+' Hz',dark?'#60a5fa':'#1d4ed8',bg);g.lSrc.position.set(sx,.58,0);
    relabel(g.lDet,'f_d ≈ '+nf(K.fd,0)+' Hz',K.fd>=P.fs-.05?(dark?'#4ade80':'#15803d'):(dark?'#ff8a80':'#c0392b'),bg);
    g.lDet.position.set(dx,.64,.34);
-   syncUI(S,P);if(board)board.refresh();
   },
   tap(id,S,P,info){
    if(!board&&hostEl)board=create3DCard(screenId,hostEl,getCardSpec);
@@ -1164,7 +1161,8 @@ function makeDopplerModule(is3dMode){
    caption:{en:'Walk toward the approaching ambulance at 15 m/s: because you move opposite the source→listener (+) arrow, vd = −15.0 m/s, raising (v − vd) to 358 m/s and boosting fd to 665 Hz!',ar:'تحرّك نحو سيارة الإسعاف المقتربة بسرعة '+LRI('15 m/s')+': حركتك عكس السهم الموجب تجعل '+LRI('v_d = −15.0 m/s')+'، فيرتفع البسط '+LRI('(v − v_d)')+' إلى '+LRI('358 m/s')+' ويرتفع التردد إلى '+LRI('665 Hz')+'!'}}
  ];
 
- const mod={init:DOP_CORE.init,onParam:DOP_CORE.onParam,act:DOP_CORE.act,step:DOP_CORE.step,readout,draw2d,three};
+ const mod={init:DOP_CORE.init,onParam:DOP_CORE.onParam,act:DOP_CORE.act,step:DOP_CORE.step,draw2d,three,
+  readout(S,P,L){if(kitRef){syncUI(S,P);if(three&&board)board.refresh()}return readout(S,P,L)}};   // the kit asks about 12 times a second
  return {
   mount(){
    hostEl=$(hostId);if(!hostEl)return null;
@@ -1424,7 +1422,6 @@ function makePipesModule(is3dMode){
     }
    }
   }
-  syncUI(S,P);
  }
 
  const three=is3dMode?{
@@ -1501,7 +1498,6 @@ function makePipesModule(is3dMode){
    relabel(g.lClosed,A?'مغلق ('+LRI(K.fracClosed)+')':'Closed ('+K.fracClosed+')',dark?'#fbbf24':'#b45309',bg);g.lClosed.position.set(cX,yTop+.32,0);
    relabel(g.lOpen,A?'مفتوح ('+LRI(K.fracOpen)+')':'Open ('+K.fracOpen+')',dark?'#60a5fa':'#1d4ed8',bg);g.lOpen.position.set(oX,yTop+.32,0);
    relabel(g.lLen,'L = '+nf(K.L,2)+' m',dark?'#cbd5e1':'#334155',bg);g.lLen.position.set(-.05,yBot-.34,.1);
-   syncUI(S,P);if(board)board.refresh();
   },
   tap(id,S,P,info){
    if(!board&&hostEl)board=create3DCard(screenId,hostEl,getCardSpec);
@@ -1525,7 +1521,8 @@ function makePipesModule(is3dMode){
    caption:{en:'At n = 5, the closed pipe hits its third resonance L = 5λ/4 (3 nodes and 3 antinodes, λ = 0.312 m, 1099 Hz). Closed pipes give odd harmonics 1, 3, 5 only!',ar:'عند '+LRI('n = 5')+' يحقق الأنبوب المغلق رنينه الثالث '+LRI('L = 5λ/4')+' (ثلاث عقد وثلاث بطون، '+LRI('1099 Hz')+'). الأنابيب المغلقة تعطي التوافقيات الفردية فقط!'}}
  ];
 
- const mod={init:PIP_CORE.init,onParam:PIP_CORE.onParam,act:PIP_CORE.act,step:PIP_CORE.step,readout,draw2d,three};
+ const mod={init:PIP_CORE.init,onParam:PIP_CORE.onParam,act:PIP_CORE.act,step:PIP_CORE.step,draw2d,three,
+  readout(S,P,L){if(kitRef){syncUI(S,P);if(three&&board)board.refresh()}return readout(S,P,L)}};   // the kit asks about 12 times a second
  return {
   mount(){
    hostEl=$(hostId);if(!hostEl)return null;
@@ -1811,7 +1808,6 @@ function makeTubeModule(is3dMode){
     }
    }
   }
-  syncUI(S,P);
  }
 
  const three=is3dMode?{
@@ -1891,7 +1887,6 @@ function makeTubeModule(is3dMode){
     if(S.marks[i]!=null){sp.visible=true;relabel(sp,`L${i===0?'₁':'₂'} = ${nf(S.marks[i],1)} cm`,dark?'#fbbf24':'#b45309',bg);sp.position.set(.96,yRim-S.marks[i]*uCm,.08)}
     else sp.visible=false;
    });
-   syncUI(S,P);if(board)board.refresh();
   },
   tap(id,S,P,info){
    if(!board&&hostEl)board=create3DCard(screenId,hostEl,getCardSpec);
@@ -1913,7 +1908,8 @@ function makeTubeModule(is3dMode){
    caption:{en:'Keep lowering the water to L₂ = 65.3 cm: the second loud resonance (3λ/4) rings out! The gap is 65.3 − 21.0 = 44.3 cm = 0.443 m = λ/2, so λ = 0.886 m and v = 392 × 0.886 ≈ 347 m/s (warmer than 20 °C).',ar:'استمر في خفض الماء حتى '+LRI('L₂ = 65.3 cm')+': يعود الصوت عاليًا! الفجوة '+LRI('65.3 − 21.0 = 44.3 cm = λ/2')+'، إذن '+LRI('λ = 0.886 m')+' و '+LRI('v = 392 × 0.886 ≈ 347 m/s')+' (أدفأ من '+LRI('20 °C')+').'}}
  ];
 
- const mod={init:TUB_CORE.init,onParam:TUB_CORE.onParam,act:TUB_CORE.act,step:TUB_CORE.step,readout,draw2d,three};
+ const mod={init:TUB_CORE.init,onParam:TUB_CORE.onParam,act:TUB_CORE.act,step:TUB_CORE.step,draw2d,three,
+  readout(S,P,L){if(kitRef){syncUI(S,P);if(three&&board)board.refresh()}return readout(S,P,L)}};   // the kit asks about 12 times a second
  return {
   mount(){
    hostEl=$(hostId);if(!hostEl)return null;

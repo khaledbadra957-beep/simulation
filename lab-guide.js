@@ -790,6 +790,7 @@
   var TAGS = '.lock,.tag,.badge,.chip';
   function textOf(o) {
     if (o.querySelector(TAGS)) { var c = o.cloneNode(true); [].forEach.call(c.querySelectorAll(TAGS), function (e) { e.remove(); }); return c.textContent || ''; }
+    if (!o.firstElementChild) return o.textContent || '';   // plain text: no need to measure the page
     return (o.innerText != null && o.offsetParent !== null ? o.innerText : '') || o.textContent || '';   // inside a closed "More settings" innerText is empty
   }
   function tagOf(o) { var t = o.querySelector(TAGS); return t ? t.textContent.trim() : ''; }
