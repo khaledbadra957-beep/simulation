@@ -36,12 +36,13 @@ const TAB_NAMES={
  chal:{en:'Challenge',ar:'التحدي'}
 };
 let uiLang='en';
+/* called on every frame: it does its work only when the language changes or the bar is new */
 function syncChromeLang(L){
- if(!L)return;
- uiLang=L;
+ const nav=document.querySelector('.lg-nav');
+ if(!L||nav&&nav.__lang===L&&viewSwitch)return;
+ uiLang=L;if(nav&&viewSwitch)nav.__lang=L;
  const A=L==='ar';
  document.documentElement.lang=A?'ar':'en';
- const nav=document.querySelector('.lg-nav');
  if(nav){
   nav.setAttribute('dir',A?'rtl':'ltr');
   nav.querySelectorAll('[data-ph]').forEach(b=>{

@@ -463,7 +463,6 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 
 /* ---------- colours and screens ---------- */
 const root=document.documentElement;
-const isDark=()=>{const t=root.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 let C={};
 function readColors(){const s=getComputedStyle(root);['stage','surface','ink','muted','line','grid','accent','a','b','prod','rose','brass','ok','bad','glass'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim())}
 const retheme=()=>{readColors();drawAll()};
@@ -810,13 +809,14 @@ function drawTG(){const c=$('#tg');const {x,w,h}=fit(c);x.clearRect(0,0,w,h);con
  const vEnd=indCheck(isRx);if(vEnd!=null&&vEnd<=Vmax){const rg=IRG[$('#indSel').value],pe=(rg[0]+rg[1])/2,ex=X(vEnd),ey=Y(pe);
   x.fillStyle=C.brass;x.strokeStyle=C.stage||"#fff";x.lineWidth=2;x.beginPath();x.arc(ex,ey,5,0,7);x.fill();x.stroke();if(ex-8>L+60)txt(x,'end point',ex-8,ey-8,C.brass,10,'right');else txt(x,'end point',ex+6,ey+30*q,C.brass,10,'left')}
  LabViz.drawReadout(x,c);
- $('#rBur').textContent=fx(tt.init+tt.Vb,2)+' mL';$('#rPH').textContent=isRx?fx(Math.max(0,tt.Ca*r.Va-5*r.Cb*tt.Vb),3)+' mmol':($('#cMeter').checked?fx(pHof(tt.Vb),2):'(meter off)')}
+ put($('#rBur'),fx(tt.init+tt.Vb,2)+' mL');put($('#rPH'),isRx?fx(Math.max(0,tt.Ca*r.Va-5*r.Cb*tt.Vb),3)+' mmol':($('#cMeter').checked?fx(pHof(tt.Vb),2):'(meter off)'))}
+function put(e,s){if(e.textContent!==s)e.textContent=s}   // the same text is not written again on every frame
 /* Is the indicator suitable? Shown once the student has gone past the equivalence point.
    End point = where the pH reaches the middle of the indicator's colour range; the colour change spreads over the whole range. */
 const IRG={php:[8.2,10],btb:[6,7.6],mo:[3.1,4.4]};let ICK={key:'',v:null};
 function Vat(p){let lo=0,hi=Veq()*3+5;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(pHof(m)<p)lo=m;else hi=m}return (lo+hi)/2}
 function indCheck(isRx){const el=$('#indChk'),id=$('#indSel').value,r=tt.rx;
- if(isRx||id==='none'||!IRG[id]||tt.Vb<Veq()){el.hidden=true;return null}
+ if(isRx||id==='none'||!IRG[id]||tt.Vb<Veq()){if(!el.hidden)el.hidden=true;return null}
  const key=[r.id,r.Ka,r.Va,r.Cb,tt.Ca,id].join('|');if(ICK.key!==key){const rg=IRG[id],ve=Veq(),vm=Vat((rg[0]+rg[1])/2),wd=Vat(rg[1])-Vat(rg[0]);ICK={key,v:{ve,vm,wd,err:vm-ve}}}
  const {ve,vm,wd,err}=ICK.v,name=IND.find(i=>i.id===id).name.replace(/\s*\(.*\)/,''),ae=Math.abs(err),sg=err<0?'early':'late';
  const lvl=ae<=0.05&&wd<=0.1?'ok':ae<=0.1&&wd<=0.4?'warn':'bad';
@@ -1500,7 +1500,7 @@ function screenPoint(p){
 }
 function updateHandle(){
  if(!handles.item)return;const id=toolFor[stage],hasTool=!!id;
- handles.item.hidden=handles.target.hidden=!hasTool;
+ if(handles.item.hidden===hasTool||handles.target.hidden===hasTool)handles.item.hidden=handles.target.hidden=!hasTool;
  if(!id)return;
  const p=where(id);p[1]+=markerHeight[id];
  for(const [node,pos] of [[handles.item,p],[handles.target,dest()]]){

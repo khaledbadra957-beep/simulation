@@ -100,6 +100,7 @@ table.data th{font-weight:600;color:var(--muted)}table.data th:first-child,table
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
+const put=(e,s)=>{if(e.textContent!==s)e.textContent=s};   // the same text is not written again: that would make the browser measure the page on every frame
 const setStatus=(t,c)=>{$('status').textContent=t;$('status').className='status '+(c||'')};
 const say=t=>{$('say').textContent=t};
 if(!window.THREE){setStatus('The 3-D engine could not load. Check the internet connection and reload.','bad');return}
@@ -261,7 +262,7 @@ function frame(dt0,now){if(now-(G_EB.t||0)>200){G_EB.t=now;drawEB()}const dt=Mat
  for(const id in slides){const it=slides[id],inS=S.filt===id&&!K.holder(it),r=it.rotation,a=Math.min(1,dt*10);r.y+=((inS?1.0:0)-r.y)*a;r.z+=((inS?TH:0)-r.z)*a}
  // meter
  const I=on?current(f,m.W,S.bright,S.V):0;S.I+=(I-S.I)*Math.min(1,dt/.08);if(Math.abs(S.I-I)<.02)S.I=I;amm.show(fx(S.I,1),'nA');
- $('rL').textContent=!K.safe()?'lamp off':!f?'no filter: shutter closed':f.name+', '+f.nm+' nm';$('rF').textContent=f?fx(f.f,2)+' × 10¹⁴ Hz':'–';$('rE').textContent=f?fx(f.E,2)+' eV':'–';$('rV').textContent=(S.V<0?'−':S.V>0?'+':'')+fx(Math.abs(S.V),2)+' V';$('rI').textContent=fx(S.I,1)+' nA';
+ put($('rL'),!K.safe()?'lamp off':!f?'no filter: shutter closed':f.name+', '+f.nm+' nm');put($('rF'),f?fx(f.f,2)+' × 10¹⁴ Hz':'–');put($('rE'),f?fx(f.E,2)+' eV':'–');put($('rV'),(S.V<0?'−':S.V>0?'+':'')+fx(Math.abs(S.V),2)+' V');put($('rI'),fx(S.I,1)+' nA');
  // light
  beam.visible=on;lamp.glow(f?f.hex:0,on?S.bright/100:0);if(on){beamM.color.setHex(f.hex);beamM.opacity=.06+.16*S.bright/100;phM.color.setHex(f.hex)}
  const np=on?Math.max(2,Math.round(NP*S.bright/100)):0,wl=f?.42*Math.pow(f.nm/400,.9):.4;

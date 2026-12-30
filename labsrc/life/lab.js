@@ -134,6 +134,22 @@ function keyHTML(items,L){
  }).join('');
 }
 
+/* The buttons of a tap card. The card is refreshed while the scene moves: the same buttons stay in place, or a press would be lost. */
+function cardChoices(box,choices,L,after){
+ const sig=JSON.stringify([L,choices.map(c=>[c.label,c.active==null?null:!!c.active,!!c.disabled])]);
+ box.__choices=choices;
+ if(box.__sig===sig)return;
+ box.__sig=sig;box.innerHTML='';
+ choices.forEach((c,i)=>{
+  const b=document.createElement('button');b.type='button';
+  b.textContent=isoAr(c.label,L);
+  if(c.active!=null)b.setAttribute('aria-pressed',String(!!c.active));
+  if(c.disabled)b.disabled=true;
+  b.addEventListener('click',()=>{const now=box.__choices[i];if(now){now.act();after()}});
+  box.appendChild(b);
+ });
+}
+
 /* ---------- Under-drawing calm note + key line ---------- */
 function ensureBelow(host,noteText,keyHtml,L,extraLinkHtml){
  const play=host.querySelector('.play');if(!play)return;
@@ -376,17 +392,9 @@ function createTapBoard(screenId,host,getSpec){
   if(spec.detail){numEl.hidden=false;numEl.textContent=isoAr(spec.detail,L)}else numEl.hidden=true;
   const chEl=card.querySelector('.life-card-choices');
   if(spec.choices&&spec.choices.length){
-   chEl.hidden=false;chEl.innerHTML='';
-   spec.choices.forEach(c=>{
-    const b=document.createElement('button');b.type='button';
-    b.textContent=isoAr(c.label,L);
-    if(c.active!=null)b.setAttribute('aria-pressed',String(!!c.active));
-    if(c.disabled)b.disabled=true;
-    b.addEventListener('click',()=>{c.act();refresh()});
-    chEl.appendChild(b);
-   });
+   chEl.hidden=false;cardChoices(chEl,spec.choices,L,()=>refresh());
   }else{
-   chEl.hidden=true;chEl.innerHTML='';
+   chEl.hidden=true;cardChoices(chEl,[],L);
   }
   positionCard();
   if(focusFirst){
@@ -504,17 +512,9 @@ function create3DCard(screenId,host,getSpec){
   if(spec.detail){numEl.hidden=false;numEl.textContent=isoAr(spec.detail,L)}else numEl.hidden=true;
   const chEl=card.querySelector('.life-card-choices');
   if(spec.choices&&spec.choices.length){
-   chEl.hidden=false;chEl.innerHTML='';
-   spec.choices.forEach(c=>{
-    const b=document.createElement('button');b.type='button';
-    b.textContent=isoAr(c.label,L);
-    if(c.active!=null)b.setAttribute('aria-pressed',String(!!c.active));
-    if(c.disabled)b.disabled=true;
-    b.addEventListener('click',()=>{c.act();refresh()});
-    chEl.appendChild(b);
-   });
+   chEl.hidden=false;cardChoices(chEl,spec.choices,L,()=>refresh());
   }else{
-   chEl.hidden=true;chEl.innerHTML='';
+   chEl.hidden=true;cardChoices(chEl,[],L);
   }
   positionCard();
  }
@@ -829,7 +829,6 @@ function makeProteinsModule(is3dMode){
      });
     }
    }
-   syncUI(s,P);
    return;
   }
 
@@ -992,7 +991,6 @@ function makeProteinsModule(is3dMode){
     });
    }
   }
-  syncUI(s,P);
  }
 
  const three=is3dMode?{
@@ -1131,8 +1129,6 @@ function makeProteinsModule(is3dMode){
     });
     T3.gFold.rotation.y=s.t*.22;
    }
-   syncUI(s,P);
-   if(board)board.refresh();
   },
   tap(id,s,P,info){
    if(!board&&hostEl)board=create3DCard(screenId,hostEl,getCardSpec);
@@ -1224,7 +1220,8 @@ function makeProteinsModule(is3dMode){
  ];
 
  const mod={
-  init:initState,step,readout,draw2d,three,
+  init:initState,step,draw2d,three,
+  readout(s,P,L){if(kitRef){syncUI(s,P);if(is3dMode&&board)board.refresh()}return readout(s,P,L)},   // the kit asks about 12 times a second
   onParam(id,v,s){
    if(id==='approach'){s.foldMode=0;s.joined=v>=90}
    if(id==='heat'&&v>10){s.foldMode=1}
@@ -1533,7 +1530,6 @@ function makeEnzymesModule(is3dMode){
     });
    }
   }
-  syncUI(s,P);
  }
 
  const three=is3dMode?{
@@ -1576,8 +1572,6 @@ function makeEnzymesModule(is3dMode){
    T3.subA.position.set(-sx,sy,0);T3.subB.position.set(sx,sy,0);
    T3.subA.rotation.z=split*.45;T3.subB.rotation.z=-split*.45;
    T3.enz.rotation.y=Math.sin(s.t*.3)*.22;
-   syncUI(s,P);
-   if(board)board.refresh();
   },
   tap(id,s,P,info){
    if(!board&&hostEl)board=create3DCard(screenId,hostEl,getCardSpec);
@@ -1642,7 +1636,8 @@ function makeEnzymesModule(is3dMode){
  ];
 
  const mod={
-  init:initState,step,readout,draw2d,three,
+  init:initState,step,draw2d,three,
+  readout(s,P,L){if(kitRef){syncUI(s,P);if(is3dMode&&board)board.refresh()}return readout(s,P,L)},   // the kit asks about 12 times a second
   onParam(id,v,s){if(id==='progress'){s.running=false;s.prog=v/100}},
   act(name,s){
    if(name==='enzOn'){s.withEnz=true;s.heat=0;s.prog=0;s.running=true}
@@ -2267,7 +2262,6 @@ function makeCarbsLipidsModule(is3dMode){
     }
    }
   }
-  syncUI(s,P);
  }
 
  const three=is3dMode?{
@@ -2473,8 +2467,6 @@ function makeCarbsLipidsModule(is3dMode){
     });
     T3.gLip.rotation.y=Math.sin(s.t*.3)*.22;
    }
-   syncUI(s,P);
-   if(board)board.refresh();
   },
   tap(id,s,P,info){
    if(!board&&hostEl)board=create3DCard(screenId,hostEl,getCardSpec);
@@ -2610,7 +2602,8 @@ function makeCarbsLipidsModule(is3dMode){
  ];
 
  const mod={
-  init:initState,step,readout,draw2d,three,
+  init:initState,step,draw2d,three,
+  readout(s,P,L){if(kitRef){syncUI(s,P);if(is3dMode&&board)board.refresh()}return readout(s,P,L)},   // the kit asks about 12 times a second
   act(name,s){
    if(name&&name[0]==='m'){s.mode=Number(name.slice(1));s.prog=s.mode===5||s.mode===0||s.mode===1||s.mode===4?1:.5}
    if(board)board.close();
@@ -2909,7 +2902,6 @@ function makeDnaModule(is3dMode){
     });
    }
   }
-  syncUI(s,P);
  }
 
  const three=is3dMode?{
@@ -2993,8 +2985,6 @@ function makeDnaModule(is3dMode){
     }
    }
    T3.grp.rotation.y=s.t*.38;
-   syncUI(s,P);
-   if(board)board.refresh();
   },
   tap(id,s,P,info){
    if(!board&&hostEl)board=create3DCard(screenId,hostEl,getCardSpec);
@@ -3064,7 +3054,8 @@ function makeDnaModule(is3dMode){
  ];
 
  const mod={
-  init:initState,step,readout,draw2d,three,
+  init:initState,step,draw2d,three,
+  readout(s,P,L){if(kitRef){syncUI(s,P);if(is3dMode&&board)board.refresh()}return readout(s,P,L)},   // the kit asks about 12 times a second
   onParam(id,v,s){if(id==='row')s.selRow=Math.max(0,Math.min(5,v-1))},
   act(name,s){
    if(name==='dnaPrac'){s.isRna=false;s.practice=true;s.ans=s.tpl.map((b,i)=>i%2===0?COMP[b]:null)}

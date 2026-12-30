@@ -729,9 +729,9 @@ function drawEcc(){
 }
 function firstText(){
   var p = orbPos(O.M), G = geom(), d1 = Math.hypot(p.x, p.y), d2 = Math.hypot(p.x - G.f2x, p.y - G.f2y);
-  $('f1a').textContent = O.a.toFixed(2) + ' AU'; $('f1b').textContent = G.b.toFixed(2) + ' AU';
-  $('f1c').textContent = G.c.toFixed(2) + ' AU'; $('f1e').textContent = O.e.toFixed(3);
-  $('f1d').textContent = (d1 + d2).toFixed(2) + ' AU';
+  setOut('f1a', O.a.toFixed(2) + ' AU'); setOut('f1b', G.b.toFixed(2) + ' AU');
+  setOut('f1c', G.c.toFixed(2) + ' AU'); setOut('f1e', O.e.toFixed(3));
+  setOut('f1d', (d1 + d2).toFixed(2) + ' AU');
 }
 
 /* ---------- Second Law ---------- */
@@ -863,8 +863,8 @@ function drawGraph(){
     if (p.n) label(c, p.n, x + 6, y - 8, { c: '#C8C8C8', s: 10 });
   });
   var Tn = Math.pow(period(O.a), PY), an = Math.pow(O.a, PX);
-  $('graphTitle').textContent = 'T' + SUP[PY] + ' vs a' + SUP[PX] + ' Graph';
-  $('ratio').innerHTML = 'T' + SUP[PY] + ' / a' + SUP[PX] + ' = ' + Tn.toFixed(2) + ' / ' + an.toFixed(2) + ' = <b style="color:#FF4FFF">' + (Tn / an).toFixed(2) + '</b>';
+  setOut('graphTitle', 'T' + SUP[PY] + ' vs a' + SUP[PX] + ' Graph');
+  setHtml('ratio', 'T' + SUP[PY] + ' / a' + SUP[PX] + ' = ' + Tn.toFixed(2) + ' / ' + an.toFixed(2) + ' = <b style="color:#FF4FFF">' + (Tn / an).toFixed(2) + '</b>');
 }
 function powGroup(id, set){
   $(id).addEventListener('click', function(ev){
@@ -926,8 +926,8 @@ function drawRetroPlot(){
 }
 function retroText(){
   var back = isBack(tR), st = $('retroStatus');
-  st.textContent = back ? 'Mars appears to move BACKWARD' : 'Mars appears to move forward'; st.className = 'status' + (back ? ' hot' : '');
-  $('rTime').textContent = tR.toFixed(2) + ' years'; $('rDir').textContent = back ? 'backward' : 'forward';
+  setOut('retroStatus', back ? 'Mars appears to move BACKWARD' : 'Mars appears to move forward'); setClass(st, 'status' + (back ? ' hot' : ''));
+  setOut('rTime', tR.toFixed(2) + ' years'); setOut('rDir', back ? 'backward' : 'forward');
 }
 
 /* ================= JUPITER'S MOONS ================= */
@@ -965,9 +965,9 @@ function drawTR(){
 }
 function moonsText(){
   var hide = $('mHide').checked;
-  $('mBody').innerHTML = moonList().map(function(o){ var k = o.T * o.T / Math.pow(o.r, 3);
-    return '<tr><td>' + o.n + '</td><td>' + (hide ? '?' : o.r.toFixed(2)) + '</td><td>' + o.T.toFixed(2) + '</td><td>' + Math.floor(tM / o.T) + '</td><td>' + (hide ? '?' : k.toFixed(4)) + '</td></tr>'; }).join('');
-  $('mClock').textContent = 'Shared clock: ' + tM.toFixed(1) + ' days'; setOut('rMineOut', (+$('rMine').value).toFixed(1));
+  setHtml('mBody', moonList().map(function(o){ var k = o.T * o.T / Math.pow(o.r, 3);
+    return '<tr><td>' + o.n + '</td><td>' + (hide ? '?' : o.r.toFixed(2)) + '</td><td>' + o.T.toFixed(2) + '</td><td>' + Math.floor(tM / o.T) + '</td><td>' + (hide ? '?' : k.toFixed(4)) + '</td></tr>'; }).join(''));
+  setOut('mClock', 'Shared clock: ' + tM.toFixed(1) + ' days'); setOut('rMineOut', (+$('rMine').value).toFixed(1));
 }
 function calc(){
   var r1 = parseFloat($('cr1').value), T1 = parseFloat($('cT1').value), K = parseFloat($('cK').value), mode = $('cMode').value, out = $('cSteps');
@@ -1025,7 +1025,6 @@ Array.prototype.forEach.call(document.querySelectorAll('input[name="spd"]'), fun
 $('swGo').addEventListener('click', function(){ swRun = !swRun; commonText(); });
 $('swReset').addEventListener('click', function(){ swT = 0; swRun = false; commonText(); });
 
-function fitTo(apo){ if (apo * 1.15 > O.zoom) setZoom(apo * 1.15); }
 $('target').addEventListener('change', function(){
   O.target = this.value; syncSubs();
   if (O.target !== 'none'){ var t = PLANETS[O.target]; setZoom(Math.max(t.a * (1 + t.e), O.a * (1 + O.e)) * 1.15); }
@@ -1094,17 +1093,20 @@ function advance(sec){ // sec = seconds of screen time
     O.M += TAU * yrs / T; if (swRun) swT += yrs;
   }
 }
+/* write only what is new: these run on every frame */
 function setOut(id, v){ var e = $(id); if (e.textContent !== v) e.textContent = v; }
+function setHtml(id, v){ var e = $(id); if (e._html !== v){ e._html = v; e.innerHTML = v; } }
+function setClass(e, v){ if (e.className !== v) e.className = v; }
 function commonText(){
   setOut('massOut', O.mass.toFixed(2) + ' × Sun');
   var mm = $('matchMsg');
-  if (O.target === 'none'){ mm.textContent = ''; mm.className = 'tmsg'; }
+  if (O.target === 'none'){ setOut('matchMsg', ''); setClass(mm, 'tmsg'); }
   else {
     var t = PLANETS[O.target], ok = Math.abs(O.a - t.a) / t.a < 0.04 && Math.abs(O.e - t.e) < 0.04;
-    mm.textContent = ok ? 'You matched ' + O.target + '\'s orbit!' : 'Goal: a = ' + t.a.toFixed(2) + ' AU, e = ' + t.e.toFixed(3);
-    mm.className = ok ? 'okmsg' : 'tmsg';
+    setOut('matchMsg', ok ? 'You matched ' + O.target + '\'s orbit!' : 'Goal: a = ' + t.a.toFixed(2) + ' AU, e = ' + t.e.toFixed(3));
+    setClass(mm, ok ? 'okmsg' : 'tmsg');
   }
-  $('swTime').textContent = swT.toFixed(2) + ' years'; $('swGo').textContent = swRun ? 'Stop' : 'Start';
+  setOut('swTime', swT.toFixed(2) + ' years'); setOut('swGo', swRun ? 'Stop' : 'Start');
 }
 function draw(){
   if (tab === 'retro'){ drawRetro(); drawRetroPlot(); retroText(); }

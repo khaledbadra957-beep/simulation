@@ -126,6 +126,7 @@ details summary{cursor:pointer;font-weight:700}details select{padding:4px 6px;bo
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
+const put=(e,s)=>{if(e.textContent!==s)e.textContent=s};   // the same text is not written again: that would make the browser measure the page on every frame
 const setStatus=(t,c)=>{$('status').textContent=t;$('status').className='status '+(c||'')};
 const say=t=>{$('say').textContent=t};
 if(!window.THREE){setStatus('The 3-D engine could not load. Check the internet connection and reload.','bad');return}
@@ -261,7 +262,7 @@ function parts(){const out=[],ab=slotted();
  return out}
 /* zoomed view of the gap, in the magnet card: the source on the left, the tube window on the right, d cm apart */
 const MZ={parts:[],last:0,spawn:0};
-function magDraw(now){const c=$('magCv');if(!c)return;const show=S.mag!==0;c.hidden=!show;if(!show){MZ.parts=[];return}
+function magDraw(now){const c=$('magCv');if(!c)return;const show=S.mag!==0;if(c.hidden===show)c.hidden=!show;if(!show){MZ.parts=[];return}
  const w=c.clientWidth||300,h=c.clientHeight||150,dpr=Math.min(2,window.devicePixelRatio||1);if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
  const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const dk=K.isDark(),ink=dk?'#C9D6DB':'#24414F',mut=dk?'#94A7AE':'#52646C',pur=dk?'#C9A0F0':'#7B3FB0';
  g.fillStyle=dk?'#0F1B20':'#F4F7F8';g.fillRect(0,0,w,h);const m=mounted(),fits=magOn(),d=dist(),X0=34,X1=w-30,cy=h/2-6,cmPx=(X1-X0)/Math.max(d,1);
@@ -340,7 +341,6 @@ function steps(){let first=true;$('steps').innerHTML=STEPS.map(([k,x])=>{const d
 function tick(k,text){S.done[k]=true;say(text);steps();if(!cur())setStatus('All the steps are done. Try the Check yourself questions.','ok')}
 
 const lab=id=>id?({am:'Am-241',sr:'Sr-90',co:'Co-60',x:'Source X',pa:'Pa-234m gen.',gx:'Generator X'})[id]:'none',absName=a=>a?ABS[a].name:'none';
-const corr=cpm=>S.bkg==null?null:cpm-S.bkg;
 function table(){const rows=S.runs.slice(-14).reverse();$('runs').innerHTML=rows.length?'<tr><th>Source</th><th>Absorber</th><th>d (cm)</th><th>t (s)</th><th>Counts</th><th>Rate (/min)</th><th>Corrected</th></tr>'+rows.map(r=>`<tr><td>${r.src?lab(r.src):'(background)'}</td><td>${r.abs?{paper:'paper',al:'Al',pb:'Pb'}[r.abs]:'–'}${r.mag?' + magnet':''}</td><td>${r.d==null?'–':fx(r.d,1)}</td><td>${fx(r.t,0)}</td><td>${r.n}</td><td>${Math.round(r.cpm)}</td><td>${r.src&&S.bkg!=null?Math.round(r.cpm-S.bkg):'–'}</td></tr>`).join(''):'<tr><td class="small">No counts yet. Press START on the scaler.</td></tr>'}
 const near=(a,b,t)=>Math.abs(a-b)<=t;
 function check(run){const c=cur();
@@ -453,7 +453,7 @@ function frame(dt0,now){const rdt=Math.min(.1,Math.max(.004,(now-(frame.last||no
  {const mo=magOn();if(mo!==G.magWas){G.magWas=mo;magNote()}}
  magDraw(now);
  // the side panel
- $('rR').textContent=Math.round(S.rate*60)+' counts/min';const m=mounted();$('rD').textContent=m?fx(dist(),1)+' cm ('+lab(m.userData.id)+')':fx(dist(),1)+' cm (holder empty)';$('rA').textContent=slotted()?ABS[slotted().userData.abs].name:'none';
+ put($('rR'),Math.round(S.rate*60)+' counts/min');const m=mounted();put($('rD'),m?fx(dist(),1)+' cm ('+lab(m.userData.id)+')':fx(dist(),1)+' cm (holder empty)');put($('rA'),slotted()?ABS[slotted().userData.abs].name:'none');
  // reminders
  const out=srcs.filter(s=>!inBox(s)&&!s.userData.mount&&!K.holder(s));if(out.length&&!S.told.out){S.told.out=1;say('A source is lying out of its box. Sources go back into the lead box straight after use.')}}
 

@@ -1,5 +1,6 @@
 /* Makes two files from the solver labs:
-   - ex-catalog.js: the instructions that "Fill from text" (ex-read.js) copies for an AI app
+   - ex-catalog.js: the names of the labs and their kinds of exercise
+   - ex-guide.js: the instructions that "Fill from text" (ex-read.js) copies for an AI app
    - solve-kinds.js: every kind of exercise with its equations, for solver.html (the floating x=? icon in every lab)
    They list every kind of exercise in the solver labs, straight from the lab sources, so they are never out of date.
    Run after any change to the kinds, options or quantities of a solver lab:   node tools/ex_catalog.js
@@ -103,8 +104,9 @@ dir (direction): degrees from east (+x) towards north (+y), such as 130°, or wo
 LABS AND KINDS
 ` + LABS.map(l => `\n===== LAB: ${l.id}   (${l.about}) =====\n` + kinds(l).map(k => describe(l, k)).join('\n')).join('\n') + '\n';
 
-const js = `/* Made by tools/ex_catalog.js from the solver labs. Do not edit: run "node tools/ex_catalog.js" again. */\nwindow.EX_CATALOG = ${JSON.stringify({ labs: LABS.map(l => ({ id: l.id, sub: l.sub || 'phys', page: l.page, en: l.en, ar: l.ar, topic: l.topic, kinds: kinds(l).map(k => [k.id, k.name.en, k.name.ar]) })), text }, null, 1)};\n`, F = ROOT + 'ex-catalog.js';
+const js = `/* Made by tools/ex_catalog.js from the solver labs. Do not edit: run "node tools/ex_catalog.js" again. */\nwindow.EX_CATALOG = ${JSON.stringify({ labs: LABS.map(l => ({ id: l.id, sub: l.sub || 'phys', page: l.page, en: l.en, ar: l.ar, topic: l.topic, kinds: kinds(l).map(k => [k.id, k.name.en, k.name.ar]) })) }, null, 1)};\n`, F = ROOT + 'ex-catalog.js';
+const guide = `/* Made by tools/ex_catalog.js. Do not edit. The instructions for an AI app: loaded only when a teacher asks for them. */\nwindow.EX_GUIDE = ${JSON.stringify(text)};\n`;
 const all = `/* Made by tools/ex_catalog.js from the "YOUR EXERCISE" part of each solver lab and from labsrc/solver/. Do not edit: change labsrc/<lab>/lab.js or labsrc/solver/<topic>.js, then run "node tools/ex_catalog.js". */\nwindow.SOLVE_KINDS = {};\n` + LABS.map(l => `SOLVE_KINDS.${l.id} = function () {\n${source(l).trim()}\nreturn EXK;\n};\n`).join('');
-const FILES = [[F, js], [ROOT + 'solve-kinds.js', all]];
-if (process.argv[2] === '--check') { const old = FILES.filter(f => !fs.existsSync(f[0]) || fs.readFileSync(f[0], 'utf8') !== f[1]).map(f => path.basename(f[0])); console.log(old.length ? old.join(', ') + ' is OLD: run node tools/ex_catalog.js' : 'ex-catalog.js and solve-kinds.js are up to date'); process.exit(old.length ? 1 : 0); }
-FILES.forEach(f => fs.writeFileSync(f[0], f[1])); console.log('wrote ex-catalog.js', js.length, 'and solve-kinds.js', all.length, 'characters,', LABS.map(l => l.id + ' ' + kinds(l).length + ' kinds').join(', '));
+const FILES = [[F, js], [ROOT + 'ex-guide.js', guide], [ROOT + 'solve-kinds.js', all]];
+if (process.argv[2] === '--check') { const old = FILES.filter(f => !fs.existsSync(f[0]) || fs.readFileSync(f[0], 'utf8') !== f[1]).map(f => path.basename(f[0])); console.log(old.length ? old.join(', ') + ' is OLD: run node tools/ex_catalog.js' : 'ex-catalog.js, ex-guide.js and solve-kinds.js are up to date'); process.exit(old.length ? 1 : 0); }
+FILES.forEach(f => fs.writeFileSync(f[0], f[1])); console.log('wrote ex-catalog.js', js.length, 'ex-guide.js', guide.length, 'and solve-kinds.js', all.length, 'characters,', LABS.map(l => l.id + ' ' + kinds(l).length + ' kinds').join(', '));

@@ -1053,8 +1053,8 @@ function createTapBoard(host,cardCtrl,parts){
     if(!b||!r||r.hide){if(b)b.style.display='none';return;}
     b.style.display='';b.style.left=r.x+'px';b.style.top=r.y+'px';
     if(!pt.drag){b.style.width=Math.max(44,r.w||44)+'px';b.style.height=Math.max(44,r.h||44)+'px';}
-    const lb=A?pt.ar:pt.en;b.setAttribute('aria-label',lb);b.title=lb;
-    if(pt.drag&&r.val!=null){b.setAttribute('aria-valuenow',String(r.val));if(r.text)b.setAttribute('aria-valuetext',r.text);}
+    const lb=A?pt.ar:pt.en;if(b.title!==lb){b.setAttribute('aria-label',lb);b.title=lb;}
+    if(pt.drag&&r.val!=null&&b.__val!==r.val+'|'+r.text){b.__val=r.val+'|'+r.text;b.setAttribute('aria-valuenow',String(r.val));if(r.text)b.setAttribute('aria-valuetext',r.text);}
    });
   }
  };

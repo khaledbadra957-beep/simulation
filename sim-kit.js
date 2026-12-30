@@ -111,9 +111,14 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
 
   function el(tag, attrs, html) { var e = document.createElement(tag); if (attrs) for (var k in attrs) { if (k === 'class') e.className = attrs[k]; else e.setAttribute(k, attrs[k]); } if (html != null) e.innerHTML = html; return e; }
   function T(o, L) { return o == null ? '' : typeof o === 'string' ? o : (o[L] || o.en || ''); }
-  function themeColors() { var s = getComputedStyle(document.documentElement), C = {};
+  /* The colours are read once and kept until the page changes its theme: reading them on every frame is slow. */
+  var palette = null;
+  new MutationObserver(function () { palette = null; }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { palette = null; });
+  addEventListener('load', function () { palette = null; });
+  function themeColors() { if (palette) return palette; var s = getComputedStyle(document.documentElement), C = {};
     ['stage', 'surface', 'ink', 'muted', 'line', 'grid', 'accent', 'brass', 'rose', 'ok', 'bad', 'a', 'b', 'hot', 'cold', 'solid', 'liq', 'gas', 'fill'].forEach(function (k) { C[k] = s.getPropertyValue('--' + k).trim(); });
-    var t = document.documentElement.getAttribute('data-theme'); C.dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; return C; }
+    var t = document.documentElement.getAttribute('data-theme'); C.dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; return (palette = C); }
   var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -371,7 +376,7 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
       hi = b.focus || null; partsUI(); if (b.cam && use3d) setCam(b.cam, false); storyUI(); draw(); }
     function readout() { var r = M.readout(state, P, L) || [], h = ''; r.forEach(function (x) { h += '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; });
       if (nowEl.__h !== h) { nowEl.innerHTML = h; nowEl.__h = h; } }
-    function label() { if (updateFullscreen) updateFullscreen(); bPlay.textContent = playing ? UI[L].pause : UI[L].play; bRe.textContent = UI[L].restart; bSnd.textContent = UI[L].sound + ': ' + (snd.on ? UI[L].on : UI[L].off); bGr.textContent = UI[L].graphs + ': ' + (hudOn ? UI[L].on : UI[L].off);
+    function label() { lastRead = 0; if (updateFullscreen) updateFullscreen(); bPlay.textContent = playing ? UI[L].pause : UI[L].play; bRe.textContent = UI[L].restart; bSnd.textContent = UI[L].sound + ': ' + (snd.on ? UI[L].on : UI[L].off); bGr.textContent = UI[L].graphs + ': ' + (hudOn ? UI[L].on : UI[L].off);
       bLang.textContent = UI[L].lang; bLang.setAttribute('lang', L === 'en' ? 'ar' : 'en'); camSeg.setAttribute('aria-label', UI[L].camera);
       var arabic = L === 'ar', names = arabic ? {auto:'تلقائي',simple:'بسيط',full:'كامل'} : {auto:'Auto',simple:'Simple',full:'Full'};
       bQuality.textContent = (arabic ? 'الرسومات: ' : 'Graphics: ') + names[graphicsMode];
@@ -508,13 +513,18 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
       R3.render(S3, C3); }
 
     function visible() { return active && inView && !document.hidden; }
-    function draw(dt) { if (!visible()) return; var colors = themeColors();
+    /* The picture is drawn on every frame. The words and numbers beside it change at most 12 times a second (draw() without a time does both at once).
+       A paused lab that nobody touches is drawn 10 times a second: this saves the battery of a phone. */
+    var READ_MS = 80, REST_MS = 95, lastRead = 0, lastDraw = 0, lastUse = 0;
+    ['pointerdown', 'pointermove', 'wheel', 'keydown', 'input', 'click'].forEach(function (e) { addEventListener(e, function () { lastUse = performance.now(); }, { capture: true, passive: true }); });
+    function draw(dt) { if (!visible()) return; var colors = themeColors(), now = lastDraw = performance.now();
       if (use3d) draw3d(dt || 0, colors); else { var v = fit2d(); ctx2.clearRect(0, 0, v.w, v.h); M.draw2d(ctx2, v, colors, state, P, hi); }
       hud.hidden = !hudOn;
       if (M.hud && hudOn) { var r = scene.getBoundingClientRect(), dd = pixelRatio(simple), hw = Math.round(r.width), hh = Math.round(r.height);
         var pw = Math.round(hw * dd), ph = Math.round(hh * dd);
         if (hud.width !== pw || hud.height !== ph) { hud.width = pw; hud.height = ph; } hctx = hctx || hud.getContext('2d'); var k = viewK(hw, hh); hctx.setTransform(dd * k, 0, 0, dd * k, 0, 0); hctx.clearRect(0, 0, hw / k, hh / k);
         M.hud(hctx, { w: hw / k, h: hh / k, k: k }, colors, state, P, L, hi); }
+      if (dt && now - lastRead < READ_MS) return; lastRead = now;
       var text = M.badge ? iso(M.badge(state, P, L)) : '';
       if (badge.textContent !== text) badge.textContent = text;
       readout(); }
@@ -524,7 +534,9 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
     }
     function loop(t) {
       frameId = 0; if (!visible()) return;
+      if (!last) lastUse = performance.now();
       var ms = last ? t - last : 0, dt = Math.min(.05, ms / 1000); last = t;
+      if (!playing && cam.t >= 1 && performance.now() - lastUse > 1500 && performance.now() - lastDraw < REST_MS) return schedule();
       if (playing) {
         if (!host.classList.contains('sk-expanded') && graphicsMode !== 'full' && (!simple || (use3d && viewChoice !== '3d' && card.hidden))) meter.add(ms);
         M.step(dt, P, state, snd);

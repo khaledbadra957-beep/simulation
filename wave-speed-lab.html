@@ -513,7 +513,9 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
 <script>
 (()=>{
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+/* a colour is read once and kept until the theme changes: the drawing asks for about 20 of them on every frame */
+let cssMem={};const css=v=>cssMem[v]??(cssMem[v]=getComputedStyle(document.documentElement).getPropertyValue(v).trim()),cssNew=()=>{cssMem={}};
+new MutationObserver(cssNew).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',cssNew);addEventListener('load',cssNew);
 const fx=(x,d=2)=>Number(x).toFixed(d);
 const TAU=Math.PI*2, MU=2.5, LEN=8;
 const TENS=[10,22.5,40,62.5,90];           // N  → v = 2, 3, 4, 5, 6 m/s
@@ -683,7 +685,7 @@ function drawLab(){
   x.fillStyle=amber;x.strokeStyle=ink;x.lineWidth=2;rr(x,G.left-34,y0-14,32,28,6);x.fill();x.stroke();x.fillStyle=ink;x.font=`700 16px ${css('--body')}`;x.textAlign='center';x.fillText('⇕',G.left-18,y0+6);
   x.fillStyle=mut;x.font=`700 12px ${css('--body')}`;x.fillText('drag me',G.left-18,G.mid+128)}
  // string + beads
- const strP=()=>{x.beginPath();for(let i=0;i<=S.n;i++){const bx=G.left+i/S.n*LEN*G.px,by=G.mid-S.at(i)*100*G.ys;i?x.lineTo(bx,by):x.moveTo(bx,by)}};x.lineJoin='round';
+ x.lineJoin='round';
  {const j=S.n>>1,segs=S.mu2?[[0,j,ropeOf(S.mu)],[j,S.n,ropeOf(S.mu2)]]:[[0,S.n,ropeOf(S.mu)]];
   const part=(a,b)=>{x.beginPath();for(let i=a;i<=b;i++){const bx=G.left+i/S.n*LEN*G.px,by=G.mid-S.at(i)*100*G.ys;i>a?x.lineTo(bx,by):x.moveTo(bx,by)}};
   for(const [a,b,r] of segs){part(a,b);x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=r.w+1.8;x.stroke();part(a,b);x.strokeStyle=acc;x.lineWidth=r.w;x.stroke();x.save();x.translate(0,-1);part(a,b);x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=1;x.stroke();x.restore()}
@@ -708,7 +710,7 @@ function drawLab(){
  // values overlay
  if(!L1.run){x.fillStyle=mut;x.font=`700 12px ${css('--data')}`;x.textAlign='left';x.fillText('PAUSED',12,20)}
  if(L1.speed<1){x.fillStyle=mut;x.font=`700 12px ${css('--data')}`;x.textAlign='left';x.fillText('SLOW MOTION ×¼',12,L1.run?20:36)}
- $('#sw1t').textContent=fx(L1.sw.t)+' s';
+ const st=fx(L1.sw.t)+' s';if($('#sw1t').textContent!==st)$('#sw1t').textContent=st;
  if(!$('#g1wrap').hidden)drawGraph();
 }
 function drawGraph(){const {x,w,h}=fit(g1);const ink=css('--ink'),mut=css('--muted'),grid=css('--grid'),rose=css('--rose');x.clearRect(0,0,w,h);

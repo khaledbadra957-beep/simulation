@@ -115,7 +115,9 @@
     function hello() { if (get(HELLO) || offer()) return; B.classList.add('wide'); setTimeout(function () { narrow(); put(HELLO, 1); }, 9000); }   // the first time, it says what it is
     hello(); var had = !!offer(); new MutationObserver(function () { var now = !!offer(); if (now === had) return; had = now; if (now) narrow(); else hello(); put1(); }).observe(document.body, { childList: true });
     addEventListener('resize', function () { if (!B.classList.contains('drag')) put1(); });
-    new MutationObserver(function () { words(); put1(); setTimeout(put1, 400); setTimeout(put1, 1500); }).observe(root, { attributes: true, attributeFilter: ['lang', 'dir', 'data-bars-rtl', 'data-screen'] });
+    var was = state(), t1, t2;   // some labs set the same language again and again: only a real change moves the icon
+    function state() { return arabic() + ['lang', 'dir', 'data-bars-rtl', 'data-screen'].map(function (a) { return root.getAttribute(a); }).join('|'); }
+    new MutationObserver(function () { var now = state(); if (now === was) return; was = now; words(); put1(); clearTimeout(t1); clearTimeout(t2); t1 = setTimeout(put1, 400); t2 = setTimeout(put1, 1500); }).observe(root, { attributes: true, attributeFilter: ['lang', 'dir', 'data-bars-rtl', 'data-screen'] });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && D && D.open && D.classList.contains('side') && document.querySelectorAll('dialog[open]').length === 1) close(); });
     return true;
   }
