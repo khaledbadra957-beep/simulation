@@ -288,7 +288,6 @@ const R=8.314e-3;
 
 /* ---------- colours and screens ---------- */
 const root=document.documentElement;
-const isDark=()=>{const t=root.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 let C={};
 function readColors(){const s=getComputedStyle(root);['stage','ink','muted','line','grid','accent','a','b','prod','rose','brass','ok','bad','no2','n2o4','n2o4-line'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim())}
 const retheme=()=>{readColors();if(window.renderRunsNow)renderRunsNow();drawAll()};

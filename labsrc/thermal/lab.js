@@ -25,8 +25,6 @@ function arrow(x,y,u,v,c){
 const part=(key,title,note,fields=[],value='')=>({key,title,note,fields,value});
 const pickShape=(key,shape)=>`<g data-part="${key}" class="target">${shape}</g>`;
 const hitBox=(key,x,y,w,h)=>pickShape(key,bar(x,y,w,h,'transparent',0));
-const hitDisc=(key,x,y,r)=>pickShape(key,disk(x,y,r,'transparent'));
-const hitLine=(key,x,y,u,v,w=36)=>pickShape(key,path(`M${x} ${y}L${u} ${v}`,'transparent',w));
 function drawing(id,s,model){
  const {svg}=model;
  const {frames,hits}=targets(id,s);

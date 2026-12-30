@@ -128,8 +128,6 @@ html.fs-lock,html.fs-lock body{overflow:hidden}
 }
 
 /* the way out of full screen, on the bench itself (a phone has no Esc key) */
-.fs-x{display:none}
-.grid.fs-on .fs-x{display:flex;position:absolute;top:8px;right:8px;z-index:3;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:700 14px/1 var(--body,system-ui);cursor:pointer}
 
 /* ---------- phones ---------- */
 @media (max-width:600px){
@@ -443,18 +441,14 @@ html body .wrap:has(#p-tit.gl-active) > main {grid-area:2/1/3/3;align-self:stret
 html body #p-tit.gl-active {flex:1;min-height:0;overflow:visible;margin:0;background:transparent;border:0;box-shadow:none}
 html body #p-tit.gl-active .gl-layout {height:100%;min-height:0}
 html body .wrap:has(#p-tit.gl-active) > footer {display:none}
-.gl-picker {display:none}
 .gl-adjust .tools {display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:860px){
  html body .wrap:has(#p-tit.gl-active) {padding:4px 8px;gap:4px 8px}
  html body .wrap:has(#p-tit.gl-active) > .mk-home {font-size:13px;min-height:44px}
  html body .wrap:has(#p-tit.gl-active) > main > .tabs {display:none}
  html body .wrap:has(#p-tit.gl-active) header h1 {font-size:17px}
- .gl-picker {display:block;max-width:100%;min-width:44px;min-height:44px;padding:4px;color:var(--ink);background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-ctl);font:700 14px var(--body)}
 
  .gl-tools {flex-wrap:nowrap} .gl-layout .gl-tools [data-gl]{padding-inline:9px} html body .wrap:has(#p-tit.gl-active) header{flex-wrap:nowrap}
- html body .wrap:has(#p-tit.gl-active) header .gl-picker{flex:0 0 95px}
- html body .wrap:has(#p-tit .gl-layout[lang="ar"]) header .gl-picker{direction:rtl;font-family:var(--arabic);line-height:1.65}
  #p-tit .gl-transport .transport {display:flex;flex-wrap:wrap;gap:4px}
  #p-tit .gl-transport .flabel {display:none}
  #p-tit .gl-transport .readouts div {display:flex;gap:5px;align-items:baseline}
@@ -770,8 +764,7 @@ html body :is(.lf-enter,.lf-tools .btn,.fs-controls){
  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:6px 12px;
  border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer;font:700 15px/1.3 var(--body,system-ui)}
 html body .lf-enter{position:absolute;z-index:4;top:8px;inset-inline-start:8px;color:var(--accent);box-shadow:var(--sh-card)}
-html body .lf-tools .lf-controls{margin-inline-start:auto}
-html body :is(.lf-tools .lf-controls,.fs-controls)[aria-expanded=true]{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}
+html body .fs-controls.fs-controls[aria-expanded=true]{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}
 html body :is(.lf-enter,.lf-tools .btn,.fs-controls):focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}
 html body .lab-wide:not([hidden]){
  display:grid!important;grid-template-columns:minmax(0,1fr) clamp(310px,26vw,380px);grid-template-rows:auto minmax(0,1fr);
@@ -791,7 +784,7 @@ html body .lab-wide :is(.play,.scene,.exp-stage,.bench3d,#vp,#o3dHost){
 html body .lab-wide .transport{display:flex;flex-flow:row wrap;flex:none;align-items:center;gap:6px;margin:0;max-height:22dvh;overflow:auto}
 html body .lab-wide .transport :is(.related,a),html body .lab-wide .panel>.lg-help{display:none}
 html body .lab-wide:not([hidden]).lf-clean{grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "stage"}
-html body .lab-wide.lf-clean :is(.panel,.side,.summary,.meters,.transport,.o3d-controls,.o3dkey,.book,.scope-wrap,.stage-top,.hint3,.legend3,.guided,#pr-desk,#pr-status,#pr-sheet,.scene h2,.exp-stage>.apparatus){display:none!important}
+html body .lab-wide.lf-clean :is(.panel,.side,.summary,.meters,.transport,.o3d-controls,.o3dkey,.book,.scope-wrap,.hint3,.legend3,.guided,#pr-desk,#pr-status,#pr-sheet,.scene h2,.exp-stage>.apparatus){display:none!important}
 html body .lab-wide.lf-clean .exp-stage .exp-model{flex:1 1 auto;width:100%}
 html body .lab-wide .transport button,html body .lab-wide .panel :is(button,input[type=range]){min-height:44px}
 @media(max-width:760px) and (orientation:portrait){
@@ -816,7 +809,6 @@ html body .lab-wide .transport button,html body .lab-wide .panel :is(button,inpu
 /* Panels which live outside the standard story layout. */
 html body #p-three.lab-wide .scene>#three{position:absolute;inset:0;width:100%;height:100%}
 .o3dwrap{position:relative}
-html body #shell .sacts .lf-enter{position:static}
 html body #shell:has(.vp.s2d) .lf-enter,html body .o3dwrap:not(:has(#o3dHost canvas)) .lf-enter,html body .lf-enter[hidden]{display:none!important}
 html body #shell.lab-wide>.stage{display:flex;flex-direction:column}
 html body #shell.lab-wide>.stage>.vp{flex:1 1 auto;margin:0}
@@ -845,7 +837,6 @@ html body #p-practical.lab-wide.lf-clean .pr-work{display:none}
 @media(max-width:760px) and (orientation:portrait){
  html body #p-practical.lab-wide:not([hidden],.lf-clean){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1.25fr) minmax(0,1fr)}
  html body #shell.lab-wide>.stage .caption{display:none}
- html body #shell.lab-wide>.stage .stage-top{padding:4px;justify-content:center}
 
 }
 

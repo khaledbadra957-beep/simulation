@@ -397,7 +397,6 @@ const fx=(x,d=2)=>Number(x).toFixed(d);
 const dpE=(...v)=>v.some(e=>Math.abs(Math.round(e*1000)%10)>0)?3:2;// book values like −0.447 keep 3 decimals
 const fE=e=>fx(e,dpE(e)),fD=(k,a)=>fx(k-a,dpE(k,a));
 const sup=s=>String(s).split('').map(c=>({'0':'⁰','1':'¹','2':'²','3':'³','+':'⁺','-':'⁻'})[c]||c).join('');
-const subN=n=>String(n).split('').map(d=>'₀₁₂₃₄₅₆₇₈₉'[+d]).join('');
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 
 /* ---------- theme, tabs, full screen ---------- */
@@ -545,7 +544,6 @@ function bridgePt(s){// s 0 → left leg bottom, 1 → right leg bottom, round b
  if(d<top)return [BR.L+r+d,BR.top];d-=top;
  if(d<arc){const a=-Math.PI/2+d/r;return [BR.R-r+r*Math.cos(a),BR.top+r+r*Math.sin(a)]}d-=arc;
  return [BR.R,BR.top+r+d]}
-function ePath(){const a=cell.an==='R'?'R':'L',k=a==='L'?'R':'L';const top=140,yW=72;return [[EX[a],LIQ+60],[EX[a],top],[EX[a],yW],[500,yW],[EX[k],yW],[EX[k],top],[EX[k],LIQ+60]]}
 function along(pts,f){let L=0;const seg=[];for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(l);L+=l}let d=f*L;for(let i=0;i<seg.length;i++){if(d<=seg[i]){const u=d/seg[i];return [pts[i][0]+(pts[i+1][0]-pts[i][0])*u,pts[i][1]+(pts[i+1][1]-pts[i][1])*u]}d-=seg[i]}return pts[pts.length-1]}
 
 function stepParticles(dt){const flow=cell.I>0&&cell.dev!=='volt';const rate=flow?cell.I/0.14:0;
