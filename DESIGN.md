@@ -134,10 +134,25 @@ The **Present** button in the top bar (from 1200 px wide) and Guide > For teache
 
 ## 7 · Homepage
 
-- One filter row: search · Grade (All, 7, 10, 11, 12) · Physics / Chemistry.
-- A grade picked → labs in **textbook order** (Module, Lesson). All grades → about six topic groups.
-- **One card per experiment**: real screenshot, title, grade tag. A camera version is a small "Also with camera" link on the same card.
+- One filter row: search, the grade ruler (All, 7 to 12), Physics / Chemistry.
+- A grade picked → labs in **textbook order** (Module, Lesson). All grades → about ten topic groups.
+- **One row per experiment**: real picture, title, grade. A camera version is a small "Also with camera" link in the same row.
 - No SIM numbers, no cut-off descriptions.
+- The first screen is a working experiment (`home-ride.js`), with the numbers of the Roller Coaster lab.
+
+## 7b · The Yellow bench look (Mr Khaled's choice, 30 December 2026)
+
+One real piece of apparatus, free on a strong flat colour. Very large words. Rulers and ink rules do the work of boxes.
+
+- **Join a page:** put the class `look-bench` on `<html>` and load Rubik (`family=Rubik:wght@400..900`). For a built lab, write `"look": "bench"` in `meta.json`. Pages without the class do not change. The rules are at the end of `site.css`.
+- **Colour:** yellow `--brand`, ink `--ink`, white. Yellow means "chosen" or "read this". Light mode: ink on yellow. Dark mode: yellow on ink. Never yellow words on white.
+- **Colours with a meaning** stay for the science: kinetic energy blue `--kinetic`, potential energy green `--potential`, thermal energy red. The same on the homepage and in the lab.
+- **Type:** one family, Rubik (it has Arabic letters). Titles 800, words 400 to 600, readings 700.
+- **Buttons:** one solid button for each group. The others are plain words. The chosen one is yellow.
+- **Sliders** look like rulers.
+- **Not in this look:** rounded cards, pills, shadows, small labels over titles, 01 / 02 / 03, coloured side stripes, little line icons as decoration, gradients.
+- **Pictures** in `img/home/` come from our own labs.
+- Now on: the homepage and the Roller Coaster lab.
 
 ## 8 · Before publishing any change
 

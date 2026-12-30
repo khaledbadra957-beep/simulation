@@ -16,6 +16,11 @@ head = head.replace('Electrons and Periodic Trends · Mr Khaled', m['title'] + '
 head = head.replace('electrons-lab.html', m['file']).replace('og/electrons-lab.jpg', 'og/%s.jpg' % stem)
 head = head.replace('Electrons and Periodic Trends: a picture of the lab', m['title'] + ': a picture of the lab')
 head = re.sub(r'/\* Same lab-bench layout[^*]*\*/', '/* Same lab-bench layout as the other labs. */', head)
+# "look": "bench" in meta.json: the Yellow bench look (site.css), with its one font
+if m.get('look') == 'bench':
+    head = head.replace('<html lang="en" class="stage-ui">', '<html lang="en" class="stage-ui look-bench">')
+    head = re.sub(r'family=Atkinson[^"\']*?&display=swap', 'family=Rubik:wght@400..900&display=swap', head)
+    assert 'stage-ui look-bench' in head and 'Rubik' in head
 assert 'Electrons' not in head, 'leftover title'
 css = open(os.path.join(D, 'style.css'), encoding='utf-8').read()
 body = open(os.path.join(D, 'body.html'), encoding='utf-8').read()
