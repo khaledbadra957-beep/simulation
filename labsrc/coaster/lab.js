@@ -40,7 +40,7 @@ const RC={
    x.fillStyle=C.ink;x.textAlign='center';x.fillText(b[0],bx+bw/2-2,y0+Hh+28);
    x.font='600 11px '+mono;x.fillStyle=C.muted;x.fillText((b[1]/1000).toFixed(0),bx+bw/2-2,y0+Hh+41)});
   x.textAlign='right';x.fillStyle=C.muted;x.font='600 10px '+mono;x.fillText('kJ',x0+W-6,y0+12);
-  x.textAlign='left';x.font='700 '+(sm?13:15)+'px '+mono;x.fillStyle=C.ink;const tx=x0+W+10;x.fillText(Math.abs(S.v).toFixed(1)+' m/s',tx,y0+18);x.fillText(e.h.toFixed(1)+' m',tx,y0+37);x.restore()},
+  x.textAlign='left';x.font='700 '+(sm?13:15)+'px '+mono;x.fillStyle=C.ink;const tx=x0+W+14,q1=Math.abs(S.v).toFixed(1)+' m/s',q2=e.h.toFixed(1)+' m';x.globalAlpha=.85;x.fillStyle=C.surface||'#fff';x.beginPath();const pw=Math.max(x.measureText(q1).width,x.measureText(q2).width)+16;x.roundRect?x.roundRect(tx-8,y0,pw,46,10):x.rect(tx-8,y0,pw,46);x.fill();x.globalAlpha=1;x.fillStyle=C.ink;x.fillText(q1,tx,y0+18);x.fillText(q2,tx,y0+37);x.restore()},
  draw2d(x,V,C,S,P,hi){const T=S.T,pad=20,sc=Math.min((V.w-2*pad)/XEND,(V.h-200)/34),ox=pad,oy=V.h-40,X=v=>ox+v*sc,Y=v=>oy-v*sc;
   x.fillStyle=alpha2(C.ink,.06);x.fillRect(0,oy,V.w,V.h-oy);
   x.strokeStyle=hi==='ref'?C.accent:alpha2(C.prod||'#1E8A55',.7);x.setLineDash([6,5]);x.lineWidth=hi==='ref'?3:1.5;x.beginPath();x.moveTo(X(0),Y(P.ref));x.lineTo(X(XEND),Y(P.ref));x.stroke();x.setLineDash([]);

@@ -190,7 +190,7 @@ function drawCC(){const c=$('#cc');if(!c.offsetParent)return;const {x:X,w,h}=fit
   X.fillStyle=col;X.beginPath();X.arc(sxx(T1),y0,7,0,7);X.fill();
   txtD(X,`${mns(fx(T1,2))} °C`,sxx(T1),y0-12,col,16,'center','alphabetic',700,'"IBM Plex Mono",monospace','ltr');
   if(d>0.01){X.strokeStyle=col;X.lineWidth=3;X.beginPath();X.moveTo(sxx(T0),y0+34);X.lineTo(sxx(T1),y0+34);X.stroke();txtD(X,`Δ = ${fx(d,2)} °C`,(sxx(T0)+sxx(T1))/2,y0+50,col,12,'center','alphabetic',700,'"IBM Plex Mono",monospace','ltr')}};
- const x0=wide?bx+bw+50:30,ww=wide?w-x0-30:w-60,yb=wide?by+bh*.62+40:h-(low?52:58),ya=wide?by+90:yb-(low?98:104);
+ const x0=wide?bx+bw+50:30,ww=wide?w-x0-30:w-60,flat=wide&&h<344,/* a phone held sideways */yb=flat?h-58:wide?by+bh*.62+40:h-(low?52:58),ya=flat?54+(h-228)*.3:wide?by+90:yb-(low?98:104);
  scale(x0,ya,ww,tr('Freezing point','درجة التجمّد'),s[1],s[1]-s[3]*pm,C.solid,-1);
  const spanB=Math.max(3,s[4]*9*1.1);const sb=(x0_,y0,ww_)=>{const T0=s[2],T1=s[2]+s[4]*pm,lo=T0-spanB*.12,hi=T0+spanB,sxx=T=>x0_+(T-lo)/(hi-lo)*ww_;
   txtD(X,tr('Boiling point','درجة الغليان'),ar()?x0_+ww_:x0_,y0-34,C.ink,15,ar()?'right':'left','alphabetic',700,ar()?AR_FONT:'"IBM Plex Sans",sans-serif',ar()?'rtl':'ltr',ww_);
@@ -201,7 +201,7 @@ function drawCC(){const c=$('#cc');if(!c.offsetParent)return;const {x:X,w,h}=fit
   txtD(X,`${fx(T1,2)} °C`,sxx(T1),y0-12,C.hot,16,'center','alphabetic',700,'"IBM Plex Mono",monospace','ltr');
   if(T1-T0>0.01){X.strokeStyle=C.hot;X.lineWidth=3;X.beginPath();X.moveTo(sxx(T0),y0+34);X.lineTo(sxx(T1),y0+34);X.stroke();txtD(X,`Δ = ${fx(T1-T0,2)} °C`,(sxx(T0)+sxx(T1))/2,y0+50,C.hot,12,'center','alphabetic',700,'"IBM Plex Mono",monospace','ltr')}};
  sb(x0,yb,ww);
- if(wide){const ky=by+bh-6;
+ if(wide){const ky=flat?h-16:by+bh-6,x0=flat?bx+(ar()?40:0):bx+bw+50;
   X.fillStyle=alpha(C.fill,.55);X.beginPath();X.arc(x0+6,ky,4,0,7);X.fill();
   txtD(X,tr('solvent','مذيب'),x0+16,ky+4,C.muted,11,'left','alphabetic',500,ar()?AR_FONT:'"IBM Plex Mono",monospace',ar()?'rtl':'ltr');
   if(i===1){X.fillStyle=C.brass;X.beginPath();X.arc(x0+86,ky,6,0,7);X.fill();txtD(X,tr('sugar molecule','جزيء سكر'),x0+96,ky+4,C.muted,11,'left','alphabetic',500,ar()?AR_FONT:'"IBM Plex Mono",monospace',ar()?'rtl':'ltr')}

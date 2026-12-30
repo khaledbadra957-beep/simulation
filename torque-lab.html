@@ -376,13 +376,18 @@ const D={F:40,r:.8,th:90,ang:0,anim:null};
 const HX=170,HY=330,LEN=340; // hinge position, door length in px for 1.0 m (door 0.9 m wide)
 const PXM=LEN/1.0;
 function arrowHead(g,x1,y1,x2,y2,col,w){const a=Math.atan2(y2-y1,x2-x1),h=14+w;el('path',{d:`M${x2},${y2} L${x2-h*Math.cos(a-0.4)},${y2-h*Math.sin(a-0.4)} L${x2-h*Math.cos(a+0.4)},${y2-h*Math.sin(a+0.4)}Z`,fill:col},g)}
-function drawDoor(){
+/* the labels of the door never lie on each other: the first in the list stays, a later one steps aside. They keep off the lines too, when there is room, and stay inside the drawing. L = [[text, [dx,dy], …]], steps in label widths and heights */
+function apart(s,L,lines){const P=[],Q=[],m=s.getScreenCTM(),R=s.getBoundingClientRect(),V=m?{l:(R.left-m.e)/m.a+4,r:(R.right-m.e)/m.a-4,u:(R.top-m.f)/m.d+4,d:(R.bottom-m.f)/m.d-4}:{l:-1e9,r:1e9,u:-1e9,d:1e9};(lines||[]).forEach(([x1,y1,x2,y2,w])=>{const n=Math.max(1,Math.ceil(Math.hypot(x2-x1,y2-y1)/8));for(let i=0;i<=n;i++){const x=x1+(x2-x1)*i/n,y=y1+(y2-y1)*i/n;Q.push({l:x-w,r:x+w,u:y-w,d:y+w})}});
+ L.forEach(([e,...dir])=>{if(!e)return;const b=e.getBBox(),box=(dx,dy)=>({l:b.x+dx-3,r:b.x+b.width+dx+3,u:b.y+b.height*.16+dy,d:b.y+b.height*.84+dy}),over=(A,q)=>A.reduce((n,p)=>n+Math.max(0,Math.min(p.r,q.r)-Math.max(p.l,q.l))*Math.max(0,Math.min(p.d,q.d)-Math.max(p.u,q.u)),0),hit=q=>8*over(P,q)+over(Q,q)+40*(Math.max(0,V.l-q.l)+Math.max(0,q.r-V.r)+Math.max(0,V.u-q.u)+Math.max(0,q.d-V.d));
+ let best=[0,0],low=hit(box(0,0));for(let k=1;k<=8&&low>0;k++)for(const [dx,dy] of dir){const o=[dx*k*b.width*.35,dy*k*b.height*.5],h=hit(box(...o));if(h<low){low=h;best=o;if(!h)break}}
+ P.push(box(...best));if(best[0]||best[1])e.setAttribute('transform',`translate(${best[0]} ${best[1]})`)})}
+function drawDoor(){let tW,tL,tF,tA,foot;
  const s=$('#doorSvg');begin(s,[0,0,800,500],[76,30,560,480]);const grid=css('--muted'),ink=css('--ink'),muted=css('--muted');el('rect',{...WIDE,y:-1600,height:3600,fill:'url(#doorSvgF)'},s);
  for(let x=-400;x<=1200;x+=40)el('line',{x1:x,y1:-400,x2:x,y2:900,stroke:ink,'stroke-opacity':.06,'stroke-width':1},s);
  for(let y=-400;y<=900;y+=40)el('line',{x1:-400,y1:y,x2:1200,y2:y,stroke:ink,'stroke-opacity':.06,'stroke-width':1},s);
  // wall
  el('rect',{x:-1600,y:HY+12,width:HX-14+1600,height:26,fill:'url(#doorSvgH)',stroke:'rgba(0,0,0,.3)'},s);el('rect',{x:HX+0.9*PXM+20,y:HY+12,width:1600,height:26,fill:'url(#doorSvgH)',stroke:'rgba(0,0,0,.3)'},s);el('rect',{x:HX-14,y:HY+12,width:0.9*PXM+34,height:26,fill:'url(#doorSvgH)',opacity:.35},s);
- el('text',{x:phone()?92:24,y:HY+56,fill:muted,'font-family':arF(),'font-size':14},s).textContent=tr('wall','جدار');
+ tW=el('text',{x:phone()?92:24,y:HY+56,fill:muted,'font-family':arF(),'font-size':14},s);tW.textContent=tr('wall','جدار');
  // door swing arc
  el('path',{d:`M${HX+0.9*PXM},${HY} A${0.9*PXM},${0.9*PXM} 0 0 0 ${HX},${HY-0.9*PXM}`,fill:'none',stroke:grid,'stroke-width':2,'stroke-dasharray':'6 6'},s);
  const a=-D.ang*Math.PI/180; // door angle (opens upward = counter-clockwise on screen)
@@ -393,7 +398,8 @@ function drawDoor(){
  for(let i=1;i<=9;i++){el('line',{x1:HX+i*0.1*PXM,y1:HY+9,x2:HX+i*0.1*PXM,y2:HY+(i%5?14:20),stroke:css('--wood-dark'),'stroke-width':2},g)}
  // hinge
  el('rect',{x:HX-4,y:HY-14,width:26,height:28,rx:2,fill:'url(#doorSvgS)',stroke:'rgba(0,0,0,.4)'},s);el('circle',{cx:HX,cy:HY,r:11,fill:'url(#doorSvgK)',stroke:'rgba(0,0,0,.5)','stroke-width':1.5},s);el('circle',{cx:HX,cy:HY,r:3,fill:ink},s);
- el('text',{x:HX-36,y:HY-22,fill:muted,'font-family':arF(),'font-size':14,'font-weight':700},s).textContent=tr('hinge (axis)',phone()?'المفصلة':RLI('المفصلة (المحور)'));
+ const ht=el('text',{y:HY-22,'text-anchor':'middle',fill:muted,'font-family':arF(),'font-size':14,'font-weight':700},s);ht.textContent=tr('hinge (axis)',phone()?'المفصلة':RLI('المفصلة (المحور)'));
+ {const w=ht.getComputedTextLength()/2,m=s.getScreenCTM(),left=m?(s.getBoundingClientRect().left-m.e)/m.a:0;ht.setAttribute('x',Math.max(HX-14-w,left+10+w))} // left of the hinge, away from r
  // force application point in world coords
  const px=HX+D.r*PXM*Math.cos(a),py=HY+D.r*PXM*Math.sin(a);
  // force direction: angle th measured from the door (pointing outward along door) rotating toward "opening" side
@@ -405,23 +411,24 @@ function drawDoor(){
  const L=D.r*Math.sin(th);
  el('line',{x1:px-fx*900,y1:py-fy*900,x2:px+fx*900,y2:py+fy*900,stroke:css('--force'),'stroke-width':1.5,'stroke-dasharray':'4 7',opacity:.55},s);
  if(Math.abs(L)>0.004){// foot of perpendicular from hinge to line of action
-  const t=((HX-px)*fx+(HY-py)*fy);const qx=px+fx*t,qy=py+fy*t;
+  const t=((HX-px)*fx+(HY-py)*fy);const qx=px+fx*t,qy=py+fy*t;foot=[HX,HY,qx,qy,3];
   el('line',{x1:HX,y1:HY,x2:qx,y2:qy,stroke:css('--arm'),'stroke-width':3.5,'stroke-dasharray':'9 6'},s);
   // right-angle mark
   const ux=(HX-qx),uy=(HY-qy),ul=Math.hypot(ux,uy)||1;const k=12;
   el('path',{d:`M${qx+ux/ul*k},${qy+uy/ul*k} L${qx+ux/ul*k+fx*k},${qy+uy/ul*k+fy*k} L${qx+fx*k},${qy+fy*k}`,fill:'none',stroke:css('--arm'),'stroke-width':2},s);
   // label on the far side of the arm from the r label, so the two never sit on top of each other (θ = 90°)
-  const lx=(HX+qx)/2,ly=(HY+qy)/2,adx=qx-HX,ady=qy-HY,adl=Math.hypot(adx,ady)||1,nx=ady/adl,ny=-adx/adl;el('text',{x:lx-nx*32,y:ly-ny*32+5,'text-anchor':'middle',fill:css('--arm'),'font-family':'IBM Plex Mono','font-size':15,'font-weight':600},s).textContent=`L = ${f1(Math.abs(L))} m`;
+  const lx=(HX+qx)/2,ly=(HY+qy)/2,adx=qx-HX,ady=qy-HY,adl=Math.hypot(adx,ady)||1,nx=ady/adl,ny=-adx/adl;tL=el('text',{x:lx-nx*32,y:ly-ny*32+5,'text-anchor':'middle',fill:css('--arm'),'font-family':'IBM Plex Mono','font-size':15,'font-weight':600},s);tL.textContent=`L = ${f1(Math.abs(L))} m`;
  }
  if(D.F>0){el('line',{x1:sx,y1:sy,x2:px,y2:py,stroke:css('--force'),'stroke-width':6,'stroke-linecap':'round'},s);arrowHead(s,sx,sy,px,py,css('--force'),3);
-  el('text',{x:sx+(sx<px?-70:8),y:sy-8,fill:css('--force'),'font-family':'IBM Plex Mono','font-size':16,'font-weight':600},s).textContent=`F = ${D.F} N`}
+  tF=el('text',{x:sx+(sx<px?-70:8),y:sy-8,fill:css('--force'),'font-family':'IBM Plex Mono','font-size':16,'font-weight':600},s);tF.textContent=`F = ${D.F} N`}
  el('circle',{cx:px,cy:py,r:6,fill:css('--force')},s);
  // r label along door
- el('text',{x:HX+D.r*PXM/2*Math.cos(a)+26*Math.sin(a)-24,y:HY+D.r*PXM/2*Math.sin(a)-26*Math.cos(a),fill:muted,'font-family':'IBM Plex Mono','font-size':14},s).textContent=`r = ${f1(D.r)} m`;
+ const tR=el('text',{x:HX+D.r*PXM/2*Math.cos(a)+26*Math.sin(a)-24,y:HY+D.r*PXM/2*Math.sin(a)-26*Math.cos(a),fill:muted,'font-family':'IBM Plex Mono','font-size':14},s);tR.textContent=`r = ${f1(D.r)} m`;
  // angle arc
  if(D.F>0&&D.th>2&&D.th<178){const R=36;const a0=a,a1=a-th;el('path',{d:`M${px+R*Math.cos(a0)},${py+R*Math.sin(a0)} A${R},${R} 0 0 0 ${px+R*Math.cos(a1)},${py+R*Math.sin(a1)}`,fill:'none',stroke:ink,'stroke-width':2},s);
-  el('text',{x:px+(R+12)*Math.cos(a-th/2)-8,y:py+(R+12)*Math.sin(a-th/2)+5,fill:ink,'font-family':'IBM Plex Mono','font-size':14},s).textContent=`${D.th}°`}
-}
+  tA=el('text',{x:px+(R+12)*Math.cos(a-th/2)-8,y:py+(R+12)*Math.sin(a-th/2)+5,fill:ink,'font-family':'IBM Plex Mono','font-size':14},s);tA.textContent=`${D.th}°`}
+ const door=[HX,HY,HX+.9*PXM*Math.cos(a),HY+.9*PXM*Math.sin(a),9],D8=[[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1]];
+ apart(s,[[tA],[ht],[tF,...D8],[tR,[0,-1],[1,0],[1,-1],[-1,-1]],[tL,...D8],[tW,[-1,0],[0,1]]],[door,...(D.F>0?[[sx,sy,px,py,5]]:[]),...(foot?[foot]:[])])}
 function doorRead(){
  const L=D.r*Math.sin(D.th*Math.PI/180),tau=D.F*L;
  $('#oF').textContent=D.F+' N';$('#oR').textContent=f1(D.r)+' m';$('#oT').textContent=D.th+'°';
