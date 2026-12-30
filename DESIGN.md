@@ -140,15 +140,16 @@ The **Present** button in the top bar (from 1200 px wide) and Guide > For teache
 - No SIM numbers, no cut-off descriptions.
 - The first screen is a working experiment (`home-ride.js`), with the numbers of the Roller Coaster lab.
 
-## 7b · The Yellow bench look (Mr Khaled's choice, 30 December 2026)
+## 7b · The School board look (Mr Khaled, 30 December 2026)
 
 One real piece of apparatus, free on a flat colour. Very large words. Rulers and ink rules do the work of boxes.
 
 - **Join a page:** put the class `look-bench` on `<html>` and load Rubik (`family=Rubik:wght@400..900`). For a built lab, write `"look": "bench"` in `meta.json`. Pages without the class do not change. The rules are at the end of `site.css`.
-- **Colour:** yellow `--brand`, ink `--ink`, white. **Little yellow (Mr Khaled, 30 December 2026):** only behind the experiment on the homepage, on the chosen button and under the pointer. Titles, bars, story boxes and the footer are white in light mode and ink in dark mode. Never yellow words on white.
+- **Colour:** white, ink, and one dark green school board (`--ride`, `--band`) behind the experiment and the lab room. **No yellow** (Mr Khaled, 30 December 2026).
+- **Every grade has its colour**, `--g7` to `--g12`: the colours of universal indicator at pH 7 to pH 12, green to violet (the exact colours differ a little between makers). They show on the grade ruler, as a small square beside the grade, and on the chosen button in a lab (`data-g` on `<html>`, from the grade in `meta.json`). Always write the grade too: colour alone is not enough.
 - **Colours with a meaning** stay for the science: kinetic energy blue `--kinetic`, potential energy green `--potential`, thermal energy red. The same on the homepage and in the lab.
 - **Type:** one family, Rubik (it has Arabic letters). Titles 800, words 400 to 600, readings 700.
-- **Buttons:** one solid button for each group. The others are plain words. The chosen one is yellow.
+- **Buttons:** one solid button for each group. The others are plain words. The chosen one has the colour of the grade.
 - **Sliders** look like rulers.
 - **Not in this look:** rounded cards, pills, shadows, small labels over titles, 01 / 02 / 03, coloured side stripes, little line icons as decoration, gradients.
 - **Pictures** in `img/home/` come from our own labs.

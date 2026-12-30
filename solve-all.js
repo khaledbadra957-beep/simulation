@@ -64,7 +64,7 @@
     B.style.top = Math.max(L[0], Math.min(L[1], y)) + 'px'; var x = small() ? '8px' : '16px'; B.style.left = left ? x : 'auto'; B.style.right = left ? 'auto' : x;
     inBar(!s);
   }
-  /* Yellow bench look, wide screen, not moved yet: the icon waits in the bar below, beside Reset, where it covers nothing. Dragging it works as before. */
+  /* School board look, wide screen, not moved yet: the icon waits in the bar below, beside Reset, where it covers nothing. Dragging it works as before. */
   function inBar(fresh) {
     var r = document.querySelector('.lg-nav .btn-reset'), t = document.querySelector('.lg-nav .scr'), ok = fresh && !small() && root.classList.contains('look-bench') && r && t; B.classList.remove('in-bar'); if (!ok) return;
     r = r.getBoundingClientRect(); t = t.getBoundingClientRect(); var rtl = r.left < t.left; if ((rtl ? t.left - r.right : r.left - t.right) < 84) return;

@@ -960,41 +960,55 @@ html.stage-ui body .opts .btn{line-height:1.3;padding-block:8px}
 }
 @media (min-width:1700px){html.lg-present{--panel-w:400px}}
 
-/* ---------- Yellow bench: the look chosen by Mr Khaled on 30 December 2026 ----------
-   A page joins with <html class="look-bench"> and the Rubik font link. One strong yellow, ink, white; rulers and scales as the layout;
+/* ---------- School board: the new look (Mr Khaled, 30 December 2026: not yellow) ----------
+   A page joins with <html class="look-bench"> and the Rubik font link. White, ink and a dark green school board; the other colours mean something: the grade, an energy. Rulers and scales as the layout;
    real apparatus standing free, never inside a card. Square corners, no soft shadows. Rubik has Latin and Arabic letters. */
 @font-face{font-family:"Rubik Fallback";font-weight:100 599;src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Helvetica"),local("Roboto");size-adjust:104%;ascent-override:89.9%;descent-override:24%;line-gap-override:0%;unicode-range:U+0-2FF,U+2000-22FF}
 @font-face{font-family:"Rubik Fallback";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Helvetica Bold"),local("Roboto Bold");size-adjust:105%;ascent-override:89%;descent-override:23.8%;line-gap-override:0%;unicode-range:U+0-2FF,U+2000-22FF}
 :root.look-bench{
-  --brand:#FFD42A; --brand-ink:#111111; --band:#111111; --band-ink:#FFFFFF;
-  --hero:#FFFFFF; --hero-ink:#111111; --ride:#FFD42A; --ride-ink:#111111;
-  --bg-page:#FFFFFF; --bg-surface:#FFFFFF; --bg-subtle:#F3F2EC; --bg-scrim:rgba(17,17,17,.62);
-  --text-primary:#111111; --text-secondary:#55534B; --border-subtle:#D8D6CC; --border-strong:#111111;
-  --accent-primary:#111111; --accent-primary-hover:#333333; --accent-on-primary:#FFFFFF; --accent-soft:#FFEFA8;
-  --focus:#1649B8; --stage:#FFFFFF; --grid:#E6E4DA; --sh-card:none; --sh-dialog:0 0 0 2px #111111;
+  /* the grades 7 to 12 have the colours of universal indicator at pH 7 to 12 */
+  --g7:#28823E; --g8:#0A7D71; --g9:#0B779E; --g10:#256BD2; --g11:#5A5ED9; --g12:#8C46C2; --g-ink:#FFFFFF;
+  --brand:var(--g8); --brand-ink:var(--g-ink); --band:#0E3F3A; --band-ink:#FFFFFF;
+  --hero:#FFFFFF; --hero-ink:#111111; --ride:#0E3F3A; --ride-ink:#F3F7F5;
+  --bg-page:#FFFFFF; --bg-surface:#FFFFFF; --bg-subtle:#EEF3F1; --bg-scrim:rgba(17,17,17,.62);
+  --text-primary:#111111; --text-secondary:#4B5654; --border-subtle:#D2DAD7; --border-strong:#111111;
+  --accent-primary:#111111; --accent-primary-hover:#333333; --accent-on-primary:#FFFFFF; --accent-soft:#DDEBE7;
+  --focus:#1649B8; --stage:#FFFFFF; --grid:#E0E7E4; --sh-card:none; --sh-dialog:0 0 0 2px #111111;
   --kinetic:#1649B8; --potential:#0E6B3C; --total:#111111;
   --display:"Rubik","Rubik Fallback",system-ui,sans-serif; --body:"Rubik","Rubik Fallback",system-ui,sans-serif; --arabic:"Rubik",Tahoma,"Segoe UI",system-ui,sans-serif;
   --r-card:4px; --r-ctl:4px; --r-dialog:4px;
 }
 @media (prefers-color-scheme:dark){:root.look-bench:not([data-theme="light"]){
-  --band:#24231F; --band-ink:#F7F5EC; --hero:#111111; --hero-ink:#F7F5EC; --ride:#1C1B18; --ride-ink:#F7F5EC;
-  --bg-page:#111111; --bg-surface:#1B1B19; --bg-subtle:#242420; --bg-scrim:rgba(0,0,0,.78);
-  --text-primary:#F7F5EC; --text-secondary:#BDBAAC; --border-subtle:#3B3A34; --border-strong:#8F8C7E;
-  --accent-primary:#F7F5EC; --accent-primary-hover:#FFFFFF; --accent-on-primary:#111111; --accent-soft:#34332D;
-  --focus:#8DB4FF; --stage:#161614; --grid:#26261F; --sh-dialog:0 0 0 2px #8F8C7E;
-  --kinetic:#6EA0FF; --potential:#4ACB8A; --total:#F7F5EC;
+  --g7:#74CC82; --g8:#52C7B4; --g9:#5CC0E0; --g10:#85B4FF; --g11:#A9ABFF; --g12:#CBA1F2; --g-ink:#101413;
+  --band:#123832; --band-ink:#F3F7F5; --hero:#101413; --hero-ink:#F3F7F5; --ride:#123832; --ride-ink:#F3F7F5;
+  --bg-page:#101413; --bg-surface:#181D1C; --bg-subtle:#212827; --bg-scrim:rgba(0,0,0,.78);
+  --text-primary:#F3F7F5; --text-secondary:#B3BDBA; --border-subtle:#35403D; --border-strong:#84918D;
+  --accent-primary:#F3F7F5; --accent-primary-hover:#FFFFFF; --accent-on-primary:#101413; --accent-soft:#2A3432;
+  --focus:#8DB4FF; --stage:#141918; --grid:#232B29; --sh-dialog:0 0 0 2px #84918D;
+  --kinetic:#6EA0FF; --potential:#4ACB8A; --total:#F3F7F5;
 }}
 :root.look-bench[data-theme="dark"]{
-  --band:#24231F; --band-ink:#F7F5EC; --hero:#111111; --hero-ink:#F7F5EC; --ride:#1C1B18; --ride-ink:#F7F5EC;
-  --bg-page:#111111; --bg-surface:#1B1B19; --bg-subtle:#242420; --bg-scrim:rgba(0,0,0,.78);
-  --text-primary:#F7F5EC; --text-secondary:#BDBAAC; --border-subtle:#3B3A34; --border-strong:#8F8C7E;
-  --accent-primary:#F7F5EC; --accent-primary-hover:#FFFFFF; --accent-on-primary:#111111; --accent-soft:#34332D;
-  --focus:#8DB4FF; --stage:#161614; --grid:#26261F; --sh-dialog:0 0 0 2px #8F8C7E;
-  --kinetic:#6EA0FF; --potential:#4ACB8A; --total:#F7F5EC;
+  --g7:#74CC82; --g8:#52C7B4; --g9:#5CC0E0; --g10:#85B4FF; --g11:#A9ABFF; --g12:#CBA1F2; --g-ink:#101413;
+  --band:#123832; --band-ink:#F3F7F5; --hero:#101413; --hero-ink:#F3F7F5; --ride:#123832; --ride-ink:#F3F7F5;
+  --bg-page:#101413; --bg-surface:#181D1C; --bg-subtle:#212827; --bg-scrim:rgba(0,0,0,.78);
+  --text-primary:#F3F7F5; --text-secondary:#B3BDBA; --border-subtle:#35403D; --border-strong:#84918D;
+  --accent-primary:#F3F7F5; --accent-primary-hover:#FFFFFF; --accent-on-primary:#101413; --accent-soft:#2A3432;
+  --focus:#8DB4FF; --stage:#141918; --grid:#232B29; --sh-dialog:0 0 0 2px #84918D;
+  --kinetic:#6EA0FF; --potential:#4ACB8A; --total:#F3F7F5;
 }
 html.look-bench body{background-image:none}
+.look-bench [data-grade="7"],.look-bench [data-g="7"],.look-bench[data-g="7"]{--gc:var(--g7)}
+.look-bench [data-grade="8"],.look-bench [data-g="8"],.look-bench[data-g="8"]{--gc:var(--g8)}
+.look-bench [data-grade="9"],.look-bench [data-g="9"],.look-bench[data-g="9"]{--gc:var(--g9)}
+.look-bench [data-grade="10"],.look-bench [data-g="10"],.look-bench[data-g="10"]{--gc:var(--g10)}
+.look-bench [data-grade="11"],.look-bench [data-g="11"],.look-bench[data-g="11"]{--gc:var(--g11)}
+.look-bench [data-grade="12"],.look-bench [data-g="12"],.look-bench[data-g="12"]{--gc:var(--g12)}
+.look-bench[data-g]{--brand:var(--gc)}
+.look-bench .gm{display:inline-block;width:.72em;height:.72em;margin-inline-end:.42em;background:var(--gc)}
+.look-bench .gm + .gm{margin-inline-start:calc(2px - .42em)}
+.look-bench [data-grade="all"],.look-bench [data-sub]{--gc:var(--ink)}
 
-/* --- Yellow bench: the lab screens --- */
+/* --- School board: the lab screens --- */
 :root.look-bench{--data:"Rubik","Rubik Fallback",system-ui,sans-serif}
 html.look-bench.stage-ui{--gap:0px;--tb-h:60px;--a:var(--kinetic);--prod:var(--potential)}
 /* a page with no drawing (Challenge, Exercise): room around it, and words that the last row can read */
@@ -1014,7 +1028,7 @@ html.look-bench body .topbar .tb-tag{color:inherit;background:none;border:0;padd
 html.look-bench body .topbar .tb-btn{border:0;background:none;color:var(--hero-ink);font-weight:500}
 html.look-bench body .topbar :is(.tb-btn,.tb-back):hover{background:none;color:var(--hero-ink);box-shadow:inset 0 -4px}
 html.look-bench body .topbar .tb-btn[aria-pressed="true"]{background:var(--hero-ink);color:var(--hero)}
-/* buttons: one solid button; the others are plain words, and the chosen one is yellow */
+/* buttons: one solid button; the others are plain words, and the chosen one has the colour of the grade */
 html.look-bench body :is(.btn,.sk-parts button):not(.primary){border:0;background:none;color:var(--ink);font-weight:600;padding-inline:12px}
 html.look-bench body :is(.btn,.sk-parts button):not(.primary):hover:not(:disabled){background:var(--accent-soft)}
 html.look-bench body .btn.primary{border:0;font-weight:700;padding-inline:24px}

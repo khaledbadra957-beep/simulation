@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" class="stage-ui look-bench"><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<!doctype html><html lang="en" class="stage-ui look-bench" data-g="10"><head><script>(function(r){r.classList.add("lg-wait");setTimeout(function(){r.classList.remove("lg-wait")},3000)})(document.documentElement)</script><style>html.lg-wait main{visibility:hidden}</style><script>try{var t=localStorage.getItem("site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Roller Coaster Energy</title>
 <meta name="description" content="Ride a roller-coaster cart in 3D and watch kinetic, potential and thermal energy change: GPE = mgh, KE = ½mv², conservation of mechanical energy, and friction. Guided story and challenge from Inspire Physics Module 10.">
@@ -404,7 +404,7 @@ RC.three={fov:m=>m==='ride'?75:48,shadows:true,
   scene.add(G3.hemi,G3.sun,G3.sun.target,G3.sky,G3.ground,G3.trees,G3.ref,G3.cart);G3.dark=null;
   scene.fog=new TH.Fog(0xdce9f2,140,400);trackMeshes(TH,scene,S)},
  update(TH,S,P,C,hi,cm,simple){const sc=G3.cart.parent;if(G3.ver!==S.T.ver)trackMeshes(TH,sc,S);const p=atS(S.T,S.s);G3.cart.position.set(p.x,p.y,0);G3.cart.rotation.z=Math.atan(p.d);G3.cart.visible=cm!=='ride';
-  G3.body.material.color.set(hi==='cart'?(C.brass||'#FFD42A'):'#D0202A');G3.rail.color.set(hi==='track'?'#FFD42A':'#7C8992');
+  G3.body.material.color.set(hi==='cart'?'#2F8CFF':'#D0202A');G3.rail.color.set(hi==='track'?'#2F8CFF':'#7C8992');
   G3.ref.position.set(XEND/2,P.ref+.02,0);G3.ref.material.opacity=hi==='ref'?.45:.16;G3.ground.material.color.set(C.dark?'#3c4a3a':'#a9c495');
   G3.trees.visible=!simple;
   if(G3.dark!==!!C.dark){G3.dark=!!C.dark;G3.sky.paint(G3.dark);const k=G3.dark?'d':'l';if(!(k in G3.envs))G3.envs[k]=window.Look3D.env(TH,G3.R,G3.dark);if(G3.envs[k])sc.environment=G3.envs[k];if(sc.fog)sc.fog.color.set(G3.sky.horizon(G3.dark));G3.trees.userData.leaf.color.set(G3.dark?'#2f4a2c':'#4f7d45')}},

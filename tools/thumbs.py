@@ -99,7 +99,7 @@ async def main(only):
         for lab in labs:
             src = open(lab + '.html', encoding='utf-8').read()
             stage = 'class="stage-ui' in src
-            big = 860 if 'look-bench' in src[:300] else 320   # the Yellow bench lab page shows its pictures bigger
+            big = 860 if 'look-bench' in src[:300] else 320   # the School board lab page shows its pictures bigger
             ctx = await b.new_context(viewport={'width': 1440, 'height': 900}, color_scheme='light')
             await ctx.add_init_script("try{localStorage.setItem('simkit.graphics','full')}catch(e){}")  # no slow-computer prompt in pictures
             pg = await ctx.new_page()
