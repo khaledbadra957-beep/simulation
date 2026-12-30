@@ -52,7 +52,7 @@
      wait() → true when the student has done the step (the lit part can then be clicked), doIt() for "Do it for me",
      done: text shown once the step is done. */
   function start(steps, opts) {
-    opts = opts || {}; css(); end(true); dismissOffer();
+    opts = opts || {}; css(); end(true); dismissOffer(); if (window.Helper && Helper.stop) Helper.stop();
     var list = opts.lazy ? steps.slice() : steps.filter(function (s) { return !s.el || s.lazy || find(s.el); });   // lazy: the parts are looked up when their step comes (they may be on another screen now)
     if (!list.length) return;
     var shades = [0, 1, 2, 3].map(function () { var d = doc.createElement('div'); d.className = 'tour-block'; doc.body.appendChild(d); return d; });

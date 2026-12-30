@@ -38,6 +38,7 @@ Three AI helpers work on this repo: Claude, ChatGPT and Gemini (see section 6c).
 | `sim-kit.js` | The shared 2D/3D story engine (guided scenes, cameras, Arabic). Used by the newest labs. |
 | `site.css`, `tour.js`, `lab-guide.js`, `qr.js`, `parts.js`… | Shared files used by many pages. Change only if asked. |
 | `lab-guide.js` | The teacher guide text for each lab. |
+| `helper.js`, `helper-student.js`, `helper-voice.js`, `audio/helper/` | Sami and Noura, the 3D student guide on the homepage and in every lab (DESIGN.md section 7). New words: `tools/helper_lines.json`, then `tools/helper_voices.py`. |
 | `vendor/three.min.js` | three.js r128. Do not upgrade. |
 | `thumbs/`, `og/` | Card pictures and social pictures, made by `tools/thumbs.py` and `tools/og.py`. |
 | `DESIGN.md` | The design rules every lab follows (layout, colours, controls). Read it before UI work. |

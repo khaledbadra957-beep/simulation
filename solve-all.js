@@ -56,7 +56,7 @@
     for (var pass = 0; pass < 2; pass++) for (var t = y; t >= min; t -= 6) if (!R.some(function (r) { return !(pass && r.words) && r.bottom > t - 3 && r.top < t + h + 3; })) return t;
     return y;
   }
-  function offer() { return small() && document.querySelector('.tour-offer'); }   // on a phone there is no room for the tour card and the icon together
+  function offer() { return small() && document.querySelector('.tour-offer,.hp-card.lite'); }   // on a phone there is no room for the guide's card and the icon together
   function busy() { return offer() || [].some.call(document.querySelectorAll('.sx'), function (e) { return e.offsetParent; }); }   // the Exercise screen of a lab is a solver already
   function put1() {
     B.hidden = !!(D && D.open) || busy(); if (B.hidden) return;

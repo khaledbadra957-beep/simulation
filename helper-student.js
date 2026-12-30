@@ -102,7 +102,7 @@
     return {
       set: function (w) { dress(w); st.since = 0; }, pose: function (n, a) { st.pose = n; if (a != null) st.ang = a; st.since = 0; }, talk: function (v) { st.talk = v; st.since = 0; },
       look: function (x, y) { x = Math.max(-1, Math.min(1, x)); y = Math.max(-1, Math.min(1, y)); if (Math.abs(x - st.lx) + Math.abs(y - st.ly) > 0.01) st.since = 0; st.lx = x; st.ly = y; },
-      chute: function (on) { st.cht = on ? 1 : 0; st.since = 0; }, draw: draw, resize: function () { st.W = 0; st.since = 0; },
+      chute: function (on) { st.cht = on ? 1 : 0; st.since = 0; }, draw: draw, free: function () { R.dispose(); R.forceContextLoss(); }, resize: function () { st.W = 0; st.since = 0; },
       moving: function () { return st.since < 1.2 || st.pose === 'wave' || st.pose === 'press' || st.pose === 'hang' || st.talk > 0; }   // else only the blink needs a drawing
       , blinkIn: function () { return st.blink; }, skip: function (s) { st.blink -= s; }
     };
