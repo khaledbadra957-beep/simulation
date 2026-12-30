@@ -114,7 +114,7 @@ window.GuidedLayout = {
     button('lab').onclick = () => switchView(false);
     button('graph').onclick = () => switchView(true);
     function sync() {
-      const visible = spec.visible() && !screen.hidden && !document.querySelector('.tour-tip') && instrumentPanels.every(el => el.hidden);
+      const visible = spec.visible() && !screen.hidden && !document.querySelector('.tour-tip,.hp-card.say') && instrumentPanels.every(el => el.hidden);
       if (visible === active) return;
       active = visible;
       if (active) {

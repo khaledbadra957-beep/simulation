@@ -431,11 +431,13 @@
     }
     nav.addEventListener('click', function (e) { var b = e.target.closest('[data-ph]'); if (!b) return; if (b.dataset.ph === 'home') showHome(); else setScreen(b.dataset.ph); });
 
-    /* ---------- guided tour: lights up one part of the screen at a time (tour.js) ---------- */
+    /* ---------- the tour: a student, Sami or Noura, goes to each part of the lab, points at it and says it (helper.js) ---------- */
     var tourBtn = null, tb = document.querySelector('.topbar'), fsB = tb && tb.querySelector('[data-tool="fs"]');
     if (tb) {
       tourBtn = document.createElement('button'); tourBtn.type = 'button'; tourBtn.className = 'tb-btn'; tourBtn.dataset.tool = 'tour';
-      tourBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg><span>Tour</span>';
+      tourBtn.innerHTML = '<img class="tb-face" alt="" width="32" height="32"><span>Tour</span>';
+      var face = function () { var w = 'sami'; try { if (localStorage.getItem('helper') === 'noura') w = 'noura'; } catch (e) { } tourBtn.firstChild.src = 'img/helper/' + w + '-face.webp'; };
+      face(); window.addEventListener('helper-who', face);
       tourBtn.setAttribute('aria-label', 'Take a tour of this lab');
       tb.insertBefore(tourBtn, fsB || null);
       // Present mode: shown only on wide screens (site.css, .tb-pres)
@@ -448,26 +450,38 @@
     }
     function tourSteps() {
       var T = PageLang.t, vis = function (sel) { return Array.prototype.filter.call(document.querySelectorAll(sel), function (e) { var r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && !e.closest('[hidden]'); }); };
-      var g = vis('.screen:not([hidden]) .panel > .group')[0], gh = g && g.querySelector('h2'), pb = vis('.screen:not([hidden]) .transport .btn.primary')[0];
+      var one = function (sel) { return function () { return vis(sel)[0] || null; }; }, group = function () { return vis('.screen:not([hidden]) .panel > .group').filter(function (e) { return e.querySelector('input,select,.seg button,[role="slider"]'); })[0] || null; },   // the first group with something to change
+         run = one('.screen:not([hidden]) .transport .btn.primary'), g = group(), gh = g && g.querySelector('h2'), pb = run(), ran = false, timer = 0, soon = function (find, then) { return function () { clearTimeout(timer); timer = setTimeout(function () { var b = find(); if (b && !touched) { b.click(); then(); } }, 1100); }; }, stop = function () { clearTimeout(timer); };
       var st = [{ el: function () { return vis('.screen:not([hidden]) .scene')[0] || vis('.screen:not([hidden]) .solo-in')[0]; }, title: T('The experiment'), text: T('Everything you change shows up here. Click or drag what you see.') }];
-      (LAB.tour || []).forEach(function (q) { st.push(Object.assign({}, q, { title: T(q.title), text: T(q.text) })); });
-      if (g) st.push({ el: g, title: gh ? gh.textContent.trim() : T('Controls'), text: T('Change one thing at a time, then look at the experiment again.') });
-      if (pb) st.push({ el: pb, title: T('Run it'), text: PageLang.ar() ? 'اضغط «' + pb.textContent.trim() + '» لتشغيل التجربة.' : 'Press “' + pb.textContent.trim() + '” to run the experiment.' });
-      st.push({ el: '.lg-nav .scr', title: T('Screens'), text: T('Intro is the simplest. Each screen adds a little more. Home shows them all.') });
-      st.push({ el: '.lg-nav .btn-reset', title: T('Reset'), text: T('Puts this screen back to the start.') });
-      if (document.querySelector('.sa-fab')) st.push({ el: '.sa-fab', title: T('Solve'), text: T('Type an exercise from any topic. The solver shows the answer and every step.') });
-      st.push({ el: '.lg-nav .lg-btn', title: T('Guide'), text: T('The big idea, things to try, key words and questions. Teachers can print a worksheet from here.') });
-      st.push({ el: '[data-tool="theme"]', title: T('Light or dark'), text: T('Dark is easier on the eyes in a dim room. Every lab remembers your choice.') });
+      (LAB.tour || []).forEach(function (q) { st.push({ el: typeof q.el === 'function' ? q.el : one(q.el), title: T(q.title), text: T(q.text) }); });
+      if (g) st.push({ el: group, title: gh ? gh.textContent.trim() : T('Controls'), text: T('Change one thing at a time, then look at the experiment again.') });
+      // nobody has used the lab yet: the student presses the button to show it, and Reset puts it back
+      var word = pb ? pb.textContent.trim() : '', soft = typeof LAB.reset === 'function',   // without it, Reset loads the page again
+        runs = /^(▶\s*)?(play|run|start|launch|fire|شغّل|تشغيل|ابدأ|أطلق)/i.test(word), show = runs && !touched;
+      if (pb) st.push({ el: run, title: /pause|إيقاف|أوقف/i.test(word) ? word : T(runs ? 'Run it' : 'Try it'), text: T(/pause|إيقاف|أوقف/i.test(word) ? 'This button stops the experiment and starts it again.' : runs ? 'Press this button to run the experiment.' : 'This is the main button. Press it and watch what happens.'), press: show, on: show ? function () { if (!ran) soon(run, function () { ran = true; })(); } : null, off: stop });
+      st.push({ el: one('.lg-nav .scr'), title: T('Screens'), text: T('Intro is the simplest. Each screen adds a little more. Home shows them all.') });
+      st.push({ el: one('.lg-nav .btn-reset'), title: T('Reset'), text: T('Puts this screen back to the start.'), press: show && soft, on: function () { if (ran && soft) soon(one('.lg-nav .btn-reset'), function () { ran = false; })(); }, off: stop });
+      if (document.querySelector('.sa-fab')) st.push({ el: one('.sa-fab'), title: T('Solve'), text: T('Type an exercise from any topic. The solver shows the answer and every step.') });
+      st.push({ el: one('.lg-nav .lg-btn'), title: T('Guide'), text: T('The big idea, things to try, key words and questions. Teachers can print a worksheet from here.') });
       return st;
     }
-    function runTour() { if (!window.Tour) return; if (document.querySelector('.lg-home')) setScreen(ids[0]); setTimeout(function () { Tour.start(tourSteps(), { key: 'lab:' + stem }); }, 60); }
+    var touched = false;   // has anybody used this lab yet?
+    ['pointerdown', 'keydown', 'input'].forEach(function (n) { document.addEventListener(n, function (e) { if (e.isTrusted && e.target.closest && e.target.closest('.screens,.screen,.lg-nav')) touched = true; }, true); });
+    function add(src, then) { var j = document.createElement('script'); j.src = src; j.onload = then; j.onerror = function () { helping = null; }; document.head.appendChild(j); }
+    var helping = null;   // the student loads only when needed
+    function withHelper(done) {
+      if (window.Helper) { done(); return; } if (helping) { helping.push(done); return; } helping = [done];
+      add('helper-voice.js', function () { add('helper.js', function () { Helper.lab({ key: 'lab:' + stem, steps: tourSteps }); helping.forEach(function (f) { f(); }); }); });
+    }
+    function runTour() { if (document.querySelector('.lg-home')) setScreen(ids[0]); if (window.Tour) Tour.end(true); withHelper(function () { Helper.open(); }); }
     if (tourBtn) tourBtn.onclick = runTour;
     LAB.startTour = runTour;
-    var tj = document.createElement('script'); tj.src = 'tour.js'; tj.onload = function () {
-      // offer the tour once, after the first screen opens
-      var tryOffer = function () { if (document.querySelector('.lg-home') || !tourBtn) return false; Tour.offer({ key: 'lab:' + stem, near: tourBtn, corner: true, title: PageLang.t('New to this lab?'), text: PageLang.t('A 30-second tour shows what each part does.'), start: runTour }); return true; };
-      if (!tryOffer()) { var iv = setInterval(function () { if (tryOffer()) clearInterval(iv); }, 800); setTimeout(function () { clearInterval(iv); }, 120000); }
-    }; document.head.appendChild(tj);
+    if (!window.Tour) add('tour.js');   // the step cards of "Solve it in the lab"
+    var seenTour = true; try { seenTour = !!(localStorage.getItem('tour:any') || localStorage.getItem('tour:lab:' + stem)); } catch (e) { }
+    if (tourBtn && !seenTour) (function first(n) {   // the first visit: the student says hello once, after the first screen opens
+      if (document.querySelector('.lg-home') || n < 2) { if (n < 150) setTimeout(function () { first(n + 1); }, 800); return; }
+      withHelper(function () { if (!document.querySelector('.lg-panel,.lh-panel,dialog[open]')) Helper.open(true); });
+    })(0);
     window.addEventListener('hashchange', function () { var h = (location.hash || '').slice(1); if (ids.indexOf(h) >= 0 && root.getAttribute('data-screen') !== h) setScreen(h, false); });
 
     // top-bar tools: Full screen and Dark mode, the same on every lab
@@ -1345,6 +1359,7 @@ document.documentElement.classList.remove('lg-wait');
     'Puts this screen back to the start.': 'يعيد هذه الشاشة إلى البداية.', 'Type an exercise from any topic. The solver shows the answer and every step.': 'اكتب تمرينًا من أي موضوع، ويعرض لك الحل الإجابة وكل خطوة.',
     'The big idea, things to try, key words and questions. Teachers can print a worksheet from here.': 'الفكرة الرئيسة وتجارب مقترحة ومفردات وأسئلة. ويستطيع المعلّم طباعة ورقة عمل من هنا.',
     'Light or dark': 'فاتح أو داكن', 'Dark is easier on the eyes in a dim room. Every lab remembers your choice.': 'الوضع الداكن أريح للعين في الغرفة المعتمة. وتتذكر كل المختبرات اختيارك.',
+    'Press this button to run the experiment.': 'اضغط هذا الزر لتشغيل التجربة.', 'This button stops the experiment and starts it again.': 'هذا الزر يوقف التجربة ثم يشغّلها من جديد.', 'This is the main button. Press it and watch what happens.': 'هذا هو الزر الرئيس. اضغط عليه وشاهد ما يحدث.',
     /* the labs' own tour steps (LAB.tour): many labs use the same ones */
     'The story': 'القصة', 'Press Next to follow the lab scene by scene.': 'اضغط «التالي» لتتابع المختبر مشهدًا بعد مشهد.', 'Press Next to follow the forces scene by scene.': 'اضغط «التالي» لتتابع القوى مشهدًا بعد مشهد.',
     'Press Next to follow the motion scene by scene.': 'اضغط «التالي» لتتابع الحركة مشهدًا بعد مشهد.', 'Press Next to follow the cart scene by scene.': 'اضغط «التالي» لتتابع العربة مشهدًا بعد مشهد.',
