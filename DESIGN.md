@@ -132,12 +132,17 @@ The **Present** button in the top bar (from 1200 px wide) and Guide > For teache
 - **Number to change:** slider + a value pill in mono; the object in the scene is draggable whenever possible (students touch the object first).
 - **Group:** `.group` with an `h2` of 1–2 words. Advanced groups get `data-adv` (hidden on Intro).
 
-## 7 · Homepage
+## 7 · Homepage (the calm page, Mr Khaled, 30 December 2026)
 
-- One filter row: search · Grade (All, 7, 10, 11, 12) · Physics / Chemistry.
-- A grade picked → labs in **textbook order** (Module, Lesson). All grades → about six topic groups.
-- **One card per experiment**: real screenshot, title, grade tag. A camera version is a small "Also with camera" link on the same card.
-- No SIM numbers, no cut-off descriptions.
+Mr Khaled turned down a bold look (very large black type, dark green board): the site must feel **calm and quiet**. This section wins over section 9 for the homepage.
+
+- One near-white page colour from top to bottom (`--page`), no grey bands, no gradients, no shadows, no card borders. A thin line parts the sections.
+- One accent: the site teal, for one solid button, links and the chosen filter (`--accent-soft`). The hero title is 42–64 px, weight 600. Body text is 17 px.
+- First screen: the title, one button, one text link, and the Roller Coaster film with thin live bars under it (kinetic, potential, total). Nothing lies on the film.
+- Lab library: grade, subject and topic in one plain column beside the labs (above them on phones). A lab is a picture on a soft tile (`--tile`), its title, and one line: grade and subject, or the book module when a grade is chosen.
+- The first six labs are chosen by hand (`FIRST`). Use cut-out pictures of our own 3D apparatus (`ART`, `img/home/`) where they exist, screen pictures for the rest.
+- A grade picked: labs in **textbook order**. All grades: the topic groups.
+- One card per experiment. A camera version is a small "Also with camera" link. No SIM numbers, no cut-off descriptions, no icons before words.
 
 ## 8 · Before publishing any change
 
