@@ -1923,3 +1923,7 @@ var viewSwitch=(()=>{
  return {mount,label};
 })();
 setTimeout(viewSwitch.mount,0);
+
+/* The part that each slider changes: its tag stands there in the 3D view (sim-kit.js, stage-tags.js).
+   'part id' or a place, and where the tag stands: < left, > right, _ below; else above. */
+window.TAG_ON={stop3d:{m:'obj',v:'obj>'},crash3d:{mA:'carA',vA:'carA<',mB:'carB_',vB:'carB>'},recoil3d:{m1:'obj1_',m2:'obj2_'},spin3d:{I2:'arms>',f1:'body<'}};

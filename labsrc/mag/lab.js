@@ -2345,3 +2345,7 @@ var viewSwitch=(()=>{
  return {mount,label};
 })();
 setTimeout(viewSwitch.mount,0);
+
+/* The part that each slider changes: its tag stands there in the 3D view (sim-kit.js, stage-tags.js).
+   'part id' or a place, and where the tag stands: < left, > right, _ below; else above. */
+window.TAG_ON={fields3d:{align:[0,.7,0],cx:'compass<',cz:'compass>'},wires3d:{I:'wire',r:'compass_'},force3d:{I:[-2.2,.2,0,'<'],B:'field_'},motor3d:{ang:'comm',I:[0,-1.4,1.4,'<'],B:'poleN<'},charges3d:{v:'charge>'}};

@@ -1791,3 +1791,7 @@ var viewSwitch=(()=>{
 addEventListener('resize',drawAll);
 readColors();nextQ();themeLabel();drawAll();
 setTimeout(viewSwitch.mount,0);
+
+/* The part that each slider changes: its tag stands there in the 3D view (sim-kit.js, stage-tags.js).
+   'part id' or a place, and where the tag stands: < left, > right, _ below; else above. */
+window.TAG_ON={floor3d:{push:'push<',m:'box>',surf:[4.36,0,.4,'_']},ramp3d:{obj:'box>',angle:(s,P)=>[.4,.1,.6,'<']},vectors3d:{a:'vecA_',ang:'vecB>'}};

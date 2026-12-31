@@ -114,7 +114,7 @@ window.GuidedLayout = {
     button('lab').onclick = () => switchView(false);
     button('graph').onclick = () => switchView(true);
     function sync() {
-      const visible = spec.visible() && !screen.hidden && !document.querySelector('.tour-tip,.hp-card.say') && instrumentPanels.every(el => el.hidden);
+      const visible = !root.classList.contains('st-help') && spec.visible() && !screen.hidden && !document.querySelector('.tour-tip,.hp-card.say') && instrumentPanels.every(el => el.hidden);
       if (visible === active) return;
       active = visible;
       if (active) {
@@ -141,6 +141,13 @@ window.GuidedLayout = {
         screen.classList.remove('gl-active'); layout.remove();
       }
     }
+    /* Labs with tags (stage-tags.js): the page keeps its own layout and the student tells these steps (helper.js). */
+    window.GuidedTale = host => host !== screen || !spec.visible() ? null : () => {
+      const ar = !!window.PageLang?.ar(), say = (english, arabic) => ar ? arabic : english, view = spec.read(step,say);
+      step = view.step;
+      return { ar, title: say(...spec.steps[step]), text: [view.note, view.equation].filter(Boolean).join(' '), at: step + 1, n: spec.steps.length, back: null,
+        go: ar ? view.action.replace(/\d+(?:\.\d+)? Hz/g, '\u2066$&\u2069') : view.action, next: { disabled: !!view.disabled, click() { step = spec.advance(step); } } };
+    };
     const stateWatch = new MutationObserver(sync);
     for (const panel of instrumentPanels) stateWatch.observe(panel,{attributes:true,attributeFilter:['hidden']});
     stateWatch.observe(root,{attributes:true,attributeFilter:['data-phase','data-screen']});

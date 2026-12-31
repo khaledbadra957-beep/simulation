@@ -3682,6 +3682,7 @@ function renderQuiz(){
  }));const s=$('#qStatus');s.hidden=chosen===null;s.textContent=(chosen===correct?tr(L,'Correct. ','صحيح. '):tr(L,'Check the result. ','راجع النتيجة. '))+ex;
 }
 $('#qNext').onclick=nextQ;$('#quizLang').onclick=()=>changeLanguage(ar(opticsLang)?'en':'ar','chal');
+LAB.noStory=()=>tab==='mirrors'&&mirrorLesson.active();
 LAB.reset=()=>{if(flatLessons.has(tab))flatLessons.get(tab).reset();else if(tab==='mirrors'&&mirrorLesson.active())mirrorLesson.reset();else if(tab==='chal'){attempts=pointsScored=0;nextQ()}else opticsKits[tab]?.goBeat(0)};
 addEventListener('resize',drawAll);readColors();nextQ();themeLabel();drawAll();
 

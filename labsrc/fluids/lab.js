@@ -1326,3 +1326,7 @@ var viewSwitch=(()=>{
  return {mount,label};
 })();
 setTimeout(viewSwitch.mount,0);
+
+/* The part that each slider changes: its tag stands there in the 3D view (sim-kit.js, stage-tags.js).
+   'part id' or a place, and where the tag stands: < left, > right, _ below; else above. */
+window.TAG_ON={pressure3d:{mode:'load'},lift3d:{stroke:'piston1<'},flow3d:{ratio:'narrow_'},solids3d:{temp:[0.36,-.09,1.03,'_']}};

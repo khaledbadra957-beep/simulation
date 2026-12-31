@@ -423,3 +423,7 @@ if(window.LabParts){window.__lp=LabParts.attach({key:'density',wrap:$('#dc').par
  {id:'bal',name:'Balance',what:'Measures mass to 0.01 g.',hint:'The box with the display.',q:'What measures the mass?',x:G.bx+G.bw/2,y:G.by+30,boxes:[[G.bx,G.by-10,G.bx+G.bw,G.by+72]]},
  {id:'cyl',name:'Graduated cylinder',what:'Measures volume. Read the bottom of the meniscus at eye level, to 0.1 mL.',hint:'The tall tube with water.',q:'What measures the volume?',x:G.cx,y:(G.ct+G.cb)/2,boxes:[[G.cx-G.cw/2-4,G.ct,G.cx+G.cw/2+30,G.cb]]}]}})}
 readColors();R=rng(7);dmSample();dUI();grUI();setExK('dens');nextQ();themeLabel();
+
+/* The part that each slider changes: its tag stands there in the 3D view (sim-kit.js, stage-tags.js).
+   'part id' or a place, and where the tag stands: < left, > right, _ below; else above. */
+window.TAG_ON={rock:{rock:(s,P)=>[RK_SX,8.5,0],water:()=>GK.tube}};

@@ -392,6 +392,12 @@
       '@media (prefers-reduced-motion: reduce){.lg-home .card{transition:none}.lg-home *,.lg-nav *{animation:none!important;transition:none!important}}@media print{.lg-nav,.lg-home{display:none}}';
     var st2 = document.createElement('style'); st2.textContent = css; document.head.appendChild(st2);
 
+    /* the side panel becomes tags on the experiment (stage-tags.js), and the student keeps the help, the parts, the solver and the guide.
+       A form ("Your exercise") stays a panel. If a file does not load, the page is as it was before. */
+    function tagScreens() { document.querySelectorAll('.screen:not(.solo)').forEach(function (s) { if (/(^|\s)ex(\s|$)/.test(s.getAttribute('data-screens') || '') || !s.querySelector(':scope > .panel') || !s.querySelector(':scope > .play') || s.querySelector('.sx')) return; s.classList.add('st'); }); }
+    function untag() { document.querySelectorAll('.screen.st').forEach(function (s) { s.classList.remove('st'); }); }
+    tagScreens(); root.classList.add('st-help');
+
     var nav = document.createElement('nav'); nav.className = 'lg-nav'; nav.setAttribute('aria-label', 'Screens');
     nav.innerHTML = '<div class="scr"><button type="button" class="ph home" data-ph="home" aria-label="Home screen"><span class="th"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 L12 3 L21 11 V21 H14 V14 H10 V21 H3 Z" fill="currentColor"/></svg></span>Home</button>' +
       S.map(function (q) { return '<button type="button" class="ph" data-ph="' + q.id + '"><span class="th" style=\'background-image:' + thumb(q.id) + '\'></span>' + e3(q.name) + '</button>'; }).join('') +
@@ -432,14 +438,8 @@
     nav.addEventListener('click', function (e) { var b = e.target.closest('[data-ph]'); if (!b) return; if (b.dataset.ph === 'home') showHome(); else setScreen(b.dataset.ph); });
 
     /* ---------- the tour: a student, Sami or Noura, goes to each part of the lab, points at it and says it (helper.js) ---------- */
-    var tourBtn = null, tb = document.querySelector('.topbar'), fsB = tb && tb.querySelector('[data-tool="fs"]');
+    var tb = document.querySelector('.topbar'), fsB = tb && tb.querySelector('[data-tool="fs"]');
     if (tb) {
-      tourBtn = document.createElement('button'); tourBtn.type = 'button'; tourBtn.className = 'tb-btn'; tourBtn.dataset.tool = 'tour';
-      tourBtn.innerHTML = '<img class="tb-face" alt="" width="32" height="32"><span>Tour</span>';
-      var face = function () { var w = 'sami'; try { if (localStorage.getItem('helper') === 'noura') w = 'noura'; } catch (e) { } tourBtn.firstChild.src = 'img/helper/' + w + '-face.webp'; };
-      face(); window.addEventListener('helper-who', face);
-      tourBtn.setAttribute('aria-label', 'Take a tour of this lab');
-      tb.insertBefore(tourBtn, fsB || null);
       // Present mode: shown only on wide screens (site.css, .tb-pres)
       var prB = document.createElement('button'); prB.type = 'button'; prB.className = 'tb-btn tb-pres'; prB.dataset.tool = 'present';
       prB.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18M5 4v11h14V4M12 15v3M8 21l4-3 4 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
@@ -452,33 +452,51 @@
       var T = PageLang.t, vis = function (sel) { return Array.prototype.filter.call(document.querySelectorAll(sel), function (e) { var r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && !e.closest('[hidden]'); }); };
       var one = function (sel) { return function () { return vis(sel)[0] || null; }; }, group = function () { return vis('.screen:not([hidden]) .panel > .group').filter(function (e) { return e.querySelector('input,select,.seg button,[role="slider"]'); })[0] || null; },   // the first group with something to change
          run = one('.screen:not([hidden]) .transport .btn.primary'), g = group(), gh = g && g.querySelector('h2'), pb = run(), ran = false, timer = 0, soon = function (find, then) { return function () { clearTimeout(timer); timer = setTimeout(function () { var b = find(); if (b && !touched) { b.click(); then(); } }, 1100); }; }, stop = function () { clearTimeout(timer); };
-      var st = [{ el: function () { return vis('.screen:not([hidden]) .scene')[0] || vis('.screen:not([hidden]) .solo-in')[0]; }, title: T('The experiment'), text: T('Everything you change shows up here. Click or drag what you see.') }];
+      var st = [{ el: function () { return vis('.screen:not([hidden]) .scene')[0] || vis('.screen:not([hidden]) .solo-in, .screen:not([hidden]) > .play')[0]; }, title: T('The experiment'), text: T('Everything you change shows up here. Click or drag what you see.') }];
       (LAB.tour || []).forEach(function (q) { st.push({ el: typeof q.el === 'function' ? q.el : one(q.el), title: T(q.title), text: T(q.text) }); });
-      if (g) st.push({ el: group, title: gh ? gh.textContent.trim() : T('Controls'), text: T('Change one thing at a time, then look at the experiment again.') });
+      if (g) st.push({ el: group, title: T('Controls'), text: T('Change one thing at a time, then look at the experiment again.') });
       // nobody has used the lab yet: the student presses the button to show it, and Reset puts it back
       var word = pb ? pb.textContent.trim() : '', soft = typeof LAB.reset === 'function',   // without it, Reset loads the page again
         runs = /^(▶\s*)?(play|run|start|launch|fire|شغّل|تشغيل|ابدأ|أطلق)/i.test(word), show = runs && !touched;
       if (pb) st.push({ el: run, title: /pause|إيقاف|أوقف/i.test(word) ? word : T(runs ? 'Run it' : 'Try it'), text: T(/pause|إيقاف|أوقف/i.test(word) ? 'This button stops the experiment and starts it again.' : runs ? 'Press this button to run the experiment.' : 'This is the main button. Press it and watch what happens.'), press: show, on: show ? function () { if (!ran) soon(run, function () { ran = true; })(); } : null, off: stop });
       st.push({ el: one('.lg-nav .scr'), title: T('Screens'), text: T('Intro is the simplest. Each screen adds a little more. Home shows them all.') });
       st.push({ el: one('.lg-nav .btn-reset'), title: T('Reset'), text: T('Puts this screen back to the start.'), press: show && soft, on: function () { if (ran && soft) soon(one('.lg-nav .btn-reset'), function () { ran = false; })(); }, off: stop });
-      if (document.querySelector('.sa-fab')) st.push({ el: one('.sa-fab'), title: T('Solve'), text: T('Type an exercise from any topic. The solver shows the answer and every step.') });
-      st.push({ el: one('.lg-nav .lg-btn'), title: T('Guide'), text: T('The big idea, things to try, key words and questions. Teachers can print a worksheet from here.') });
+      st.push({ title: T('I stay here'), id: 't-stay', text: T('Press me at any time. I have the parts, the solver and the guide.') });
       return st;
     }
     var touched = false;   // has anybody used this lab yet?
     ['pointerdown', 'keydown', 'input'].forEach(function (n) { document.addEventListener(n, function (e) { if (e.isTrusted && e.target.closest && e.target.closest('.screens,.screen,.lg-nav')) touched = true; }, true); });
-    function add(src, then) { var j = document.createElement('script'); j.src = src; j.onload = then; j.onerror = function () { helping = null; }; document.head.appendChild(j); }
-    var helping = null;   // the student loads only when needed
+    function add(src, then) { var j = document.createElement('script'); j.src = src; j.onload = then; j.onerror = function () { helping = null; if (/helper/.test(src)) root.classList.remove('st-help'); }; document.head.appendChild(j); }
+    /* everything that helps, in one menu: press the student */
+    function helpMenu() {
+      var T = PageLang.t, m = [{ icon: 'tour', text: T('Show me this lab'), stay: true, run: function () { Helper.tour(); } }], ST = window.StageTags;
+      if (ST && ST.story()) m.push({ icon: 'say', text: T('Tell me the story'), stay: true, run: function () { Helper.story(); } });
+      m.push({ icon: 'how', text: T('Explain this screen'), stay: true, run: function () { Helper.explain(); } });
+      var pb = ST && ST.parts(), own = function (w) { return [].filter.call(document.querySelectorAll('.screen:not([hidden]) [data-lp="' + w + '"]'), function (b) { return !b.hidden && b.parentNode.getClientRects().length; })[0]; }, lp = pb ? null : own('parts'), quiz = own('quiz');
+      if (pb || lp) m.push({ icon: 'parts', text: T('Parts'), run: function () { if (pb) ST.open(pb); else lp.click(); } });
+      if (quiz) m.push({ icon: 'find', text: T('Find the part'), run: function () { quiz.click(); } });
+      m.push({ icon: 'solve', text: T('Solve an exercise'), run: function () { if (window.SolveAll) SolveAll.open(); } });
+      m.push({ icon: 'guide', text: T('Guide and worksheet'), run: function () { var g = document.querySelector('.lg-btn'); if (g) g.click(); } });
+      [].slice.call(document.querySelectorAll('.screen.st:not([hidden])>.panel a[href*=".html"]')).filter(function (x) { return !x.closest('[hidden]'); }).slice(0, 2).forEach(function (x) { m.push({ icon: 'labs', text: x.textContent.replace(/[→←↗]/g, '').trim(), href: x.getAttribute('href') }); });   // links to other labs that stood in the panel
+      m.push({ icon: 'labs', text: T('All simulations'), href: 'index.html' });
+      return m;
+    }
+    function helpPages() {   // what this screen is about: the help text of the screen, then the notes of its panel
+      var ar = PageLang.ar(), L = window.LABHelp ? LABHelp.steps(root.getAttribute('data-screen') || ids[0]).map(function (q) { return q[ar ? 1 : 0]; }) : [], N = window.StageTags ? StageTags.notes() : [];
+      N.forEach(function (n) { if (L.indexOf(n) < 0 && (!ar || /[\u0621-\u064a]/.test(n))) L.push(n); }); return L.slice(0, 9);
+    }
+    var helping = null;
     function withHelper(done) {
       if (window.Helper) { done(); return; } if (helping) { helping.push(done); return; } helping = [done];
-      add('helper-voice.js', function () { add('helper.js', function () { Helper.lab({ key: 'lab:' + stem, steps: tourSteps }); helping.forEach(function (f) { f(); }); }); });
+      add('helper-student.js', function () { add('helper-voice.js', function () { add('helper.js', function () { Helper.lab({ key: 'lab:' + stem, kind: /chem|كيمياء/i.test(tag) ? 'chem' : 'phys', steps: tourSteps, menu: helpMenu, pages: helpPages }); helping.forEach(function (f) { f(); }); }); }); });
     }
     function runTour() { if (document.querySelector('.lg-home')) setScreen(ids[0]); if (window.Tour) Tour.end(true); withHelper(function () { Helper.open(); }); }
-    if (tourBtn) tourBtn.onclick = runTour;
     LAB.startTour = runTour;
+    var tagJs = document.createElement('script'); tagJs.src = 'stage-tags.js'; tagJs.onerror = untag; tagJs.onload = function () { StageTags.onStory = function () { withHelper(function () { Helper.story(true); }); }; }; document.head.appendChild(tagJs);
+    withHelper(function () { });
     if (!window.Tour) add('tour.js');   // the step cards of "Solve it in the lab"
     var seenTour = true; try { seenTour = !!(localStorage.getItem('tour:any') || localStorage.getItem('tour:lab:' + stem)); } catch (e) { }
-    if (tourBtn && !seenTour) (function first(n) {   // the first visit: the student says hello once, after the first screen opens
+    if (!seenTour) (function first(n) {   // the first visit: the student says hello once, after the first screen opens
       if (document.querySelector('.lg-home') || n < 2) { if (n < 150) setTimeout(function () { first(n + 1); }, 800); return; }
       withHelper(function () { if (!document.querySelector('.lg-panel,.lh-panel,dialog[open]')) Helper.open(true); });
     })(0);
@@ -1063,7 +1081,7 @@
     ], hess: [
       ['Look at the target equation. Then press Reverse or a multiply button on the given equations.', 'انظر إلى المعادلة المطلوبة، ثم اضغط Reverse أو أحد أزرار الضرب في المعادلات المعطاة.'],
       ['Reverse changes the sign of ΔH. Multiply also multiplies ΔH.', 'عكس المعادلة يغيّر إشارة ΔH، وضرب المعادلة يضرب ΔH أيضًا.'],
-      ['The side panel adds your equations and tells you what is still wrong.', 'اللوحة الجانبية تجمع معادلاتك وتوضّح لك ما يحتاج إلى تصحيح.']
+      ['“Sum of your equations” adds them up and tells you what is still wrong.', 'بطاقة «مجموع معادلاتك» تجمع معادلاتك وتوضّح لك ما يحتاج إلى تصحيح.']
     ], form: [
       ['Type an equation and press Calculate, or choose a reaction.', 'اكتب معادلة واضغط Calculate، أو اختر تفاعلًا من القائمة.'],
       ['Add the ΔH°f values of the products. Subtract the sum for the reactants.', 'اجمع قيم \u2066ΔH°f\u2069 للنواتج، ثم اطرح منها مجموع قيم المتفاعلات.'],
@@ -1267,7 +1285,7 @@
     place();
     new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
     new MutationObserver(later).observe(document.documentElement, { attributes: true, attributeFilter: ['data-screen'] });
-    window.LABHelp = { open: open, close: close };
+    window.LABHelp = { open: open, close: close, steps: stepsFor };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
@@ -1353,6 +1371,8 @@ document.documentElement.classList.remove('lg-wait');
     '← All simulations': '→ جميع المختبرات', 'Solve any exercise': 'حُلّ أي تمرين', 'Solve any exercise / حُلّ أي تمرين': 'حُلّ أي تمرين',
     'New to this lab?': 'هل هذا المختبر جديد عليك؟', 'A 30-second tour shows what each part does.': 'جولة من 30 ثانية تعرّفك بكل جزء.', 'Show me': 'أرني', 'No thanks': 'لا، شكرًا', 'Take the tour?': 'هل تريد الجولة؟',
     'Skip tour': 'تخطَّ الجولة', 'Back': 'السابق', 'Next': 'التالي', 'Done': 'إنهاء', 'Do it for me': 'نفّذها عني', 'Done.': 'تمّ.',
+    'Story': 'القصة', 'More': 'المزيد', 'Fewer': 'أقل', 'Close': 'إغلاق', 'Press to open. Drag left or right to change it.': 'اضغط للفتح، أو اسحب يمينًا ويسارًا لتغيير القيمة.', 'Show me this lab': 'أرني هذا المختبر', 'Tell me the story': 'احكِ لي القصة', 'Explain this screen': 'اشرح هذه الشاشة', 'Parts': 'الأجزاء',
+    'Solve an exercise': 'حُلّ تمرينًا', 'Guide and worksheet': 'الدليل وورقة العمل', 'I stay here': 'أنا هنا دائمًا', 'Find the part': 'أين الجزء؟', 'Press me at any time. I have the parts, the solver and the guide.': 'اضغط عليّ في أي وقت. لديّ الأجزاء والحلّال والدليل.',
     'The experiment': 'التجربة', 'Everything you change shows up here. Click or drag what you see.': 'كل ما تغيّره يظهر هنا. انقر على ما تراه أو اسحبه.',
     'Controls': 'أدوات التحكم', 'Change one thing at a time, then look at the experiment again.': 'غيّر شيئًا واحدًا في كل مرة، ثم انظر إلى التجربة من جديد.',
     'Run it': 'شغّل التجربة', 'Intro is the simplest. Each screen adds a little more. Home shows them all.': 'شاشة المقدمة هي الأسهل، وكل شاشة تضيف القليل. تعرض «الرئيسية» الشاشات كلها.',

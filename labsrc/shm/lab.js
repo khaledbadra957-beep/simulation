@@ -2042,3 +2042,7 @@ var viewSwitch=(()=>{
  return {mount,label};
 })();
 setTimeout(viewSwitch.mount,0);
+
+/* The part that each slider changes: its tag stands there in the 3D view (sim-kit.js, stage-tags.js).
+   'part id' or a place, and where the tag stands: < left, > right, _ below; else above. */
+window.TAG_ON={hooke3d:{k:[.4,1.75,0,'>'],F:'load_'},spring3d:{m:'mass',k:[-2,.95,0,'<']},pend3d:{lcm:'string>',m:'bob>',th0:'arc<'},res3d:{fd:'driver<',l:'rope>',damp:'swing>'}};

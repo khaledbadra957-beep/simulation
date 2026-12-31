@@ -39,6 +39,7 @@
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function find(el) {
     var e = typeof el === 'function' ? el() : typeof el === 'string' ? doc.querySelector(el) : el;
+    if (e && window.StageTags) e = StageTags.tagOf(e) || e;   // a control in a side panel: its tag
     if (!e) return null; var r = e.getBoundingClientRect();
     if (r.width < 4 || r.height < 4) return null; if (e.closest('[hidden]')) return null;
     var cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') return null;

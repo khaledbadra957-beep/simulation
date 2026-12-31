@@ -57,7 +57,7 @@
     return y;
   }
   function offer() { return small() && document.querySelector('.tour-offer,.hp-card.lite'); }   // on a phone there is no room for the guide's card and the icon together
-  function busy() { return offer() || [].some.call(document.querySelectorAll('.sx'), function (e) { return e.offsetParent; }); }   // the Exercise screen of a lab is a solver already
+  function busy() { return root.classList.contains('st-help') || offer() || [].some.call(document.querySelectorAll('.sx'), function (e) { return e.offsetParent; }); }   // the Exercise screen of a lab is a solver already
   function put1() {
     B.hidden = !!(D && D.open) || busy(); if (B.hidden) return;
     var s = get(KEY), L = limits(), left = s ? s.l : root.hasAttribute('data-bars-rtl'), y = s ? L[0] + s.y * (L[1] - L[0]) : rest();
@@ -93,7 +93,7 @@
       D.querySelector('.sa-x').onclick = close; D.querySelector('.sa-size').onclick = function () { big = !big; show(); }; D.addEventListener('click', function (e) { if (e.target === D) close(); });
       D.addEventListener('close', shut); document.body.appendChild(D);
     } else { var P = F.contentWindow && F.contentWindow.SolvePage; if (P) { P.setTheme(dark() ? 'dark' : 'light'); if (String(ar) !== was) P.setLang(ar ? 'ar' : 'en'); } }
-    D.dataset.ar = String(ar); D.dataset.left = at.left + at.width / 2 < innerWidth / 2 ? '1' : ''; lang = ar ? 'ar' : 'en'; show();
+    D.dataset.ar = String(ar); D.dataset.left = (at.width ? at.left + at.width / 2 < innerWidth / 2 : root.hasAttribute('data-bars-rtl')) ? '1' : ''; lang = ar ? 'ar' : 'en'; show();
   }
   var lang = 'en', turning = false;
   function show() {
@@ -103,7 +103,7 @@
     if (wide) D.show(); else D.showModal(); room();
   }
   function room() { requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); }); }   // the drawings measure their space again
-  function shut() { if (turning) { turning = false; return; } root.classList.remove('sa-r', 'sa-l'); put1(); room(); B.focus({ preventScroll: true }); }
+  function shut() { if (turning) { turning = false; return; } root.classList.remove('sa-r', 'sa-l'); put1(); room(); (B.hidden && document.querySelector('.hp-b') || B).focus({ preventScroll: true }); }
   function label(L) { lang = L === 'ar' ? 'ar' : 'en'; var t = T[lang], x = D.querySelector('.sa-x'), z = D.querySelector('.sa-size'); x.title = t.close; x.setAttribute('aria-label', t.close); z.innerHTML = big ? I.side : I.big; z.title = big ? t.side : t.big; z.setAttribute('aria-label', z.title); }   // the solver page calls this when its language changes
   function close() { if (D && D.open) D.close(); }
 

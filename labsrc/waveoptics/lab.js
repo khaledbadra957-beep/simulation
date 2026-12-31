@@ -974,3 +974,7 @@ const viewSwitch=(()=>{
  return {mount,label};
 })();
 setTimeout(viewSwitch.mount,0);
+
+/* The part that each slider changes: its tag stands there in the 3D view (sim-kit.js, stage-tags.js).
+   'part id' or a place, and where the tag stands: < left, > right, _ below; else above. */
+window.TAG_ON={double3d:{nm:'light<',gap:'slits',L:'screen>'},film3d:{nm:'film',t:'topRef>'},single3d:{nm:'light<',width:'slit',L:'screen>'},grating3d:{pitch:'grating>',L:'screen'}};
