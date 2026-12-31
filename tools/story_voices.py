@@ -9,6 +9,10 @@ import glob, json, os, subprocess, sys, tempfile
 import numpy as np
 from say_math import say
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); DIR, FPS, VOICES = os.path.join(ROOT, 'audio/story'), 12, {'sami': 'M4', 'noura': 'F4'}
+SPELL = {'joule': 'jool', 'thymine': 'thigh-meen', 'undoped': 'un-doped'}   # English words that the voice says badly, written as they sound
+def sound(text, lang):
+    for a, b in SPELL.items() if lang == 'en' else (): text = text.replace(a, b)
+    return text
 def key(text):   # FNV-1a, the same as storyId() in helper.js
     h = 2166136261
     for c in np.frombuffer(text.encode('utf-16-le'), '<u2'): h = ((h ^ int(c)) * 16777619) & 0xffffffff
@@ -23,7 +27,7 @@ def main():
         from supertonic import TTS
         tts = TTS(auto_download=True); style = {w: tts.get_voice_style(voice_name=v) for w, v in VOICES.items()}
     for lab, lang, t, who, mp3 in todo:
-        os.makedirs(os.path.dirname(mp3), exist_ok=True); wav, _ = tts.synthesize(say(t, lang), voice_style=style[who], lang=lang); tmp = tempfile.mktemp('.wav'); sf.write(tmp, wav.squeeze(), 44100)
+        os.makedirs(os.path.dirname(mp3), exist_ok=True); wav, _ = tts.synthesize(sound(say(t, lang), lang), voice_style=style[who], lang=lang); tmp = tempfile.mktemp('.wav'); sf.write(tmp, wav.squeeze(), 44100)
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', tmp, '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-18:TP=-2', '-ac', '1', '-ar', '24000', '-b:a', '24k', mp3 + '.part.mp3'], check=True)
         os.remove(tmp); os.replace(mp3 + '.part.mp3', mp3); print(lab, lang, who, key(t), flush=True)
     if n > 1: return

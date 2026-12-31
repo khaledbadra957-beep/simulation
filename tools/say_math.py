@@ -146,6 +146,7 @@ def say(t, lang):
     if not en:
         t = re.sub(r'\s+', ' ', t); t = re.sub(r'(?<!\S)و (?=\S)', 'و', t).replace('لـ ', 'ل'); t = re.sub(r'(القوة المحصلة|طاقة الوضع|المختزنة|الطاقة الحركية|نسبة الخطأ|السرعة) يساوي', r'\1 تساوي', t)
         t = re.sub(r'(يساوي|تساوي|تسقط) (متر|كيلوغرام|مليلتر|سنتيمتر) واحد\b', r'\1 \2ًا واحدًا', t); t = re.sub(r'([يت]ساوي) صفر(?= *(?:[.,،:;!]|[وثبقشإ]\w|$))(?! فاصلة)', r'\1 صفرًا', t)
+    t = t.replace('؛', '،')   # the voice does not know this sign
     t = re.sub(r'\s+([.,،:;!؟?])', r'\1', re.sub(r'\s+', ' ', t)); t = re.sub(r'([,،:])(?:\s*[,،])+', r'\1', t); return re.sub(r'^[,،\s]+|[,،\s]+$', '', t)
 CHEM = re.compile('water|sucrose|hydronium|سكروز|الهيدرونيوم')
 FORM = re.compile(r'[=≈×÷/−+]')
