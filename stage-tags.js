@@ -86,7 +86,7 @@
   var ICO = '<svg class="st-v" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function build(S) {
     var play = S.querySelector(':scope > .play'); if (!play) return;
-    var d = play.querySelector(':scope > .st-dock'); if (!d) { d = el('div', 'st-dock', '<div class="st-row"></div><button type="button" class="st-tag st-plus" hidden><b></b></button><div class="st-read" aria-live="off"></div>'); var tr = play.querySelector(':scope > .transport'); play.insertBefore(d, tr || null); }
+    var d = play.querySelector(':scope > .st-dock'); if (!d) { d = el('div', 'st-dock', '<div class="st-row"></div><button type="button" class="st-tag st-plus" hidden><b dir="ltr"></b></button><div class="st-read" aria-live="off"></div>'); var tr = play.querySelector(':scope > .transport'); play.insertBefore(d, tr || null); }
     var x = S.querySelector(':scope > .st-x'); if (!x) { x = el('button', 'st-x', '✕'); x.type = 'button'; x.hidden = true; x.onclick = function () { close(true); }; S.appendChild(x); }
     cur = { S: S, play: play, dock: d, row: d.firstChild, plus: d.children[1], read: d.lastChild, x: x, sig: '', m: null };
     if (watch) watch.disconnect(); watch = new MutationObserver(function (list) {
@@ -123,11 +123,12 @@
   function reads(M) {   // also while a card is open: that is when the numbers change
     var had = cur.S.classList.contains('st-open'); if (had) cur.S.classList.add('st-scan'); collect(M); if (had) cur.S.classList.remove('st-scan');
   }
+  function side(e) { e.dir = /[\u0600-\u06ff]/.test(e.textContent) ? 'auto' : 'ltr'; }   // in Arabic: −0.50 m, 1.0 × 10⁻⁷ M and [H₃O⁺] still read from the left
   function collect(M) {
     var out = []; M.reads.forEach(function (d) { all(d, 'dt').forEach(function (a) { var b = a.nextElementSibling; if (b && b.tagName === 'DD' && a.getClientRects().length) out.push([html(a), html(b)]); }); });
     var sig = JSON.stringify(out); if (sig === cur.rs) return; var same = cur.read.children.length === out.length; cur.rs = sig;
     if (!same) { cur.read.replaceChildren(); out.forEach(function () { cur.read.appendChild(el('span', 'st-r', '<i></i><b></b>')); }); }
-    out.forEach(function (o, k) { var c = cur.read.children[k]; if (c.__a !== o[0]) { c.__a = o[0]; c.firstChild.innerHTML = o[0]; } if (c.__b !== o[1]) { c.__b = o[1]; c.lastChild.innerHTML = o[1]; } });
+    out.forEach(function (o, k) { var c = cur.read.children[k]; if (c.__a !== o[0]) { c.__a = o[0]; c.firstChild.innerHTML = o[0]; side(c.firstChild); } if (c.__b !== o[1]) { c.__b = o[1]; c.lastChild.innerHTML = o[1]; side(c.lastChild); } });
     cur.read.hidden = !out.length;
   }
   function draw(m) {

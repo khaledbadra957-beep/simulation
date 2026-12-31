@@ -170,8 +170,14 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
     if (window.matchMedia && matchMedia('(pointer:coarse)').matches) {   // a finger: no wheel and no arrow keys
       UI.en.orbit = UI.en.orbit.replace('Scroll to zoom', 'Pinch to zoom'); UI.ar.orbit = UI.ar.orbit.replace('مرّر للتكبير', 'باعد بين إصبعيك للتكبير');
       UI.en.drag = UI.en.drag.replace(' Arrow keys also work.', ''); UI.ar.drag = UI.ar.drag.replace(' تعمل الأسهم أيضًا.', ''); }
-    /* In Arabic, wrap Latin and number runs ("15 m", "v = √(2gh)") in LTR isolates so they read correctly. */
-    function iso(t) { return L === 'ar' ? String(t).replace(/[A-Za-z0-9½√(μΔθφΣπλ][A-Za-z0-9 .,=×÷–≈−+\-()√²³½·\/%°μΔθφΣπλₖₛ⁻¹₀₁₂₃′]*[A-Za-z0-9)²³¹%°μθφπλₖₛ₀₁₂₃′]|[A-Za-z0-9μθφπλ]/g, function (m) { return '\u2066' + m.replace(/ /g, '\u00a0') + '\u2069'; }) : t; }
+    /* In Arabic, wrap Latin and number runs ("15 m", "v = √(2gh)", "1.9 × 10⁻¹⁴ N", "[H₃O⁺]") in LTR isolates so they read correctly.
+       A run keeps all its small digits and its sign. A bracket whose partner is outside the run stays outside too. */
+    function iso(t) {
+      if (L !== 'ar') return t;
+      var put = function (m) { return m.replace(/^([ \u00a0]*)([^]*?)([ \u00a0.,=×÷–≈−+\-·\/→⇌:]*)$/, function (x, a, b, c) { return !b ? x : a + '\u2066' + (b.length < 28 ? b.replace(/ /g, '\u00a0') : b.replace(/([\d⁰¹²³⁴-⁹]) (?=[A-Za-z°%µ])/g, '$1\u00a0')) + '\u2069' + c; }); };
+      return String(t).replace(/[\u2066-\u2069\u200e]/g, '').replace(/(?:[−+±×~≈|(\[]+(?=[A-Za-z0-9½¼√(\[\u0370-\u03ffµ−+])|[A-Za-z0-9½¼√\u0370-\u03ffµ])[A-Za-z0-9 \u00a0.,=×÷–≈−+±\-()\[\]√½¼·\/%°µ′_|→⇌²³¹\u0370-\u03ff\u2070-\u209c\u1d62-\u1d6a]*/g, function (m) {
+        var open = [], cut = [], out = '', from = 0, k; for (k = 0; k < m.length; k++) { if (m[k] === '(' || m[k] === '[') open.push(k); else if (m[k] === ')' || m[k] === ']') { if (open.length) open.pop(); else cut.push(k); } }
+        cut.concat(open).sort(function (a, b) { return a - b; }).forEach(function (c) { out += put(m.slice(from, c)) + m[c]; from = c + 1; }); return out + put(m.slice(from)); }); }
     (SPEC.params || []).forEach(function (p) { P[p.id] = p.value; });
     var state = M.init(P), snd = Sound(), has3d = !!M.three, use3d = false, camMode = SPEC.cam || 'observer';
     host.classList.add('sk-wrap');
