@@ -6,6 +6,7 @@
    Computer voices: Supertonic 3 (OpenRAIL-M licence: the site must say that the voices are made by a computer; helper.js does)."""
 import json, os, subprocess, sys, tempfile
 import numpy as np, soundfile as sf
+from story_voices import story_labs
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT, JS, VOICES, FPS = os.path.join(ROOT, 'audio/helper'), os.path.join(ROOT, 'helper-voice.js'), {'sami': 'M4', 'noura': 'F4'}, 12
 lines = json.load(open(os.path.join(ROOT, 'tools/helper_lines.json'), encoding='utf-8'))
@@ -28,4 +29,4 @@ for who, lang, k, mp3 in clips:
     x = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', mp3, '-ac', '1', '-ar', '12000', '-f', 'f32le', '-'], capture_output=True, check=True).stdout, 'f4')
     e = np.array([np.sqrt(np.mean(c ** 2)) for c in np.array_split(x, max(1, round(len(x) / 12000 * FPS)))])
     q = out.setdefault(k, {a: lines[k][a] for a in ('en', 'ar') if a in lines[k]}); q.setdefault('mouth', {})[who + '-' + lang] = ''.join(str(int(v)) for v in np.clip(e / np.percentile(e, 95) * 9, 0, 9))
-open(JS, 'w', encoding='utf-8').write("/* Written by tools/helper_voices.py. The student helper's words, and how open the mouth is (0 to 9, 12 times a second). Do not edit. */\nwindow.HELPER_SAY = " + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
+open(JS, 'w', encoding='utf-8').write("/* Written by tools/helper_voices.py. The student helper's words, and how open the mouth is (0 to 9, 12 times a second). Do not edit. */\nwindow.HELPER_SAY = " + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n' + story_labs())

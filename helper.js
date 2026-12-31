@@ -126,13 +126,17 @@
 
   /* ---- voice ---- */
   function hush() { clearTimeout(auto); if (audio) { audio.onended = null; audio.pause(); audio = null; } quietTalk = 0; }
+  /* The stories of the labs: audio/story/<lab>.js has one entry for each text (its id is made from the words, see tools/story_voices.py). It is loaded with the first story. */
+  var stem = (location.pathname.split('/').pop() || '').replace(/\.html$/, ''), asked = 0;
+  function storyId(t) { t = t.replace(/[\u200e\u200f\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim(); for (var h = 2166136261, i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; return ('0000000' + h.toString(16)).slice(-8); }
+  function storyVoice() { if (asked || (' ' + (window.STORY_LABS || '') + ' ').indexOf(' ' + stem + ' ') < 0) return; asked = 1; var j = doc.createElement('script'); j.src = 'audio/story/' + stem + '.js'; j.onload = function () { if (state === 'story') { last0 = '-'; if (sound) tell.w = ''; tell(); } }; doc.head.appendChild(j); }
   function find(text) {   // the recorded line with exactly these words, in either language
-    var H = window.HELPER_SAY || {}, k; for (k in H) if (H[k].en === text) return [k, 'en']; else if (H[k].ar === text) return [k, 'ar']; return null; }
+    var H = window.HELPER_SAY || {}, k, q = window.STORY_SAY && storyId(text); if (q && STORY_SAY[q]) return [q, 'story']; for (k in H) if (H[k].en === text) return [k, 'en']; else if (H[k].ar === text) return [k, 'ar']; return null; }
   function say(id, then, text) {
-    var f = text && find(text), L = f ? f[1] : isAr() ? 'ar' : 'en', line; if (f) id = f[0]; hush(); line = (window.HELPER_SAY || {})[id];
+    var f = text && find(text), L = f ? f[1] : isAr() ? 'ar' : 'en', line; if (f) id = f[0]; hush(); line = L === 'story' ? { story: text, mouth: STORY_SAY[id] } : (window.HELPER_SAY || {})[id];
     if (!line || !line[L]) { quietTalk = 0; if (sound && then) auto = setTimeout(then, 1500 + (text || '').length * 65); return; }   // no recording: time to read it
     if (!sound) { quietTalk = still.matches ? 0 : performance.now() + Math.min(2600, line[L].length * 34); wake(); return; }
-    mouth = line.mouth[who + '-' + L] || ''; var a = audio = new Audio('audio/helper/' + who + '-' + L + '-' + id + '.mp3');
+    mouth = line.mouth[L === 'story' ? who : who + '-' + L] || ''; var a = audio = new Audio(L === 'story' ? 'audio/story/' + stem + '/' + id + '-' + who + '.mp3' : 'audio/helper/' + who + '-' + L + '-' + id + '.mp3');
     a.onended = function () { if (audio === a) { audio = null; if (then) auto = setTimeout(then, 900); } };
     var p = a.play(); if (p) p.catch(function () { if (audio === a) audio = null; }); wake();
   }
@@ -179,7 +183,7 @@
 
   /* ---- the guided story of a screen, told in the speech bubble ---- */
   function story(asked) {
-    var t = window.StageTags && StageTags.story(); if (!t) return false; if (asked) put('helper-story', null); hush(); state = 'story'; tale = t; last0 = ''; ring.hidden = true; card.className = 'hp-card say tale'; card.setAttribute('aria-label', T('Story', 'القصة'));
+    var t = window.StageTags && StageTags.story(); if (!t) return false; if (asked) put('helper-story', null); hush(); state = 'story'; tale = t; storyVoice(); last0 = ''; ring.hidden = true; card.className = 'hp-card say tale'; card.setAttribute('aria-label', T('Story', 'القصة'));
     card.innerHTML = '<button type="button" class="hp-x"></button><div aria-live="polite"><h3 class="hp-h"></h3><p class="hp-say"></p></div><div class="hp-row"><button type="button" class="hp-2" data-tale="-1"></button><button type="button" class="hp-go" data-tale="1"></button><button type="button" class="hp-snd" data-sound="1"></button><span class="hp-n"></span></div>'; show(); tell(); if (asked) card.querySelector('.hp-go').focus({ preventScroll: true }); return true;
   }
   function tell() {   // the words come from the lab's own story, in the lab's language
