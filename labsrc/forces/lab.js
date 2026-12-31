@@ -1168,10 +1168,10 @@ function makeSpec(baseId,is3d){
        {id:'free',en:'Free fall',ar:'سقوط حر',active:P.acc<=-9.79,onClick:()=>applyPreset(kit,{acc:-9.8,v0:0})}
       ],
       presets:[
-       {en:'Up +2 m/s²',ar:'صعود +2',onClick:()=>applyPreset(kit,{acc:2,v0:0,m:50})},
+       {en:'Up +2 m/s²',ar:'صعود \u2066+2\u2069',onClick:()=>applyPreset(kit,{acc:2,v0:0,m:50})},
        {en:'Steady v = 3',ar:'سرعة ثابتة',onClick:()=>applyPreset(kit,{acc:0,v0:3,m:50})},
        {en:'Slowing top',ar:'تباطؤ عند القمة',onClick:()=>applyPreset(kit,{acc:-2,v0:6,m:50})},
-       {en:'Down −2 m/s²',ar:'نزول −2',onClick:()=>applyPreset(kit,{acc:-2,v0:0,m:50})}
+       {en:'Down −2 m/s²',ar:'نزول \u2066−2\u2069',onClick:()=>applyPreset(kit,{acc:-2,v0:0,m:50})}
       ],
       calc
      });
