@@ -960,3 +960,56 @@ html.stage-ui body .opts .btn{line-height:1.3;padding-block:8px}
  html.lg-present body .readouts dd small{font-size:var(--pr-text)!important}
 }
 @media (min-width:1700px){html.lg-present{--panel-w:400px}}
+
+/* ---------- Tags in place of the side panel (stage-tags.js) ----------
+   .st = a screen whose panel became tags. The drawing gets the whole width; the panel is kept, hidden, and shows one control as a card. */
+html body .screen.st:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen){grid-template-columns:minmax(0,1fr);position:relative}
+html body .screen.st:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen)>.panel{position:absolute;left:0;top:0;z-index:30;width:320px;max-width:calc(100% - 16px);max-height:100%;margin:0;overflow:hidden;visibility:hidden;pointer-events:none}
+html body .screen.st.st-open:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen)>.panel{visibility:visible;pointer-events:auto;overflow:hidden auto;border-radius:14px;box-shadow:var(--sh-dialog,0 14px 40px rgba(10,24,32,.24))}
+html body .screen.st.st-open.st-info:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen)>.panel{width:380px}
+html body .screen.st.st-open:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen)>.panel::after{display:none}
+.st-open:not(.st-scan)>.panel>:not(.st-on),.st-open:not(.st-scan)>.panel .st-way>:not(.st-on),.st-open:not(.st-scan)>.panel .st-off{display:none!important}
+html body .st-open>.panel>.group.st-on{border:0;padding:26px 16px 16px;background:none}
+html body .st-open>.panel>.st-on{padding-top:28px!important;margin-top:0!important}
+html body .st-open>.panel .st-way>.st-on:not(input,select,button){margin-top:0;border-top:0}
+html body .st-open>.panel details.st-on{border:0;padding:0;margin:0}html body .st-open>.panel .field.st-on{display:flex;flex-direction:column;align-items:stretch;gap:8px}html body .st-open>.panel .st-on select{max-width:100%;min-width:0}
+.screen:is(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen)>:is(.st-x,.play>.st-dock),.screen:is(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen) .st-dock{display:none!important}
+.st-x{position:absolute;z-index:31;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(10,24,32,.16);font:600 15px/1 var(--body);cursor:pointer}
+.st-x::after{content:"";position:absolute;inset:-4px}.st-x:hover{background:var(--sunk);color:var(--ink)}
+.st-dock{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;min-width:0}
+.screen.st:not(.sk-expanded,.lab-wide,.fs-on,.fc-room)>.play>:is([class$="-below"],.gloss,.cap){display:none!important}
+.st-over{display:none!important}.st-plus{min-width:52px;justify-content:center}.st-dock:has(>.st-plus:not([hidden])){justify-content:flex-start;column-gap:8px}.st-dock:has(>.st-plus:not([hidden]))>.st-read{flex-basis:100%}
+.st-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+html body .st-tag{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:44px;max-width:340px;margin:0;padding:0 12px;border:1px solid var(--border-strong);border-radius:12px;background:var(--surface);color:var(--ink);font:500 15px/1.15 var(--body);cursor:pointer;text-align:start;-webkit-user-select:none;user-select:none}
+html body .st-tag:hover:not(:disabled){border-color:var(--accent);background:var(--bg-subtle)}
+.st-tag:disabled{opacity:.55;cursor:not-allowed}
+.st-tag bdi{flex:none;max-width:250px;font-weight:700;color:var(--accent-primary,var(--accent));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.st-tag bdi :not(sub,sup),.st-r b :not(sub,sup){font-weight:500;margin-inline-start:.35em}.st-tag bdi :not(sub,sup){color:var(--muted)}
+.st-tag .st-v{flex:none;width:12px;height:12px;color:var(--muted);transition:transform .15s}.st-tag[aria-expanded=true] .st-v{transform:rotate(180deg)}
+html body .st-tag[aria-expanded=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.st-num{touch-action:pan-y;cursor:ew-resize}.st-num.drag{border-color:var(--accent);background:var(--accent-soft)}
+html body .st-act{font-weight:700}html body .st-act[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+html body .st-story{border-color:transparent;background:var(--accent-soft);font-weight:700}.st-story svg{flex:none;width:19px;height:19px;color:var(--accent-primary,var(--accent))}.st-story b{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.st-read{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;min-width:0;font:400 15px/1.35 var(--body)}
+.st-r{display:inline-flex;align-items:baseline;gap:6px;min-width:0}.st-r i{font-style:normal;color:var(--muted)}.st-r b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+[dir=rtl]>.st-row .st-tag,[dir=rtl]>.st-read{line-height:1.5;font-family:var(--arabic)}
+html body .st-tag.st-on-scene{position:absolute;left:0;top:0;z-index:6;min-height:36px;border-radius:10px;padding:0 10px;font-size:14.5px;box-shadow:0 2px 10px rgba(10,24,32,.16)}
+.st-on-scene::before{content:"";position:absolute;inset:-4px 0}
+.st-on-scene::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;background:inherit;border:inherit;border-width:0 1px 1px 0;transform:rotate(45deg)}
+.st-on-scene.st-s::after{bottom:auto;top:-5px;border-width:1px 0 0 1px}.st-on-scene.st-w::after{left:-1px;bottom:calc(50% - 4px);border-width:0 0 1px 1px}.st-on-scene.st-e::after{left:auto;right:-5px;bottom:calc(50% - 4px);border-width:1px 1px 0 0}
+@media (min-width:900px) and (max-width:1366px){.screen.st>.play>.transport{gap:6px 7px}html body .screen.st>.play>.transport .btn{padding-inline:11px}}
+html.lg-present body .st-tag{font-size:19px;min-height:50px}html.lg-present body .st-read{font-size:19px}
+@media (max-width:860px),(max-height:560px){
+ html body .screen.st:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen)>.panel{position:fixed;width:min(420px,calc(100vw - 16px));max-width:none;max-height:46vh}
+ html.stage-ui body .screen.st:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen)>.panel{display:flex!important;flex-direction:column}
+ html body .screen.st>.st-x{position:fixed}
+ html body .st-tag{max-width:100%}.st-read{font-size:14.5px}
+}
+@media print{.st-dock .st-row,.st-x{display:none!important}}
+/* the student stands at the end of the bottom bar: room for the big head (helper.js) */
+html.st-help .lg-nav{padding-right:112px}html.st-help[data-bars-rtl] .lg-nav{padding-right:12px;padding-left:112px}
+html:is(.sa-r,.sa-l) .hp{display:none!important}
+html.st-help:not(.lg-present) .screen:not(.sk-expanded,.lab-wide,.fs-on,.fc-room,:fullscreen) :is([data-lp],.lp-hbar){display:none!important}
+html.st-help .lg-nav .lg-btn,html.st-help .lg-help{display:none!important}
+@media (min-width:861px) and (min-height:561px){html.st-help .screen:not(.solo)>.play>:is(:last-child,.transport){margin-right:104px}html.st-help[data-bars-rtl] .screen:not(.solo)>.play>:is(:last-child,.transport){margin-right:0;margin-left:104px}}
+@media (max-width:860px),(max-height:560px){html.st-help .lg-nav{padding-right:78px}html.st-help[data-bars-rtl] .lg-nav{padding-right:8px;padding-left:78px}}

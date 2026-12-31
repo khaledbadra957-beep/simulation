@@ -413,3 +413,7 @@ if(window.LabParts){window.__lp=LabParts.attach({key:'ph',wrap:$('#pc').parentEl
  {id:'meter',name:'pH meter',what:'Measures the pH exactly with a glass electrode, to two decimal places.',hint:'The box with the number.',q:'What measures the pH exactly?',x:G.bx+G.bw+70,y:G.by+30,boxes:[[G.bx+G.bw+10,G.by,G.bx+G.bw+170,G.by+70]]},
  {id:'scale',name:'pH scale',what:'0 to 14 at 25 °C. Below 7 acidic, 7 neutral, above 7 basic. Each step is ×10 in [H⁺].',hint:'The coloured strip at the bottom.',q:'Where is the pH scale?',x:c.width/2,y:c.height-62,boxes:[[20,c.height-70,c.width-20,c.height-30]]}]}})}
 readColors();aUI();sUI();bUI();setExK('ph');nextQ();themeLabel();requestAnimationFrame(loop);
+
+/* The part that each slider changes: its tag stands there in the 3D view (sim-kit.js, stage-tags.js).
+   'part id' or a place, and where the tag stands: < left, > right, _ below; else above. */
+window.TAG_ON={beaker:{sub:[7,8.6,-7.5],conc:(s,P)=>[4.2,6,4,'>'],ind:()=>IBK.card}};

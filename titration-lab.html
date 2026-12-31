@@ -764,10 +764,10 @@ function drawTit(){if(tab!=='tit'||!$('#tcv').clientWidth)return;const c=$('#tcv
  // magnifier on burette meniscus
  const PR=BIG?Math.min(110,w*.17,h*.245):Math.min(84,w*.17,h*.17),pcy=base-PR-34,mx=w*.78,R=Math.min(58,w*.15),my=Math.max(R+8,Math.min(pcy-PR-R-30,level));x.save();x.beginPath();x.arc(mx,my,R,0,7);x.fillStyle=C.stage;x.fill();x.clip();
  const z=R*2.2/2;// px per mL in lens
- const reading=tt.init+tt.Vb;for(let v=Math.floor(reading-2);v<=reading+2;v+=0.1){const y=my+(v-reading)*z;const vv=Math.round(v*10)/10;if(vv<0||vv>50)continue;const major=Math.abs(vv-Math.round(vv))<1e-6;x.strokeStyle=C.ink;x.lineWidth=major?2:1;x.beginPath();x.moveTo(mx+R*.15,y);x.lineTo(mx+R*(major?.55:.35),y);x.stroke();if(major)txt(x,String(Math.round(vv)),mx+R*.6,y+4,C.ink,12,'left','alphabetic',600)}
+ const reading=tt.init+tt.Vb;for(let v=Math.floor(reading-2);v<=reading+2;v+=0.1){const y=my+(v-reading)*z;const vv=Math.round(v*10)/10;if(vv<0||vv>50)continue;const major=Math.abs(vv-Math.round(vv))<1e-6;x.strokeStyle=C.ink;x.lineWidth=major?2:1;x.beginPath();x.moveTo(mx+R*.15,y);x.lineTo(mx+R*(major?.55:.35),y);x.stroke();if(major&&Math.abs(y-my)<R*.7)txt(x,String(Math.round(vv)),mx+R*.6,y+4,C.ink,12,'left','alphabetic',600)}
  x.fillStyle=tcol;x.beginPath();x.moveTo(mx-R,my-6);x.quadraticCurveTo(mx-R*.4,my+6,mx+R*.1,my+6);x.quadraticCurveTo(mx+R*.4,my+6,mx+R*.5,my-6);x.lineTo(mx+R*.5,my+R);x.lineTo(mx-R,my+R);x.closePath();x.fill();
  x.restore();x.strokeStyle=C.ink;x.lineWidth=3;x.beginPath();x.arc(mx,my,R,0,7);x.stroke();x.beginPath();x.moveTo(mx-R*.7,my+R*.7);x.lineTo(bx+bw,level);x.lineWidth=1;x.setLineDash([3,3]);x.stroke();x.setLineDash([]);
- if(my+R+22<pcy-PR)txt(x,w<480?'bottom of meniscus':'read the bottom of the meniscus',mx,my+R+18,C.muted,10,'center');
+ if(my+R+22<pcy-PR)txt(x,w<480?'bottom of meniscus':'read the bottom of the meniscus',mx,my+R+22,C.muted,10,'center');
  // particles in the flask (macro ↔ micro)
  LabViz.lens(x,w*.8,pcy,PR,(x,cx,cy,R)=>drawParticles(x,cx,cy,R),{from:[fxp+s*.3,fbase-s*.35],title:'inside the flask'});
  // pH meter

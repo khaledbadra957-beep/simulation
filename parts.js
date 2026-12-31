@@ -47,6 +47,7 @@ window.siteBest = siteBest;
     var wrap = o.wrap, layer = el('div', 'lp-layer'), hi = el('div', 'lp-hi'), catcher = el('div', 'lp-catch'), panel = el('div', 'lp-panel');
     hi.hidden = true; catcher.hidden = true; panel.hidden = true; layer.appendChild(hi); wrap.appendChild(layer); wrap.appendChild(catcher); wrap.parentNode.insertBefore(panel, wrap.nextSibling);
     var bL = el('button', 'btn small', ICON_L + T('Parts', 'الأجزاء')), bQ = el('button', 'btn small', ICON_Q + T('Find the part', 'أين الجزء؟'));
+    bL.dataset.lp = 'parts'; bQ.dataset.lp = 'quiz';
     [bL, bQ].forEach(function (b) { b.type = 'button'; b.style.whiteSpace = 'nowrap'; b.style.display = 'inline-flex'; b.style.alignItems = 'center'; b.style.flexDirection = 'row'; b.setAttribute('aria-pressed', 'false'); o.bar.appendChild(b); });
     var mode = null, sel = -1, P = [], timer = 0, Q = null, marks = { ids: '', list: [] }, KEY = 'lp:' + (o.key || location.pathname);
     function best() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }

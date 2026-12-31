@@ -2184,3 +2184,7 @@ var viewSwitch=(()=>{
  return {mount,label};
 })();
 setTimeout(viewSwitch.mount,0);
+
+/* The part that each slider changes: its tag stands there in the 3D view (sim-kit.js, stage-tags.js).
+   'part id' or a place, and where the tag stands: < left, > right, _ below; else above. */
+window.TAG_ON={speed3d:{airT:'air<',dist:'dist>'},doppler3d:{fs:'source>',vs:'source',vd:'listener<'},pipes3d:{L:'open>',sel:'closed<'},tube3d:{f:'fork<',Lcm:'water>'}};

@@ -1,111 +1,66 @@
-/* The two student helpers, Sami and Noura: small 3D figures drawn with three.js (r128). Used by helper.js.
-   HelperStudent.create(canvas, who) → { set(who), pose(name, angle), talk(0..1), look(x, y), chute(on), draw(seconds), moving() , ok }
-   Poses: rest, wave, point (angle: 0 = straight down, +90° = to the right of the screen), press, hang. */
+/* The two student helpers, Sami and Noura: flat drawings (SVG) with a big head, like an emoji. Used by helper.js. No library, no WebGL.
+   HelperStudent.create(box, who) → { set(who), pose(name, angle), talk(0..1), look(x, y), ride(name), draw(seconds, dt), moving(), blinkIn(), skip(s) }
+   Poses: rest, wave, point (angle: 0 = straight down, +90° = to the right of the screen), press, hang.
+   Rides: 'chute' (physics: a parachute), 'bubble' (chemistry: a bubble from a flask), '' (none).
+   HelperStudent.face(who) → the head alone, as SVG text (for buttons). */
 (function () {
   'use strict';
-  var SKIN = { sami: 0xD9A07A, noura: 0xE3B08C }, BACK = 'sami';
-  function create(canvas, who) {
-    var R;
-    try { R = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, powerPreference: 'low-power' }); } catch (e) { return null; }
-    R.outputEncoding = THREE.sRGBEncoding; R.setClearColor(0, 0);
-    var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 0.6, 0.1, 40);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xc9c2bb, 0.92));
-    var sun = new THREE.DirectionalLight(0xfff6ea, 0.62); sun.position.set(-2.2, 4, 4.5); scene.add(sun);
-    var rim = new THREE.DirectionalLight(0xbfe6f2, 0.35); rim.position.set(3, 2, -3); scene.add(rim);
-    function mat(c, r) { return new THREE.MeshStandardMaterial({ color: new THREE.Color(c).convertSRGBToLinear(), roughness: r == null ? 0.78 : r, metalness: 0, side: THREE.DoubleSide }); }
-    function add(p, g, m, x, y, z) { var o = new THREE.Mesh(g, m); o.position.set(x || 0, y || 0, z || 0); p.add(o); return o; }
-    function ball(p, r, m, x, y, z, sx, sy, sz) { var o = add(p, new THREE.SphereGeometry(r, 48, 36), m, x, y, z); o.scale.set(sx || 1, sy || 1, sz || 1); return o; }
-    function limb(p, r1, r2, len, m) { var o = add(p, new THREE.CylinderGeometry(r1, r2, len, 24), m, 0, -len / 2, 0); ball(p, r1, m, 0, 0, 0); ball(p, r2, m, 0, -len, 0); return o; }
-    var pt = function (a) { return a.map(function (q) { return new THREE.Vector2(q[0], q[1]); }); };
-
-    var skin = mat(SKIN[who], 0.7), coat = mat(0xF7FAFB), seam = mat(0xD3DDE1), shirt = mat(0x0F7FA0), dark = mat(0x33434C), shoe = mat(0xF1F4F5), sole = mat(0xC9553A),
-      hairM = mat(0x2B2220, 0.62), scarf = mat(0x2F8FA6, 0.9), eyeM = mat(0x22191a, 0.25), white = new THREE.MeshBasicMaterial({ color: 0xffffff }), lip = mat(0x7E2F2C, 0.9), blush = mat(0xE58E72), glass = mat(0xBFE7F1, 0.15), strap = mat(0x263840);
-    glass.transparent = true; glass.opacity = 0.62; blush.transparent = true; blush.opacity = 0.4;
-
-    var root = new THREE.Group(); scene.add(root);
-    var body = new THREE.Group(); root.add(body);
-    // legs
-    var legs = [-1, 1].map(function (s) { var g = new THREE.Group(); g.position.set(s * 0.125, 0.5, 0); body.add(g); limb(g, 0.105, 0.085, 0.36, dark); ball(g, 0.115, shoe, 0, -0.43, 0.05, 0.95, 0.62, 1.45); ball(g, 0.117, sole, 0, -0.462, 0.05, 0.97, 0.32, 1.46); return g; });
-    // shirt, then the open lab coat over it
-    add(body, new THREE.LatheGeometry(pt([[0.0, 0.46], [0.2, 0.46], [0.225, 0.62], [0.215, 0.85], [0.17, 0.99], [0.08, 1.04], [0, 1.04]]), 40), shirt);
-    var open = 0.62, cg = new THREE.LatheGeometry(pt([[0.292, 0.36], [0.282, 0.5], [0.262, 0.7], [0.245, 0.86], [0.195, 0.99], [0.105, 1.05]]), 48, open / 2, Math.PI * 2 - open); add(body, cg, coat);
-    [-1, 1].forEach(function (s) { var e = [[0.292, 0.36], [0.282, 0.5], [0.262, 0.7], [0.245, 0.86], [0.195, 0.99], [0.105, 1.05]].map(function (q) { return new THREE.Vector3(s * Math.sin(open / 2) * q[0], q[1], Math.cos(open / 2) * q[0] + 0.004); });
-      add(body, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(e), 30, 0.012, 8), seam); });
-    var hem = add(body, new THREE.TorusGeometry(0.292, 0.011, 8, 60, Math.PI * 2 - open), seam, 0, 0.36, 0); hem.rotation.x = -Math.PI / 2; hem.rotation.z = -Math.PI / 2 + open / 2;
-    var pocket = add(body, new THREE.BoxGeometry(0.11, 0.1, 0.02), seam, 0.155, 0.79, 0.205); pocket.rotation.y = 0.62; pocket.rotation.x = -0.05;
-    var pen = add(body, new THREE.CylinderGeometry(0.011, 0.011, 0.12, 10), sole, 0.15, 0.845, 0.212);
-    limb(add(body, new THREE.BufferGeometry(), skin, 0, 1.12, 0), 0.08, 0.085, 0.12, skin);
-    // arms: shoulder → elbow → hand
-    var arms = [-1, 1].map(function (s) {
-      var a = new THREE.Group(); a.position.set(s * 0.225, 0.955, 0); body.add(a); limb(a, 0.078, 0.07, 0.22, coat);
-      var f = new THREE.Group(); f.position.y = -0.22; a.add(f); limb(f, 0.07, 0.066, 0.17, coat); var c = add(f, new THREE.TorusGeometry(0.064, 0.012, 8, 28), seam, 0, -0.19, 0); c.rotation.x = Math.PI / 2;
-      ball(f, 0.066, skin, 0, -0.255, 0, 0.92, 1.05, 0.8); var th = ball(f, 0.026, skin, -s * 0.052, -0.235, 0.02, 1, 1.6, 1); th.rotation.z = -s * 0.6;
-      var finger = new THREE.Group(); finger.position.set(0, -0.3, 0); f.add(finger); limb(finger, 0.021, 0.018, 0.075, skin);
-      return { s: s, up: a, fore: f, finger: finger, z: s * 0.12, x: 0, e: 0, tz: s * 0.12, tx: 0, te: 0 };
-    });
-    // head
-    var head = new THREE.Group(); head.position.y = 1.17; body.add(head);
-    ball(head, 0.36, skin, 0, 0.3, 0, 1, 0.98, 0.94);
-    ball(head, 0.032, skin, 0, 0.235, 0.345, 1, 0.9, 0.9);
-    var eyes = [-1, 1].map(function (s) { var g = new THREE.Group(); g.position.set(s * 0.125, 0.29, 0.305); g.rotation.y = s * 0.36; head.add(g); ball(g, 0.047, eyeM, 0, 0, 0, 0.86, 1.18, 0.5); ball(g, 0.014, white, -0.013, 0.02, 0.022); return g; });
-    var brows = [-1, 1].map(function (s) { var g = new THREE.Group(); g.position.set(s * 0.128, 0.395, 0.3); g.rotation.y = s * 0.4; head.add(g); var b = add(g, new THREE.CylinderGeometry(0.0115, 0.0085, 0.1, 10), hairM); b.rotation.z = Math.PI / 2 - s * 0.13; return g; });
-    [-1, 1].forEach(function (s) { var c = ball(head, 0.05, blush, s * 0.205, 0.185, 0.262, 1, 0.66, 0.3); c.rotation.y = s * 0.7; });
-    var smile = add(head, new THREE.TorusGeometry(0.062, 0.0105, 10, 28, Math.PI * 0.72), lip, 0, 0.183, 0.318); smile.rotation.z = Math.PI * 1.14; smile.rotation.x = 0.18;
-    var mouth = ball(head, 0.05, lip, 0, 0.135, 0.312, 1, 1, 0.42), teeth = ball(head, 0.034, white, 0, 0.158, 0.33, 1, 0.3, 0.2);
-    // Sami: short hair and ears.  Noura: a headscarf.
-    var sami = new THREE.Group(), noura = new THREE.Group(); head.add(sami); head.add(noura);
-    ball(sami, 0.375, hairM, 0, 0.385, -0.062, 1.02, 0.93, 0.98);
-    [[-0.2, 0.55, 0.2, 0.13], [-0.09, 0.6, 0.25, 0.13], [0.04, 0.615, 0.245, 0.135], [0.17, 0.575, 0.2, 0.13], [0.0, 0.7, 0.05, 0.17]].forEach(function (q) { ball(sami, q[3], hairM, q[0], q[1], q[2], 1.05, 0.72, 0.95); });
-    [-1, 1].forEach(function (s) { ball(sami, 0.066, skin, s * 0.352, 0.27, -0.01, 0.5, 1, 0.8); });
-    ball(noura, 0.41, scarf, 0, 0.315, -0.085, 1, 1.03, 0.98);
-    add(noura, new THREE.LatheGeometry(pt([[0.27, 0.05], [0.25, 0.0], [0.24, -0.045], [0.255, -0.1], [0.285, -0.17], [0.27, -0.2]]), 44), scarf, 0, 0, -0.035);
-    var fold = add(noura, new THREE.TorusGeometry(0.3, 0.03, 14, 64), scarf, 0, 0.268, 0.226); fold.scale.set(1, 0.865, 1); fold.rotation.x = 0.16;
-    var tail = ball(noura, 0.12, scarf, 0.15, -0.16, 0.2, 0.75, 1.35, 0.42); tail.rotation.z = 0.35;
-    // safety goggles, pushed up
-    var gog = new THREE.Group(); gog.position.set(0, 0.5, 0.0); gog.rotation.x = -0.5; head.add(gog);
-    [-1, 1].forEach(function (s) { var g = new THREE.Group(); g.position.set(s * 0.112, 0.02, 0.355); g.rotation.y = s * 0.28; gog.add(g); add(g, new THREE.TorusGeometry(0.083, 0.02, 12, 36), strap); ball(g, 0.08, glass, 0, 0, 0, 1, 1, 0.32); });
-    var band = add(gog, new THREE.TorusGeometry(0.36, 0.017, 10, 60), strap, 0, 0.02, -0.03); band.rotation.x = Math.PI / 2;
-    // parachute
-    var chute = new THREE.Group(); chute.position.set(0, 2.62, -0.02); root.add(chute);
-    for (var i = 0; i < 8; i++) add(chute, new THREE.SphereGeometry(0.78, 10, 14, i * Math.PI / 4 + 0.39, Math.PI / 4, 0, 1.25), i % 2 ? mat(0xF4F8F9) : mat(0x2F8FA6)).scale.y = 0.72;
-    var lines = []; for (i = 0; i < 8; i++) { var q = i * Math.PI / 4 + 0.39; lines.push(new THREE.Vector3(Math.cos(q) * 0.74, 0.18, Math.sin(q) * 0.74), new THREE.Vector3((Math.cos(q) > 0 ? 1 : -1) * 0.27, -0.98, 0.02)); }
-    chute.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lines), new THREE.LineBasicMaterial({ color: 0x6E8088 })));
-    chute.visible = false;
-
-    var st = { pose: 'rest', ang: 0, talk: 0, m: 0, lx: 0, ly: 0, hx: 0, hy: 0, ch: 0, cht: 0, blink: 2.2, since: 0, W: 0, H: 0 };
-    function dress(w) { BACK = w; sami.visible = w === 'sami'; noura.visible = w === 'noura'; skin.color.setHex(SKIN[w]).convertSRGBToLinear(); gog.position.y = w === 'sami' ? 0.52 : 0.5; band.scale.setScalar(w === 'sami' ? 1.03 : 1); }
-    dress(who);
-    function size() { var w = canvas.clientWidth, h = canvas.clientHeight; if (!w || (w === st.W && h === st.H)) return; st.W = w; st.H = h; R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-    // the drawing holds 3.5 units of height: 1.95 for the student, the rest for the parachute
-    var H = 3.5; cam.position.set(0, H / 2 - 0.02, H / 2 / Math.tan(cam.fov * Math.PI / 360)); cam.lookAt(0, H / 2 - 0.02, 0);
-    function aims(t) {
-      var p = st.pose, a = arms, s = st.ang >= 0 ? 1 : 0;   // the arm on the side of the target
-      a.forEach(function (q) { q.tz = q.s * 0.13; q.tx = 0; q.te = 0; q.tf = 0; });
-      if (p === 'wave') { a[1].tz = 2.35; a[1].te = 0.45 + Math.sin(t * 9) * 0.42; }
-      else if (p === 'point' || p === 'press') { a[s].tz = st.ang; a[s].tx = p === 'press' ? -0.75 - 0.3 * Math.abs(Math.sin(t * 6)) : -0.32; a[s].tf = 1; }
-      else if (p === 'hang') { a.forEach(function (q) { q.tz = q.s * 2.72; q.te = q.s * -0.15; }); }
-      if (st.talk > 0.02 && p !== 'hang') { var o = a[p === 'rest' ? 1 : 1 - s]; if (p !== 'wave' || o === a[0]) { o.tx -= 0.35 + Math.sin(t * 3.1) * 0.2; o.te = -o.s * (0.35 + Math.sin(t * 2.3) * 0.25); } }
-    }
-    function draw(t, dt) {
-      size(); if (!st.W) return; dt = Math.min(0.05, dt || 0.016); st.since += dt; var k = 1 - Math.exp(-dt * 11);
-      aims(t); arms.forEach(function (q) { q.z += (q.tz - q.z) * k; q.x += (q.tx - q.x) * k; q.e += (q.te - q.e) * k; q.f = (q.f || 0) + (q.tf - (q.f || 0)) * k; q.up.rotation.set(q.x, 0, q.z); q.fore.rotation.z = q.e; q.finger.scale.setScalar(Math.max(0.001, q.f)); });
-      st.m += (st.talk - st.m) * (1 - Math.exp(-dt * 26)); st.hx += (st.lx - st.hx) * k; st.hy += (st.ly - st.hy) * k; st.ch += (st.cht - st.ch) * (1 - Math.exp(-dt * 8));
-      head.rotation.set(st.hy * 0.34 + Math.sin(t * 5.2) * 0.03 * st.m, st.hx * 0.62, st.pose === 'wave' ? 0.09 : Math.sin(t * 2.4) * 0.05 * st.m);
-      body.rotation.y = st.hx * 0.16; body.scale.y = 1 + Math.sin(t * 2.1) * 0.006;
-      var op = st.m > 0.06; mouth.visible = op; teeth.visible = st.m > 0.3; smile.visible = !op; mouth.scale.set(1 - st.m * 0.18, 0.25 + st.m * 0.85, 0.42);
-      st.blink -= dt; var b = st.blink < 0 ? Math.max(0.08, Math.abs(st.blink + 0.075) / 0.075) : 1; if (st.blink < -0.15) st.blink = 2.4 + (t * 7.3 % 1) * 2.6; eyes.forEach(function (e) { e.scale.y = Math.min(1, b); });
-      brows.forEach(function (e) { e.position.y = 0.395 + st.m * 0.012 + (st.pose === 'wave' ? 0.014 : 0); });
-      chute.visible = st.ch > 0.02; chute.scale.set(st.ch, 0.4 + st.ch * 0.6, st.ch); root.rotation.z = st.ch * Math.sin(t * 1.7) * 0.07; root.position.y = st.ch * 0.12;
-      legs.forEach(function (l, i) { l.rotation.x = st.ch * (0.22 + Math.sin(t * 2.6 + i * 2) * 0.16); l.rotation.z = (i ? 1 : -1) * st.ch * 0.1; });
-      R.render(scene, cam);
-    }
+  var SKIN = { sami: ['#F2C39B', '#E3A577'], noura: ['#F7D0AE', '#E8B089'] }, n = 0;
+  function head(who, u) {
+    var boy = who === 'sami', s = SKIN[who], hair = '#3A2A24';
+    return (boy ? '' : '<path d="M85 121c-34 0-52 24-52 55 0 24 8 41 20 52h64c12-11 20-28 20-52 0-31-18-55-52-55z" fill="#2B8AA3"/><path d="M53 228c9 9 20 12 32 12s23-3 32-12l-6-14H59z" fill="#237489"/>') +
+      (boy ? '<ellipse cx="39" cy="184" rx="8" ry="10" fill="' + s[1] + '"/><ellipse cx="131" cy="184" rx="8" ry="10" fill="' + s[1] + '"/>' : '') +
+      '<path d="' + (boy ? 'M85 131c-29 0-45 20-45 48 0 30 20 49 45 49s45-19 45-49c0-28-16-48-45-48z' : 'M85 139c-26 0-40 17-40 41 0 27 18 45 40 45s40-18 40-45c0-24-14-41-40-41z') + '" fill="url(#hs' + u + ')"/>' +
+      (boy ? '<path d="M37 180c-6-36 14-60 47-60 36 0 56 24 49 60-3-11-7-18-13-23-10 5-24 6-36 2-9 5-22 6-32 3-8 4-13 10-15 18z" fill="' + hair + '"/><path d="M62 128c10-9 34-11 47-1-14-3-32-2-47 1z" fill="#5A443A"/>'
+        : '<path d="M45 176c1-24 15-37 40-37s39 13 40 37c-7-16-20-24-40-24s-33 8-40 24z" fill="#237489"/><path d="M41 160c6-20 22-31 44-31" fill="none" stroke="#5FB4C8" stroke-width="4" stroke-linecap="round" opacity=".7"/>') +
+      '<ellipse cx="56" cy="201" rx="8.5" ry="5.5" fill="#F0836B" opacity=".42"/><ellipse cx="114" cy="201" rx="8.5" ry="5.5" fill="#F0836B" opacity=".42"/>' +
+      '<g data-b><path d="M58 169q9-6 17-2M95 167q9-4 17 2" fill="none" stroke="' + hair + '" stroke-width="3.6" stroke-linecap="round"/></g>' +
+      '<g data-e><g data-l><ellipse cx="67" cy="184" rx="7.2" ry="9" fill="#2A1D1A"/><ellipse cx="103" cy="184" rx="7.2" ry="9" fill="#2A1D1A"/><circle cx="69.6" cy="180.3" r="2.9" fill="#fff"/><circle cx="105.6" cy="180.3" r="2.9" fill="#fff"/><circle cx="64.8" cy="188" r="1.5" fill="#fff" opacity=".8"/><circle cx="100.8" cy="188" r="1.5" fill="#fff" opacity=".8"/></g></g>' +
+      (boy ? '' : '<path d="M59 178l-4.5-3M111 178l4.5-3" stroke="#2A1D1A" stroke-width="2.6" stroke-linecap="round"/>') +
+      '<path d="M82 196q3 3 6 0" fill="none" stroke="' + s[1] + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<path data-s d="M73 205q12 11 24 0" fill="none" stroke="#7A2F2A" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<g data-m style="display:none"><ellipse cx="85" cy="209" rx="9" ry="8" fill="#7A2F2A"/><ellipse cx="85" cy="213.5" rx="5.5" ry="3.2" fill="#F0836B"/></g>';
+  }
+  function defs(who, u) { return '<defs><radialGradient id="hs' + u + '" cx=".42" cy=".36" r=".75"><stop offset=".45" stop-color="' + SKIN[who][0] + '"/><stop offset="1" stop-color="' + SKIN[who][1] + '"/></radialGradient></defs>'; }
+  function face(who) { var u = 'f' + (++n); return '<svg viewBox="28 116 114 116" aria-hidden="true">' + defs(who, u) + head(who, u) + '</svg>'; }
+  function arm(side, who) {   // drawn hanging down from the shoulder at 0,0
+    return '<g data-a="' + side + '"><path d="M0 0v18" stroke="#CFDBE0" stroke-width="15" stroke-linecap="round"/><path d="M0 0v18" stroke="#fff" stroke-width="12.5" stroke-linecap="round"/><path data-f d="M0 28v11" stroke="' + SKIN[who][0] + '" stroke-width="5" stroke-linecap="round" style="display:none"/><circle cy="28" r="6.8" fill="' + SKIN[who][0] + '" stroke="' + SKIN[who][1] + '" stroke-width="1"/></g>';
+  }
+  function whole(who, u) {
+    return '<svg viewBox="0 0 170 283" aria-hidden="true">' + defs(who, u) +
+      '<g data-chute><path d="M20 78 72 232M52 84 78 230M118 84 92 230M150 78 98 232" stroke="#8FA3AC" stroke-width="1.6"/><path d="M12 78C14 26 48 4 85 4s71 22 73 74c-9-9-22-9-30 0-9-9-27-9-43 0-16-9-34-9-43 0-8-9-21-9-30 0z" fill="#fff"/><path d="M12 78C14 26 48 4 85 4 58 18 43 44 42 78c-8-9-21-9-30 0zM128 78c-1-34-16-60-43-74 37 0 71 22 73 74-9-9-22-9-30 0z" fill="#2B8AA3"/><path d="M85 4v74" stroke="#D7E3E8" stroke-width="1.5"/></g>' +
+      '<g data-fig><path d="M74 256v17M96 256v17" stroke="#33434C" stroke-width="13" stroke-linecap="round"/><path d="M66 278q0-7 9-7t8 7zM87 278q0-7 9-7t8 7z" fill="#C9553A"/>' +
+      '<path d="M61 236q24-11 48 0l6 27q-30 8-60 0z" fill="#0F7FA0"/><path d="M62 233q-9 6-11 32 13 5 25 5l2-40zM108 233q9 6 11 32-13 5-25 5l-2-40z" fill="#fff" stroke="#CFDBE0" stroke-width="1.5"/><path d="M103 248h9v7h-9z" fill="#E6EEF1"/><path d="M106 243v8" stroke="#C9553A" stroke-width="2.4" stroke-linecap="round"/>' +
+      arm('l', who) + arm('r', who) + '<g data-h>' + head(who, u) + '</g></g>' +
+      '<g data-bubble><circle cx="85" cy="200" r="80" fill="#8ED3E6" fill-opacity=".13" stroke="#4FA9C2" stroke-width="2.5"/><path d="M29 176a60 60 0 0 1 32-36" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/><circle cx="131" cy="246" r="4.5" fill="#fff" opacity=".8"/></g></svg>';
+  }
+  function create(box, who) {
+    var q = {}, P = { n: 'rest', a: 0 }, ride = '', rideNow = 0, talk = 0, lx = 0, ly = 0, ex = 0, ey = 0, L = 0.3, R = -0.3, next = 2.4, blink = 0, busy = false, t = 0;
+    function build(w) { who = w; box.innerHTML = whole(w, 'w' + (++n)); ['[data-chute]', '[data-bubble]', '[data-fig]', '[data-h]', '[data-b]', '[data-e]', '[data-l]', '[data-s]', '[data-m]', '[data-a=l]', '[data-a=r]'].forEach(function (s) { q[s.replace(/\[data-|\]/g, '')] = box.querySelector(s); }); }
+    build(who);
+    function ease(v, to, k) { var d = to - v; if (Math.abs(d) > 0.004) { busy = true; return v + d * k; } return to; }
     return {
-      set: function (w) { dress(w); st.since = 0; }, pose: function (n, a) { st.pose = n; if (a != null) st.ang = a; st.since = 0; }, talk: function (v) { st.talk = v; st.since = 0; },
-      look: function (x, y) { x = Math.max(-1, Math.min(1, x)); y = Math.max(-1, Math.min(1, y)); if (Math.abs(x - st.lx) + Math.abs(y - st.ly) > 0.01) st.since = 0; st.lx = x; st.ly = y; },
-      chute: function (on) { st.cht = on ? 1 : 0; st.since = 0; }, draw: draw, free: function () { R.dispose(); R.forceContextLoss(); }, resize: function () { st.W = 0; st.since = 0; },
-      moving: function () { return st.since < 1.2 || st.pose === 'wave' || st.pose === 'press' || st.pose === 'hang' || st.talk > 0; }   // else only the blink needs a drawing
-      , blinkIn: function () { return st.blink; }, skip: function (s) { st.blink -= s; }
+      set: build, resize: function () { }, ride: function (r) { if (r) ride = r; P.ride = r ? 1 : 0; }, pose: function (p, a) { P.n = p; P.a = a || 0; }, talk: function (v) { talk = v; }, look: function (x, y) { lx = Math.max(-1, Math.min(1, x)); ly = Math.max(-1, Math.min(1, y)); },
+      moving: function () { return busy; }, blinkIn: function () { return Math.max(0, next); }, skip: function (s) { next -= s; },
+      draw: function (now, dt) {
+        t = now; busy = false; var k = 1 - Math.exp(-dt * 11), l = 0.28, r = -0.28, tilt = 0, bob = 0, fing = 0;   // l, r: the arms, in radians away from straight down (+ = to the right of the screen)
+        if (P.n === 'wave') { r = 2.02 + Math.sin(now * 9) * 0.28; tilt = 0.05; busy = true; }
+        else if (P.n === 'point' || P.n === 'press') { var a = P.a, on = a >= 0, reach = Math.max(0.35, Math.abs(a)) + (P.n === 'press' ? Math.sin(now * 8) * 0.12 : 0); if (on) r = reach; else l = -reach; fing = on ? 1 : -1; tilt = (on ? 1 : -1) * 0.06; }
+        else if (P.n === 'hang') { l = -2.2; r = 2.2; tilt = Math.sin(now * 2.2) * 0.06; busy = true; }
+        L = ease(L, l === 0.28 ? -0.22 : l, k); R = ease(R, r === -0.28 ? 0.22 : r, k);
+        q['a=l'].setAttribute('transform', 'translate(62 243) rotate(' + (-L * 57.3).toFixed(1) + ')'); q['a=r'].setAttribute('transform', 'translate(108 243) rotate(' + (-R * 57.3).toFixed(1) + ')');
+        q['a=l'].querySelector('[data-f]').style.display = fing < 0 ? '' : 'none'; q['a=r'].querySelector('[data-f]').style.display = fing > 0 ? '' : 'none';
+        ex = ease(ex, lx, k); ey = ease(ey, ly, k); q.l.setAttribute('transform', 'translate(' + (ex * 3.6).toFixed(2) + ' ' + (ey * 3).toFixed(2) + ')');
+        next -= dt; if (next < 0) { blink = 0.16; next = 2.6 + (Math.sin(now * 7.3) + 1) * 1.6; } if (blink > 0) { blink -= dt; busy = true; }
+        var sy = blink > 0 ? Math.max(0.08, Math.abs(blink - 0.08) / 0.08) : 1; q.e.setAttribute('transform', 'translate(0 ' + (184 * (1 - sy)).toFixed(2) + ') scale(1 ' + sy.toFixed(3) + ')');
+        var open = talk > 0.12; q.s.style.display = open ? 'none' : ''; q.m.style.display = open ? '' : 'none'; if (open) { bob = -talk * 1.6; q.m.setAttribute('transform', 'translate(0 ' + (207 * (1 - (0.3 + talk * 0.8))).toFixed(2) + ') scale(1 ' + (0.3 + talk * 0.8).toFixed(3) + ')'); }
+        q.b.setAttribute('transform', 'translate(0 ' + (open ? -talk * 2.4 : 0).toFixed(2) + ')'); q.h.setAttribute('transform', 'translate(0 ' + bob.toFixed(2) + ') rotate(' + ((tilt + ex * 0.05) * 57.3).toFixed(2) + ' 85 230)');
+        rideNow = ease(rideNow, P.ride ? 1 : 0, 1 - Math.exp(-dt * 7)); var c = ride === 'chute' ? rideNow : 0, u = ride === 'bubble' ? rideNow : 0, w = Math.sin(now * 2.1) * 3 * rideNow;
+        q.chute.style.display = c > 0.02 ? '' : 'none'; q.chute.setAttribute('transform', 'translate(' + (85 * (1 - c)).toFixed(1) + ' ' + (228 * (1 - c)).toFixed(1) + ') scale(' + c.toFixed(3) + ')'); q.chute.style.opacity = Math.min(1, c * 1.6);
+        var pop = P.ride ? u : 1 + (1 - u) * 0.25; q.bubble.style.display = u > 0.02 ? '' : 'none'; q.bubble.style.opacity = P.ride ? 1 : u; q.bubble.setAttribute('transform', 'translate(' + (85 * (1 - pop)).toFixed(1) + ' ' + (200 * (1 - pop)).toFixed(1) + ') scale(' + pop.toFixed(3) + ')');
+        box.firstChild.style.transform = w ? 'rotate(' + w.toFixed(2) + 'deg)' : '';
+      }
     };
   }
-  window.HelperStudent = { create: create };
+  window.HelperStudent = { create: create, face: face };
 })();

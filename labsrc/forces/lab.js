@@ -1693,3 +1693,7 @@ var viewSwitch=(()=>{
 addEventListener('resize',drawAll);
 readColors();nextQ();themeLabel();drawAll();
 setTimeout(viewSwitch.mount,0);
+
+/* The part that each slider changes: its tag stands there in the 3D view (sim-kit.js, stage-tags.js).
+   'part id' or a place, and where the tag stands: < left, > right, _ below; else above. */
+window.TAG_ON={push3d:{fa:'pushB<',fb:'pushA',m:'cart_'},lift3d:{m:'student>',acc:'elevator<'},fall3d:{set:()=>GF.b[0].visible?GF.b[1]:GF.f[1],h0:(s,P)=>[-1.35,P.h0,0,'<']}};

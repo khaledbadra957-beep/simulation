@@ -611,3 +611,7 @@ function drawAll(){if(!C.ink)readColors();
  if(tab==='ex'){if(!window.__mg3){window.__mg3=SimKit.mount($('#p-ex'),EX_SPEC);__mg3.play(false)}__mg3.setActive(true)}else if(window.__mg3)__mg3.setActive(false)}
 addEventListener('resize',drawAll);
 readColors();nextQ();themeLabel();drawAll();
+
+/* The part that each slider changes: its tag stands there in the 3D view (sim-kit.js, stage-tags.js).
+   'part id' or a place, and where the tag stands: < left, > right, _ below; else above. */
+window.TAG_ON={road:{v0:()=>GR.car},fall:{v0:()=>GF.ball,h0:(s,P)=>[-2.6,P.h0,0,'<']}};

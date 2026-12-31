@@ -3468,3 +3468,7 @@ var viewSwitch=(()=>{
  return {mount,label};
 })();
 setTimeout(viewSwitch.mount,0);
+
+/* The part that each slider changes: its tag stands there in the 3D view (sim-kit.js, stage-tags.js).
+   'part id' or a place, and where the tag stands: < left, > right, _ below; else above. */
+window.TAG_ON={prot3d:{approach:'aa1',heat:'aa2'},enz3d:{progress:'substrate<',heat:[1.9,-.6,1,'>']},dna3d:{row:(s,P)=>'base'+P.row+'>'}};

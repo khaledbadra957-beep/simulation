@@ -721,7 +721,7 @@ function drawGraph(){const {x,w,h}=fit(g1);const ink=css('--ink'),mut=css('--mut
  for(let k=0;k<=6;k++){x.fillText((-6+k)+' s',l+k/6*W,h-8)}
  x.textAlign='right';x.fillText('+40 cm',l-6,mid-0.4*ys+4);x.fillText('0',l-6,mid+4);x.fillText('−40 cm',l-6,mid+0.4*ys+4);
  x.strokeStyle=rose;x.lineWidth=2.2;x.beginPath();let first=true;for(const [tt,yy] of L1.hist){const xx=l+(tt-(tn-span))/span*W;if(xx<l)continue;const py=mid-yy*ys;first?x.moveTo(xx,py):x.lineTo(xx,py);first=false}x.stroke();
- x.fillStyle=ink;x.font=`700 12px ${css('--body')}`;x.textAlign='left';x.fillText('Watched bead: height against time (click any bead to watch it)',l+6,t+12)}
+ x.fillStyle=ink;x.font=`700 12px ${css('--body')}`;x.textAlign='left';x.fillText(W>400?'Watched bead: height against time (click any bead to watch it)':'Watched bead: height',l+6,t+12)}
 
 /* ================= TAB 2: RACE ================= */
 const RA=new Str(),RB=new Str();RA.end=RB.end='none';RA.mode=RB.mode='pulse';

@@ -360,6 +360,25 @@ html body .screen.sk-expanded.sk-clean{grid-template-columns:minmax(0,1fr);grid-
       storyUI(); readout();
       if (SPEC.panel) SPEC.panel(panel, L);   // a lab's own part of the panel, drawn again when the language changes (solve-kit.js)
     }
+    /* The part that a slider changes, on the screen: stage-tags.js puts the slider's tag beside it. 3D view only.
+       A lab says it with window.TAG_ON = { 'spec id': { 'slider id': place } }, and a place is
+       'id of a 3D part' | [x, y, z] | a function (state, P, camera) that gives one of these, a mesh or null.
+       The sign at the end of an id, or a 4th value, says the side of the tag: < left, > right, _ below, else above. */
+    var seats = {}, SV = null;
+    host.__tags = function (id) {
+      var on = sliders[id] && ((window.TAG_ON || {})[SPEC.id] || {})[id], side = '', w = scene.clientWidth, h = scene.clientHeight, TH = three, o, i; if (!on || !use3d || !S3 || !C3 || !TH || !w || !sliders[id].out.isConnected) return null;
+      if (typeof on === 'function') on = on(state, P, camMode); if (!on) return null; SV = SV || new TH.Vector3();
+      if (Array.isArray(on)) { SV.set(on[0], on[1], on[2]).project(C3); if (SV.z > 1 || Math.abs(SV.x) > 1 || Math.abs(SV.y) > 1) return null; return [(SV.x + 1) / 2 * w, (1 - SV.y) / 2 * h, on[3] || '']; }
+      if (typeof on === 'string') { if (/[<>_]$/.test(on)) { side = on.slice(-1); on = on.slice(0, -1); }
+        o = seats[id]; if (!o || !o.g.parent) { o = null; S3.traverse(function (x) { if (!o && x.userData && x.userData.part === on && !(x.parent && x.parent.userData.part === on)) o = { g: x }; }); if (!o) return null; seats[id] = o; } }
+      else { o = seats[id]; if (!o || o.g !== on) o = seats[id] = { g: on }; }
+      for (var v = o.g; v; v = v.parent) if (!v.visible && v !== o.g) return null;
+      var now = performance.now(); if (!o.b || now - o.t > 500) { o.b = new TH.Box3().setFromObject(o.g); o.t = now; o.p = o.g.getWorldPosition(new TH.Vector3()); if (o.b.isEmpty() || !isFinite(o.b.min.x)) { o.b = null; return null; } }
+      var d = o.g.getWorldPosition(new TH.Vector3()).sub(o.p), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (i = 0; i < 8; i++) { SV.set(i & 1 ? o.b.max.x : o.b.min.x, i & 2 ? o.b.max.y : o.b.min.y, i & 4 ? o.b.max.z : o.b.min.z).add(d).project(C3); if (SV.z > 1) return null; x0 = Math.min(x0, SV.x); x1 = Math.max(x1, SV.x); y0 = Math.min(y0, SV.y); y1 = Math.max(y1, SV.y); }
+      if (x0 > 1 || x1 < -1 || y0 > 1 || y1 < -1) return null; var mx = (x0 + x1) / 2, my = (y0 + y1) / 2, X = side === '<' ? x0 : side === '>' ? x1 : mx, Y = side === '_' ? y0 : side ? my : y1;
+      return [(X + 1) / 2 * w, (1 - Y) / 2 * h, side];
+    };
     function fmt(p) { var v = P[p.id]; return p.fmt ? p.fmt(v, L) : (v + (p.unit ? ' ' + p.unit : '')); }
     function partsUI() { if (!partsEl) return; [].forEach.call(partsEl.children, function (b, i) { b.setAttribute('aria-pressed', String(SPEC.elements[i].id === hi)); });
       var e = SPEC.elements.find(function (x) { return x.id === hi; }); pnote.textContent = e ? T(e.note, L) : ''; }

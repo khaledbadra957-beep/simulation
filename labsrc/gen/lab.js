@@ -1633,3 +1633,7 @@ addEventListener('DOMContentLoaded',()=>{
 });
 addEventListener('resize',drawAll);
 readColors();renderQuestion();themeLabel();
+
+/* The part that each slider changes: its tag stands there in the 3D view (sim-kit.js, stage-tags.js).
+   'part id' or a place, and where the tag stands: < left, > right, _ below; else above. */
+window.TAG_ON={wire3d:{v:'rod<',B:[0,2,0],R:'resistor>'},ac3d:{speed:[1.2,2.3,0,'>'],angle:[-3.4,2.6,0,'<']},transformer3d:{Np:[-3.1,.4,1,'<'],Ns:'secondary>'}};

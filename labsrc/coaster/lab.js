@@ -173,3 +173,7 @@ const GEN=[
 function drawAll(){if(!C.ink)readColors();if(tab==='ride'){if(!window.__rc)window.__rc=SimKit.mount($('#p-ride'),RC_SPEC);__rc.setActive(true)}else if(window.__rc)__rc.setActive(false)}
 addEventListener('resize',drawAll);
 readColors();nextQ();themeLabel();drawAll();
+
+/* The part that each slider changes: its tag stands there in the 3D view (sim-kit.js, stage-tags.js).
+   'part id' or a place, and where the tag stands: < left, > right, _ below; else above. */
+window.TAG_ON={rc:{H:(s,P,c)=>c==='ride'?null:[0,P.H+1.5,0],h2:(s,P,c)=>c==='ride'?null:[48,P.h2+1.5,0]}};
