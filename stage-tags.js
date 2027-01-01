@@ -43,14 +43,14 @@
   function short(w) { var k = w.length > 24 ? w.search(/,\s|\s\(|\s=\s|،\s/) : 0; return esc(k > 0 ? w.slice(0, k) : w); }
   function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   function scan(S) {
-    var P = S.querySelector(':scope > .panel'), out = [], reads = [], notes = [], story = null, parts = null, used = {};
+    var P = S.querySelector(':scope > .panel'), out = [], reads = [], notes = [], story = null, parts = null, used = {}, lang = null;
     if (!P) return null;
     function key(k) { used[k] = (used[k] || 0) + 1; return k + '#' + used[k]; }
     [].forEach.call(P.children, function (g) {
       if (g.classList.contains('lg-help') || !shown(g, P)) return;
       if (g.querySelector('.sk-cap,.sk-capt')) { story = g; return; }
       if (g.querySelector('.sk-parts') && !g.querySelector('input,select,details')) { parts = g; return; }
-      if (g.matches('.lesson')) { story = g; return; }
+      if (g.matches('.lesson')) { story = g; lang = g.querySelector('.picker [data-lang]'); return; }
       var name = head(g), list = [], took = [];
       var ask = g.matches('.prompt') || /[?؟]$/.test(name), setx = g.matches('details.settings') ? g : g.querySelector(':scope > details.settings');
       if (!ask) all(g, 'input[type=range],select').forEach(function (c) {
@@ -79,6 +79,7 @@
       var seen = []; out = out.filter(function (i) { if (i.t === 'act') return true; var n = out.filter(function (j) { return j.g === i.g && j.t !== 'act'; }).length; if (n < 4) return true; if (seen.indexOf(i.g) >= 0) return false; seen.push(i.g); i.fold = true; return true; })
         .map(function (i) { return i.fold ? { t: 'more', c: i.g, g: i.g, cut: [], name: head(i.g) || T('More'), rest: [], key: 'fold' + head(i.g) } : i; });
     }
+    if (lang) out.push({ t: 'act', c: lang, g: lang.closest('.group'), name: said(lang), key: 'act-lang' });   // the button for the other language stands in the story's box: keep it in sight
     return { S: S, P: P, items: out, reads: reads, notes: notes, story: story, parts: parts };
   }
 
@@ -211,7 +212,7 @@
   function storyOf(g) {
     if (typeof g === 'function') return g(); if (!g || !g.isConnected) return null; var c = g.querySelector('.sk-cap'), P = g.closest('.panel'), ar = P.lang === 'ar' || P.dir === 'rtl' || g.lang === 'ar';
     if (c) { var b = all(g, '.sk-nav button'), d = all(g, '.sk-dots button'), at = d.findIndex(function (x) { return x.getAttribute('aria-current') === 'true'; }); return { ar: ar, title: c.textContent, text: (g.querySelector('.sk-capt') || c).textContent, n: d.length, at: at + 1, back: b[0], next: b[1], free: b[2] }; }
-    var s = g.querySelector('select'), n = g.querySelector('.picker button'), p = all(g, 'p').map(function (x) { return x.textContent.trim(); }).join(' ');
+    var s = g.querySelector('select'), n = g.querySelector('.picker button:not([data-lang])'), p = all(g, 'p').map(function (x) { return x.textContent.trim(); }).join(' ');
     return { ar: ar, title: s ? s.options[s.selectedIndex].textContent : head(g), text: p, n: s ? s.options.length : 0, at: s ? s.selectedIndex + 1 : 0, next: n, back: null, pick: s };
   }
   function tagOf(e) {   // the thing on the screen that stands for something in the hidden panel
@@ -238,6 +239,6 @@
   doc.addEventListener('pointerdown', function (e) { if (!openKey || !cur || cur.S.classList.contains('st-info')) return; if (e.target.closest('.scene') && !e.target.closest('.st-tag')) close(); }, true);   // touch the experiment: a small card goes away
   doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openKey && !e.defaultPrevented) { e.preventDefault(); close(true); } });
   addEventListener('hashchange', function () { close(); });
-  window.StageTags = { open: openFor, close: close, tagOf: tagOf, tick: tick, refresh: function () { refresh(true); }, story: function () { return cur && cur.m ? storyOf(cur.m.story) : null; }, notes: function () { return cur && cur.m ? cur.m.notes.slice() : []; }, parts: function () { return cur && cur.m && cur.m.parts || null; } };
+  window.StageTags = { open: openFor, close: close, tagOf: tagOf, tick: tick, refresh: function () { refresh(true); }, story: function () { if (!cur || !cur.m) return null; var s = cur.m.story; if (s && s.nodeType && !s.isConnected) refresh(true);   /* the lab has just drawn its panel again */ return storyOf(cur.m.story); }, notes: function () { return cur && cur.m ? cur.m.notes.slice() : []; }, parts: function () { return cur && cur.m && cur.m.parts || null; } };
   tick();
 })();
