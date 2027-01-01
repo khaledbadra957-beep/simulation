@@ -1,0 +1,148 @@
+{
+ "file": "airdrop-lab.html",
+ "title": "AirDrop: The Physics of Parachutes",
+ "desc": "Drop a supply crate from a rescue aircraft in 3D. Change gravity, wind, mass, parachute and air density, open the parachute, hit the target and read seven live graphs. Earth, Moon, Mars and Venus. English and Arabic.",
+ "tag": "Physics · G10",
+ "tabs": [
+  [
+   "air",
+   "AirDrop"
+  ],
+  [
+   "chal",
+   "Challenge"
+  ]
+ ],
+ "colors": [],
+ "exk": [],
+ "shared": true,
+ "card": {
+  "t": "AirDrop: The Physics of Parachutes",
+  "s": "phys",
+  "g": "10",
+  "tp": "motion",
+  "sim": 67,
+  "o": 6.1,
+  "k": "Drop a supply crate from a rescue aircraft in 3D and watch its parachute open. Change gravity, wind, mass, parachute size, drag coefficient and air density. Force arrows, live equations and seven graphs follow every moment. Land on the target, predict the landing place, compare Earth, the Moon, Mars and Venus, or take the air away. English and Arabic.",
+  "m": "Modules 4 and 6"
+ },
+ "guide": {
+  "big": "Two forces act on the crate: its weight, always the same, and the drag of the air, which grows with the square of the speed. A parachute makes the area large, so the drag equals the weight at a low speed. Then the net force is zero and the speed stays constant: this is the terminal velocity.",
+  "tryThis": [
+   "Intro: follow the story. When is the drag larger than the weight?",
+   "Explore: drop the crate, then pause. Use the small steps to find the moment when the drag is largest.",
+   "Make the crate two times heavier. Predict the new landing speed first.",
+   "Move the pointer over a graph. All the graphs show the same moment.",
+   "Drop three crates with different wind speeds. Compare the grey curves of the earlier attempts.",
+   "No air: drop both crates. Which graph is a straight line, and why?",
+   "Planets: read the table. Why is the parachute useless on the Moon?",
+   "Rescue: drop early enough. The crate keeps moving forward after you let it go.",
+   "Predict: work out the landing place on paper, then set your prediction and drop."
+  ],
+  "words": [
+   [
+    "Weight Fg",
+    "the force of gravity on the crate: Fg = mg"
+   ],
+   [
+    "Drag force Fd",
+    "the force of the air against the motion: Fd = ½ρCAv²"
+   ],
+   [
+    "Relative velocity",
+    "the velocity of the crate through the air: crate minus wind"
+   ],
+   [
+    "Terminal velocity",
+    "the constant speed when the drag equals the weight"
+   ],
+   [
+    "Drag coefficient",
+    "a number for the shape: a round parachute is about 1.5"
+   ],
+   [
+    "Air density ρ",
+    "the mass of 1 m³ of air, about 1.2 kg near the ground"
+   ],
+   [
+    "Inertia",
+    "the tendency of an object to keep its velocity"
+   ],
+   [
+    "Trajectory",
+    "the path of the crate through the air"
+   ]
+  ],
+  "goals": [
+   "Describe the forces on a falling crate before, during and after the parachute opens.",
+   "Use Fd = ½ρCAv² and the terminal velocity equation with real numbers.",
+   "Explain how wind, mass, area and air density change the landing speed and the landing place.",
+   "Read the same motion from position, velocity, acceleration, force and energy graphs."
+  ],
+  "flow": [
+   [
+    "3 min",
+    "Predict",
+    "A crate leaves an aircraft that flies at 60 m/s. Draw its path."
+   ],
+   [
+    "8 min",
+    "Explore",
+    "Explore: change one thing at a time. Compare the attempts."
+   ],
+   [
+    "6 min",
+    "Explain",
+    "Planets and No air: what does the air do?"
+   ],
+   [
+    "8 min",
+    "Apply",
+    "Predict, then Rescue: who gets three stars?"
+   ]
+  ],
+  "mis": [
+   [
+    "The crate falls straight down when it leaves the aircraft.",
+    "It keeps the velocity of the aircraft. Only the air slows it down."
+   ],
+   [
+    "When the parachute opens, the crate moves up.",
+    "It still moves down. The net force is up, so it slows down."
+   ],
+   [
+    "At terminal velocity no force acts.",
+    "Both forces act. They are equal and opposite, so the net force is zero."
+   ],
+   [
+    "A crate that is two times heavier falls two times faster.",
+    "The steady speed grows with the square root of the mass: about 1.4 times."
+   ],
+   [
+    "A parachute works everywhere.",
+    "It needs air. On the Moon it does nothing."
+   ]
+  ],
+  "qs": [
+   "Why does the crate slow down when the parachute opens, although its weight does not change?",
+   "How does the steady speed change if the diameter of the parachute is two times larger?",
+   "Without air, what would change in the path, the time and the landing speed?"
+  ]
+ },
+ "answers": [
+  "The area becomes much larger, so the drag becomes larger than the weight. The net force points up while the crate moves down, so the crate slows down.",
+  "The area is 4 times larger, so the steady speed is half: in v = √(2mg ÷ ρCA) the area is under the root.",
+  "The path is a parabola, the speed forward stays the same, the crate lands farther and sooner, and it hits the ground much faster (about 63 m/s down from 200 m)."
+ ],
+ "cfg": {
+  "hide": [],
+  "start": "#p-air .btn.primary"
+ },
+ "ph": {
+  "intro": "[data-tab=\"air\"]",
+  "game": "[data-tab=\"chal\"]",
+  "ex": "[data-tab=\"air\"]"
+ },
+ "prep": "(()=>{document.head.append(Object.assign(document.createElement('style'),{textContent:'.hp,[class*=hp-],.air-card,.sk-hint,.sk-expand{display:none!important}'}));if(tab!=='air')return;drawAll();const id=document.documentElement.getAttribute('data-screen'),t={intro:3.1,free:2.6,planets:3.4,vacuum:4.2}[id]||0;S.on.eq=false;S.graphs=false;layout();if(S.phase==='fly')ready();if(id==='intro')S.view='follow';if(id==='planets'){S.world='mars';ready()}if(t){drop();S.reached=S.end;seek(t)}if(id==='predict'){S.guess=Math.round(S.gmax*.45/5)*5;ui(true)}if(id==='rescue'){S.phase='run';S.planeX=S.X0=S.tx-190}airKit.play(false)})()",
+ "cardscreen": "intro"
+}
