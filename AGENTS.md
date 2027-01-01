@@ -34,7 +34,7 @@ Three AI helpers work on this repo: Claude, ChatGPT and Gemini (see section 6c).
 | Path | What it is |
 |---|---|
 | `*.html` (root) | The live pages, one per lab. `index.html` is the homepage. |
-| `labsrc/` | **Sources** for 16 labs, and the scripts that build them. |
+| `labsrc/` | **Sources** for 17 labs, and the scripts that build them. |
 | `sim-kit.js` | The shared 2D/3D story engine (guided scenes, cameras, Arabic). Used by the newest labs. |
 | `site.css`, `tour.js`, `lab-guide.js`, `qr.js`, `parts.js`… | Shared files used by many pages. Change only if asked. |
 | `lab-guide.js` | The teacher guide text for each lab. |
@@ -42,16 +42,18 @@ Three AI helpers work on this repo: Claude, ChatGPT and Gemini (see section 6c).
 | `helper.js`, `helper-student.js`, `helper-voice.js`, `audio/helper/` | Sami and Noura, the drawn student on the homepage and in every lab, with one menu for all help (DESIGN.md section 7). New words: `tools/helper_lines.json`, then `tools/helper_voices.py`. |
 | `audio/story/`, `tools/story_texts.js`, `tools/story_voices.py`, `tools/say_math.py` | The lab stories spoken by Sami and Noura, in English and Arabic. After you change a story (`beats`), ask Claude to record it again: until then that step has no sound button. |
 | `vendor/three.min.js` | three.js r128. Do not upgrade. |
+| `airdrop-physics.js`, `airdrop-scene.js` | The AirDrop lab: the physics (no drawing) and the 3D world. After any change to the physics run `node tools/airdrop_test.js`: all checks must pass. Claude owns them. |
 | `thumbs/`, `og/` | Card pictures and social pictures, made by `tools/thumbs.py` and `tools/og.py`. |
 | `DESIGN.md` | The design rules every lab follows (layout, colours, controls). Read it before UI work. |
 | `docs/image-making.md`, `tools/prep_images.py` | How to make, check and add AI pictures (Nano Banana 3 in Google Flow): textures in `img/tex/`, apparatus drawings in `img/apparatus/`. |
 
 ### The golden rule about built pages
 
-These 16 pages are **built** from `labsrc/`. **Never edit the `.html` file for these directly.** Your change will be lost at the next build. Edit the files in the folder, then rebuild:
+These 17 pages are **built** from `labsrc/`. **Never edit the `.html` file for these directly.** Your change will be lost at the next build. Edit the files in the folder, then rebuild:
 
 | Folder | Page |
 |---|---|
+| `labsrc/airdrop` | airdrop-lab.html |
 | `labsrc/atom` | atom-lab.html |
 | `labsrc/coaster` | roller-coaster-lab.html |
 | `labsrc/dens` | density-lab.html |
