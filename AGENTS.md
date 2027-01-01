@@ -40,6 +40,7 @@ Three AI helpers work on this repo: Claude, ChatGPT and Gemini (see section 6c).
 | `lab-guide.js` | The teacher guide text for each lab. |
 | `stage-tags.js` | Turns the side panel of a lab into small tags on the experiment (DESIGN.md section 1). Write the panel in `body.html` as before. In a kit lab, `window.TAG_ON` at the end of `lab.js` says on which 3D part a slider's tag stands. Claude owns it. |
 | `helper.js`, `helper-student.js`, `helper-voice.js`, `audio/helper/` | Sami and Noura, the drawn student on the homepage and in every lab, with one menu for all help (DESIGN.md section 7). New words: `tools/helper_lines.json`, then `tools/helper_voices.py`. |
+| `audio/story/`, `tools/story_texts.js`, `tools/story_voices.py`, `tools/say_math.py` | The lab stories spoken by Sami and Noura, in English and Arabic. After you change a story (`beats`), ask Claude to record it again: until then that step has no sound button. |
 | `vendor/three.min.js` | three.js r128. Do not upgrade. |
 | `thumbs/`, `og/` | Card pictures and social pictures, made by `tools/thumbs.py` and `tools/og.py`. |
 | `DESIGN.md` | The design rules every lab follows (layout, colours, controls). Read it before UI work. |
