@@ -498,9 +498,9 @@
     withHelper(function () { });
     if (!window.Tour) add('tour.js');   // the step cards of "Solve it in the lab"
     var seenTour = true; try { seenTour = !!(localStorage.getItem('tour:any') || localStorage.getItem('tour:lab:' + stem)); } catch (e) { }
-    if (!seenTour) (function first(n) {   // the first visit: the student says hello once, after the first screen opens
+    if (!seenTour) (function first(n) {   // the first visit: one quiet line over the student, after the first screen opens
       if (document.querySelector('.lg-home') || n < 2) { if (n < 150) setTimeout(function () { first(n + 1); }, 800); return; }
-      withHelper(function () { if (!document.querySelector('.lg-panel,.lh-panel,dialog[open]')) Helper.open(true); });
+      withHelper(function () { if (!document.querySelector('.lg-panel,.lh-panel,dialog[open]')) Helper.hint(); });
     })(0);
     window.addEventListener('hashchange', function () { var h = (location.hash || '').slice(1); if (ids.indexOf(h) >= 0 && root.getAttribute('data-screen') !== h) setScreen(h, false); });
 
