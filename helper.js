@@ -4,7 +4,7 @@
              the bottom bar and comes with a parachute (physics) or in a bubble (chemistry). A press opens the menu: [{ icon, text, run }].
              steps() → [{ el (function), title, text, on(), off() }]: the tour. pages() → [text]: what this screen is about.
              The guided story of a screen (StageTags.story(), stage-tags.js) is told in the student's speech bubble.
-   A text that is in helper-voice.js is also spoken. Helper.open(first): the helper's own card. Helper.story(): the story.
+   A text that is in helper-voice.js is also spoken. Helper.open(): the helper's own card. Helper.hint(): one line on the first visit. Helper.story(): the story.
    The choice stays on this device: localStorage "helper" (sami | noura), "helper-sound" (on | off), "helper-hide" (homepage), "helper-story" (off: the story stays closed).
    Sound is off until the visitor asks for it. */
 (function () {
@@ -16,13 +16,14 @@
   function get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
   function put(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
   var who = get('helper', 'sami') === 'noura' ? 'noura' : 'sami', sound = get('helper-sound', 'off') === 'on', still = matchMedia('(prefers-reduced-motion: reduce)');
-  var box, fig, btn, card, ring, tale = null, coming = 0, mini = false, last0 = '', S = null, steps = [], at = -1, state = 'rest', raf = 0, nap = 0, last = 0, pos = null, goal = { x: 0, y: 0 }, audio = null, mouth = '', auto = 0, quietTalk = 0, fall = 0, seenKey = 'home', closing = 0, lab = null;
+  var box, fig, btn, card, ring, tale = null, coming = 0, mini = false, last0 = '', S = null, steps = [], at = -1, state = 'rest', raf = 0, nap = 0, last = 0, pos = null, goal = { x: 0, y: 0 }, audio = null, mouth = '', auto = 0, quietTalk = 0, fall = 0, seenKey = 'home', lab = null;
   var CSS =
     '.hp[hidden],.hp-card[hidden],.hp-ring[hidden],.hp [hidden],.hp-card [hidden] { display:none!important; }' +
     '.hp { position:fixed; left:0; top:0; z-index:1001; width:170px; height:283px; pointer-events:none; } .hp.mini { width:100px; height:166px; }' +
     '.hp-fig,.hp-fig svg { position:absolute; inset:0; width:100%; height:100%; display:block; overflow:visible; } .hp-fig svg { transform-origin:50% 10%; } .hp-b:focus-visible { outline:3px solid var(--focus,#E2632B); }' +
     '.hp.mini .hp-b { width:96%; height:58%; cursor:pointer; } @media (hover:hover) { .hp.mini:has(.hp-b:hover) .hp-fig { transform:translateY(-3px); } } .hp-fig { transition:transform .15s; }' +
     '.hp-b { position:absolute; left:50%; bottom:0; width:48%; height:56%; translate:-50% 0; border:0; border-radius:40px; background:none; pointer-events:auto; }' +
+    '.hp-tip { position:absolute; right:10px; bottom:60%; width:max-content; max-width:min(250px,calc(100vw - 24px)); padding:8px 14px; border:1px solid var(--soft-line,var(--line,#D9DCE1)); border-radius:14px 14px 4px 14px; background:var(--surface,#fff); color:var(--ink,#13232B); font:400 16px/1.45 var(--body,system-ui,sans-serif); } .hp-tip.l { right:auto; left:10px; border-radius:14px 14px 14px 4px; }' +
     '.hp-ring { position:fixed; left:0; top:0; z-index:1000; border:3px solid var(--accent,#0A6A88); border-radius:14px; pointer-events:none; }' +
     '.hp-card { position:fixed; left:0; top:0; z-index:1002; width:min(404px,calc(100vw - 20px)); padding:18px 20px 16px; border:1px solid var(--soft-line,var(--line,#D9DCE1)); border-radius:16px; background:var(--surface,#fff); color:var(--ink,#13232B); box-shadow:var(--sh-dialog,0 14px 40px rgba(0,0,0,.28)); }' +
     '.hp-card.say { width:min(330px,calc(100vw - 118px)); }' +
@@ -49,8 +50,7 @@
     '.hp-menu { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 0; padding:0; list-style:none; } .hp-card .hp-menu :is(button,a) { display:flex; align-items:center; gap:10px; width:100%; min-height:52px; padding:6px 12px; border:1px solid var(--soft-line,var(--line,#D9DCE1)); border-radius:12px; background:none; color:inherit; font-weight:600; line-height:1.25; text-align:start; text-decoration:none; } .hp-card .hp-menu :is(button,a):hover { border-color:var(--accent,#0A6A88); background:var(--accent-soft,#E6F3F7); }' +
     '.hp-menu svg,.hp-menu i { flex:none; width:26px; height:26px; color:var(--accent-primary,var(--accent,#0A6A88)); font:700 15px/26px var(--data,monospace); font-style:normal; text-align:center; white-space:nowrap; } .hp-menu svg { fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }' +
     '.hp-foot { display:flex; align-items:center; gap:6px; margin-top:12px; padding-top:10px; border-top:1px solid var(--soft-line,var(--line,#D9DCE1)); font-size:15px; } .hp-foot .hp-sp { flex:1; } .hp-card .hp-foot .hp-who { min-height:48px; padding:2px; border-radius:50%; } .hp-foot .hp-who svg { width:44px; height:44px; border-radius:50%; } .hp-card .hp-foot .hp-v { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 12px; border:1px solid var(--border-strong,#768791); border-radius:10px; background:none; } .hp-card .hp-foot .hp-v[aria-pressed=true] { border-color:var(--accent,#0A6A88); background:var(--accent-soft,#E6F3F7); } .hp-foot .hp-v svg { width:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }' +
-    '.hp-card.lite :is(.hp-lab,.hp-pick),.hp-card:not(.lite) .hp-more { display:none; }' +
-    '.hp-card .hp-hide,.hp-card .hp-more { min-height:44px; padding:0 4px; border:0; background:none; color:var(--accent,#0A6A88); text-decoration:underline; text-underline-offset:3px; }' +
+    '.hp-card .hp-hide { min-height:44px; padding:0 4px; border:0; background:none; color:var(--accent,#0A6A88); text-decoration:underline; text-underline-offset:3px; }' +
     '@media (max-width:759px),(max-height:499px) { .hp { width:112px; height:186px; } .hp.mini { width:70px; height:117px; } .hp-card { padding:14px 16px 12px; } .hp-card.say { width:min(330px,calc(100vw - 122px)); padding:12px 14px; } .hp-card .hp-say { font-size:17px; } .hp-card.say .hp-row { gap:6px; } .hp-card.say .hp-row button { padding:0 12px; } .hp-card.say .hp-snd { padding:0; } }' +
     '@media (max-height:499px) { .hp-card.say { width:min(460px,calc(100vw - 122px)); padding:8px 12px; } .hp-card.say .hp-h { display:none; } .hp-card .hp-say { font-size:16px; line-height:1.4; } .hp-card.say .hp-row { margin-top:6px; } }' +
     '@media print { .hp,.hp-card,.hp-ring { display:none!important; } }';
@@ -146,31 +146,37 @@
   function pick(w, en, ar) { return '<button type="button" class="hp-who" data-who="' + w + '" aria-pressed="' + (who === w) + '"' + (en ? '' : ' aria-label="' + T(WHO[w][0] + (w === 'sami' ? ': male voice' : ': female voice'), WHO[w][1] + (w === 'sami' ? ': صوت رجالي' : ': صوت نسائي')) + '" title="' + T(WHO[w][0], WHO[w][1]) + '"') + '>' + HelperStudent.face(w) + (en ? '<span><b>' + T(WHO[w][0], WHO[w][1]) + '</b>' + T(en, ar) + '</span>' : '') + '</button>'; }
   function speaker() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/>' + (sound ? '<path d="M15.500 9a4.300 4.3 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>') + '</svg>'; }
   var items = [];
-  function open(first) {
-    hush(); clearTimeout(closing); tale = null; if (window.StageTags) StageTags.close();
-    state = 'card'; box.hidden = false; if (!lab) put('helper-hide', null); ring.hidden = true; card.className = 'hp-card' + (first === true && (small() || innerHeight < 560) ? ' lite' : ''); show(); card.dir = isAr() ? 'rtl' : 'ltr'; card.lang = isAr() ? 'ar' : 'en';
+  /* The first visit: one quiet line over the student's head, no window and no buttons. It goes away by itself. In a lab with a story the story starts at once. */
+  var tip = null;
+  function untip() { if (tip) { tip.remove(); tip = null; } }
+  function hint() {
+    if (state !== 'rest' || box.hidden) return; if (lab && !small() && window.StageTags && StageTags.story()) { mark(); return; }
+    untip(); tip = el('div', 'hp-tip' + (pos && pos.x < innerWidth / 2 ? ' l' : ''), T('Need help? Press me.', 'تحتاج مساعدة؟ اضغط عليّ.')); tip.lang = isAr() ? 'ar' : 'en'; tip.dir = isAr() ? 'rtl' : 'ltr'; box.appendChild(tip); setTimeout(function () { mark(); untip(); }, 9000);
+  }
+  function open() {
+    untip(); hush(); tale = null; if (window.StageTags) StageTags.close();
+    state = 'card'; box.hidden = false; if (!lab) put('helper-hide', null); ring.hidden = true; card.className = 'hp-card'; show(); card.dir = isAr() ? 'rtl' : 'ltr'; card.lang = isAr() ? 'ar' : 'en';
     card.setAttribute('aria-label', T('Your guide', 'المرشد')); var x = '<button type="button" class="hp-x" aria-label="' + T('Close', 'إغلاق') + '">✕</button>';
-    if (lab && first !== true) {
+    if (lab) {
       items = lab.menu(); card.innerHTML = x + '<h2>' + T('What do you need?', 'بماذا أساعدك؟') + '</h2><ul class="hp-menu">' + items.map(function (i, k) { var pic = i.icon === 'solve' ? '<i dir="ltr">x=?</i>' : '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[i.icon] + '</svg>'; return '<li>' + (i.href ? '<a href="' + i.href + '">' + pic + '<span>' + i.text + '</span></a>' : '<button type="button" data-do="' + k + '">' + pic + '<span>' + i.text + '</span></button>') + '</li>'; }).join('') + '</ul>' +
         '<div class="hp-foot" role="group" aria-label="' + T('Voice', 'الصوت') + '"><button type="button" class="hp-v" data-voice="1" aria-pressed="' + sound + '">' + speaker() + (sound ? T('Voice on', 'الصوت يعمل') : T('Voice off', 'الصوت متوقف')) + '</button><span class="hp-sp"></span>' + pick('sami') + pick('noura') + '</div><p class="hp-note" style="margin-top:8px">' + T('Computer-made voices.', 'أصوات من صنع الحاسوب.') + '</p>'; wake(); return;
     }
-    card.innerHTML = x + '<h2>' + T("Hi, I'm " + WHO[who][0] + '.', 'مرحبًا، أنا ' + WHO[who][1] + '.') + '</h2><p>' + (lab ? T('Shall I show you this lab?', 'هل أريك هذا المختبر؟') : T('Shall I show you around the site?', 'هل أريك الموقع؟')) + '</p>' +
+    card.innerHTML = x + '<h2>' + T("Hi, I'm " + WHO[who][0] + '.', 'مرحبًا، أنا ' + WHO[who][1] + '.') + '</h2><p>' + T('Shall I show you around the site?', 'هل أريك الموقع؟') + '</p>' +
       '<div class="hp-row"><button type="button" class="hp-go" data-go="on">' + T('Yes, with voice', 'نعم، بالصوت') + '</button><button type="button" class="hp-2" data-go="off">' + T('Yes, no sound', 'نعم، بدون صوت') + '</button></div>' +
-      (lab ? '' : '<ul class="hp-menu"><li><a href="solver.html"><i dir="ltr">x=?</i><span>' + T('Solve an exercise', 'حُلّ تمرينًا') + '</span></a></li><li><button type="button" data-find="1"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICON.find + '</svg><span>' + T('Find a lab', 'ابحث عن مختبر') + '</span></button></li></ul>') +
+      '<ul class="hp-menu"><li><a href="solver.html"><i dir="ltr">x=?</i><span>' + T('Solve an exercise', 'حُلّ تمرينًا') + '</span></a></li><li><button type="button" data-find="1"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICON.find + '</svg><span>' + T('Find a lab', 'ابحث عن مختبر') + '</span></button></li></ul>' +
       '<p class="hp-lab" id="hpPick">' + T('Choose your guide', 'اختر المرشد') + '</p><div class="hp-pick" role="group" aria-labelledby="hpPick">' + pick('sami', 'Male voice', 'صوت رجالي') + pick('noura', 'Female voice', 'صوت نسائي') + '</div>' +
-      '<p class="hp-note">' + T('Computer-made voices. Your choice stays on this device.', 'أصوات من صنع الحاسوب. يبقى اختيارك على هذا الجهاز.') + ' <button type="button" class="hp-more">' + T('Choose the voice', 'اختر الصوت') + '</button>' + (lab ? '' : ' <button type="button" class="hp-hide">' + T('Hide the guide', 'إخفاء المرشد') + '</button>') + '</p>';
+      '<p class="hp-note">' + T('Computer-made voices. Your choice stays on this device.', 'أصوات من صنع الحاسوب. يبقى اختيارك على هذا الجهاز.') + '  <button type="button" class="hp-hide">' + T('Hide the guide', 'إخفاء المرشد') + '</button></p>';
     wake();
   }
   function show() { if (card.parentNode) card.remove(); doc.body.appendChild(card); }
   function onCard(e) {
-    var b = e.target.closest('button'); if (!b) return; clearTimeout(closing);
+    var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.go) { sound = b.dataset.go === 'on'; put('helper-sound', sound ? 'on' : 'off'); mark(); tour(); }
     else if (b.dataset.do) { var it = items[+b.dataset.do]; mark(); if (!it.stay) close(); it.run(); }
     else if (b.dataset.voice) { sound = !sound; put('helper-sound', sound ? 'on' : 'off'); open(); if (sound) say('me-' + who); card.querySelector('[data-voice]').focus({ preventScroll: true }); }
     else if (b.dataset.find) { mark(); close(); var fi = doc.querySelector('input[type=search]'); if (fi) { fi.scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' }); fi.focus({ preventScroll: true }); } }
     else if (b.dataset.tale) { var ts = StageTags.story(), tb = ts && (b.dataset.tale === '1' ? ts.next : ts.back); if (tb) tb.click(); else if (ts && ts.pick) { ts.pick.selectedIndex = Math.max(0, Math.min(ts.n - 1, ts.pick.selectedIndex + +b.dataset.tale)); ts.pick.dispatchEvent(new Event('change', { bubbles: true })); } setTimeout(tell, 60); }
     else if (b.dataset.who) { who = b.dataset.who; put('helper', who); names(); if (S) S.set(who); open(); window.dispatchEvent(new Event('helper-who')); var on = sound; sound = true; say('me-' + who); sound = on; var n = card.querySelector('[data-who="' + who + '"]'); if (n) n.focus({ preventScroll: true }); }
-    else if (b.classList.contains('hp-more')) open();
     else if (b.classList.contains('hp-hide')) { mark(); close(); box.hidden = true; put('helper-hide', '1'); }
     else if (b.classList.contains('hp-x')) { mark(); if (state === 'tour') stop(); else { if (state === 'story') put('helper-story', 'off'); close(); } }
     else if (b.dataset.step) go(+b.dataset.step);
@@ -178,7 +184,7 @@
   }
   function mark() { put('tour:' + seenKey, '1'); put('tour:any', '1'); }
   function close() {
-    var had = card.contains(doc.activeElement); hush(); clearTimeout(closing); card.remove(); ring.hidden = true; state = 'rest'; tale = null; mini = false; if (had) btn.focus({ preventScroll: true }); wake();
+    var had = card.contains(doc.activeElement); hush(); card.remove(); ring.hidden = true; state = 'rest'; tale = null; mini = false; if (had) btn.focus({ preventScroll: true }); wake();
   }
 
   /* ---- the guided story of a screen, told in the speech bubble ---- */
@@ -242,8 +248,8 @@
     var y0 = scrollY; addEventListener('scroll', function () { if (scrollY - y0 > 24 && state === 'rest') fall = performance.now() + 320; y0 = scrollY; if (state !== 'rest' || fall) wake(); }, { passive: true });   // going down the page: the parachute opens
     addEventListener('pointermove', function (e) { if (state !== 'tour' && e.pointerType === 'mouse' && pos && !still.matches) { S.look((e.clientX - pos.x - box.offsetWidth / 2) / 500, (e.clientY - pos.y - box.offsetHeight * 0.62) / 400); if (nap || !raf) wake(); } }, { passive: true });
     doc.addEventListener('site-lang', function () { names(); if (state === 'tour') stop(); else if (state === 'card') open(); });
-    if (!box.hidden && get('tour:any', '') !== '1' && get('tour:' + seenKey, '') !== '1') setTimeout(function () { if (state === 'rest') Helper.open(true); }, 1600);
+    if (!box.hidden && get('tour:any', '') !== '1' && get('tour:' + seenKey, '') !== '1') setTimeout(hint, 1600);
   }
   window.Helper = { start: start, lab: function (o) { lab = o; ride = o.kind === 'chem' ? 'bubble' : 'chute'; start({ key: o.key, end: o.end }); }, stop: function () { if (state === 'tour') stop(); else if (state !== 'rest') close(); }, story: function () { return story(true); }, tour: function () { tour(); },
-    explain: function () { tour(lab.pages().map(function (t) { return { text: t }; })); }, open: function (first) { if (state === 'tour') stop(); if (first === true) { open(true); closing = setTimeout(function () { if (state === 'card' && !card.contains(doc.activeElement)) { mark(); close(); } }, 20000); return; } open(); var g = card.querySelector('.hp-go'); if (g) g.focus({ preventScroll: true }); } };
+    explain: function () { tour(lab.pages().map(function (t) { return { text: t }; })); }, hint: hint, open: function () { if (state === 'tour') stop(); open(); var g = card.querySelector('.hp-go'); if (g) g.focus({ preventScroll: true }); } };
 })();
