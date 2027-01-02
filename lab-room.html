@@ -37,10 +37,11 @@ body.touch #joy{display:block}
 #flat{position:absolute;inset:0;overflow:auto;padding:92px 16px 24px;max-width:980px;margin:auto;line-height:1.5}#flat p{font-size:17px;margin:0 0 14px}
 #flat ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}
 #flat a{display:block;min-height:64px;padding:12px 14px;border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 1px 4px #0002}#flat a:is(:hover,:focus-visible){outline:3px solid var(--accent)}
-#flat b,#flat span{display:block}#flat span{color:var(--muted);font-size:14px}.bar [hidden]{display:none}
+#flat b,#flat span{display:block}#flat span{color:var(--muted);font-size:14px}.bar [hidden],#c[hidden]{display:none}#flat p a{display:inline;padding:0;background:none;box-shadow:none;color:#135a69;font-weight:600;text-decoration:underline}
 @media (max-width:560px){.title small{display:none}.btn{padding:8px 9px;font-size:13px}#near{bottom:150px}}
 .bar{flex-wrap:wrap}
 .bar .btn{min-height:44px}
+.bar #home{display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .bar #roomControls[aria-expanded=true]{background:var(--accent);color:white}
 .bar.room-clean>:not(#roomFull,#roomControls){display:none}
 .bar.room-clean{justify-content:space-between}
@@ -119,12 +120,12 @@ function flatRoom(){
   document.querySelector('.bar .title small').textContent=l==='ar'?'اختر مختبرًا':'Choose a lab';
   var b=document.getElementById('lang');b.textContent=l==='ar'?'English':'عربي';b.lang=l==='ar'?'en':'ar';
   document.getElementById('home').firstChild.nodeValue=l==='ar'?'→ ':'← ';
-  main.innerHTML='<p>'+(l==='ar'?'لا يستطيع هذا الجهاز عرض الغرفة ثلاثية الأبعاد. افتح أي مختبر من هنا.':'This device cannot show the 3D room. Open any lab from here.')+'</p><ul>'+STATIONS.map(function(x){return '<li><a href="'+x.f+'"><b>'+x[l]+'</b><span>'+SUBJ[x.s][l]+' · '+GR[x.g][l]+'</span></a></li>'}).join('')+'</ul>';}
- document.body.appendChild(main);try{if(localStorage.getItem('labroom.lang')==='ar')l='ar'}catch(e){}draw();
+  main.innerHTML='<p>'+(l==='ar'?'لا يستطيع هذا الجهاز عرض الغرفة ثلاثية الأبعاد. افتح أي مختبر من هنا، أو <a href="index.html#labs">شاهد كل المختبرات</a>.':'This device cannot show the 3D room. Open any lab from here, or <a href="index.html#labs">see all the labs</a>.')+'</p><ul>'+STATIONS.map(function(x){return '<li><a href="'+x.f+'"><b>'+x[l]+'</b><span>'+SUBJ[x.s][l]+' · '+GR[x.g][l]+'</span></a></li>'}).join('')+'</ul>';}
+ document.body.appendChild(main);try{if(localStorage.getItem('labroom.lang')==='ar'||new URLSearchParams(location.search).get('lang')==='ar')l='ar'}catch(e){}draw();
  document.getElementById('lang').onclick=function(){l=l==='ar'?'en':'ar';draw();try{localStorage.setItem('labroom.lang',l)}catch(e){}};
 }
 var cv=document.getElementById('c'),R;
-try{R=new TH.WebGLRenderer({canvas:cv,antialias:true})}catch(e){flatRoom();throw e}
+try{R=new TH.WebGLRenderer({canvas:cv,antialias:true})}catch(e){flatRoom();return}
 var simple=SimKit.graphicsMode==='simple',big=Math.min(screen.width,screen.height)>700;
 R.setPixelRatio(SimKit.pixelRatio(simple));R.shadowMap.enabled=big&&!simple;R.shadowMap.type=TH.PCFSoftShadowMap;
 var roomMeter=SimKit.frameMeter(function(fps){
